@@ -22,7 +22,7 @@
   text-align: center;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1025px) {
   .toc {
     position: sticky;
     top: 1rem;
@@ -31,7 +31,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1024px) {
   .toc {
     text-align: center;
     margin-top: 0.5rem;
@@ -98,7 +98,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1024px) {
   .list {
     display: flex;
     flex-direction: column;
@@ -121,6 +121,7 @@
 
   .link {
     display: block;
+    justify-content: center;
     width: 100%;
     max-width: 100%;
     box-sizing: border-box;

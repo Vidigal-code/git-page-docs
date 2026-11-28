@@ -32,30 +32,36 @@ describe("SelectionDialog", () => {
     expect(dialog.hasAttribute("open")).toBe(true);
     expect(dialog.getAttribute("aria-modal")).toBe("true");
     expect(document.activeElement?.textContent).toContain("Português");
-    expect(dialog.parentElement?.parentElement?.style.getPropertyValue("--primary")).toBe("#123456");
+    expect(dialog.style.getPropertyValue("--primary")).toBe("#123456");
   });
 
-  it("selects an option, closes on Escape and on the backdrop", () => {
+  it("selects an option and closes the native dialog before notifying the caller", () => {
     const onSelect = vi.fn();
-    const onClose = vi.fn();
-    const { unmount } = render(
-      <SelectionDialog title="Language" options={OPTIONS} selectedId="en" onSelect={onSelect} onClose={onClose} />,
+    render(
+      <SelectionDialog title="Language" options={OPTIONS} selectedId="en" onSelect={onSelect} onClose={vi.fn()} />,
     );
+    const dialog = screen.getByRole("dialog", { name: "Language" });
     fireEvent.click(screen.getByRole("button", { name: "Português" }));
     expect(onSelect).toHaveBeenCalledWith("pt");
+    expect(dialog.hasAttribute("open")).toBe(false);
+  });
 
-    fireEvent.keyDown(document, { key: "Escape" });
-    expect(onClose).toHaveBeenCalledTimes(1);
-
+  it.each([
+    { name: "Escape", dismiss: () => fireEvent.keyDown(document, { key: "Escape" }) },
+    { name: "native cancel", dismiss: (dialog: HTMLElement) => fireEvent(dialog, new Event("cancel", { cancelable: true })) },
+    { name: "backdrop", dismiss: (dialog: HTMLElement) => fireEvent(dialog, new MouseEvent("pointerup", { bubbles: true, clientX: -1 })) },
+  ])("closes on $name and removes listeners on unmount", ({ dismiss }) => {
+    const onClose = vi.fn();
+    const { unmount } = render(
+      <SelectionDialog title="Language" options={OPTIONS} selectedId="en" onSelect={vi.fn()} onClose={onClose} />,
+    );
     const dialog = screen.getByRole("dialog", { name: "Language" });
-    const backdrop = dialog.previousElementSibling as HTMLButtonElement;
-    expect(backdrop.tagName).toBe("BUTTON");
-    fireEvent.click(backdrop);
-    expect(onClose).toHaveBeenCalledTimes(2);
-
+    dismiss(dialog);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(dialog.hasAttribute("open")).toBe(false);
     unmount();
     fireEvent.keyDown(document, { key: "Escape" });
-    expect(onClose).toHaveBeenCalledTimes(2);
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { ApiKeyForm } from "@/features/ask-ai/ui/api-key-form";
 
 /** jsdom has no matchMedia; the dropdown asks it for hover support and screen size. */
@@ -55,5 +55,23 @@ describe("ApiKeyForm provider picker", () => {
     fireEvent.change(screen.getByTestId("drawer-apikey-input"), { target: { value: "sk-1" } });
     fireEvent.click(screen.getByTestId("drawer-save-key"));
     expect(onSave).toHaveBeenCalledWith("openai:gpt-4o-mini", "sk-1");
+  });
+
+  it("closes the mobile provider dialog with its configured Portuguese action and restores focus", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("max-width"), media: query, addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    }));
+    const onSave = vi.fn();
+    render(<ApiKeyForm onSave={onSave} labels={{
+      aiChatProviderLabel: "Provedor:", aiChatCloseBtnAriaLabel: "Fechar configuração",
+    }} />);
+    const trigger = screen.getByRole("button", { name: "Provedor" });
+    trigger.focus();
+    fireEvent.click(trigger);
+    const dialog = screen.getByRole("dialog", { name: "Provedor" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Fechar configuração" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+    expect(onSave).not.toHaveBeenCalled();
   });
 });

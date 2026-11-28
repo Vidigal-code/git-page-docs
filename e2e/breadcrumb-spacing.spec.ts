@@ -1,9 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-const MINIMUM_SEPARATION_PX = 28;
+const DESKTOP_MINIMUM_SEPARATION_PX = 28;
+const MOBILE_MINIMUM_SEPARATION_PX = 8;
+const COMPACT_VIEWPORT_MAX_WIDTH = 1024;
 const MAX_OVERFLOW_PX = 1;
 const VIEWPORT_HEIGHT = 900;
-const MINIMUM_HEADING_CONTENT_GAP_PX = 24;
+const DESKTOP_HEADING_CONTENT_GAP_PX = 24;
+const MOBILE_HEADING_CONTENT_GAP_PX = 12;
 
 test("project overview separates accessibility, navigation and content when the viewport changes", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: VIEWPORT_HEIGHT });
@@ -20,6 +23,8 @@ test("project overview separates accessibility, navigation and content when the 
 
   for (const viewport of [{ width: 1280, accessibilityOffset: 40 }, { width: 344, accessibilityOffset: 32 }, { width: 280, accessibilityOffset: 32 }]) {
     await page.setViewportSize({ width: viewport.width, height: VIEWPORT_HEIGHT });
+    const minimumSeparation = viewport.width <= COMPACT_VIEWPORT_MAX_WIDTH ? MOBILE_MINIMUM_SEPARATION_PX : DESKTOP_MINIMUM_SEPARATION_PX;
+    const headingContentGap = viewport.width <= COMPACT_VIEWPORT_MAX_WIDTH ? MOBILE_HEADING_CONTENT_GAP_PX : DESKTOP_HEADING_CONTENT_GAP_PX;
     const mainBox = await main.boundingBox();
     const readingBox = await reading.boundingBox();
     const breadcrumbBox = await breadcrumb.boundingBox();
@@ -27,9 +32,9 @@ test("project overview separates accessibility, navigation and content when the 
     const articleBox = await main.locator("article").first().boundingBox();
     const guideBox = await guide.boundingBox();
     expect(readingBox!.y - mainBox!.y).toBeGreaterThanOrEqual(viewport.accessibilityOffset);
-    expect(breadcrumbBox!.y - readingBox!.y - readingBox!.height).toBeGreaterThanOrEqual(MINIMUM_SEPARATION_PX);
-    expect(headerBox!.y - breadcrumbBox!.y - breadcrumbBox!.height).toBeGreaterThanOrEqual(MINIMUM_SEPARATION_PX);
-    expect(Math.min(articleBox!.y, guideBox!.y) - headerBox!.y - headerBox!.height).toBeGreaterThanOrEqual(MINIMUM_HEADING_CONTENT_GAP_PX);
+    expect(breadcrumbBox!.y - readingBox!.y - readingBox!.height).toBeGreaterThanOrEqual(minimumSeparation);
+    expect(headerBox!.y - breadcrumbBox!.y - breadcrumbBox!.height).toBeGreaterThanOrEqual(minimumSeparation);
+    expect(Math.min(articleBox!.y, guideBox!.y) - headerBox!.y - headerBox!.height).toBeGreaterThanOrEqual(headingContentGap);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
     await page.screenshot({ path: test.info().outputPath(`overview-spacing-${viewport.width}.png`) });
   }
@@ -38,6 +43,7 @@ test("project overview separates accessibility, navigation and content when the 
 for (const width of [280, 320, 344, 390, 768, 1280]) {
   test(`development breadcrumb separates reading controls and title at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: VIEWPORT_HEIGHT });
+    const minimumSeparation = width <= COMPACT_VIEWPORT_MAX_WIDTH ? MOBILE_MINIMUM_SEPARATION_PX : DESKTOP_MINIMUM_SEPARATION_PX;
     await page.goto("/?menu=pt&lang=pt&id=37", { waitUntil: "domcontentloaded" });
     const main = page.getByRole("main");
     const breadcrumb = main.getByRole("navigation", { name: "Breadcrumb", exact: true });
@@ -57,8 +63,8 @@ for (const width of [280, 320, 344, 390, 768, 1280]) {
     expect(readingBounds).not.toBeNull();
     expect(breadcrumbBounds).not.toBeNull();
     expect(headingBounds).not.toBeNull();
-    expect(breadcrumbBounds!.y - readingBounds!.y - readingBounds!.height).toBeGreaterThanOrEqual(MINIMUM_SEPARATION_PX);
-    expect(headingBounds!.y - breadcrumbBounds!.y - breadcrumbBounds!.height).toBeGreaterThanOrEqual(MINIMUM_SEPARATION_PX);
+    expect(breadcrumbBounds!.y - readingBounds!.y - readingBounds!.height).toBeGreaterThanOrEqual(minimumSeparation);
+    expect(headingBounds!.y - breadcrumbBounds!.y - breadcrumbBounds!.height).toBeGreaterThanOrEqual(minimumSeparation);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
     await page.screenshot({ path: test.info().outputPath(`breadcrumb-${width}.png`), fullPage: false });
   });

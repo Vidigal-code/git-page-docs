@@ -1,6 +1,6 @@
 {
   "name": "@gitpagedocs/mcp",
-  "version": "0.0.30",
+  "version": "0.0.31",
   "type": "module",
   "description": "Model Context Protocol server for Git Page Docs (delegates to @gitpagedocs/tools). Ships TypeScript source; run via tsx.",
   "main": "./src/index.ts",
@@ -16,9 +16,9 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@gitpagedocs/tools": "^0.0.30",
-    "@modelcontextprotocol/sdk": "^1.12.0",
-    "zod": "^3.23.8"
+    "@gitpagedocs/tools": "^0.0.31",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.6"
   },
   "repository": {
     "type": "git",

@@ -10,7 +10,7 @@ import { ThemeModeToggle } from "@/features/theme-switcher";
 import { ThemeSelector } from "@/features/theme-selector";
 import { ReactIconByTag } from "@/shared/ui/react-icon-by-tag";
 import type { ControlIconConfig } from "@/shared/ui/control-icon";
-import type { LanguageCode, LayoutItem } from "@/entities/docs";
+import { getLangMenuLabelFromMenu, type LanguageCode, type LayoutItem, type SiteConfig } from "@/entities/docs";
 import styles from "../search-shell-header.module.css";
 
 interface SearchShellBrandIconProps {
@@ -53,6 +53,7 @@ interface SearchShellHeaderProps {
   basePath: string;
   language: LanguageCode;
   languages: LanguageCode[];
+  langmenu?: SiteConfig["langmenu"];
   onLanguageChange: (lang: LanguageCode) => void;
   activeThemeId: string;
   layouts: LayoutItem[];
@@ -80,6 +81,7 @@ export function SearchShellHeader({
   basePath: _basePath,
   language,
   languages,
+  langmenu = {},
   onLanguageChange,
   activeThemeId,
   layouts,
@@ -123,6 +125,9 @@ export function SearchShellHeader({
   const lightModeLabel = "Light mode";
   const menuOpenLabel = "Open menu";
   const menuCloseLabel = "Close menu";
+  const languageDialogTitle = getLangMenuLabelFromMenu(langmenu, language, "languageSelector", "Language");
+  const themeDialogTitle = getLangMenuLabelFromMenu(langmenu, language, "themeSelector", "Theme");
+  const selectorCloseLabel = getLangMenuLabelFromMenu(langmenu, language, "menuClose", "Close");
 
   const controls = (
     <>
@@ -134,6 +139,8 @@ export function SearchShellHeader({
           value={activeThemeId}
           onChange={onThemeChange}
           ariaLabel="Theme selector"
+          dialogTitle={themeDialogTitle}
+          closeLabel={selectorCloseLabel}
           icon={themeSelectorIcon}
           themeVarsStyle={themeVarsStyle}
         />
@@ -155,6 +162,8 @@ export function SearchShellHeader({
           onChange={onLanguageChange}
           getLabel={getLanguageLabel}
           ariaLabel="Language selector"
+          dialogTitle={languageDialogTitle}
+          closeLabel={selectorCloseLabel}
           icon={languageSelectorIcon}
           themeVarsStyle={themeVarsStyle}
         />

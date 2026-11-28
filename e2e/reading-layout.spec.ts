@@ -36,12 +36,13 @@ for (const width of NARROW_WIDTHS) {
 
     const panel = main.locator("details").filter({ has: page.locator("summary", { hasText: "Accessibility and reading" }) });
     await panel.locator("summary").click();
-    const voice = panel.getByRole("combobox", { name: "Browser voice" });
-    await voice.selectOption("local-reading-voice");
+    const voice = panel.getByRole("button", { name: "Browser voice", exact: true });
+    await voice.click();
+    await page.getByRole("dialog", { name: "Browser voice" }).getByRole("button", { name: /Browser voice with a very long/ }).click();
     const select = await voice.boundingBox();
     expect(select).not.toBeNull();
     expect(select!.height).toBeGreaterThanOrEqual(44);
-    const arrow = await voice.locator("..").locator("svg").boundingBox();
+    const arrow = await voice.locator("svg").boundingBox();
     expect(arrow).not.toBeNull();
     expect(Math.abs(arrow!.y + arrow!.height / 2 - select!.y - select!.height / 2)).toBeLessThanOrEqual(1);
     await expectNoOverflow(panel);
@@ -68,7 +69,7 @@ for (const width of NARROW_WIDTHS) {
     const focus = page.getByRole("dialog", { name: "Focus mode", exact: true });
     await expect(focus).toBeVisible();
     await focus.locator("summary", { hasText: "Accessibility and reading" }).click();
-    await expect(focus.getByRole("combobox", { name: "Browser voice" })).toHaveValue("local-reading-voice");
+    await expect(focus.getByRole("button", { name: "Browser voice", exact: true })).toContainText("Browser voice with a very long localized name");
     for (const target of ["document", "section"]) {
       for (const action of ["First", "Previous", "Next", "Last"]) {
         await expect(focus.getByRole("button", { name: `${action} ${target}`, exact: true })).toBeInViewport();

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useMarkdownNarration } from "@/features/markdown-narration/model/use-markdown-narration";
 import { sharedPlaybackArbiter } from "@/shared/lib/media-playback";
@@ -26,6 +26,7 @@ beforeEach(() => {
   Object.assign(synthesis, { paused: false });
   vi.stubGlobal("speechSynthesis", synthesis);
   vi.stubGlobal("SpeechSynthesisUtterance", TestUtterance);
+  Element.prototype.scrollIntoView = vi.fn();
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
@@ -128,14 +129,14 @@ it("reads long documents in bounded chunks without dropping text", () => {
   expect(spoken.join(" ")).toBe(text);
 });
 
-it("offers native labelled controls and announces the reading state", () => {
+it("offers labelled controls and announces the reading state", () => {
   function Reader() {
     const controller = useMarkdownNarration({ html: "<p>A readable page.</p>", language: "en" });
     return <NarrationPanel controller={controller} labels={DEFAULT_NARRATION_LABELS} />;
   }
   render(<Reader />);
   fireEvent.click(screen.getByText("Accessibility and reading", { selector: "summary" }));
-  expect(screen.getByRole("combobox", { name: "Browser voice" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Browser voice" })).toBeTruthy();
   fireEvent.change(screen.getByRole("slider", { name: /Speed/ }), { target: { value: "1.5" } });
   fireEvent.click(screen.getByRole("button", { name: "Read document" }));
   expect(synthesis.speak.mock.calls[0]?.[0].rate).toBe(1.5);
@@ -157,7 +158,7 @@ it("does not start when narration is disabled or the browser lacks speech synthe
   expect(synthesis.speak).not.toHaveBeenCalled();
 });
 
-it("keeps the decorated voice selector native, labelled and usable with long voice names", () => {
+it("selects a voice in a labelled modal, restores focus and disables changes during reading", () => {
   const voice = { voiceURI: "en-local", name: "English natural voice with a long descriptive name for document reading", lang: "en-US", localService: true, default: false };
   synthesis.getVoices.mockReturnValue([voice]);
   function Reader() {
@@ -166,12 +167,19 @@ it("keeps the decorated voice selector native, labelled and usable with long voi
   }
   render(<Reader />);
   fireEvent.click(screen.getByText("Accessibility and reading", { selector: "summary" }));
-  const voiceControl = screen.getByRole("combobox", { name: "Browser voice" });
-  expect(voiceControl.tagName).toBe("SELECT");
+  const voiceControl = screen.getByRole("button", { name: "Browser voice" });
+  expect(voiceControl.getAttribute("aria-haspopup")).toBe("dialog");
   const arrow = voiceControl.closest("label")?.querySelector('svg[aria-hidden="true"]');
   expect(arrow).not.toBeNull();
   expect(arrow?.getAttribute("focusable")).toBe("false");
-  fireEvent.change(voiceControl, { target: { value: voice.voiceURI } });
+  fireEvent.click(voiceControl);
+  const dialog = screen.getByRole("dialog", { name: "Browser voice" });
+  expect(dialog.getAttribute("aria-modal")).toBe("true");
+  expect(document.activeElement).toBe(within(dialog).getByRole("button", { name: "Automatic for the document language" }));
+  fireEvent.click(within(dialog).getByRole("button", { name: `${voice.name} (${voice.lang})` }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(document.activeElement).toBe(voiceControl);
+  expect(voiceControl.textContent).toContain(`${voice.name} (${voice.lang})`);
   fireEvent.change(screen.getByRole("slider", { name: /Speed/ }), { target: { value: "1.5" } });
   fireEvent.change(screen.getByRole("slider", { name: /Volume/ }), { target: { value: "0.7" } });
   fireEvent.click(screen.getByRole("button", { name: "Read document" }));
@@ -179,7 +187,33 @@ it("keeps the decorated voice selector native, labelled and usable with long voi
   expect(voiceControl.matches(":disabled")).toBe(true);
   fireEvent.click(screen.getByRole("button", { name: "Stop reading" }));
   expect(voiceControl.matches(":disabled")).toBe(false);
-  expect(screen.getByRole("option", { name: `${voice.name} (${voice.lang})` })).toBeTruthy();
+  fireEvent.click(voiceControl);
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: `${voice.name} (${voice.lang})` }));
+});
+
+it("keeps keyboard focus inside voice choices and returns to the trigger on Escape", () => {
+  const voice = { voiceURI: "en-local", name: "English voice", lang: "en-US", localService: true, default: false };
+  synthesis.getVoices.mockReturnValue([voice]);
+  function Reader() {
+    const controller = useMarkdownNarration({ html: "<p>A readable page.</p>", language: "en" });
+    return <NarrationPanel controller={controller} labels={DEFAULT_NARRATION_LABELS} closeLabel="Close voice selection" />;
+  }
+  render(<Reader />);
+  fireEvent.click(screen.getByText("Accessibility and reading", { selector: "summary" }));
+  const trigger = screen.getByRole("button", { name: "Browser voice" });
+  fireEvent.click(trigger);
+  const dialog = screen.getByRole("dialog", { name: "Browser voice" });
+  const first = within(dialog).getByRole("button", { name: "Close voice selection" });
+  const last = within(dialog).getByRole("button", { name: "English voice (en-US)" });
+  first.focus();
+  fireEvent.keyDown(first, { key: "Tab", shiftKey: true });
+  expect(document.activeElement).toBe(last);
+  fireEvent.keyDown(last, { key: "Tab" });
+  expect(document.activeElement).toBe(first);
+  fireEvent.keyDown(first, { key: "Escape" });
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(document.activeElement).toBe(trigger);
+  expect(trigger.textContent).toContain("Automatic for the document language");
 });
 
 it("normalizes invalid settings and ignores events from a stopped document", () => {

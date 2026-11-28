@@ -97,7 +97,7 @@
 }
 
 /* Side-by-side when containerTop=false (desktop only) */
-@media (min-width: 768px) {
+@media (min-width: 1025px) {
   .wrapper[data-container-top="false"] {
     flex-direction: row;
     align-items: stretch;
@@ -156,13 +156,14 @@
 }
 
 /* Mobile: routes extend full width, centered, stacked, never overflow */
-@media (max-width: 767px) {
+@media (max-width: 1024px) {
   .wrapper {
     flex-direction: column;
     align-items: center;
     overflow: hidden;
     max-width: 100%;
     width: 100%;
+    gap: 12px;
   }
 
   .positionLeft .tocAside,
@@ -177,7 +178,10 @@
   }
 
   .tocAside {
+    box-sizing: border-box;
     margin: 0 auto;
+    padding: 8px;
+    order: -1;
     width: 100%;
     max-width: 100%;
     min-width: 0;
@@ -203,6 +207,15 @@
     overflow-y: auto;
     overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
+    padding-inline: 4px;
+    scrollbar-gutter: stable both-edges;
+  }
+
+  .tocScroll > nav {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
   }
 
   .content {

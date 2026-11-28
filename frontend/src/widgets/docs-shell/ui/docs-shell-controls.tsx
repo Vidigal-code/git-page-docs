@@ -61,6 +61,7 @@ export function DocsShellControls({
   availableLanguages,
   language,
   languageLabelResolver,
+  selectorDialogLabels,
   languageSelectorIcon,
   themeSelectorIcon,
   hideThemeSelector,
@@ -151,6 +152,7 @@ export function DocsShellControls({
           value={selectedVersionValue}
           onChange={onVersionChange}
           ariaLabel={versionLabel}
+          closeLabel={selectorDialogLabels?.close}
           themeVarsStyle={themeVarsStyle}
         />
       )}
@@ -163,6 +165,8 @@ export function DocsShellControls({
           onChange={onLanguageChange}
           getLabel={languageLabelResolver}
           ariaLabel="Language selector"
+          dialogTitle={selectorDialogLabels?.language}
+          closeLabel={selectorDialogLabels?.close}
           themeVarsStyle={themeVarsStyle}
         />
       )}
@@ -174,6 +178,8 @@ export function DocsShellControls({
           value={activeThemeId}
           onChange={onThemeChange}
           ariaLabel="Theme selector"
+          dialogTitle={selectorDialogLabels?.theme}
+          closeLabel={selectorDialogLabels?.close}
           themeVarsStyle={themeVarsStyle}
         />
       )}

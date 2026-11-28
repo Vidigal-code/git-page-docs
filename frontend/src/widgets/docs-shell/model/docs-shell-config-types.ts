@@ -80,8 +80,15 @@ export interface DocsShellAudioConfig {
   audioPopoverStatusLoopOffLabel: string;
 }
 
+interface SelectorDialogLabels {
+  language?: string;
+  theme?: string;
+  close?: string;
+}
+
 /** Theme and navigation controls config */
 export interface DocsShellThemeNavConfig {
+  selectorDialogLabels?: SelectorDialogLabels;
   quickNavigationIcon?: ControlIconConfig;
   focusModeIcon?: ControlIconConfig;
   languageSelectorIcon?: ControlIconConfig;
@@ -105,6 +112,7 @@ export interface DocsShellThemeNavConfig {
 
 /** Base controls props (header, version, theme, nav) */
 export interface DocsShellControlsBaseProps {
+  selectorDialogLabels?: SelectorDialogLabels;
   versionSelectorIcon?: ControlIconConfig;
   quickNavigationIcon?: ControlIconConfig;
   focusModeIcon?: ControlIconConfig;

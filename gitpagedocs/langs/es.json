@@ -14,6 +14,8 @@
     "footerLabel": "Proyecto",
     "menuOpen": "Menú",
     "menuClose": "Cerrar",
+    "languageSelector": "Idioma",
+    "themeSelector": "Tema",
     "backgroundAnimationPause": "Pausar animación de fondo",
     "backgroundAnimationResume": "Reanudar animación de fondo",
     "showMenu": "Abrir menú",

@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { installFlowerWebmRoute } from "./fixtures/serve-flower-webm";
 
 const DEMO_URL = "/v/0.0.17/?lang=en&menu=en&id=50";
 const GEOMETRY_TOLERANCE = 2;
@@ -48,6 +49,7 @@ test("expanded HTML keeps its selected file and embedded form state", async ({ p
 });
 
 test("expanded video keeps its selected source and playback position", async ({ page, isMobile }) => {
+  await installFlowerWebmRoute(page);
   if (isMobile) await page.setViewportSize({ width: 320, height: 882 });
   const main = await openExample(page);
   await main.getByRole("navigation", { name: "Pages", exact: true }).nth(2).getByRole("button", { name: "Next page", exact: true }).click();
@@ -55,6 +57,7 @@ test("expanded video keeps its selected source and playback position", async ({ 
   await expect(video).toHaveAttribute("src", /flower\.webm$/);
   await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.readyState)).toBeGreaterThanOrEqual(2);
   await video.evaluate((element: HTMLVideoElement) => { element.currentTime = 1; });
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeCloseTo(1, 1);
   await main.getByRole("button", { name: "Show menu", exact: true }).nth(2).click();
   const dialog = page.getByRole("region", { name: "Close", exact: true });
   await expectExpandedViewport(page, dialog);
@@ -63,6 +66,7 @@ test("expanded video keeps its selected source and playback position", async ({ 
   await expect(expanded).toHaveAttribute("src", /flower\.webm$/);
   expect(await expanded.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeCloseTo(1, 1);
   await expanded.evaluate((element: HTMLVideoElement) => { element.currentTime = 2; });
+  await expect.poll(() => expanded.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeCloseTo(2, 1);
   await dialog.getByRole("button", { name: "Close", exact: true }).click();
   expect(await video.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeCloseTo(2, 1);
 });

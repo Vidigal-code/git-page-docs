@@ -8,7 +8,7 @@ interface ApiKeyFormProps {
     /** Persistence is owned by the parent drawer (encrypted vault), so the
      * form just reports the chosen provider + key. */
     onSave: (providerAndModel: string, key: string) => void;
-    labels?: any;
+    labels?: Readonly<Record<string, string>>;
 }
 
 /** "provider:model" with a model the catalog still serves (a retired one becomes the default). */
@@ -54,6 +54,7 @@ export const ApiKeyForm: React.FC<ApiKeyFormProps> = ({ onSave, labels }) => {
                 <div className={styles.providerSelect} data-testid="drawer-provider-select">
                     <DropdownSelector
                         label={providerPickerName}
+                        closeLabel={labels?.aiChatCloseBtnAriaLabel}
                         options={options}
                         selectedId={provider}
                         onSelect={setProvider}

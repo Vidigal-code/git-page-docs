@@ -52,7 +52,7 @@ PDF actions use icons by default. Configure \`site.icons.PdfDownload\` (\`LuDown
 
 ## Route and menu example
 
-In \`gitpagedocs/docs/versions/0.0.30/config.json\`, keep route and menu arrays at the top level:
+In \`gitpagedocs/docs/versions/0.0.31/config.json\`, keep route and menu arrays at the top level:
 
 \`\`\`json
 {
@@ -61,9 +61,9 @@ In \`gitpagedocs/docs/versions/0.0.30/config.json\`, keep route and menu arrays 
     "title": { "en": "Project guide (English)", "pt": "Guia do projeto (inglês)", "es": "Guía del proyecto (inglés)" },
     "pdf": {
       "pathPdf": {
-        "en": "gitpagedocs/docs/versions/0.0.30/en/gitpagedocs-project-guide.pdf",
-        "pt": "gitpagedocs/docs/versions/0.0.30/en/gitpagedocs-project-guide.pdf",
-        "es": "gitpagedocs/docs/versions/0.0.30/en/gitpagedocs-project-guide.pdf"
+        "en": "gitpagedocs/docs/versions/0.0.31/en/gitpagedocs-project-guide.pdf",
+        "pt": "gitpagedocs/docs/versions/0.0.31/en/gitpagedocs-project-guide.pdf",
+        "es": "gitpagedocs/docs/versions/0.0.31/en/gitpagedocs-project-guide.pdf"
       },
       "previewEnabled": true,
       "downloadEnabled": true,
@@ -155,7 +155,7 @@ Git Page Docs separates the documentation files from the viewer. Install the CLI
 
 ## Requirements and installation
 
-Use Node.js 20 or newer. Git is needed for publishing; GitHub CLI is needed when asking the CLI to configure Pages automatically.
+Use Node.js 20 or newer for the CLI, MCP server and shared tools. Developing or building the runtime/frontend requires Node.js 20.9 or newer. Git is needed for publishing; GitHub CLI is needed when asking the CLI to configure Pages automatically.
 
 \`\`\`bash
 npm install --save-dev @gitpagedocs/cli
@@ -232,6 +232,36 @@ Markdown uses a reading surface consistent with its surrounding card in document
 Fenced code blocks with a supported language, such as JSON, use Shiki syntax highlighting. Token colors follow the active theme and remain readable against the code surface. Blocks without a language or with an unsupported language remain readable plain text; very large blocks may also remain plain text to keep the reader responsive. Copy and download keep the original Markdown.
 
 Complete reference of CLI options, configuration keys, and runtime features.
+
+## Mermaid diagrams
+
+Since 0.0.31, fenced blocks marked with \`mermaid\` render diagrams in Markdown pages, focus mode and Markdown previews in the Source code viewer. The renderer loads only in the browser when a diagram is present. Diagrams follow the active light or dark mode; copying or downloading the page preserves the original Mermaid source.
+
+Add \`accTitle\` and \`accDescr\` to provide an accessible title and description. This flowchart shows a simple documentation workflow:
+
+\`\`\`mermaid
+flowchart TD
+    accTitle: Documentation workflow
+    accDescr: Write a Markdown page, review it, then publish the documentation.
+    Write[Write Markdown] --> Review[Review the page]
+    Review --> Publish[Publish documentation]
+\`\`\`
+
+Sequence diagrams use the same fence:
+
+\`\`\`mermaid
+sequenceDiagram
+    accTitle: Reading a diagram
+    accDescr: The reader opens a Markdown page and the viewer displays its diagram.
+    participant Reader
+    participant Viewer
+    Reader->>Viewer: Open the Markdown page
+    Viewer-->>Reader: Show the diagram
+\`\`\`
+
+The viewer uses Mermaid strict security: diagram click actions and callbacks are disabled, and diagram declarations cannot relax the security policy or rendering limits. Keep each block within 50,000 characters; flowcharts also have a limit of 500 edges. If syntax is invalid, a limit is exceeded or rendering fails, the original block remains readable as code. Correct its source or split a large diagram into smaller blocks. Existing Markdown without Mermaid fences keeps its rendering.
+
+See the [Mermaid syntax reference](https://mermaid.js.org/intro/syntax-reference.html) for other diagram types. Test the diagram in the documentation page, focus mode, both color modes and a narrow viewport.
 
 ## Command line
 

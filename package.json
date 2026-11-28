@@ -1,11 +1,11 @@
 {
   "name": "gitpagedocs-monorepo",
-  "version": "0.0.30",
+  "version": "0.0.31",
   "private": true,
   "description": "Workspace root for Git Page Docs — frontend (Next.js viewer), cli (published `gitpagedocs`), mcp, and tools (shared core).",
   "packageManager": "pnpm@10.33.2",
   "engines": {
-    "node": ">=20"
+    "node": ">=20.9.0"
   },
   "workspaces": [
     "frontend",
@@ -63,6 +63,14 @@
     "url": "https://github.com/Vidigal-code/git-page-docs/issues"
   },
   "homepage": "https://vidigal-code.github.io/git-page-docs/",
+  "pnpm": {
+    "overrides": {
+      "next>postcss": "8.5.23",
+      "next>sharp": "0.35.5",
+      "gray-matter>js-yaml": "3.15.2",
+      "mermaid>katex": "0.18.2"
+    }
+  },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.5",
     "@gitpagedocs/mcp": "workspace:*",
@@ -76,11 +84,11 @@
     "@vitest/coverage-v8": "^4.1.8",
     "cross-env": "^7.0.3",
     "eslint": "^9.20.1",
-    "eslint-config-next": "^15.1.7",
+    "eslint-config-next": "^15.5.29",
     "gray-matter": "^4.0.3",
     "jsdom": "^30.1.1",
     "marked": "^15.0.7",
-    "next": "^15.1.7",
+    "next": "^15.5.29",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-icons": "^5.4.0",

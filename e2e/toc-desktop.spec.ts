@@ -5,7 +5,6 @@ const TALL_VIEWPORT_HEIGHT = 1200;
 const GEOMETRY_TOLERANCE_PX = 1;
 const DESKTOP_WIDTH = 1280;
 const DESKTOP_BREAKPOINT = 1025;
-const SIDE_BY_SIDE_BREAKPOINT = 768;
 const READING_BAND_TOP = 100;
 const SHORT_VIEWPORT_HEIGHT = 480;
 const LONG_DOCUMENT_ID = 13;
@@ -22,7 +21,7 @@ function isGuideEntryVisible(link: HTMLElement): boolean {
 }
 
 
-test("desktop table of contents fits its entries without changing smaller layouts", async ({ page }, testInfo) => {
+test("desktop table of contents fits its entries and stacks above content on smaller screens", async ({ page }, testInfo) => {
   await page.goto("/?lang=en&menu=en&id=2", { waitUntil: "domcontentloaded" });
   const aside = page.getByRole("complementary", { name: "Table of contents", exact: true });
   await expect(aside).toBeVisible();
@@ -68,16 +67,10 @@ test("desktop table of contents fits its entries without changing smaller layout
     expect(measurement.asidePosition).toBe("static");
     expect(measurement.linkPosition).toBe("static");
     expect(measurement.indicatorContent).toBe("none");
-    if (measurement.width < SIDE_BY_SIDE_BREAKPOINT) {
-      expect(measurement.direction).toBe("column");
-      expect(measurement.linkPadding).toBe("6.4px 12px");
-      expect(Math.abs(measurement.asideWidth - measurement.wrapperWidth)).toBeLessThanOrEqual(GEOMETRY_TOLERANCE_PX);
-      expect(Math.abs(measurement.asideHeight - measurement.intrinsicHeight)).toBeLessThanOrEqual(GEOMETRY_TOLERANCE_PX);
-    } else {
-      expect(measurement.direction).toBe("row");
-      expect(measurement.linkPadding).toBe("4px 0px");
-      expect(Math.abs(measurement.asideHeight - measurement.wrapperHeight)).toBeLessThanOrEqual(GEOMETRY_TOLERANCE_PX);
-    }
+    expect(measurement.direction).toBe("column");
+    expect(measurement.linkPadding).toBe("6.4px 12px");
+    expect(Math.abs(measurement.asideWidth - measurement.wrapperWidth)).toBeLessThanOrEqual(GEOMETRY_TOLERANCE_PX);
+    expect(Math.abs(measurement.asideHeight - measurement.intrinsicHeight)).toBeLessThanOrEqual(GEOMETRY_TOLERANCE_PX);
   }
 });
 

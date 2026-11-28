@@ -3,6 +3,17 @@
 All notable changes to Git Page Docs are documented here. Versions follow semver and count from the
 0.0.1 baseline below.
 
+## 0.0.31 - 2026-11-28 - Mermaid diagrams and responsive reading controls
+
+- Render Mermaid fenced code blocks in documentation pages, focus mode and source-viewer Markdown previews.
+- Load the diagram renderer only in the browser and adapt diagrams to the active light or dark mode.
+- Enforce strict diagram security with disabled click actions and callbacks, protected configuration, and limits of 50,000 source characters per block and 500 flowchart edges.
+- Keep invalid or oversized diagrams readable as source code; preserve the original Markdown when copying or downloading.
+- Center and stack reading controls on narrow screens, and choose browser voices in a centered dialog with a dimmed backdrop.
+- Center mobile document navigation and reduce gaps around breadcrumbs, content and the footer while keeping controls clear of the text.
+- Update compatible runtime dependencies and security patches; the frontend runtime requires Node.js 20.9 or later.
+- Add accessible flowchart and sequence examples in English, Portuguese and Spanish. Update packages and documentation to 0.0.31 while retaining earlier versions.
+
 ## 0.0.30 - 2026-11-24 - Unicode source files and repository tree navigation
 
 - Decode UTF-16LE and UTF-16BE source files marked with a BOM through the native text decoder, preserving UTF-8 as the default.

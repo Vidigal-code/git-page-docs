@@ -453,7 +453,7 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
     exclusivePlayback: data.config.site.mediaExclusivePlayback !== false,
   });
   const accessibilityControls = narrationEnabled ? (
-    <NarrationPanel controller={narration} labels={resolveNarrationLabels(data.config.site.langmenu, language)} />
+    <NarrationPanel controller={narration} labels={resolveNarrationLabels(data.config.site.langmenu, language)} closeLabel={labels.menuCloseLabel} />
   ) : undefined;
   const docsLockIconConfig = useMemo(
     () => resolveDocsLockIconConfig(data.config.site, activeLayout?.mode ?? "dark", getBasePath()),

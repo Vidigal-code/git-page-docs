@@ -1,12 +1,12 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { FiVolume2 } from "@react-icons/all-files/fi/FiVolume2";
 import { FiPlay } from "@react-icons/all-files/fi/FiPlay";
 import { FiPause } from "@react-icons/all-files/fi/FiPause";
 import { FiSquare } from "@react-icons/all-files/fi/FiSquare";
 import { FiChevronDown } from "@react-icons/all-files/fi/FiChevronDown";
-import { NativeSelect } from "@/shared/ui/native-select";
+import { SelectionDialog } from "@/shared/ui/selection-dialog";
 import type { NarrationController } from "../model/use-markdown-narration";
 import type { NarrationLabels } from "../model/narration-labels";
 import { NARRATION_RATE, NARRATION_VOLUME } from "../model/narration-settings";
@@ -15,9 +15,59 @@ import styles from "./narration-panel.module.css";
 interface NarrationPanelProps {
   controller: NarrationController;
   labels: NarrationLabels;
+  closeLabel?: string;
 }
 
-export function NarrationPanel({ controller, labels }: Readonly<NarrationPanelProps>): ReactNode {
+interface NarrationVoiceSelectorProps extends NarrationPanelProps {
+  id: string;
+}
+
+function NarrationVoiceSelector({ controller, labels, closeLabel, id }: Readonly<NarrationVoiceSelectorProps>): ReactNode {
+  const [isOpen, setIsOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const options = [
+    { id: "", label: labels.narrationAutomaticVoice },
+    ...controller.voices.map((voice) => ({ id: voice.voiceURI, label: `${voice.name} (${voice.lang})` })),
+  ];
+  const selectedLabel = options.find((option) => option.id === controller.voiceUri)?.label ?? labels.narrationAutomaticVoice;
+  const closeDialog = (): void => {
+    setIsOpen(false);
+    triggerRef.current?.focus();
+  };
+  const selectVoice = (voiceUri: string): void => {
+    controller.setVoiceUri(voiceUri);
+    closeDialog();
+  };
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        id={id}
+        type="button"
+        className={styles.voiceTrigger}
+        aria-label={labels.narrationVoice}
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen(true)}
+      >
+        <span>{selectedLabel}</span>
+        <FiChevronDown aria-hidden="true" focusable="false" />
+      </button>
+      {isOpen && (
+        <SelectionDialog
+          title={labels.narrationVoice}
+          closeLabel={closeLabel}
+          options={options}
+          selectedId={controller.voiceUri}
+          onSelect={selectVoice}
+          onClose={closeDialog}
+        />
+      )}
+    </>
+  );
+}
+
+export function NarrationPanel({ controller, labels, closeLabel }: Readonly<NarrationPanelProps>): ReactNode {
   const id = useId();
   const active = controller.status === "speaking" || controller.status === "paused";
   const statuses = {
@@ -45,12 +95,9 @@ export function NarrationPanel({ controller, labels }: Readonly<NarrationPanelPr
         <div className={styles.content}>
           <fieldset className={styles.settings} disabled={active} aria-describedby={`${id}-hint`}>
             <legend className={styles.legend}>{labels.narrationTitle}</legend>
-            <label className={styles.voice} htmlFor={`${id}-voice`}>
+            <label htmlFor={`${id}-voice`}>
               <span className={styles.labelText}>{labels.narrationVoice}</span>
-                <NativeSelect id={`${id}-voice`} value={controller.voiceUri} onChange={(event) => controller.setVoiceUri(event.target.value)}>
-                  <option value="">{labels.narrationAutomaticVoice}</option>
-                  {controller.voices.map((voice) => <option key={voice.voiceURI} value={voice.voiceURI}>{voice.name} ({voice.lang})</option>)}
-                </NativeSelect>
+              <NarrationVoiceSelector id={`${id}-voice`} controller={controller} labels={labels} closeLabel={closeLabel} />
             </label>
             <label htmlFor={`${id}-rate`}>
               <span className={styles.labelText}>{labels.narrationRate} <span className={styles.value}>{controller.rate}×</span></span>

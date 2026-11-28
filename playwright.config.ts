@@ -13,7 +13,7 @@ const PORT = Number(process.env.PORT) || 3000;
 const GUIDE_PORT = PORT + 1;
 const BASE_URL = `http://localhost:${PORT}`;
 const GUIDE_BASE_URL = `http://localhost:${GUIDE_PORT}`;
-const GUIDE_SPEC = /(?:introduction-guide(?:-numerals)?|search-shell-mobile-controls|markdown-source-preview|theme-background-performance)\.spec\.ts/;
+const GUIDE_SPEC = /(?:introduction-guide(?:-numerals)?|search-shell-mobile-controls|markdown-source-preview|markdown-diagrams-source|theme-background-performance)\.spec\.ts/;
 const DOCS_FIXTURE_DIRECTORY = prepareRepositoryLinksFixture();
 const NEXT_COMMAND = `node "${path.resolve("node_modules/next/dist/bin/next")}" dev "${path.resolve("frontend")}"`;
 
@@ -23,7 +23,9 @@ const MOBILE = devices["Pixel 5"];
 /** Shared by both dev servers; specs navigate from the site root. */
 const SERVER_DEFAULTS = {
   reuseExistingServer: !process.env.CI,
-  timeout: 180_000,
+  // Both dev servers compile separately on a cold checkout; the guide route
+  // took about five minutes during the browser startup regression run.
+  timeout: 360_000,
   stdout: "ignore",
   stderr: "pipe",
 } as const;

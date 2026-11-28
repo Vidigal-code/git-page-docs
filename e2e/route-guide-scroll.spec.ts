@@ -1,13 +1,16 @@
 import { expect, test } from "@playwright/test";
 
 const VIEWPORT_HEIGHT = 900;
-const MINIMUM_SCROLLBAR_GAP = 24;
+const MINIMUM_MOBILE_SCROLLBAR_GAP = 4;
+const MAXIMUM_MOBILE_SCROLLBAR_GAP = 16;
+const MINIMUM_DESKTOP_SCROLLBAR_GAP = 24;
 const MAXIMUM_SCROLLBAR_WIDTH = 4;
+const MAXIMUM_MOBILE_SCROLLBAR_GUTTER = 2 * MAXIMUM_SCROLLBAR_WIDTH;
 const MAXIMUM_THUMB_OPACITY = 0.5;
 const MAXIMUM_HORIZONTAL_OVERFLOW = 1;
 
 for (const width of [390, 1280]) {
-  test(`document guide has a spacious, subtle scrollbar at ${width}px`, async ({ page }) => {
+  test(`document guide keeps a subtle scrollbar and navigable links at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: VIEWPORT_HEIGHT });
     await page.goto("/?menu=en&id=13&theme=rose-dark&modetheme=dark", { waitUntil: "domcontentloaded" });
     const guide = page.getByRole("navigation", { name: "Table of contents", exact: true });
@@ -36,11 +39,16 @@ for (const width of [390, 1280]) {
       };
     });
     expect(geometry.verticalOverflow).toBeGreaterThan(0);
-    expect(geometry.gap).toBeGreaterThanOrEqual(MINIMUM_SCROLLBAR_GAP);
+    if (width <= 1024) {
+      expect(geometry.gap).toBeGreaterThanOrEqual(MINIMUM_MOBILE_SCROLLBAR_GAP);
+      expect(geometry.gap).toBeLessThanOrEqual(MAXIMUM_MOBILE_SCROLLBAR_GAP);
+    } else {
+      expect(geometry.gap).toBeGreaterThanOrEqual(MINIMUM_DESKTOP_SCROLLBAR_GAP);
+    }
     expect(geometry.horizontalOverflow).toBeLessThanOrEqual(MAXIMUM_HORIZONTAL_OVERFLOW);
     expect(geometry.scrollbarWidth).toBeGreaterThan(0);
     expect(geometry.scrollbarWidth).toBeLessThanOrEqual(MAXIMUM_SCROLLBAR_WIDTH);
-    expect(geometry.scrollbarGutter).toBeLessThanOrEqual(MAXIMUM_SCROLLBAR_WIDTH);
+    expect(geometry.scrollbarGutter).toBeLessThanOrEqual(width <= 1024 ? MAXIMUM_MOBILE_SCROLLBAR_GUTTER : MAXIMUM_SCROLLBAR_WIDTH);
     expect(geometry.thumbOpacity).toBeGreaterThan(0);
     expect(geometry.thumbOpacity).toBeLessThan(MAXIMUM_THUMB_OPACITY);
     expect(geometry.trackOpacity).toBe(0);

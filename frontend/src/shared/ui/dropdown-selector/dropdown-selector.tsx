@@ -26,6 +26,8 @@ function fitMenuToViewport(menu: HTMLDivElement): void {
 interface DropdownSelectorProps {
   /** Accessible name for the trigger, the dropdown list and the small-screen dialog. */
   label: string;
+  dialogTitle?: string;
+  closeLabel?: string;
   options: ReadonlyArray<DropdownSelectorOption>;
   selectedId: string;
   onSelect: (id: string) => void;
@@ -46,6 +48,8 @@ function supportsHover(): boolean {
  */
 export function DropdownSelector({
   label,
+  dialogTitle,
+  closeLabel,
   options,
   selectedId,
   onSelect,
@@ -198,7 +202,8 @@ export function DropdownSelector({
 
       {isOpen && isSmallScreen && (
         <SelectionDialog
-          title={label}
+          title={dialogTitle ?? label}
+          closeLabel={closeLabel}
           options={options}
           selectedId={selectedId}
           onSelect={selectOption}

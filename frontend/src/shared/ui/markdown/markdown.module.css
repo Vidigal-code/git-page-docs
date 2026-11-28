@@ -147,6 +147,37 @@
   word-break: normal;
 }
 
+.content [data-markdown-diagram] {
+  min-width: 0;
+  margin-bottom: 16px;
+}
+
+.content [data-markdown-diagram-image] {
+  max-width: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.content [data-markdown-diagram-image]:empty {
+  display: none;
+}
+
+.content [data-markdown-diagram-image] > svg {
+  display: block;
+  margin-inline: auto;
+}
+
+.content [data-markdown-diagram] > details,
+.content [data-markdown-diagram] > details > pre {
+  margin: 8px 0 0;
+}
+
+.content [data-markdown-diagram] > details > summary {
+  width: fit-content;
+  color: var(--markdown-muted, var(--text-secondary));
+  cursor: pointer;
+}
+
 .content kbd {
   border: 1px solid var(--card-border);
   border-bottom-width: 2px;

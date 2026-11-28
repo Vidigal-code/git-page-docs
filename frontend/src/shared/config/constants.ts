@@ -8,7 +8,7 @@ export const PROJECT_FOOTER_URL = "https://github.com/Vidigal-code/git-page-docs
 export const THEME_URL_PARAM = "theme";
 
 /** Below this width selector controls open as a centered modal instead of a dropdown or native select. */
-export const SMALL_SCREEN_MEDIA_QUERY = "(max-width: 640px)";
+export const SMALL_SCREEN_MEDIA_QUERY = "(max-width: 768px)";
 
 /** Base path for gitpagedocs config files. */
 export const CONFIG_BASE = "gitpagedocs/config";

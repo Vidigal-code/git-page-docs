@@ -3,7 +3,9 @@ import { MARKDOWN_GUIDE_ROUTE_ID } from "./fixtures/markdown-site-config";
 
 const VIEWPORT_HEIGHT = 860;
 const MAX_OVERFLOW_PX = 1;
-const BREADCRUMB_SPACING = "28px";
+const DESKTOP_BREADCRUMB_SPACING = "28px";
+const MOBILE_BREADCRUMB_SPACING = "8px";
+const COMPACT_VIEWPORT_MAX_WIDTH = 1024;
 
 for (const width of [280, 320, 344, 390, 768, 1280]) {
   test(`configured Markdown targets remain navigable without overflow at ${width}px`, async ({ page }) => {
@@ -33,7 +35,8 @@ for (const width of [280, 320, 344, 390, 768, 1280]) {
     await expect(page.locator("article details")).toHaveAttribute("open", "");
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
     const breadcrumb = page.getByRole("main").getByRole("navigation", { name: "Breadcrumb", exact: true });
-    await expect(breadcrumb).toHaveCSS("margin-top", BREADCRUMB_SPACING);
-    await expect(breadcrumb).toHaveCSS("margin-bottom", BREADCRUMB_SPACING);
+    const spacing = width <= COMPACT_VIEWPORT_MAX_WIDTH ? MOBILE_BREADCRUMB_SPACING : DESKTOP_BREADCRUMB_SPACING;
+    await expect(breadcrumb).toHaveCSS("margin-top", spacing);
+    await expect(breadcrumb).toHaveCSS("margin-bottom", spacing);
   });
 }

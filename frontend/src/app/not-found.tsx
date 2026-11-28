@@ -258,6 +258,7 @@ function useNotFoundShell() {
 
   const header = (backgroundControl: ReactNode) => (
     <SearchShellHeader
+      langmenu={siteConfig.langmenu}
       additionalControls={backgroundControl}
       languageSelectorIcon={resolveControlIcon(siteConfig, { name: "LanguageSelector", mode: activeLayout?.mode ?? "dark" })}
       themeSelectorIcon={resolveControlIcon(siteConfig, { name: "ThemeSelector", mode: activeLayout?.mode ?? "dark" })}

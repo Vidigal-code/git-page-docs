@@ -9,6 +9,7 @@ import { expectContinuousSurface, expectHighlightedCode, expectReadableMarkdown 
 const THEME_DIRECTORY = path.resolve("gitpagelayouts/templates");
 const THEMES_PER_BATCH = 31;
 const THEME_BATCH_TIMEOUT_MS = 180_000;
+const SELECTOR_DIALOG_MAX_WIDTH = 768;
 const THEMES = readdirSync(THEME_DIRECTORY)
   .filter((file) => file.endsWith(".json"))
   .map((file) => JSON.parse(readFileSync(path.join(THEME_DIRECTORY, file), "utf8")) as ThemeTemplate);
@@ -18,7 +19,9 @@ async function selectTheme(page: Page, theme: ThemeTemplate): Promise<void> {
   const width = page.viewportSize()?.width ?? 1280;
   if (width < 1024) await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page.getByRole("button", { name: "Theme selector", exact: true }).filter({ visible: true }).first().click();
-  const choices = page.getByRole(width <= 640 ? "dialog" : "list", { name: "Theme selector", exact: true });
+  const choices = width <= SELECTOR_DIALOG_MAX_WIDTH
+    ? page.getByRole("dialog", { name: "Theme", exact: true })
+    : page.getByRole("list", { name: "Theme selector", exact: true });
   await choices.getByRole("button", { name: theme.name, exact: true }).click();
   await expect.poll(() => new URL(page.url()).searchParams.get("theme")).toBe(theme.id);
   if (width < 1024) await page.getByRole("complementary").filter({ visible: true }).getByRole("button", { name: "Close", exact: true }).click();

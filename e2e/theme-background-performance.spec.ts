@@ -55,11 +55,12 @@ async function expectStationary(particles: Locator): Promise<void> {
   await expect.poll(() => particles.evaluateAll(elements => elements.every(element =>
     element.getAnimations().every(animation => animation.playState === "paused"),
   ))).toBe(true);
-  const before = await particleStyles(particles);
-  await particles.evaluateAll(async (_elements, duration) => {
+  const visible = particles.filter({ visible: true });
+  const before = await particleStyles(visible);
+  await visible.evaluateAll(async (_elements, duration) => {
     await new Promise(resolve => setTimeout(resolve, duration));
   }, SAMPLE_DURATION_MS);
-  expect(await particleStyles(particles)).toEqual(before);
+  expect(await particleStyles(visible)).toEqual(before);
 }
 
 test("particles move without per-frame style writes and pause/resume without resetting", async ({ page }) => {
@@ -197,6 +198,7 @@ test("auto density pauses surplus particles and resumes their phase when a folda
   await clickGuideControl(page, "Pause guide animations");
   await page.setViewportSize(folded);
   await page.setViewportSize(unfolded);
+  await expect(particles.filter({ visible: true })).toHaveCount(DESKTOP_PARTICLE_BUDGET);
   await expectStationary(particles);
   await animation.dispose();
 });

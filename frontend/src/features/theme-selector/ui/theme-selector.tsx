@@ -15,6 +15,8 @@ interface ThemeSelectorProps {
   onChange: (themeId: string) => void;
   className?: string;
   ariaLabel?: string;
+  dialogTitle?: string;
+  closeLabel?: string;
   icon?: ControlIconConfig;
   /** Theme CSS variables forwarded to the small-screen modal (portaled to <body>). */
   themeVarsStyle?: React.CSSProperties;
@@ -31,12 +33,16 @@ export function ThemeSelector({
   onChange,
   className,
   ariaLabel,
+  dialogTitle,
+  closeLabel,
   icon,
   themeVarsStyle,
 }: Readonly<ThemeSelectorProps>) {
   return (
     <DropdownSelector
       label={ariaLabel ?? "Theme selector"}
+      dialogTitle={dialogTitle}
+      closeLabel={closeLabel}
       options={layouts.map((layout) => ({ id: layout.id, label: layout.name }))}
       selectedId={value}
       onSelect={onChange}

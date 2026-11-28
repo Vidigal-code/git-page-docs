@@ -73,6 +73,10 @@
 }
 
 @media (max-width: 1024px) {
+  .breadcrumb {
+    margin-block: 8px;
+  }
+
   .list {
     justify-content: center;
     text-align: center;

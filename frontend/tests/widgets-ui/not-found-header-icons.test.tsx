@@ -1,5 +1,5 @@
 ﻿// @vitest-environment jsdom
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import NotFound from "@/app/not-found";
 import { RepositorySearchScreen } from "@/page-slices/docs-route/ui/repository-search-screen";
@@ -92,6 +92,28 @@ it("uses default icons on a non-repository not-found page", () => {
   render(<NotFound />);
   expect(screen.getByText("404")).toBeTruthy();
   expectIconControls();
+});
+
+it("uses configured modal labels on the not-found page", async () => {
+  window.history.replaceState({}, "", "/missing/?theme=motion-dark");
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: query.includes("max-width"), media: query, addEventListener: vi.fn(), removeEventListener: vi.fn(),
+  }));
+  Element.prototype.scrollIntoView = vi.fn();
+  serveOfficialSite({
+    name: "Localized fallback",
+    langmenu: { en: { languageSelector: "Choose language", themeSelector: "Choose theme", menuClose: "Dismiss choices" } },
+  });
+  render(<NotFound />);
+  await screen.findByRole("link", { name: "Localized fallback" });
+  fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+  const drawer = screen.getByRole("complementary");
+  fireEvent.click(within(drawer).getByRole("button", { name: "Language selector" }));
+  const languageDialog = screen.getByRole("dialog", { name: "Choose language" });
+  fireEvent.click(within(languageDialog).getByRole("button", { name: "Dismiss choices" }));
+  fireEvent.click(within(drawer).getByRole("button", { name: "Theme selector" }));
+  const themeDialog = screen.getByRole("dialog", { name: "Choose theme" });
+  expect(within(themeDialog).getByRole("button", { name: "Dismiss choices" })).toBeTruthy();
 });
 
 it.each(["introduction guide", "not found"] as const)("uses the active light mode for the %s brand image", async (page) => {

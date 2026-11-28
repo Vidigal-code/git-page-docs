@@ -7,7 +7,7 @@ afterEach(cleanup);
 it("keeps Tab navigation inside the selection dialog in both directions", () => {
   Element.prototype.scrollIntoView = vi.fn();
   render(<SelectionDialog title="Language" options={[{ id: "en", label: "English" }, { id: "pt", label: "Português" }]} selectedId="pt" onSelect={vi.fn()} onClose={vi.fn()} />);
-  const first = screen.getByRole("button", { name: "English" });
+  const first = screen.getByRole("button", { name: "Close" });
   const last = screen.getByRole("button", { name: "Português" });
   last.focus();
   fireEvent.keyDown(last, { key: "Tab" });

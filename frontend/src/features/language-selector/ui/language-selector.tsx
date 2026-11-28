@@ -12,6 +12,8 @@ interface LanguageSelectorProps {
   onChange: (lang: LanguageCode) => void;
   className?: string;
   ariaLabel?: string;
+  dialogTitle?: string;
+  closeLabel?: string;
   icon?: ControlIconConfig;
   /** Theme CSS variables forwarded to the small-screen modal (portaled to <body>). */
   themeVarsStyle?: React.CSSProperties;
@@ -28,13 +30,17 @@ export function LanguageSelector({
   onChange,
   className,
   ariaLabel,
+  dialogTitle,
+  closeLabel,
   icon,
   themeVarsStyle,
 }: Readonly<LanguageSelectorProps>) {
   return (
     <DropdownSelector
       label={ariaLabel ?? "Language"}
-      options={languages.map((lang) => ({ id: lang, label: getLabel(lang) }))}
+      dialogTitle={dialogTitle}
+      closeLabel={closeLabel}
+      options={languages.map((lang) => ({ id: lang, label: getLabel(lang), prefix: lang.toUpperCase() }))}
       selectedId={value}
       onSelect={(lang) => onChange(lang as LanguageCode)}
       className={className}

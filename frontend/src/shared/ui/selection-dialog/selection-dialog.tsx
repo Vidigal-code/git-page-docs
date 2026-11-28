@@ -1,17 +1,21 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
+import { FiCheck } from "@react-icons/all-files/fi/FiCheck";
+import { FiX } from "@react-icons/all-files/fi/FiX";
 import styles from "./selection-dialog.module.css";
 
 export interface SelectionDialogOption {
   id: string;
   label: string;
+  prefix?: string;
 }
 
 interface SelectionDialogProps {
   /** Visible dialog heading, also used as the accessible name. */
   title: string;
+  closeLabel?: string;
   options: ReadonlyArray<SelectionDialogOption>;
   selectedId: string;
   onSelect: (id: string) => void;
@@ -32,15 +36,19 @@ function containKeyboardFocus(dialog: HTMLDialogElement, event: KeyboardEvent): 
   }
 }
 
+function closeModal(dialog: HTMLDialogElement | null): void {
+  if (!dialog?.open) return;
+  if (typeof dialog.close === "function") dialog.close();
+  else dialog.removeAttribute("open");
+}
+
 /**
- * Centered, theme-aware selection modal for small screens. Portaled to <body>
- * so transformed ancestors (e.g. the sliding mobile drawer) cannot capture the
- * fixed overlay and knock the dialog off-center; `themeVarsStyle` re-applies
- * the shell's theme tokens across the portal boundary, so the surface follows
- * the active theme exactly like the focus-mode overlay.
+ * A native modal keeps selectors above drawers and other open dialogs.
+ * Theme variables cross the portal boundary with the dialog surface.
  */
 export function SelectionDialog({
   title,
+  closeLabel = "Close",
   options,
   selectedId,
   onSelect,
@@ -48,14 +56,32 @@ export function SelectionDialog({
   themeVarsStyle,
 }: SelectionDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeDialog = useCallback(() => {
+    closeModal(dialogRef.current);
+    onClose();
+  }, [onClose]);
+  const selectOption = (id: string): void => {
+    closeModal(dialogRef.current);
+    onSelect(id);
+  };
 
   // Land keyboard and screen-reader focus on the current choice so the list
   // scrolls to it even with many options.
   useEffect(() => {
-    const current = dialogRef.current?.querySelector<HTMLButtonElement>("[aria-current]");
-    const target = current ?? dialogRef.current?.querySelector<HTMLButtonElement>("button");
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const previousOverflow = document.body.style.overflow;
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
+    document.body.style.overflow = "hidden";
+    const current = dialog.querySelector<HTMLButtonElement>("[aria-current]");
+    const target = current ?? dialog.querySelector<HTMLButtonElement>("button");
     target?.focus();
     target?.scrollIntoView({ block: "nearest" });
+    return () => {
+      closeModal(dialog);
+      document.body.style.overflow = previousOverflow;
+    };
   }, []);
 
   useEffect(() => {
@@ -63,7 +89,7 @@ export function SelectionDialog({
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
-        onClose();
+        closeDialog();
       }
       if (event.key === "Tab" && dialogRef.current) {
         containKeyboardFocus(dialogRef.current, event);
@@ -71,40 +97,46 @@ export function SelectionDialog({
     };
     document.addEventListener("keydown", handleKeyDown, true);
     return () => document.removeEventListener("keydown", handleKeyDown, true);
-  }, [onClose]);
+  }, [closeDialog]);
+
+  function closeOnBackdrop(event: PointerEvent<HTMLDialogElement>): void {
+    if (event.target !== event.currentTarget) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) closeDialog();
+  }
 
   if (typeof document === "undefined") {
     return null;
   }
 
   return createPortal(
-    <div style={themeVarsStyle}>
-      <div className={styles.overlay}>
-        {/* Pointer-only click-away surface (Escape covers keyboard users); it
-            is out of the tab order and hidden from assistive tech, which reach
-            the dialog itself instead. */}
-        <button type="button" className={styles.backdrop} onClick={onClose} tabIndex={-1} aria-hidden />
-        <dialog ref={dialogRef} open className={styles.dialog} aria-modal="true" aria-label={title}>
-          <p className={styles.title}>{title}</p>
-          <div className={styles.optionList}>
-            {options.map((option) => {
-              const isSelected = option.id === selectedId;
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  aria-current={isSelected || undefined}
-                  className={`${styles.option} ${isSelected ? styles.optionSelected : ""}`}
-                  onClick={() => onSelect(option.id)}
-                >
-                  {option.label}
-                </button>
-              );
-            })}
-          </div>
-        </dialog>
+    <dialog ref={dialogRef} style={themeVarsStyle} className={styles.dialog} aria-modal="true" aria-label={title}
+      onPointerUp={closeOnBackdrop} onCancel={(event) => { event.preventDefault(); event.stopPropagation(); closeDialog(); }}>
+      <div className={styles.header}>
+        <h2 className={styles.title}>{title}</h2>
+        <button type="button" className={styles.closeButton} onClick={closeDialog} aria-label={closeLabel} title={closeLabel}>
+          <FiX aria-hidden />
+        </button>
       </div>
-    </div>,
+      <div className={styles.optionList}>
+        {options.map((option) => {
+          const isSelected = option.id === selectedId;
+          return (
+            <button
+              key={option.id}
+              type="button"
+              aria-current={isSelected || undefined}
+              className={`${styles.option} ${isSelected ? styles.optionSelected : ""}`}
+              onClick={() => selectOption(option.id)}
+            >
+              {option.prefix && <span className={styles.prefix} aria-hidden>{option.prefix}</span>}
+              <span className={styles.optionLabel}>{option.label}</span>
+              <span className={styles.selectedMark} aria-hidden>{isSelected && <FiCheck />}</span>
+            </button>
+          );
+        })}
+      </div>
+    </dialog>,
     document.body,
   );
 }

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { LanguageCode } from "@/entities/docs";
 import { withConfigDefaults } from "@/entities/docs/lib/with-config-defaults";
 import { DocsShellControls } from "@/widgets/docs-shell/ui/docs-shell-controls";
 import { useBuildDocsControlsConfig } from "@/widgets/docs-shell/model/use-build-docs-controls-config";
@@ -17,15 +18,16 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 interface VersionControlsOptions {
   site?: Record<string, unknown>;
   mode?: "dark" | "light";
+  language?: LanguageCode;
   versions?: Array<{ id: string; path: string }>;
 }
 
-function renderVersionControls({ site = {}, mode = "light", versions }: VersionControlsOptions = {}) {
+function renderVersionControls({ site = {}, mode = "light", language = "en", versions }: VersionControlsOptions = {}) {
   const onVersionChange = vi.fn();
   const config = withConfigDefaults({ ...makeConfig(), site: { ...makeSite({ audioPlayerEnabled: false }), ...site } });
   function ConfiguredControls() {
     const controls = useBuildDocsControlsConfig({
-      data: makeDocsData({ config, ...(versions && { availableVersions: versions }) }), activeLayout: { mode }, language: "en",
+      data: makeDocsData({ config, ...(versions && { availableVersions: versions }) }), activeLayout: { mode }, language,
       selectedVersionValue: "v1", activeThemeId: "aurora-dark", canToggleMode: false,
       nextModeIsDark: false, currentPage: undefined, pageHasMarkdown: true,
     });
@@ -104,4 +106,21 @@ it("selects a version through the accessible small-screen dialog", () => {
   expect(onVersionChange).toHaveBeenCalledWith("v2");
   expect(screen.queryByRole("dialog", { name: "Version" })).toBeNull();
   expect(document.activeElement).toBe(trigger);
+});
+
+it("closes the mobile version dialog with the configured Portuguese label and restores focus", () => {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: query.includes("max-width"), media: query, addEventListener: vi.fn(), removeEventListener: vi.fn(),
+  }));
+  const onVersionChange = renderVersionControls({ language: "pt", site: {
+    langmenu: { pt: { versionLabel: "Versão", menuClose: "Concluir seleção" } },
+  } });
+  const trigger = screen.getByRole("button", { name: "Versão" });
+  trigger.focus();
+  fireEvent.click(trigger);
+  const dialog = screen.getByRole("dialog", { name: "Versão" });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Concluir seleção" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(document.activeElement).toBe(trigger);
+  expect(onVersionChange).not.toHaveBeenCalled();
 });

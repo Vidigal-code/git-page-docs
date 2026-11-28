@@ -6,6 +6,8 @@ The Next.js 15 App Router viewer for `git-page-docs` renders versioned, multilin
 
 ## Where it lives
 
+The runtime/frontend requires Node.js 20.9 or newer.
+
 The app lives in `frontend/` but is **built from the repository root** so the docs loaders can resolve `gitpagedocs/` via `process.cwd()`:
 
 ```bash
@@ -100,6 +102,8 @@ page origin comes from `usePageOrigin`, empty in the static render so the export
 stable. A route video with `video.muted: true` starts without sound and stays out of the rule.
 
 ## Documents, navigation and containers
+
+Markdown fences marked `mermaid` render diagrams in documentation pages, focus mode and source-viewer previews. Mermaid 11.17.2 loads only in the browser when needed and follows the active light or dark mode. Strict security disables diagram click actions and callbacks; diagram declarations cannot relax protected settings or the limits of 50,000 source characters and 500 edges. Invalid, oversized or failed diagrams remain readable as code. Add `accTitle` and `accDescr` for accessible SVG descriptions; source copy/download preserves the original Markdown.
 
 The source viewer follows GitHub repository browsing with a repository/branch header, path breadcrumbs, directory tables and expandable sidebar folders. Selecting a file gives its code or Markdown preview the main panel; the initial README appears below the root listing. Compact screens can collapse file navigation, and long code scrolls inside the viewer. The existing repository tree supplies directory entries without per-file metadata requests.
 

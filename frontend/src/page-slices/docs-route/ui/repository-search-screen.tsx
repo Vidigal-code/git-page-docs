@@ -153,6 +153,7 @@ export function RepositorySearchScreen({
 
   const header = (backgroundControl: ReactNode) => (
     <SearchShellHeader
+      langmenu={data.config.site.langmenu}
       additionalControls={backgroundControl}
       languageSelectorIcon={resolveControlIcon(data.config.site, { name: "LanguageSelector", mode: activeLayout?.mode ?? "dark" })}
       themeSelectorIcon={resolveControlIcon(data.config.site, { name: "ThemeSelector", mode: activeLayout?.mode ?? "dark" })}

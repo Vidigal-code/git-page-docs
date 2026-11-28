@@ -51,7 +51,7 @@ As ações PDF usam ícones por padrão. Configure \`site.icons.PdfDownload\` (\
 
 ## Exemplo de rota e menu
 
-Em \`gitpagedocs/docs/versions/0.0.30/config.json\`, mantenha as listas de rotas e menus no nível principal:
+Em \`gitpagedocs/docs/versions/0.0.31/config.json\`, mantenha as listas de rotas e menus no nível principal:
 
 \`\`\`json
 {
@@ -60,9 +60,9 @@ Em \`gitpagedocs/docs/versions/0.0.30/config.json\`, mantenha as listas de rotas
     "title": { "en": "Project guide (English)", "pt": "Guia do projeto (inglês)", "es": "Guía del proyecto (inglés)" },
     "pdf": {
       "pathPdf": {
-        "en": "gitpagedocs/docs/versions/0.0.30/en/gitpagedocs-project-guide.pdf",
-        "pt": "gitpagedocs/docs/versions/0.0.30/en/gitpagedocs-project-guide.pdf",
-        "es": "gitpagedocs/docs/versions/0.0.30/en/gitpagedocs-project-guide.pdf"
+        "en": "gitpagedocs/docs/versions/0.0.31/en/gitpagedocs-project-guide.pdf",
+        "pt": "gitpagedocs/docs/versions/0.0.31/en/gitpagedocs-project-guide.pdf",
+        "es": "gitpagedocs/docs/versions/0.0.31/en/gitpagedocs-project-guide.pdf"
       },
       "previewEnabled": true,
       "downloadEnabled": true,
@@ -154,7 +154,7 @@ O Git Page Docs separa os arquivos de documentação do visualizador. Instale a 
 
 ## Requisitos e instalação
 
-Use Node.js 20 ou superior. Git é necessário para publicar; GitHub CLI é necessário quando a CLI configura o Pages automaticamente.
+Use Node.js 20 ou superior para a CLI, o servidor MCP e as ferramentas compartilhadas. Para desenvolver ou compilar o runtime/frontend, use Node.js 20.9 ou superior. Git é necessário para publicar; GitHub CLI é necessário quando a CLI configura o Pages automaticamente.
 
 \`\`\`bash
 npm install --save-dev @gitpagedocs/cli
@@ -231,6 +231,36 @@ O Markdown usa uma superfície de leitura consistente com o cartão ao redor na 
 Blocos de código cercados com uma linguagem suportada, como JSON, usam realce de sintaxe com Shiki. As cores dos tokens seguem o tema ativo e permanecem legíveis sobre a superfície do código. Blocos sem linguagem ou com uma linguagem não suportada continuam como texto simples legível; blocos muito grandes também podem permanecer em texto simples para manter a leitura responsiva. Copiar e baixar preservam o Markdown original.
 
 Referência completa de opções da CLI, chaves de configuração e recursos do runtime.
+
+## Diagramas Mermaid
+
+Desde a 0.0.31, blocos cercados identificados com \`mermaid\` renderizam diagramas nas páginas Markdown, no modo foco e nas prévias Markdown do visualizador de Código fonte. O renderizador só é carregado no navegador quando há um diagrama. Os diagramas acompanham o modo claro ou escuro ativo; copiar ou baixar a página preserva o código Mermaid original.
+
+Adicione \`accTitle\` e \`accDescr\` para fornecer título e descrição acessíveis. Este fluxograma mostra um processo simples de documentação:
+
+\`\`\`mermaid
+flowchart TD
+    accTitle: Processo de documentação
+    accDescr: Escrever uma página Markdown, revisar e publicar a documentação.
+    Escrever[Escrever Markdown] --> Revisar[Revisar a página]
+    Revisar --> Publicar[Publicar documentação]
+\`\`\`
+
+Diagramas de sequência usam o mesmo tipo de bloco:
+
+\`\`\`mermaid
+sequenceDiagram
+    accTitle: Leitura de um diagrama
+    accDescr: O leitor abre uma página Markdown e o visualizador mostra o diagrama.
+    participant Leitor
+    participant Visualizador
+    Leitor->>Visualizador: Abrir a página Markdown
+    Visualizador-->>Leitor: Mostrar o diagrama
+\`\`\`
+
+O visualizador usa a segurança strict do Mermaid: ações de clique e callbacks dos diagramas são desativados, e declarações no diagrama não podem relaxar a política de segurança nem os limites de renderização. Mantenha cada bloco em até 50.000 caracteres; fluxogramas também têm um limite de 500 arestas. Se a sintaxe for inválida, um limite for excedido ou a renderização falhar, o bloco original continua legível como código. Corrija o conteúdo ou divida um diagrama grande em blocos menores. Markdown existente sem blocos Mermaid mantém sua renderização.
+
+Consulte a [referência de sintaxe do Mermaid](https://mermaid.js.org/intro/syntax-reference.html) para outros tipos de diagrama. Teste o diagrama na página de documentação, no modo foco, nos dois modos de cor e em uma janela estreita.
 
 ## Linha de comando
 

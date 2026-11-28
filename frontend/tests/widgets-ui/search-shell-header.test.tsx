@@ -71,7 +71,7 @@ it("opens language choices from an icon in the mobile drawer", () => {
   const languageTrigger = within(drawer).getByRole("button", { name: "Language selector" });
   expect(languageTrigger.textContent).toBe("");
   fireEvent.click(languageTrigger);
-  const dialog = screen.getByRole("dialog", { name: "Language selector" });
+  const dialog = screen.getByRole("dialog", { name: "Language" });
   fireEvent.click(within(dialog).getByRole("button", { name: "Português" }));
 
   expect(props.onLanguageChange).toHaveBeenCalledWith("pt");

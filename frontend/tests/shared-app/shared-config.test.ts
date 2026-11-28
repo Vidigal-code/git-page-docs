@@ -64,7 +64,7 @@ describe("constants", () => {
   it("exposes the documented defaults", () => {
     expect(PROJECT_FOOTER_URL).toBe("https://github.com/Vidigal-code/git-page-docs");
     expect(THEME_URL_PARAM).toBe("theme");
-    expect(SMALL_SCREEN_MEDIA_QUERY).toBe("(max-width: 640px)");
+    expect(SMALL_SCREEN_MEDIA_QUERY).toBe("(max-width: 768px)");
     expect(CONFIG_BASE).toBe("gitpagedocs/config");
     expect(CONFIG_EXTENSIONS).toEqual([".json", ".js", ".ts"]);
     expect(DEFAULT_CONFIG_PATH).toBe(`${CONFIG_BASE}.json`);

@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const CATALOG_SIZE = 124;
 const MOBILE_WIDTH = 320;
+const SELECTOR_DIALOG_MAX_WIDTH = 768;
 const MAX_OVERFLOW_PX = 2;
 const SNAPSHOTS = [
   { name: "Astral Drift", id: "astral-drift-dark", kind: "stars" },
@@ -32,7 +33,9 @@ async function openChoices(page: Page): Promise<Locator> {
   const width = page.viewportSize()?.width ?? 1280;
   await openMenu(page);
   await page.getByRole("button", { name: "Theme selector", exact: true }).filter({ visible: true }).first().click();
-  const choices = page.getByRole(width <= 640 ? "dialog" : "list", { name: "Theme selector", exact: true });
+  const choices = width <= SELECTOR_DIALOG_MAX_WIDTH
+    ? page.getByRole("dialog", { name: "Theme", exact: true })
+    : page.getByRole("list", { name: "Theme selector", exact: true });
   await expect(choices).toBeVisible();
   return choices;
 }
@@ -67,7 +70,7 @@ test("offers all layouts and switches animated and legacy themes without overflo
   await page.getByRole("main").waitFor();
   for (const theme of SNAPSHOTS) {
     const choices = await openChoices(page);
-    await expect(choices.getByRole("button")).toHaveCount(CATALOG_SIZE);
+    await expect(choices.getByRole("button", { name: /^(?!Close$).+/ })).toHaveCount(CATALOG_SIZE);
     await choices.getByRole("button", { name: theme.name, exact: true }).click();
     await expect.poll(() => new URL(page.url()).searchParams.get("theme")).toBe(theme.id);
     if (theme.kind) {

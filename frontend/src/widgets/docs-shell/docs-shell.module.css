@@ -1596,6 +1596,18 @@ dialog.versionLinksCard {
 }
 
 @media (max-width: 1024px) {
+  .main {
+    padding-bottom: 16px;
+  }
+
+  .contentBlocksStack {
+    gap: 16px;
+  }
+
+  .contentHeaderAboveCard {
+    margin-bottom: 12px;
+  }
+
   .wrapper {
     grid-template-columns: 1fr;
   }
@@ -1752,7 +1764,7 @@ dialog.versionLinksCard {
   }
 
   .main {
-    padding: 16px 12px 64px;
+    padding: 16px 12px;
   }
 
   .card {

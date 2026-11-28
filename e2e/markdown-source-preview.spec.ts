@@ -4,6 +4,7 @@ import { expectHighlightedCode, expectReadableMarkdown } from "./helpers/markdow
 
 const TREE_URL = "https://api.github.com/repos/Vidigal-code/git-page-docs/git/trees/main?recursive=1";
 const FILE_URL = "https://raw.githubusercontent.com/Vidigal-code/git-page-docs/main/README.md";
+const SELECTOR_DIALOG_MAX_WIDTH = 768;
 
 const UTF16_SOURCE_FILES = [
   {
@@ -70,7 +71,9 @@ async function selectLightTheme(page: Page): Promise<void> {
   if (hasMobileMenu) await openMenu.click();
   await header.getByRole("button", { name: "Theme selector", exact: true }).filter({ visible: true }).click();
   const width = page.viewportSize()?.width ?? 1280;
-  const choices = page.getByRole(width <= 640 ? "dialog" : "list", { name: "Theme selector", exact: true });
+  const choices = width <= SELECTOR_DIALOG_MAX_WIDTH
+    ? page.getByRole("dialog", { name: "Theme", exact: true })
+    : page.getByRole("list", { name: "Theme selector", exact: true });
   await choices.getByRole("button", { name: "GitHub Light", exact: true }).click();
   await expect(page).toHaveURL((url) => url.searchParams.get("theme") === "github-light" && url.searchParams.get("modetheme") === "light");
   if (hasMobileMenu) await header.getByRole("complementary").getByRole("button", { name: "Close menu", exact: true }).click();

@@ -200,6 +200,11 @@ export function useBuildDocsControlsConfig({
       availableLanguages: data.availableLanguages,
       language,
       languageLabelResolver: (lang: string) => getLanguageLabelFromMenu(site.langmenu, language, lang),
+      selectorDialogLabels: {
+        language: getLabel(site, language, { key: "languageSelector", fallback: "Language" }),
+        theme: getLabel(site, language, { key: "themeSelector", fallback: "Theme" }),
+        close: getLabel(site, language, { key: "menuClose", fallback: "Close" }),
+      },
       languageSelectorIcon: resolveControlIcon(site, { name: "LanguageSelector", mode }),
       hideThemeSelector: Boolean(site.HideThemeSelector),
       themeSelectorIcon: resolveControlIcon(site, { name: "ThemeSelector", mode }),
