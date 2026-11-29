@@ -359,6 +359,35 @@ test.describe("introduction guide hero", () => {
 });
 
 test.describe("introduction guide layout", () => {
+  for (const reducedMotion of ["no-preference", "reduce"] as const) {
+    test(`opens Quickstart on the first rendered frame (${reducedMotion})`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion });
+      await openGuide(page, THEMES[0]);
+      const getStarted = page.getByRole("button", { name: "Get started" });
+      const firstFrame = getStarted.evaluate((button) => new Promise<{ top: number; storyBottom: number; height: number; hash: string }>((resolve) => {
+        button.addEventListener("click", () => requestAnimationFrame(() => {
+          resolve({
+            top: document.getElementById("quickstart")!.getBoundingClientRect().top,
+            storyBottom: document.querySelector('[data-testid="guide-story"]')!.getBoundingClientRect().bottom,
+            height: window.innerHeight,
+            hash: window.location.hash,
+          });
+        }), { once: true });
+      }));
+
+      const [destination] = await Promise.all([firstFrame, getStarted.click()]);
+
+      expect(destination.top).toBeGreaterThanOrEqual(0);
+      expect(destination.top).toBeLessThan(destination.height / 2);
+      expect(destination.storyBottom).toBeLessThanOrEqual(0);
+      expect(destination.hash).toBe("#quickstart");
+      const heading = page.locator("#quickstart").getByRole("heading", { name: "Quickstart" });
+      await expect(heading).toBeInViewport();
+      const headerBottom = await page.locator("header").first().evaluate((header) => header.getBoundingClientRect().bottom);
+      await expect.poll(() => heading.evaluate((title) => title.getBoundingClientRect().top)).toBeGreaterThanOrEqual(headerBottom);
+    });
+  }
+
   test("fills the first screen with the hero, so the tour starts below the fold", async ({ page }) => {
     await openGuide(page, THEMES[0]);
     const storyTop = await page.getByTestId("guide-story").evaluate((story) => story.getBoundingClientRect().top);

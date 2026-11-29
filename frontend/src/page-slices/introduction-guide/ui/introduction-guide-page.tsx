@@ -41,6 +41,7 @@ const GUIDE_ANIMATION_LABELS: Record<string, { pause: string; resume: string; re
 const GUIDE_BODY_ID = "guide-body";
 /** Anchor of the hero: "back to top" scrolls here and moves focus to it. */
 const GUIDE_TOP_ID = "guide-top";
+const QUICKSTART_SECTION_ID = "quickstart";
 const FALLBACK_LANGMENU = {
   en: { en: "English", pt: "Português", es: "Español" },
   pt: { en: "English", pt: "Português", es: "Español" },
@@ -150,7 +151,7 @@ function GuidePageContent() {
             projectUrl={projectUrl}
             backToSearchHref={backToSearchHref}
             backToSearchLabel={content.ui.backToSearch}
-            onPrimary={() => scrollToSection(sectionIds[1] ?? sectionIds[0])}
+            onPrimary={() => scrollToSection(QUICKSTART_SECTION_ID, { behavior: "instant" })}
           />
           <GuideStory sections={content.sections} ui={content.ui} skipTargetId={GUIDE_BODY_ID} />
           <div id={GUIDE_BODY_ID} className={styles.body} tabIndex={-1}>

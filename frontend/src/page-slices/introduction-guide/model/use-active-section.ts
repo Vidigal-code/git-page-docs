@@ -86,11 +86,11 @@ export function useActiveSection(ids: string[]): ActiveSection {
   return { activeId, setActiveId };
 }
 
-/** Smoothly scroll a section into view and reflect it in the URL hash. */
-export function scrollToSection(id: string): void {
+/** Scroll a section into view and reflect it in the URL hash. */
+export function scrollToSection(id: string, options: ScrollIntoViewOptions = {}): void {
   const element = document.getElementById(id);
   if (!element) return;
-  element.scrollIntoView({ behavior: "smooth", block: "start" });
+  element.scrollIntoView({ behavior: "smooth", block: "start", ...options });
   if (typeof history !== "undefined") {
     history.replaceState(null, "", `#${id}`);
   }
