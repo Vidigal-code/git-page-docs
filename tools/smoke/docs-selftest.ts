@@ -11,7 +11,9 @@ import { patchManagedRegion, START_MARKER, END_MARKER } from "../src/documentati
 import { DocUpdater } from "../src/documentation/doc-updater";
 import { providersSection, cliCommandsSection, CLI_COMMANDS } from "../src/documentation/sections";
 import { FileService } from "../src/filesystem/file-service";
+import packageJson from "../package.json";
 
+const PACKAGE_VERSION = packageJson.version;
 let failures = 0;
 function check(label: string, cond: boolean, detail = ""): void {
   if (cond) console.log(`  ok   ${label}`);
@@ -22,7 +24,7 @@ function check(label: string, cond: boolean, detail = ""): void {
 }
 
 function readGeneratedVersionConfig(): Record<string, unknown> {
-  return JSON.parse(readFileSync("tools/gitpagedocs/docs/versions/0.0.32/config.json", "utf8")) as Record<string, unknown>;
+  return JSON.parse(readFileSync(`tools/gitpagedocs/docs/versions/${PACKAGE_VERSION}/config.json`, "utf8")) as Record<string, unknown>;
 }
 
 function asArray(value: unknown): Array<Record<string, unknown>> {

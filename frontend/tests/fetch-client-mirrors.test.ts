@@ -7,8 +7,8 @@ afterEach(() => vi.unstubAllGlobals());
 describe("parseGithubResource", () => {
   it("identifies github.com blob URLs", () => {
     expect(
-      parseGithubResource("https://github.com/owner/repo/blob/main/gitpagelayouts/layoutsConfig.json"),
-    ).toEqual({ owner: "owner", repo: "repo", path: "gitpagelayouts/layoutsConfig.json" });
+      parseGithubResource("https://github.com/owner/repo/blob/main/gitpagelayouts/config.json"),
+    ).toEqual({ owner: "owner", repo: "repo", path: "gitpagelayouts/config.json" });
   });
 
   it("identifies raw.githubusercontent URLs", () => {
@@ -53,7 +53,7 @@ describe("fetchUrlJson mirror fallback", () => {
     );
 
     const result = await fetchUrlJson<{ layouts: string[] }>(
-      "https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagelayouts/layoutsConfig.json",
+      "https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagelayouts/config.json",
     );
 
     expect(result).toEqual({ layouts: ["ok"] });

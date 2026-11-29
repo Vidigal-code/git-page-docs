@@ -2,6 +2,8 @@
 
 Los controles de accesibilidad incluyen narración nativa del navegador para el documento Markdown actual. La narración utiliza Web Speech API (`speechSynthesis`); no necesita clave de API ni un servicio externo de voz de GitPageDocs.
 
+El selector de voces se abre en un diálogo centrado con el fondo oscurecido. En escritorio, el diálogo más ancho deja espacio para los nombres largos de las voces; en pantallas pequeñas, se adapta al ancho disponible.
+
 ## Configuración
 
 Combina estas opciones con `gitpagedocs/config.json`:

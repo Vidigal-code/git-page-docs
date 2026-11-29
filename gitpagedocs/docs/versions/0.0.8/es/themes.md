@@ -1,11 +1,10 @@
 # Temas y layouts
 
-Los temas son templates JSON mapeados por `layoutsConfig.json`.
+Los temas son templates JSON mapeados por `gitpagelayouts/config.json`.
 
 ## Archivos
 
-- `gitpagelayouts/layoutsConfig.json`
-- `gitpagelayouts/layoutsFallbackConfig.json`
+- `gitpagelayouts/config.json`
 - `gitpagelayouts/templates/*.json`
 
 ## Modelo de template
@@ -35,8 +34,8 @@ Cada template normalmente incluye:
 
 Elige un tema mediante el selector o configura `site.ThemeDefault` con su ID exacto. `ThemeModeDefault` define el modo inicial claro/oscuro. `HideThemeSelector` oculta el selector; el tema seleccionado sigue aplicado.
 
-En tu repositorio, ejecuta la CLI con `--layoutconfig`, edita la plantilla generada y conserva el ID coherente con `layoutsConfig.json`. El contenido de ruta y `site.icons` son independientes del catálogo de temas. Usa `currentColor` para iconos que heredan el color de texto o configura colores claros/oscuros con contraste suficiente.
+En tu repositorio, ejecuta la CLI con `--layoutconfig`, edita la plantilla generada y conserva el ID coherente con `gitpagelayouts/config.json`. El contenido de ruta y `site.icons` son independientes del catálogo de temas. Usa `currentColor` para iconos que heredan el color de texto o configura colores claros/oscuros con contraste suficiente.
 
-Al contribuir en Git Page Docs, la fuente es `gitpagelayouts/v2/base.json` junto con `gitpagelayouts/v2/layouts/<id>.json`. Ejecuta `pnpm layouts:sync` para generar plantillas y documentación. La sincronización puede sobrescribir las ediciones directas de plantillas generadas.
+Al contribuir en Git Page Docs, la fuente es `gitpagelayouts/config.json`: `base` define valores compartidos, `layouts` reúne metadatos, colores y overrides, y `fallbackLayoutIds` identifica los temas de respaldo. Ejecuta `pnpm layouts:sync` para generar plantillas y documentación. La sincronización puede sobrescribir las ediciones directas de plantillas generadas.
 
 > Versión: 0.0.8

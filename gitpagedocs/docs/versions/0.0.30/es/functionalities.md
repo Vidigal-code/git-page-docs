@@ -2,11 +2,41 @@
 
 La renderización Markdown admite tablas, listas de tareas, texto tachado y enlaces automáticos de GitHub-flavored Markdown. El HTML renderizado se sanea antes de mostrarse; se eliminan scripts, esquemas de enlaces inseguros y atributos ejecutables. Las tablas y los bloques de código se desplazan dentro de contenedores estrechos, mientras que texto, enlaces, bordes y superficies siguen el tema seleccionado.
 
-Markdown usa una superficie de lectura consistente con la tarjeta que lo rodea en la documentación, el modo foco, la pantalla completa y las vistas previas del código. El texto, los enlaces, el texto secundario y el código en línea derivan colores con un contraste mínimo de 4,5:1 en los 124 temas incluidos.
+Markdown usa una superficie de lectura consistente con la tarjeta que lo rodea en la documentación, el modo foco, la pantalla completa y las vistas previas del código. El texto, los enlaces, el texto secundario y el código en línea derivan colores con un contraste mínimo de 4,5:1 en los 174 temas incluidos.
 
 Los bloques de código cercados con un lenguaje compatible, como JSON, usan resaltado de sintaxis con Shiki. Los colores de los tokens siguen el tema activo y se mantienen legibles sobre la superficie del código. Los bloques sin lenguaje o con un lenguaje no compatible permanecen como texto simple legible; los bloques muy grandes también pueden conservar el texto simple para mantener la lectura fluida. Copiar y descargar conservan el Markdown original.
 
 Referencia completa de opciones CLI, claves de configuración y funciones del runtime.
+
+## Diagramas Mermaid
+
+Desde la 0.0.31, los bloques delimitados identificados con `mermaid` renderizan diagramas en páginas Markdown, el modo foco y las vistas previas Markdown del visor de Código fuente. El renderizador solo se carga en el navegador cuando hay un diagrama. Los diagramas siguen el modo claro u oscuro activo; copiar o descargar la página conserva el código Mermaid original.
+
+Añade `accTitle` y `accDescr` para proporcionar un título y una descripción accesibles. Este diagrama de flujo muestra un proceso sencillo de documentación:
+
+```mermaid
+flowchart TD
+    accTitle: Proceso de documentación
+    accDescr: Escribir una página Markdown, revisarla y publicar la documentación.
+    Escribir[Escribir Markdown] --> Revisar[Revisar la página]
+    Revisar --> Publicar[Publicar documentación]
+```
+
+Los diagramas de secuencia usan el mismo tipo de bloque:
+
+```mermaid
+sequenceDiagram
+    accTitle: Lectura de un diagrama
+    accDescr: El lector abre una página Markdown y el visor muestra su diagrama.
+    participant Lector
+    participant Visor
+    Lector->>Visor: Abrir la página Markdown
+    Visor-->>Lector: Mostrar el diagrama
+```
+
+El visor utiliza la seguridad strict de Mermaid: las acciones de clic y los callbacks de diagramas están desactivados, y las declaraciones del diagrama no pueden reducir la política de seguridad ni los límites de renderizado. Mantén cada bloque dentro de 50.000 caracteres; los diagramas de flujo también tienen un límite de 500 aristas. Si la sintaxis es inválida, se supera un límite o falla el renderizado, el bloque original sigue siendo legible como código. Corrige el contenido o divide un diagrama grande en bloques menores. El Markdown existente sin bloques Mermaid conserva su renderizado.
+
+Consulta la [referencia de sintaxis de Mermaid](https://mermaid.js.org/intro/syntax-reference.html) para otros tipos de diagramas. Prueba el diagrama en la página de documentación, en modo foco, en ambos modos de color y en una ventana estrecha.
 
 ## Línea de comandos
 

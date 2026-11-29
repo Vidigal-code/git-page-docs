@@ -75,7 +75,7 @@ describe("buildRootConfig layout references", () => {
     });
     expect(site.layoutsConfigPathOficial).toBe(false);
     expect(site.layoutsConfigPath).toBe(
-      "https://github.com/acme/docs/blob/HEAD/gitpagelayouts/layoutsConfig.json",
+      "https://github.com/acme/docs/blob/HEAD/gitpagelayouts/config.json",
     );
     expect(site.layoutsConfigPathTemplates).toBe(
       "https://github.com/acme/docs/blob/HEAD/gitpagelayouts/templates",
@@ -90,13 +90,13 @@ describe("buildRootConfig layout references", () => {
       layoutsDir: "meus-temas",
     });
     expect(site.layoutsConfigPath).toBe(
-      "https://github.com/acme/docs/blob/HEAD/meus-temas/layoutsConfig.json",
+      "https://github.com/acme/docs/blob/HEAD/meus-temas/config.json",
     );
   });
 
   it("falls back to a repo-relative reference without an owner and repo", () => {
     const site = siteOf({ useLocalLayoutConfig: true, layoutsDir: "gitpagelayouts" });
-    expect(site.layoutsConfigPath).toBe("gitpagelayouts/layoutsConfig.json");
+    expect(site.layoutsConfigPath).toBe("gitpagelayouts/config.json");
     expect(site.layoutsConfigPathTemplates).toBe("gitpagelayouts/templates");
   });
 

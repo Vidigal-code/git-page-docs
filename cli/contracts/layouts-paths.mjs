@@ -14,10 +14,8 @@ import { trimSlashes } from "./path-segments.mjs";
 export const DEFAULT_LAYOUTS_DIR = "gitpagelayouts";
 
 /** Index file listing every layout, inside a layouts folder. */
-export const LAYOUTS_CONFIG_FILENAME = "layoutsConfig.json";
+export const LAYOUTS_CONFIG_FILENAME = "config.json";
 
-/** Fallback index used when a layout id cannot be resolved. */
-export const LAYOUTS_FALLBACK_CONFIG_FILENAME = "layoutsFallbackConfig.json";
 
 /** Folder holding one JSON template per layout, inside a layouts folder. */
 export const LAYOUTS_TEMPLATES_DIRNAME = "templates";
@@ -40,14 +38,12 @@ export function normalizeLayoutsDir(dir) {
  * Repo-relative paths of every artifact a layouts folder owns.
  *
  * @param {string} layoutsDir Layouts folder, repo-relative.
- * @returns {{ root: string, config: string, fallbackConfig: string, templates: string }}
  */
 export function layoutsArtifactPaths(layoutsDir) {
   const root = normalizeLayoutsDir(layoutsDir);
   return {
     root,
     config: `${root}/${LAYOUTS_CONFIG_FILENAME}`,
-    fallbackConfig: `${root}/${LAYOUTS_FALLBACK_CONFIG_FILENAME}`,
     templates: `${root}/${LAYOUTS_TEMPLATES_DIRNAME}`,
   };
 }

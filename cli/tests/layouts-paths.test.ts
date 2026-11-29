@@ -34,13 +34,12 @@ describe("layoutsArtifactPaths", () => {
   it("derives every artifact path from the folder", () => {
     expect(layoutsArtifactPaths("gitpagelayouts")).toEqual({
       root: "gitpagelayouts",
-      config: "gitpagelayouts/layoutsConfig.json",
-      fallbackConfig: "gitpagelayouts/layoutsFallbackConfig.json",
+      config: "gitpagelayouts/config.json",
       templates: "gitpagelayouts/templates",
     });
   });
 
   it("honours a custom folder", () => {
-    expect(layoutsArtifactPaths("meus-temas").config).toBe("meus-temas/layoutsConfig.json");
+    expect(layoutsArtifactPaths("meus-temas").config).toBe("meus-temas/config.json");
   });
 });

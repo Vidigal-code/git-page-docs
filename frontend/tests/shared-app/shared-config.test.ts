@@ -76,13 +76,13 @@ describe("constants", () => {
 describe("remote-urls", () => {
   it("tries the canonical layouts home before the legacy one", () => {
     expect(OFFICIAL_LAYOUTS_CONFIG_URLS).toEqual([OFFICIAL_LAYOUTS_CONFIG_URL]);
-    expect(OFFICIAL_LAYOUTS_CONFIG_URL).toContain("gitpagelayouts/layoutsConfig.json");
+    expect(OFFICIAL_LAYOUTS_CONFIG_URL).toContain("gitpagelayouts/config.json");
     expect(OFFICIAL_LAYOUTS_TEMPLATES_URL).toContain("gitpagelayouts/templates");
   });
 
   it("checks the legacy repo folder before the standalone layouts folder", () => {
     expect(LAYOUTS_DIR_CANDIDATES).toEqual(["gitpagelayouts/"]);
-    expect(LAYOUTS_CONFIG_FILENAME).toBe("layoutsConfig.json");
+    expect(LAYOUTS_CONFIG_FILENAME).toBe("config.json");
     expect(REMOTE_FETCH_TIMEOUT_MS).toBeGreaterThan(0);
   });
 });

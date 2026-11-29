@@ -2,11 +2,41 @@
 
 Markdown rendering supports GitHub-flavored tables, task lists, strikethrough and autolinks. Rendered HTML is sanitized before display; scripts, unsafe link schemes and executable attributes are removed. Tables and code blocks scroll within narrow containers, while text, links, borders and surfaces follow the selected theme.
 
-Markdown uses a reading surface consistent with its surrounding card in documentation, focus mode, fullscreen and source-viewer previews. Text, links, muted text and inline code derive colors with at least 4.5:1 contrast across the 124 shipped themes.
+Markdown uses a reading surface consistent with its surrounding card in documentation, focus mode, fullscreen and source-viewer previews. Text, links, muted text and inline code derive colors with at least 4.5:1 contrast across the 174 shipped themes.
 
 Fenced code blocks with a supported language, such as JSON, use Shiki syntax highlighting. Token colors follow the active theme and remain readable against the code surface. Blocks without a language or with an unsupported language remain readable plain text; very large blocks may also remain plain text to keep the reader responsive. Copy and download keep the original Markdown.
 
 Complete reference of CLI options, configuration keys, and runtime features.
+
+## Mermaid diagrams
+
+Since 0.0.31, fenced blocks marked with `mermaid` render diagrams in Markdown pages, focus mode and Markdown previews in the Source code viewer. The renderer loads only in the browser when a diagram is present. Diagrams follow the active light or dark mode; copying or downloading the page preserves the original Mermaid source.
+
+Add `accTitle` and `accDescr` to provide an accessible title and description. This flowchart shows a simple documentation workflow:
+
+```mermaid
+flowchart TD
+    accTitle: Documentation workflow
+    accDescr: Write a Markdown page, review it, then publish the documentation.
+    Write[Write Markdown] --> Review[Review the page]
+    Review --> Publish[Publish documentation]
+```
+
+Sequence diagrams use the same fence:
+
+```mermaid
+sequenceDiagram
+    accTitle: Reading a diagram
+    accDescr: The reader opens a Markdown page and the viewer displays its diagram.
+    participant Reader
+    participant Viewer
+    Reader->>Viewer: Open the Markdown page
+    Viewer-->>Reader: Show the diagram
+```
+
+The viewer uses Mermaid strict security: diagram click actions and callbacks are disabled, and diagram declarations cannot relax the security policy or rendering limits. Keep each block within 50,000 characters; flowcharts also have a limit of 500 edges. If syntax is invalid, a limit is exceeded or rendering fails, the original block remains readable as code. Correct its source or split a large diagram into smaller blocks. Existing Markdown without Mermaid fences keeps its rendering.
+
+See the [Mermaid syntax reference](https://mermaid.js.org/intro/syntax-reference.html) for other diagram types. Test the diagram in the documentation page, focus mode, both color modes and a narrow viewport.
 
 ## Command line
 
@@ -25,6 +55,12 @@ See **CLI reference** for all commands, flags, examples and compatibility behavi
 ## Source code viewer
 
 The version config can render a **Source code** container through `routes-source-viewer` and `menus-header-source-viewer`. The viewer reads GitHub repository trees at runtime and applies the current documentation theme.
+
+Since 0.0.27, the main Source code pane has a maximum height of 70% of the dynamic viewport height. Long directory listings, README previews and file contents scroll inside this pane; the sidebar keeps its own scroll area. Code retains horizontal scrolling for long lines. This behavior applies to configured source-viewer routes and does not add a route automatically.
+
+Since 0.0.30, Source code recognizes UTF-16LE and UTF-16BE files with a byte order mark (BOM) and keeps UTF-8 as the default for files without one. This preserves accented characters and non-Latin text in the source view without changing the repository files.
+
+The Files tree scrolls horizontally and vertically and shows complete file and folder names. Clicking a folder row expands or collapses its children without replacing the open file or changing the current URL. The central directory listing, breadcrumbs and filtered folder results continue to navigate directories.
 
 - Repository tree from `source-viewer-path`; branch defaults to `main`
 - Folder navigation and file filtering

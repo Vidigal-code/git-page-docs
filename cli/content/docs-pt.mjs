@@ -51,7 +51,7 @@ As ações PDF usam ícones por padrão. Configure \`site.icons.PdfDownload\` (\
 
 ## Exemplo de rota e menu
 
-Em \`gitpagedocs/docs/versions/0.0.32/config.json\`, mantenha as listas de rotas e menus no nível principal:
+Em \`gitpagedocs/docs/versions/0.0.33/config.json\`, mantenha as listas de rotas e menus no nível principal:
 
 \`\`\`json
 {
@@ -60,9 +60,9 @@ Em \`gitpagedocs/docs/versions/0.0.32/config.json\`, mantenha as listas de rotas
     "title": { "en": "Project guide (English)", "pt": "Guia do projeto (inglês)", "es": "Guía del proyecto (inglés)" },
     "pdf": {
       "pathPdf": {
-        "en": "gitpagedocs/docs/versions/0.0.32/en/gitpagedocs-project-guide.pdf",
-        "pt": "gitpagedocs/docs/versions/0.0.32/en/gitpagedocs-project-guide.pdf",
-        "es": "gitpagedocs/docs/versions/0.0.32/en/gitpagedocs-project-guide.pdf"
+        "en": "gitpagedocs/docs/versions/0.0.33/en/gitpagedocs-project-guide.pdf",
+        "pt": "gitpagedocs/docs/versions/0.0.33/en/gitpagedocs-project-guide.pdf",
+        "es": "gitpagedocs/docs/versions/0.0.33/en/gitpagedocs-project-guide.pdf"
       },
       "previewEnabled": true,
       "downloadEnabled": true,
@@ -118,7 +118,7 @@ O runtime espera esta estrutura:
 - \`gitpagedocs/docs/<lang>/*.md\`
 - \`gitpagedocs/docs/versions/<versao>/config.json\`
 - \`gitpagedocs/docs/versions/<versao>/<lang>/*.md\`
-- \`gitpagelayouts/layoutsConfig.json\`
+- \`gitpagelayouts/config.json\`
 - \`gitpagelayouts/templates/*.json\`
 
 ## Navegação rápida
@@ -749,12 +749,11 @@ Adaptadores suportados:
 
 A busca de repositórios leva o tema e o modo claro/escuro selecionados para a documentação de destino. Se o tema existir no catálogo de destino, ele continua selecionado. Caso contrário, o visualizador usa o tema e o modo padrão configurados nessa documentação.
 
-Temas são templates JSON mapeados por \`layoutsConfig.json\`.
+Temas são templates JSON mapeados por \`gitpagelayouts/config.json\`.
 
 ## Arquivos
 
-- \`gitpagelayouts/layoutsConfig.json\`
-- \`gitpagelayouts/layoutsFallbackConfig.json\`
+- \`gitpagelayouts/config.json\`
 - \`gitpagelayouts/templates/*.json\`
 
 ## Modelo de template
@@ -788,9 +787,9 @@ Com \`HideThemeSelector: true\`, \`ThemeDefault\` fixa a família do tema e o se
 
 Use o ID de um tema instalado e um par claro/escuro compatível. Um padrão ausente ou inválido continua usando o primeiro tema disponível; um tema sem par compatível mantém seu modo disponível.
 
-No seu repositório, execute a CLI com \`--layoutconfig\`, edite o template gerado e mantenha o ID coerente com \`layoutsConfig.json\`. O conteúdo da rota e \`site.icons\` são independentes do catálogo de temas. Use \`currentColor\` para ícones que herdam a cor do texto ou configure cores claras/escuras com contraste suficiente.
+No seu repositório, execute a CLI com \`--layoutconfig\`, edite o template gerado e mantenha o ID coerente com \`gitpagelayouts/config.json\`. O conteúdo da rota e \`site.icons\` são independentes do catálogo de temas. Use \`currentColor\` para ícones que herdam a cor do texto ou configure cores claras/escuras com contraste suficiente.
 
-Ao contribuir no Git Page Docs, a fonte autoral é \`gitpagelayouts/v2/base.json\` com \`gitpagelayouts/v2/layouts/<id>.json\`. Execute \`pnpm layouts:sync\` para gerar templates e documentação. Edições diretas nos templates gerados podem ser substituídas pela sincronização.
+Ao contribuir no Git Page Docs, a fonte autoral é \`gitpagelayouts/config.json\`: \`base\` define valores compartilhados, \`layouts\` reúne metadados, cores e overrides, e \`fallbackLayoutIds\` identifica os temas de fallback. Execute \`pnpm layouts:sync\` para gerar templates e documentação. Edições diretas nos templates gerados podem ser substituídas pela sincronização.
 
 ${THEME_BACKGROUND_DOCS.pt}
 `,
@@ -1255,7 +1254,7 @@ Verifique:
 
 Verifique:
 
-- \`layoutsConfig.json\` referência templates válidos
+- \`gitpagelayouts/config.json\` referência templates válidos
 - ids de template são únicos
 - tema selecionado existe no mapa de temas carregados
 

@@ -4,24 +4,25 @@ Canonical home of the official Git Page Docs layout themes. Any repository can
 consume these layouts:
 
 - **Official remote (default):** generated `gitpagedocs/config.json` files
-  point at this folder's `layoutsConfig.json` and `templates/`.
+  point at this folder's `config.json` and `templates/`.
 - **Self-hosted:** generate `gitpagelayouts/` with
   `npx @gitpagedocs/cli --layoutconfig`, which sets local layout paths and disables
   the official source in your site config. If copying this folder manually, set
   `site.layoutsConfigPathOficial: false` and the corresponding local paths.
 
-The source of truth is `v2/`. `v2/base.json` holds every value the layouts share
-(typography, component sizes, dark/light defaults and the rules that derive control
-colors from each palette), and `v2/layouts/<id>.json` holds only the layout's
-identity, colors and the few values that differ. `npm run layouts:sync` expands
-them into the full `templates/<id>.json` files (the format viewers read, unchanged)
-and regenerates this catalog. Edit `v2/`, never `templates/`.
+The source of truth is `config.json`. Its `base` object holds shared values,
+dark/light defaults and palette rules. Each entry in `layouts` combines catalog
+metadata, colors and optional overrides; `fallbackLayoutIds` identifies the
+minimal fallback selection without duplicating those entries. Run
+`pnpm run layouts:sync` after editing the configuration to regenerate
+`templates/<id>.json`, this catalog and the per-layout documentation. The full
+template format remains compatible with existing viewers.
 
 ## Animated presets
 
 The additional animated themes combine stars, meteor streaks, falling Matrix
 characters, orbs, grids and waves. Each preset defines
-`overrides.backgroundEffects` in its v2 source; expansion places
+`overrides.backgroundEffects` in its `config.json` entry; expansion places
 `backgroundEffects` at the template root. Synchronization also compiles these
 presets into `cli/data/animated-layouts.mjs`, so local CLI generation offers the
 same palettes and backgrounds without reading files outside its package.
@@ -51,11 +52,8 @@ the search-page header. A manual pause survives menu and theme changes.
 
 ## Files
 
-- [`layoutsConfig.json`](layoutsConfig.json) — index of every layout.
-- [`layoutsFallbackConfig.json`](layoutsFallbackConfig.json) — minimal fallback set.
-- [`v2/base.json`](v2/base.json) — shared values and palette rules (source).
-- [`v2/layouts/`](v2/layouts) — one small file per layout (source).
-- [`templates/`](templates) — one full JSON theme template per layout (generated from `v2/`).
+- [`config.json`](config.json) — shared defaults, layout definitions and fallback IDs (source).
+- [`templates/`](templates) — one full JSON theme template per layout (generated).
 - [`docs/`](docs) — one markdown page per layout (generated).
 
 ## Layouts (174)

@@ -29,7 +29,7 @@ interface Geometry {
 }
 
 async function prepareDocumentation(page: Page, position: Alignment): Promise<void> {
-  const layouts = JSON.parse(readFileSync("gitpagelayouts/layoutsConfig.json", "utf8")) as LayoutsConfig;
+  const layouts = JSON.parse(readFileSync("gitpagelayouts/config.json", "utf8")) as LayoutsConfig;
   const theme = JSON.parse(readFileSync("gitpagelayouts/templates/aurora-dark.json", "utf8")) as ThemeTemplate;
   const paragraphs = Array.from({ length: PARAGRAPH_COUNT }, (_, index) => `Paragraph ${index + 1}: readers can follow this document without any controls covering its content.`).join("\n\n");
   const markdown = new Map(DOCUMENTS.map(document => [
@@ -43,7 +43,7 @@ async function prepareDocumentation(page: Page, position: Alignment): Promise<vo
         AiChatEnabled: false, audioPlayerEnabled: false, backgroundEffects: { enabled: false },
         documentNavigation: { position }, backToTop: { enabled: true, minPageHeightViewports: 1.5 },
         layoutsConfigPathOficial: false,
-        layoutsConfigPath: `${RAW_REPOSITORY_URL}gitpagelayouts/layoutsConfig.json`,
+        layoutsConfigPath: `${RAW_REPOSITORY_URL}gitpagelayouts/config.json`,
         layoutsConfigPathTemplates: `${RAW_REPOSITORY_URL}gitpagelayouts/templates`,
       },
       VersionControl: { versions: [{ id: VERSION, path: `${VERSION_PATH}/config.json` }] },
@@ -57,7 +57,7 @@ async function prepareDocumentation(page: Page, position: Alignment): Promise<vo
         id: document.id, en: { title: document.title, "path-click": `${VERSION_PATH}/en/${document.id}.md` },
       })),
     }],
-    ["gitpagelayouts/layoutsConfig.json", { layouts: layouts.layouts.filter(layout => layout.id === theme.id) }],
+    ["gitpagelayouts/config.json", { layouts: layouts.layouts.filter(layout => layout.id === theme.id) }],
     [`gitpagelayouts/templates/${theme.id}.json`, theme],
   ]);
   await page.route("https://**/*", route => route.fulfill({ status: 404, body: "{}" }));

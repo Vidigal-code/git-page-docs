@@ -23,7 +23,7 @@ import type {
 } from "@/entities/docs/model/types";
 import { dedupeVersionEntriesById } from "../lib/dedupe-version-entries";
 import {
-  LAYOUTS_CONFIG_FILENAME,
+  LAYOUTS_CONFIG_CANDIDATES,
   LAYOUTS_DIR_CANDIDATES,
   OFFICIAL_LAYOUTS_CONFIG_URL,
   OFFICIAL_LAYOUTS_CONFIG_URLS,
@@ -276,8 +276,8 @@ async function fetchRepoLayoutsConfig(
   owner: string,
   repo: string,
 ): Promise<{ config: LayoutsConfig; dir: string } | null> {
-  for (const dir of LAYOUTS_DIR_CANDIDATES) {
-    const config = await fetchRepoJson<LayoutsConfig>(owner, repo, `${dir}${LAYOUTS_CONFIG_FILENAME}`);
+  for (const { dir, path: configPath } of LAYOUTS_CONFIG_CANDIDATES) {
+    const config = await fetchRepoJson<LayoutsConfig>(owner, repo, configPath);
     if (config?.layouts?.length) {
       return { config, dir };
     }

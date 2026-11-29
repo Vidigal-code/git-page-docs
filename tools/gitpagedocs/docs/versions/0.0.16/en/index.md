@@ -18,7 +18,7 @@ The runtime expects this structure:
 - `gitpagedocs/docs/<lang>/*.md`
 - `gitpagedocs/docs/versions/<version>/config.json`
 - `gitpagedocs/docs/versions/<version>/<lang>/*.md`
-- `gitpagelayouts/layoutsConfig.json` (only with `--layoutconfig`)
+- `gitpagelayouts/config.json` (only with `--layoutconfig`)
 - `gitpagelayouts/templates/*.json` (only with `--layoutconfig`)
 
 ## Quick navigation

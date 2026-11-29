@@ -52,7 +52,7 @@ PDF actions use icons by default. Configure \`site.icons.PdfDownload\` (\`LuDown
 
 ## Route and menu example
 
-In \`gitpagedocs/docs/versions/0.0.32/config.json\`, keep route and menu arrays at the top level:
+In \`gitpagedocs/docs/versions/0.0.33/config.json\`, keep route and menu arrays at the top level:
 
 \`\`\`json
 {
@@ -61,9 +61,9 @@ In \`gitpagedocs/docs/versions/0.0.32/config.json\`, keep route and menu arrays 
     "title": { "en": "Project guide (English)", "pt": "Guia do projeto (inglês)", "es": "Guía del proyecto (inglés)" },
     "pdf": {
       "pathPdf": {
-        "en": "gitpagedocs/docs/versions/0.0.32/en/gitpagedocs-project-guide.pdf",
-        "pt": "gitpagedocs/docs/versions/0.0.32/en/gitpagedocs-project-guide.pdf",
-        "es": "gitpagedocs/docs/versions/0.0.32/en/gitpagedocs-project-guide.pdf"
+        "en": "gitpagedocs/docs/versions/0.0.33/en/gitpagedocs-project-guide.pdf",
+        "pt": "gitpagedocs/docs/versions/0.0.33/en/gitpagedocs-project-guide.pdf",
+        "es": "gitpagedocs/docs/versions/0.0.33/en/gitpagedocs-project-guide.pdf"
       },
       "previewEnabled": true,
       "downloadEnabled": true,
@@ -119,7 +119,7 @@ The runtime expects this structure:
 - \`gitpagedocs/docs/<lang>/*.md\`
 - \`gitpagedocs/docs/versions/<version>/config.json\`
 - \`gitpagedocs/docs/versions/<version>/<lang>/*.md\`
-- \`gitpagelayouts/layoutsConfig.json\` (only with \`--layoutconfig\`)
+- \`gitpagelayouts/config.json\` (only with \`--layoutconfig\`)
 - \`gitpagelayouts/templates/*.json\` (only with \`--layoutconfig\`)
 
 ## Quick navigation
@@ -797,7 +797,7 @@ The \`/ai\` console and the chat drawer gate access behind a local password that
 
 Repository search carries the selected theme and light/dark mode into the destination documentation. If that theme is available in the destination catalog, it remains selected. Otherwise the viewer uses the destination documentation's configured default theme and mode.
 
-Themes are JSON templates mapped by \`layoutsConfig.json\`.
+Themes are JSON templates mapped by \`gitpagelayouts/config.json\`.
 
 ## Strategy options
 
@@ -806,8 +806,7 @@ Themes are JSON templates mapped by \`layoutsConfig.json\`.
 
 ## Local layout files
 
-- \`gitpagelayouts/layoutsConfig.json\`
-- \`gitpagelayouts/layoutsFallbackConfig.json\`
+- \`gitpagelayouts/config.json\`
 - \`gitpagelayouts/templates/*.json\`
 
 ## Template model
@@ -836,9 +835,9 @@ With \`HideThemeSelector: true\`, \`ThemeDefault\` fixes the theme family and th
 
 Use an installed theme ID and a supported light/dark pair. An absent or invalid default still falls back to the first available theme; a theme without a supported matching pair keeps its available mode.
 
-For your own repository, run the CLI with \`--layoutconfig\`, then edit the generated template and keep its ID consistent with \`layoutsConfig.json\`. A route's content and \`site.icons\` remain independent of the theme catalog. Use \`currentColor\` for icons that should inherit the active text color, or configure separate dark/light colors with sufficient contrast.
+For your own repository, run the CLI with \`--layoutconfig\`, then edit the generated template and keep its ID consistent with \`gitpagelayouts/config.json\`. A route's content and \`site.icons\` remain independent of the theme catalog. Use \`currentColor\` for icons that should inherit the active text color, or configure separate dark/light colors with sufficient contrast.
 
-When contributing to Git Page Docs itself, the authoring source is \`gitpagelayouts/v2/base.json\` plus \`gitpagelayouts/v2/layouts/<id>.json\`. Run \`pnpm layouts:sync\` to regenerate templates and documentation. Direct edits to generated templates can be overwritten by that synchronization.
+When contributing to Git Page Docs itself, the authoring source is \`gitpagelayouts/config.json\`: \`base\` defines shared values, \`layouts\` combines catalog metadata with colors and overrides, and \`fallbackLayoutIds\` identifies fallback themes. Run \`pnpm layouts:sync\` to regenerate templates and documentation. Direct edits to generated templates can be overwritten by that synchronization.
 
 ${THEME_BACKGROUND_DOCS.en}
 `,
@@ -1303,7 +1302,7 @@ Check:
 
 Check:
 
-- \`layoutsConfig.json\` references valid template files
+- \`gitpagelayouts/config.json\` references valid template files
 - template ids are unique
 - selected theme exists in loaded themes map
 

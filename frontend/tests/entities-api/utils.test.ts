@@ -125,7 +125,7 @@ describe("getLanguages content fallback chain", () => {
 
 describe("remote template urls", () => {
   it("templatesBaseFromConfigUrl is the raw parent folder of the config", () => {
-    expect(templatesBaseFromConfigUrl("https://github.com/o/r/blob/main/gitpagelayouts/layoutsConfig.json")).toBe(
+    expect(templatesBaseFromConfigUrl("https://github.com/o/r/blob/main/gitpagelayouts/config.json")).toBe(
       "https://raw.githubusercontent.com/o/r/main/gitpagelayouts/",
     );
     expect(templatesBaseFromConfigUrl("https://cdn.example/dir/index.json")).toBe("https://cdn.example/dir/");

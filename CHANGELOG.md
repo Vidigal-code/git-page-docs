@@ -3,6 +3,13 @@
 All notable changes to Git Page Docs are documented here. Versions follow semver and count from the
 0.0.1 baseline below.
 
+## 0.0.33 - 2026-11-29 - Unified layout configuration
+
+- Consolidate the official layout catalog, shared defaults, theme definitions and fallback IDs in `gitpagelayouts/config.json`.
+- Remove the separate `v2/`, `layoutsConfig.json` and `layoutsFallbackConfig.json` sources while preserving the 174 templates, per-theme documentation and catalog README.
+- Generate local CLI catalogs at `gitpagelayouts/config.json` and prefer the new filename when loading layouts; retain support for existing catalogs using the previous filename.
+- Update layout authoring guides and release examples to the unified configuration while retaining earlier documentation versions.
+
 ## 0.0.32 - 2026-11-28 - Wider voice picker on desktop
 
 - Give the browser voice picker more width on desktop while retaining its centered, dimmed dialog and responsive small-screen layout.

@@ -38,7 +38,6 @@ interface Artifacts {
   rootConfig: Record<string, unknown>;
   languageBundles: Record<string, unknown>;
   layoutsConfig: unknown;
-  fallbackLayoutsConfig: unknown;
   docs?: Record<string, Record<string, string>>;
   docsHtml?: Record<string, Record<string, string>>;
   versionConfigs: Record<string, VersionConfig>;
@@ -236,8 +235,7 @@ describe("writeConfigOnlyOutput with the real artifacts", { timeout: DOC_GENERAT
       expect(readJson(root, `gitpagedocs/langs/${language}.json`)).toEqual(artifacts.languageBundles[language]);
     }
 
-    expect(readJson(root, "gitpagelayouts/layoutsConfig.json")).toEqual(artifacts.layoutsConfig);
-    expect(readJson(root, "gitpagelayouts/layoutsFallbackConfig.json")).toEqual(artifacts.fallbackLayoutsConfig);
+    expect(readJson(root, "gitpagelayouts/config.json")).toEqual(artifacts.layoutsConfig);
     for (const layout of LAYOUTS) {
       expect(readJson(root, `gitpagelayouts/${layout.file}`)).toEqual(createThemeTemplate(layout));
     }
@@ -276,7 +274,7 @@ describe("writeConfigOnlyOutput with the real artifacts", { timeout: DOC_GENERAT
     });
 
     expect(existsSync(at(root, "gitpagedocs/config.json"))).toBe(true);
-    expect(existsSync(at(root, "gitpagelayouts/layoutsConfig.json"))).toBe(false);
+    expect(existsSync(at(root, "gitpagelayouts/config.json"))).toBe(false);
     expect(readFileSync(at(root, "gitpagelayouts/templates/hand-made.json"), "utf8")).toBe("{}");
   });
 });
@@ -289,7 +287,6 @@ describe("writeConfigOnlyOutput with synthetic artifacts", () => {
       rootConfig: { site: { name: "Synthetic" } },
       languageBundles: { en: { langmenu: { en: "English" }, translations: {} } },
       layoutsConfig: { layouts: [] },
-      fallbackLayoutsConfig: { layouts: [] },
       docs: {
         en: { index: `# Hello\n\n> Version: ${versionId}\n`, faq: "# FAQ\n" },
         pt: {},
@@ -368,7 +365,6 @@ describe("writeConfigOnlyOutput with synthetic artifacts", () => {
       rootConfig: {},
       languageBundles: {},
       layoutsConfig: {},
-      fallbackLayoutsConfig: {},
       versionConfigs: { "1.0.0": { "routes-md": [{ path: { en: "gitpagedocs/docs/versions/1.0.0/en/index.md" } }] } },
     };
 

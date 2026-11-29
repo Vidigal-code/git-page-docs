@@ -12,13 +12,12 @@ import { buildLanguageArtifacts } from "./language-bundles-builder.mjs";
 /**
  * Build all config artifacts (root, languages, layouts, versions, docs).
  * @param {object} options - { useLocalLayoutConfig, githubOwner, githubRepo, layoutsDir }
- * @returns {object} { rootConfig, languageBundles, layoutsConfig, fallbackLayoutsConfig, docs, docsHtml, versionConfigs }
+ * @returns {object} { rootConfig, languageBundles, layoutsConfig, docs, docsHtml, versionConfigs }
  */
 export function buildConfigArtifacts(options = {}) {
   const { languageToggles, languageBundles } = buildLanguageArtifacts();
   const rootConfig = buildRootConfig({ ...options, languageToggles });
-  const layoutsConfig = { layouts: LAYOUTS };
-  const fallbackLayoutsConfig = { layouts: FALLBACK_LAYOUTS };
+  const layoutsConfig = { layouts: LAYOUTS, fallbackLayoutIds: FALLBACK_LAYOUTS.map((layout) => layout.id) };
 
   const versionConfigs = {};
   for (const versionId of DOC_VERSIONS) {
@@ -29,7 +28,6 @@ export function buildConfigArtifacts(options = {}) {
     rootConfig,
     languageBundles,
     layoutsConfig,
-    fallbackLayoutsConfig,
     docs: DOCS,
     docsHtml: { doom: HTML_DOOM, ...PAGINATION_HTML },
     versionConfigs,

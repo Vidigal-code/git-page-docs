@@ -50,7 +50,7 @@ function stubRegistryFetch(): void {
     vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
       if (url.includes(RETIRED_DIR)) return NOT_FOUND;
-      if (url.includes(`${CANONICAL_DIR}/layoutsConfig.json`)) return jsonResponse(LAYOUTS_INDEX);
+      if (url.includes(`${CANONICAL_DIR}/config.json`)) return jsonResponse(LAYOUTS_INDEX);
       if (url.includes(`${CANONICAL_DIR}/templates/aurora-light.json`)) return jsonResponse(AURORA_LIGHT_TEMPLATE);
       return NOT_FOUND;
     }),
@@ -61,7 +61,7 @@ function staleOfficialConfig(): GitPageDocsConfig {
   return {
     site: {
       layoutsConfigPathOficial: true,
-      layoutsConfigPathOficialUrl: `https://github.com/Vidigal-code/git-page-docs/blob/main/${RETIRED_DIR}/layoutsConfig.json`,
+      layoutsConfigPathOficialUrl: `https://github.com/Vidigal-code/git-page-docs/blob/main/${RETIRED_DIR}/config.json`,
       layoutsConfigPathTemplatesOficial: `https://github.com/Vidigal-code/git-page-docs/blob/main/${RETIRED_DIR}/templates`,
     },
   } as unknown as GitPageDocsConfig;
@@ -85,7 +85,7 @@ describe("remote layouts resolution with a stale official config", () => {
       "fetch",
       vi.fn(async (input: RequestInfo | URL) => {
         const url = String(input);
-        if (url.includes("custom-home/layoutsConfig.json")) return jsonResponse(LAYOUTS_INDEX);
+        if (url.includes("custom-home/config.json")) return jsonResponse(LAYOUTS_INDEX);
         if (url.includes("custom-templates/templates/aurora-light.json")) return jsonResponse(AURORA_LIGHT_TEMPLATE);
         return NOT_FOUND;
       }),
@@ -93,7 +93,7 @@ describe("remote layouts resolution with a stale official config", () => {
     const config = {
       site: {
         layoutsConfigPathOficial: true,
-        layoutsConfigPathOficialUrl: "https://example.com/custom-home/layoutsConfig.json",
+        layoutsConfigPathOficialUrl: "https://example.com/custom-home/config.json",
         layoutsConfigPathTemplatesOficial: "https://example.com/custom-templates",
       },
     } as unknown as GitPageDocsConfig;

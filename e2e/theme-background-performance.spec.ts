@@ -14,14 +14,14 @@ const GUIDE_URL = `/introduction-guide?theme=${THEME_ID}&modetheme=dark`;
 
 async function openBackground(page: Page, background: ThemeBackgroundConfig = {}, count = PARTICLE_COUNT): Promise<Locator> {
   const config = JSON.parse(readFileSync("gitpagedocs/config.json", "utf8")) as GitPageDocsConfig;
-  const layouts = JSON.parse(readFileSync("gitpagelayouts/layoutsConfig.json", "utf8")) as LayoutsConfig;
+  const layouts = JSON.parse(readFileSync("gitpagelayouts/config.json", "utf8")) as LayoutsConfig;
   const theme = JSON.parse(readFileSync(`gitpagelayouts/templates/${THEME_ID}.json`, "utf8")) as ThemeTemplate;
   const staticTheme = JSON.parse(readFileSync("gitpagelayouts/templates/vscode-dark.json", "utf8")) as ThemeTemplate;
   config.site.backgroundEffects = { enabled: true };
   theme.backgroundEffects = { ...theme.backgroundEffects, ...background };
   const artifacts = new Map<string, unknown>([
     ["gitpagedocs/config.json", config],
-    ["gitpagelayouts/layoutsConfig.json", { layouts: layouts.layouts.filter(layout => layout.id === THEME_ID || layout.id === staticTheme.id) }],
+    ["gitpagelayouts/config.json", { layouts: layouts.layouts.filter(layout => layout.id === THEME_ID || layout.id === staticTheme.id) }],
     [`gitpagelayouts/templates/${THEME_ID}.json`, theme],
     ["gitpagelayouts/templates/vscode-dark.json", staticTheme],
   ]);

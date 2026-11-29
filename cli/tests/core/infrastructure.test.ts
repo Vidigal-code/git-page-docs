@@ -75,7 +75,6 @@ describe("createConfigOnlyRuntime", () => {
       rootConfig: { site: {} },
       languageBundles: { en: { langmenu: {}, translations: {} } },
       layoutsConfig: {},
-      fallbackLayoutsConfig: {},
       versionConfigs: {},
     };
 

@@ -20,7 +20,7 @@ Check:
 
 Check:
 
-- `layoutsConfig.json` references valid template files
+- `gitpagelayouts/config.json` references valid template files
 - template ids are unique
 - selected theme exists in loaded themes map
 

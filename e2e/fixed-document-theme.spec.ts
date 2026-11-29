@@ -25,7 +25,7 @@ interface ThemeScenario {
 }
 
 async function prepareDocumentation(page: Page, policy: "fixed" | "selectable"): Promise<ThemeScenario> {
-  const layouts = JSON.parse(readFileSync("gitpagelayouts/layoutsConfig.json", "utf8")) as LayoutsConfig;
+  const layouts = JSON.parse(readFileSync("gitpagelayouts/config.json", "utf8")) as LayoutsConfig;
   const themes = [FOREIGN_THEME, ...Object.values(THEME_IDS.fixed), ...Object.values(THEME_IDS.selectable)].map(id =>
     JSON.parse(readFileSync(`gitpagelayouts/templates/${id}.json`, "utf8")) as ThemeTemplate,
   );
@@ -34,7 +34,7 @@ async function prepareDocumentation(page: Page, policy: "fixed" | "selectable"):
       name: SITE_NAME, SiteHeaderName: SITE_NAME, defaultLanguage: "en",
       HideThemeSelector: policy === "fixed", ThemeDefault: THEME_IDS.fixed.dark, ThemeModeDefault: "dark",
       layoutsConfigPathOficial: false,
-      layoutsConfigPath: `${RAW_REPOSITORY_URL}gitpagelayouts/layoutsConfig.json`,
+      layoutsConfigPath: `${RAW_REPOSITORY_URL}gitpagelayouts/config.json`,
       layoutsConfigPathTemplates: `${RAW_REPOSITORY_URL}gitpagelayouts/templates`,
     },
     VersionControl: { versions: [{ id: "1.0.0", path: "gitpagedocs/docs/versions/1.0.0/config.json" }] },
@@ -46,7 +46,7 @@ async function prepareDocumentation(page: Page, policy: "fixed" | "selectable"):
       "routes-md": [{ id: 10, path: { en: DOCUMENT_PATH }, title: { en: menu.title }, container: "full" }],
       "menus-header-md": [{ id: 10, en: menu }],
     }],
-    ["gitpagelayouts/layoutsConfig.json", { layouts: layouts.layouts.filter(layout => themes.some(theme => theme.id === layout.id)) }],
+    ["gitpagelayouts/config.json", { layouts: layouts.layouts.filter(layout => themes.some(theme => theme.id === layout.id)) }],
     ...themes.map(theme => [`gitpagelayouts/templates/${theme.id}.json`, theme] as const),
   ]);
   await page.route("https://**/*", route => route.fulfill({ status: 404, body: "{}" }));

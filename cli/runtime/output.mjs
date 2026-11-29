@@ -52,7 +52,6 @@ async function writeLayoutArtifacts(options) {
 
   const paths = layoutsArtifactPaths(layoutsDir);
   await writeJson(root, paths.config, artifacts.layoutsConfig);
-  await writeJson(root, paths.fallbackConfig, artifacts.fallbackLayoutsConfig);
   for (const layout of layouts) {
     await writeJson(root, `${paths.root}/${layout.file}`, createThemeTemplate(layout));
   }

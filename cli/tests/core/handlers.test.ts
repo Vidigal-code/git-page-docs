@@ -55,7 +55,6 @@ const ARTIFACTS: CliRuntimeParams["buildConfigArtifacts"] extends (input: never)
   rootConfig: { site: {} },
   languageBundles: {},
   layoutsConfig: { layouts: [] },
-  fallbackLayoutsConfig: { layouts: [] },
   versionConfigs: {},
 };
 

@@ -72,15 +72,14 @@ describe("contracts index", () => {
     expect(contracts.DOC_VERSIONS).toBe(DOC_VERSIONS);
     expect(contracts.DEFAULT_LAYOUTS_DIR).toBe(DEFAULT_LAYOUTS_DIR);
     expect(contracts.normalizeLayoutsDir).toBe(normalizeLayoutsDir);
-    expect(contracts.LAYOUTS_CONFIG_FILENAME).toBe("layoutsConfig.json");
-    expect(contracts.LAYOUTS_FALLBACK_CONFIG_FILENAME).toBe("layoutsFallbackConfig.json");
+    expect(contracts.LAYOUTS_CONFIG_FILENAME).toBe("config.json");
     expect(contracts.LAYOUTS_TEMPLATES_DIRNAME).toBe("templates");
-    expect(contracts.layoutsArtifactPaths("themes").config).toBe("themes/layoutsConfig.json");
+    expect(contracts.layoutsArtifactPaths("themes").config).toBe("themes/config.json");
   });
 
   it("publishes the current docs while retaining every version from 0.0.9 onward", () => {
     expect(PACKAGE_VERSION).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(DOC_VERSIONS).toEqual([PACKAGE_VERSION, "0.0.31", "0.0.30", "0.0.29", "0.0.28", "0.0.27", "0.0.26", "0.0.25", "0.0.24", "0.0.23", "0.0.22", "0.0.21", "0.0.20", "0.0.19", "0.0.18", "0.0.17", "0.0.16", "0.0.15", "0.0.14", "0.0.13", "0.0.12", "0.0.11", "0.0.10", "0.0.9"]);
+    expect(DOC_VERSIONS).toEqual([PACKAGE_VERSION, "0.0.32", "0.0.31", "0.0.30", "0.0.29", "0.0.28", "0.0.27", "0.0.26", "0.0.25", "0.0.24", "0.0.23", "0.0.22", "0.0.21", "0.0.20", "0.0.19", "0.0.18", "0.0.17", "0.0.16", "0.0.15", "0.0.14", "0.0.13", "0.0.12", "0.0.11", "0.0.10", "0.0.9"]);
     expect(versionConstants.DOC_VERSIONS).toBe(DOC_VERSIONS);
   });
 
@@ -123,7 +122,7 @@ describe("route data", () => {
   });
 
   it("points the official layout URLs at the standalone layouts home", () => {
-    expect(OFFICIAL_LAYOUTS_CONFIG_URL).toBe("https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagelayouts/layoutsConfig.json");
+    expect(OFFICIAL_LAYOUTS_CONFIG_URL).toBe("https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagelayouts/config.json");
     expect(OFFICIAL_LAYOUTS_TEMPLATES_URL).toBe("https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagelayouts/templates");
   });
 });

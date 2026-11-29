@@ -2,12 +2,11 @@
 
 La búsqueda de repositorios lleva el tema y el modo claro/oscuro seleccionados a la documentación de destino. Si el tema existe en el catálogo de destino, permanece seleccionado. En caso contrario, el visor usa el tema y el modo predeterminados configurados en esa documentación.
 
-Los temas son templates JSON mapeados por `layoutsConfig.json`.
+Los temas son templates JSON mapeados por `gitpagelayouts/config.json`.
 
 ## Archivos
 
-- `gitpagelayouts/layoutsConfig.json`
-- `gitpagelayouts/layoutsFallbackConfig.json`
+- `gitpagelayouts/config.json`
 - `gitpagelayouts/templates/*.json`
 
 ## Modelo de template
@@ -41,13 +40,13 @@ Con `HideThemeSelector: true`, `ThemeDefault` fija la familia del tema y el sele
 
 Usa un ID de tema instalado y un par claro/oscuro compatible. Un valor predeterminado ausente o inválido sigue usando el primer tema disponible; un tema sin par compatible conserva su modo disponible.
 
-En tu repositorio, ejecuta la CLI con `--layoutconfig`, edita la plantilla generada y conserva el ID coherente con `layoutsConfig.json`. El contenido de ruta y `site.icons` son independientes del catálogo de temas. Usa `currentColor` para iconos que heredan el color de texto o configura colores claros/oscuros con contraste suficiente.
+En tu repositorio, ejecuta la CLI con `--layoutconfig`, edita la plantilla generada y conserva el ID coherente con `gitpagelayouts/config.json`. El contenido de ruta y `site.icons` son independientes del catálogo de temas. Usa `currentColor` para iconos que heredan el color de texto o configura colores claros/oscuros con contraste suficiente.
 
-Al contribuir en Git Page Docs, la fuente es `gitpagelayouts/v2/base.json` junto con `gitpagelayouts/v2/layouts/<id>.json`. Ejecuta `pnpm layouts:sync` para generar plantillas y documentación. La sincronización puede sobrescribir las ediciones directas de plantillas generadas.
+Al contribuir en Git Page Docs, la fuente es `gitpagelayouts/config.json`: `base` define valores compartidos, `layouts` reúne metadatos, colores y overrides, y `fallbackLayoutIds` identifica los temas de respaldo. Ejecuta `pnpm layouts:sync` para generar plantillas y documentación. La sincronización puede sobrescribir las ediciones directas de plantillas generadas.
 
-## Fondos animados y 20 familias con paralaje en dos modos
+## Fondos animados y 45 familias con paralaje en dos modos
 
-El catálogo contiene 124 temas: 64 originales, 20 presets animados independientes y otras 20 familias con versiones oscura y clara (40 entradas). Los temas anteriores conservan sus paletas y componentes. Matrix Dark y Matrix Light no cambian; elige **Matrix Rain** para caracteres que caen. Los 60 presets animados usan Web Animations nativo para las partículas y Motion para el paralaje de las capas, sin otra dependencia en tiempo de ejecución.
+El catálogo contiene 174 temas: 64 originales, 20 presets animados independientes y 45 familias emparejadas con versiones oscura y clara (90 entradas). Los temas anteriores conservan sus paletas y componentes. Matrix Dark y Matrix Light no cambian; elige **Matrix Rain** para caracteres que caen. Los 110 presets animados usan Web Animations nativo para las partículas y Motion para el paralaje de las capas, sin otra dependencia en tiempo de ejecución.
 
 | ID | Nombre | Modo | Capas |
 | --- | --- | --- | --- |
@@ -60,10 +59,20 @@ El catálogo contiene 124 temas: 64 originales, 20 presets animados independient
 | `autumn-embers-light` | Autumn Embers Light | `light` | `streaks` + `stars` + `orbs` |
 | `bamboo-dawn-dark` | Bamboo Dawn Dark | `dark` | `streaks` + `orbs` + `stars` |
 | `bamboo-dawn-light` | Bamboo Dawn Light | `light` | `streaks` + `orbs` + `stars` |
+| `canyon-strata-dark` | Canyon Strata Dark | `dark` | `waves` + `streaks` + `orbs` |
+| `canyon-strata-light` | Canyon Strata Light | `light` | `waves` + `streaks` + `orbs` |
 | `celestial-ice-light` | Celestial Ice | `light` | `stars` + `waves` |
+| `ceramic-wave-dark` | Ceramic Wave Dark | `dark` | `waves` + `orbs` + `stars` |
+| `ceramic-wave-light` | Ceramic Wave Light | `light` | `waves` + `orbs` + `stars` |
+| `chrome-ripple-dark` | Chrome Ripple Dark | `dark` | `waves` + `streaks` + `orbs` |
+| `chrome-ripple-light` | Chrome Ripple Light | `light` | `waves` + `streaks` + `orbs` |
 | `cloud-harbor-dark` | Cloud Harbor Dark | `dark` | `orbs` + `waves` |
 | `cloud-harbor-light` | Cloud Harbor Light | `light` | `orbs` + `waves` |
 | `comet-trail-dark` | Comet Trail | `dark` | `streaks` + `stars` + `grid` |
+| `contour-mesh-dark` | Contour Mesh Dark | `dark` | `grid` + `waves` + `orbs` |
+| `contour-mesh-light` | Contour Mesh Light | `light` | `grid` + `waves` + `orbs` |
+| `copper-rain-dark` | Copper Rain Dark | `dark` | `streaks` + `stars` + `orbs` |
+| `copper-rain-light` | Copper Rain Light | `light` | `streaks` + `stars` + `orbs` |
 | `coral-lagoon-dark` | Coral Lagoon Dark | `dark` | `orbs` + `waves` + `streaks` |
 | `coral-lagoon-light` | Coral Lagoon Light | `light` | `orbs` + `waves` + `streaks` |
 | `cosmic-tide-dark` | Cosmic Tide Dark | `dark` | `waves` + `stars` + `orbs` |
@@ -75,12 +84,26 @@ El catálogo contiene 124 temas: 64 originales, 20 presets animados independient
 | `dune-parallax-light` | Dune Parallax | `light` | `waves` + `grid` + `orbs` |
 | `firefly-grove-dark` | Firefly Grove Dark | `dark` | `stars` + `orbs` + `waves` |
 | `firefly-grove-light` | Firefly Grove Light | `light` | `stars` + `orbs` + `waves` |
+| `folded-light-dark` | Folded Light Dark | `dark` | `waves` + `streaks` + `orbs` |
+| `folded-light-light` | Folded Light Light | `light` | `waves` + `streaks` + `orbs` |
 | `forest-canopy-dark` | Forest Canopy Dark | `dark` | `orbs` + `stars` + `waves` |
 | `forest-canopy-light` | Forest Canopy Light | `light` | `orbs` + `stars` + `waves` |
 | `glacier-fjord-dark` | Glacier Fjord Dark | `dark` | `waves` + `grid` + `stars` |
 | `glacier-fjord-light` | Glacier Fjord Light | `light` | `waves` + `grid` + `stars` |
+| `glass-canopy-dark` | Glass Canopy Dark | `dark` | `waves` + `grid` + `orbs` |
+| `glass-canopy-light` | Glass Canopy Light | `light` | `waves` + `grid` + `orbs` |
 | `golden-savanna-dark` | Golden Savanna Dark | `dark` | `streaks` + `stars` + `orbs` |
 | `golden-savanna-light` | Golden Savanna Light | `light` | `streaks` + `stars` + `orbs` |
+| `hologram-bloom-dark` | Hologram Bloom Dark | `dark` | `orbs` + `grid` + `stars` |
+| `hologram-bloom-light` | Hologram Bloom Light | `light` | `orbs` + `grid` + `stars` |
+| `honeycomb-glow-dark` | Honeycomb Glow Dark | `dark` | `grid` + `orbs` + `stars` |
+| `honeycomb-glow-light` | Honeycomb Glow Light | `light` | `grid` + `orbs` + `stars` |
+| `iridescent-drift-dark` | Iridescent Drift Dark | `dark` | `orbs` + `waves` + `stars` |
+| `iridescent-drift-light` | Iridescent Drift Light | `light` | `orbs` + `waves` + `stars` |
+| `kelp-drift-dark` | Kelp Drift Dark | `dark` | `waves` + `orbs` + `streaks` |
+| `kelp-drift-light` | Kelp Drift Light | `light` | `waves` + `orbs` + `streaks` |
+| `kinetic-ink-dark` | Kinetic Ink Dark | `dark` | `streaks` + `waves` + `orbs` |
+| `kinetic-ink-light` | Kinetic Ink Light | `light` | `streaks` + `waves` + `orbs` |
 | `lavender-mist-dark` | Lavender Mist Dark | `dark` | `orbs` + `waves` + `stars` |
 | `lavender-mist-light` | Lavender Mist Light | `light` | `orbs` + `waves` + `stars` |
 | `lotus-pond-dark` | Lotus Pond Dark | `dark` | `waves` + `orbs` + `stars` |
@@ -93,28 +116,56 @@ El catálogo contiene 124 temas: 64 originales, 20 presets animados independient
 | `matrix-rain-dark` | Matrix Rain | `dark` | `matrix` + `grid` |
 | `matrix-violet-dark` | Matrix Violet | `dark` | `matrix` + `orbs` |
 | `meteor-copper-dark` | Meteor Copper | `dark` | `streaks` + `stars` |
+| `moire-gradient-dark` | Moire Gradient Dark | `dark` | `grid` + `waves` + `orbs` |
+| `moire-gradient-light` | Moire Gradient Light | `light` | `grid` + `waves` + `orbs` |
+| `mycelium-threads-dark` | Mycelium Threads Dark | `dark` | `grid` + `streaks` + `orbs` |
+| `mycelium-threads-light` | Mycelium Threads Light | `light` | `grid` + `streaks` + `orbs` |
 | `nebula-violet-dark` | Nebula Violet | `dark` | `orbs` + `stars` + `waves` |
 | `ocean-depths-dark` | Ocean Depths Dark | `dark` | `waves` + `orbs` + `streaks` |
 | `ocean-depths-light` | Ocean Depths Light | `light` | `waves` + `orbs` + `streaks` |
+| `opaline-fog-dark` | Opaline Fog Dark | `dark` | `orbs` + `waves` + `stars` |
+| `opaline-fog-light` | Opaline Fog Light | `light` | `orbs` + `waves` + `stars` |
+| `orbit-mist-dark` | Orbit Mist Dark | `dark` | `orbs` + `stars` + `waves` |
+| `orbit-mist-light` | Orbit Mist Light | `light` | `orbs` + `stars` + `waves` |
 | `paper-lanterns-dark` | Paper Lanterns Dark | `dark` | `orbs` + `streaks` + `waves` |
 | `paper-lanterns-light` | Paper Lanterns Light | `light` | `orbs` + `streaks` + `waves` |
 | `petal-parallax-light` | Petal Parallax | `light` | `orbs` + `waves` + `stars` |
 | `polaris-parallax-dark` | Polaris Parallax | `dark` | `waves` + `stars` + `orbs` |
+| `pollen-field-dark` | Pollen Field Dark | `dark` | `stars` + `orbs` + `streaks` |
+| `pollen-field-light` | Pollen Field Light | `light` | `stars` + `orbs` + `streaks` |
 | `prism-depth-dark` | Prism Depth | `dark` | `orbs` + `grid` + `waves` |
+| `quantum-filament-dark` | Quantum Filament Dark | `dark` | `streaks` + `grid` + `stars` |
+| `quantum-filament-light` | Quantum Filament Light | `light` | `streaks` + `grid` + `stars` |
 | `reef-parallax-dark` | Reef Parallax | `dark` | `waves` + `orbs` |
+| `saffron-hour-dark` | Saffron Hour Dark | `dark` | `orbs` + `waves` + `stars` |
+| `saffron-hour-light` | Saffron Hour Light | `light` | `orbs` + `waves` + `stars` |
 | `sakura-breeze-dark` | Sakura Breeze Dark | `dark` | `orbs` + `stars` + `waves` |
 | `sakura-breeze-light` | Sakura Breeze Light | `light` | `orbs` + `stars` + `waves` |
+| `satellite-echo-dark` | Satellite Echo Dark | `dark` | `orbs` + `stars` + `stars` |
+| `satellite-echo-light` | Satellite Echo Light | `light` | `orbs` + `stars` + `stars` |
 | `silver-rain-dark` | Silver Rain Dark | `dark` | `streaks` + `waves` + `orbs` |
 | `silver-rain-light` | Silver Rain Light | `light` | `streaks` + `waves` + `orbs` |
 | `solar-sparks-dark` | Solar Sparks | `dark` | `streaks` + `orbs` + `stars` |
 | `starfall-cobalt-dark` | Starfall Cobalt | `dark` | `stars` + `streaks` |
 | `sunrise-parallax-light` | Sunrise Parallax | `light` | `waves` + `orbs` |
+| `synaptic-pulse-dark` | Synaptic Pulse Dark | `dark` | `orbs` + `grid` + `stars` |
+| `synaptic-pulse-light` | Synaptic Pulse Light | `light` | `orbs` + `grid` + `stars` |
+| `terracotta-current-dark` | Terracotta Current Dark | `dark` | `waves` + `orbs` + `stars` |
+| `terracotta-current-light` | Terracotta Current Light | `light` | `waves` + `orbs` + `stars` |
 | `thunder-horizon-dark` | Thunder Horizon Dark | `dark` | `orbs` + `streaks` + `waves` |
 | `thunder-horizon-light` | Thunder Horizon Light | `light` | `orbs` + `streaks` + `waves` |
+| `ultraviolet-silk-dark` | Ultraviolet Silk Dark | `dark` | `waves` + `streaks` + `orbs` |
+| `ultraviolet-silk-light` | Ultraviolet Silk Light | `light` | `waves` + `streaks` + `orbs` |
+| `velvet-spectrum-dark` | Velvet Spectrum Dark | `dark` | `waves` + `stars` + `orbs` |
+| `velvet-spectrum-light` | Velvet Spectrum Light | `light` | `waves` + `stars` + `orbs` |
+| `warm-clay-dark` | Warm Clay Dark | `dark` | `orbs` + `waves` + `stars` |
+| `warm-clay-light` | Warm Clay Light | `light` | `orbs` + `waves` + `stars` |
 
 ### Alternar una familia entre oscuro y claro
 
-Elige un tema emparejado, como `aurora-borealis-dark`, y utiliza el control existente de modo claro/oscuro para cambiar a `aurora-borealis-light`. Las 20 familias incluyen auroras, luciérnagas, corrientes marinas, bosques, lluvia, nubes, cerezos, brasas, glaciares, dunas, niebla, lagunas, bambú, tormentas en el horizonte, cristales, estanques, sabanas, praderas, mareas cósmicas y faroles. Cada pareja comparte composición y semilla determinista, con paletas legibles propias y efectos más suaves en modo claro. Ambos modos habilitan el paralaje del puntero y del desplazamiento por defecto.
+Elige un tema emparejado, como `aurora-borealis-dark`, y utiliza el control existente de modo claro/oscuro para cambiar a `aurora-borealis-light`. Las 20 familias anteriores incluyen auroras, luciérnagas, corrientes marinas, bosques, lluvia, nubes, cerezos, brasas, glaciares, dunas, niebla, lagunas, bambú, tormentas en el horizonte, cristales, estanques, sabanas, praderas, mareas cósmicas y faroles. Cada pareja comparte composición y semilla determinista, con paletas legibles propias y efectos más suaves en modo claro. Ambos modos habilitan el paralaje del puntero y del desplazamiento por defecto.
+
+Las 25 familias nuevas inspiradas en 2027 exploran niebla opalina, reflejos cromados, flores holográficas, filamentos de micelio, mallas de contorno, arcilla cálida y espectros de terciopelo. La tabla anterior enumera los IDs y las capas de todos los temas animados.
 
 El emparejamiento se declara en el catálogo: ambas entradas utilizan `supportsLightAndDarkModes: true` y la misma `supportsLightAndDarkModesReference` (por ejemplo, `aurora-borealis`), con valores de `mode` diferentes. Los IDs terminan en `-dark` o `-light`; los presets independientes anteriores no se emparejan ni se reemplazan automáticamente. Un ajuste por tema apunta a un ID exacto: configura ambos IDs si la familia necesita el mismo ajuste personalizado.
 
@@ -223,7 +274,7 @@ El control de pausa/reanudación aparece junto al candado de navegación en el m
 | `parallax.enabled` | Profundidad con el puntero/desplazamiento, independiente del movimiento automático |
 | `parallax.pointer`, `parallax.scroll` | Desplazamiento del puntero de 0 a 80 px; proporción de desplazamiento de 0 a 0,3 |
 | `accessibility.reducedMotion` | `static` mantiene una composición inmóvil; `hide` la oculta cuando se solicita movimiento reducido |
-| `accessibility.showPauseButton` | Muestra el control de pausa/reanudación; habilitado en los 60 presets animados |
+| `accessibility.showPauseButton` | Muestra el control de pausa/reanudación; habilitado en los 110 presets animados |
 | `layers[].id`, `kind` | ID único y tipo `stars`, `streaks`, `matrix`, `orbs`, `grid` o `waves` |
 | `count`, `colors`, `opacity` | 0–80 elementos, hasta 8 colores CSS y opacidad de capa de 0 a 1 |
 | `size.min/max`, `duration.min/max` | Tamaño en px (0,5–800) y duración en segundos (2–120) |
@@ -239,9 +290,9 @@ Los colores aceptan valores CSS como hexadecimal, `rgb(...)` o `var(--primary)`.
 
 ### Creación de temas y compatibilidad
 
-En este repositorio, añade el preset en `gitpagelayouts/v2/layouts/` con `overrides.backgroundEffects` y registra sus metadatos en `layoutsConfig.json`. `pnpm run layouts:sync` expande la plantilla, documenta el tema y compila el mismo fondo/paleta en los datos incluidos en la CLI. No edites `cli/data/animated-layouts.mjs` directamente. La plantilla generada usa `backgroundEffects` en su raíz, separado de `animations`.
+En este repositorio, añade el preset al array `layouts` de `gitpagelayouts/config.json`, incluyendo sus metadatos, colores y `overrides.backgroundEffects`. `pnpm run layouts:sync` expande la plantilla, documenta el tema y compila el mismo fondo/paleta en los datos incluidos en la CLI. No edites `cli/data/animated-layouts.mjs` directamente. La plantilla generada usa `backgroundEffects` en su raíz, separado de `animations`.
 
-El catálogo oficial y `npx @gitpagedocs/cli --layoutconfig` ofrecen los mismos 124 temas, incluidos los 60 presets animados. Las configuraciones antiguas y los 84 temas anteriores siguen funcionando. Los visores antiguos sin soporte para fondos siguen utilizando los colores y componentes normales de la plantilla.
+El catálogo oficial y `npx @gitpagedocs/cli --layoutconfig` ofrecen los mismos 174 temas, incluidos los 110 presets animados. Las configuraciones antiguas y los 124 temas ya publicados siguen funcionando. Los visores antiguos sin soporte para fondos siguen utilizando los colores y componentes normales de la plantilla.
 
 Para previsualizar cambios aún no publicados en este checkout, define `GITPAGEDOCS_LAYOUTS_SOURCE=local` antes de iniciar el servidor de desarrollo. Solo `NODE_ENV=development` acepta esta opción: lee el catálogo local `gitpagelayouts/` sin modificar la configuración guardada. Producción y valores ausentes/desconocidos siguen respetando el JSON. Para utilizar plantillas locales en producción, configura `site.layoutsConfigPathOficial: false` y las rutas locales/personalizadas correspondientes.
 

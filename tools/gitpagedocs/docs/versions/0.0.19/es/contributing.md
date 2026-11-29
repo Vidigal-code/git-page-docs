@@ -16,7 +16,7 @@ Trabaja desde el repositorio de código fuente para cambiar el runtime, la CLI, 
 | Rutas y secciones del menú | Builders CLI, metadatos, mapeos y `menu-sections.mjs` | Config de versión |
 | Documentación | `cli/content/docs-{en,pt,es}.mjs` y módulos importados | Markdown versionado |
 | Regiones gestionadas | `tools/src/documentation/sections.ts` | README, CONTRIBUTING y SECURITY |
-| Definiciones de diseños | `gitpagelayouts/v2/` | Plantillas y documentación de diseños |
+| Definiciones de diseños | `gitpagelayouts/config.json` | Plantillas y documentación de diseños |
 
 Después de cambiar CLI/contenido, ejecuta `node cli/index.mjs`, copia `gitpagedocs/` a `tools/gitpagedocs/` sin borrar versiones históricas y ejecuta `pnpm run baseline:create`. Usa `node cli/index.mjs docs` para regiones gestionadas y `pnpm run layouts:sync` para diseños. Revisa el diff: la generación no debe sustituir silenciosamente contenido personalizado que querías conservar.
 

@@ -1,6 +1,8 @@
 import type { LayoutItem, LayoutsConfig, ThemeTemplate } from "@/entities/docs/model/types";
+import packageJson from "../../../../package.json";
 
 const FALLBACK_LAYOUT_ID = "gitpagedocs-fallback-dark";
+const PACKAGE_VERSION = packageJson.version;
 
 export function buildFallbackLayoutsAndThemes(): {
   layoutsConfig: LayoutsConfig;
@@ -20,7 +22,7 @@ export function buildFallbackLayoutsAndThemes(): {
     id: FALLBACK_LAYOUT_ID,
     name: "Fallback Dark",
     author: "gitpagedocs",
-    version: "0.0.32",
+    version: PACKAGE_VERSION,
     mode: "dark",
     supportsLightAndDarkModes: false,
     colors: {

@@ -1,6 +1,6 @@
 # Themes and Layouts
 
-Themes are JSON templates mapped by `layoutsConfig.json`.
+Themes are JSON templates mapped by `gitpagelayouts/config.json`.
 
 ## Strategy options
 
@@ -9,8 +9,7 @@ Themes are JSON templates mapped by `layoutsConfig.json`.
 
 ## Local layout files
 
-- `gitpagelayouts/layoutsConfig.json`
-- `gitpagelayouts/layoutsFallbackConfig.json`
+- `gitpagelayouts/config.json`
 - `gitpagelayouts/templates/*.json`
 
 ## Template model
@@ -35,8 +34,8 @@ Each template usually includes:
 
 Select an installed theme through the theme selector or configure `site.ThemeDefault` with its exact ID. `ThemeModeDefault` sets the initial light/dark mode. `HideThemeSelector` hides the selector; the selected theme still applies.
 
-For your own repository, run the CLI with `--layoutconfig`, then edit the generated template and keep its ID consistent with `layoutsConfig.json`. A route's content and `site.icons` remain independent of the theme catalog. Use `currentColor` for icons that should inherit the active text color, or configure separate dark/light colors with sufficient contrast.
+For your own repository, run the CLI with `--layoutconfig`, then edit the generated template and keep its ID consistent with `gitpagelayouts/config.json`. A route's content and `site.icons` remain independent of the theme catalog. Use `currentColor` for icons that should inherit the active text color, or configure separate dark/light colors with sufficient contrast.
 
-When contributing to Git Page Docs itself, the authoring source is `gitpagelayouts/v2/base.json` plus `gitpagelayouts/v2/layouts/<id>.json`. Run `pnpm layouts:sync` to regenerate templates and documentation. Direct edits to generated templates can be overwritten by that synchronization.
+When contributing to Git Page Docs itself, the authoring source is `gitpagelayouts/config.json`: `base` defines shared values, `layouts` combines catalog metadata with colors and overrides, and `fallbackLayoutIds` identifies fallback themes. Run `pnpm layouts:sync` to regenerate templates and documentation. Direct edits to generated templates can be overwritten by that synchronization.
 
 > Version: 0.0.8

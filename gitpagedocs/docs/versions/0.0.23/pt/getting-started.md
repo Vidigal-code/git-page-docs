@@ -4,7 +4,7 @@ O Git Page Docs separa os arquivos de documentação do visualizador. Instale a 
 
 ## Requisitos e instalação
 
-Use Node.js 20 ou superior. Git é necessário para publicar; GitHub CLI é necessário quando a CLI configura o Pages automaticamente.
+Use Node.js 20 ou superior para a CLI, o servidor MCP e as ferramentas compartilhadas. Para desenvolver ou compilar o runtime/frontend, use Node.js 20.9 ou superior. Git é necessário para publicar; GitHub CLI é necessário quando a CLI configura o Pages automaticamente.
 
 ```bash
 npm install --save-dev @gitpagedocs/cli

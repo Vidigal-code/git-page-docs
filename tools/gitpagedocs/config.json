@@ -341,7 +341,7 @@
     "TocScrollMaxHeightMobile": "min(45vh, 280px)",
     "layoutsConfigPathOficial": true,
     "layoutsConfigPathTemplatesOficial": "https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagelayouts/templates",
-    "layoutsConfigPathOficialUrl": "https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagelayouts/layoutsConfig.json",
+    "layoutsConfigPathOficialUrl": "https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagelayouts/config.json",
     "layoutsConfigPath": "",
     "layoutsConfigPathTemplates": "",
     "repositorySearchHome": true,
@@ -354,6 +354,19 @@
   },
   "VersionControl": {
     "versions": [
+      {
+        "id": "0.0.33",
+        "path": "gitpagedocs/docs/versions/0.0.33/config.json",
+        "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
+        "PathConfig": "gitpagedocs/docs/versions/0.0.33/config.json",
+        "PreviewProject": "",
+        "UpdateDate": "",
+        "branch": "",
+        "release": "",
+        "commit": "",
+        "source-viewer": true,
+        "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+      },
       {
         "id": "0.0.32",
         "path": "gitpagedocs/docs/versions/0.0.32/config.json",

@@ -20,7 +20,7 @@ Verifique:
 
 Verifique:
 
-- `layoutsConfig.json` referência templates válidos
+- `gitpagelayouts/config.json` referência templates válidos
 - ids de template são únicos
 - tema selecionado existe no mapa de temas carregados
 

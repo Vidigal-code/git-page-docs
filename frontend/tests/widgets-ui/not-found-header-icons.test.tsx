@@ -35,7 +35,7 @@ function serveOfficialSite(site: Record<string, unknown> | null): void {
     if (url.includes("Vidigal-code/git-page-docs/") && url.endsWith("gitpagedocs/config.json")) {
       return site ? Response.json({ site }) : new Response(null, { status: 503 });
     }
-    if (url.includes("layoutsConfig.json")) return Response.json({ layouts: LAYOUTS });
+    if (url.includes("gitpagelayouts/config.json")) return Response.json({ layouts: LAYOUTS });
     const theme = Object.values(THEMES).find(candidate => url.includes(`/${candidate.id}.json`));
     return theme ? Response.json(theme) : new Response(null, { status: 404 });
   }));

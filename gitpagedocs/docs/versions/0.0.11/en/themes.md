@@ -2,7 +2,7 @@
 
 Repository search carries the selected theme and light/dark mode into the destination documentation. If that theme is available in the destination catalog, it remains selected. Otherwise the viewer uses the destination documentation's configured default theme and mode.
 
-Themes are JSON templates mapped by `layoutsConfig.json`.
+Themes are JSON templates mapped by `gitpagelayouts/config.json`.
 
 ## Strategy options
 
@@ -11,8 +11,7 @@ Themes are JSON templates mapped by `layoutsConfig.json`.
 
 ## Local layout files
 
-- `gitpagelayouts/layoutsConfig.json`
-- `gitpagelayouts/layoutsFallbackConfig.json`
+- `gitpagelayouts/config.json`
 - `gitpagelayouts/templates/*.json`
 
 ## Template model
@@ -41,13 +40,13 @@ With `HideThemeSelector: true`, `ThemeDefault` fixes the theme family and the th
 
 Use an installed theme ID and a supported light/dark pair. An absent or invalid default still falls back to the first available theme; a theme without a supported matching pair keeps its available mode.
 
-For your own repository, run the CLI with `--layoutconfig`, then edit the generated template and keep its ID consistent with `layoutsConfig.json`. A route's content and `site.icons` remain independent of the theme catalog. Use `currentColor` for icons that should inherit the active text color, or configure separate dark/light colors with sufficient contrast.
+For your own repository, run the CLI with `--layoutconfig`, then edit the generated template and keep its ID consistent with `gitpagelayouts/config.json`. A route's content and `site.icons` remain independent of the theme catalog. Use `currentColor` for icons that should inherit the active text color, or configure separate dark/light colors with sufficient contrast.
 
-When contributing to Git Page Docs itself, the authoring source is `gitpagelayouts/v2/base.json` plus `gitpagelayouts/v2/layouts/<id>.json`. Run `pnpm layouts:sync` to regenerate templates and documentation. Direct edits to generated templates can be overwritten by that synchronization.
+When contributing to Git Page Docs itself, the authoring source is `gitpagelayouts/config.json`: `base` defines shared values, `layouts` combines catalog metadata with colors and overrides, and `fallbackLayoutIds` identifies fallback themes. Run `pnpm layouts:sync` to regenerate templates and documentation. Direct edits to generated templates can be overwritten by that synchronization.
 
-## Animated backgrounds and 20 paired parallax families
+## Animated backgrounds and 45 paired parallax families
 
-The catalog contains 124 themes: 64 original themes, 20 standalone animated presets and 20 additional families with dark and light variants (40 entries). Earlier themes retain their palettes and components. Existing Matrix Dark and Matrix Light remain unchanged; select **Matrix Rain** for falling characters. The 60 animated presets use native Web Animations for particles and Motion for layer parallax, with no extra runtime dependency.
+The catalog contains 174 themes: 64 original themes, 20 standalone animated presets and 45 paired parallax families with dark and light variants (90 entries). Earlier themes retain their palettes and components. Existing Matrix Dark and Matrix Light remain unchanged; select **Matrix Rain** for falling characters. The 110 animated presets use native Web Animations for particles and Motion for layer parallax, with no extra runtime dependency.
 
 | ID | Name | Mode | Layers |
 | --- | --- | --- | --- |
@@ -60,10 +59,20 @@ The catalog contains 124 themes: 64 original themes, 20 standalone animated pres
 | `autumn-embers-light` | Autumn Embers Light | `light` | `streaks` + `stars` + `orbs` |
 | `bamboo-dawn-dark` | Bamboo Dawn Dark | `dark` | `streaks` + `orbs` + `stars` |
 | `bamboo-dawn-light` | Bamboo Dawn Light | `light` | `streaks` + `orbs` + `stars` |
+| `canyon-strata-dark` | Canyon Strata Dark | `dark` | `waves` + `streaks` + `orbs` |
+| `canyon-strata-light` | Canyon Strata Light | `light` | `waves` + `streaks` + `orbs` |
 | `celestial-ice-light` | Celestial Ice | `light` | `stars` + `waves` |
+| `ceramic-wave-dark` | Ceramic Wave Dark | `dark` | `waves` + `orbs` + `stars` |
+| `ceramic-wave-light` | Ceramic Wave Light | `light` | `waves` + `orbs` + `stars` |
+| `chrome-ripple-dark` | Chrome Ripple Dark | `dark` | `waves` + `streaks` + `orbs` |
+| `chrome-ripple-light` | Chrome Ripple Light | `light` | `waves` + `streaks` + `orbs` |
 | `cloud-harbor-dark` | Cloud Harbor Dark | `dark` | `orbs` + `waves` |
 | `cloud-harbor-light` | Cloud Harbor Light | `light` | `orbs` + `waves` |
 | `comet-trail-dark` | Comet Trail | `dark` | `streaks` + `stars` + `grid` |
+| `contour-mesh-dark` | Contour Mesh Dark | `dark` | `grid` + `waves` + `orbs` |
+| `contour-mesh-light` | Contour Mesh Light | `light` | `grid` + `waves` + `orbs` |
+| `copper-rain-dark` | Copper Rain Dark | `dark` | `streaks` + `stars` + `orbs` |
+| `copper-rain-light` | Copper Rain Light | `light` | `streaks` + `stars` + `orbs` |
 | `coral-lagoon-dark` | Coral Lagoon Dark | `dark` | `orbs` + `waves` + `streaks` |
 | `coral-lagoon-light` | Coral Lagoon Light | `light` | `orbs` + `waves` + `streaks` |
 | `cosmic-tide-dark` | Cosmic Tide Dark | `dark` | `waves` + `stars` + `orbs` |
@@ -75,12 +84,26 @@ The catalog contains 124 themes: 64 original themes, 20 standalone animated pres
 | `dune-parallax-light` | Dune Parallax | `light` | `waves` + `grid` + `orbs` |
 | `firefly-grove-dark` | Firefly Grove Dark | `dark` | `stars` + `orbs` + `waves` |
 | `firefly-grove-light` | Firefly Grove Light | `light` | `stars` + `orbs` + `waves` |
+| `folded-light-dark` | Folded Light Dark | `dark` | `waves` + `streaks` + `orbs` |
+| `folded-light-light` | Folded Light Light | `light` | `waves` + `streaks` + `orbs` |
 | `forest-canopy-dark` | Forest Canopy Dark | `dark` | `orbs` + `stars` + `waves` |
 | `forest-canopy-light` | Forest Canopy Light | `light` | `orbs` + `stars` + `waves` |
 | `glacier-fjord-dark` | Glacier Fjord Dark | `dark` | `waves` + `grid` + `stars` |
 | `glacier-fjord-light` | Glacier Fjord Light | `light` | `waves` + `grid` + `stars` |
+| `glass-canopy-dark` | Glass Canopy Dark | `dark` | `waves` + `grid` + `orbs` |
+| `glass-canopy-light` | Glass Canopy Light | `light` | `waves` + `grid` + `orbs` |
 | `golden-savanna-dark` | Golden Savanna Dark | `dark` | `streaks` + `stars` + `orbs` |
 | `golden-savanna-light` | Golden Savanna Light | `light` | `streaks` + `stars` + `orbs` |
+| `hologram-bloom-dark` | Hologram Bloom Dark | `dark` | `orbs` + `grid` + `stars` |
+| `hologram-bloom-light` | Hologram Bloom Light | `light` | `orbs` + `grid` + `stars` |
+| `honeycomb-glow-dark` | Honeycomb Glow Dark | `dark` | `grid` + `orbs` + `stars` |
+| `honeycomb-glow-light` | Honeycomb Glow Light | `light` | `grid` + `orbs` + `stars` |
+| `iridescent-drift-dark` | Iridescent Drift Dark | `dark` | `orbs` + `waves` + `stars` |
+| `iridescent-drift-light` | Iridescent Drift Light | `light` | `orbs` + `waves` + `stars` |
+| `kelp-drift-dark` | Kelp Drift Dark | `dark` | `waves` + `orbs` + `streaks` |
+| `kelp-drift-light` | Kelp Drift Light | `light` | `waves` + `orbs` + `streaks` |
+| `kinetic-ink-dark` | Kinetic Ink Dark | `dark` | `streaks` + `waves` + `orbs` |
+| `kinetic-ink-light` | Kinetic Ink Light | `light` | `streaks` + `waves` + `orbs` |
 | `lavender-mist-dark` | Lavender Mist Dark | `dark` | `orbs` + `waves` + `stars` |
 | `lavender-mist-light` | Lavender Mist Light | `light` | `orbs` + `waves` + `stars` |
 | `lotus-pond-dark` | Lotus Pond Dark | `dark` | `waves` + `orbs` + `stars` |
@@ -93,28 +116,56 @@ The catalog contains 124 themes: 64 original themes, 20 standalone animated pres
 | `matrix-rain-dark` | Matrix Rain | `dark` | `matrix` + `grid` |
 | `matrix-violet-dark` | Matrix Violet | `dark` | `matrix` + `orbs` |
 | `meteor-copper-dark` | Meteor Copper | `dark` | `streaks` + `stars` |
+| `moire-gradient-dark` | Moire Gradient Dark | `dark` | `grid` + `waves` + `orbs` |
+| `moire-gradient-light` | Moire Gradient Light | `light` | `grid` + `waves` + `orbs` |
+| `mycelium-threads-dark` | Mycelium Threads Dark | `dark` | `grid` + `streaks` + `orbs` |
+| `mycelium-threads-light` | Mycelium Threads Light | `light` | `grid` + `streaks` + `orbs` |
 | `nebula-violet-dark` | Nebula Violet | `dark` | `orbs` + `stars` + `waves` |
 | `ocean-depths-dark` | Ocean Depths Dark | `dark` | `waves` + `orbs` + `streaks` |
 | `ocean-depths-light` | Ocean Depths Light | `light` | `waves` + `orbs` + `streaks` |
+| `opaline-fog-dark` | Opaline Fog Dark | `dark` | `orbs` + `waves` + `stars` |
+| `opaline-fog-light` | Opaline Fog Light | `light` | `orbs` + `waves` + `stars` |
+| `orbit-mist-dark` | Orbit Mist Dark | `dark` | `orbs` + `stars` + `waves` |
+| `orbit-mist-light` | Orbit Mist Light | `light` | `orbs` + `stars` + `waves` |
 | `paper-lanterns-dark` | Paper Lanterns Dark | `dark` | `orbs` + `streaks` + `waves` |
 | `paper-lanterns-light` | Paper Lanterns Light | `light` | `orbs` + `streaks` + `waves` |
 | `petal-parallax-light` | Petal Parallax | `light` | `orbs` + `waves` + `stars` |
 | `polaris-parallax-dark` | Polaris Parallax | `dark` | `waves` + `stars` + `orbs` |
+| `pollen-field-dark` | Pollen Field Dark | `dark` | `stars` + `orbs` + `streaks` |
+| `pollen-field-light` | Pollen Field Light | `light` | `stars` + `orbs` + `streaks` |
 | `prism-depth-dark` | Prism Depth | `dark` | `orbs` + `grid` + `waves` |
+| `quantum-filament-dark` | Quantum Filament Dark | `dark` | `streaks` + `grid` + `stars` |
+| `quantum-filament-light` | Quantum Filament Light | `light` | `streaks` + `grid` + `stars` |
 | `reef-parallax-dark` | Reef Parallax | `dark` | `waves` + `orbs` |
+| `saffron-hour-dark` | Saffron Hour Dark | `dark` | `orbs` + `waves` + `stars` |
+| `saffron-hour-light` | Saffron Hour Light | `light` | `orbs` + `waves` + `stars` |
 | `sakura-breeze-dark` | Sakura Breeze Dark | `dark` | `orbs` + `stars` + `waves` |
 | `sakura-breeze-light` | Sakura Breeze Light | `light` | `orbs` + `stars` + `waves` |
+| `satellite-echo-dark` | Satellite Echo Dark | `dark` | `orbs` + `stars` + `stars` |
+| `satellite-echo-light` | Satellite Echo Light | `light` | `orbs` + `stars` + `stars` |
 | `silver-rain-dark` | Silver Rain Dark | `dark` | `streaks` + `waves` + `orbs` |
 | `silver-rain-light` | Silver Rain Light | `light` | `streaks` + `waves` + `orbs` |
 | `solar-sparks-dark` | Solar Sparks | `dark` | `streaks` + `orbs` + `stars` |
 | `starfall-cobalt-dark` | Starfall Cobalt | `dark` | `stars` + `streaks` |
 | `sunrise-parallax-light` | Sunrise Parallax | `light` | `waves` + `orbs` |
+| `synaptic-pulse-dark` | Synaptic Pulse Dark | `dark` | `orbs` + `grid` + `stars` |
+| `synaptic-pulse-light` | Synaptic Pulse Light | `light` | `orbs` + `grid` + `stars` |
+| `terracotta-current-dark` | Terracotta Current Dark | `dark` | `waves` + `orbs` + `stars` |
+| `terracotta-current-light` | Terracotta Current Light | `light` | `waves` + `orbs` + `stars` |
 | `thunder-horizon-dark` | Thunder Horizon Dark | `dark` | `orbs` + `streaks` + `waves` |
 | `thunder-horizon-light` | Thunder Horizon Light | `light` | `orbs` + `streaks` + `waves` |
+| `ultraviolet-silk-dark` | Ultraviolet Silk Dark | `dark` | `waves` + `streaks` + `orbs` |
+| `ultraviolet-silk-light` | Ultraviolet Silk Light | `light` | `waves` + `streaks` + `orbs` |
+| `velvet-spectrum-dark` | Velvet Spectrum Dark | `dark` | `waves` + `stars` + `orbs` |
+| `velvet-spectrum-light` | Velvet Spectrum Light | `light` | `waves` + `stars` + `orbs` |
+| `warm-clay-dark` | Warm Clay Dark | `dark` | `orbs` + `waves` + `stars` |
+| `warm-clay-light` | Warm Clay Light | `light` | `orbs` + `waves` + `stars` |
 
 ### Switch a family between dark and light
 
-Choose a paired theme such as `aurora-borealis-dark`, then use the existing light/dark control to switch to `aurora-borealis-light`. The 20 families cover auroras, fireflies, ocean currents, forests, rainfall, clouds, sakura, embers, glaciers, dunes, mist, lagoons, bamboo, storm horizons, crystals, ponds, savannas, meadows, cosmic tides and lanterns. Each pair shares its composition and deterministic seed, with a separate readable palette and softer effects in light mode. Both modes enable pointer and scroll parallax by default.
+Choose a paired theme such as `aurora-borealis-dark`, then use the existing light/dark control to switch to `aurora-borealis-light`. The earlier 20 families cover auroras, fireflies, ocean currents, forests, rainfall, clouds, sakura, embers, glaciers, dunes, mist, lagoons, bamboo, storm horizons, crystals, ponds, savannas, meadows, cosmic tides and lanterns. Each pair shares its composition and deterministic seed, with a separate readable palette and softer effects in light mode. Both modes enable pointer and scroll parallax by default.
+
+The 25 new 2027-inspired families explore opaline fog, chrome ripples, holographic blooms, mycelium threads, contour meshes, warm clay and velvet spectra. The table above lists every animated theme ID and layer composition.
 
 Pairing is declared in the catalog: both entries use `supportsLightAndDarkModes: true` and the same `supportsLightAndDarkModesReference` (for example, `aurora-borealis`), with different `mode` values. IDs end in `-dark` or `-light`; older standalone presets are not silently paired or replaced. A per-theme override targets one exact ID, so configure both IDs when a family needs the same custom override.
 
@@ -239,9 +290,9 @@ Colors accept CSS values such as hex, `rgb(...)` or `var(--primary)`. An omitted
 
 ### Authoring and compatibility
 
-In this repository, add a preset under `gitpagelayouts/v2/layouts/` with `overrides.backgroundEffects` and register its metadata in `layoutsConfig.json`. `pnpm run layouts:sync` expands the template, documents the preset and compiles the same background/palette into package-local CLI data. Do not edit `cli/data/animated-layouts.mjs` directly. The generated template uses top-level `backgroundEffects`, not a field inside `animations`.
+In this repository, add a preset to the `layouts` array in `gitpagelayouts/config.json`, including its metadata, colors and `overrides.backgroundEffects`. `pnpm run layouts:sync` expands the template, documents the preset and compiles the same background/palette into package-local CLI data. Do not edit `cli/data/animated-layouts.mjs` directly. The generated template uses top-level `backgroundEffects`, not a field inside `animations`.
 
-The official catalog and `npx @gitpagedocs/cli --layoutconfig` expose the same 124 themes, including all 60 animated presets. Existing configurations and all 84 earlier themes keep working. Older viewers without background support still use the template's ordinary colors and components.
+The official catalog and `npx @gitpagedocs/cli --layoutconfig` expose the same 174 themes, including all 110 animated presets. Existing configurations and all 124 previously shipped themes keep working. Older viewers without background support still use the template's ordinary colors and components.
 
 For an unpublished source-checkout preview, set `GITPAGEDOCS_LAYOUTS_SOURCE=local` before starting the development server. Only `NODE_ENV=development` honors this switch: it reads the local `gitpagelayouts/` catalog without changing the saved configuration. Production and an unset/unknown value continue following JSON configuration. To use local templates in production, configure `site.layoutsConfigPathOficial: false` and the appropriate local/custom layout paths instead.
 

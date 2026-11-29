@@ -1,4 +1,4 @@
-// Compiled from gitpagelayouts/v2 by pnpm run layouts:sync. Edit the v2 sources.
+// Compiled from gitpagelayouts/config.json by pnpm run layouts:sync. Edit the configuration source.
 const themes = [
   {
     "layout": {

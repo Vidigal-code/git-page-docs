@@ -1,21 +1,21 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expandLayout, readV2 } from "./layouts-v2.mjs";
+import { expandLayout, readLayoutsConfig } from "./layouts-config.mjs";
+
+const SOURCE_KEYS = new Set(["colors", "overrides", "version"]);
 
 /** Compile the optional backgrounds into package-local data for standalone CLI installs. */
 export function writeAnimatedLayoutData(layoutsRoot, outputFile) {
-  const { base, layouts } = readV2(layoutsRoot);
-  const catalog = JSON.parse(fs.readFileSync(path.join(layoutsRoot, "layoutsConfig.json"), "utf8"));
-  const metadata = new Map(catalog.layouts.map((layout) => [layout.id, layout]));
-  const animated = layouts.filter((layout) => layout.overrides?.backgroundEffects);
+  const { base, layouts } = readLayoutsConfig(layoutsRoot);
+  const animated = layouts.filter((layout) => layout.overrides?.backgroundEffects)
+    .sort((first, second) => first.id.localeCompare(second.id));
   const entries = animated.map((layout) => {
-    const item = metadata.get(layout.id);
-    if (!item) throw new Error(`Animated layout "${layout.id}" is missing from layoutsConfig.json`);
+    const item = Object.fromEntries(Object.entries(layout).filter(([key]) => !SOURCE_KEYS.has(key)));
     const template = expandLayout(base, layout);
     return { layout: item, colors: template.colors, backgroundEffects: template.backgroundEffects };
   });
   const source = [
-    "// Compiled from gitpagelayouts/v2 by pnpm run layouts:sync. Edit the v2 sources.",
+    "// Compiled from gitpagelayouts/config.json by pnpm run layouts:sync. Edit the configuration source.",
     `const themes = ${JSON.stringify(entries, null, 2)};`,
     "",
     "export const ANIMATED_LAYOUTS = themes.map(({ layout }) => layout);",

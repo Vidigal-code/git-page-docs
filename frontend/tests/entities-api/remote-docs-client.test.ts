@@ -126,7 +126,7 @@ describe("fetchOfficialSiteConfig", () => {
 describe("loadStandaloneLayoutsAndThemes", () => {
   it("loads the official index and its templates from the canonical folder", async () => {
     stubRepoFetch({
-      [`${OFFICIAL}/gitpagelayouts/layoutsConfig.json`]: INDEX,
+      [`${OFFICIAL}/gitpagelayouts/config.json`]: INDEX,
       [`${OFFICIAL}/gitpagelayouts/templates/alpha.json`]: template("alpha", "#official"),
     });
 
@@ -140,7 +140,7 @@ describe("loadStandaloneLayoutsAndThemes", () => {
     stubRepoFetch({});
     expect((await loadStandaloneLayoutsAndThemes()).layoutsConfig.layouts[0].id).toBe(FALLBACK_ID);
 
-    stubRepoFetch({ [`${OFFICIAL}/gitpagelayouts/layoutsConfig.json`]: INDEX });
+    stubRepoFetch({ [`${OFFICIAL}/gitpagelayouts/config.json`]: INDEX });
     const { layoutsConfig, themes } = await loadStandaloneLayoutsAndThemes();
     expect(layoutsConfig.layouts[0].id).toBe(FALLBACK_ID);
     expect(themes[FALLBACK_ID]).toBeDefined();
@@ -154,12 +154,12 @@ describe("loadLayoutsAndThemes for a remote repository", () => {
     stubRepoFetch(
       { "o/r/gitpagelayouts/templates/beta.json": template("beta", "#repo") },
       [
-        ["cfg.example/layouts/layoutsConfig.json", { layouts: [layoutItem("alpha"), layoutItem("beta")] }],
+        ["cfg.example/layouts/config.json", { layouts: [layoutItem("alpha"), layoutItem("beta")] }],
         ["cfg.example/layouts/templates/alpha.json", template("alpha", "#cfg")],
       ],
     );
 
-    const { themes } = await loadLayoutsAndThemes(siteConfig({ layoutsConfigPath: "https://cfg.example/layouts/layoutsConfig.json" }), "o", "r");
+    const { themes } = await loadLayoutsAndThemes(siteConfig({ layoutsConfigPath: "https://cfg.example/layouts/config.json" }), "o", "r");
 
     expect(themes.alpha.colors.background).toBe("#cfg");
     expect(themes.beta.colors.background).toBe("#repo");
@@ -167,12 +167,12 @@ describe("loadLayoutsAndThemes for a remote repository", () => {
 
   it("honours a templates override next to a configured index", async () => {
     stubRepoFetch({}, [
-      ["cfg.example/layoutsConfig.json", INDEX],
+      ["cfg.example/config.json", INDEX],
       ["tpl.example/templates/alpha.json", template("alpha", "#tpl")],
     ]);
 
     const { themes } = await loadLayoutsAndThemes(
-      siteConfig({ layoutsConfigPath: "https://cfg.example/layoutsConfig.json", layoutsConfigPathTemplates: "https://tpl.example" }),
+      siteConfig({ layoutsConfigPath: "https://cfg.example/config.json", layoutsConfigPathTemplates: "https://tpl.example" }),
       "o",
       "r",
     );
@@ -182,7 +182,7 @@ describe("loadLayoutsAndThemes for a remote repository", () => {
 
   it("uses the repository's own layouts folder when nothing is configured", async () => {
     stubRepoFetch({
-      "o/r/gitpagelayouts/layoutsConfig.json": INDEX,
+      "o/r/gitpagelayouts/config.json": INDEX,
       "o/r/gitpagelayouts/templates/alpha.json": template("alpha", "#repo"),
     });
 
@@ -194,7 +194,7 @@ describe("loadLayoutsAndThemes for a remote repository", () => {
 
   it("defaults official layouts to the canonical official index and templates", async () => {
     const fetchSpy = stubRepoFetch({
-      [`${OFFICIAL}/gitpagelayouts/layoutsConfig.json`]: INDEX,
+      [`${OFFICIAL}/gitpagelayouts/config.json`]: INDEX,
       [`${OFFICIAL}/gitpagelayouts/templates/alpha.json`]: template("alpha", "#official"),
     });
 
@@ -206,14 +206,14 @@ describe("loadLayoutsAndThemes for a remote repository", () => {
 
   it("recovers through the official candidates when the configured official index is stale", async () => {
     stubRepoFetch({
-      [`${OFFICIAL}/gitpagelayouts/layoutsConfig.json`]: INDEX,
+      [`${OFFICIAL}/gitpagelayouts/config.json`]: INDEX,
       [`${OFFICIAL}/gitpagelayouts/templates/alpha.json`]: template("alpha", "#official"),
     });
 
     const { themes } = await loadLayoutsAndThemes(
       siteConfig({
         layoutsConfigPathOficial: true,
-        layoutsConfigPathOficialUrl: "https://stale.example/layoutsConfig.json",
+        layoutsConfigPathOficialUrl: "https://stale.example/config.json",
         layoutsConfigPathTemplatesOficial: "https://stale.example/templates",
       }),
       "o",
@@ -225,11 +225,11 @@ describe("loadLayoutsAndThemes for a remote repository", () => {
 
   it("skips a layout whose template is missing next to the index and in every repository folder", async () => {
     const fetchSpy = stubRepoFetch({}, [
-      ["cfg.example/layouts/layoutsConfig.json", { layouts: [layoutItem("alpha"), layoutItem("beta")] }],
+      ["cfg.example/layouts/config.json", { layouts: [layoutItem("alpha"), layoutItem("beta")] }],
       ["cfg.example/layouts/templates/alpha.json", template("alpha", "#cfg")],
     ]);
 
-    const { layoutsConfig, themes } = await loadLayoutsAndThemes(siteConfig({ layoutsConfigPath: "https://cfg.example/layouts/layoutsConfig.json" }), "o", "r");
+    const { layoutsConfig, themes } = await loadLayoutsAndThemes(siteConfig({ layoutsConfigPath: "https://cfg.example/layouts/config.json" }), "o", "r");
 
     expect(layoutsConfig.layouts.map((layout) => layout.id)).toEqual(["alpha", "beta"]);
     expect(Object.keys(themes)).toEqual(["alpha"]);

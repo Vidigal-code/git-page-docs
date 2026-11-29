@@ -3,7 +3,7 @@ import { buildFallbackLayoutsAndThemes } from "@/entities/docs/lib/fallback-layo
 import { ensureTrailingSlash, toRawGithubUrl } from "@/shared/lib/remote/github-url";
 import type { LayoutItem, LayoutsConfig, ThemeTemplate } from "@/entities/docs/model/types";
 import {
-  LAYOUTS_CONFIG_FILENAME,
+  LAYOUTS_CONFIG_CANDIDATES,
   LAYOUTS_DIR_CANDIDATES,
   OFFICIAL_LAYOUTS_CONFIG_URLS,
 } from "@/shared/config/remote-urls";
@@ -40,8 +40,8 @@ function resolveTemplatesOverride(templatesPathOverride: string | undefined): st
 }
 
 async function readLocalLayouts(): Promise<ResolvedLayoutsSource | null> {
-  for (const dir of LAYOUTS_DIR_CANDIDATES) {
-    const config = await tryReadJsonFile<LayoutsConfig>(`${dir}${LAYOUTS_CONFIG_FILENAME}`);
+  for (const { dir, path: configPath } of LAYOUTS_CONFIG_CANDIDATES) {
+    const config = await tryReadJsonFile<LayoutsConfig>(configPath);
     if (config?.layouts?.length) {
       return { layoutsConfig: config, localTemplatesBasePath: dir };
     }
@@ -67,8 +67,8 @@ async function readRepoLayouts(
   repo: string,
   templatesPathOverride: string | undefined,
 ): Promise<ResolvedLayoutsSource | null> {
-  for (const dir of LAYOUTS_DIR_CANDIDATES) {
-    const config = await readRemoteJsonFromRepo<LayoutsConfig>(owner, repo, `${dir}${LAYOUTS_CONFIG_FILENAME}`);
+  for (const { dir, path: configPath } of LAYOUTS_CONFIG_CANDIDATES) {
+    const config = await readRemoteJsonFromRepo<LayoutsConfig>(owner, repo, configPath);
     if (config?.layouts?.length) {
       return {
         layoutsConfig: config,

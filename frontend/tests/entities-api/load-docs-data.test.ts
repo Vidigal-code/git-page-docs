@@ -63,7 +63,7 @@ describe("loadDocsData on a local workspace", () => {
     });
     workspace.write("docs/v1/en/b.md", "# B en");
     workspace.write("docs/v1/pt/b.md", "# B pt");
-    workspace.write("gitpagelayouts/layoutsConfig.json", LAYOUT_INDEX);
+    workspace.write("gitpagelayouts/config.json", LAYOUT_INDEX);
     workspace.write("gitpagelayouts/templates/alpha.json", ALPHA_TEMPLATE);
   }
 
@@ -74,7 +74,7 @@ describe("loadDocsData on a local workspace", () => {
       routes: [],
     });
     return stubRepoFetch({
-      "Vidigal-code/git-page-docs/gitpagelayouts/layoutsConfig.json": {
+      "Vidigal-code/git-page-docs/gitpagelayouts/config.json": {
         layouts: [{ ...LAYOUT_INDEX.layouts[0], id: "published", file: "templates/published.json" }],
       },
       "Vidigal-code/git-page-docs/gitpagelayouts/templates/published.json": { ...ALPHA_TEMPLATE, id: "published" },
@@ -134,7 +134,7 @@ describe("loadDocsData on a local workspace", () => {
     expect(data.themes.alpha.colors.background).toBe("#alpha");
     expect(data.showRepositorySearchHome).toBe(false);
     expect(data.activeRepository).toEqual({ owner: undefined, repo: undefined, requested: false, hasGitPageDocs: true, source: "local" });
-    expect(requestedUrls(fetchSpy).every((url) => url.endsWith("layoutsConfig.json"))).toBe(true);
+    expect(requestedUrls(fetchSpy).every((url) => url.endsWith("config.json"))).toBe(true);
   });
 
   it("keeps the root routes when the selected version has no config of its own", async () => {

@@ -3,27 +3,23 @@
  * canonical home of the official layout themes:
  *
  *   gitpagelayouts/
- *     layoutsConfig.json          (canonical layout index)
- *     layoutsFallbackConfig.json  (minimal fallback set)
- *     v2/base.json                (shared values, per-mode defaults, palette rules)
- *     v2/layouts/<id>.json        (identity + colors + overrides: the source of truth)
- *     templates/*.json            (full JSON theme template per layout, expanded from v2)
+ *     config.json                 (shared defaults, layout definitions and fallback IDs)
+ *     templates/*.json            (full JSON theme template per layout)
  *     README.md                   (generated index of every layout)
  *     docs/<id>.md                (generated documentation per layout)
  *
- * `v2/` is the source of truth; this script expands it into `templates/` and
+ * `config.json` is the source of truth; this script expands it into `templates/` and
  * derives the markdown catalog. Run it after changing any layout:
  * `npm run layouts:sync`.
  */
 import fs from "node:fs";
 import path from "node:path";
-import { writeExpandedTemplates } from "./layouts-v2.mjs";
+import { LAYOUTS_CONFIG_FILENAME, writeExpandedTemplates } from "./layouts-config.mjs";
 import { writeAnimatedLayoutData } from "./animated-layout-data.mjs";
 
 const ROOT = process.cwd();
 const LAYOUTS_DIR = path.join(ROOT, "gitpagelayouts");
 const DOCS_DIR = path.join(LAYOUTS_DIR, "docs");
-const CONFIG_FILENAME = "layoutsConfig.json";
 
 function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, "utf8"));
@@ -122,24 +118,25 @@ Canonical home of the official Git Page Docs layout themes. Any repository can
 consume these layouts:
 
 - **Official remote (default):** generated \`gitpagedocs/config.json\` files
-  point at this folder's \`layoutsConfig.json\` and \`templates/\`.
+  point at this folder's \`config.json\` and \`templates/\`.
 - **Self-hosted:** generate \`gitpagelayouts/\` with
   \`npx @gitpagedocs/cli --layoutconfig\`, which sets local layout paths and disables
   the official source in your site config. If copying this folder manually, set
   \`site.layoutsConfigPathOficial: false\` and the corresponding local paths.
 
-The source of truth is \`v2/\`. \`v2/base.json\` holds every value the layouts share
-(typography, component sizes, dark/light defaults and the rules that derive control
-colors from each palette), and \`v2/layouts/<id>.json\` holds only the layout's
-identity, colors and the few values that differ. \`npm run layouts:sync\` expands
-them into the full \`templates/<id>.json\` files (the format viewers read, unchanged)
-and regenerates this catalog. Edit \`v2/\`, never \`templates/\`.
+The source of truth is \`config.json\`. Its \`base\` object holds shared values,
+dark/light defaults and palette rules. Each entry in \`layouts\` combines catalog
+metadata, colors and optional overrides; \`fallbackLayoutIds\` identifies the
+minimal fallback selection without duplicating those entries. Run
+\`pnpm run layouts:sync\` after editing the configuration to regenerate
+\`templates/<id>.json\`, this catalog and the per-layout documentation. The full
+template format remains compatible with existing viewers.
 
 ## Animated presets
 
 The additional animated themes combine stars, meteor streaks, falling Matrix
 characters, orbs, grids and waves. Each preset defines
-\`overrides.backgroundEffects\` in its v2 source; expansion places
+\`overrides.backgroundEffects\` in its \`config.json\` entry; expansion places
 \`backgroundEffects\` at the template root. Synchronization also compiles these
 presets into \`cli/data/animated-layouts.mjs\`, so local CLI generation offers the
 same palettes and backgrounds without reading files outside its package.
@@ -169,11 +166,8 @@ the search-page header. A manual pause survives menu and theme changes.
 
 ## Files
 
-- [\`layoutsConfig.json\`](layoutsConfig.json) — index of every layout.
-- [\`layoutsFallbackConfig.json\`](layoutsFallbackConfig.json) — minimal fallback set.
-- [\`v2/base.json\`](v2/base.json) — shared values and palette rules (source).
-- [\`v2/layouts/\`](v2/layouts) — one small file per layout (source).
-- [\`templates/\`](templates) — one full JSON theme template per layout (generated from \`v2/\`).
+- [\`config.json\`](config.json) — shared defaults, layout definitions and fallback IDs (source).
+- [\`templates/\`](templates) — one full JSON theme template per layout (generated).
 - [\`docs/\`](docs) — one markdown page per layout (generated).
 
 ## Layouts (${layouts.length})
@@ -185,7 +179,7 @@ ${rows}
 }
 
 function generateDocs() {
-  const { layouts } = readJson(path.join(LAYOUTS_DIR, CONFIG_FILENAME));
+  const { layouts } = readJson(path.join(LAYOUTS_DIR, LAYOUTS_CONFIG_FILENAME));
   fs.mkdirSync(DOCS_DIR, { recursive: true });
   const expectedDocs = new Set(layouts.map((layout) => `${layout.id}.md`));
   for (const name of fs.readdirSync(DOCS_DIR)) {
@@ -201,7 +195,7 @@ function generateDocs() {
 }
 
 const expanded = writeExpandedTemplates(LAYOUTS_DIR);
-console.log(`[gitpagelayouts] expanded ${expanded.length} templates from gitpagelayouts/v2`);
+console.log(`[gitpagelayouts] expanded ${expanded.length} templates from gitpagelayouts/config.json`);
 const animated = writeAnimatedLayoutData(LAYOUTS_DIR, path.join(ROOT, "cli/data/animated-layouts.mjs"));
 console.log(`[gitpagelayouts] compiled ${animated.length} animated layouts for the CLI`);
 const layoutsCount = generateDocs();

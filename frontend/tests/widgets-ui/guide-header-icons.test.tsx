@@ -49,7 +49,7 @@ function serveRemoteSite(siteResponse: () => Promise<Response>): void {
   vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input);
     if (url.includes("gitpagedocs/config.json")) return siteResponse();
-    if (url.includes("layoutsConfig.json")) return Response.json({ layouts: LAYOUTS });
+    if (url.includes("gitpagelayouts/config.json")) return Response.json({ layouts: LAYOUTS });
     const theme = Object.values(THEMES).find(candidate => url.includes(`/${candidate.id}.json`));
     if (theme) return Response.json(theme);
     return new Response(null, { status: 404 });

@@ -18,7 +18,7 @@ function serveTheme(backgroundEffects?: unknown) {
   const layout = { id: theme.id, name: theme.name, author: theme.author, mode: theme.mode, file: "templates/test.json", preview: "", supportsLightAndDarkModes: false };
   vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input);
-    if (url.includes("layoutsConfig.json")) return Response.json({ layouts: [layout] });
+    if (url.includes("gitpagelayouts/config.json")) return Response.json({ layouts: [layout] });
     if (url.includes("/templates/")) return Response.json(theme);
     if (url.includes("gitpagedocs/config.json")) return Response.json({ site: { name: "Test docs", languages: { en: true } } });
     return new Response(null, { status: 404 });

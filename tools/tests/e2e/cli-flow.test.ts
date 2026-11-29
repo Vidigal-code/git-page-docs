@@ -75,8 +75,12 @@ describe("E2E: CLI bin in a temp project", () => {
   it("--layoutconfig emits local layout templates into the standalone home", () => {
     const res = runCli(["--layoutconfig"], dir);
     expect(res.status).toBe(0);
-    expect(existsSync(path.join(dir, "gitpagelayouts", "layoutsConfig.json"))).toBe(true);
+    expect(existsSync(path.join(dir, "gitpagelayouts", "config.json"))).toBe(true);
     expect(existsSync(path.join(dir, "gitpagelayouts", "templates"))).toBe(true);
+    const catalog = JSON.parse(readFileSync(path.join(dir, "gitpagelayouts/config.json"), "utf8"));
+    expect(catalog.layouts).toHaveLength(174);
+    expect(catalog.fallbackLayoutIds).toEqual(["aurora-dark", "aurora-light"]);
+    expect(existsSync(path.join(dir, "gitpagelayouts/layoutsFallbackConfig.json"))).toBe(false);
     // The legacy folder is no longer generated.
     expect(existsSync(path.join(dir, "gitpagedocs", "layouts"))).toBe(false);
     expect(res.stdout).toContain("Local layouts generated");
@@ -85,9 +89,9 @@ describe("E2E: CLI bin in a temp project", () => {
   it("--layouts-dir generates into the requested folder and references it", () => {
     const res = runCli(["--layoutconfig", "--layouts-dir", "meus-temas", "--owner", "acme", "--repo", "docs"], dir);
     expect(res.status).toBe(0);
-    expect(existsSync(path.join(dir, "meus-temas", "layoutsConfig.json"))).toBe(true);
+    expect(existsSync(path.join(dir, "meus-temas", "config.json"))).toBe(true);
     const cfg = JSON.parse(readFileSync(path.join(dir, "gitpagedocs", "config.json"), "utf8"));
-    expect(cfg.site.layoutsConfigPath).toContain("meus-temas/layoutsConfig.json");
+    expect(cfg.site.layoutsConfigPath).toContain("meus-temas/config.json");
     expect(cfg.site.layoutsConfigPathTemplates).toContain("meus-temas/templates");
   });
 

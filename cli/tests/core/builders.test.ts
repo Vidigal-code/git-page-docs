@@ -118,7 +118,6 @@ interface Artifacts {
   rootConfig: { site: Record<string, unknown>; VersionControl: { versions: Array<Record<string, unknown>> } };
   languageBundles: Record<string, LanguageBundle>;
   layoutsConfig: { layouts: Layout[] };
-  fallbackLayoutsConfig: { layouts: Layout[] };
   docs: Record<string, Record<string, string>>;
   docsHtml: Record<string, unknown>;
   versionConfigs: Record<string, VersionConfig>;
@@ -213,8 +212,7 @@ describe("buildConfigArtifacts", () => {
     expect(artifacts.rootConfig.site.layoutsConfigPath).toBe("");
     expect(artifacts.rootConfig.site.layoutsConfigPathTemplates).toBe("");
     expect(Object.keys(artifacts.languageBundles)).toEqual([...SUPPORTED_LANGUAGES]);
-    expect(artifacts.layoutsConfig).toEqual({ layouts: LAYOUTS });
-    expect(artifacts.fallbackLayoutsConfig).toEqual({ layouts: FALLBACK_LAYOUTS });
+    expect(artifacts.layoutsConfig).toEqual({ layouts: LAYOUTS, fallbackLayoutIds: FALLBACK_LAYOUTS.map((layout) => layout.id) });
     expect(artifacts.docs).toBe(DOCS);
     expect(Object.keys(artifacts.docsHtml)).toEqual(["doom", "paginationFirst", "paginationSecond"]);
     expect(Object.keys(artifacts.versionConfigs)).toEqual([...DOC_VERSIONS]);
@@ -231,7 +229,7 @@ describe("buildConfigArtifacts", () => {
     expect(artifacts.rootConfig.site.layoutsConfigPathOficial).toBe(false);
     expect(artifacts.rootConfig.site.layoutsConfigPathOficialUrl).toBe("");
     expect(artifacts.rootConfig.site.layoutsConfigPath).toBe(
-      "https://github.com/acme/docs/blob/HEAD/meus-temas/layoutsConfig.json",
+      "https://github.com/acme/docs/blob/HEAD/meus-temas/config.json",
     );
     expect(artifacts.rootConfig.site.layoutsConfigPathTemplates).toBe(
       "https://github.com/acme/docs/blob/HEAD/meus-temas/templates",
@@ -552,7 +550,7 @@ describe("project links", () => {
     expect(resolveRenderingUrl()).toBe(DEFAULT_RENDERING_URL);
     expect(resolveSourceViewerPath("", "")).toBe(`${DEFAULT_PROJECT_LINK}/tree/main`);
     expect(resolveLayoutsLinks("", "", "gitpagelayouts")).toEqual({
-      config: "gitpagelayouts/layoutsConfig.json",
+      config: "gitpagelayouts/config.json",
       templates: "gitpagelayouts/templates",
     });
   });
@@ -562,7 +560,7 @@ describe("project links", () => {
     expect(resolveRenderingUrl("acme", "docs")).toBe("https://acme.github.io/docs/");
     expect(resolveSourceViewerPath("acme", "docs")).toBe("https://github.com/acme/docs/tree/HEAD");
     expect(resolveLayoutsLinks("acme", "docs", "/themes/")).toEqual({
-      config: "https://github.com/acme/docs/blob/HEAD/themes/layoutsConfig.json",
+      config: "https://github.com/acme/docs/blob/HEAD/themes/config.json",
       templates: "https://github.com/acme/docs/blob/HEAD/themes/templates",
     });
   });

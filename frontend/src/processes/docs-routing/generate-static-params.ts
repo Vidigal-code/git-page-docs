@@ -2,8 +2,10 @@ import { loadRootConfig } from "@/entities/docs/server";
 import { parseOwnerRepoFromUrl } from "@/shared/lib/runtime/parse-owner-repo";
 import { getRepoFromPackage } from "@/shared/config/repo-from-package";
 import { isRepositorySearchEnabled } from "@/shared/lib/repository-search";
+import packageJson from "../../../package.json";
 
-const DEFAULT_VERSIONS = ["0.0.32"];
+const PACKAGE_VERSION = packageJson.version;
+const DEFAULT_VERSIONS = [PACKAGE_VERSION];
 const FALLBACK_OWNER = "Vidigal-code";
 const FALLBACK_REPO = "git-page-docs";
 

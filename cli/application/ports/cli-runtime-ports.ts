@@ -19,7 +19,6 @@ export interface BuiltConfigArtifacts {
   /** UI-string bundle per language, written to `<outputDir>/langs/<lang>.json`. */
   languageBundles: Record<string, unknown>;
   layoutsConfig: unknown;
-  fallbackLayoutsConfig: unknown;
   docs?: Record<string, Record<string, string>>;
   docsHtml?: Record<string, Record<string, string>>;
   versionConfigs: Record<string, Record<string, unknown>>;
