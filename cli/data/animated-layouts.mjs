@@ -1218,6 +1218,282 @@ const themes = [
   },
   {
     "layout": {
+      "id": "canyon-strata-dark",
+      "name": "Canyon Strata Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/canyon-strata-dark.json",
+      "preview": "Layered contours and mineral trails (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "canyon-strata",
+      "mode": "dark"
+    },
+    "colors": {
+      "background": "#241817",
+      "primary": "#FDBA74",
+      "secondary": "#F9A8D4",
+      "text": "#F9F1EB",
+      "textSecondary": "#D3C0B8",
+      "cardBackground": "#382D2C",
+      "cardBorder": "#6E4F37",
+      "error": "#FDA4AF",
+      "success": "#86EFAC"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 20% 26%, #422C31 0%, #241817 78%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.48
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 10,
+        "scroll": 0.035
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "canyon-strata-waves-1",
+          "kind": "waves",
+          "count": 4,
+          "colors": [
+            "#FDBA74"
+          ],
+          "opacity": 0.16,
+          "size": {
+            "min": 400,
+            "max": 700
+          },
+          "duration": {
+            "min": 62,
+            "max": 98
+          },
+          "travel": {
+            "x": 10,
+            "y": 2
+          },
+          "position": {
+            "x": -5,
+            "y": 14
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": -24,
+          "depth": 0.7,
+          "seed": 203500
+        },
+        {
+          "id": "canyon-strata-streaks-2",
+          "kind": "streaks",
+          "count": 6,
+          "colors": [
+            "#F9A8D4"
+          ],
+          "opacity": 0.28,
+          "size": {
+            "min": 3,
+            "max": 6
+          },
+          "duration": {
+            "min": 48,
+            "max": 80
+          },
+          "travel": {
+            "x": 16,
+            "y": -6
+          },
+          "position": {
+            "x": 6,
+            "y": -3
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": 40,
+          "depth": 1.3,
+          "seed": 203519,
+          "length": 150
+        },
+        {
+          "id": "canyon-strata-orbs-3",
+          "kind": "orbs",
+          "count": 2,
+          "colors": [
+            "#FDBA74",
+            "#F9A8D4"
+          ],
+          "opacity": 0.16,
+          "size": {
+            "min": 230,
+            "max": 380
+          },
+          "duration": {
+            "min": 72,
+            "max": 104
+          },
+          "travel": {
+            "x": -7,
+            "y": 5
+          },
+          "position": {
+            "x": -7,
+            "y": -6
+          },
+          "blur": 50,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.4,
+          "seed": 203538
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "canyon-strata-light",
+      "name": "Canyon Strata Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/canyon-strata-light.json",
+      "preview": "Layered contours and mineral trails (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "canyon-strata",
+      "mode": "light"
+    },
+    "colors": {
+      "background": "#FCF6EF",
+      "primary": "#9C5521",
+      "secondary": "#AD487E",
+      "text": "#302620",
+      "textSecondary": "#66584F",
+      "cardBackground": "#FFFFFF",
+      "cardBorder": "#E7D6CA",
+      "error": "#B91C1C",
+      "success": "#15803D"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 20% 26%, #F8EEEA 0%, #FCF6EF 78%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.48
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 10,
+        "scroll": 0.035
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "canyon-strata-waves-1",
+          "kind": "waves",
+          "count": 4,
+          "colors": [
+            "#9C5521"
+          ],
+          "opacity": 0.099,
+          "size": {
+            "min": 400,
+            "max": 700
+          },
+          "duration": {
+            "min": 62,
+            "max": 98
+          },
+          "travel": {
+            "x": 10,
+            "y": 2
+          },
+          "position": {
+            "x": -5,
+            "y": 14
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": -24,
+          "depth": 0.7,
+          "seed": 203500
+        },
+        {
+          "id": "canyon-strata-streaks-2",
+          "kind": "streaks",
+          "count": 6,
+          "colors": [
+            "#AD487E"
+          ],
+          "opacity": 0.174,
+          "size": {
+            "min": 3,
+            "max": 6
+          },
+          "duration": {
+            "min": 48,
+            "max": 80
+          },
+          "travel": {
+            "x": 16,
+            "y": -6
+          },
+          "position": {
+            "x": 6,
+            "y": -3
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": 40,
+          "depth": 1.3,
+          "seed": 203519,
+          "length": 150
+        },
+        {
+          "id": "canyon-strata-orbs-3",
+          "kind": "orbs",
+          "count": 2,
+          "colors": [
+            "#9C5521",
+            "#AD487E"
+          ],
+          "opacity": 0.099,
+          "size": {
+            "min": 230,
+            "max": 380
+          },
+          "duration": {
+            "min": 72,
+            "max": 104
+          },
+          "travel": {
+            "x": -7,
+            "y": 5
+          },
+          "position": {
+            "x": -7,
+            "y": -6
+          },
+          "blur": 50,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.4,
+          "seed": 203538
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
       "id": "celestial-ice-light",
       "name": "Celestial Ice",
       "author": "Kauan Vidigal",
@@ -1308,6 +1584,560 @@ const themes = [
             "#0891B2"
           ],
           "seed": 1571
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "ceramic-wave-dark",
+      "name": "Ceramic Wave Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/ceramic-wave-dark.json",
+      "preview": "Glazed undulations with rounded highlights (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "ceramic-wave",
+      "mode": "dark"
+    },
+    "colors": {
+      "background": "#192027",
+      "primary": "#A5D8FF",
+      "secondary": "#F9C7A0",
+      "text": "#F2F7FC",
+      "textSecondary": "#C1CCD8",
+      "cardBackground": "#2B3238",
+      "cardBorder": "#50565B",
+      "error": "#FDA4AF",
+      "success": "#86EFAC"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 70% 15%, #2B3238 0%, #192027 82%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.76
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 23,
+        "scroll": 0.065
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "ceramic-wave-waves-1",
+          "kind": "waves",
+          "count": 6,
+          "colors": [
+            "#A5D8FF",
+            "#F9C7A0"
+          ],
+          "opacity": 0.21,
+          "size": {
+            "min": 300,
+            "max": 722
+          },
+          "duration": {
+            "min": 44,
+            "max": 79
+          },
+          "travel": {
+            "x": 29,
+            "y": 12
+          },
+          "position": {
+            "x": -1,
+            "y": 20
+          },
+          "blur": 0,
+          "glow": 2,
+          "rotation": -14,
+          "depth": 0.55,
+          "seed": 10919
+        },
+        {
+          "id": "ceramic-wave-orbs-2",
+          "kind": "orbs",
+          "count": 5,
+          "colors": [
+            "#A5D8FF",
+            "#F9C7A0"
+          ],
+          "opacity": 0.16,
+          "size": {
+            "min": 180,
+            "max": 472
+          },
+          "duration": {
+            "min": 42,
+            "max": 73
+          },
+          "travel": {
+            "x": 14,
+            "y": 12
+          },
+          "position": {
+            "x": 22,
+            "y": -2
+          },
+          "blur": 42,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.97,
+          "seed": 10938
+        },
+        {
+          "id": "ceramic-wave-stars-3",
+          "kind": "stars",
+          "count": 13,
+          "colors": [
+            "#A5D8FF",
+            "#F9C7A0"
+          ],
+          "opacity": 0.278,
+          "size": {
+            "min": 1,
+            "max": 3
+          },
+          "duration": {
+            "min": 46,
+            "max": 83
+          },
+          "travel": {
+            "x": 19,
+            "y": -14
+          },
+          "position": {
+            "x": 45,
+            "y": 11
+          },
+          "blur": 0,
+          "glow": 4,
+          "rotation": 0,
+          "depth": 1.39,
+          "seed": 10957
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "ceramic-wave-light",
+      "name": "Ceramic Wave Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/ceramic-wave-light.json",
+      "preview": "Glazed undulations with rounded highlights (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "ceramic-wave",
+      "mode": "light"
+    },
+    "colors": {
+      "background": "#F8F8F5",
+      "primary": "#3E719F",
+      "secondary": "#A55D31",
+      "text": "#172436",
+      "textSecondary": "#46566A",
+      "cardBackground": "#FFFFFF",
+      "cardBorder": "#CBD9E5",
+      "error": "#B91C1C",
+      "success": "#15803D"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 70% 15%, #FFFFFF 0%, #F8F8F5 82%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.76
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 23,
+        "scroll": 0.065
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "ceramic-wave-waves-1",
+          "kind": "waves",
+          "count": 6,
+          "colors": [
+            "#3E719F",
+            "#A55D31"
+          ],
+          "opacity": 0.143,
+          "size": {
+            "min": 300,
+            "max": 722
+          },
+          "duration": {
+            "min": 44,
+            "max": 79
+          },
+          "travel": {
+            "x": 29,
+            "y": 12
+          },
+          "position": {
+            "x": -1,
+            "y": 20
+          },
+          "blur": 0,
+          "glow": 2,
+          "rotation": -14,
+          "depth": 0.55,
+          "seed": 10919
+        },
+        {
+          "id": "ceramic-wave-orbs-2",
+          "kind": "orbs",
+          "count": 5,
+          "colors": [
+            "#3E719F",
+            "#A55D31"
+          ],
+          "opacity": 0.109,
+          "size": {
+            "min": 180,
+            "max": 472
+          },
+          "duration": {
+            "min": 42,
+            "max": 73
+          },
+          "travel": {
+            "x": 14,
+            "y": 12
+          },
+          "position": {
+            "x": 22,
+            "y": -2
+          },
+          "blur": 42,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.97,
+          "seed": 10938
+        },
+        {
+          "id": "ceramic-wave-stars-3",
+          "kind": "stars",
+          "count": 13,
+          "colors": [
+            "#3E719F",
+            "#A55D31"
+          ],
+          "opacity": 0.189,
+          "size": {
+            "min": 1,
+            "max": 3
+          },
+          "duration": {
+            "min": 46,
+            "max": 83
+          },
+          "travel": {
+            "x": 19,
+            "y": -14
+          },
+          "position": {
+            "x": 45,
+            "y": 11
+          },
+          "blur": 0,
+          "glow": 4,
+          "rotation": 0,
+          "depth": 1.39,
+          "seed": 10957
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "chrome-ripple-dark",
+      "name": "Chrome Ripple Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/chrome-ripple-dark.json",
+      "preview": "Polished ripple bands with metallic glints (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "chrome-ripple",
+      "mode": "dark"
+    },
+    "colors": {
+      "background": "#101820",
+      "primary": "#A5D8E8",
+      "secondary": "#E2B8D5",
+      "text": "#EAF2FA",
+      "textSecondary": "#B8C8D5",
+      "cardBackground": "#262D34",
+      "cardBorder": "#435964",
+      "error": "#FDA4AF",
+      "success": "#86EFAC"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 75% 12%, #2D2E39 0%, #101820 78%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.5
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 12,
+        "scroll": 0.04
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "chrome-ripple-waves-1",
+          "kind": "waves",
+          "count": 3,
+          "colors": [
+            "#A5D8E8",
+            "#E2B8D5"
+          ],
+          "opacity": 0.2,
+          "size": {
+            "min": 300,
+            "max": 540
+          },
+          "duration": {
+            "min": 42,
+            "max": 70
+          },
+          "travel": {
+            "x": 18,
+            "y": 4
+          },
+          "position": {
+            "x": 4,
+            "y": -5
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": 9,
+          "depth": 1.1,
+          "seed": 202800
+        },
+        {
+          "id": "chrome-ripple-streaks-2",
+          "kind": "streaks",
+          "count": 7,
+          "colors": [
+            "#A5D8E8"
+          ],
+          "opacity": 0.3,
+          "size": {
+            "min": 2,
+            "max": 5
+          },
+          "duration": {
+            "min": 55,
+            "max": 85
+          },
+          "travel": {
+            "x": -8,
+            "y": 15
+          },
+          "position": {
+            "x": 2,
+            "y": 0
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": -18,
+          "depth": 0.55,
+          "seed": 202819,
+          "length": 120
+        },
+        {
+          "id": "chrome-ripple-orbs-3",
+          "kind": "orbs",
+          "count": 2,
+          "colors": [
+            "#E2B8D5"
+          ],
+          "opacity": 0.16,
+          "size": {
+            "min": 180,
+            "max": 300
+          },
+          "duration": {
+            "min": 70,
+            "max": 100
+          },
+          "travel": {
+            "x": 7,
+            "y": -5
+          },
+          "position": {
+            "x": -5,
+            "y": 7
+          },
+          "blur": 55,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.35,
+          "seed": 202838
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "chrome-ripple-light",
+      "name": "Chrome Ripple Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/chrome-ripple-light.json",
+      "preview": "Polished ripple bands with metallic glints (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "chrome-ripple",
+      "mode": "light"
+    },
+    "colors": {
+      "background": "#F2F6F8",
+      "primary": "#24627A",
+      "secondary": "#A04C7B",
+      "text": "#17283A",
+      "textSecondary": "#526478",
+      "cardBackground": "#FFFFFF",
+      "cardBorder": "#CAD9DF",
+      "error": "#B91C1C",
+      "success": "#15803D"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 75% 12%, #EEEEF2 0%, #F2F6F8 78%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.5
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 12,
+        "scroll": 0.04
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "chrome-ripple-waves-1",
+          "kind": "waves",
+          "count": 3,
+          "colors": [
+            "#24627A",
+            "#A04C7B"
+          ],
+          "opacity": 0.124,
+          "size": {
+            "min": 300,
+            "max": 540
+          },
+          "duration": {
+            "min": 42,
+            "max": 70
+          },
+          "travel": {
+            "x": 18,
+            "y": 4
+          },
+          "position": {
+            "x": 4,
+            "y": -5
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": 9,
+          "depth": 1.1,
+          "seed": 202800
+        },
+        {
+          "id": "chrome-ripple-streaks-2",
+          "kind": "streaks",
+          "count": 7,
+          "colors": [
+            "#24627A"
+          ],
+          "opacity": 0.186,
+          "size": {
+            "min": 2,
+            "max": 5
+          },
+          "duration": {
+            "min": 55,
+            "max": 85
+          },
+          "travel": {
+            "x": -8,
+            "y": 15
+          },
+          "position": {
+            "x": 2,
+            "y": 0
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": -18,
+          "depth": 0.55,
+          "seed": 202819,
+          "length": 120
+        },
+        {
+          "id": "chrome-ripple-orbs-3",
+          "kind": "orbs",
+          "count": 2,
+          "colors": [
+            "#A04C7B"
+          ],
+          "opacity": 0.099,
+          "size": {
+            "min": 180,
+            "max": 300
+          },
+          "duration": {
+            "min": 70,
+            "max": 100
+          },
+          "travel": {
+            "x": 7,
+            "y": -5
+          },
+          "position": {
+            "x": -5,
+            "y": 7
+          },
+          "blur": 55,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.35,
+          "seed": 202838
         }
       ]
     }
@@ -1642,6 +2472,564 @@ const themes = [
             "#67E8F9"
           ],
           "seed": 1487
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "contour-mesh-dark",
+      "name": "Contour Mesh Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/contour-mesh-dark.json",
+      "preview": "Topographic lines with layered green depth (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "contour-mesh",
+      "mode": "dark"
+    },
+    "colors": {
+      "background": "#121B22",
+      "primary": "#6EE7B7",
+      "secondary": "#93C5FD",
+      "text": "#F2F7FC",
+      "textSecondary": "#C1CCD8",
+      "cardBackground": "#252D34",
+      "cardBorder": "#4B5257",
+      "error": "#FDA4AF",
+      "success": "#86EFAC"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 70% 15%, #252D34 0%, #121B22 82%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.76
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 23,
+        "scroll": 0.065
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "contour-mesh-grid-1",
+          "kind": "grid",
+          "count": 3,
+          "colors": [
+            "#6EE7B7",
+            "#93C5FD"
+          ],
+          "opacity": 0.17,
+          "size": {
+            "min": 250,
+            "max": 572
+          },
+          "duration": {
+            "min": 45,
+            "max": 79
+          },
+          "travel": {
+            "x": 17,
+            "y": 12
+          },
+          "position": {
+            "x": 20,
+            "y": -8
+          },
+          "blur": 0,
+          "glow": 1,
+          "rotation": 1,
+          "depth": 0.55,
+          "seed": 10515
+        },
+        {
+          "id": "contour-mesh-waves-2",
+          "kind": "waves",
+          "count": 5,
+          "colors": [
+            "#6EE7B7",
+            "#93C5FD"
+          ],
+          "opacity": 0.21,
+          "size": {
+            "min": 300,
+            "max": 722
+          },
+          "duration": {
+            "min": 40,
+            "max": 75
+          },
+          "travel": {
+            "x": 22,
+            "y": 12
+          },
+          "position": {
+            "x": 43,
+            "y": 5
+          },
+          "blur": 0,
+          "glow": 2,
+          "rotation": 12,
+          "depth": 0.97,
+          "seed": 10534
+        },
+        {
+          "id": "contour-mesh-orbs-3",
+          "kind": "orbs",
+          "count": 2,
+          "colors": [
+            "#6EE7B7",
+            "#93C5FD"
+          ],
+          "opacity": 0.093,
+          "size": {
+            "min": 180,
+            "max": 472
+          },
+          "duration": {
+            "min": 38,
+            "max": 69
+          },
+          "travel": {
+            "x": 27,
+            "y": 12
+          },
+          "position": {
+            "x": 1,
+            "y": 18
+          },
+          "blur": 42,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 1.39,
+          "seed": 10553
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "contour-mesh-light",
+      "name": "Contour Mesh Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/contour-mesh-light.json",
+      "preview": "Topographic lines with layered green depth (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "contour-mesh",
+      "mode": "light"
+    },
+    "colors": {
+      "background": "#F4F8F7",
+      "primary": "#26795C",
+      "secondary": "#376DAA",
+      "text": "#172436",
+      "textSecondary": "#46566A",
+      "cardBackground": "#FFFFFF",
+      "cardBorder": "#C4DBD3",
+      "error": "#B91C1C",
+      "success": "#15803D"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 70% 15%, #FFFFFF 0%, #F4F8F7 82%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.76
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 23,
+        "scroll": 0.065
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "contour-mesh-grid-1",
+          "kind": "grid",
+          "count": 3,
+          "colors": [
+            "#26795C",
+            "#376DAA"
+          ],
+          "opacity": 0.116,
+          "size": {
+            "min": 250,
+            "max": 572
+          },
+          "duration": {
+            "min": 45,
+            "max": 79
+          },
+          "travel": {
+            "x": 17,
+            "y": 12
+          },
+          "position": {
+            "x": 20,
+            "y": -8
+          },
+          "blur": 0,
+          "glow": 1,
+          "rotation": 1,
+          "depth": 0.55,
+          "seed": 10515
+        },
+        {
+          "id": "contour-mesh-waves-2",
+          "kind": "waves",
+          "count": 5,
+          "colors": [
+            "#26795C",
+            "#376DAA"
+          ],
+          "opacity": 0.143,
+          "size": {
+            "min": 300,
+            "max": 722
+          },
+          "duration": {
+            "min": 40,
+            "max": 75
+          },
+          "travel": {
+            "x": 22,
+            "y": 12
+          },
+          "position": {
+            "x": 43,
+            "y": 5
+          },
+          "blur": 0,
+          "glow": 2,
+          "rotation": 12,
+          "depth": 0.97,
+          "seed": 10534
+        },
+        {
+          "id": "contour-mesh-orbs-3",
+          "kind": "orbs",
+          "count": 2,
+          "colors": [
+            "#26795C",
+            "#376DAA"
+          ],
+          "opacity": 0.063,
+          "size": {
+            "min": 180,
+            "max": 472
+          },
+          "duration": {
+            "min": 38,
+            "max": 69
+          },
+          "travel": {
+            "x": 27,
+            "y": 12
+          },
+          "position": {
+            "x": 1,
+            "y": 18
+          },
+          "blur": 42,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 1.39,
+          "seed": 10553
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "copper-rain-dark",
+      "name": "Copper Rain Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/copper-rain-dark.json",
+      "preview": "Fine metallic rain and warm drifting sparks (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "copper-rain",
+      "mode": "dark"
+    },
+    "colors": {
+      "background": "#201716",
+      "primary": "#FDBA74",
+      "secondary": "#FDE68A",
+      "text": "#FFF8F1",
+      "textSecondary": "#DECEC6",
+      "cardBackground": "#322A29",
+      "cardBorder": "#564F4E",
+      "error": "#FDA4AF",
+      "success": "#86EFAC"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 40% 15%, #322A29 0%, #201716 82%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.62
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 17,
+        "scroll": 0.045
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "copper-rain-streaks-1",
+          "kind": "streaks",
+          "count": 14,
+          "colors": [
+            "#FDBA74",
+            "#FDE68A"
+          ],
+          "opacity": 0.4,
+          "size": {
+            "min": 2,
+            "max": 4
+          },
+          "duration": {
+            "min": 35,
+            "max": 62
+          },
+          "travel": {
+            "x": 15,
+            "y": 95
+          },
+          "position": {
+            "x": 21,
+            "y": -1
+          },
+          "blur": 0,
+          "glow": 5,
+          "rotation": 0,
+          "depth": 0.55,
+          "seed": 11121,
+          "length": 33
+        },
+        {
+          "id": "copper-rain-stars-2",
+          "kind": "stars",
+          "count": 24,
+          "colors": [
+            "#FDBA74",
+            "#FDE68A"
+          ],
+          "opacity": 0.48,
+          "size": {
+            "min": 1,
+            "max": 3
+          },
+          "duration": {
+            "min": 43,
+            "max": 78
+          },
+          "travel": {
+            "x": 20,
+            "y": -14
+          },
+          "position": {
+            "x": 44,
+            "y": 12
+          },
+          "blur": 0,
+          "glow": 4,
+          "rotation": 0,
+          "depth": 0.97,
+          "seed": 11140
+        },
+        {
+          "id": "copper-rain-orbs-3",
+          "kind": "orbs",
+          "count": 2,
+          "colors": [
+            "#FDBA74",
+            "#FDE68A"
+          ],
+          "opacity": 0.093,
+          "size": {
+            "min": 180,
+            "max": 424
+          },
+          "duration": {
+            "min": 39,
+            "max": 68
+          },
+          "travel": {
+            "x": 25,
+            "y": 12
+          },
+          "position": {
+            "x": 2,
+            "y": 25
+          },
+          "blur": 42,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 1.39,
+          "seed": 11159
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "copper-rain-light",
+      "name": "Copper Rain Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/copper-rain-light.json",
+      "preview": "Fine metallic rain and warm drifting sparks (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "copper-rain",
+      "mode": "light"
+    },
+    "colors": {
+      "background": "#FCF7F1",
+      "primary": "#9A5524",
+      "secondary": "#8F6913",
+      "text": "#30251F",
+      "textSecondary": "#5B5049",
+      "cardBackground": "#FFFFFF",
+      "cardBorder": "#E4D1C4",
+      "error": "#B91C1C",
+      "success": "#15803D"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 40% 15%, #FFFFFF 0%, #FCF7F1 82%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.62
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 17,
+        "scroll": 0.045
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "copper-rain-streaks-1",
+          "kind": "streaks",
+          "count": 14,
+          "colors": [
+            "#9A5524",
+            "#8F6913"
+          ],
+          "opacity": 0.272,
+          "size": {
+            "min": 2,
+            "max": 4
+          },
+          "duration": {
+            "min": 35,
+            "max": 62
+          },
+          "travel": {
+            "x": 15,
+            "y": 95
+          },
+          "position": {
+            "x": 21,
+            "y": -1
+          },
+          "blur": 0,
+          "glow": 5,
+          "rotation": 0,
+          "depth": 0.55,
+          "seed": 11121,
+          "length": 33
+        },
+        {
+          "id": "copper-rain-stars-2",
+          "kind": "stars",
+          "count": 24,
+          "colors": [
+            "#9A5524",
+            "#8F6913"
+          ],
+          "opacity": 0.326,
+          "size": {
+            "min": 1,
+            "max": 3
+          },
+          "duration": {
+            "min": 43,
+            "max": 78
+          },
+          "travel": {
+            "x": 20,
+            "y": -14
+          },
+          "position": {
+            "x": 44,
+            "y": 12
+          },
+          "blur": 0,
+          "glow": 4,
+          "rotation": 0,
+          "depth": 0.97,
+          "seed": 11140
+        },
+        {
+          "id": "copper-rain-orbs-3",
+          "kind": "orbs",
+          "count": 2,
+          "colors": [
+            "#9A5524",
+            "#8F6913"
+          ],
+          "opacity": 0.063,
+          "size": {
+            "min": 180,
+            "max": 424
+          },
+          "duration": {
+            "min": 39,
+            "max": 68
+          },
+          "travel": {
+            "x": 25,
+            "y": 12
+          },
+          "position": {
+            "x": 2,
+            "y": 25
+          },
+          "blur": 42,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 1.39,
+          "seed": 11159
         }
       ]
     }
@@ -3135,6 +4523,286 @@ const themes = [
   },
   {
     "layout": {
+      "id": "folded-light-dark",
+      "name": "Folded Light Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/folded-light-dark.json",
+      "preview": "Overlapping paper-like planes and light traces (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "folded-light",
+      "mode": "dark"
+    },
+    "colors": {
+      "background": "#1C1821",
+      "primary": "#FBCFE8",
+      "secondary": "#DDD6FE",
+      "text": "#F2F7FC",
+      "textSecondary": "#C1CCD8",
+      "cardBackground": "#2E2A33",
+      "cardBorder": "#524F56",
+      "error": "#FDA4AF",
+      "success": "#86EFAC"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 25% 15%, #2E2A33 0%, #1C1821 82%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.55
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 14,
+        "scroll": 0.035
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "folded-light-waves-1",
+          "kind": "waves",
+          "count": 6,
+          "colors": [
+            "#FBCFE8",
+            "#DDD6FE"
+          ],
+          "opacity": 0.21,
+          "size": {
+            "min": 300,
+            "max": 650
+          },
+          "duration": {
+            "min": 41,
+            "max": 76
+          },
+          "travel": {
+            "x": 20,
+            "y": 12
+          },
+          "position": {
+            "x": 31,
+            "y": -1
+          },
+          "blur": 0,
+          "glow": 2,
+          "rotation": 8,
+          "depth": 0.55,
+          "seed": 10616
+        },
+        {
+          "id": "folded-light-streaks-2",
+          "kind": "streaks",
+          "count": 15,
+          "colors": [
+            "#FBCFE8",
+            "#DDD6FE"
+          ],
+          "opacity": 0.4,
+          "size": {
+            "min": 2,
+            "max": 4
+          },
+          "duration": {
+            "min": 35,
+            "max": 64
+          },
+          "travel": {
+            "x": 25,
+            "y": -75
+          },
+          "position": {
+            "x": -11,
+            "y": 12
+          },
+          "blur": 0,
+          "glow": 5,
+          "rotation": 19,
+          "depth": 0.97,
+          "seed": 10635,
+          "length": 33
+        },
+        {
+          "id": "folded-light-orbs-3",
+          "kind": "orbs",
+          "count": 2,
+          "colors": [
+            "#FBCFE8",
+            "#DDD6FE"
+          ],
+          "opacity": 0.093,
+          "size": {
+            "min": 180,
+            "max": 400
+          },
+          "duration": {
+            "min": 39,
+            "max": 70
+          },
+          "travel": {
+            "x": 30,
+            "y": 12
+          },
+          "position": {
+            "x": 12,
+            "y": 25
+          },
+          "blur": 42,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 1.39,
+          "seed": 10654
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "folded-light-light",
+      "name": "Folded Light Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/folded-light-light.json",
+      "preview": "Overlapping paper-like planes and light traces (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "folded-light",
+      "mode": "light"
+    },
+    "colors": {
+      "background": "#FCF8FA",
+      "primary": "#A34376",
+      "secondary": "#7256A6",
+      "text": "#172436",
+      "textSecondary": "#46566A",
+      "cardBackground": "#FFFFFF",
+      "cardBorder": "#E6CCDA",
+      "error": "#B91C1C",
+      "success": "#15803D"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 25% 15%, #FFFFFF 0%, #FCF8FA 82%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.55
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 14,
+        "scroll": 0.035
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "folded-light-waves-1",
+          "kind": "waves",
+          "count": 6,
+          "colors": [
+            "#A34376",
+            "#7256A6"
+          ],
+          "opacity": 0.143,
+          "size": {
+            "min": 300,
+            "max": 650
+          },
+          "duration": {
+            "min": 41,
+            "max": 76
+          },
+          "travel": {
+            "x": 20,
+            "y": 12
+          },
+          "position": {
+            "x": 31,
+            "y": -1
+          },
+          "blur": 0,
+          "glow": 2,
+          "rotation": 8,
+          "depth": 0.55,
+          "seed": 10616
+        },
+        {
+          "id": "folded-light-streaks-2",
+          "kind": "streaks",
+          "count": 15,
+          "colors": [
+            "#A34376",
+            "#7256A6"
+          ],
+          "opacity": 0.272,
+          "size": {
+            "min": 2,
+            "max": 4
+          },
+          "duration": {
+            "min": 35,
+            "max": 64
+          },
+          "travel": {
+            "x": 25,
+            "y": -75
+          },
+          "position": {
+            "x": -11,
+            "y": 12
+          },
+          "blur": 0,
+          "glow": 5,
+          "rotation": 19,
+          "depth": 0.97,
+          "seed": 10635,
+          "length": 33
+        },
+        {
+          "id": "folded-light-orbs-3",
+          "kind": "orbs",
+          "count": 2,
+          "colors": [
+            "#A34376",
+            "#7256A6"
+          ],
+          "opacity": 0.063,
+          "size": {
+            "min": 180,
+            "max": 400
+          },
+          "duration": {
+            "min": 39,
+            "max": 70
+          },
+          "travel": {
+            "x": 30,
+            "y": 12
+          },
+          "position": {
+            "x": 12,
+            "y": 25
+          },
+          "blur": 42,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 1.39,
+          "seed": 10654
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
       "id": "forest-canopy-dark",
       "name": "Forest Canopy Dark",
       "author": "Kauan Vidigal",
@@ -3679,6 +5347,280 @@ const themes = [
   },
   {
     "layout": {
+      "id": "glass-canopy-dark",
+      "name": "Glass Canopy Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/glass-canopy-dark.json",
+      "preview": "Refracted forms floating above a soft canopy (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "glass-canopy",
+      "mode": "dark"
+    },
+    "colors": {
+      "background": "#0C1A20",
+      "primary": "#86EFAC",
+      "secondary": "#93C5FD",
+      "text": "#EAF2FA",
+      "textSecondary": "#B8C8D5",
+      "cardBackground": "#222F34",
+      "cardBorder": "#356250",
+      "error": "#FDA4AF",
+      "success": "#86EFAC"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 55% 10%, #1F323F 0%, #0C1A20 78%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.48
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 11,
+        "scroll": 0.035
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "glass-canopy-waves-1",
+          "kind": "waves",
+          "count": 3,
+          "colors": [
+            "#86EFAC",
+            "#93C5FD"
+          ],
+          "opacity": 0.17,
+          "size": {
+            "min": 300,
+            "max": 560
+          },
+          "duration": {
+            "min": 53,
+            "max": 82
+          },
+          "travel": {
+            "x": 11,
+            "y": 14
+          },
+          "position": {
+            "x": -5,
+            "y": -12
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": -8,
+          "depth": 0.7,
+          "seed": 203100
+        },
+        {
+          "id": "glass-canopy-grid-2",
+          "kind": "grid",
+          "count": 1,
+          "colors": [
+            "#93C5FD"
+          ],
+          "opacity": 0.08,
+          "size": {
+            "min": 66,
+            "max": 84
+          },
+          "duration": {
+            "min": 80,
+            "max": 108
+          },
+          "travel": {
+            "x": 4,
+            "y": -3
+          },
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": -7,
+          "depth": 0.35,
+          "seed": 203119
+        },
+        {
+          "id": "glass-canopy-orbs-3",
+          "kind": "orbs",
+          "count": 3,
+          "colors": [
+            "#86EFAC"
+          ],
+          "opacity": 0.19,
+          "size": {
+            "min": 200,
+            "max": 330
+          },
+          "duration": {
+            "min": 68,
+            "max": 100
+          },
+          "travel": {
+            "x": -8,
+            "y": 9
+          },
+          "position": {
+            "x": 4,
+            "y": 6
+          },
+          "blur": 62,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 1.3,
+          "seed": 203138
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "glass-canopy-light",
+      "name": "Glass Canopy Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/glass-canopy-light.json",
+      "preview": "Refracted forms floating above a soft canopy (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "glass-canopy",
+      "mode": "light"
+    },
+    "colors": {
+      "background": "#F4FAF7",
+      "primary": "#28724C",
+      "secondary": "#396BA9",
+      "text": "#17283A",
+      "textSecondary": "#526478",
+      "cardBackground": "#FFFFFF",
+      "cardBorder": "#CBDDD4",
+      "error": "#B91C1C",
+      "success": "#15803D"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 55% 10%, #ECF4F3 0%, #F4FAF7 78%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.48
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 11,
+        "scroll": 0.035
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "glass-canopy-waves-1",
+          "kind": "waves",
+          "count": 3,
+          "colors": [
+            "#28724C",
+            "#396BA9"
+          ],
+          "opacity": 0.105,
+          "size": {
+            "min": 300,
+            "max": 560
+          },
+          "duration": {
+            "min": 53,
+            "max": 82
+          },
+          "travel": {
+            "x": 11,
+            "y": 14
+          },
+          "position": {
+            "x": -5,
+            "y": -12
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": -8,
+          "depth": 0.7,
+          "seed": 203100
+        },
+        {
+          "id": "glass-canopy-grid-2",
+          "kind": "grid",
+          "count": 1,
+          "colors": [
+            "#396BA9"
+          ],
+          "opacity": 0.05,
+          "size": {
+            "min": 66,
+            "max": 84
+          },
+          "duration": {
+            "min": 80,
+            "max": 108
+          },
+          "travel": {
+            "x": 4,
+            "y": -3
+          },
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": -7,
+          "depth": 0.35,
+          "seed": 203119
+        },
+        {
+          "id": "glass-canopy-orbs-3",
+          "kind": "orbs",
+          "count": 3,
+          "colors": [
+            "#28724C"
+          ],
+          "opacity": 0.118,
+          "size": {
+            "min": 200,
+            "max": 330
+          },
+          "duration": {
+            "min": 68,
+            "max": 100
+          },
+          "travel": {
+            "x": -8,
+            "y": 9
+          },
+          "position": {
+            "x": 4,
+            "y": 6
+          },
+          "blur": 62,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 1.3,
+          "seed": 203138
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
       "id": "golden-savanna-dark",
       "name": "Golden Savanna Dark",
       "author": "Kauan Vidigal",
@@ -3947,6 +5889,1388 @@ const themes = [
           "rotation": 0,
           "depth": 0.3,
           "seed": 4655
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "hologram-bloom-dark",
+      "name": "Hologram Bloom Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/hologram-bloom-dark.json",
+      "preview": "Luminous blooms over a fine spatial grid (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "hologram-bloom",
+      "mode": "dark"
+    },
+    "colors": {
+      "background": "#0C1026",
+      "primary": "#5EEAD4",
+      "secondary": "#C4B5FD",
+      "text": "#EAF2FA",
+      "textSecondary": "#B8C8D5",
+      "cardBackground": "#22263A",
+      "cardBorder": "#285A61",
+      "error": "#FDA4AF",
+      "success": "#86EFAC"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 30% 18%, #262744 0%, #0C1026 78%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.6
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 16,
+        "scroll": 0.05
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "hologram-bloom-orbs-1",
+          "kind": "orbs",
+          "count": 4,
+          "colors": [
+            "#5EEAD4",
+            "#C4B5FD"
+          ],
+          "opacity": 0.23,
+          "size": {
+            "min": 180,
+            "max": 360
+          },
+          "duration": {
+            "min": 40,
+            "max": 66
+          },
+          "travel": {
+            "x": 12,
+            "y": -9
+          },
+          "position": {
+            "x": -8,
+            "y": 1
+          },
+          "blur": 45,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 1.2,
+          "seed": 202900
+        },
+        {
+          "id": "hologram-bloom-grid-2",
+          "kind": "grid",
+          "count": 1,
+          "colors": [
+            "#5EEAD4"
+          ],
+          "opacity": 0.09,
+          "size": {
+            "min": 52,
+            "max": 68
+          },
+          "duration": {
+            "min": 75,
+            "max": 105
+          },
+          "travel": {
+            "x": 6,
+            "y": 4
+          },
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": 6,
+          "depth": 0.45,
+          "seed": 202919
+        },
+        {
+          "id": "hologram-bloom-stars-3",
+          "kind": "stars",
+          "count": 12,
+          "colors": [
+            "#C4B5FD"
+          ],
+          "opacity": 0.42,
+          "size": {
+            "min": 1,
+            "max": 3
+          },
+          "duration": {
+            "min": 65,
+            "max": 95
+          },
+          "travel": {
+            "x": 4,
+            "y": -6
+          },
+          "position": {
+            "x": 1,
+            "y": -2
+          },
+          "blur": 0,
+          "glow": 5,
+          "rotation": 0,
+          "depth": 0.8,
+          "seed": 202938
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "hologram-bloom-light",
+      "name": "Hologram Bloom Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/hologram-bloom-light.json",
+      "preview": "Luminous blooms over a fine spatial grid (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "hologram-bloom",
+      "mode": "light"
+    },
+    "colors": {
+      "background": "#F5F4FC",
+      "primary": "#167D7A",
+      "secondary": "#684CB5",
+      "text": "#17283A",
+      "textSecondary": "#526478",
+      "cardBackground": "#FFFFFF",
+      "cardBorder": "#C7E0DF",
+      "error": "#B91C1C",
+      "success": "#15803D"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 30% 18%, #EFECF9 0%, #F5F4FC 78%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.6
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 16,
+        "scroll": 0.05
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "hologram-bloom-orbs-1",
+          "kind": "orbs",
+          "count": 4,
+          "colors": [
+            "#167D7A",
+            "#684CB5"
+          ],
+          "opacity": 0.143,
+          "size": {
+            "min": 180,
+            "max": 360
+          },
+          "duration": {
+            "min": 40,
+            "max": 66
+          },
+          "travel": {
+            "x": 12,
+            "y": -9
+          },
+          "position": {
+            "x": -8,
+            "y": 1
+          },
+          "blur": 45,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 1.2,
+          "seed": 202900
+        },
+        {
+          "id": "hologram-bloom-grid-2",
+          "kind": "grid",
+          "count": 1,
+          "colors": [
+            "#167D7A"
+          ],
+          "opacity": 0.056,
+          "size": {
+            "min": 52,
+            "max": 68
+          },
+          "duration": {
+            "min": 75,
+            "max": 105
+          },
+          "travel": {
+            "x": 6,
+            "y": 4
+          },
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": 6,
+          "depth": 0.45,
+          "seed": 202919
+        },
+        {
+          "id": "hologram-bloom-stars-3",
+          "kind": "stars",
+          "count": 12,
+          "colors": [
+            "#684CB5"
+          ],
+          "opacity": 0.26,
+          "size": {
+            "min": 1,
+            "max": 3
+          },
+          "duration": {
+            "min": 65,
+            "max": 95
+          },
+          "travel": {
+            "x": 4,
+            "y": -6
+          },
+          "position": {
+            "x": 1,
+            "y": -2
+          },
+          "blur": 0,
+          "glow": 5,
+          "rotation": 0,
+          "depth": 0.8,
+          "seed": 202938
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "honeycomb-glow-dark",
+      "name": "Honeycomb Glow Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/honeycomb-glow-dark.json",
+      "preview": "Warm luminous lattice and floating highlights (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "honeycomb-glow",
+      "mode": "dark"
+    },
+    "colors": {
+      "background": "#201C12",
+      "primary": "#FDE68A",
+      "secondary": "#A7F3D0",
+      "text": "#FFF8F1",
+      "textSecondary": "#DECEC6",
+      "cardBackground": "#322E25",
+      "cardBorder": "#56524B",
+      "error": "#FDA4AF",
+      "success": "#86EFAC"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 55% 15%, #322E25 0%, #201C12 82%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.69
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 20,
+        "scroll": 0.055
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "honeycomb-glow-grid-1",
+          "kind": "grid",
+          "count": 4,
+          "colors": [
+            "#FDE68A",
+            "#A7F3D0"
+          ],
+          "opacity": 0.17,
+          "size": {
+            "min": 250,
+            "max": 548
+          },
+          "duration": {
+            "min": 47,
+            "max": 79
+          },
+          "travel": {
+            "x": 18,
+            "y": 12
+          },
+          "position": {
+            "x": 32,
+            "y": 6
+          },
+          "blur": 0,
+          "glow": 1,
+          "rotation": 7,
+          "depth": 0.55,
+          "seed": 11222
+        },
+        {
+          "id": "honeycomb-glow-orbs-2",
+          "kind": "orbs",
+          "count": 5,
+          "colors": [
+            "#FDE68A",
+            "#A7F3D0"
+          ],
+          "opacity": 0.16,
+          "size": {
+            "min": 180,
+            "max": 448
+          },
+          "duration": {
+            "min": 40,
+            "max": 69
+          },
+          "travel": {
+            "x": 23,
+            "y": 12
+          },
+          "position": {
+            "x": -10,
+            "y": 19
+          },
+          "blur": 42,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.97,
+          "seed": 11241
+        },
+        {
+          "id": "honeycomb-glow-stars-3",
+          "kind": "stars",
+          "count": 13,
+          "colors": [
+            "#FDE68A",
+            "#A7F3D0"
+          ],
+          "opacity": 0.278,
+          "size": {
+            "min": 1,
+            "max": 3
+          },
+          "duration": {
+            "min": 44,
+            "max": 79
+          },
+          "travel": {
+            "x": 28,
+            "y": -14
+          },
+          "position": {
+            "x": 13,
+            "y": -3
+          },
+          "blur": 0,
+          "glow": 4,
+          "rotation": 0,
+          "depth": 1.39,
+          "seed": 11260
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "honeycomb-glow-light",
+      "name": "Honeycomb Glow Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/honeycomb-glow-light.json",
+      "preview": "Warm luminous lattice and floating highlights (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "honeycomb-glow",
+      "mode": "light"
+    },
+    "colors": {
+      "background": "#FCFAF0",
+      "primary": "#946B18",
+      "secondary": "#26785F",
+      "text": "#30251F",
+      "textSecondary": "#5B5049",
+      "cardBackground": "#FFFFFF",
+      "cardBorder": "#E2D7C1",
+      "error": "#B91C1C",
+      "success": "#15803D"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 55% 15%, #FFFFFF 0%, #FCFAF0 82%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.69
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 20,
+        "scroll": 0.055
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "honeycomb-glow-grid-1",
+          "kind": "grid",
+          "count": 4,
+          "colors": [
+            "#946B18",
+            "#26785F"
+          ],
+          "opacity": 0.116,
+          "size": {
+            "min": 250,
+            "max": 548
+          },
+          "duration": {
+            "min": 47,
+            "max": 79
+          },
+          "travel": {
+            "x": 18,
+            "y": 12
+          },
+          "position": {
+            "x": 32,
+            "y": 6
+          },
+          "blur": 0,
+          "glow": 1,
+          "rotation": 7,
+          "depth": 0.55,
+          "seed": 11222
+        },
+        {
+          "id": "honeycomb-glow-orbs-2",
+          "kind": "orbs",
+          "count": 5,
+          "colors": [
+            "#946B18",
+            "#26785F"
+          ],
+          "opacity": 0.109,
+          "size": {
+            "min": 180,
+            "max": 448
+          },
+          "duration": {
+            "min": 40,
+            "max": 69
+          },
+          "travel": {
+            "x": 23,
+            "y": 12
+          },
+          "position": {
+            "x": -10,
+            "y": 19
+          },
+          "blur": 42,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.97,
+          "seed": 11241
+        },
+        {
+          "id": "honeycomb-glow-stars-3",
+          "kind": "stars",
+          "count": 13,
+          "colors": [
+            "#946B18",
+            "#26785F"
+          ],
+          "opacity": 0.189,
+          "size": {
+            "min": 1,
+            "max": 3
+          },
+          "duration": {
+            "min": 44,
+            "max": 79
+          },
+          "travel": {
+            "x": 28,
+            "y": -14
+          },
+          "position": {
+            "x": 13,
+            "y": -3
+          },
+          "blur": 0,
+          "glow": 4,
+          "rotation": 0,
+          "depth": 1.39,
+          "seed": 11260
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "iridescent-drift-dark",
+      "name": "Iridescent Drift Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/iridescent-drift-dark.json",
+      "preview": "Translucent colors moving across a quiet field (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "iridescent-drift",
+      "mode": "dark"
+    },
+    "colors": {
+      "background": "#111428",
+      "primary": "#67E8F9",
+      "secondary": "#FDA4AF",
+      "text": "#EAF2FA",
+      "textSecondary": "#B8C8D5",
+      "cardBackground": "#26293B",
+      "cardBorder": "#2E5C6F",
+      "error": "#FDA4AF",
+      "success": "#86EFAC"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 72% 22%, #32283B 0%, #111428 78%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.52
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 18,
+        "scroll": 0.055
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "iridescent-drift-orbs-1",
+          "kind": "orbs",
+          "count": 5,
+          "colors": [
+            "#67E8F9",
+            "#FDA4AF"
+          ],
+          "opacity": 0.22,
+          "size": {
+            "min": 190,
+            "max": 390
+          },
+          "duration": {
+            "min": 50,
+            "max": 80
+          },
+          "travel": {
+            "x": 20,
+            "y": 12
+          },
+          "position": {
+            "x": -10,
+            "y": -8
+          },
+          "blur": 48,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.7,
+          "seed": 203000
+        },
+        {
+          "id": "iridescent-drift-waves-2",
+          "kind": "waves",
+          "count": 2,
+          "colors": [
+            "#FDA4AF"
+          ],
+          "opacity": 0.17,
+          "size": {
+            "min": 430,
+            "max": 660
+          },
+          "duration": {
+            "min": 65,
+            "max": 96
+          },
+          "travel": {
+            "x": -12,
+            "y": -4
+          },
+          "position": {
+            "x": 10,
+            "y": 15
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": 20,
+          "depth": 1.4,
+          "seed": 203019
+        },
+        {
+          "id": "iridescent-drift-stars-3",
+          "kind": "stars",
+          "count": 9,
+          "colors": [
+            "#67E8F9"
+          ],
+          "opacity": 0.38,
+          "size": {
+            "min": 2,
+            "max": 4
+          },
+          "duration": {
+            "min": 75,
+            "max": 102
+          },
+          "travel": {
+            "x": 5,
+            "y": -9
+          },
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "blur": 0,
+          "glow": 4,
+          "rotation": 0,
+          "depth": 0.35,
+          "seed": 203038
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "iridescent-drift-light",
+      "name": "Iridescent Drift Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/iridescent-drift-light.json",
+      "preview": "Translucent colors moving across a quiet field (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "iridescent-drift",
+      "mode": "light"
+    },
+    "colors": {
+      "background": "#FBF6FA",
+      "primary": "#087B96",
+      "secondary": "#BD4264",
+      "text": "#17283A",
+      "textSecondary": "#526478",
+      "cardBackground": "#FFFFFF",
+      "cardBorder": "#C4DFE6",
+      "error": "#B91C1C",
+      "success": "#15803D"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 72% 22%, #F8EEF3 0%, #FBF6FA 78%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.52
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 18,
+        "scroll": 0.055
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "iridescent-drift-orbs-1",
+          "kind": "orbs",
+          "count": 5,
+          "colors": [
+            "#087B96",
+            "#BD4264"
+          ],
+          "opacity": 0.136,
+          "size": {
+            "min": 190,
+            "max": 390
+          },
+          "duration": {
+            "min": 50,
+            "max": 80
+          },
+          "travel": {
+            "x": 20,
+            "y": 12
+          },
+          "position": {
+            "x": -10,
+            "y": -8
+          },
+          "blur": 48,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.7,
+          "seed": 203000
+        },
+        {
+          "id": "iridescent-drift-waves-2",
+          "kind": "waves",
+          "count": 2,
+          "colors": [
+            "#BD4264"
+          ],
+          "opacity": 0.105,
+          "size": {
+            "min": 430,
+            "max": 660
+          },
+          "duration": {
+            "min": 65,
+            "max": 96
+          },
+          "travel": {
+            "x": -12,
+            "y": -4
+          },
+          "position": {
+            "x": 10,
+            "y": 15
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": 20,
+          "depth": 1.4,
+          "seed": 203019
+        },
+        {
+          "id": "iridescent-drift-stars-3",
+          "kind": "stars",
+          "count": 9,
+          "colors": [
+            "#087B96"
+          ],
+          "opacity": 0.236,
+          "size": {
+            "min": 2,
+            "max": 4
+          },
+          "duration": {
+            "min": 75,
+            "max": 102
+          },
+          "travel": {
+            "x": 5,
+            "y": -9
+          },
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "blur": 0,
+          "glow": 4,
+          "rotation": 0,
+          "depth": 0.35,
+          "seed": 203038
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "kelp-drift-dark",
+      "name": "Kelp Drift Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/kelp-drift-dark.json",
+      "preview": "Underwater ribbons and suspended light (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "kelp-drift",
+      "mode": "dark"
+    },
+    "colors": {
+      "background": "#071C22",
+      "primary": "#5EEAD4",
+      "secondary": "#A7F3D0",
+      "text": "#EAF2FA",
+      "textSecondary": "#B8C8D5",
+      "cardBackground": "#1D3036",
+      "cardBorder": "#25625F",
+      "error": "#FDA4AF",
+      "success": "#86EFAC"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 62% 15%, #1D3A3A 0%, #071C22 78%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.52
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 15,
+        "scroll": 0.05
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "kelp-drift-waves-1",
+          "kind": "waves",
+          "count": 4,
+          "colors": [
+            "#5EEAD4"
+          ],
+          "opacity": 0.18,
+          "size": {
+            "min": 270,
+            "max": 480
+          },
+          "duration": {
+            "min": 56,
+            "max": 90
+          },
+          "travel": {
+            "x": 14,
+            "y": -16
+          },
+          "position": {
+            "x": -7,
+            "y": 0
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": 24,
+          "depth": 1.25,
+          "seed": 203300
+        },
+        {
+          "id": "kelp-drift-orbs-2",
+          "kind": "orbs",
+          "count": 3,
+          "colors": [
+            "#5EEAD4",
+            "#A7F3D0"
+          ],
+          "opacity": 0.2,
+          "size": {
+            "min": 180,
+            "max": 330
+          },
+          "duration": {
+            "min": 65,
+            "max": 95
+          },
+          "travel": {
+            "x": -8,
+            "y": 8
+          },
+          "position": {
+            "x": 5,
+            "y": 9
+          },
+          "blur": 55,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.55,
+          "seed": 203319
+        },
+        {
+          "id": "kelp-drift-streaks-3",
+          "kind": "streaks",
+          "count": 6,
+          "colors": [
+            "#A7F3D0"
+          ],
+          "opacity": 0.28,
+          "size": {
+            "min": 2,
+            "max": 5
+          },
+          "duration": {
+            "min": 52,
+            "max": 82
+          },
+          "travel": {
+            "x": 9,
+            "y": -20
+          },
+          "position": {
+            "x": -2,
+            "y": 4
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": 12,
+          "depth": 0.9,
+          "seed": 203338,
+          "length": 90
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "kelp-drift-light",
+      "name": "Kelp Drift Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/kelp-drift-light.json",
+      "preview": "Underwater ribbons and suspended light (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "kelp-drift",
+      "mode": "light"
+    },
+    "colors": {
+      "background": "#EFF9F7",
+      "primary": "#147D78",
+      "secondary": "#37785F",
+      "text": "#17283A",
+      "textSecondary": "#526478",
+      "cardBackground": "#FFFFFF",
+      "cardBorder": "#C7E0DF",
+      "error": "#B91C1C",
+      "success": "#15803D"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 62% 15%, #E7F3F0 0%, #EFF9F7 78%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.52
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 15,
+        "scroll": 0.05
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "kelp-drift-waves-1",
+          "kind": "waves",
+          "count": 4,
+          "colors": [
+            "#147D78"
+          ],
+          "opacity": 0.112,
+          "size": {
+            "min": 270,
+            "max": 480
+          },
+          "duration": {
+            "min": 56,
+            "max": 90
+          },
+          "travel": {
+            "x": 14,
+            "y": -16
+          },
+          "position": {
+            "x": -7,
+            "y": 0
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": 24,
+          "depth": 1.25,
+          "seed": 203300
+        },
+        {
+          "id": "kelp-drift-orbs-2",
+          "kind": "orbs",
+          "count": 3,
+          "colors": [
+            "#147D78",
+            "#37785F"
+          ],
+          "opacity": 0.124,
+          "size": {
+            "min": 180,
+            "max": 330
+          },
+          "duration": {
+            "min": 65,
+            "max": 95
+          },
+          "travel": {
+            "x": -8,
+            "y": 8
+          },
+          "position": {
+            "x": 5,
+            "y": 9
+          },
+          "blur": 55,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.55,
+          "seed": 203319
+        },
+        {
+          "id": "kelp-drift-streaks-3",
+          "kind": "streaks",
+          "count": 6,
+          "colors": [
+            "#37785F"
+          ],
+          "opacity": 0.174,
+          "size": {
+            "min": 2,
+            "max": 5
+          },
+          "duration": {
+            "min": 52,
+            "max": 82
+          },
+          "travel": {
+            "x": 9,
+            "y": -20
+          },
+          "position": {
+            "x": -2,
+            "y": 4
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": 12,
+          "depth": 0.9,
+          "seed": 203338,
+          "length": 90
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "kinetic-ink-dark",
+      "name": "Kinetic Ink Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/kinetic-ink-dark.json",
+      "preview": "Editorial ink trails moving through soft waves (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "kinetic-ink",
+      "mode": "dark"
+    },
+    "colors": {
+      "background": "#151820",
+      "primary": "#93C5FD",
+      "secondary": "#FDA4AF",
+      "text": "#F2F7FC",
+      "textSecondary": "#C1CCD8",
+      "cardBackground": "#282A32",
+      "cardBorder": "#4D4F56",
+      "error": "#FDA4AF",
+      "success": "#86EFAC"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 55% 15%, #282A32 0%, #151820 82%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.69
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 20,
+        "scroll": 0.055
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "kinetic-ink-streaks-1",
+          "kind": "streaks",
+          "count": 14,
+          "colors": [
+            "#93C5FD",
+            "#FDA4AF"
+          ],
+          "opacity": 0.4,
+          "size": {
+            "min": 2,
+            "max": 4
+          },
+          "duration": {
+            "min": 37,
+            "max": 66
+          },
+          "travel": {
+            "x": 26,
+            "y": -75
+          },
+          "position": {
+            "x": -12,
+            "y": 13
+          },
+          "blur": 0,
+          "glow": 5,
+          "rotation": 22,
+          "depth": 0.55,
+          "seed": 10818,
+          "length": 51
+        },
+        {
+          "id": "kinetic-ink-waves-2",
+          "kind": "waves",
+          "count": 5,
+          "colors": [
+            "#93C5FD",
+            "#FDA4AF"
+          ],
+          "opacity": 0.21,
+          "size": {
+            "min": 300,
+            "max": 698
+          },
+          "duration": {
+            "min": 43,
+            "max": 78
+          },
+          "travel": {
+            "x": 31,
+            "y": 12
+          },
+          "position": {
+            "x": 11,
+            "y": 26
+          },
+          "blur": 0,
+          "glow": 2,
+          "rotation": -10,
+          "depth": 0.97,
+          "seed": 10837
+        },
+        {
+          "id": "kinetic-ink-orbs-3",
+          "kind": "orbs",
+          "count": 2,
+          "colors": [
+            "#93C5FD",
+            "#FDA4AF"
+          ],
+          "opacity": 0.093,
+          "size": {
+            "min": 180,
+            "max": 448
+          },
+          "duration": {
+            "min": 41,
+            "max": 72
+          },
+          "travel": {
+            "x": 16,
+            "y": 12
+          },
+          "position": {
+            "x": 34,
+            "y": 4
+          },
+          "blur": 42,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 1.39,
+          "seed": 10856
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "kinetic-ink-light",
+      "name": "Kinetic Ink Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/kinetic-ink-light.json",
+      "preview": "Editorial ink trails moving through soft waves (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "kinetic-ink",
+      "mode": "light"
+    },
+    "colors": {
+      "background": "#F7F8FA",
+      "primary": "#376BA4",
+      "secondary": "#B44B61",
+      "text": "#172436",
+      "textSecondary": "#46566A",
+      "cardBackground": "#FFFFFF",
+      "cardBorder": "#C9D7E6",
+      "error": "#B91C1C",
+      "success": "#15803D"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 55% 15%, #FFFFFF 0%, #F7F8FA 82%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.69
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 20,
+        "scroll": 0.055
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "kinetic-ink-streaks-1",
+          "kind": "streaks",
+          "count": 14,
+          "colors": [
+            "#376BA4",
+            "#B44B61"
+          ],
+          "opacity": 0.272,
+          "size": {
+            "min": 2,
+            "max": 4
+          },
+          "duration": {
+            "min": 37,
+            "max": 66
+          },
+          "travel": {
+            "x": 26,
+            "y": -75
+          },
+          "position": {
+            "x": -12,
+            "y": 13
+          },
+          "blur": 0,
+          "glow": 5,
+          "rotation": 22,
+          "depth": 0.55,
+          "seed": 10818,
+          "length": 51
+        },
+        {
+          "id": "kinetic-ink-waves-2",
+          "kind": "waves",
+          "count": 5,
+          "colors": [
+            "#376BA4",
+            "#B44B61"
+          ],
+          "opacity": 0.143,
+          "size": {
+            "min": 300,
+            "max": 698
+          },
+          "duration": {
+            "min": 43,
+            "max": 78
+          },
+          "travel": {
+            "x": 31,
+            "y": 12
+          },
+          "position": {
+            "x": 11,
+            "y": 26
+          },
+          "blur": 0,
+          "glow": 2,
+          "rotation": -10,
+          "depth": 0.97,
+          "seed": 10837
+        },
+        {
+          "id": "kinetic-ink-orbs-3",
+          "kind": "orbs",
+          "count": 2,
+          "colors": [
+            "#376BA4",
+            "#B44B61"
+          ],
+          "opacity": 0.063,
+          "size": {
+            "min": 180,
+            "max": 448
+          },
+          "duration": {
+            "min": 41,
+            "max": 72
+          },
+          "travel": {
+            "x": 16,
+            "y": 12
+          },
+          "position": {
+            "x": 34,
+            "y": 4
+          },
+          "blur": 42,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 1.39,
+          "seed": 10856
         }
       ]
     }
@@ -5305,6 +8629,560 @@ const themes = [
   },
   {
     "layout": {
+      "id": "moire-gradient-dark",
+      "name": "Moire Gradient Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/moire-gradient-dark.json",
+      "preview": "Restrained interference bands with layered color (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "moire-gradient",
+      "mode": "dark"
+    },
+    "colors": {
+      "background": "#111827",
+      "primary": "#A5B4FC",
+      "secondary": "#5EEAD4",
+      "text": "#F2F7FC",
+      "textSecondary": "#C1CCD8",
+      "cardBackground": "#242A38",
+      "cardBorder": "#4A4F5B",
+      "error": "#FDA4AF",
+      "success": "#86EFAC"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 40% 15%, #242A38 0%, #111827 82%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.62
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 17,
+        "scroll": 0.045
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "moire-gradient-grid-1",
+          "kind": "grid",
+          "count": 5,
+          "colors": [
+            "#A5B4FC",
+            "#5EEAD4"
+          ],
+          "opacity": 0.17,
+          "size": {
+            "min": 250,
+            "max": 524
+          },
+          "duration": {
+            "min": 47,
+            "max": 81
+          },
+          "travel": {
+            "x": 23,
+            "y": 12
+          },
+          "position": {
+            "x": 42,
+            "y": 6
+          },
+          "blur": 0,
+          "glow": 1,
+          "rotation": 15,
+          "depth": 0.55,
+          "seed": 10717
+        },
+        {
+          "id": "moire-gradient-waves-2",
+          "kind": "waves",
+          "count": 7,
+          "colors": [
+            "#A5B4FC",
+            "#5EEAD4"
+          ],
+          "opacity": 0.21,
+          "size": {
+            "min": 300,
+            "max": 674
+          },
+          "duration": {
+            "min": 42,
+            "max": 77
+          },
+          "travel": {
+            "x": 28,
+            "y": 12
+          },
+          "position": {
+            "x": 0,
+            "y": 19
+          },
+          "blur": 0,
+          "glow": 2,
+          "rotation": -17,
+          "depth": 0.97,
+          "seed": 10736
+        },
+        {
+          "id": "moire-gradient-orbs-3",
+          "kind": "orbs",
+          "count": 2,
+          "colors": [
+            "#A5B4FC",
+            "#5EEAD4"
+          ],
+          "opacity": 0.093,
+          "size": {
+            "min": 180,
+            "max": 424
+          },
+          "duration": {
+            "min": 40,
+            "max": 71
+          },
+          "travel": {
+            "x": 13,
+            "y": 12
+          },
+          "position": {
+            "x": 23,
+            "y": -3
+          },
+          "blur": 42,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 1.39,
+          "seed": 10755
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "moire-gradient-light",
+      "name": "Moire Gradient Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/moire-gradient-light.json",
+      "preview": "Restrained interference bands with layered color (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "moire-gradient",
+      "mode": "light"
+    },
+    "colors": {
+      "background": "#F6F7FB",
+      "primary": "#505FB2",
+      "secondary": "#147D78",
+      "text": "#172436",
+      "textSecondary": "#46566A",
+      "cardBackground": "#FFFFFF",
+      "cardBorder": "#D0D4EA",
+      "error": "#B91C1C",
+      "success": "#15803D"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 40% 15%, #FFFFFF 0%, #F6F7FB 82%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.62
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 17,
+        "scroll": 0.045
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "moire-gradient-grid-1",
+          "kind": "grid",
+          "count": 5,
+          "colors": [
+            "#505FB2",
+            "#147D78"
+          ],
+          "opacity": 0.116,
+          "size": {
+            "min": 250,
+            "max": 524
+          },
+          "duration": {
+            "min": 47,
+            "max": 81
+          },
+          "travel": {
+            "x": 23,
+            "y": 12
+          },
+          "position": {
+            "x": 42,
+            "y": 6
+          },
+          "blur": 0,
+          "glow": 1,
+          "rotation": 15,
+          "depth": 0.55,
+          "seed": 10717
+        },
+        {
+          "id": "moire-gradient-waves-2",
+          "kind": "waves",
+          "count": 7,
+          "colors": [
+            "#505FB2",
+            "#147D78"
+          ],
+          "opacity": 0.143,
+          "size": {
+            "min": 300,
+            "max": 674
+          },
+          "duration": {
+            "min": 42,
+            "max": 77
+          },
+          "travel": {
+            "x": 28,
+            "y": 12
+          },
+          "position": {
+            "x": 0,
+            "y": 19
+          },
+          "blur": 0,
+          "glow": 2,
+          "rotation": -17,
+          "depth": 0.97,
+          "seed": 10736
+        },
+        {
+          "id": "moire-gradient-orbs-3",
+          "kind": "orbs",
+          "count": 2,
+          "colors": [
+            "#505FB2",
+            "#147D78"
+          ],
+          "opacity": 0.063,
+          "size": {
+            "min": 180,
+            "max": 424
+          },
+          "duration": {
+            "min": 40,
+            "max": 71
+          },
+          "travel": {
+            "x": 13,
+            "y": 12
+          },
+          "position": {
+            "x": 23,
+            "y": -3
+          },
+          "blur": 42,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 1.39,
+          "seed": 10755
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "mycelium-threads-dark",
+      "name": "Mycelium Threads Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/mycelium-threads-dark.json",
+      "preview": "Organic threads crossing a sparse lattice (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "mycelium-threads",
+      "mode": "dark"
+    },
+    "colors": {
+      "background": "#0D1B18",
+      "primary": "#A3E635",
+      "secondary": "#5EEAD4",
+      "text": "#EAF2FA",
+      "textSecondary": "#B8C8D5",
+      "cardBackground": "#23302D",
+      "cardBorder": "#406022",
+      "error": "#FDA4AF",
+      "success": "#86EFAC"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 18% 20%, #183832 0%, #0D1B18 78%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.58
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 13,
+        "scroll": 0.045
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "mycelium-threads-grid-1",
+          "kind": "grid",
+          "count": 1,
+          "colors": [
+            "#A3E635"
+          ],
+          "opacity": 0.08,
+          "size": {
+            "min": 72,
+            "max": 96
+          },
+          "duration": {
+            "min": 78,
+            "max": 106
+          },
+          "travel": {
+            "x": -4,
+            "y": 6
+          },
+          "position": {
+            "x": -2,
+            "y": 0
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": 4,
+          "depth": 0.4,
+          "seed": 203200
+        },
+        {
+          "id": "mycelium-threads-streaks-2",
+          "kind": "streaks",
+          "count": 8,
+          "colors": [
+            "#5EEAD4"
+          ],
+          "opacity": 0.27,
+          "size": {
+            "min": 2,
+            "max": 4
+          },
+          "duration": {
+            "min": 45,
+            "max": 74
+          },
+          "travel": {
+            "x": 10,
+            "y": -12
+          },
+          "position": {
+            "x": -4,
+            "y": 1
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": 28,
+          "depth": 1.2,
+          "seed": 203219,
+          "length": 100
+        },
+        {
+          "id": "mycelium-threads-orbs-3",
+          "kind": "orbs",
+          "count": 3,
+          "colors": [
+            "#A3E635",
+            "#5EEAD4"
+          ],
+          "opacity": 0.2,
+          "size": {
+            "min": 130,
+            "max": 240
+          },
+          "duration": {
+            "min": 60,
+            "max": 87
+          },
+          "travel": {
+            "x": -7,
+            "y": 5
+          },
+          "position": {
+            "x": 7,
+            "y": -5
+          },
+          "blur": 38,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.65,
+          "seed": 203238
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "mycelium-threads-light",
+      "name": "Mycelium Threads Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/mycelium-threads-light.json",
+      "preview": "Organic threads crossing a sparse lattice (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "mycelium-threads",
+      "mode": "light"
+    },
+    "colors": {
+      "background": "#F6F9EE",
+      "primary": "#4D751C",
+      "secondary": "#137A76",
+      "text": "#17283A",
+      "textSecondary": "#526478",
+      "cardBackground": "#FFFFFF",
+      "cardBorder": "#D4DEC9",
+      "error": "#B91C1C",
+      "success": "#15803D"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 18% 20%, #ECF3E9 0%, #F6F9EE 78%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.58
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 13,
+        "scroll": 0.045
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "mycelium-threads-grid-1",
+          "kind": "grid",
+          "count": 1,
+          "colors": [
+            "#4D751C"
+          ],
+          "opacity": 0.05,
+          "size": {
+            "min": 72,
+            "max": 96
+          },
+          "duration": {
+            "min": 78,
+            "max": 106
+          },
+          "travel": {
+            "x": -4,
+            "y": 6
+          },
+          "position": {
+            "x": -2,
+            "y": 0
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": 4,
+          "depth": 0.4,
+          "seed": 203200
+        },
+        {
+          "id": "mycelium-threads-streaks-2",
+          "kind": "streaks",
+          "count": 8,
+          "colors": [
+            "#137A76"
+          ],
+          "opacity": 0.167,
+          "size": {
+            "min": 2,
+            "max": 4
+          },
+          "duration": {
+            "min": 45,
+            "max": 74
+          },
+          "travel": {
+            "x": 10,
+            "y": -12
+          },
+          "position": {
+            "x": -4,
+            "y": 1
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": 28,
+          "depth": 1.2,
+          "seed": 203219,
+          "length": 100
+        },
+        {
+          "id": "mycelium-threads-orbs-3",
+          "kind": "orbs",
+          "count": 3,
+          "colors": [
+            "#4D751C",
+            "#137A76"
+          ],
+          "opacity": 0.124,
+          "size": {
+            "min": 130,
+            "max": 240
+          },
+          "duration": {
+            "min": 60,
+            "max": 87
+          },
+          "travel": {
+            "x": -7,
+            "y": 5
+          },
+          "position": {
+            "x": 7,
+            "y": -5
+          },
+          "blur": 38,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.65,
+          "seed": 203238
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
       "id": "nebula-violet-dark",
       "name": "Nebula Violet",
       "author": "Kauan Vidigal",
@@ -5696,6 +9574,554 @@ const themes = [
           "depth": 0.25,
           "length": 300,
           "seed": 3241
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "opaline-fog-dark",
+      "name": "Opaline Fog Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/opaline-fog-dark.json",
+      "preview": "Soft opal layers in a drifting mist (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "opaline-fog",
+      "mode": "dark"
+    },
+    "colors": {
+      "background": "#0B1220",
+      "primary": "#7DD3FC",
+      "secondary": "#D8B4FE",
+      "text": "#EAF2FA",
+      "textSecondary": "#B8C8D5",
+      "cardBackground": "#212734",
+      "cardBorder": "#32546B",
+      "error": "#FDA4AF",
+      "success": "#86EFAC"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 20% 14%, #28293F 0%, #0B1220 78%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.55
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 14,
+        "scroll": 0.045
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "opaline-fog-orbs-1",
+          "kind": "orbs",
+          "count": 4,
+          "colors": [
+            "#7DD3FC",
+            "#D8B4FE"
+          ],
+          "opacity": 0.22,
+          "size": {
+            "min": 260,
+            "max": 480
+          },
+          "duration": {
+            "min": 48,
+            "max": 74
+          },
+          "travel": {
+            "x": 14,
+            "y": -8
+          },
+          "position": {
+            "x": -4,
+            "y": -4
+          },
+          "blur": 54,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.6,
+          "seed": 202700
+        },
+        {
+          "id": "opaline-fog-waves-2",
+          "kind": "waves",
+          "count": 3,
+          "colors": [
+            "#7DD3FC"
+          ],
+          "opacity": 0.18,
+          "size": {
+            "min": 380,
+            "max": 620
+          },
+          "duration": {
+            "min": 58,
+            "max": 90
+          },
+          "travel": {
+            "x": 9,
+            "y": 6
+          },
+          "position": {
+            "x": 3,
+            "y": 6
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": -12,
+          "depth": 1.25,
+          "seed": 202719
+        },
+        {
+          "id": "opaline-fog-stars-3",
+          "kind": "stars",
+          "count": 10,
+          "colors": [
+            "#D8B4FE"
+          ],
+          "opacity": 0.38,
+          "size": {
+            "min": 1,
+            "max": 3
+          },
+          "duration": {
+            "min": 66,
+            "max": 96
+          },
+          "travel": {
+            "x": 3,
+            "y": -4
+          },
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "blur": 0,
+          "glow": 4,
+          "rotation": 0,
+          "depth": 0.35,
+          "seed": 202738
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "opaline-fog-light",
+      "name": "Opaline Fog Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/opaline-fog-light.json",
+      "preview": "Soft opal layers in a drifting mist (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "opaline-fog",
+      "mode": "light"
+    },
+    "colors": {
+      "background": "#F6F8FC",
+      "primary": "#2563A6",
+      "secondary": "#8454B3",
+      "text": "#17283A",
+      "textSecondary": "#526478",
+      "cardBackground": "#FFFFFF",
+      "cardBorder": "#CBDAEA",
+      "error": "#B91C1C",
+      "success": "#15803D"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 20% 14%, #F1F1F9 0%, #F6F8FC 78%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.55
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 14,
+        "scroll": 0.045
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "opaline-fog-orbs-1",
+          "kind": "orbs",
+          "count": 4,
+          "colors": [
+            "#2563A6",
+            "#8454B3"
+          ],
+          "opacity": 0.136,
+          "size": {
+            "min": 260,
+            "max": 480
+          },
+          "duration": {
+            "min": 48,
+            "max": 74
+          },
+          "travel": {
+            "x": 14,
+            "y": -8
+          },
+          "position": {
+            "x": -4,
+            "y": -4
+          },
+          "blur": 54,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.6,
+          "seed": 202700
+        },
+        {
+          "id": "opaline-fog-waves-2",
+          "kind": "waves",
+          "count": 3,
+          "colors": [
+            "#2563A6"
+          ],
+          "opacity": 0.112,
+          "size": {
+            "min": 380,
+            "max": 620
+          },
+          "duration": {
+            "min": 58,
+            "max": 90
+          },
+          "travel": {
+            "x": 9,
+            "y": 6
+          },
+          "position": {
+            "x": 3,
+            "y": 6
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": -12,
+          "depth": 1.25,
+          "seed": 202719
+        },
+        {
+          "id": "opaline-fog-stars-3",
+          "kind": "stars",
+          "count": 10,
+          "colors": [
+            "#8454B3"
+          ],
+          "opacity": 0.236,
+          "size": {
+            "min": 1,
+            "max": 3
+          },
+          "duration": {
+            "min": 66,
+            "max": 96
+          },
+          "travel": {
+            "x": 3,
+            "y": -4
+          },
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "blur": 0,
+          "glow": 4,
+          "rotation": 0,
+          "depth": 0.35,
+          "seed": 202738
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "orbit-mist-dark",
+      "name": "Orbit Mist Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/orbit-mist-dark.json",
+      "preview": "Faint orbital haze with distant points of light (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "orbit-mist",
+      "mode": "dark"
+    },
+    "colors": {
+      "background": "#0C1426",
+      "primary": "#93C5FD",
+      "secondary": "#C4B5FD",
+      "text": "#EAF2FA",
+      "textSecondary": "#B8C8D5",
+      "cardBackground": "#22293A",
+      "cardBorder": "#3A506F",
+      "error": "#FDA4AF",
+      "success": "#86EFAC"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 32% 16%, #262B44 0%, #0C1426 78%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.5
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 17,
+        "scroll": 0.055
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "orbit-mist-orbs-1",
+          "kind": "orbs",
+          "count": 4,
+          "colors": [
+            "#C4B5FD"
+          ],
+          "opacity": 0.22,
+          "size": {
+            "min": 220,
+            "max": 460
+          },
+          "duration": {
+            "min": 55,
+            "max": 83
+          },
+          "travel": {
+            "x": 14,
+            "y": -8
+          },
+          "position": {
+            "x": -8,
+            "y": -4
+          },
+          "blur": 58,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.6,
+          "seed": 203700
+        },
+        {
+          "id": "orbit-mist-stars-2",
+          "kind": "stars",
+          "count": 14,
+          "colors": [
+            "#93C5FD"
+          ],
+          "opacity": 0.43,
+          "size": {
+            "min": 1,
+            "max": 3
+          },
+          "duration": {
+            "min": 69,
+            "max": 102
+          },
+          "travel": {
+            "x": 4,
+            "y": -10
+          },
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "blur": 0,
+          "glow": 4,
+          "rotation": 0,
+          "depth": 1.35,
+          "seed": 203719
+        },
+        {
+          "id": "orbit-mist-waves-3",
+          "kind": "waves",
+          "count": 2,
+          "colors": [
+            "#93C5FD",
+            "#C4B5FD"
+          ],
+          "opacity": 0.15,
+          "size": {
+            "min": 390,
+            "max": 610
+          },
+          "duration": {
+            "min": 80,
+            "max": 110
+          },
+          "travel": {
+            "x": -7,
+            "y": 5
+          },
+          "position": {
+            "x": 9,
+            "y": 7
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": 28,
+          "depth": 0.4,
+          "seed": 203738
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "orbit-mist-light",
+      "name": "Orbit Mist Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/orbit-mist-light.json",
+      "preview": "Faint orbital haze with distant points of light (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "orbit-mist",
+      "mode": "light"
+    },
+    "colors": {
+      "background": "#F4F7FD",
+      "primary": "#3B68B8",
+      "secondary": "#7055B0",
+      "text": "#17283A",
+      "textSecondary": "#526478",
+      "cardBackground": "#FFFFFF",
+      "cardBorder": "#D0DBEE",
+      "error": "#B91C1C",
+      "success": "#15803D"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 32% 16%, #EEF0FA 0%, #F4F7FD 78%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.5
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 17,
+        "scroll": 0.055
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "orbit-mist-orbs-1",
+          "kind": "orbs",
+          "count": 4,
+          "colors": [
+            "#7055B0"
+          ],
+          "opacity": 0.136,
+          "size": {
+            "min": 220,
+            "max": 460
+          },
+          "duration": {
+            "min": 55,
+            "max": 83
+          },
+          "travel": {
+            "x": 14,
+            "y": -8
+          },
+          "position": {
+            "x": -8,
+            "y": -4
+          },
+          "blur": 58,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.6,
+          "seed": 203700
+        },
+        {
+          "id": "orbit-mist-stars-2",
+          "kind": "stars",
+          "count": 14,
+          "colors": [
+            "#3B68B8"
+          ],
+          "opacity": 0.267,
+          "size": {
+            "min": 1,
+            "max": 3
+          },
+          "duration": {
+            "min": 69,
+            "max": 102
+          },
+          "travel": {
+            "x": 4,
+            "y": -10
+          },
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "blur": 0,
+          "glow": 4,
+          "rotation": 0,
+          "depth": 1.35,
+          "seed": 203719
+        },
+        {
+          "id": "orbit-mist-waves-3",
+          "kind": "waves",
+          "count": 2,
+          "colors": [
+            "#3B68B8",
+            "#7055B0"
+          ],
+          "opacity": 0.093,
+          "size": {
+            "min": 390,
+            "max": 610
+          },
+          "duration": {
+            "min": 80,
+            "max": 110
+          },
+          "travel": {
+            "x": -7,
+            "y": 5
+          },
+          "position": {
+            "x": 9,
+            "y": 7
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": 28,
+          "depth": 0.4,
+          "seed": 203738
         }
       ]
     }
@@ -6222,6 +10648,280 @@ const themes = [
   },
   {
     "layout": {
+      "id": "pollen-field-dark",
+      "name": "Pollen Field Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/pollen-field-dark.json",
+      "preview": "Warm particles across a spacious field (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "pollen-field",
+      "mode": "dark"
+    },
+    "colors": {
+      "background": "#201719",
+      "primary": "#FDE68A",
+      "secondary": "#FDA4AF",
+      "text": "#F9F1EB",
+      "textSecondary": "#D3C0B8",
+      "cardBackground": "#342C2E",
+      "cardBorder": "#6B5D3F",
+      "error": "#FDA4AF",
+      "success": "#86EFAC"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 26% 12%, #3F2B2E 0%, #201719 78%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.58
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 12,
+        "scroll": 0.04
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "pollen-field-stars-1",
+          "kind": "stars",
+          "count": 16,
+          "colors": [
+            "#FDE68A"
+          ],
+          "opacity": 0.46,
+          "size": {
+            "min": 2,
+            "max": 5
+          },
+          "duration": {
+            "min": 45,
+            "max": 78
+          },
+          "travel": {
+            "x": 4,
+            "y": -19
+          },
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "blur": 0,
+          "glow": 6,
+          "rotation": 0,
+          "depth": 1.2,
+          "seed": 203400
+        },
+        {
+          "id": "pollen-field-orbs-2",
+          "kind": "orbs",
+          "count": 4,
+          "colors": [
+            "#FDA4AF"
+          ],
+          "opacity": 0.18,
+          "size": {
+            "min": 110,
+            "max": 220
+          },
+          "duration": {
+            "min": 60,
+            "max": 90
+          },
+          "travel": {
+            "x": 10,
+            "y": -8
+          },
+          "position": {
+            "x": -4,
+            "y": 5
+          },
+          "blur": 30,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.6,
+          "seed": 203419
+        },
+        {
+          "id": "pollen-field-streaks-3",
+          "kind": "streaks",
+          "count": 4,
+          "colors": [
+            "#FDE68A"
+          ],
+          "opacity": 0.23,
+          "size": {
+            "min": 2,
+            "max": 3
+          },
+          "duration": {
+            "min": 70,
+            "max": 100
+          },
+          "travel": {
+            "x": -6,
+            "y": -14
+          },
+          "position": {
+            "x": 4,
+            "y": -3
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": 12,
+          "depth": 0.35,
+          "seed": 203438,
+          "length": 55
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "pollen-field-light",
+      "name": "Pollen Field Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/pollen-field-light.json",
+      "preview": "Warm particles across a spacious field (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "pollen-field",
+      "mode": "light"
+    },
+    "colors": {
+      "background": "#FFF9F2",
+      "primary": "#946014",
+      "secondary": "#AC5062",
+      "text": "#302620",
+      "textSecondary": "#66584F",
+      "cardBackground": "#FFFFFF",
+      "cardBorder": "#E5D9C7",
+      "error": "#B91C1C",
+      "success": "#15803D"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 26% 12%, #FBF1EC 0%, #FFF9F2 78%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.58
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 12,
+        "scroll": 0.04
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "pollen-field-stars-1",
+          "kind": "stars",
+          "count": 16,
+          "colors": [
+            "#946014"
+          ],
+          "opacity": 0.285,
+          "size": {
+            "min": 2,
+            "max": 5
+          },
+          "duration": {
+            "min": 45,
+            "max": 78
+          },
+          "travel": {
+            "x": 4,
+            "y": -19
+          },
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "blur": 0,
+          "glow": 6,
+          "rotation": 0,
+          "depth": 1.2,
+          "seed": 203400
+        },
+        {
+          "id": "pollen-field-orbs-2",
+          "kind": "orbs",
+          "count": 4,
+          "colors": [
+            "#AC5062"
+          ],
+          "opacity": 0.112,
+          "size": {
+            "min": 110,
+            "max": 220
+          },
+          "duration": {
+            "min": 60,
+            "max": 90
+          },
+          "travel": {
+            "x": 10,
+            "y": -8
+          },
+          "position": {
+            "x": -4,
+            "y": 5
+          },
+          "blur": 30,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.6,
+          "seed": 203419
+        },
+        {
+          "id": "pollen-field-streaks-3",
+          "kind": "streaks",
+          "count": 4,
+          "colors": [
+            "#946014"
+          ],
+          "opacity": 0.143,
+          "size": {
+            "min": 2,
+            "max": 3
+          },
+          "duration": {
+            "min": 70,
+            "max": 100
+          },
+          "travel": {
+            "x": -6,
+            "y": -14
+          },
+          "position": {
+            "x": 4,
+            "y": -3
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": 12,
+          "depth": 0.35,
+          "seed": 203438,
+          "length": 55
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
       "id": "prism-depth-dark",
       "name": "Prism Depth",
       "author": "Kauan Vidigal",
@@ -6345,6 +11045,282 @@ const themes = [
   },
   {
     "layout": {
+      "id": "quantum-filament-dark",
+      "name": "Quantum Filament Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/quantum-filament-dark.json",
+      "preview": "Fine luminous filaments over a technical mesh (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "quantum-filament",
+      "mode": "dark"
+    },
+    "colors": {
+      "background": "#0D1220",
+      "primary": "#67E8F9",
+      "secondary": "#A5B4FC",
+      "text": "#EAF2FA",
+      "textSecondary": "#B8C8D5",
+      "cardBackground": "#232734",
+      "cardBorder": "#2C5B6A",
+      "error": "#FDA4AF",
+      "success": "#86EFAC"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 68% 12%, #22293F 0%, #0D1220 78%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.6
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 16,
+        "scroll": 0.05
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "quantum-filament-streaks-1",
+          "kind": "streaks",
+          "count": 8,
+          "colors": [
+            "#67E8F9"
+          ],
+          "opacity": 0.29,
+          "size": {
+            "min": 2,
+            "max": 4
+          },
+          "duration": {
+            "min": 45,
+            "max": 74
+          },
+          "travel": {
+            "x": 15,
+            "y": -10
+          },
+          "position": {
+            "x": -5,
+            "y": 0
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": -32,
+          "depth": 1.3,
+          "seed": 203800,
+          "length": 120
+        },
+        {
+          "id": "quantum-filament-grid-2",
+          "kind": "grid",
+          "count": 1,
+          "colors": [
+            "#A5B4FC"
+          ],
+          "opacity": 0.08,
+          "size": {
+            "min": 58,
+            "max": 78
+          },
+          "duration": {
+            "min": 78,
+            "max": 110
+          },
+          "travel": {
+            "x": 6,
+            "y": 5
+          },
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": 12,
+          "depth": 0.4,
+          "seed": 203819
+        },
+        {
+          "id": "quantum-filament-stars-3",
+          "kind": "stars",
+          "count": 12,
+          "colors": [
+            "#67E8F9",
+            "#A5B4FC"
+          ],
+          "opacity": 0.41,
+          "size": {
+            "min": 1,
+            "max": 3
+          },
+          "duration": {
+            "min": 62,
+            "max": 92
+          },
+          "travel": {
+            "x": -4,
+            "y": -9
+          },
+          "position": {
+            "x": 3,
+            "y": -2
+          },
+          "blur": 0,
+          "glow": 5,
+          "rotation": 0,
+          "depth": 0.8,
+          "seed": 203838
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "quantum-filament-light",
+      "name": "Quantum Filament Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/quantum-filament-light.json",
+      "preview": "Fine luminous filaments over a technical mesh (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "quantum-filament",
+      "mode": "light"
+    },
+    "colors": {
+      "background": "#F5F8FC",
+      "primary": "#08758F",
+      "secondary": "#515FAE",
+      "text": "#17283A",
+      "textSecondary": "#526478",
+      "cardBackground": "#FFFFFF",
+      "cardBorder": "#C4DEE4",
+      "error": "#B91C1C",
+      "success": "#15803D"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 68% 12%, #EEF1F8 0%, #F5F8FC 78%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.6
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 16,
+        "scroll": 0.05
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "quantum-filament-streaks-1",
+          "kind": "streaks",
+          "count": 8,
+          "colors": [
+            "#08758F"
+          ],
+          "opacity": 0.18,
+          "size": {
+            "min": 2,
+            "max": 4
+          },
+          "duration": {
+            "min": 45,
+            "max": 74
+          },
+          "travel": {
+            "x": 15,
+            "y": -10
+          },
+          "position": {
+            "x": -5,
+            "y": 0
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": -32,
+          "depth": 1.3,
+          "seed": 203800,
+          "length": 120
+        },
+        {
+          "id": "quantum-filament-grid-2",
+          "kind": "grid",
+          "count": 1,
+          "colors": [
+            "#515FAE"
+          ],
+          "opacity": 0.05,
+          "size": {
+            "min": 58,
+            "max": 78
+          },
+          "duration": {
+            "min": 78,
+            "max": 110
+          },
+          "travel": {
+            "x": 6,
+            "y": 5
+          },
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": 12,
+          "depth": 0.4,
+          "seed": 203819
+        },
+        {
+          "id": "quantum-filament-stars-3",
+          "kind": "stars",
+          "count": 12,
+          "colors": [
+            "#08758F",
+            "#515FAE"
+          ],
+          "opacity": 0.254,
+          "size": {
+            "min": 1,
+            "max": 3
+          },
+          "duration": {
+            "min": 62,
+            "max": 92
+          },
+          "travel": {
+            "x": -4,
+            "y": -9
+          },
+          "position": {
+            "x": 3,
+            "y": -2
+          },
+          "blur": 0,
+          "glow": 5,
+          "rotation": 0,
+          "depth": 0.8,
+          "seed": 203838
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
       "id": "reef-parallax-dark",
       "name": "Reef Parallax",
       "author": "Kauan Vidigal",
@@ -6435,6 +11411,284 @@ const themes = [
             "#FDA4AF"
           ],
           "seed": 2682
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "saffron-hour-dark",
+      "name": "Saffron Hour Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/saffron-hour-dark.json",
+      "preview": "Warm horizon glow over slow ribbons (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "saffron-hour",
+      "mode": "dark"
+    },
+    "colors": {
+      "background": "#241A12",
+      "primary": "#FCD34D",
+      "secondary": "#FB923C",
+      "text": "#FFF8F1",
+      "textSecondary": "#DECEC6",
+      "cardBackground": "#362C25",
+      "cardBorder": "#59514B",
+      "error": "#FDA4AF",
+      "success": "#86EFAC"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 25% 15%, #362C25 0%, #241A12 82%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.55
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 14,
+        "scroll": 0.035
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "saffron-hour-orbs-1",
+          "kind": "orbs",
+          "count": 6,
+          "colors": [
+            "#FCD34D",
+            "#FB923C"
+          ],
+          "opacity": 0.16,
+          "size": {
+            "min": 180,
+            "max": 400
+          },
+          "duration": {
+            "min": 38,
+            "max": 74
+          },
+          "travel": {
+            "x": 12,
+            "y": 12
+          },
+          "position": {
+            "x": 10,
+            "y": -8
+          },
+          "blur": 42,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.55,
+          "seed": 11020
+        },
+        {
+          "id": "saffron-hour-waves-2",
+          "kind": "waves",
+          "count": 7,
+          "colors": [
+            "#FCD34D",
+            "#FB923C"
+          ],
+          "opacity": 0.21,
+          "size": {
+            "min": 300,
+            "max": 650
+          },
+          "duration": {
+            "min": 40,
+            "max": 80
+          },
+          "travel": {
+            "x": 17,
+            "y": 12
+          },
+          "position": {
+            "x": 33,
+            "y": 5
+          },
+          "blur": 0,
+          "glow": 2,
+          "rotation": 4,
+          "depth": 0.97,
+          "seed": 11039
+        },
+        {
+          "id": "saffron-hour-stars-3",
+          "kind": "stars",
+          "count": 13,
+          "colors": [
+            "#FCD34D",
+            "#FB923C"
+          ],
+          "opacity": 0.278,
+          "size": {
+            "min": 1,
+            "max": 3
+          },
+          "duration": {
+            "min": 42,
+            "max": 84
+          },
+          "travel": {
+            "x": 22,
+            "y": -14
+          },
+          "position": {
+            "x": -9,
+            "y": 18
+          },
+          "blur": 0,
+          "glow": 4,
+          "rotation": 0,
+          "depth": 1.39,
+          "seed": 11058
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "saffron-hour-light",
+      "name": "Saffron Hour Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/saffron-hour-light.json",
+      "preview": "Warm horizon glow over slow ribbons (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "saffron-hour",
+      "mode": "light"
+    },
+    "colors": {
+      "background": "#FFFAEF",
+      "primary": "#956414",
+      "secondary": "#B45321",
+      "text": "#30251F",
+      "textSecondary": "#5B5049",
+      "cardBackground": "#FFFFFF",
+      "cardBorder": "#E2D5C0",
+      "error": "#B91C1C",
+      "success": "#15803D"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 25% 15%, #FFFFFF 0%, #FFFAEF 82%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.55
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 14,
+        "scroll": 0.035
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "saffron-hour-orbs-1",
+          "kind": "orbs",
+          "count": 6,
+          "colors": [
+            "#956414",
+            "#B45321"
+          ],
+          "opacity": 0.109,
+          "size": {
+            "min": 180,
+            "max": 400
+          },
+          "duration": {
+            "min": 38,
+            "max": 74
+          },
+          "travel": {
+            "x": 12,
+            "y": 12
+          },
+          "position": {
+            "x": 10,
+            "y": -8
+          },
+          "blur": 42,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.55,
+          "seed": 11020
+        },
+        {
+          "id": "saffron-hour-waves-2",
+          "kind": "waves",
+          "count": 7,
+          "colors": [
+            "#956414",
+            "#B45321"
+          ],
+          "opacity": 0.143,
+          "size": {
+            "min": 300,
+            "max": 650
+          },
+          "duration": {
+            "min": 40,
+            "max": 80
+          },
+          "travel": {
+            "x": 17,
+            "y": 12
+          },
+          "position": {
+            "x": 33,
+            "y": 5
+          },
+          "blur": 0,
+          "glow": 2,
+          "rotation": 4,
+          "depth": 0.97,
+          "seed": 11039
+        },
+        {
+          "id": "saffron-hour-stars-3",
+          "kind": "stars",
+          "count": 13,
+          "colors": [
+            "#956414",
+            "#B45321"
+          ],
+          "opacity": 0.189,
+          "size": {
+            "min": 1,
+            "max": 3
+          },
+          "duration": {
+            "min": 42,
+            "max": 84
+          },
+          "travel": {
+            "x": 22,
+            "y": -14
+          },
+          "position": {
+            "x": -9,
+            "y": 18
+          },
+          "blur": 0,
+          "glow": 4,
+          "rotation": 0,
+          "depth": 1.39,
+          "seed": 11058
         }
       ]
     }
@@ -6707,6 +11961,284 @@ const themes = [
           "rotation": 25,
           "depth": 0.35,
           "seed": 3645
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "satellite-echo-dark",
+      "name": "Satellite Echo Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/satellite-echo-dark.json",
+      "preview": "Quiet radial haze and distant star signals (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "satellite-echo",
+      "mode": "dark"
+    },
+    "colors": {
+      "background": "#0B1825",
+      "primary": "#7DD3FC",
+      "secondary": "#FDE68A",
+      "text": "#F2F7FC",
+      "textSecondary": "#C1CCD8",
+      "cardBackground": "#1F2A36",
+      "cardBorder": "#464F59",
+      "error": "#FDA4AF",
+      "success": "#86EFAC"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 55% 15%, #1F2A36 0%, #0B1825 82%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.69
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 20,
+        "scroll": 0.055
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "satellite-echo-orbs-1",
+          "kind": "orbs",
+          "count": 6,
+          "colors": [
+            "#7DD3FC",
+            "#FDE68A"
+          ],
+          "opacity": 0.16,
+          "size": {
+            "min": 180,
+            "max": 448
+          },
+          "duration": {
+            "min": 42,
+            "max": 68
+          },
+          "travel": {
+            "x": 14,
+            "y": 12
+          },
+          "position": {
+            "x": 9,
+            "y": 20
+          },
+          "blur": 42,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.55,
+          "seed": 10414
+        },
+        {
+          "id": "satellite-echo-stars-2",
+          "kind": "stars",
+          "count": 26,
+          "colors": [
+            "#7DD3FC",
+            "#FDE68A"
+          ],
+          "opacity": 0.48,
+          "size": {
+            "min": 1,
+            "max": 3
+          },
+          "duration": {
+            "min": 46,
+            "max": 78
+          },
+          "travel": {
+            "x": 19,
+            "y": -14
+          },
+          "position": {
+            "x": 32,
+            "y": -2
+          },
+          "blur": 0,
+          "glow": 4,
+          "rotation": 0,
+          "depth": 0.97,
+          "seed": 10433
+        },
+        {
+          "id": "satellite-echo-stars-3",
+          "kind": "stars",
+          "count": 13,
+          "colors": [
+            "#7DD3FC",
+            "#FDE68A"
+          ],
+          "opacity": 0.278,
+          "size": {
+            "min": 1,
+            "max": 3
+          },
+          "duration": {
+            "min": 46,
+            "max": 78
+          },
+          "travel": {
+            "x": 24,
+            "y": -14
+          },
+          "position": {
+            "x": -10,
+            "y": 11
+          },
+          "blur": 0,
+          "glow": 4,
+          "rotation": 0,
+          "depth": 1.39,
+          "seed": 10452
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "satellite-echo-light",
+      "name": "Satellite Echo Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/satellite-echo-light.json",
+      "preview": "Quiet radial haze and distant star signals (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "satellite-echo",
+      "mode": "light"
+    },
+    "colors": {
+      "background": "#F4F8FB",
+      "primary": "#266B9E",
+      "secondary": "#876014",
+      "text": "#172436",
+      "textSecondary": "#46566A",
+      "cardBackground": "#FFFFFF",
+      "cardBorder": "#C4D7E5",
+      "error": "#B91C1C",
+      "success": "#15803D"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 55% 15%, #FFFFFF 0%, #F4F8FB 82%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.69
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 20,
+        "scroll": 0.055
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "satellite-echo-orbs-1",
+          "kind": "orbs",
+          "count": 6,
+          "colors": [
+            "#266B9E",
+            "#876014"
+          ],
+          "opacity": 0.109,
+          "size": {
+            "min": 180,
+            "max": 448
+          },
+          "duration": {
+            "min": 42,
+            "max": 68
+          },
+          "travel": {
+            "x": 14,
+            "y": 12
+          },
+          "position": {
+            "x": 9,
+            "y": 20
+          },
+          "blur": 42,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.55,
+          "seed": 10414
+        },
+        {
+          "id": "satellite-echo-stars-2",
+          "kind": "stars",
+          "count": 26,
+          "colors": [
+            "#266B9E",
+            "#876014"
+          ],
+          "opacity": 0.326,
+          "size": {
+            "min": 1,
+            "max": 3
+          },
+          "duration": {
+            "min": 46,
+            "max": 78
+          },
+          "travel": {
+            "x": 19,
+            "y": -14
+          },
+          "position": {
+            "x": 32,
+            "y": -2
+          },
+          "blur": 0,
+          "glow": 4,
+          "rotation": 0,
+          "depth": 0.97,
+          "seed": 10433
+        },
+        {
+          "id": "satellite-echo-stars-3",
+          "kind": "stars",
+          "count": 13,
+          "colors": [
+            "#266B9E",
+            "#876014"
+          ],
+          "opacity": 0.189,
+          "size": {
+            "min": 1,
+            "max": 3
+          },
+          "duration": {
+            "min": 46,
+            "max": 78
+          },
+          "travel": {
+            "x": 24,
+            "y": -14
+          },
+          "position": {
+            "x": -10,
+            "y": 11
+          },
+          "blur": 0,
+          "glow": 4,
+          "rotation": 0,
+          "depth": 1.39,
+          "seed": 10452
         }
       ]
     }
@@ -7304,6 +12836,558 @@ const themes = [
   },
   {
     "layout": {
+      "id": "synaptic-pulse-dark",
+      "name": "Synaptic Pulse Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/synaptic-pulse-dark.json",
+      "preview": "Sparse signal nodes across a subtle network (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "synaptic-pulse",
+      "mode": "dark"
+    },
+    "colors": {
+      "background": "#101323",
+      "primary": "#F0ABFC",
+      "secondary": "#67E8F9",
+      "text": "#F2F7FC",
+      "textSecondary": "#C1CCD8",
+      "cardBackground": "#232635",
+      "cardBorder": "#494C58",
+      "error": "#FDA4AF",
+      "success": "#86EFAC"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 25% 15%, #232635 0%, #101323 82%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.55
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 14,
+        "scroll": 0.035
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "synaptic-pulse-orbs-1",
+          "kind": "orbs",
+          "count": 4,
+          "colors": [
+            "#F0ABFC",
+            "#67E8F9"
+          ],
+          "opacity": 0.16,
+          "size": {
+            "min": 180,
+            "max": 400
+          },
+          "duration": {
+            "min": 40,
+            "max": 73
+          },
+          "travel": {
+            "x": 28,
+            "y": 12
+          },
+          "position": {
+            "x": -13,
+            "y": 6
+          },
+          "blur": 42,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.55,
+          "seed": 10212
+        },
+        {
+          "id": "synaptic-pulse-grid-2",
+          "kind": "grid",
+          "count": 3,
+          "colors": [
+            "#F0ABFC",
+            "#67E8F9"
+          ],
+          "opacity": 0.17,
+          "size": {
+            "min": 250,
+            "max": 500
+          },
+          "duration": {
+            "min": 47,
+            "max": 83
+          },
+          "travel": {
+            "x": 13,
+            "y": 12
+          },
+          "position": {
+            "x": 10,
+            "y": 19
+          },
+          "blur": 0,
+          "glow": 1,
+          "rotation": -9,
+          "depth": 0.97,
+          "seed": 10231
+        },
+        {
+          "id": "synaptic-pulse-stars-3",
+          "kind": "stars",
+          "count": 13,
+          "colors": [
+            "#F0ABFC",
+            "#67E8F9"
+          ],
+          "opacity": 0.278,
+          "size": {
+            "min": 1,
+            "max": 3
+          },
+          "duration": {
+            "min": 44,
+            "max": 83
+          },
+          "travel": {
+            "x": 18,
+            "y": -14
+          },
+          "position": {
+            "x": 33,
+            "y": -3
+          },
+          "blur": 0,
+          "glow": 4,
+          "rotation": 0,
+          "depth": 1.39,
+          "seed": 10250
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "synaptic-pulse-light",
+      "name": "Synaptic Pulse Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/synaptic-pulse-light.json",
+      "preview": "Sparse signal nodes across a subtle network (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "synaptic-pulse",
+      "mode": "light"
+    },
+    "colors": {
+      "background": "#FAF6FC",
+      "primary": "#9A42A6",
+      "secondary": "#08758F",
+      "text": "#172436",
+      "textSecondary": "#46566A",
+      "cardBackground": "#FFFFFF",
+      "cardBorder": "#E4CCE7",
+      "error": "#B91C1C",
+      "success": "#15803D"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 25% 15%, #FFFFFF 0%, #FAF6FC 82%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.55
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 14,
+        "scroll": 0.035
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "synaptic-pulse-orbs-1",
+          "kind": "orbs",
+          "count": 4,
+          "colors": [
+            "#9A42A6",
+            "#08758F"
+          ],
+          "opacity": 0.109,
+          "size": {
+            "min": 180,
+            "max": 400
+          },
+          "duration": {
+            "min": 40,
+            "max": 73
+          },
+          "travel": {
+            "x": 28,
+            "y": 12
+          },
+          "position": {
+            "x": -13,
+            "y": 6
+          },
+          "blur": 42,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.55,
+          "seed": 10212
+        },
+        {
+          "id": "synaptic-pulse-grid-2",
+          "kind": "grid",
+          "count": 3,
+          "colors": [
+            "#9A42A6",
+            "#08758F"
+          ],
+          "opacity": 0.116,
+          "size": {
+            "min": 250,
+            "max": 500
+          },
+          "duration": {
+            "min": 47,
+            "max": 83
+          },
+          "travel": {
+            "x": 13,
+            "y": 12
+          },
+          "position": {
+            "x": 10,
+            "y": 19
+          },
+          "blur": 0,
+          "glow": 1,
+          "rotation": -9,
+          "depth": 0.97,
+          "seed": 10231
+        },
+        {
+          "id": "synaptic-pulse-stars-3",
+          "kind": "stars",
+          "count": 13,
+          "colors": [
+            "#9A42A6",
+            "#08758F"
+          ],
+          "opacity": 0.189,
+          "size": {
+            "min": 1,
+            "max": 3
+          },
+          "duration": {
+            "min": 44,
+            "max": 83
+          },
+          "travel": {
+            "x": 18,
+            "y": -14
+          },
+          "position": {
+            "x": 33,
+            "y": -3
+          },
+          "blur": 0,
+          "glow": 4,
+          "rotation": 0,
+          "depth": 1.39,
+          "seed": 10250
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "terracotta-current-dark",
+      "name": "Terracotta Current Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/terracotta-current-dark.json",
+      "preview": "Earthy currents and rounded clay light (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "terracotta-current",
+      "mode": "dark"
+    },
+    "colors": {
+      "background": "#241B1A",
+      "primary": "#FDBA8C",
+      "secondary": "#A7D7B5",
+      "text": "#F9F1EB",
+      "textSecondary": "#D3C0B8",
+      "cardBackground": "#38302F",
+      "cardBorder": "#6E5141",
+      "error": "#FDA4AF",
+      "success": "#86EFAC"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 72% 14%, #363530 0%, #241B1A 78%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.53
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 13,
+        "scroll": 0.045
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "terracotta-current-waves-1",
+          "kind": "waves",
+          "count": 3,
+          "colors": [
+            "#FDBA8C"
+          ],
+          "opacity": 0.19,
+          "size": {
+            "min": 320,
+            "max": 580
+          },
+          "duration": {
+            "min": 55,
+            "max": 90
+          },
+          "travel": {
+            "x": -12,
+            "y": 9
+          },
+          "position": {
+            "x": 0,
+            "y": 7
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": 16,
+          "depth": 1.15,
+          "seed": 203600
+        },
+        {
+          "id": "terracotta-current-orbs-2",
+          "kind": "orbs",
+          "count": 4,
+          "colors": [
+            "#A7D7B5"
+          ],
+          "opacity": 0.21,
+          "size": {
+            "min": 150,
+            "max": 310
+          },
+          "duration": {
+            "min": 66,
+            "max": 100
+          },
+          "travel": {
+            "x": 9,
+            "y": -6
+          },
+          "position": {
+            "x": -6,
+            "y": -5
+          },
+          "blur": 42,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.5,
+          "seed": 203619
+        },
+        {
+          "id": "terracotta-current-stars-3",
+          "kind": "stars",
+          "count": 10,
+          "colors": [
+            "#FDBA8C",
+            "#A7D7B5"
+          ],
+          "opacity": 0.37,
+          "size": {
+            "min": 2,
+            "max": 4
+          },
+          "duration": {
+            "min": 76,
+            "max": 108
+          },
+          "travel": {
+            "x": 3,
+            "y": -8
+          },
+          "position": {
+            "x": 4,
+            "y": 0
+          },
+          "blur": 0,
+          "glow": 5,
+          "rotation": 0,
+          "depth": 0.85,
+          "seed": 203638
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "terracotta-current-light",
+      "name": "Terracotta Current Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/terracotta-current-light.json",
+      "preview": "Earthy currents and rounded clay light (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "terracotta-current",
+      "mode": "light"
+    },
+    "colors": {
+      "background": "#FBF6F1",
+      "primary": "#A34C37",
+      "secondary": "#477960",
+      "text": "#302620",
+      "textSecondary": "#66584F",
+      "cardBackground": "#FFFFFF",
+      "cardBorder": "#E9D4CF",
+      "error": "#B91C1C",
+      "success": "#15803D"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 72% 14%, #F3F0EA 0%, #FBF6F1 78%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.53
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 13,
+        "scroll": 0.045
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "terracotta-current-waves-1",
+          "kind": "waves",
+          "count": 3,
+          "colors": [
+            "#A34C37"
+          ],
+          "opacity": 0.118,
+          "size": {
+            "min": 320,
+            "max": 580
+          },
+          "duration": {
+            "min": 55,
+            "max": 90
+          },
+          "travel": {
+            "x": -12,
+            "y": 9
+          },
+          "position": {
+            "x": 0,
+            "y": 7
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": 16,
+          "depth": 1.15,
+          "seed": 203600
+        },
+        {
+          "id": "terracotta-current-orbs-2",
+          "kind": "orbs",
+          "count": 4,
+          "colors": [
+            "#477960"
+          ],
+          "opacity": 0.13,
+          "size": {
+            "min": 150,
+            "max": 310
+          },
+          "duration": {
+            "min": 66,
+            "max": 100
+          },
+          "travel": {
+            "x": 9,
+            "y": -6
+          },
+          "position": {
+            "x": -6,
+            "y": -5
+          },
+          "blur": 42,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.5,
+          "seed": 203619
+        },
+        {
+          "id": "terracotta-current-stars-3",
+          "kind": "stars",
+          "count": 10,
+          "colors": [
+            "#A34C37",
+            "#477960"
+          ],
+          "opacity": 0.229,
+          "size": {
+            "min": 2,
+            "max": 4
+          },
+          "duration": {
+            "min": 76,
+            "max": 108
+          },
+          "travel": {
+            "x": 3,
+            "y": -8
+          },
+          "position": {
+            "x": 4,
+            "y": 0
+          },
+          "blur": 0,
+          "glow": 5,
+          "rotation": 0,
+          "depth": 0.85,
+          "seed": 203638
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
       "id": "thunder-horizon-dark",
       "name": "Thunder Horizon Dark",
       "author": "Kauan Vidigal",
@@ -7572,6 +13656,842 @@ const themes = [
           "rotation": 0,
           "depth": 1.1,
           "seed": 4352
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "ultraviolet-silk-dark",
+      "name": "Ultraviolet Silk Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/ultraviolet-silk-dark.json",
+      "preview": "Flowing violet folds with fine light trails (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "ultraviolet-silk",
+      "mode": "dark"
+    },
+    "colors": {
+      "background": "#160F25",
+      "primary": "#C4B5FD",
+      "secondary": "#F0ABFC",
+      "text": "#F2F7FC",
+      "textSecondary": "#C1CCD8",
+      "cardBackground": "#292236",
+      "cardBorder": "#4E4959",
+      "error": "#FDA4AF",
+      "success": "#86EFAC"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 40% 15%, #292236 0%, #160F25 82%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.62
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 17,
+        "scroll": 0.045
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "ultraviolet-silk-waves-1",
+          "kind": "waves",
+          "count": 6,
+          "colors": [
+            "#C4B5FD",
+            "#F0ABFC"
+          ],
+          "opacity": 0.21,
+          "size": {
+            "min": 300,
+            "max": 674
+          },
+          "duration": {
+            "min": 43,
+            "max": 80
+          },
+          "travel": {
+            "x": 31,
+            "y": 12
+          },
+          "position": {
+            "x": -2,
+            "y": 13
+          },
+          "blur": 0,
+          "glow": 2,
+          "rotation": -13,
+          "depth": 0.55,
+          "seed": 10313
+        },
+        {
+          "id": "ultraviolet-silk-streaks-2",
+          "kind": "streaks",
+          "count": 15,
+          "colors": [
+            "#C4B5FD",
+            "#F0ABFC"
+          ],
+          "opacity": 0.4,
+          "size": {
+            "min": 2,
+            "max": 4
+          },
+          "duration": {
+            "min": 37,
+            "max": 68
+          },
+          "travel": {
+            "x": 16,
+            "y": -75
+          },
+          "position": {
+            "x": 21,
+            "y": 26
+          },
+          "blur": 0,
+          "glow": 5,
+          "rotation": -2,
+          "depth": 0.97,
+          "seed": 10332,
+          "length": 51
+        },
+        {
+          "id": "ultraviolet-silk-orbs-3",
+          "kind": "orbs",
+          "count": 2,
+          "colors": [
+            "#C4B5FD",
+            "#F0ABFC"
+          ],
+          "opacity": 0.093,
+          "size": {
+            "min": 180,
+            "max": 424
+          },
+          "duration": {
+            "min": 41,
+            "max": 74
+          },
+          "travel": {
+            "x": 21,
+            "y": 12
+          },
+          "position": {
+            "x": 44,
+            "y": 4
+          },
+          "blur": 42,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 1.39,
+          "seed": 10351
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "ultraviolet-silk-light",
+      "name": "Ultraviolet Silk Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/ultraviolet-silk-light.json",
+      "preview": "Flowing violet folds with fine light trails (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "ultraviolet-silk",
+      "mode": "light"
+    },
+    "colors": {
+      "background": "#F9F5FC",
+      "primary": "#7045A6",
+      "secondary": "#A43B93",
+      "text": "#172436",
+      "textSecondary": "#46566A",
+      "cardBackground": "#FFFFFF",
+      "cardBorder": "#D8CDE7",
+      "error": "#B91C1C",
+      "success": "#15803D"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 40% 15%, #FFFFFF 0%, #F9F5FC 82%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.62
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 17,
+        "scroll": 0.045
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "ultraviolet-silk-waves-1",
+          "kind": "waves",
+          "count": 6,
+          "colors": [
+            "#7045A6",
+            "#A43B93"
+          ],
+          "opacity": 0.143,
+          "size": {
+            "min": 300,
+            "max": 674
+          },
+          "duration": {
+            "min": 43,
+            "max": 80
+          },
+          "travel": {
+            "x": 31,
+            "y": 12
+          },
+          "position": {
+            "x": -2,
+            "y": 13
+          },
+          "blur": 0,
+          "glow": 2,
+          "rotation": -13,
+          "depth": 0.55,
+          "seed": 10313
+        },
+        {
+          "id": "ultraviolet-silk-streaks-2",
+          "kind": "streaks",
+          "count": 15,
+          "colors": [
+            "#7045A6",
+            "#A43B93"
+          ],
+          "opacity": 0.272,
+          "size": {
+            "min": 2,
+            "max": 4
+          },
+          "duration": {
+            "min": 37,
+            "max": 68
+          },
+          "travel": {
+            "x": 16,
+            "y": -75
+          },
+          "position": {
+            "x": 21,
+            "y": 26
+          },
+          "blur": 0,
+          "glow": 5,
+          "rotation": -2,
+          "depth": 0.97,
+          "seed": 10332,
+          "length": 51
+        },
+        {
+          "id": "ultraviolet-silk-orbs-3",
+          "kind": "orbs",
+          "count": 2,
+          "colors": [
+            "#7045A6",
+            "#A43B93"
+          ],
+          "opacity": 0.063,
+          "size": {
+            "min": 180,
+            "max": 424
+          },
+          "duration": {
+            "min": 41,
+            "max": 74
+          },
+          "travel": {
+            "x": 21,
+            "y": 12
+          },
+          "position": {
+            "x": 44,
+            "y": 4
+          },
+          "blur": 42,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 1.39,
+          "seed": 10351
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "velvet-spectrum-dark",
+      "name": "Velvet Spectrum Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/velvet-spectrum-dark.json",
+      "preview": "Low-light color sweep with scattered glints (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "velvet-spectrum",
+      "mode": "dark"
+    },
+    "colors": {
+      "background": "#161322",
+      "primary": "#C4B5FD",
+      "secondary": "#F9A8D4",
+      "text": "#F2F7FC",
+      "textSecondary": "#C1CCD8",
+      "cardBackground": "#292634",
+      "cardBorder": "#4E4C57",
+      "error": "#FDA4AF",
+      "success": "#86EFAC"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 25% 15%, #292634 0%, #161322 82%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.55
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 14,
+        "scroll": 0.035
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "velvet-spectrum-waves-1",
+          "kind": "waves",
+          "count": 5,
+          "colors": [
+            "#C4B5FD",
+            "#F9A8D4"
+          ],
+          "opacity": 0.21,
+          "size": {
+            "min": 300,
+            "max": 650
+          },
+          "duration": {
+            "min": 44,
+            "max": 77
+          },
+          "travel": {
+            "x": 24,
+            "y": 12
+          },
+          "position": {
+            "x": -11,
+            "y": 20
+          },
+          "blur": 0,
+          "glow": 2,
+          "rotation": 21,
+          "depth": 0.55,
+          "seed": 11424
+        },
+        {
+          "id": "velvet-spectrum-stars-2",
+          "kind": "stars",
+          "count": 24,
+          "colors": [
+            "#C4B5FD",
+            "#F9A8D4"
+          ],
+          "opacity": 0.48,
+          "size": {
+            "min": 1,
+            "max": 3
+          },
+          "duration": {
+            "min": 46,
+            "max": 81
+          },
+          "travel": {
+            "x": 29,
+            "y": -14
+          },
+          "position": {
+            "x": 12,
+            "y": -2
+          },
+          "blur": 0,
+          "glow": 4,
+          "rotation": 0,
+          "depth": 0.97,
+          "seed": 11443
+        },
+        {
+          "id": "velvet-spectrum-orbs-3",
+          "kind": "orbs",
+          "count": 2,
+          "colors": [
+            "#C4B5FD",
+            "#F9A8D4"
+          ],
+          "opacity": 0.093,
+          "size": {
+            "min": 180,
+            "max": 400
+          },
+          "duration": {
+            "min": 42,
+            "max": 71
+          },
+          "travel": {
+            "x": 14,
+            "y": 12
+          },
+          "position": {
+            "x": 35,
+            "y": 11
+          },
+          "blur": 42,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 1.39,
+          "seed": 11462
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "velvet-spectrum-light",
+      "name": "Velvet Spectrum Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/velvet-spectrum-light.json",
+      "preview": "Low-light color sweep with scattered glints (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "velvet-spectrum",
+      "mode": "light"
+    },
+    "colors": {
+      "background": "#FAF6FB",
+      "primary": "#7055AD",
+      "secondary": "#A54882",
+      "text": "#172436",
+      "textSecondary": "#46566A",
+      "cardBackground": "#FFFFFF",
+      "cardBorder": "#D8D1E9",
+      "error": "#B91C1C",
+      "success": "#15803D"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 25% 15%, #FFFFFF 0%, #FAF6FB 82%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.55
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 14,
+        "scroll": 0.035
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "velvet-spectrum-waves-1",
+          "kind": "waves",
+          "count": 5,
+          "colors": [
+            "#7055AD",
+            "#A54882"
+          ],
+          "opacity": 0.143,
+          "size": {
+            "min": 300,
+            "max": 650
+          },
+          "duration": {
+            "min": 44,
+            "max": 77
+          },
+          "travel": {
+            "x": 24,
+            "y": 12
+          },
+          "position": {
+            "x": -11,
+            "y": 20
+          },
+          "blur": 0,
+          "glow": 2,
+          "rotation": 21,
+          "depth": 0.55,
+          "seed": 11424
+        },
+        {
+          "id": "velvet-spectrum-stars-2",
+          "kind": "stars",
+          "count": 24,
+          "colors": [
+            "#7055AD",
+            "#A54882"
+          ],
+          "opacity": 0.326,
+          "size": {
+            "min": 1,
+            "max": 3
+          },
+          "duration": {
+            "min": 46,
+            "max": 81
+          },
+          "travel": {
+            "x": 29,
+            "y": -14
+          },
+          "position": {
+            "x": 12,
+            "y": -2
+          },
+          "blur": 0,
+          "glow": 4,
+          "rotation": 0,
+          "depth": 0.97,
+          "seed": 11443
+        },
+        {
+          "id": "velvet-spectrum-orbs-3",
+          "kind": "orbs",
+          "count": 2,
+          "colors": [
+            "#7055AD",
+            "#A54882"
+          ],
+          "opacity": 0.063,
+          "size": {
+            "min": 180,
+            "max": 400
+          },
+          "duration": {
+            "min": 42,
+            "max": 71
+          },
+          "travel": {
+            "x": 14,
+            "y": 12
+          },
+          "position": {
+            "x": 35,
+            "y": 11
+          },
+          "blur": 42,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 1.39,
+          "seed": 11462
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "warm-clay-dark",
+      "name": "Warm Clay Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/warm-clay-dark.json",
+      "preview": "Tactile earth layers in gentle parallax (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "warm-clay",
+      "mode": "dark"
+    },
+    "colors": {
+      "background": "#211B1B",
+      "primary": "#FCA5A5",
+      "secondary": "#FCD8A8",
+      "text": "#FFF8F1",
+      "textSecondary": "#DECEC6",
+      "cardBackground": "#332D2D",
+      "cardBorder": "#565252",
+      "error": "#FDA4AF",
+      "success": "#86EFAC"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 70% 15%, #332D2D 0%, #211B1B 82%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.76
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 23,
+        "scroll": 0.065
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "warm-clay-orbs-1",
+          "kind": "orbs",
+          "count": 6,
+          "colors": [
+            "#FCA5A5",
+            "#FCD8A8"
+          ],
+          "opacity": 0.16,
+          "size": {
+            "min": 180,
+            "max": 472
+          },
+          "duration": {
+            "min": 41,
+            "max": 70
+          },
+          "travel": {
+            "x": 21,
+            "y": 12
+          },
+          "position": {
+            "x": 43,
+            "y": 13
+          },
+          "blur": 42,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.55,
+          "seed": 11323
+        },
+        {
+          "id": "warm-clay-waves-2",
+          "kind": "waves",
+          "count": 7,
+          "colors": [
+            "#FCA5A5",
+            "#FCD8A8"
+          ],
+          "opacity": 0.21,
+          "size": {
+            "min": 300,
+            "max": 722
+          },
+          "duration": {
+            "min": 43,
+            "max": 76
+          },
+          "travel": {
+            "x": 26,
+            "y": 12
+          },
+          "position": {
+            "x": 1,
+            "y": 26
+          },
+          "blur": 0,
+          "glow": 2,
+          "rotation": -18,
+          "depth": 0.97,
+          "seed": 11342
+        },
+        {
+          "id": "warm-clay-stars-3",
+          "kind": "stars",
+          "count": 13,
+          "colors": [
+            "#FCA5A5",
+            "#FCD8A8"
+          ],
+          "opacity": 0.278,
+          "size": {
+            "min": 1,
+            "max": 3
+          },
+          "duration": {
+            "min": 45,
+            "max": 80
+          },
+          "travel": {
+            "x": 31,
+            "y": -14
+          },
+          "position": {
+            "x": 24,
+            "y": 4
+          },
+          "blur": 0,
+          "glow": 4,
+          "rotation": 0,
+          "depth": 1.39,
+          "seed": 11361
+        }
+      ]
+    }
+  },
+  {
+    "layout": {
+      "id": "warm-clay-light",
+      "name": "Warm Clay Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/warm-clay-light.json",
+      "preview": "Tactile earth layers in gentle parallax (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "warm-clay",
+      "mode": "light"
+    },
+    "colors": {
+      "background": "#FCF8F2",
+      "primary": "#A84C54",
+      "secondary": "#986125",
+      "text": "#30251F",
+      "textSecondary": "#5B5049",
+      "cardBackground": "#FFFFFF",
+      "cardBorder": "#E8CFD1",
+      "error": "#B91C1C",
+      "success": "#15803D"
+    },
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 70% 15%, #FFFFFF 0%, #FCF8F2 82%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.76
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 23,
+        "scroll": 0.065
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "warm-clay-orbs-1",
+          "kind": "orbs",
+          "count": 6,
+          "colors": [
+            "#A84C54",
+            "#986125"
+          ],
+          "opacity": 0.109,
+          "size": {
+            "min": 180,
+            "max": 472
+          },
+          "duration": {
+            "min": 41,
+            "max": 70
+          },
+          "travel": {
+            "x": 21,
+            "y": 12
+          },
+          "position": {
+            "x": 43,
+            "y": 13
+          },
+          "blur": 42,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.55,
+          "seed": 11323
+        },
+        {
+          "id": "warm-clay-waves-2",
+          "kind": "waves",
+          "count": 7,
+          "colors": [
+            "#A84C54",
+            "#986125"
+          ],
+          "opacity": 0.143,
+          "size": {
+            "min": 300,
+            "max": 722
+          },
+          "duration": {
+            "min": 43,
+            "max": 76
+          },
+          "travel": {
+            "x": 26,
+            "y": 12
+          },
+          "position": {
+            "x": 1,
+            "y": 26
+          },
+          "blur": 0,
+          "glow": 2,
+          "rotation": -18,
+          "depth": 0.97,
+          "seed": 11342
+        },
+        {
+          "id": "warm-clay-stars-3",
+          "kind": "stars",
+          "count": 13,
+          "colors": [
+            "#A84C54",
+            "#986125"
+          ],
+          "opacity": 0.189,
+          "size": {
+            "min": 1,
+            "max": 3
+          },
+          "duration": {
+            "min": 45,
+            "max": 80
+          },
+          "travel": {
+            "x": 31,
+            "y": -14
+          },
+          "position": {
+            "x": 24,
+            "y": 4
+          },
+          "blur": 0,
+          "glow": 4,
+          "rotation": 0,
+          "depth": 1.39,
+          "seed": 11361
         }
       ]
     }

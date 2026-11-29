@@ -17,6 +17,8 @@ const config = [
             "**/node_modules/**",
             "**/.next/**",
             "**/.next-guide/**",
+            "**/.next-validation-*/**",
+            ".scannerwork/**",
             "**/out/**",
             "cli/prebuilt/**",
             "coverage/**",

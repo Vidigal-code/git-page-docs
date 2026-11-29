@@ -1,0 +1,191 @@
+{
+  "id": "terracotta-current-light",
+  "name": "Terracotta Current Light",
+  "author": "Kauan Vidigal",
+  "version": "1.0.0",
+  "mode": "light",
+  "supportsLightAndDarkModes": true,
+  "colors": {
+    "background": "#FBF6F1",
+    "primary": "#A34C37",
+    "secondary": "#477960",
+    "text": "#302620",
+    "textSecondary": "#66584F",
+    "cardBackground": "#FFFFFF",
+    "cardBorder": "#E9D4CF",
+    "error": "#B91C1C",
+    "success": "#15803D"
+  },
+  "typography": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif",
+    "fontSize": {
+      "small": "0.875rem",
+      "base": "1rem",
+      "medium": "1.125rem",
+      "large": "1.25rem",
+      "xlarge": "2rem"
+    }
+  },
+  "components": {
+    "header": {
+      "height": "80px",
+      "backgroundColor": "#FFFFFF",
+      "borderBottom": "1px solid #E2E8F0"
+    },
+    "footer": {
+      "height": "60px",
+      "backgroundColor": "#FFFFFF",
+      "borderTop": "1px solid #E2E8F0"
+    },
+    "card": {
+      "borderRadius": "16px",
+      "padding": "24px",
+      "boxShadow": "0 18px 50px rgba(15, 23, 42, 0.08)"
+    },
+    "button": {
+      "borderRadius": "12px",
+      "padding": "10px 18px",
+      "border": "1px solid #E9D4CF",
+      "hoverGlow": "0 0 0 3px rgba(163, 76, 55, 0.18)"
+    },
+    "select": {
+      "borderRadius": "12px",
+      "padding": "10px 40px 10px 16px",
+      "border": "1px solid #E9D4CF",
+      "backgroundColor": "#FFFFFF",
+      "textAlign": "center",
+      "iconColor": "#477960",
+      "hoverBorderColor": "rgba(163, 76, 55, 0.7)",
+      "focusBorderColor": "rgba(163, 76, 55, 0.85)",
+      "focusGlow": "0 0 0 4px rgba(163, 76, 55, 0.18)"
+    },
+    "checkbox": {
+      "width": "20px",
+      "height": "20px",
+      "accentColor": "#A34C37",
+      "borderColor": "#CBD5E1",
+      "hoverBorderColor": "rgba(8, 145, 178, 0.7)",
+      "checkMarkColor": "#FBF6F1",
+      "borderRadius": "6px"
+    }
+  },
+  "animations": {
+    "enableTypingEffect": false,
+    "enableGlow": false,
+    "transitionDuration": "0.22s"
+  },
+  "backgroundEffects": {
+    "enabled": true,
+    "surface": "radial-gradient(ellipse at 72% 14%, #F3F0EA 0%, #FBF6F1 78%)",
+    "opacity": 1,
+    "animation": {
+      "enabled": true,
+      "speed": 0.53
+    },
+    "parallax": {
+      "enabled": true,
+      "pointer": 13,
+      "scroll": 0.045
+    },
+    "performance": {
+      "mode": "auto"
+    },
+    "accessibility": {
+      "reducedMotion": "static",
+      "showPauseButton": true
+    },
+    "layers": [
+      {
+        "id": "terracotta-current-waves-1",
+        "kind": "waves",
+        "count": 3,
+        "colors": [
+          "#A34C37"
+        ],
+        "opacity": 0.118,
+        "size": {
+          "min": 320,
+          "max": 580
+        },
+        "duration": {
+          "min": 55,
+          "max": 90
+        },
+        "travel": {
+          "x": -12,
+          "y": 9
+        },
+        "position": {
+          "x": 0,
+          "y": 7
+        },
+        "blur": 0,
+        "glow": 0,
+        "rotation": 16,
+        "depth": 1.15,
+        "seed": 203600
+      },
+      {
+        "id": "terracotta-current-orbs-2",
+        "kind": "orbs",
+        "count": 4,
+        "colors": [
+          "#477960"
+        ],
+        "opacity": 0.13,
+        "size": {
+          "min": 150,
+          "max": 310
+        },
+        "duration": {
+          "min": 66,
+          "max": 100
+        },
+        "travel": {
+          "x": 9,
+          "y": -6
+        },
+        "position": {
+          "x": -6,
+          "y": -5
+        },
+        "blur": 42,
+        "glow": 0,
+        "rotation": 0,
+        "depth": 0.5,
+        "seed": 203619
+      },
+      {
+        "id": "terracotta-current-stars-3",
+        "kind": "stars",
+        "count": 10,
+        "colors": [
+          "#A34C37",
+          "#477960"
+        ],
+        "opacity": 0.229,
+        "size": {
+          "min": 2,
+          "max": 4
+        },
+        "duration": {
+          "min": 76,
+          "max": 108
+        },
+        "travel": {
+          "x": 3,
+          "y": -8
+        },
+        "position": {
+          "x": 4,
+          "y": 0
+        },
+        "blur": 0,
+        "glow": 5,
+        "rotation": 0,
+        "depth": 0.85,
+        "seed": 203638
+      }
+    ]
+  }
+}

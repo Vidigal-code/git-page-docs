@@ -1,6 +1,6 @@
 # Git Page Docs — Frontend
 
-The Next.js 15 App Router viewer for `git-page-docs` renders versioned, multilingual documentation with 124 themes, an in-docs **AI chat drawer** and a standalone **`/ai` console**. GitHub Pages builds export plain HTML and static assets. The stack uses React 19, TypeScript 5.9 and Motion 13.
+The Next.js 15 App Router viewer for `git-page-docs` renders versioned, multilingual documentation with 174 themes, including 110 animated presets, an in-docs **AI chat drawer** and a standalone **`/ai` console**. GitHub Pages builds export plain HTML and static assets. The stack uses React 19, TypeScript 5.9 and Motion 13.
 
 > This README covers the **frontend package only**. For the whole monorepo (CLI, MCP server, shared `tools/` core, deploy) see the [root README](../README.md).
 
@@ -65,7 +65,7 @@ When `site.docsAccess.enabled` is set in `gitpagedocs/config.json` (via the `git
 
 ## Theme backgrounds and introduction guide motion
 
-The catalog contains 64 original themes, 20 standalone animated presets and 20 additional families with both light and dark variants. All 84 earlier entries retain their appearance. Paired entries share `supportsLightAndDarkModesReference`; the existing mode toggle resolves the matching entry by reference and mode.
+The catalog contains 64 original themes, 20 standalone animated presets and 45 parallax families with both light and dark variants, including 25 new 2027-inspired families. All 124 previously shipped entries retain their appearance. Paired entries share `supportsLightAndDarkModesReference`; the existing mode toggle resolves the matching entry by reference and mode.
 
 `HideThemeSelector: true` fixes the `ThemeDefault` family and hides its selector. It does not hide the light/dark control when a compatible pair exists. `ThemeModeDefault` supplies the initial fallback; valid mode preferences from the URL, saved storage or the toggle can select either supported variant without replacing the fixed family. The toggle describes its destination mode and remains available through the mobile menu. Themes without a compatible pair retain their available mode.
 

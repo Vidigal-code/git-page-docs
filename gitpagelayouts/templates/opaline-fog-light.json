@@ -1,0 +1,191 @@
+{
+  "id": "opaline-fog-light",
+  "name": "Opaline Fog Light",
+  "author": "Kauan Vidigal",
+  "version": "1.0.0",
+  "mode": "light",
+  "supportsLightAndDarkModes": true,
+  "colors": {
+    "background": "#F6F8FC",
+    "primary": "#2563A6",
+    "secondary": "#8454B3",
+    "text": "#17283A",
+    "textSecondary": "#526478",
+    "cardBackground": "#FFFFFF",
+    "cardBorder": "#CBDAEA",
+    "error": "#B91C1C",
+    "success": "#15803D"
+  },
+  "typography": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif",
+    "fontSize": {
+      "small": "0.875rem",
+      "base": "1rem",
+      "medium": "1.125rem",
+      "large": "1.25rem",
+      "xlarge": "2rem"
+    }
+  },
+  "components": {
+    "header": {
+      "height": "80px",
+      "backgroundColor": "#FFFFFF",
+      "borderBottom": "1px solid #E2E8F0"
+    },
+    "footer": {
+      "height": "60px",
+      "backgroundColor": "#FFFFFF",
+      "borderTop": "1px solid #E2E8F0"
+    },
+    "card": {
+      "borderRadius": "16px",
+      "padding": "24px",
+      "boxShadow": "0 18px 50px rgba(15, 23, 42, 0.08)"
+    },
+    "button": {
+      "borderRadius": "12px",
+      "padding": "10px 18px",
+      "border": "1px solid #CBDAEA",
+      "hoverGlow": "0 0 0 3px rgba(37, 99, 166, 0.18)"
+    },
+    "select": {
+      "borderRadius": "12px",
+      "padding": "10px 40px 10px 16px",
+      "border": "1px solid #CBDAEA",
+      "backgroundColor": "#FFFFFF",
+      "textAlign": "center",
+      "iconColor": "#8454B3",
+      "hoverBorderColor": "rgba(37, 99, 166, 0.7)",
+      "focusBorderColor": "rgba(37, 99, 166, 0.85)",
+      "focusGlow": "0 0 0 4px rgba(37, 99, 166, 0.18)"
+    },
+    "checkbox": {
+      "width": "20px",
+      "height": "20px",
+      "accentColor": "#2563A6",
+      "borderColor": "#CBD5E1",
+      "hoverBorderColor": "rgba(8, 145, 178, 0.7)",
+      "checkMarkColor": "#F6F8FC",
+      "borderRadius": "6px"
+    }
+  },
+  "animations": {
+    "enableTypingEffect": false,
+    "enableGlow": false,
+    "transitionDuration": "0.22s"
+  },
+  "backgroundEffects": {
+    "enabled": true,
+    "surface": "radial-gradient(ellipse at 20% 14%, #F1F1F9 0%, #F6F8FC 78%)",
+    "opacity": 1,
+    "animation": {
+      "enabled": true,
+      "speed": 0.55
+    },
+    "parallax": {
+      "enabled": true,
+      "pointer": 14,
+      "scroll": 0.045
+    },
+    "performance": {
+      "mode": "auto"
+    },
+    "accessibility": {
+      "reducedMotion": "static",
+      "showPauseButton": true
+    },
+    "layers": [
+      {
+        "id": "opaline-fog-orbs-1",
+        "kind": "orbs",
+        "count": 4,
+        "colors": [
+          "#2563A6",
+          "#8454B3"
+        ],
+        "opacity": 0.136,
+        "size": {
+          "min": 260,
+          "max": 480
+        },
+        "duration": {
+          "min": 48,
+          "max": 74
+        },
+        "travel": {
+          "x": 14,
+          "y": -8
+        },
+        "position": {
+          "x": -4,
+          "y": -4
+        },
+        "blur": 54,
+        "glow": 0,
+        "rotation": 0,
+        "depth": 0.6,
+        "seed": 202700
+      },
+      {
+        "id": "opaline-fog-waves-2",
+        "kind": "waves",
+        "count": 3,
+        "colors": [
+          "#2563A6"
+        ],
+        "opacity": 0.112,
+        "size": {
+          "min": 380,
+          "max": 620
+        },
+        "duration": {
+          "min": 58,
+          "max": 90
+        },
+        "travel": {
+          "x": 9,
+          "y": 6
+        },
+        "position": {
+          "x": 3,
+          "y": 6
+        },
+        "blur": 0,
+        "glow": 0,
+        "rotation": -12,
+        "depth": 1.25,
+        "seed": 202719
+      },
+      {
+        "id": "opaline-fog-stars-3",
+        "kind": "stars",
+        "count": 10,
+        "colors": [
+          "#8454B3"
+        ],
+        "opacity": 0.236,
+        "size": {
+          "min": 1,
+          "max": 3
+        },
+        "duration": {
+          "min": 66,
+          "max": 96
+        },
+        "travel": {
+          "x": 3,
+          "y": -4
+        },
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "blur": 0,
+        "glow": 4,
+        "rotation": 0,
+        "depth": 0.35,
+        "seed": 202738
+      }
+    ]
+  }
+}

@@ -152,8 +152,9 @@ Resolution order is template, global overrides, then per-theme overrides;
 false\` disables every background. All new presets honor reduced motion and
 include a pause control. Existing themes retain their original appearance.
 
-The catalog combines 64 original themes, 20 standalone animated presets and
-20 additional parallax families with dark and light variants. Paired entries use
+The catalog combines 174 themes: 64 original themes, 20 standalone animated
+presets and 45 paired parallax families (90 entries). The 25 new families are
+2027-inspired design studies. Paired entries use
 the same \`supportsLightAndDarkModesReference\`, allowing the mode toggle to switch
 within the family. For example, choose \`aurora-borealis-dark\` or
 \`aurora-borealis-light\`; customize either ID independently through \`themes\`.

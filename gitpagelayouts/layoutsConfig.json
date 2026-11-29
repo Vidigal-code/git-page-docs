@@ -1193,6 +1193,506 @@
       "supportsLightAndDarkModes": true,
       "supportsLightAndDarkModesReference": "paper-lanterns",
       "mode": "light"
+    },
+    {
+      "id": "opaline-fog-dark",
+      "name": "Opaline Fog Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/opaline-fog-dark.json",
+      "preview": "Soft opal layers in a drifting mist (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "opaline-fog",
+      "mode": "dark"
+    },
+    {
+      "id": "opaline-fog-light",
+      "name": "Opaline Fog Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/opaline-fog-light.json",
+      "preview": "Soft opal layers in a drifting mist (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "opaline-fog",
+      "mode": "light"
+    },
+    {
+      "id": "chrome-ripple-dark",
+      "name": "Chrome Ripple Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/chrome-ripple-dark.json",
+      "preview": "Polished ripple bands with metallic glints (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "chrome-ripple",
+      "mode": "dark"
+    },
+    {
+      "id": "chrome-ripple-light",
+      "name": "Chrome Ripple Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/chrome-ripple-light.json",
+      "preview": "Polished ripple bands with metallic glints (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "chrome-ripple",
+      "mode": "light"
+    },
+    {
+      "id": "hologram-bloom-dark",
+      "name": "Hologram Bloom Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/hologram-bloom-dark.json",
+      "preview": "Luminous blooms over a fine spatial grid (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "hologram-bloom",
+      "mode": "dark"
+    },
+    {
+      "id": "hologram-bloom-light",
+      "name": "Hologram Bloom Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/hologram-bloom-light.json",
+      "preview": "Luminous blooms over a fine spatial grid (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "hologram-bloom",
+      "mode": "light"
+    },
+    {
+      "id": "iridescent-drift-dark",
+      "name": "Iridescent Drift Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/iridescent-drift-dark.json",
+      "preview": "Translucent colors moving across a quiet field (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "iridescent-drift",
+      "mode": "dark"
+    },
+    {
+      "id": "iridescent-drift-light",
+      "name": "Iridescent Drift Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/iridescent-drift-light.json",
+      "preview": "Translucent colors moving across a quiet field (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "iridescent-drift",
+      "mode": "light"
+    },
+    {
+      "id": "glass-canopy-dark",
+      "name": "Glass Canopy Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/glass-canopy-dark.json",
+      "preview": "Refracted forms floating above a soft canopy (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "glass-canopy",
+      "mode": "dark"
+    },
+    {
+      "id": "glass-canopy-light",
+      "name": "Glass Canopy Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/glass-canopy-light.json",
+      "preview": "Refracted forms floating above a soft canopy (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "glass-canopy",
+      "mode": "light"
+    },
+    {
+      "id": "mycelium-threads-dark",
+      "name": "Mycelium Threads Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/mycelium-threads-dark.json",
+      "preview": "Organic threads crossing a sparse lattice (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "mycelium-threads",
+      "mode": "dark"
+    },
+    {
+      "id": "mycelium-threads-light",
+      "name": "Mycelium Threads Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/mycelium-threads-light.json",
+      "preview": "Organic threads crossing a sparse lattice (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "mycelium-threads",
+      "mode": "light"
+    },
+    {
+      "id": "kelp-drift-dark",
+      "name": "Kelp Drift Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/kelp-drift-dark.json",
+      "preview": "Underwater ribbons and suspended light (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "kelp-drift",
+      "mode": "dark"
+    },
+    {
+      "id": "kelp-drift-light",
+      "name": "Kelp Drift Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/kelp-drift-light.json",
+      "preview": "Underwater ribbons and suspended light (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "kelp-drift",
+      "mode": "light"
+    },
+    {
+      "id": "pollen-field-dark",
+      "name": "Pollen Field Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/pollen-field-dark.json",
+      "preview": "Warm particles across a spacious field (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "pollen-field",
+      "mode": "dark"
+    },
+    {
+      "id": "pollen-field-light",
+      "name": "Pollen Field Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/pollen-field-light.json",
+      "preview": "Warm particles across a spacious field (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "pollen-field",
+      "mode": "light"
+    },
+    {
+      "id": "canyon-strata-dark",
+      "name": "Canyon Strata Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/canyon-strata-dark.json",
+      "preview": "Layered contours and mineral trails (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "canyon-strata",
+      "mode": "dark"
+    },
+    {
+      "id": "canyon-strata-light",
+      "name": "Canyon Strata Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/canyon-strata-light.json",
+      "preview": "Layered contours and mineral trails (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "canyon-strata",
+      "mode": "light"
+    },
+    {
+      "id": "terracotta-current-dark",
+      "name": "Terracotta Current Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/terracotta-current-dark.json",
+      "preview": "Earthy currents and rounded clay light (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "terracotta-current",
+      "mode": "dark"
+    },
+    {
+      "id": "terracotta-current-light",
+      "name": "Terracotta Current Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/terracotta-current-light.json",
+      "preview": "Earthy currents and rounded clay light (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "terracotta-current",
+      "mode": "light"
+    },
+    {
+      "id": "orbit-mist-dark",
+      "name": "Orbit Mist Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/orbit-mist-dark.json",
+      "preview": "Faint orbital haze with distant points of light (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "orbit-mist",
+      "mode": "dark"
+    },
+    {
+      "id": "orbit-mist-light",
+      "name": "Orbit Mist Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/orbit-mist-light.json",
+      "preview": "Faint orbital haze with distant points of light (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "orbit-mist",
+      "mode": "light"
+    },
+    {
+      "id": "quantum-filament-dark",
+      "name": "Quantum Filament Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/quantum-filament-dark.json",
+      "preview": "Fine luminous filaments over a technical mesh (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "quantum-filament",
+      "mode": "dark"
+    },
+    {
+      "id": "quantum-filament-light",
+      "name": "Quantum Filament Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/quantum-filament-light.json",
+      "preview": "Fine luminous filaments over a technical mesh (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "quantum-filament",
+      "mode": "light"
+    },
+    {
+      "id": "synaptic-pulse-dark",
+      "name": "Synaptic Pulse Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/synaptic-pulse-dark.json",
+      "preview": "Sparse signal nodes across a subtle network (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "synaptic-pulse",
+      "mode": "dark"
+    },
+    {
+      "id": "synaptic-pulse-light",
+      "name": "Synaptic Pulse Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/synaptic-pulse-light.json",
+      "preview": "Sparse signal nodes across a subtle network (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "synaptic-pulse",
+      "mode": "light"
+    },
+    {
+      "id": "ultraviolet-silk-dark",
+      "name": "Ultraviolet Silk Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/ultraviolet-silk-dark.json",
+      "preview": "Flowing violet folds with fine light trails (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "ultraviolet-silk",
+      "mode": "dark"
+    },
+    {
+      "id": "ultraviolet-silk-light",
+      "name": "Ultraviolet Silk Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/ultraviolet-silk-light.json",
+      "preview": "Flowing violet folds with fine light trails (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "ultraviolet-silk",
+      "mode": "light"
+    },
+    {
+      "id": "satellite-echo-dark",
+      "name": "Satellite Echo Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/satellite-echo-dark.json",
+      "preview": "Quiet radial haze and distant star signals (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "satellite-echo",
+      "mode": "dark"
+    },
+    {
+      "id": "satellite-echo-light",
+      "name": "Satellite Echo Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/satellite-echo-light.json",
+      "preview": "Quiet radial haze and distant star signals (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "satellite-echo",
+      "mode": "light"
+    },
+    {
+      "id": "contour-mesh-dark",
+      "name": "Contour Mesh Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/contour-mesh-dark.json",
+      "preview": "Topographic lines with layered green depth (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "contour-mesh",
+      "mode": "dark"
+    },
+    {
+      "id": "contour-mesh-light",
+      "name": "Contour Mesh Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/contour-mesh-light.json",
+      "preview": "Topographic lines with layered green depth (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "contour-mesh",
+      "mode": "light"
+    },
+    {
+      "id": "folded-light-dark",
+      "name": "Folded Light Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/folded-light-dark.json",
+      "preview": "Overlapping paper-like planes and light traces (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "folded-light",
+      "mode": "dark"
+    },
+    {
+      "id": "folded-light-light",
+      "name": "Folded Light Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/folded-light-light.json",
+      "preview": "Overlapping paper-like planes and light traces (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "folded-light",
+      "mode": "light"
+    },
+    {
+      "id": "moire-gradient-dark",
+      "name": "Moire Gradient Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/moire-gradient-dark.json",
+      "preview": "Restrained interference bands with layered color (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "moire-gradient",
+      "mode": "dark"
+    },
+    {
+      "id": "moire-gradient-light",
+      "name": "Moire Gradient Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/moire-gradient-light.json",
+      "preview": "Restrained interference bands with layered color (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "moire-gradient",
+      "mode": "light"
+    },
+    {
+      "id": "kinetic-ink-dark",
+      "name": "Kinetic Ink Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/kinetic-ink-dark.json",
+      "preview": "Editorial ink trails moving through soft waves (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "kinetic-ink",
+      "mode": "dark"
+    },
+    {
+      "id": "kinetic-ink-light",
+      "name": "Kinetic Ink Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/kinetic-ink-light.json",
+      "preview": "Editorial ink trails moving through soft waves (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "kinetic-ink",
+      "mode": "light"
+    },
+    {
+      "id": "ceramic-wave-dark",
+      "name": "Ceramic Wave Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/ceramic-wave-dark.json",
+      "preview": "Glazed undulations with rounded highlights (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "ceramic-wave",
+      "mode": "dark"
+    },
+    {
+      "id": "ceramic-wave-light",
+      "name": "Ceramic Wave Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/ceramic-wave-light.json",
+      "preview": "Glazed undulations with rounded highlights (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "ceramic-wave",
+      "mode": "light"
+    },
+    {
+      "id": "saffron-hour-dark",
+      "name": "Saffron Hour Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/saffron-hour-dark.json",
+      "preview": "Warm horizon glow over slow ribbons (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "saffron-hour",
+      "mode": "dark"
+    },
+    {
+      "id": "saffron-hour-light",
+      "name": "Saffron Hour Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/saffron-hour-light.json",
+      "preview": "Warm horizon glow over slow ribbons (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "saffron-hour",
+      "mode": "light"
+    },
+    {
+      "id": "copper-rain-dark",
+      "name": "Copper Rain Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/copper-rain-dark.json",
+      "preview": "Fine metallic rain and warm drifting sparks (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "copper-rain",
+      "mode": "dark"
+    },
+    {
+      "id": "copper-rain-light",
+      "name": "Copper Rain Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/copper-rain-light.json",
+      "preview": "Fine metallic rain and warm drifting sparks (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "copper-rain",
+      "mode": "light"
+    },
+    {
+      "id": "honeycomb-glow-dark",
+      "name": "Honeycomb Glow Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/honeycomb-glow-dark.json",
+      "preview": "Warm luminous lattice and floating highlights (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "honeycomb-glow",
+      "mode": "dark"
+    },
+    {
+      "id": "honeycomb-glow-light",
+      "name": "Honeycomb Glow Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/honeycomb-glow-light.json",
+      "preview": "Warm luminous lattice and floating highlights (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "honeycomb-glow",
+      "mode": "light"
+    },
+    {
+      "id": "warm-clay-dark",
+      "name": "Warm Clay Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/warm-clay-dark.json",
+      "preview": "Tactile earth layers in gentle parallax (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "warm-clay",
+      "mode": "dark"
+    },
+    {
+      "id": "warm-clay-light",
+      "name": "Warm Clay Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/warm-clay-light.json",
+      "preview": "Tactile earth layers in gentle parallax (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "warm-clay",
+      "mode": "light"
+    },
+    {
+      "id": "velvet-spectrum-dark",
+      "name": "Velvet Spectrum Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/velvet-spectrum-dark.json",
+      "preview": "Low-light color sweep with scattered glints (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "velvet-spectrum",
+      "mode": "dark"
+    },
+    {
+      "id": "velvet-spectrum-light",
+      "name": "Velvet Spectrum Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/velvet-spectrum-light.json",
+      "preview": "Low-light color sweep with scattered glints (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "velvet-spectrum",
+      "mode": "light"
     }
   ]
 }

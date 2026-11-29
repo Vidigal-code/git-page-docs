@@ -1,0 +1,191 @@
+{
+  "id": "hologram-bloom-light",
+  "name": "Hologram Bloom Light",
+  "author": "Kauan Vidigal",
+  "version": "1.0.0",
+  "mode": "light",
+  "supportsLightAndDarkModes": true,
+  "colors": {
+    "background": "#F5F4FC",
+    "primary": "#167D7A",
+    "secondary": "#684CB5",
+    "text": "#17283A",
+    "textSecondary": "#526478",
+    "cardBackground": "#FFFFFF",
+    "cardBorder": "#C7E0DF",
+    "error": "#B91C1C",
+    "success": "#15803D"
+  },
+  "typography": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif",
+    "fontSize": {
+      "small": "0.875rem",
+      "base": "1rem",
+      "medium": "1.125rem",
+      "large": "1.25rem",
+      "xlarge": "2rem"
+    }
+  },
+  "components": {
+    "header": {
+      "height": "80px",
+      "backgroundColor": "#FFFFFF",
+      "borderBottom": "1px solid #E2E8F0"
+    },
+    "footer": {
+      "height": "60px",
+      "backgroundColor": "#FFFFFF",
+      "borderTop": "1px solid #E2E8F0"
+    },
+    "card": {
+      "borderRadius": "16px",
+      "padding": "24px",
+      "boxShadow": "0 18px 50px rgba(15, 23, 42, 0.08)"
+    },
+    "button": {
+      "borderRadius": "12px",
+      "padding": "10px 18px",
+      "border": "1px solid #C7E0DF",
+      "hoverGlow": "0 0 0 3px rgba(22, 125, 122, 0.18)"
+    },
+    "select": {
+      "borderRadius": "12px",
+      "padding": "10px 40px 10px 16px",
+      "border": "1px solid #C7E0DF",
+      "backgroundColor": "#FFFFFF",
+      "textAlign": "center",
+      "iconColor": "#684CB5",
+      "hoverBorderColor": "rgba(22, 125, 122, 0.7)",
+      "focusBorderColor": "rgba(22, 125, 122, 0.85)",
+      "focusGlow": "0 0 0 4px rgba(22, 125, 122, 0.18)"
+    },
+    "checkbox": {
+      "width": "20px",
+      "height": "20px",
+      "accentColor": "#167D7A",
+      "borderColor": "#CBD5E1",
+      "hoverBorderColor": "rgba(8, 145, 178, 0.7)",
+      "checkMarkColor": "#F5F4FC",
+      "borderRadius": "6px"
+    }
+  },
+  "animations": {
+    "enableTypingEffect": false,
+    "enableGlow": false,
+    "transitionDuration": "0.22s"
+  },
+  "backgroundEffects": {
+    "enabled": true,
+    "surface": "radial-gradient(ellipse at 30% 18%, #EFECF9 0%, #F5F4FC 78%)",
+    "opacity": 1,
+    "animation": {
+      "enabled": true,
+      "speed": 0.6
+    },
+    "parallax": {
+      "enabled": true,
+      "pointer": 16,
+      "scroll": 0.05
+    },
+    "performance": {
+      "mode": "auto"
+    },
+    "accessibility": {
+      "reducedMotion": "static",
+      "showPauseButton": true
+    },
+    "layers": [
+      {
+        "id": "hologram-bloom-orbs-1",
+        "kind": "orbs",
+        "count": 4,
+        "colors": [
+          "#167D7A",
+          "#684CB5"
+        ],
+        "opacity": 0.143,
+        "size": {
+          "min": 180,
+          "max": 360
+        },
+        "duration": {
+          "min": 40,
+          "max": 66
+        },
+        "travel": {
+          "x": 12,
+          "y": -9
+        },
+        "position": {
+          "x": -8,
+          "y": 1
+        },
+        "blur": 45,
+        "glow": 0,
+        "rotation": 0,
+        "depth": 1.2,
+        "seed": 202900
+      },
+      {
+        "id": "hologram-bloom-grid-2",
+        "kind": "grid",
+        "count": 1,
+        "colors": [
+          "#167D7A"
+        ],
+        "opacity": 0.056,
+        "size": {
+          "min": 52,
+          "max": 68
+        },
+        "duration": {
+          "min": 75,
+          "max": 105
+        },
+        "travel": {
+          "x": 6,
+          "y": 4
+        },
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "blur": 0,
+        "glow": 0,
+        "rotation": 6,
+        "depth": 0.45,
+        "seed": 202919
+      },
+      {
+        "id": "hologram-bloom-stars-3",
+        "kind": "stars",
+        "count": 12,
+        "colors": [
+          "#684CB5"
+        ],
+        "opacity": 0.26,
+        "size": {
+          "min": 1,
+          "max": 3
+        },
+        "duration": {
+          "min": 65,
+          "max": 95
+        },
+        "travel": {
+          "x": 4,
+          "y": -6
+        },
+        "position": {
+          "x": 1,
+          "y": -2
+        },
+        "blur": 0,
+        "glow": 5,
+        "rotation": 0,
+        "depth": 0.8,
+        "seed": 202938
+      }
+    ]
+  }
+}

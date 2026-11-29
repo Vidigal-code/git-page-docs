@@ -1,0 +1,135 @@
+{
+  "id": "moire-gradient-light",
+  "name": "Moire Gradient Light",
+  "mode": "light",
+  "supportsLightAndDarkModes": true,
+  "colors": {
+    "background": "#F6F7FB",
+    "primary": "#505FB2",
+    "secondary": "#147D78",
+    "text": "#172436",
+    "textSecondary": "#46566A",
+    "cardBackground": "#FFFFFF",
+    "cardBorder": "#D0D4EA",
+    "error": "#B91C1C",
+    "success": "#15803D"
+  },
+  "overrides": {
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 40% 15%, #FFFFFF 0%, #F6F7FB 82%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.62
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 17,
+        "scroll": 0.045
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "moire-gradient-grid-1",
+          "kind": "grid",
+          "count": 5,
+          "colors": [
+            "#505FB2",
+            "#147D78"
+          ],
+          "opacity": 0.116,
+          "size": {
+            "min": 250,
+            "max": 524
+          },
+          "duration": {
+            "min": 47,
+            "max": 81
+          },
+          "travel": {
+            "x": 23,
+            "y": 12
+          },
+          "position": {
+            "x": 42,
+            "y": 6
+          },
+          "blur": 0,
+          "glow": 1,
+          "rotation": 15,
+          "depth": 0.55,
+          "seed": 10717
+        },
+        {
+          "id": "moire-gradient-waves-2",
+          "kind": "waves",
+          "count": 7,
+          "colors": [
+            "#505FB2",
+            "#147D78"
+          ],
+          "opacity": 0.143,
+          "size": {
+            "min": 300,
+            "max": 674
+          },
+          "duration": {
+            "min": 42,
+            "max": 77
+          },
+          "travel": {
+            "x": 28,
+            "y": 12
+          },
+          "position": {
+            "x": 0,
+            "y": 19
+          },
+          "blur": 0,
+          "glow": 2,
+          "rotation": -17,
+          "depth": 0.97,
+          "seed": 10736
+        },
+        {
+          "id": "moire-gradient-orbs-3",
+          "kind": "orbs",
+          "count": 2,
+          "colors": [
+            "#505FB2",
+            "#147D78"
+          ],
+          "opacity": 0.063,
+          "size": {
+            "min": 180,
+            "max": 424
+          },
+          "duration": {
+            "min": 40,
+            "max": 71
+          },
+          "travel": {
+            "x": 13,
+            "y": 12
+          },
+          "position": {
+            "x": 23,
+            "y": -3
+          },
+          "blur": 42,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 1.39,
+          "seed": 10755
+        }
+      ]
+    }
+  }
+}

@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-const CATALOG_SIZE = 124;
+const CATALOG_SIZE = 174;
 const MOBILE_WIDTH = 320;
 const SELECTOR_DIALOG_MAX_WIDTH = 768;
 const MAX_OVERFLOW_PX = 2;
@@ -11,6 +11,8 @@ const SNAPSHOTS = [
   { name: "Matrix Paper", id: "matrix-paper-light", kind: "matrix" },
   { name: "Aurora Borealis Dark", id: "aurora-borealis-dark", kind: "waves" },
   { name: "Aurora Borealis Light", id: "aurora-borealis-light", kind: "waves" },
+  { name: "Opaline Fog Dark", id: "opaline-fog-dark", kind: "orbs" },
+  { name: "Opaline Fog Light", id: "opaline-fog-light", kind: "orbs" },
   { name: "GitHub Dark", id: "github-dark", kind: null },
 ];
 

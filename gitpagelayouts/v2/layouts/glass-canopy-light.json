@@ -1,0 +1,133 @@
+{
+  "id": "glass-canopy-light",
+  "name": "Glass Canopy Light",
+  "mode": "light",
+  "supportsLightAndDarkModes": true,
+  "colors": {
+    "background": "#F4FAF7",
+    "primary": "#28724C",
+    "secondary": "#396BA9",
+    "text": "#17283A",
+    "textSecondary": "#526478",
+    "cardBackground": "#FFFFFF",
+    "cardBorder": "#CBDDD4",
+    "error": "#B91C1C",
+    "success": "#15803D"
+  },
+  "overrides": {
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 55% 10%, #ECF4F3 0%, #F4FAF7 78%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.48
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 11,
+        "scroll": 0.035
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "glass-canopy-waves-1",
+          "kind": "waves",
+          "count": 3,
+          "colors": [
+            "#28724C",
+            "#396BA9"
+          ],
+          "opacity": 0.105,
+          "size": {
+            "min": 300,
+            "max": 560
+          },
+          "duration": {
+            "min": 53,
+            "max": 82
+          },
+          "travel": {
+            "x": 11,
+            "y": 14
+          },
+          "position": {
+            "x": -5,
+            "y": -12
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": -8,
+          "depth": 0.7,
+          "seed": 203100
+        },
+        {
+          "id": "glass-canopy-grid-2",
+          "kind": "grid",
+          "count": 1,
+          "colors": [
+            "#396BA9"
+          ],
+          "opacity": 0.05,
+          "size": {
+            "min": 66,
+            "max": 84
+          },
+          "duration": {
+            "min": 80,
+            "max": 108
+          },
+          "travel": {
+            "x": 4,
+            "y": -3
+          },
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": -7,
+          "depth": 0.35,
+          "seed": 203119
+        },
+        {
+          "id": "glass-canopy-orbs-3",
+          "kind": "orbs",
+          "count": 3,
+          "colors": [
+            "#28724C"
+          ],
+          "opacity": 0.118,
+          "size": {
+            "min": 200,
+            "max": 330
+          },
+          "duration": {
+            "min": 68,
+            "max": 100
+          },
+          "travel": {
+            "x": -8,
+            "y": 9
+          },
+          "position": {
+            "x": 4,
+            "y": 6
+          },
+          "blur": 62,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 1.3,
+          "seed": 203138
+        }
+      ]
+    }
+  }
+}

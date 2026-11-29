@@ -47,7 +47,7 @@ Flags include `--build --serve --layoutconfig --layouts-dir --full --push --home
   `gitpagedocs/docs/versions/<v>/config.json` contains `routes-md`, `routes-html`, `routes-source-viewer`, `routes-video`, `routes-audio`, `routes-pdf` and corresponding `menus-header-*`. `pages[].blocks` adds ordered, repeated MD/HTML/video/audio/PDF references without replacing legacy routes. Localized Markdown and the HTML demo come from `cli/content/`; the included English PDF is copied unchanged.
 - The source-viewer route points at the GitHub tree URL (`source-viewer-path`), so no HTML snapshot is generated any more; the byte-stable contract covers `config.json` + `langs/*.json` only.
 - Deterministic configuration and language bundles are checked against the approved `baseline.snapshot.json`. Intentional default changes require regeneration, review and baseline refresh; existing user-authored documents are preserved by the normal output policy.
-- The catalog contains 124 entries: 64 original themes, 20 standalone animated presets and 20 dark/light parallax pairs. JSON v2 sources expand into official templates and package-local CLI data. Native pairing metadata, background limits, pause controls and icon/text overrides have public tests.
+- The catalog contains 174 entries: 64 original themes, 20 standalone animated presets and 45 dark/light parallax pairs, including 25 new 2027-inspired families. JSON v2 sources expand into official templates and package-local CLI data. Native pairing metadata, background limits, pause controls and icon/text overrides have public tests.
 
 ## 4. Human-facing report lines (`cli/application/report/config-only-reporter.mjs`)
 

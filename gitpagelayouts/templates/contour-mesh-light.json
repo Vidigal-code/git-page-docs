@@ -1,0 +1,193 @@
+{
+  "id": "contour-mesh-light",
+  "name": "Contour Mesh Light",
+  "author": "Kauan Vidigal",
+  "version": "1.0.0",
+  "mode": "light",
+  "supportsLightAndDarkModes": true,
+  "colors": {
+    "background": "#F4F8F7",
+    "primary": "#26795C",
+    "secondary": "#376DAA",
+    "text": "#172436",
+    "textSecondary": "#46566A",
+    "cardBackground": "#FFFFFF",
+    "cardBorder": "#C4DBD3",
+    "error": "#B91C1C",
+    "success": "#15803D"
+  },
+  "typography": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif",
+    "fontSize": {
+      "small": "0.875rem",
+      "base": "1rem",
+      "medium": "1.125rem",
+      "large": "1.25rem",
+      "xlarge": "2rem"
+    }
+  },
+  "components": {
+    "header": {
+      "height": "80px",
+      "backgroundColor": "#FFFFFF",
+      "borderBottom": "1px solid #E2E8F0"
+    },
+    "footer": {
+      "height": "60px",
+      "backgroundColor": "#FFFFFF",
+      "borderTop": "1px solid #E2E8F0"
+    },
+    "card": {
+      "borderRadius": "16px",
+      "padding": "24px",
+      "boxShadow": "0 18px 50px rgba(15, 23, 42, 0.08)"
+    },
+    "button": {
+      "borderRadius": "12px",
+      "padding": "10px 18px",
+      "border": "1px solid #C4DBD3",
+      "hoverGlow": "0 0 0 3px rgba(38, 121, 92, 0.18)"
+    },
+    "select": {
+      "borderRadius": "12px",
+      "padding": "10px 40px 10px 16px",
+      "border": "1px solid #C4DBD3",
+      "backgroundColor": "#FFFFFF",
+      "textAlign": "center",
+      "iconColor": "#376DAA",
+      "hoverBorderColor": "rgba(38, 121, 92, 0.7)",
+      "focusBorderColor": "rgba(38, 121, 92, 0.85)",
+      "focusGlow": "0 0 0 4px rgba(38, 121, 92, 0.18)"
+    },
+    "checkbox": {
+      "width": "20px",
+      "height": "20px",
+      "accentColor": "#26795C",
+      "borderColor": "#CBD5E1",
+      "hoverBorderColor": "rgba(8, 145, 178, 0.7)",
+      "checkMarkColor": "#F4F8F7",
+      "borderRadius": "6px"
+    }
+  },
+  "animations": {
+    "enableTypingEffect": false,
+    "enableGlow": false,
+    "transitionDuration": "0.22s"
+  },
+  "backgroundEffects": {
+    "enabled": true,
+    "surface": "radial-gradient(ellipse at 70% 15%, #FFFFFF 0%, #F4F8F7 82%)",
+    "opacity": 1,
+    "animation": {
+      "enabled": true,
+      "speed": 0.76
+    },
+    "parallax": {
+      "enabled": true,
+      "pointer": 23,
+      "scroll": 0.065
+    },
+    "performance": {
+      "mode": "auto"
+    },
+    "accessibility": {
+      "reducedMotion": "static",
+      "showPauseButton": true
+    },
+    "layers": [
+      {
+        "id": "contour-mesh-grid-1",
+        "kind": "grid",
+        "count": 3,
+        "colors": [
+          "#26795C",
+          "#376DAA"
+        ],
+        "opacity": 0.116,
+        "size": {
+          "min": 250,
+          "max": 572
+        },
+        "duration": {
+          "min": 45,
+          "max": 79
+        },
+        "travel": {
+          "x": 17,
+          "y": 12
+        },
+        "position": {
+          "x": 20,
+          "y": -8
+        },
+        "blur": 0,
+        "glow": 1,
+        "rotation": 1,
+        "depth": 0.55,
+        "seed": 10515
+      },
+      {
+        "id": "contour-mesh-waves-2",
+        "kind": "waves",
+        "count": 5,
+        "colors": [
+          "#26795C",
+          "#376DAA"
+        ],
+        "opacity": 0.143,
+        "size": {
+          "min": 300,
+          "max": 722
+        },
+        "duration": {
+          "min": 40,
+          "max": 75
+        },
+        "travel": {
+          "x": 22,
+          "y": 12
+        },
+        "position": {
+          "x": 43,
+          "y": 5
+        },
+        "blur": 0,
+        "glow": 2,
+        "rotation": 12,
+        "depth": 0.97,
+        "seed": 10534
+      },
+      {
+        "id": "contour-mesh-orbs-3",
+        "kind": "orbs",
+        "count": 2,
+        "colors": [
+          "#26795C",
+          "#376DAA"
+        ],
+        "opacity": 0.063,
+        "size": {
+          "min": 180,
+          "max": 472
+        },
+        "duration": {
+          "min": 38,
+          "max": 69
+        },
+        "travel": {
+          "x": 27,
+          "y": 12
+        },
+        "position": {
+          "x": 1,
+          "y": 18
+        },
+        "blur": 42,
+        "glow": 0,
+        "rotation": 0,
+        "depth": 1.39,
+        "seed": 10553
+      }
+    ]
+  }
+}

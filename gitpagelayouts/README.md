@@ -34,8 +34,9 @@ Resolution order is template, global overrides, then per-theme overrides;
 false` disables every background. All new presets honor reduced motion and
 include a pause control. Existing themes retain their original appearance.
 
-The catalog combines 64 original themes, 20 standalone animated presets and
-20 additional parallax families with dark and light variants. Paired entries use
+The catalog combines 174 themes: 64 original themes, 20 standalone animated
+presets and 45 paired parallax families (90 entries). The 25 new families are
+2027-inspired design studies. Paired entries use
 the same `supportsLightAndDarkModesReference`, allowing the mode toggle to switch
 within the family. For example, choose `aurora-borealis-dark` or
 `aurora-borealis-light`; customize either ID independently through `themes`.
@@ -57,7 +58,7 @@ the search-page header. A manual pause survives menu and theme changes.
 - [`templates/`](templates) — one full JSON theme template per layout (generated from `v2/`).
 - [`docs/`](docs) — one markdown page per layout (generated).
 
-## Layouts (124)
+## Layouts (174)
 
 | Id | Name | Mode | Pair | Description |
 | --- | --- | --- | --- | --- |
@@ -185,3 +186,53 @@ the search-page header. A manual pause survives menu and theme changes.
 | [`cosmic-tide-light`](docs/cosmic-tide-light.md) | Cosmic Tide Light | `light` | `cosmic-tide` | Orbital wave fields, fine stars and slow galactic currents (light) |
 | [`paper-lanterns-dark`](docs/paper-lanterns-dark.md) | Paper Lanterns Dark | `dark` | `paper-lanterns` | Warm lantern-like lights ascending through a quiet evening haze (dark) |
 | [`paper-lanterns-light`](docs/paper-lanterns-light.md) | Paper Lanterns Light | `light` | `paper-lanterns` | Warm lantern-like lights ascending through a quiet evening haze (light) |
+| [`opaline-fog-dark`](docs/opaline-fog-dark.md) | Opaline Fog Dark | `dark` | `opaline-fog` | Soft opal layers in a drifting mist (dark; 2027-inspired) |
+| [`opaline-fog-light`](docs/opaline-fog-light.md) | Opaline Fog Light | `light` | `opaline-fog` | Soft opal layers in a drifting mist (light; 2027-inspired) |
+| [`chrome-ripple-dark`](docs/chrome-ripple-dark.md) | Chrome Ripple Dark | `dark` | `chrome-ripple` | Polished ripple bands with metallic glints (dark; 2027-inspired) |
+| [`chrome-ripple-light`](docs/chrome-ripple-light.md) | Chrome Ripple Light | `light` | `chrome-ripple` | Polished ripple bands with metallic glints (light; 2027-inspired) |
+| [`hologram-bloom-dark`](docs/hologram-bloom-dark.md) | Hologram Bloom Dark | `dark` | `hologram-bloom` | Luminous blooms over a fine spatial grid (dark; 2027-inspired) |
+| [`hologram-bloom-light`](docs/hologram-bloom-light.md) | Hologram Bloom Light | `light` | `hologram-bloom` | Luminous blooms over a fine spatial grid (light; 2027-inspired) |
+| [`iridescent-drift-dark`](docs/iridescent-drift-dark.md) | Iridescent Drift Dark | `dark` | `iridescent-drift` | Translucent colors moving across a quiet field (dark; 2027-inspired) |
+| [`iridescent-drift-light`](docs/iridescent-drift-light.md) | Iridescent Drift Light | `light` | `iridescent-drift` | Translucent colors moving across a quiet field (light; 2027-inspired) |
+| [`glass-canopy-dark`](docs/glass-canopy-dark.md) | Glass Canopy Dark | `dark` | `glass-canopy` | Refracted forms floating above a soft canopy (dark; 2027-inspired) |
+| [`glass-canopy-light`](docs/glass-canopy-light.md) | Glass Canopy Light | `light` | `glass-canopy` | Refracted forms floating above a soft canopy (light; 2027-inspired) |
+| [`mycelium-threads-dark`](docs/mycelium-threads-dark.md) | Mycelium Threads Dark | `dark` | `mycelium-threads` | Organic threads crossing a sparse lattice (dark; 2027-inspired) |
+| [`mycelium-threads-light`](docs/mycelium-threads-light.md) | Mycelium Threads Light | `light` | `mycelium-threads` | Organic threads crossing a sparse lattice (light; 2027-inspired) |
+| [`kelp-drift-dark`](docs/kelp-drift-dark.md) | Kelp Drift Dark | `dark` | `kelp-drift` | Underwater ribbons and suspended light (dark; 2027-inspired) |
+| [`kelp-drift-light`](docs/kelp-drift-light.md) | Kelp Drift Light | `light` | `kelp-drift` | Underwater ribbons and suspended light (light; 2027-inspired) |
+| [`pollen-field-dark`](docs/pollen-field-dark.md) | Pollen Field Dark | `dark` | `pollen-field` | Warm particles across a spacious field (dark; 2027-inspired) |
+| [`pollen-field-light`](docs/pollen-field-light.md) | Pollen Field Light | `light` | `pollen-field` | Warm particles across a spacious field (light; 2027-inspired) |
+| [`canyon-strata-dark`](docs/canyon-strata-dark.md) | Canyon Strata Dark | `dark` | `canyon-strata` | Layered contours and mineral trails (dark; 2027-inspired) |
+| [`canyon-strata-light`](docs/canyon-strata-light.md) | Canyon Strata Light | `light` | `canyon-strata` | Layered contours and mineral trails (light; 2027-inspired) |
+| [`terracotta-current-dark`](docs/terracotta-current-dark.md) | Terracotta Current Dark | `dark` | `terracotta-current` | Earthy currents and rounded clay light (dark; 2027-inspired) |
+| [`terracotta-current-light`](docs/terracotta-current-light.md) | Terracotta Current Light | `light` | `terracotta-current` | Earthy currents and rounded clay light (light; 2027-inspired) |
+| [`orbit-mist-dark`](docs/orbit-mist-dark.md) | Orbit Mist Dark | `dark` | `orbit-mist` | Faint orbital haze with distant points of light (dark; 2027-inspired) |
+| [`orbit-mist-light`](docs/orbit-mist-light.md) | Orbit Mist Light | `light` | `orbit-mist` | Faint orbital haze with distant points of light (light; 2027-inspired) |
+| [`quantum-filament-dark`](docs/quantum-filament-dark.md) | Quantum Filament Dark | `dark` | `quantum-filament` | Fine luminous filaments over a technical mesh (dark; 2027-inspired) |
+| [`quantum-filament-light`](docs/quantum-filament-light.md) | Quantum Filament Light | `light` | `quantum-filament` | Fine luminous filaments over a technical mesh (light; 2027-inspired) |
+| [`synaptic-pulse-dark`](docs/synaptic-pulse-dark.md) | Synaptic Pulse Dark | `dark` | `synaptic-pulse` | Sparse signal nodes across a subtle network (dark; 2027-inspired) |
+| [`synaptic-pulse-light`](docs/synaptic-pulse-light.md) | Synaptic Pulse Light | `light` | `synaptic-pulse` | Sparse signal nodes across a subtle network (light; 2027-inspired) |
+| [`ultraviolet-silk-dark`](docs/ultraviolet-silk-dark.md) | Ultraviolet Silk Dark | `dark` | `ultraviolet-silk` | Flowing violet folds with fine light trails (dark; 2027-inspired) |
+| [`ultraviolet-silk-light`](docs/ultraviolet-silk-light.md) | Ultraviolet Silk Light | `light` | `ultraviolet-silk` | Flowing violet folds with fine light trails (light; 2027-inspired) |
+| [`satellite-echo-dark`](docs/satellite-echo-dark.md) | Satellite Echo Dark | `dark` | `satellite-echo` | Quiet radial haze and distant star signals (dark; 2027-inspired) |
+| [`satellite-echo-light`](docs/satellite-echo-light.md) | Satellite Echo Light | `light` | `satellite-echo` | Quiet radial haze and distant star signals (light; 2027-inspired) |
+| [`contour-mesh-dark`](docs/contour-mesh-dark.md) | Contour Mesh Dark | `dark` | `contour-mesh` | Topographic lines with layered green depth (dark; 2027-inspired) |
+| [`contour-mesh-light`](docs/contour-mesh-light.md) | Contour Mesh Light | `light` | `contour-mesh` | Topographic lines with layered green depth (light; 2027-inspired) |
+| [`folded-light-dark`](docs/folded-light-dark.md) | Folded Light Dark | `dark` | `folded-light` | Overlapping paper-like planes and light traces (dark; 2027-inspired) |
+| [`folded-light-light`](docs/folded-light-light.md) | Folded Light Light | `light` | `folded-light` | Overlapping paper-like planes and light traces (light; 2027-inspired) |
+| [`moire-gradient-dark`](docs/moire-gradient-dark.md) | Moire Gradient Dark | `dark` | `moire-gradient` | Restrained interference bands with layered color (dark; 2027-inspired) |
+| [`moire-gradient-light`](docs/moire-gradient-light.md) | Moire Gradient Light | `light` | `moire-gradient` | Restrained interference bands with layered color (light; 2027-inspired) |
+| [`kinetic-ink-dark`](docs/kinetic-ink-dark.md) | Kinetic Ink Dark | `dark` | `kinetic-ink` | Editorial ink trails moving through soft waves (dark; 2027-inspired) |
+| [`kinetic-ink-light`](docs/kinetic-ink-light.md) | Kinetic Ink Light | `light` | `kinetic-ink` | Editorial ink trails moving through soft waves (light; 2027-inspired) |
+| [`ceramic-wave-dark`](docs/ceramic-wave-dark.md) | Ceramic Wave Dark | `dark` | `ceramic-wave` | Glazed undulations with rounded highlights (dark; 2027-inspired) |
+| [`ceramic-wave-light`](docs/ceramic-wave-light.md) | Ceramic Wave Light | `light` | `ceramic-wave` | Glazed undulations with rounded highlights (light; 2027-inspired) |
+| [`saffron-hour-dark`](docs/saffron-hour-dark.md) | Saffron Hour Dark | `dark` | `saffron-hour` | Warm horizon glow over slow ribbons (dark; 2027-inspired) |
+| [`saffron-hour-light`](docs/saffron-hour-light.md) | Saffron Hour Light | `light` | `saffron-hour` | Warm horizon glow over slow ribbons (light; 2027-inspired) |
+| [`copper-rain-dark`](docs/copper-rain-dark.md) | Copper Rain Dark | `dark` | `copper-rain` | Fine metallic rain and warm drifting sparks (dark; 2027-inspired) |
+| [`copper-rain-light`](docs/copper-rain-light.md) | Copper Rain Light | `light` | `copper-rain` | Fine metallic rain and warm drifting sparks (light; 2027-inspired) |
+| [`honeycomb-glow-dark`](docs/honeycomb-glow-dark.md) | Honeycomb Glow Dark | `dark` | `honeycomb-glow` | Warm luminous lattice and floating highlights (dark; 2027-inspired) |
+| [`honeycomb-glow-light`](docs/honeycomb-glow-light.md) | Honeycomb Glow Light | `light` | `honeycomb-glow` | Warm luminous lattice and floating highlights (light; 2027-inspired) |
+| [`warm-clay-dark`](docs/warm-clay-dark.md) | Warm Clay Dark | `dark` | `warm-clay` | Tactile earth layers in gentle parallax (dark; 2027-inspired) |
+| [`warm-clay-light`](docs/warm-clay-light.md) | Warm Clay Light | `light` | `warm-clay` | Tactile earth layers in gentle parallax (light; 2027-inspired) |
+| [`velvet-spectrum-dark`](docs/velvet-spectrum-dark.md) | Velvet Spectrum Dark | `dark` | `velvet-spectrum` | Low-light color sweep with scattered glints (dark; 2027-inspired) |
+| [`velvet-spectrum-light`](docs/velvet-spectrum-light.md) | Velvet Spectrum Light | `light` | `velvet-spectrum` | Low-light color sweep with scattered glints (light; 2027-inspired) |

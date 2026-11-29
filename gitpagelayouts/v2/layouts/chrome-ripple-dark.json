@@ -1,0 +1,134 @@
+{
+  "id": "chrome-ripple-dark",
+  "name": "Chrome Ripple Dark",
+  "mode": "dark",
+  "supportsLightAndDarkModes": true,
+  "colors": {
+    "background": "#101820",
+    "primary": "#A5D8E8",
+    "secondary": "#E2B8D5",
+    "text": "#EAF2FA",
+    "textSecondary": "#B8C8D5",
+    "cardBackground": "#262D34",
+    "cardBorder": "#435964",
+    "error": "#FDA4AF",
+    "success": "#86EFAC"
+  },
+  "overrides": {
+    "backgroundEffects": {
+      "enabled": true,
+      "surface": "radial-gradient(ellipse at 75% 12%, #2D2E39 0%, #101820 78%)",
+      "opacity": 1,
+      "animation": {
+        "enabled": true,
+        "speed": 0.5
+      },
+      "parallax": {
+        "enabled": true,
+        "pointer": 12,
+        "scroll": 0.04
+      },
+      "performance": {
+        "mode": "auto"
+      },
+      "accessibility": {
+        "reducedMotion": "static",
+        "showPauseButton": true
+      },
+      "layers": [
+        {
+          "id": "chrome-ripple-waves-1",
+          "kind": "waves",
+          "count": 3,
+          "colors": [
+            "#A5D8E8",
+            "#E2B8D5"
+          ],
+          "opacity": 0.2,
+          "size": {
+            "min": 300,
+            "max": 540
+          },
+          "duration": {
+            "min": 42,
+            "max": 70
+          },
+          "travel": {
+            "x": 18,
+            "y": 4
+          },
+          "position": {
+            "x": 4,
+            "y": -5
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": 9,
+          "depth": 1.1,
+          "seed": 202800
+        },
+        {
+          "id": "chrome-ripple-streaks-2",
+          "kind": "streaks",
+          "count": 7,
+          "colors": [
+            "#A5D8E8"
+          ],
+          "opacity": 0.3,
+          "size": {
+            "min": 2,
+            "max": 5
+          },
+          "duration": {
+            "min": 55,
+            "max": 85
+          },
+          "travel": {
+            "x": -8,
+            "y": 15
+          },
+          "position": {
+            "x": 2,
+            "y": 0
+          },
+          "blur": 0,
+          "glow": 0,
+          "rotation": -18,
+          "depth": 0.55,
+          "seed": 202819,
+          "length": 120
+        },
+        {
+          "id": "chrome-ripple-orbs-3",
+          "kind": "orbs",
+          "count": 2,
+          "colors": [
+            "#E2B8D5"
+          ],
+          "opacity": 0.16,
+          "size": {
+            "min": 180,
+            "max": 300
+          },
+          "duration": {
+            "min": 70,
+            "max": 100
+          },
+          "travel": {
+            "x": 7,
+            "y": -5
+          },
+          "position": {
+            "x": -5,
+            "y": 7
+          },
+          "blur": 55,
+          "glow": 0,
+          "rotation": 0,
+          "depth": 0.35,
+          "seed": 202838
+        }
+      ]
+    }
+  }
+}

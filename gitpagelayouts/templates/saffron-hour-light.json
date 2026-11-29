@@ -1,0 +1,193 @@
+{
+  "id": "saffron-hour-light",
+  "name": "Saffron Hour Light",
+  "author": "Kauan Vidigal",
+  "version": "1.0.0",
+  "mode": "light",
+  "supportsLightAndDarkModes": true,
+  "colors": {
+    "background": "#FFFAEF",
+    "primary": "#956414",
+    "secondary": "#B45321",
+    "text": "#30251F",
+    "textSecondary": "#5B5049",
+    "cardBackground": "#FFFFFF",
+    "cardBorder": "#E2D5C0",
+    "error": "#B91C1C",
+    "success": "#15803D"
+  },
+  "typography": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif",
+    "fontSize": {
+      "small": "0.875rem",
+      "base": "1rem",
+      "medium": "1.125rem",
+      "large": "1.25rem",
+      "xlarge": "2rem"
+    }
+  },
+  "components": {
+    "header": {
+      "height": "80px",
+      "backgroundColor": "#FFFFFF",
+      "borderBottom": "1px solid #E2E8F0"
+    },
+    "footer": {
+      "height": "60px",
+      "backgroundColor": "#FFFFFF",
+      "borderTop": "1px solid #E2E8F0"
+    },
+    "card": {
+      "borderRadius": "16px",
+      "padding": "24px",
+      "boxShadow": "0 18px 50px rgba(15, 23, 42, 0.08)"
+    },
+    "button": {
+      "borderRadius": "12px",
+      "padding": "10px 18px",
+      "border": "1px solid #E2D5C0",
+      "hoverGlow": "0 0 0 3px rgba(149, 100, 20, 0.18)"
+    },
+    "select": {
+      "borderRadius": "12px",
+      "padding": "10px 40px 10px 16px",
+      "border": "1px solid #E2D5C0",
+      "backgroundColor": "#FFFFFF",
+      "textAlign": "center",
+      "iconColor": "#B45321",
+      "hoverBorderColor": "rgba(149, 100, 20, 0.7)",
+      "focusBorderColor": "rgba(149, 100, 20, 0.85)",
+      "focusGlow": "0 0 0 4px rgba(149, 100, 20, 0.18)"
+    },
+    "checkbox": {
+      "width": "20px",
+      "height": "20px",
+      "accentColor": "#956414",
+      "borderColor": "#CBD5E1",
+      "hoverBorderColor": "rgba(8, 145, 178, 0.7)",
+      "checkMarkColor": "#FFFAEF",
+      "borderRadius": "6px"
+    }
+  },
+  "animations": {
+    "enableTypingEffect": false,
+    "enableGlow": false,
+    "transitionDuration": "0.22s"
+  },
+  "backgroundEffects": {
+    "enabled": true,
+    "surface": "radial-gradient(ellipse at 25% 15%, #FFFFFF 0%, #FFFAEF 82%)",
+    "opacity": 1,
+    "animation": {
+      "enabled": true,
+      "speed": 0.55
+    },
+    "parallax": {
+      "enabled": true,
+      "pointer": 14,
+      "scroll": 0.035
+    },
+    "performance": {
+      "mode": "auto"
+    },
+    "accessibility": {
+      "reducedMotion": "static",
+      "showPauseButton": true
+    },
+    "layers": [
+      {
+        "id": "saffron-hour-orbs-1",
+        "kind": "orbs",
+        "count": 6,
+        "colors": [
+          "#956414",
+          "#B45321"
+        ],
+        "opacity": 0.109,
+        "size": {
+          "min": 180,
+          "max": 400
+        },
+        "duration": {
+          "min": 38,
+          "max": 74
+        },
+        "travel": {
+          "x": 12,
+          "y": 12
+        },
+        "position": {
+          "x": 10,
+          "y": -8
+        },
+        "blur": 42,
+        "glow": 0,
+        "rotation": 0,
+        "depth": 0.55,
+        "seed": 11020
+      },
+      {
+        "id": "saffron-hour-waves-2",
+        "kind": "waves",
+        "count": 7,
+        "colors": [
+          "#956414",
+          "#B45321"
+        ],
+        "opacity": 0.143,
+        "size": {
+          "min": 300,
+          "max": 650
+        },
+        "duration": {
+          "min": 40,
+          "max": 80
+        },
+        "travel": {
+          "x": 17,
+          "y": 12
+        },
+        "position": {
+          "x": 33,
+          "y": 5
+        },
+        "blur": 0,
+        "glow": 2,
+        "rotation": 4,
+        "depth": 0.97,
+        "seed": 11039
+      },
+      {
+        "id": "saffron-hour-stars-3",
+        "kind": "stars",
+        "count": 13,
+        "colors": [
+          "#956414",
+          "#B45321"
+        ],
+        "opacity": 0.189,
+        "size": {
+          "min": 1,
+          "max": 3
+        },
+        "duration": {
+          "min": 42,
+          "max": 84
+        },
+        "travel": {
+          "x": 22,
+          "y": -14
+        },
+        "position": {
+          "x": -9,
+          "y": 18
+        },
+        "blur": 0,
+        "glow": 4,
+        "rotation": 0,
+        "depth": 1.39,
+        "seed": 11058
+      }
+    ]
+  }
+}
