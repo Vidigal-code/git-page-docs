@@ -20,6 +20,7 @@ interface SelectionDialogProps {
   selectedId: string;
   onSelect: (id: string) => void;
   onClose: () => void;
+  size?: "compact" | "wide";
   /** Theme CSS variables - required when rendered via portal to body so the dialog inherits them */
   themeVarsStyle?: React.CSSProperties;
 }
@@ -53,6 +54,7 @@ export function SelectionDialog({
   selectedId,
   onSelect,
   onClose,
+  size = "compact",
   themeVarsStyle,
 }: SelectionDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -110,7 +112,7 @@ export function SelectionDialog({
   }
 
   return createPortal(
-    <dialog ref={dialogRef} style={themeVarsStyle} className={styles.dialog} aria-modal="true" aria-label={title}
+    <dialog ref={dialogRef} style={themeVarsStyle} className={size === "wide" ? `${styles.dialog} ${styles.dialogWide}` : styles.dialog} aria-modal="true" aria-label={title}
       onPointerUp={closeOnBackdrop} onCancel={(event) => { event.preventDefault(); event.stopPropagation(); closeDialog(); }}>
       <div className={styles.header}>
         <h2 className={styles.title}>{title}</h2>

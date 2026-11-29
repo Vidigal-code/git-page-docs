@@ -188,10 +188,10 @@ describe("cli entry point", () => {
       expect.objectContaining({ prebuiltDir: path.join(CLI_ROOT, "prebuilt") }),
       { kind: "config-only" },
     );
-    expect(logged).toContain("[gitpagedocs] Iniciando Módulo de IA na CLI...");
+    expect(logged).toContain("[gitpagedocs] Starting AI CLI...");
     expect(logged).toContain("info line");
-    expect(logged.join("\n")).toContain("Páginas no padrão gitpagedocs: overview, usage");
-    expect(logged.join("\n")).toContain("2 arquivos markdown gerados");
+    expect(logged.join("\n")).toContain("GitPageDocs pages: overview, usage");
+    expect(logged.join("\n")).toContain("2 Markdown files generated and linked to the latest version's config.json");
     expect(mocks.printCredits).toHaveBeenCalledTimes(1);
   });
 
@@ -205,8 +205,8 @@ describe("cli entry point", () => {
 
     await runEntry("ai");
 
-    expect(logged).toContain("[gitpagedocs:ai] Nenhum arquivo elegível foi encontrado nos paths informados.");
-    expect(logged.join("\n")).not.toContain("Processo completo");
+    expect(logged).toContain("[gitpagedocs:ai] No eligible files were found in the specified paths.");
+    expect(logged.join("\n")).not.toContain("Generation complete");
     expect(mocks.printCredits).toHaveBeenCalledTimes(1);
   });
 
@@ -220,7 +220,7 @@ describe("cli entry point", () => {
 
     await runEntry("ai");
 
-    expect(logged.join("\n")).toContain("Páginas no padrão gitpagedocs: (nenhuma)");
+    expect(logged.join("\n")).toContain("GitPageDocs pages: (none)");
   });
 
   it("reports a failure and sets a non-zero exit code", async () => {

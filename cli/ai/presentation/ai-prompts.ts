@@ -191,7 +191,7 @@ export async function runAiInteractivePrompt(existingConfig?: AiCliConfig | null
         [
             { value: 'en', label: 'English (en)' },
             { value: 'pt', label: 'Portuguese (pt)' },
-            { value: 'es', label: 'Español (es)' },
+            { value: 'es', label: 'Spanish (es)' },
         ],
         ['en', 'pt', 'es'],
     );

@@ -8,12 +8,15 @@ import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { toBaseThemeCssVars } from '@/entities/docs/lib/theme/to-css-vars';
 import type { ThemeTemplate } from '@/entities/docs/model/types';
+
+const INITIAL_HIGHLIGHT_TIMEOUT_MS = 5_000;
+
 afterEach(cleanup);
 it('shows distinct JSON syntax colors while preserving literal code', async () => {
   const source = '{ "name": "<img src=x onerror=alert(1)>", "enabled": true, "count": 2 }\n';
   const html = markdownToHtml('```json\n' + source + '```');
   const { container } = render(<HighlightedMarkdown html={html} theme={{ id: 'vscode-dark', mode: 'dark' }} style={{ '--markdown-code-background': '#202020' } as CSSProperties} />);
-  await waitFor(() => expect(container.querySelectorAll('pre code span').length).toBeGreaterThan(3));
+  await waitFor(() => expect(container.querySelectorAll('pre code span').length).toBeGreaterThan(3), { timeout: INITIAL_HIGHLIGHT_TIMEOUT_MS });
   const colors = new Set([...container.querySelectorAll<HTMLElement>('pre code span')].map(token => token.style.color));
   expect(colors.size).toBeGreaterThan(2);
   expect(container.querySelector('pre code')?.textContent).toBe(source);

@@ -154,6 +154,31 @@ test("voice dialog remains accessible and selectable in forced colors", async ({
   await expect(voice).toBeFocused();
 });
 
+test("voice dialog expands on desktop and stays within a mobile viewport", async ({ page }, testInfo) => {
+  const desktopViewport = { width: 1280, height: 900 };
+  const mobileViewport = { width: 375, height: 900 };
+  await page.setViewportSize(desktopViewport);
+  const { voice } = await openVoicePanel(page, "matrix-rain-dark");
+  await voice.click();
+  const dialog = page.getByRole("dialog", { name: "Browser voice" });
+  const desktopBounds = await dialog.boundingBox();
+  expect(desktopBounds).not.toBeNull();
+  expect(desktopBounds!.width).toBeGreaterThanOrEqual(600);
+  expect(Math.abs(desktopBounds!.x + desktopBounds!.width / 2 - desktopViewport.width / 2)).toBeLessThanOrEqual(CENTER_TOLERANCE);
+  await dialog.screenshot({ path: testInfo.outputPath("voice-picker-desktop-wide.png") });
+  const lastVoice = dialog.getByRole("button").last();
+  await lastVoice.scrollIntoViewIfNeeded();
+  await expect(lastVoice).toBeInViewport();
+
+  await page.setViewportSize(mobileViewport);
+  const mobileBounds = await dialog.boundingBox();
+  expect(mobileBounds).not.toBeNull();
+  expect(mobileBounds!.width).toBeLessThanOrEqual(340);
+  expect(mobileBounds!.x).toBeGreaterThanOrEqual(0);
+  expect(mobileBounds!.x + mobileBounds!.width).toBeLessThanOrEqual(mobileViewport.width);
+  expect(Math.abs(mobileBounds!.x + mobileBounds!.width / 2 - mobileViewport.width / 2)).toBeLessThanOrEqual(CENTER_TOLERANCE);
+});
+
 test("centers stacked narration controls and contains the voice modal at small viewport sizes", async ({ page }, testInfo) => {
   const { panel, voice } = await openVoicePanel(page, "matrix-paper-light");
   const controls = [

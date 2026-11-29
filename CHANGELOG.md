@@ -3,6 +3,13 @@
 All notable changes to Git Page Docs are documented here. Versions follow semver and count from the
 0.0.1 baseline below.
 
+## 0.0.32 - 2026-11-28 - Wider voice picker on desktop
+
+- Give the browser voice picker more width on desktop while retaining its centered, dimmed dialog and responsive small-screen layout.
+- Validate bundled media before generating versioned pages so missing files fail promptly.
+- Show AI CLI status and generation messages in English.
+- Update packages and documentation to 0.0.32 while preserving earlier documentation versions.
+
 ## 0.0.31 - 2026-11-28 - Mermaid diagrams and responsive reading controls
 
 - Render Mermaid fenced code blocks in documentation pages, focus mode and source-viewer Markdown previews.

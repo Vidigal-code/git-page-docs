@@ -79,7 +79,7 @@ async function main(): Promise<void> {
       await executeHome(context, homeRuntime);
     },
     runAi: async (context) => {
-      console.log("[gitpagedocs] Iniciando Módulo de IA na CLI...");
+      console.log("[gitpagedocs] Starting AI CLI...");
       const safePrebuiltDir =
         typeof context.prebuiltDir === "string"
           ? context.prebuiltDir
@@ -96,16 +96,17 @@ async function main(): Promise<void> {
       });
 
       if (result.summary.scannedFilesCount === 0) {
-        console.log("[gitpagedocs:ai] Nenhum arquivo elegível foi encontrado nos paths informados.");
+        console.log("[gitpagedocs:ai] No eligible files were found in the specified paths.");
         return;
       }
 
       const pages = result.summary.pages ?? [];
       console.log(
-        `\nProcesso completo. Páginas no padrão gitpagedocs: ${pages.join(", ") || "(nenhuma)"}`,
+        `\nGeneration complete. GitPageDocs pages: ${pages.join(", ") || "(none)"}`,
       );
+      const outputCount = result.summary.outputs.length;
       console.log(
-        `[gitpagedocs:ai] ${result.summary.outputs.length} arquivos markdown gerados e conectados ao config.json da versão mais recente.`,
+        `[gitpagedocs:ai] ${outputCount} Markdown ${outputCount === 1 ? "file" : "files"} generated and linked to the latest version's config.json.`,
       );
     },
   });

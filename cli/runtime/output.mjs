@@ -159,10 +159,8 @@ export async function writeConfigOnlyOutput(options) {
     createThemeTemplate,
   });
   await writeVersionConfigs(root, outputDir, artifacts.versionConfigs);
-
-
-  await writeVersionedDocs(root, outputDir, artifacts);
   await writeBundledMediaArtifacts(options);
+  await writeVersionedDocs(root, outputDir, artifacts);
 }
 
 async function writeBundledMediaArtifacts({ root, pkgRoot, outputDir, artifacts }) {

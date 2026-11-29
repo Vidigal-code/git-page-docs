@@ -4,7 +4,7 @@
   position: fixed;
   inset: 0;
   margin: auto;
-  width: min(340px, calc(100% - var(--selection-dialog-gutter) * 2 - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  width: min(var(--selection-dialog-max-width, 340px), calc(100% - var(--selection-dialog-gutter) * 2 - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
   max-height: calc(100dvh - var(--selection-dialog-gutter) * 2 - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   background: var(--card-background, #0f172a);
   color: var(--text, inherit);
@@ -24,6 +24,12 @@
 
 .dialog[open] {
   display: flex;
+}
+
+@media (min-width: 768px) {
+  .dialogWide {
+    --selection-dialog-max-width: 640px;
+  }
 }
 
 .dialog::backdrop {

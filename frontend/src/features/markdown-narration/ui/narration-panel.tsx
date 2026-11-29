@@ -56,6 +56,7 @@ function NarrationVoiceSelector({ controller, labels, closeLabel, id }: Readonly
       {isOpen && (
         <SelectionDialog
           title={labels.narrationVoice}
+          size="wide"
           closeLabel={closeLabel}
           options={options}
           selectedId={controller.voiceUri}

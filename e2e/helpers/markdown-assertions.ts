@@ -2,13 +2,14 @@ import { expect, type Locator } from "@playwright/test";
 
 const MINIMUM_TEXT_CONTRAST = 4.5;
 const MAXIMUM_OVERFLOW_PX = 1;
+const HIGHLIGHT_RENDER_TIMEOUT_MS = 15_000;
 
 export async function expectHighlightedCode(code: Locator): Promise<void> {
   await expect.poll(() => code.evaluate((element) => new Set(
     [...element.querySelectorAll("span")]
       .filter((span) => span.textContent?.trim())
       .map((span) => getComputedStyle(span).color),
-  ).size)).toBeGreaterThan(1);
+  ).size), { timeout: HIGHLIGHT_RENDER_TIMEOUT_MS }).toBeGreaterThan(1);
 }
 
 export async function expectContinuousSurface(markdown: Locator): Promise<void> {

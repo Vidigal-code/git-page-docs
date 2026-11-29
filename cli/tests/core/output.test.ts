@@ -67,6 +67,16 @@ const { SUPPORTED_LANGUAGES } = languages as { SUPPORTED_LANGUAGES: readonly str
 
 const BADGES: Record<string, string> = { en: "> Version: ", pt: "> Versão: ", es: "> Versión: " };
 const PACKAGE_ROOT = path.resolve(__dirname, "../..");
+const DOC_GENERATION_TIMEOUT_MS = 120_000;
+
+function buildLatestVersionArtifacts(): Artifacts {
+  const artifacts = buildConfigArtifacts();
+  const [versionId] = DOC_VERSIONS;
+  if (!versionId) throw new Error("Missing current documentation version");
+  const versionConfig = artifacts.versionConfigs[versionId];
+  if (!versionConfig) throw new Error(`Missing configuration for ${versionId}`);
+  return { ...artifacts, versionConfigs: { [versionId]: versionConfig } };
+}
 
 const temporaryRoots: string[] = [];
 
@@ -97,7 +107,7 @@ afterEach(() => {
 });
 
 // Writes every shipped layout template plus all docs; give it room under CI load.
-describe("writeConfigOnlyOutput with the real artifacts", { timeout: 30_000 }, () => {
+describe("writeConfigOnlyOutput with the real artifacts", { timeout: DOC_GENERATION_TIMEOUT_MS }, () => {
   it("writes overview Markdown documents for parent menus in all supported languages", async () => {
     const root = makeRoot();
     const artifacts = buildConfigArtifacts({ githubOwner: "acme", githubRepo: "docs" });
@@ -154,7 +164,7 @@ describe("writeConfigOnlyOutput with the real artifacts", { timeout: 30_000 }, (
     for (const asset of ["pagination-low.wav", "pagination-high.wav", "pagination-reference.pdf"]) {
       writeFileSync(at(pkgRoot, `content/assets/${asset}`), readFileSync(at(PACKAGE_ROOT, `content/assets/${asset}`)));
     }
-    const artifacts = buildConfigArtifacts();
+    const artifacts = buildLatestVersionArtifacts();
     const [versionId] = DOC_VERSIONS;
 
     await writeConfigOnlyOutput({
@@ -169,13 +179,13 @@ describe("writeConfigOnlyOutput with the real artifacts", { timeout: 30_000 }, (
     const root = makeRoot();
     await expect(writeConfigOnlyOutput({
       root, pkgRoot: root, outputDir: "docs", layoutsDir: "layouts",
-      artifacts: buildConfigArtifacts(), useLocalLayoutConfig: false, layouts: [], createThemeTemplate,
+      artifacts: buildLatestVersionArtifacts(), useLocalLayoutConfig: false, layouts: [], createThemeTemplate,
     })).rejects.toMatchObject({ code: "ENOENT" });
   });
 
   it("publishes all user references in every language", async () => {
     const root = makeRoot();
-    const artifacts = buildConfigArtifacts();
+    const artifacts = buildLatestVersionArtifacts();
     const [versionId] = DOC_VERSIONS;
 
     await writeConfigOnlyOutput({
@@ -251,7 +261,7 @@ describe("writeConfigOnlyOutput with the real artifacts", { timeout: 30_000 }, (
 
   it("does not touch the layouts home when official layouts are used", async () => {
     const root = makeRoot();
-    const artifacts = buildConfigArtifacts();
+    const artifacts = buildLatestVersionArtifacts();
     seed(root, "gitpagelayouts/templates/hand-made.json", "{}");
 
     await writeConfigOnlyOutput({

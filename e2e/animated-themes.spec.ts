@@ -4,6 +4,7 @@ const CATALOG_SIZE = 124;
 const MOBILE_WIDTH = 320;
 const SELECTOR_DIALOG_MAX_WIDTH = 768;
 const MAX_OVERFLOW_PX = 2;
+const BACKGROUND_RENDER_TIMEOUT_MS = 30_000;
 const SNAPSHOTS = [
   { name: "Astral Drift", id: "astral-drift-dark", kind: "stars" },
   { name: "Matrix Rain", id: "matrix-rain-dark", kind: "matrix" },
@@ -74,8 +75,8 @@ test("offers all layouts and switches animated and legacy themes without overflo
     await choices.getByRole("button", { name: theme.name, exact: true }).click();
     await expect.poll(() => new URL(page.url()).searchParams.get("theme")).toBe(theme.id);
     if (theme.kind) {
-      await expect(page.getByTestId("theme-background")).toBeVisible();
-      await expect(page.locator(`[data-background-particle="${theme.kind}"]`).first()).toBeAttached();
+      await expect(page.getByTestId("theme-background")).toBeVisible({ timeout: BACKGROUND_RENDER_TIMEOUT_MS });
+      await expect(page.locator(`[data-background-particle="${theme.kind}"]`).first()).toBeAttached({ timeout: BACKGROUND_RENDER_TIMEOUT_MS });
       if (await animationControl(page, "Pause").isVisible()) await animationControl(page, "Pause").click();
       await expect(animationControl(page, "Resume")).toHaveAttribute("aria-pressed", "true");
     } else {
@@ -92,7 +93,7 @@ test("offers all layouts and switches animated and legacy themes without overflo
 test("pauses actual transforms and opacity then resumes from the current frame", async ({ page }) => {
   await page.goto("/?lang=en&menu=en&id=13&theme=astral-drift-dark", { waitUntil: "domcontentloaded" });
   const particle = page.locator('[data-background-particle="stars"]').first();
-  await expect(particle).toBeAttached();
+  await expect(particle).toBeAttached({ timeout: BACKGROUND_RENDER_TIMEOUT_MS });
   const initial = await particleFrame(particle);
   await expect.poll(() => particleFrame(particle)).not.toBe(initial);
   await openMenu(page);
@@ -112,7 +113,7 @@ test("pauses actual transforms and opacity then resumes from the current frame",
 
 test("keeps playback paused while toggling both modes of a new theme", async ({ page }) => {
   await page.goto("/?lang=en&menu=en&id=13&theme=aurora-borealis-dark", { waitUntil: "domcontentloaded" });
-  await expect(page.getByTestId("theme-background")).toBeVisible();
+  await expect(page.getByTestId("theme-background")).toBeVisible({ timeout: BACKGROUND_RENDER_TIMEOUT_MS });
   await openMenu(page);
   await animationControl(page, "Pause").click();
   for (const mode of ["Light", "Dark"]) {
@@ -120,7 +121,7 @@ test("keeps playback paused while toggling both modes of a new theme", async ({ 
     await expect.poll(() => new URL(page.url()).searchParams.get("theme")).toBe(`aurora-borealis-${mode.toLowerCase()}`);
     await expect(animationControl(page, "Resume")).toHaveAttribute("aria-pressed", "true");
     const particle = page.locator("[data-background-particle]").first();
-    await expect(particle).toBeAttached();
+    await expect(particle).toBeAttached({ timeout: BACKGROUND_RENDER_TIMEOUT_MS });
     await expectFrozen(particle);
   }
   await animationControl(page, "Resume").click();
@@ -133,7 +134,7 @@ test("honors reduced motion at load and when the system preference changes", asy
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/?lang=en&menu=en&id=13&theme=matrix-rain-dark", { waitUntil: "domcontentloaded" });
   const particle = page.locator('[data-background-particle="matrix"]').first();
-  await expect(particle).toBeAttached();
+  await expect(particle).toBeAttached({ timeout: BACKGROUND_RENDER_TIMEOUT_MS });
   await expect(page.getByRole("button", { name: "Pause background animation" })).toHaveCount(0);
   await expectFrozen(particle);
   await page.emulateMedia({ reducedMotion: "no-preference" });

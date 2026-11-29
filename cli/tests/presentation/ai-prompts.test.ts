@@ -181,7 +181,11 @@ describe("runAiInteractivePrompt", () => {
     expect(textCall(3).validate?.("p")).toBeUndefined();
     expect(clack.askMultiSelect).toHaveBeenCalledWith(
       "Documentation languages to generate:",
-      expect.any(Array),
+      [
+        { value: "en", label: "English (en)" },
+        { value: "pt", label: "Portuguese (pt)" },
+        { value: "es", label: "Spanish (es)" },
+      ],
       ["en", "pt", "es"],
     );
   });
