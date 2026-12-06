@@ -41,7 +41,7 @@ Fresh mint greens on a clean light canvas
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "mint-light" } }
+{ "site": { "defaultTheme": "mint-light" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=mint-light`.

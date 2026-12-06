@@ -46,15 +46,15 @@ Consulte **Referência da CLI** para comandos, flags, exemplos e compatibilidade
 
 | Tipo | Chave config | Descrição |
 |------|--------------|-----------|
-| Markdown | `routes-md` | Arquivos .md com `path` por idioma |
-| HTML | `routes-html` | `path` local ou `url` externa |
-| Vídeo | `routes-video` | `video.pathVideo`, `video.videoType` |
-| Áudio | `routes-audio` | `audio.pathAudio`, `audio.audioType` |
-| PDF | `routes-pdf` | `pdf.pathPdf` por idioma; prévia nativa e download |
+| Markdown | `routesMd` | Arquivos .md com `path` por idioma |
+| HTML | `routesHtml` | `path` local ou `url` externa |
+| Vídeo | `routesVideo` | `video.pathVideo`, `video.videoType` |
+| Áudio | `routesAudio` | `audio.pathAudio`, `audio.audioType` |
+| PDF | `routesPdf` | `pdf.pathPdf` por idioma; prévia nativa e download |
 
 ## Visualizador de código fonte
 
-O config da versão pode renderizar um container **Código fonte** via `routes-source-viewer` e `menus-header-source-viewer`. O viewer lê a árvore do repositório no GitHub em tempo de execução e aplica o tema atual da documentação.
+O config da versão pode renderizar um container **Código fonte** via `routesSourceViewer` e `menusHeaderSourceViewer`. O viewer lê a árvore do repositório no GitHub em tempo de execução e aplica o tema atual da documentação.
 
 Desde a 0.0.27, o painel principal de Código fonte tem altura máxima de 70% da altura dinâmica da janela. Listas extensas de diretórios, prévias do README e conteúdos de arquivos rolam dentro desse painel; a barra lateral mantém sua própria área de rolagem. O código preserva a rolagem horizontal para linhas longas. Esse comportamento vale para rotas source-viewer configuradas e não adiciona uma rota automaticamente.
 
@@ -62,7 +62,7 @@ Desde a 0.0.30, Código fonte reconhece arquivos UTF-16LE e UTF-16BE com marca d
 
 A árvore de arquivos permite rolagem horizontal e vertical e mostra os nomes completos de arquivos e pastas. Clicar na linha de uma pasta expande ou recolhe seus itens sem trocar o arquivo aberto nem o endereço atual. A listagem central, os caminhos de navegação e os resultados de pastas filtrados continuam permitindo navegar pelos diretórios.
 
-- Árvore do repositório a partir de `source-viewer-path`; a branch padrão é `main`
+- Árvore do repositório a partir de `sourceViewerPath`; a branch padrão é `main`
 - Navegação por pastas e filtro de arquivos
 - Listagem de diretórios no estilo GitHub
 - Renderização de código com números de linha
@@ -74,8 +74,8 @@ O navegador usa cabeçalho do repositório, branch, trilha do caminho e tabela d
 ## Chaves de config (site)
 
 - `name`, `defaultLanguage`
-- `docsVersion`, `rendering`, `ThemeDefault`, `ThemeModeDefault`
-- `ProjectLink`, `layoutsConfigPathOficial`, `layoutsConfigPath`
+- `docsVersion`, `rendering`, `defaultTheme`, `defaultThemeMode`
+- `ProjectLink`, `layoutsConfigPathOfficial`, `layoutsConfigPath`
 - Idiomas: `site.languages` (liga/desliga cada um); textos da UI: `gitpagedocs/langs/<lang>.json`
 
 ## Reprodução de midia (um som por vez)
@@ -91,12 +91,12 @@ Para mostrar um vídeo sem som enquanto o rádio ou uma trilha de áudio o expli
 
 ## Assistente de IA
 
-Os docs trazem um assistente de IA em duas superfícies: um **chat drawer** dentro dos docs (botão de chat de IA na barra lateral, ativado por `site.AiChatEnabled`) e uma página **console `/ai`** dedicada.
+Os docs trazem um assistente de IA em duas superfícies: um **chat drawer** dentro dos docs (botão de chat de IA na barra lateral, ativado por `site.aiChatEnabled`) e uma página **console `/ai`** dedicada.
 
 - **14 provedores** em um único core compartilhado: OpenAI, Anthropic, Gemini, OpenRouter, Ollama, Azure OpenAI, Mistral, DeepSeek, Cohere, Groq, xAI, Together, Fireworks, Perplexity.
 - **Escolha de modelo** — a partir do catálogo de cada provedor (`gitpagedocs models <provedor>`); um id de modelo salvo que o provedor aposentou é trocado pelo padrão do provedor automaticamente.
 - **Criptografia em repouso** — sua chave de API e selada com AES-256-GCM atras de uma **senha local** e nunca fica em texto puro nem em logs.
-- **Bloqueio por inatividade** — o chat drawer se bloqueia sozinho após `site.AiChatAutoLockSeconds` segundos sem uso (padrão 30, `0` desativa): um modal centralizado com contagem regressiva, no seu idioma, permite cancelar ou bloquear agora, e desbloquear pede a senha de novo.
+- **Bloqueio por inatividade** — o chat drawer se bloqueia sozinho após `site.aiChatAutoLockSeconds` segundos sem uso (padrão 30, `0` desativa): um modal centralizado com contagem regressiva, no seu idioma, permite cancelar ou bloquear agora, e desbloquear pede a senha de novo.
 - **Provedores resilientes** — erros transitórios do provedor são repetidos (3 tentativas) e uma falha final vira uma mensagem simples terminando em "Tente novamente!".
 - **Geração de documentação com IA** — `gitpagedocs ai` varre os caminhos escolhidos e escreve markdown multilíngue (pt/en/es); reutilizável via `.gitpagedocsconfig`, que guarda só as configurações: a chave de API vem da variável de ambiente do provedor ou de um prompt mascarado, fica em memória só naquela execução e nunca é salva. `gitpagedocs chat` leva o mesmo assistente ao terminal.
 

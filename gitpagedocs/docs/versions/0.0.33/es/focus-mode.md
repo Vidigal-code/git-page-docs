@@ -1,8 +1,8 @@
 # Modo foco
 
-El modo foco abre el documento Markdown actual en un diálogo de lectura. Actívalo con `site.FocusMode`; el control solo está disponible para una página Markdown real. `site.icons.FocusMode` cambia la apariencia de icono/texto y no activa ni desactiva la función.
+El modo foco abre el documento Markdown actual en un diálogo de lectura. Actívalo con `site.focusMode.enabled`; el control solo está disponible para una página Markdown real. `site.icons.focusMode` cambia la apariencia de icono/texto y no activa ni desactiva la función.
 
-El icono predeterminado del modo foco es `LuScanEye`, un ojo dentro de un marco que identifica la lectura enfocada y se distingue del icono de expansión de pantalla completa. El botón conserva su nombre accesible traducido. Los iconos personalizados existentes y los controles de texto con `reactIcon: false` siguen disponibles; el cambio del valor predeterminado no sustituye una personalización explícita de `site.icons.FocusMode.tag`.
+El icono predeterminado del modo foco es `LuScanEye`, un ojo dentro de un marco que identifica la lectura enfocada y se distingue del icono de expansión de pantalla completa. El botón conserva su nombre accesible traducido. Los iconos personalizados existentes y los controles de texto con `reactIcon: false` siguen disponibles; el cambio del valor predeterminado no sustituye una personalización explícita de `site.icons.focusMode.tag`.
 
 ## Configurar los controles
 
@@ -11,7 +11,7 @@ Combina este fragmento con `gitpagedocs/config.json`:
 ```json
 {
   "site": {
-    "FocusMode": true,
+    "focusMode": { "enabled": true },
     "focusMode": {
       "copyEnabled": true,
       "downloadEnabled": true,
@@ -31,7 +31,7 @@ Cada opción tiene valor predeterminado `true`; `false` oculta la acción o el g
 - `sectionNavigationEnabled` controla los cuatro botones de sección; `documentNavigationEnabled` controla los cuatro botones de documento. Las direcciones no disponibles quedan desactivadas en los extremos.
 - Se omiten documentos sin traducción en el idioma activo, destinos que no son Markdown y páginas sin permiso.
 - Cambiar de documento mantiene abierto el diálogo y vuelve a la primera sección. Los contadores de sección/documento muestran la posición actual.
-- `site.ActiveNavigation` controla la navegación rápida; no desactiva la navegación de documentos en modo foco.
+- `site.activeNavigation` controla la navegación rápida; no desactiva la navegación de documentos en modo foco.
 
 ## Copiar y descargar
 

@@ -1,8 +1,9 @@
 import { expect, it } from "vitest";
+import { ROUTE_LIST_KEY } from "@gitpagedocs/tools/config-format";
 type ContentType = "md" | "html" | "video" | "audio" | "pdf";
 interface PaginatedRoute { id: number; pagination?: { items: { routeId: number }[] } }
 interface ComposedPage { id: number; blocks: { type: ContentType; routeId: number }[] }
-type VersionConfig = Record<`routes-${ContentType}`, PaginatedRoute[]> & { pages: ComposedPage[] };
+type VersionConfig = Record<(typeof ROUTE_LIST_KEY)[ContentType], PaginatedRoute[]> & { pages: ComposedPage[] };
 interface SiteConfig {
   containerPagination: { labels: { next: Record<string, string> } };
   markdownMarkers: { enabled: boolean };
@@ -28,7 +29,7 @@ it("includes a working page with independent paginated containers for all five f
   const example = config.pages.find(page => page.id === 50);
   expect(example?.blocks.map(block => block.type)).toEqual(["md", "html", "video", "audio", "pdf"]);
   for (const block of example?.blocks ?? []) {
-    const routes = config[`routes-${block.type}`];
+    const routes = config[ROUTE_LIST_KEY[block.type]];
     const owner = routes.find(route => route.id === block.routeId);
     expect(owner?.pagination?.items.length).toBeGreaterThanOrEqual(2);
     for (const item of owner?.pagination?.items ?? []) expect(routes.some(route => route.id === item.routeId)).toBe(true);

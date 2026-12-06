@@ -177,7 +177,7 @@ The following object is the template's top-level `backgroundEffects`. Customize 
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "kinetic-ink-dark" } }
+{ "site": { "defaultTheme": "kinetic-ink-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=kinetic-ink-dark`.

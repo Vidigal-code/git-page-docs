@@ -50,7 +50,7 @@ interface AudioRoute extends Route {
 
 interface MenuLang {
   title: string;
-  "path-click"?: string;
+  pathClick?: string;
 }
 
 interface MenuEntry {
@@ -63,18 +63,18 @@ interface MenuEntry {
 
 interface VersionConfig {
   auth: { accessKeys: Record<string, string>; providers: Array<{ type: string }> };
-  "routes-md": Route[];
-  "routes-source-viewer": Route[];
-  "routes-html": Route[];
-  "routes-video": Route[];
-  "routes-audio": AudioRoute[];
-  "routes-pdf": Route[];
-  "menus-header-md": MenuEntry[];
-  "menus-header-source-viewer": MenuEntry[];
-  "menus-header-html": MenuEntry[];
-  "menus-header-video": MenuEntry[];
-  "menus-header-audio": MenuEntry[];
-  "menus-header-pdf": MenuEntry[];
+  routesMd: Route[];
+  routesSourceViewer: Route[];
+  routesHtml: Route[];
+  routesVideo: Route[];
+  routesAudio: AudioRoute[];
+  routesPdf: Route[];
+  menusHeaderMd: MenuEntry[];
+  menusHeaderSourceViewer: MenuEntry[];
+  menusHeaderHtml: MenuEntry[];
+  menusHeaderVideo: MenuEntry[];
+  menusHeaderAudio: MenuEntry[];
+  menusHeaderPdf: MenuEntry[];
   hierarchyPage: Record<string, number>;
   hierarchyMenu: Record<string, number>;
 }
@@ -115,7 +115,7 @@ interface LanguageBundle {
 }
 
 interface Artifacts {
-  rootConfig: { site: Record<string, unknown>; VersionControl: { versions: Array<Record<string, unknown>> } };
+  rootConfig: { site: Record<string, unknown>; versionControl: { versions: Array<Record<string, unknown>> } };
   languageBundles: Record<string, LanguageBundle>;
   layoutsConfig: { layouts: Layout[] };
   docs: Record<string, Record<string, string>>;
@@ -187,7 +187,7 @@ describe("buildConfigArtifacts", () => {
     const config = artifacts.versionConfigs[versionId];
     const expectedPath = `gitpagedocs/docs/versions/${versionId}/en/gitpagedocs-project-guide.pdf`;
 
-    expect(config["routes-pdf"]).toEqual([
+    expect(config.routesPdf).toEqual([
       expect.objectContaining({ id: 23, pdf: { pathPdf: { en: expectedPath, pt: expectedPath, es: expectedPath } } }),
       expect.objectContaining({ id: 55, pdf: { pathPdf: {
         en: `gitpagedocs/docs/versions/${versionId}/en/pagination-reference.pdf`,
@@ -195,8 +195,8 @@ describe("buildConfigArtifacts", () => {
         es: `gitpagedocs/docs/versions/${versionId}/en/pagination-reference.pdf`,
       } } }),
     ]);
-    expect(config["menus-header-pdf"]).toEqual([
-      expect.objectContaining({ id: 23, en: expect.objectContaining({ "path-click": "page:23" }) }),
+    expect(config.menusHeaderPdf).toEqual([
+      expect.objectContaining({ id: 23, en: expect.objectContaining({ pathClick: "page:23" }) }),
     ]);
     expect(artifacts.rootConfig.site.pdf).toEqual({
       enabled: true, previewEnabled: true, downloadEnabled: true, openInNewTabEnabled: true,
@@ -206,9 +206,9 @@ describe("buildConfigArtifacts", () => {
   it("assembles root config, language bundles, layouts, docs and one config per doc version", () => {
     const artifacts = buildConfigArtifacts();
 
-    expect(artifacts.rootConfig.site.layoutsConfigPathOficial).toBe(true);
-    expect(artifacts.rootConfig.site.layoutsConfigPathOficialUrl).toBe(OFFICIAL_LAYOUTS_CONFIG_URL);
-    expect(artifacts.rootConfig.site.layoutsConfigPathTemplatesOficial).toBe(OFFICIAL_LAYOUTS_TEMPLATES_URL);
+    expect(artifacts.rootConfig.site.layoutsConfigPathOfficial).toBe(true);
+    expect(artifacts.rootConfig.site.layoutsConfigPathOfficialUrl).toBe(OFFICIAL_LAYOUTS_CONFIG_URL);
+    expect(artifacts.rootConfig.site.layoutsConfigPathTemplatesOfficial).toBe(OFFICIAL_LAYOUTS_TEMPLATES_URL);
     expect(artifacts.rootConfig.site.layoutsConfigPath).toBe("");
     expect(artifacts.rootConfig.site.layoutsConfigPathTemplates).toBe("");
     expect(Object.keys(artifacts.languageBundles)).toEqual([...SUPPORTED_LANGUAGES]);
@@ -226,8 +226,8 @@ describe("buildConfigArtifacts", () => {
       githubRepo: "docs",
     });
 
-    expect(artifacts.rootConfig.site.layoutsConfigPathOficial).toBe(false);
-    expect(artifacts.rootConfig.site.layoutsConfigPathOficialUrl).toBe("");
+    expect(artifacts.rootConfig.site.layoutsConfigPathOfficial).toBe(false);
+    expect(artifacts.rootConfig.site.layoutsConfigPathOfficialUrl).toBe("");
     expect(artifacts.rootConfig.site.layoutsConfigPath).toBe(
       "https://github.com/acme/docs/blob/HEAD/meus-temas/config.json",
     );
@@ -236,7 +236,7 @@ describe("buildConfigArtifacts", () => {
     );
     expect(artifacts.rootConfig.site.rendering).toBe("https://acme.github.io/docs/");
     for (const versionConfig of Object.values(artifacts.versionConfigs)) {
-      expect(versionConfig["routes-source-viewer"][0]["source-viewer-path"]).toBe("https://github.com/acme/docs/tree/HEAD");
+      expect(versionConfig.routesSourceViewer[0].sourceViewerPath).toBe("https://github.com/acme/docs/tree/HEAD");
     }
   });
 });
@@ -244,21 +244,21 @@ describe("buildConfigArtifacts", () => {
 describe("buildRootConfig", () => {
   it("lists one version entry per doc version pointing at the official repository", () => {
     const config = buildRootConfig();
-    const entries = config.VersionControl.versions;
+    const entries = config.versionControl.versions;
 
     expect(entries.map((entry) => entry.id)).toEqual([...DOC_VERSIONS]);
     const [entry] = entries;
     expect(entry.path).toBe(`gitpagedocs/docs/versions/${String(entry.id)}/config.json`);
-    expect(entry.PathConfig).toBe(entry.path);
-    expect(entry.ProjectLink).toBe(DEFAULT_PROJECT_LINK);
-    expect(entry["source-viewer"]).toBe(true);
-    expect(entry["source-viewer-path"]).toBe(`${DEFAULT_PROJECT_LINK}/tree/main`);
+    expect(entry).not.toHaveProperty("configPath");
+    expect(entry.projectLink).toBe(DEFAULT_PROJECT_LINK);
+    expect(entry.sourceViewer).toBe(true);
+    expect(entry.sourceViewerPath).toBe(`${DEFAULT_PROJECT_LINK}/tree/main`);
 
-    expect(config.site.ProjectLink).toBe(DEFAULT_PROJECT_LINK);
-    expect(config.site.FooterLinkUrl).toBe(DEFAULT_PROJECT_LINK);
+    expect(config.site.projectLink).toBe(DEFAULT_PROJECT_LINK);
+    expect(config.site.footerLinkUrl).toBe(DEFAULT_PROJECT_LINK);
     expect(config.site.rendering).toBe(DEFAULT_RENDERING_URL);
     expect(config.site.repositorySearchHome).toBe(true);
-    expect(config.site.AiChatEnabled).toBe(true);
+    expect(config.site.aiChatEnabled).toBe(true);
     expect(config.site.docsAccess).toEqual({ enabled: false, publicKey: "" });
     expect(config.site.languages).toEqual({ en: true, pt: true, es: true });
     expect(config.site.defaultLanguage).toBe("en");
@@ -267,10 +267,10 @@ describe("buildRootConfig", () => {
   it("derives project, rendering and source-viewer links from owner and repo", () => {
     const config = buildRootConfig({ githubOwner: "acme", githubRepo: "docs" });
 
-    expect(config.site.ProjectLink).toBe("https://github.com/acme/docs");
-    expect(config.site.FooterLinkUrl).toBe("https://github.com/acme/docs");
+    expect(config.site.projectLink).toBe("https://github.com/acme/docs");
+    expect(config.site.footerLinkUrl).toBe("https://github.com/acme/docs");
     expect(config.site.rendering).toBe("https://acme.github.io/docs/");
-    expect(config.VersionControl.versions[0]["source-viewer-path"]).toBe("https://github.com/acme/docs/tree/HEAD");
+    expect(config.versionControl.versions[0].sourceViewerPath).toBe("https://github.com/acme/docs/tree/HEAD");
   });
 
   it("uses the supplied language toggles verbatim", () => {
@@ -281,7 +281,7 @@ describe("buildRootConfig", () => {
 
 describe("buildVersionConfig", () => {
   it("preserves accents in localized page audio titles", () => {
-    const route = buildVersionConfig("0.0.11")["routes-md"].find((entry) => entry.id === 2);
+    const route = buildVersionConfig("0.0.11").routesMd.find((entry) => entry.id === 2);
     expect(route?.audio).toMatchObject({
       tracks: [{ title: { pt: "Música página 2", en: "Page 2 music", es: "Música página 2" } }],
     });
@@ -292,7 +292,7 @@ describe("buildVersionConfig", () => {
 
   it("builds a markdown route per language with the demo protections on the official scaffold", () => {
     const config = buildVersionConfig(versionId);
-    const md = config["routes-md"];
+    const md = config.routesMd;
 
     expect(md.map((route) => route.id)).toEqual([1, 2, 3, 4, 5, 6, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 51]);
     for (const route of md) {
@@ -305,20 +305,20 @@ describe("buildVersionConfig", () => {
     expect(md[0].audio).toBeUndefined();
     expect(md[2].authorization).toEqual({ requiredRoles: ["maintainer"] });
     expect(md[5].authorization).toEqual({
-      accessKeyId: "docs-key",
+      accessKeyId: "docsKey",
       requiredRoles: ["maintainer"],
       requireExternalAuth: true,
       allowedProviders: EXTERNAL_PROVIDERS,
     });
     expect(md[0].authorization).toBeUndefined();
-    expect(config.auth.accessKeys["docs-key"]).toBe("open-gitpagedocs-docs");
+    expect(config.auth.accessKeys.docsKey).toBe("open-gitpagedocs-docs");
     expect(config.auth.providers.map((provider) => provider.type)).toEqual(EXTERNAL_PROVIDERS);
   });
 
   it("builds video, audio and source-viewer routes plus the matching header menus", () => {
     const config = buildVersionConfig(versionId);
 
-    const video = config["routes-video"];
+    const video = config.routesVideo;
     expect(video.map((route) => route.id)).toEqual([5, 8, 9, 10, 11, 53, 63]);
     const videoRoute = (id: number) => {
       const found = video.find((route) => route.id === id);
@@ -336,34 +336,34 @@ describe("buildVersionConfig", () => {
     // Page 5 (Introduction to Git) shows the public video in a video container above its markdown.
     expect(videoRoute(5).video?.pathVideo.en).toBe(VIDEO_IDS[3]);
     expect(videoRoute(5).authorization).toBeUndefined();
-    const introductionMd = config["routes-md"].find((route) => route.id === 5);
+    const introductionMd = config.routesMd.find((route) => route.id === 5);
     const pageOrder = introductionMd?.hierarchyPage as Record<string, number> | undefined;
     expect(pageOrder?.video).toBeLessThan(pageOrder?.md ?? 0);
-    expect(config["menus-header-video"].map((item) => item.id)).toEqual([8, 9, 10, 11]);
+    expect(config.menusHeaderVideo.map((item) => item.id)).toEqual([8, 9, 10, 11]);
 
-    const [audio] = config["routes-audio"];
+    const [audio] = config.routesAudio;
     expect(audio.id).toBe(AUDIO_META_ID12.id);
     expect(audio.title).toEqual(AUDIO_META_ID12.title);
     expect(audio.audio.pathAudio.en).toBe(AUDIO_IDS[0]);
     expect(audio.video).toBeUndefined();
 
-    const [viewer] = config["routes-source-viewer"];
+    const [viewer] = config.routesSourceViewer;
     expect(viewer.id).toBe(SOURCE_VIEWER_META.id);
-    expect(viewer["source-viewer"]).toBe(true);
-    expect(viewer["source-viewer-path"]).toBe(`${DEFAULT_PROJECT_LINK}/tree/main`);
+    expect(viewer.sourceViewer).toBe(true);
+    expect(viewer.sourceViewerPath).toBe(`${DEFAULT_PROJECT_LINK}/tree/main`);
     expect(viewer.path).toBeUndefined();
-    expect(config["routes-html"][0]).toMatchObject({ id: 29, path: { en: `${base}/en/doom.html` } });
+    expect(config.routesHtml[0]).toMatchObject({ id: 29, path: { en: `${base}/en/doom.html` } });
 
-    expect(config["menus-header-html"][0]).toMatchObject({ id: 29, en: { "path-click": `${base}/en/doom.html` } });
-    expect(config["menus-header-md"].map((entry) => entry.id)).toEqual([1, 2, 1000, 1100, 1200]);
-    expect(config["menus-header-md"][0].en["path-click"]).toBe(`${base}/en/${ROUTE_PATHS[1].en}`);
-    expect(config["menus-header-video"].map((entry) => entry.id)).toEqual([8, 9, 10, 11]);
-    expect(config["menus-header-video"][0].en["path-click"]).toBe("page:8");
-    expect(config["menus-header-video"][0].pt.title.endsWith("...")).toBe(true);
-    expect(config["menus-header-audio"][0]).toMatchObject({ id: AUDIO_META_ID12.id, en: { "path-click": `page:${AUDIO_META_ID12.id}` } });
-    expect(config["menus-header-source-viewer"][0]).toMatchObject({
+    expect(config.menusHeaderHtml[0]).toMatchObject({ id: 29, en: { pathClick: `${base}/en/doom.html` } });
+    expect(config.menusHeaderMd.map((entry) => entry.id)).toEqual([1, 2, 1000, 1100, 1200]);
+    expect(config.menusHeaderMd[0].en.pathClick).toBe(`${base}/en/${ROUTE_PATHS[1].en}`);
+    expect(config.menusHeaderVideo.map((entry) => entry.id)).toEqual([8, 9, 10, 11]);
+    expect(config.menusHeaderVideo[0].en.pathClick).toBe("page:8");
+    expect(config.menusHeaderVideo[0].pt.title.endsWith("...")).toBe(true);
+    expect(config.menusHeaderAudio[0]).toMatchObject({ id: AUDIO_META_ID12.id, en: { pathClick: `page:${AUDIO_META_ID12.id}` } });
+    expect(config.menusHeaderSourceViewer[0]).toMatchObject({
       id: SOURCE_VIEWER_META.id,
-      es: { title: SOURCE_VIEWER_META.titles.es, "path-click": `page:${SOURCE_VIEWER_META.id}` },
+      es: { title: SOURCE_VIEWER_META.titles.es, pathClick: `page:${SOURCE_VIEWER_META.id}` },
     });
     expect(config.hierarchyPage).toEqual(DEFAULT_HIERARCHY);
     expect(config.hierarchyMenu).toEqual(DEFAULT_HIERARCHY);
@@ -372,11 +372,11 @@ describe("buildVersionConfig", () => {
   it("keeps user sites public and points their source viewer at the HEAD ref", () => {
     const config = buildVersionConfig(versionId, { githubOwner: "acme", githubRepo: "docs" });
 
-    for (const route of [...config["routes-md"], ...config["routes-video"]]) {
+    for (const route of [...config.routesMd, ...config.routesVideo]) {
       expect(route.authorization).toBeUndefined();
     }
-    expect(config["routes-md"][1].audio).toEqual(PAGE2_AUDIO);
-    expect(config["routes-source-viewer"][0]["source-viewer-path"]).toBe("https://github.com/acme/docs/tree/HEAD");
+    expect(config.routesMd[1].audio).toEqual(PAGE2_AUDIO);
+    expect(config.routesSourceViewer[0].sourceViewerPath).toBe("https://github.com/acme/docs/tree/HEAD");
   });
 });
 
@@ -394,9 +394,9 @@ describe("route builders", () => {
     expect(route.description).toEqual({ pt: "Descrição da página", en: "Page description", es: "Descripción da página".replace("da", "de la") });
     expect(route.fullscreenEnabled).toBe(true);
     expect(route.titlePosition).toBe("center");
-    expect(route.RouteguideBrand).toBe(true);
-    expect(route.RouteGuideSpeciFicbrand).toEqual([]);
-    expect(route.RouteGuideTags).toEqual(["h1", "h2", "h3"]);
+    expect(route.routeGuideBrand).toBe(true);
+    expect(route.routeGuideSpecificBrand).toEqual([]);
+    expect(route.routeGuideTags).toEqual(["h1", "h2", "h3"]);
     expect(route).not.toHaveProperty("audio");
     expect(route).not.toHaveProperty("authorization");
     expect(route.container).toBeUndefined();
@@ -406,7 +406,7 @@ describe("route builders", () => {
       container: "wide",
       audio: { enabled: true },
       authorization: { requiredRoles: ["dev"] },
-      RouteguideBrand: false,
+      routeGuideBrand: false,
     });
     expect(custom.title).toEqual(titles);
     expect(custom.description).toEqual(descriptions);
@@ -414,7 +414,7 @@ describe("route builders", () => {
     expect(custom.container).toBe("wide");
     expect(custom.audio).toEqual({ enabled: true });
     expect(custom.authorization).toEqual({ requiredRoles: ["dev"] });
-    expect(custom.RouteguideBrand).toBe(false);
+    expect(custom.routeGuideBrand).toBe(false);
   });
 
   it("buildHtmlRoute is a markdown route copy", () => {
@@ -466,14 +466,14 @@ describe("route builders", () => {
   it("buildSourceViewerRoute has no path, disables fullscreen and the brand guide, and carries the viewer link", () => {
     const route = buildSourceViewerRoute(7, "https://github.com/acme/docs/tree/HEAD", titles, descriptions, {
       fullscreenEnabled: true,
-      RouteguideBrand: true,
+      routeGuideBrand: true,
       titlePosition: "right",
     });
     expect(route).not.toHaveProperty("path");
-    expect(route["source-viewer"]).toBe(true);
-    expect(route["source-viewer-path"]).toBe("https://github.com/acme/docs/tree/HEAD");
+    expect(route.sourceViewer).toBe(true);
+    expect(route.sourceViewerPath).toBe("https://github.com/acme/docs/tree/HEAD");
     expect(route.fullscreenEnabled).toBe(false);
-    expect(route.RouteguideBrand).toBe(false);
+    expect(route.routeGuideBrand).toBe(false);
     expect(route.titlePosition).toBe("right");
     expect(route.title).toEqual(titles);
   });

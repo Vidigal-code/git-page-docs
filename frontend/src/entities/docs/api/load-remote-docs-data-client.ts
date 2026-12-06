@@ -5,6 +5,7 @@ import { ensureTrailingSlash, toRawGithubUrl } from "@/shared/lib/remote/github-
 import type {
   AuthConfig,
   BackToTopOptions,
+  ConfigError,
   ContentTypeRouteConfig,
   GitPageDocsConfig,
   HeaderMenuItem,
@@ -38,6 +39,7 @@ import {
 } from "@/shared/api/fetch-client";
 import { withConfigDefaults } from "../lib/with-config-defaults";
 import { expandVersionConfig } from "../lib/expand-version-config";
+import { findConfigError } from "../lib/config-error";
 import { localizeConfig } from "./config/localize-config";
 import { applyLanguageToggles } from "./utils/route-utils";
 import { markdownToHtml } from "./utils/markdown";
@@ -50,19 +52,19 @@ type VersionConfig = {
   auth?: AuthConfig;
   pages?: PageCompositionConfig[];
   routes?: RouteConfig[];
-  "menus-header"?: HeaderMenuItem[];
-  "routes-md"?: ContentTypeRouteConfig[] | RouteConfig[];
-  "routes-source-viewer"?: ContentTypeRouteConfig[];
-  "routes-html"?: ContentTypeRouteConfig[];
-  "routes-video"?: ContentTypeRouteConfig[];
-  "routes-audio"?: ContentTypeRouteConfig[];
-  "routes-pdf"?: ContentTypeRouteConfig[];
-  "menus-header-md"?: HeaderMenuItem[];
-  "menus-header-source-viewer"?: HeaderMenuItem[];
-  "menus-header-html"?: HeaderMenuItem[];
-  "menus-header-video"?: HeaderMenuItem[];
-  "menus-header-audio"?: HeaderMenuItem[];
-  "menus-header-pdf"?: HeaderMenuItem[];
+  menusHeader?: HeaderMenuItem[];
+  routesMd?: ContentTypeRouteConfig[] | RouteConfig[];
+  routesSourceViewer?: ContentTypeRouteConfig[];
+  routesHtml?: ContentTypeRouteConfig[];
+  routesVideo?: ContentTypeRouteConfig[];
+  routesAudio?: ContentTypeRouteConfig[];
+  routesPdf?: ContentTypeRouteConfig[];
+  menusHeaderMd?: HeaderMenuItem[];
+  menusHeaderSourceViewer?: HeaderMenuItem[];
+  menusHeaderHtml?: HeaderMenuItem[];
+  menusHeaderVideo?: HeaderMenuItem[];
+  menusHeaderAudio?: HeaderMenuItem[];
+  menusHeaderPdf?: HeaderMenuItem[];
   hierarchyPage?: HierarchyConfig;
   hierarchyMenu?: HierarchyConfig;
 };
@@ -113,13 +115,13 @@ export async function loadStandaloneLayoutsAndThemes(): Promise<{
 }
 
 export interface OfficialSiteConfig extends ControlIconSettings {
-  HideThemeSelector?: boolean;
-  ThemeDefault?: string;
-  ThemeModeDefault?: "light" | "dark";
+  hideThemeSelector?: boolean;
+  defaultTheme?: string;
+  defaultThemeMode?: "light" | "dark";
   backToTop?: BackToTopOptions;
   backgroundEffects?: SiteBackgroundEffectsConfig;
-  SiteHeaderName?: string;
-  SiteIconPath?: string;
+  headerName?: string;
+  iconPath?: string;
   name?: string;
   IconImageMenuHeaderImgWidth?: string | number;
   IconImageMenuHeaderImgHeight?: string | number;
@@ -232,15 +234,26 @@ function resolveActiveVersion(
   return versions[0];
 }
 
-async function loadVersionConfig(owner: string, repo: string, versionEntry: VersionEntry): Promise<VersionConfig | null> {
-  const versionPath = versionEntry.PathConfig || versionEntry.path;
+interface VersionConfigResult {
+  config: VersionConfig | null;
+  configError?: ConfigError;
+}
+
+/** Expands a stored version configuration, or reports that it is in an outdated format. */
+function toVersionConfigResult(versionPath: string, stored: VersionConfig): VersionConfigResult {
+  const configError = findConfigError(versionPath, stored);
+  return configError ? { config: null, configError } : { config: expandVersionConfig(stored) };
+}
+
+async function loadVersionConfig(owner: string, repo: string, versionEntry: VersionEntry): Promise<VersionConfigResult> {
+  const versionPath = versionEntry.path;
   if (!versionPath) {
-    return null;
+    return { config: null };
   }
 
   if (/^https?:\/\//i.test(versionPath)) {
     const fetched = await fetchUrlJson<VersionConfig>(versionPath);
-    return fetched ? expandVersionConfig(fetched) : null;
+    return fetched ? toVersionConfigResult(versionPath, fetched) : { config: null };
   }
 
   const normalizedPathCandidates = Array.from(
@@ -249,11 +262,11 @@ async function loadVersionConfig(owner: string, repo: string, versionEntry: Vers
   for (const pathCandidate of normalizedPathCandidates) {
     const candidateConfig = await fetchRepoJson<VersionConfig>(owner, repo, pathCandidate);
     if (candidateConfig) {
-      return expandVersionConfig(candidateConfig);
+      return toVersionConfigResult(versionPath, candidateConfig);
     }
   }
 
-  return null;
+  return { config: null };
 }
 
 function deriveRemoteTemplatesBaseUrl(
@@ -309,11 +322,11 @@ type ResolvedLayoutsConfig = {
 /** Official mode prefers the official index/templates (plain paths as fallbacks); otherwise only the plain paths apply. */
 function resolveLayoutsSourcePreferences(config: GitPageDocsConfig): LayoutsSourcePreferences {
   const { site } = config;
-  if (site.layoutsConfigPathOficial === true) {
+  if (site.layoutsConfigPathOfficial === true) {
     return {
       useOfficialLayouts: true,
-      preferredLayoutsConfigPath: site.layoutsConfigPathOficialUrl || site.layoutsConfigPath || OFFICIAL_LAYOUTS_CONFIG_URL,
-      preferredTemplatesPath: site.layoutsConfigPathTemplatesOficial || site.layoutsConfigPathTemplates || OFFICIAL_LAYOUTS_TEMPLATES_URL,
+      preferredLayoutsConfigPath: site.layoutsConfigPathOfficialUrl || site.layoutsConfigPath || OFFICIAL_LAYOUTS_CONFIG_URL,
+      preferredTemplatesPath: site.layoutsConfigPathTemplatesOfficial || site.layoutsConfigPathTemplates || OFFICIAL_LAYOUTS_TEMPLATES_URL,
     };
   }
   return {
@@ -503,18 +516,18 @@ function resolveContentSections(config: GitPageDocsConfig, versionConfig: Versio
   return {
     auth: overrideWhenSet(version.auth, config.auth),
     pageCompositions: version.pages ?? config.pages ?? [],
-    routesMd: pickSection<ContentTypeRouteConfig | RouteConfig>([version["routes-md"], version.routes], [config["routes-md"], config.routes]),
-    routesSourceViewer: pickSection([version["routes-source-viewer"]], [config["routes-source-viewer"]]),
-    routesHtml: pickSection([version["routes-html"]], [config["routes-html"]]),
-    routesVideo: pickSection([version["routes-video"]], [config["routes-video"]]),
-    routesAudio: pickSection([version["routes-audio"]], [config["routes-audio"]]),
-    routesPdf: getPdfRoutes(pickSection([version["routes-pdf"]], [config["routes-pdf"]])),
-    menusHeaderMd: pickSection([version["menus-header-md"], version["menus-header"]], [config["menus-header-md"], config["menus-header"]]),
-    menusHeaderSourceViewer: pickSection([version["menus-header-source-viewer"]], [config["menus-header-source-viewer"]]),
-    menusHeaderHtml: pickSection([version["menus-header-html"]], [config["menus-header-html"]]),
-    menusHeaderVideo: pickSection([version["menus-header-video"]], [config["menus-header-video"]]),
-    menusHeaderAudio: pickSection([version["menus-header-audio"]], [config["menus-header-audio"]]),
-    menusHeaderPdf: pickSection([version["menus-header-pdf"]], [config["menus-header-pdf"]]),
+    routesMd: pickSection<ContentTypeRouteConfig | RouteConfig>([version.routesMd, version.routes], [config.routesMd, config.routes]),
+    routesSourceViewer: pickSection([version.routesSourceViewer], [config.routesSourceViewer]),
+    routesHtml: pickSection([version.routesHtml], [config.routesHtml]),
+    routesVideo: pickSection([version.routesVideo], [config.routesVideo]),
+    routesAudio: pickSection([version.routesAudio], [config.routesAudio]),
+    routesPdf: getPdfRoutes(pickSection([version.routesPdf], [config.routesPdf])),
+    menusHeaderMd: pickSection([version.menusHeaderMd, version.menusHeader], [config.menusHeaderMd, config.menusHeader]),
+    menusHeaderSourceViewer: pickSection([version.menusHeaderSourceViewer], [config.menusHeaderSourceViewer]),
+    menusHeaderHtml: pickSection([version.menusHeaderHtml], [config.menusHeaderHtml]),
+    menusHeaderVideo: pickSection([version.menusHeaderVideo], [config.menusHeaderVideo]),
+    menusHeaderAudio: pickSection([version.menusHeaderAudio], [config.menusHeaderAudio]),
+    menusHeaderPdf: pickSection([version.menusHeaderPdf], [config.menusHeaderPdf]),
     hierarchyPage: overrideWhenSet(version.hierarchyPage, config.hierarchyPage ?? defaultHierarchy),
     hierarchyMenu: overrideWhenSet(version.hierarchyMenu, config.hierarchyMenu ?? defaultHierarchy),
   };
@@ -537,7 +550,7 @@ function buildEffectiveConfig(config: GitPageDocsConfig, sections: ContentSectio
     ...config,
     auth: sections.auth,
     pages: sections.pageCompositions,
-    // ThemeDefault/ThemeModeDefault stay as loaded: the repository's own values
+    // defaultTheme/defaultThemeMode stay as loaded: the repository's own values
     // win, and withConfigDefaults already backfilled them when absent. Forcing
     // the runtime site's defaults here would ignore a repository's fixed theme.
     site: {
@@ -545,19 +558,19 @@ function buildEffectiveConfig(config: GitPageDocsConfig, sections: ContentSectio
       defaultLanguage: preferredLanguage,
     },
     routes: routesForConfig,
-    "menus-header": sections.menusHeaderMd,
-    "routes-md": sections.routesMd,
-    "routes-source-viewer": sections.routesSourceViewer,
-    "routes-html": sections.routesHtml,
-    "routes-video": sections.routesVideo,
-    "routes-audio": sections.routesAudio,
-    "routes-pdf": sections.routesPdf,
-    "menus-header-md": sections.menusHeaderMd,
-    "menus-header-source-viewer": sections.menusHeaderSourceViewer,
-    "menus-header-html": sections.menusHeaderHtml,
-    "menus-header-video": sections.menusHeaderVideo,
-    "menus-header-audio": sections.menusHeaderAudio,
-    "menus-header-pdf": sections.menusHeaderPdf,
+    menusHeader: sections.menusHeaderMd,
+    routesMd: sections.routesMd,
+    routesSourceViewer: sections.routesSourceViewer,
+    routesHtml: sections.routesHtml,
+    routesVideo: sections.routesVideo,
+    routesAudio: sections.routesAudio,
+    routesPdf: sections.routesPdf,
+    menusHeaderMd: sections.menusHeaderMd,
+    menusHeaderSourceViewer: sections.menusHeaderSourceViewer,
+    menusHeaderHtml: sections.menusHeaderHtml,
+    menusHeaderVideo: sections.menusHeaderVideo,
+    menusHeaderAudio: sections.menusHeaderAudio,
+    menusHeaderPdf: sections.menusHeaderPdf,
     hierarchyPage: sections.hierarchyPage,
     hierarchyMenu: sections.hierarchyMenu,
   };
@@ -665,7 +678,7 @@ async function loadMarkdownSection(
   return { routeId: id, config: mdRoute, markdownByLanguage, sourceByLanguage, fullscreenEnabled };
 }
 
-function resolveSourceViewerPath(rawPath: ContentTypeRouteConfig["source-viewer-path"], preferredLanguage: LanguageCode): string {
+function resolveSourceViewerPath(rawPath: ContentTypeRouteConfig["sourceViewerPath"], preferredLanguage: LanguageCode): string {
   if (typeof rawPath === "string") {
     return rawPath;
   }
@@ -678,11 +691,11 @@ function resolveSourceViewerSection(
   id: number,
   pageIndex: number,
 ): LoadedPage["sourceViewer"] {
-  const sourceViewerRoute = routesSourceViewer.find((route) => route.id === id && route["source-viewer"] === true);
+  const sourceViewerRoute = routesSourceViewer.find((route) => route.id === id && route.sourceViewer === true);
   if (!sourceViewerRoute) {
     return undefined;
   }
-  const sourceViewerPath = resolveSourceViewerPath(sourceViewerRoute["source-viewer-path"], ctx.preferredLanguage);
+  const sourceViewerPath = resolveSourceViewerPath(sourceViewerRoute.sourceViewerPath, ctx.preferredLanguage);
   ctx.pathToPageMap[`page:${id}`] = { pageIndex, contentType: "source-viewer" };
   if (sourceViewerPath) ctx.pathToPageMap[`source-viewer:${sourceViewerPath}`] = { pageIndex, contentType: "source-viewer" };
   return {
@@ -837,12 +850,14 @@ export async function loadRemoteDocsData(
   }
   // Backfill the `site` section so OLD config.json files inherit the current
   // config.json defaults (header control icons, en/pt/es langmenu, language).
+  const rootConfigError = findConfigError(DEFAULT_CONFIG_PATH, localizedConfig);
   const config = withConfigDefaults(localizedConfig);
 
-  const versions = dedupeVersionEntriesById(config.VersionControl?.versions ?? []);
+  const versions = dedupeVersionEntriesById(config.versionControl?.versions ?? []);
   const activeVersion = resolveActiveVersion(versions, selectedVersionId, config.site.docsVersion);
   const activeVersionId = activeVersion?.id;
-  const versionConfig = activeVersion ? await loadVersionConfig(owner, repo, activeVersion) : null;
+  const { config: versionConfig, configError: versionConfigError }: VersionConfigResult =
+    activeVersion && !rootConfigError ? await loadVersionConfig(owner, repo, activeVersion) : { config: null };
   const sections = resolveContentSections(config, versionConfig);
 
   const availableLanguages = applyLanguageToggles(
@@ -885,5 +900,6 @@ export async function loadRemoteDocsData(
     availableLanguages,
     layoutsConfig,
     themes,
+    configError: rootConfigError ?? versionConfigError,
   };
 }

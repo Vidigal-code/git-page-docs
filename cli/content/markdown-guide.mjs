@@ -1,24 +1,24 @@
 export const MARKDOWN_GUIDE_DOCS = {
   en: `# Configure the document guide
 
-The document guide is the outline of the current Markdown document. It is separate from the site menu, breadcrumbs and the introductory GitPageDocs guide. Configure it on the corresponding item in \`routes-md\` inside the version configuration.
+The document guide is the outline of the current Markdown document. It is separate from the site menu, breadcrumbs and the introductory GitPageDocs guide. Configure it on the corresponding item in \`routesMd\` inside the version configuration.
 
-On desktop screens wider than 1024 CSS pixels, the side guide ends after its last entry instead of stretching to the article height. Since 0.0.25, it can grow to the available viewport height below the header before its entries need internal scrolling. This side layout takes precedence over \`TocScrollMaxHeightDesktop\`; centered guides above the content and layouts at 1024 pixels and below retain their previous sizing rules. A small bar in the active entry's theme color follows the section marked while scrolling. The indicator uses the existing section tracking without continuous animation.
+On desktop screens wider than 1024 CSS pixels, the side guide ends after its last entry instead of stretching to the article height. Since 0.0.25, it can grow to the available viewport height below the header before its entries need internal scrolling. This side layout takes precedence over \`tocScrollMaxHeightDesktop\`; centered guides above the content and layouts at 1024 pixels and below retain their previous sizing rules. A small bar in the active entry's theme color follows the section marked while scrolling. The indicator uses the existing section tracking without continuous animation.
 
 Since 0.0.28, the scroll area reserves 1.5rem between the guide entries and its scrollbar (24 CSS pixels at the default root font size). Browsers supporting \`::-webkit-scrollbar\` use a 4px scrollbar with a transparent track and a subtle theme-colored thumb when forced colors are off. Other browsers retain their supported native thin scrollbar; accessibility color settings take precedence.
 
 ## Select the indexed elements
 
-Starting with 0.0.21, \`RouteGuideTags\` chooses which HTML element types become automatic guide entries after Markdown is rendered. This site explicitly uses \`h1\`, \`h2\` and \`h3\` to keep long reference pages navigable. The original spelling and capitalization of each JSON field matter.
+Starting with 0.0.21, \`routeGuideTags\` chooses which HTML element types become automatic guide entries after Markdown is rendered. This site explicitly uses \`h1\`, \`h2\` and \`h3\` to keep long reference pages navigable. The original spelling and capitalization of each JSON field matter.
 
 \`\`\`json
 {
   "id": 43,
-  "RouteguideBrand": true,
-  "RouteGuideTags": ["h1", "h2", "h3"],
-  "RouteGuideSpeciFicbrand": [],
-  "RouteguideBrandPosition": "left",
-  "RouteguideBrandContainerTop": false
+  "routeGuideBrand": true,
+  "routeGuideTags": ["h1", "h2", "h3"],
+  "routeGuideSpecificBrand": [],
+  "routeGuideBrandPosition": "left",
+  "routeGuideBrandContainerTop": false
 }
 \`\`\`
 
@@ -26,14 +26,14 @@ Merge these options into an existing Markdown route, preserving its \`path\`, ti
 
 | Setting | Effect |
 | --- | --- |
-| \`RouteguideBrand: true\` | Enables automatic document-guide entries. |
-| \`RouteguideBrand: false\` | Disables automatic entries without removing content or explicit markers. |
-| \`RouteGuideTags: ["h1", "h2", "h3"]\` | Indexes those heading levels automatically. |
-| Omitted \`RouteGuideTags\` | Preserves the legacy \`h1\` through \`h6\` behavior. |
-| \`RouteGuideTags: []\` | Disables automatic indexing; explicit Markdown markers remain available. |
-| \`RouteGuideSpeciFicbrand\` | Filters eligible automatic entries by element ID. An empty list does not narrow them. |
-| \`RouteguideBrandPosition\` | Aligns the guide content: \`left\`, \`center\` or \`right\`. |
-| \`RouteguideBrandContainerTop\` | Places the guide above the document when true; false allows the beside-content layout on wider screens. |
+| \`routeGuideBrand: true\` | Enables automatic document-guide entries. |
+| \`routeGuideBrand: false\` | Disables automatic entries without removing content or explicit markers. |
+| \`routeGuideTags: ["h1", "h2", "h3"]\` | Indexes those heading levels automatically. |
+| Omitted \`routeGuideTags\` | Preserves the legacy \`h1\` through \`h6\` behavior. |
+| \`routeGuideTags: []\` | Disables automatic indexing; explicit Markdown markers remain available. |
+| \`routeGuideSpecificBrand\` | Filters eligible automatic entries by element ID. An empty list does not narrow them. |
+| \`routeGuideBrandPosition\` | Aligns the guide content: \`left\`, \`center\` or \`right\`. |
+| \`routeGuideBrandContainerTop\` | Places the guide above the document when true; false allows the beside-content layout on wider screens. |
 
 ## Use semantic headings first
 
@@ -43,12 +43,12 @@ The option accepts safe HTML tags supported by the Markdown sanitizer. For examp
 
 ## Filter by an element ID
 
-\`RouteGuideTags\` selects element types. \`RouteGuideSpeciFicbrand\` selects IDs among eligible entries; it does not independently enable a tag excluded by \`RouteGuideTags\`. Check the rendered ID or copy the element link before adding it. Heading text, accents and duplicate headings can affect generated IDs. Translations can have different IDs, so test every enabled language.
+\`routeGuideTags\` selects element types. \`routeGuideSpecificBrand\` selects IDs among eligible entries; it does not independently enable a tag excluded by \`routeGuideTags\`. Check the rendered ID or copy the element link before adding it. Heading text, accents and duplicate headings can affect generated IDs. Translations can have different IDs, so test every enabled language.
 
 \`\`\`json
 {
-  "RouteGuideTags": ["h2"],
-  "RouteGuideSpeciFicbrand": ["select-the-indexed-elements", "use-semantic-headings-first"]
+  "routeGuideTags": ["h2"],
+  "routeGuideSpecificBrand": ["select-the-indexed-elements", "use-semantic-headings-first"]
 }
 \`\`\`
 
@@ -56,13 +56,13 @@ This example refers to two headings in the English version of this page. Do not 
 
 ## Keep deliberate Markdown markers
 
-Use the explicit \`markdownMarkers\` feature when an important sentence or element needs a named destination without changing the document's heading hierarchy. See [Markdown markers](markdown-markers.md) for matching rules and style configuration. Selecting \`[]\` for automatic tags does not erase those markers; \`RouteguideBrand\` enables or disables automatic indexing; explicit markers remain available when it is false.
+Use the explicit \`markdownMarkers\` feature when an important sentence or element needs a named destination without changing the document's heading hierarchy. See [Markdown markers](markdown-markers.md) for matching rules and style configuration. Selecting \`[]\` for automatic tags does not erase those markers; \`routeGuideBrand\` enables or disables automatic indexing; explicit markers remain available when it is false.
 
 ## Distinguish three navigation layers
 
-- The menu selects documents and categories through localized \`path-click\` and \`submenus\`.
+- The menu selects documents and categories through localized \`pathClick\` and \`submenus\`.
 - \`RouteGuide\` controls breadcrumb navigation and inherits through site, version defaults and route configuration.
-- \`RouteguideBrand\` and \`RouteGuideTags\` control this document's automatic outline entries.
+- \`routeGuideBrand\` and \`routeGuideTags\` control this document's automatic outline entries.
 
 For a narrow viewport, begin with three heading levels, concise headings and left-aligned guide text. See [Narrow and foldable screens](responsive-layout.md) for a practical configuration and verification sequence.
 
@@ -84,31 +84,31 @@ Open the page in each language; compare entries with the visible headings, click
 Use the HTML tag produced by Markdown: \`p\` for paragraphs, \`li\` for list items, \`blockquote\` for quotations, \`pre\` for fenced blocks, \`table\` for tables and \`img\` for images. For example:
 
 \`\`\`json
-{ "RouteGuideTags": ["h1", "h2", "h3", "p", "li", "blockquote", "pre", "table", "img"] }
+{ "routeGuideTags": ["h1", "h2", "h3", "p", "li", "blockquote", "pre", "table", "img"] }
 \`\`\`
 
 Selecting both a container and its children can create several entries for the same passage. Prefer the few element types that help readers navigate. Tags are trimmed, matched case-insensitively and deduplicated. Unsupported tags are skipped and reported in the browser console. A value that is not an array is reported and falls back to the legacy heading levels; correct the configuration instead of relying on that fallback.
 `,
   pt: `# Configure o guia do documento
 
-O guia do documento é o índice do Markdown atual. Ele é separado do menu do site, dos breadcrumbs e do guia introdutório do GitPageDocs. Configure-o no item correspondente de \`routes-md\`, na configuração da versão.
+O guia do documento é o índice do Markdown atual. Ele é separado do menu do site, dos breadcrumbs e do guia introdutório do GitPageDocs. Configure-o no item correspondente de \`routesMd\`, na configuração da versão.
 
-Em telas desktop com mais de 1024 pixels CSS, o guia lateral termina após o último item, sem se estender até o fim do artigo. Desde a 0.0.25, ele pode crescer até a altura disponível da janela abaixo do cabeçalho antes de precisar de rolagem interna. Esse layout lateral tem prioridade sobre \`TocScrollMaxHeightDesktop\`; o guia centralizado acima do conteúdo e os layouts de até 1024 pixels mantêm suas regras anteriores de dimensionamento. Uma pequena barra na cor do item ativo acompanha a seção marcada durante a rolagem. O indicador usa o acompanhamento de seções existente, sem animação contínua.
+Em telas desktop com mais de 1024 pixels CSS, o guia lateral termina após o último item, sem se estender até o fim do artigo. Desde a 0.0.25, ele pode crescer até a altura disponível da janela abaixo do cabeçalho antes de precisar de rolagem interna. Esse layout lateral tem prioridade sobre \`tocScrollMaxHeightDesktop\`; o guia centralizado acima do conteúdo e os layouts de até 1024 pixels mantêm suas regras anteriores de dimensionamento. Uma pequena barra na cor do item ativo acompanha a seção marcada durante a rolagem. O indicador usa o acompanhamento de seções existente, sem animação contínua.
 
 Desde a 0.0.28, a área de rolagem reserva 1.5rem entre as entradas do guia e a barra de rolagem (24 pixels CSS com a fonte raiz padrão). Navegadores com suporte a \`::-webkit-scrollbar\` usam uma barra de 4px, trilho transparente e indicador discreto na cor do tema quando as cores forçadas estão desativadas. Os demais navegadores mantêm a barra nativa fina conforme seu suporte; as configurações de cores de acessibilidade têm prioridade.
 
 ## Selecione os elementos indexados
 
-A partir da 0.0.21, \`RouteGuideTags\` escolhe quais tipos de elementos HTML viram entradas automáticas do guia depois da renderização do Markdown. Este site usa explicitamente \`h1\`, \`h2\` e \`h3\` para facilitar a navegação em referências extensas. Preserve a grafia e as maiúsculas de cada campo JSON.
+A partir da 0.0.21, \`routeGuideTags\` escolhe quais tipos de elementos HTML viram entradas automáticas do guia depois da renderização do Markdown. Este site usa explicitamente \`h1\`, \`h2\` e \`h3\` para facilitar a navegação em referências extensas. Preserve a grafia e as maiúsculas de cada campo JSON.
 
 \`\`\`json
 {
   "id": 43,
-  "RouteguideBrand": true,
-  "RouteGuideTags": ["h1", "h2", "h3"],
-  "RouteGuideSpeciFicbrand": [],
-  "RouteguideBrandPosition": "left",
-  "RouteguideBrandContainerTop": false
+  "routeGuideBrand": true,
+  "routeGuideTags": ["h1", "h2", "h3"],
+  "routeGuideSpecificBrand": [],
+  "routeGuideBrandPosition": "left",
+  "routeGuideBrandContainerTop": false
 }
 \`\`\`
 
@@ -116,14 +116,14 @@ Mescle essas opções em uma rota Markdown existente, preservando \`path\`, tít
 
 | Configuração | Efeito |
 | --- | --- |
-| \`RouteguideBrand: true\` | Habilita as entradas automáticas do guia. |
-| \`RouteguideBrand: false\` | Desativa as entradas automáticas sem remover conteúdo nem marcadores explícitos. |
-| \`RouteGuideTags: ["h1", "h2", "h3"]\` | Indexa automaticamente esses níveis de título. |
-| \`RouteGuideTags\` omitida | Preserva o comportamento legado de \`h1\` a \`h6\`. |
-| \`RouteGuideTags: []\` | Desabilita a indexação automática; os marcadores Markdown explícitos continuam disponíveis. |
-| \`RouteGuideSpeciFicbrand\` | Filtra as entradas automáticas elegíveis pelo ID do elemento. Uma lista vazia não restringe essas entradas. |
-| \`RouteguideBrandPosition\` | Alinha o conteúdo do guia: \`left\`, \`center\` ou \`right\`. |
-| \`RouteguideBrandContainerTop\` | Quando true, posiciona o guia acima do documento; false permite o posicionamento ao lado do conteúdo em telas mais largas. |
+| \`routeGuideBrand: true\` | Habilita as entradas automáticas do guia. |
+| \`routeGuideBrand: false\` | Desativa as entradas automáticas sem remover conteúdo nem marcadores explícitos. |
+| \`routeGuideTags: ["h1", "h2", "h3"]\` | Indexa automaticamente esses níveis de título. |
+| \`routeGuideTags\` omitida | Preserva o comportamento legado de \`h1\` a \`h6\`. |
+| \`routeGuideTags: []\` | Desabilita a indexação automática; os marcadores Markdown explícitos continuam disponíveis. |
+| \`routeGuideSpecificBrand\` | Filtra as entradas automáticas elegíveis pelo ID do elemento. Uma lista vazia não restringe essas entradas. |
+| \`routeGuideBrandPosition\` | Alinha o conteúdo do guia: \`left\`, \`center\` ou \`right\`. |
+| \`routeGuideBrandContainerTop\` | Quando true, posiciona o guia acima do documento; false permite o posicionamento ao lado do conteúdo em telas mais largas. |
 
 ## Prefira títulos semânticos
 
@@ -133,12 +133,12 @@ A opção aceita tags HTML seguras suportadas pelo sanitizador do Markdown. Sele
 
 ## Filtre pelo ID do elemento
 
-\`RouteGuideTags\` seleciona tipos de elementos. \`RouteGuideSpeciFicbrand\` seleciona IDs entre as entradas elegíveis; não habilita uma tag excluída por \`RouteGuideTags\`. Confira o ID renderizado ou copie o link do elemento antes de configurá-lo. Texto, acentos e títulos repetidos podem afetar os IDs gerados. Traduções podem ter IDs diferentes, portanto teste todos os idiomas habilitados.
+\`routeGuideTags\` seleciona tipos de elementos. \`routeGuideSpecificBrand\` seleciona IDs entre as entradas elegíveis; não habilita uma tag excluída por \`routeGuideTags\`. Confira o ID renderizado ou copie o link do elemento antes de configurá-lo. Texto, acentos e títulos repetidos podem afetar os IDs gerados. Traduções podem ter IDs diferentes, portanto teste todos os idiomas habilitados.
 
 \`\`\`json
 {
-  "RouteGuideTags": ["h2"],
-  "RouteGuideSpeciFicbrand": ["selecione-os-elementos-indexados", "prefira-títulos-semânticos"]
+  "routeGuideTags": ["h2"],
+  "routeGuideSpecificBrand": ["selecione-os-elementos-indexados", "prefira-títulos-semânticos"]
 }
 \`\`\`
 
@@ -146,13 +146,13 @@ O exemplo se refere a dois títulos desta página em português. Não reutilize 
 
 ## Preserve marcadores Markdown intencionais
 
-Use \`markdownMarkers\` explícitos quando uma frase ou um elemento importante precisar de destino nomeado sem alterar a hierarquia de títulos. Consulte [Marcadores Markdown](markdown-markers.md) para regras de correspondência e estilo. Selecionar \`[]\` nas tags automáticas não elimina esses marcadores; \`RouteguideBrand\` habilita ou desabilita a indexação automática; marcadores explícitos continuam disponíveis quando ele é false.
+Use \`markdownMarkers\` explícitos quando uma frase ou um elemento importante precisar de destino nomeado sem alterar a hierarquia de títulos. Consulte [Marcadores Markdown](markdown-markers.md) para regras de correspondência e estilo. Selecionar \`[]\` nas tags automáticas não elimina esses marcadores; \`routeGuideBrand\` habilita ou desabilita a indexação automática; marcadores explícitos continuam disponíveis quando ele é false.
 
 ## Distinga as três camadas de navegação
 
-- O menu seleciona documentos e categorias por \`path-click\` traduzido e \`submenus\`.
+- O menu seleciona documentos e categorias por \`pathClick\` traduzido e \`submenus\`.
 - \`RouteGuide\` controla os breadcrumbs e herda opções do site, dos padrões da versão e da rota.
-- \`RouteguideBrand\` e \`RouteGuideTags\` controlam as entradas automáticas do índice deste documento.
+- \`routeGuideBrand\` e \`routeGuideTags\` controlam as entradas automáticas do índice deste documento.
 
 Em uma janela estreita, comece com três níveis de título, títulos concisos e guia alinhado à esquerda. Consulte [Telas estreitas e dobráveis](responsive-layout.md) para uma configuração prática e a sequência de verificação.
 
@@ -174,31 +174,31 @@ Abra a página em cada idioma, compare as entradas com os títulos visíveis, ac
 Use a tag HTML produzida pelo Markdown: \`p\` para parágrafos, \`li\` para itens de lista, \`blockquote\` para citações, \`pre\` para blocos de código, \`table\` para tabelas e \`img\` para imagens. Por exemplo:
 
 \`\`\`json
-{ "RouteGuideTags": ["h1", "h2", "h3", "p", "li", "blockquote", "pre", "table", "img"] }
+{ "routeGuideTags": ["h1", "h2", "h3", "p", "li", "blockquote", "pre", "table", "img"] }
 \`\`\`
 
 Selecionar um contêiner e seus filhos pode criar várias entradas para o mesmo trecho. Prefira os tipos de elemento que ajudam o leitor a navegar. As tags têm espaços externos removidos, ignoram maiúsculas/minúsculas e não se repetem. Tags não suportadas são ignoradas e informadas no console do navegador. Um valor que não seja array é informado e usa os níveis de título legados; corrija a configuração em vez de depender dessa alternativa.
 `,
   es: `# Configura la guía del documento
 
-La guía del documento es el índice del Markdown actual. Es independiente del menú del sitio, de las rutas de navegación y de la guía introductoria de GitPageDocs. Configúrala en el elemento correspondiente de \`routes-md\`, dentro de la configuración de la versión.
+La guía del documento es el índice del Markdown actual. Es independiente del menú del sitio, de las rutas de navegación y de la guía introductoria de GitPageDocs. Configúrala en el elemento correspondiente de \`routesMd\`, dentro de la configuración de la versión.
 
-En pantallas de escritorio con más de 1024 píxeles CSS, la guía lateral termina después de su última entrada, sin extenderse hasta el final del artículo. Desde 0.0.25, puede crecer hasta la altura disponible de la ventana debajo de la cabecera antes de necesitar desplazamiento interno. Este diseño lateral tiene prioridad sobre \`TocScrollMaxHeightDesktop\`; la guía centrada encima del contenido y los diseños de hasta 1024 píxeles mantienen sus reglas de tamaño anteriores. Una pequeña barra con el color de la entrada activa sigue la sección marcada al desplazarse. El indicador utiliza el seguimiento de secciones existente, sin animación continua.
+En pantallas de escritorio con más de 1024 píxeles CSS, la guía lateral termina después de su última entrada, sin extenderse hasta el final del artículo. Desde 0.0.25, puede crecer hasta la altura disponible de la ventana debajo de la cabecera antes de necesitar desplazamiento interno. Este diseño lateral tiene prioridad sobre \`tocScrollMaxHeightDesktop\`; la guía centrada encima del contenido y los diseños de hasta 1024 píxeles mantienen sus reglas de tamaño anteriores. Una pequeña barra con el color de la entrada activa sigue la sección marcada al desplazarse. El indicador utiliza el seguimiento de secciones existente, sin animación continua.
 
 Desde 0.0.28, el área de desplazamiento reserva 1.5rem entre las entradas de la guía y su barra de desplazamiento (24 píxeles CSS con la fuente raíz predeterminada). Los navegadores compatibles con \`::-webkit-scrollbar\` usan una barra de 4px con pista transparente e indicador discreto del color del tema cuando los colores forzados están desactivados. Los demás navegadores conservan la barra nativa fina según su compatibilidad; los ajustes de color de accesibilidad tienen prioridad.
 
 ## Selecciona los elementos indexados
 
-Desde 0.0.21, \`RouteGuideTags\` selecciona qué tipos de elementos HTML se convierten en entradas automáticas después de renderizar Markdown. Este sitio usa explícitamente \`h1\`, \`h2\` y \`h3\` para facilitar la navegación de referencias extensas. Respeta la escritura y las mayúsculas de cada campo JSON.
+Desde 0.0.21, \`routeGuideTags\` selecciona qué tipos de elementos HTML se convierten en entradas automáticas después de renderizar Markdown. Este sitio usa explícitamente \`h1\`, \`h2\` y \`h3\` para facilitar la navegación de referencias extensas. Respeta la escritura y las mayúsculas de cada campo JSON.
 
 \`\`\`json
 {
   "id": 43,
-  "RouteguideBrand": true,
-  "RouteGuideTags": ["h1", "h2", "h3"],
-  "RouteGuideSpeciFicbrand": [],
-  "RouteguideBrandPosition": "left",
-  "RouteguideBrandContainerTop": false
+  "routeGuideBrand": true,
+  "routeGuideTags": ["h1", "h2", "h3"],
+  "routeGuideSpecificBrand": [],
+  "routeGuideBrandPosition": "left",
+  "routeGuideBrandContainerTop": false
 }
 \`\`\`
 
@@ -206,14 +206,14 @@ Combina estas opciones con una ruta Markdown existente y conserva su \`path\`, t
 
 | Configuración | Efecto |
 | --- | --- |
-| \`RouteguideBrand: true\` | Habilita las entradas automáticas de la guía. |
-| \`RouteguideBrand: false\` | Desactiva las entradas automáticas sin borrar contenido ni marcadores explícitos. |
-| \`RouteGuideTags: ["h1", "h2", "h3"]\` | Indexa automáticamente esos niveles de título. |
-| \`RouteGuideTags\` omitida | Conserva el comportamiento anterior de \`h1\` a \`h6\`. |
-| \`RouteGuideTags: []\` | Desactiva la indexación automática; los marcadores Markdown explícitos siguen disponibles. |
-| \`RouteGuideSpeciFicbrand\` | Filtra las entradas automáticas elegibles por ID del elemento. Una lista vacía no las restringe. |
-| \`RouteguideBrandPosition\` | Alinea el contenido de la guía: \`left\`, \`center\` o \`right\`. |
-| \`RouteguideBrandContainerTop\` | Con true coloca la guía encima del documento; false permite situarla junto al contenido en pantallas más anchas. |
+| \`routeGuideBrand: true\` | Habilita las entradas automáticas de la guía. |
+| \`routeGuideBrand: false\` | Desactiva las entradas automáticas sin borrar contenido ni marcadores explícitos. |
+| \`routeGuideTags: ["h1", "h2", "h3"]\` | Indexa automáticamente esos niveles de título. |
+| \`routeGuideTags\` omitida | Conserva el comportamiento anterior de \`h1\` a \`h6\`. |
+| \`routeGuideTags: []\` | Desactiva la indexación automática; los marcadores Markdown explícitos siguen disponibles. |
+| \`routeGuideSpecificBrand\` | Filtra las entradas automáticas elegibles por ID del elemento. Una lista vacía no las restringe. |
+| \`routeGuideBrandPosition\` | Alinea el contenido de la guía: \`left\`, \`center\` o \`right\`. |
+| \`routeGuideBrandContainerTop\` | Con true coloca la guía encima del documento; false permite situarla junto al contenido en pantallas más anchas. |
 
 ## Usa títulos semánticos
 
@@ -223,12 +223,12 @@ La opción acepta etiquetas HTML seguras compatibles con el sanitizador de Markd
 
 ## Filtra por ID del elemento
 
-\`RouteGuideTags\` selecciona tipos de elementos. \`RouteGuideSpeciFicbrand\` selecciona IDs entre las entradas elegibles; no habilita una etiqueta excluida por \`RouteGuideTags\`. Comprueba el ID renderizado o copia el enlace del elemento antes de configurarlo. El texto, los acentos y los títulos repetidos pueden afectar los IDs generados. Las traducciones pueden tener IDs diferentes; comprueba cada idioma habilitado.
+\`routeGuideTags\` selecciona tipos de elementos. \`routeGuideSpecificBrand\` selecciona IDs entre las entradas elegibles; no habilita una etiqueta excluida por \`routeGuideTags\`. Comprueba el ID renderizado o copia el enlace del elemento antes de configurarlo. El texto, los acentos y los títulos repetidos pueden afectar los IDs generados. Las traducciones pueden tener IDs diferentes; comprueba cada idioma habilitado.
 
 \`\`\`json
 {
-  "RouteGuideTags": ["h2"],
-  "RouteGuideSpeciFicbrand": ["selecciona-los-elementos-indexados", "usa-títulos-semánticos"]
+  "routeGuideTags": ["h2"],
+  "routeGuideSpecificBrand": ["selecciona-los-elementos-indexados", "usa-títulos-semánticos"]
 }
 \`\`\`
 
@@ -236,13 +236,13 @@ El ejemplo corresponde a dos títulos de esta página en español. No reutilices
 
 ## Conserva los marcadores deliberados
 
-Usa \`markdownMarkers\` explícitos cuando una frase o un elemento importante necesite un destino con nombre sin cambiar la jerarquía de títulos. Consulta [Marcadores Markdown](markdown-markers.md) para las reglas de coincidencia y estilo. Seleccionar \`[]\` para las etiquetas automáticas no borra esos marcadores; \`RouteguideBrand\` activa o desactiva la indexación automática; los marcadores explícitos siguen disponibles cuando es false.
+Usa \`markdownMarkers\` explícitos cuando una frase o un elemento importante necesite un destino con nombre sin cambiar la jerarquía de títulos. Consulta [Marcadores Markdown](markdown-markers.md) para las reglas de coincidencia y estilo. Seleccionar \`[]\` para las etiquetas automáticas no borra esos marcadores; \`routeGuideBrand\` activa o desactiva la indexación automática; los marcadores explícitos siguen disponibles cuando es false.
 
 ## Distingue tres capas de navegación
 
-- El menú selecciona documentos y categorías mediante \`path-click\` traducido y \`submenus\`.
+- El menú selecciona documentos y categorías mediante \`pathClick\` traducido y \`submenus\`.
 - \`RouteGuide\` controla las rutas de navegación y hereda opciones del sitio, los valores de la versión y la ruta.
-- \`RouteguideBrand\` y \`RouteGuideTags\` controlan las entradas automáticas del índice de este documento.
+- \`routeGuideBrand\` y \`routeGuideTags\` controlan las entradas automáticas del índice de este documento.
 
 En ventanas estrechas, comienza con tres niveles de títulos, nombres concisos y el índice alineado a la izquierda. Consulta [Pantallas estrechas y plegables](responsive-layout.md) para una configuración práctica y una secuencia de comprobación.
 
@@ -264,7 +264,7 @@ Abre la página en cada idioma; compara las entradas con los títulos, activa la
 Usa la etiqueta HTML producida por Markdown: \`p\` para párrafos, \`li\` para elementos de lista, \`blockquote\` para citas, \`pre\` para bloques de código, \`table\` para tablas e \`img\` para imágenes. Por ejemplo:
 
 \`\`\`json
-{ "RouteGuideTags": ["h1", "h2", "h3", "p", "li", "blockquote", "pre", "table", "img"] }
+{ "routeGuideTags": ["h1", "h2", "h3", "p", "li", "blockquote", "pre", "table", "img"] }
 \`\`\`
 
 Seleccionar un contenedor y sus hijos puede crear varias entradas para el mismo pasaje. Prefiere los tipos de elemento que ayuden a navegar. Las etiquetas se recortan, se comparan sin distinguir mayúsculas y se deduplican. Las etiquetas no compatibles se omiten y se notifican en la consola. Un valor que no sea un array se notifica y usa los niveles de títulos heredados; corrige la configuración en lugar de depender de esa alternativa.
@@ -285,11 +285,11 @@ The following fragment belongs inside \`site\` in \`gitpagedocs/config.json\`:
 \`\`\`json
 {
   "nestedMenusEnabled": true,
-  "RouteGuide": true,
-  "ActiveNavigation": true,
+  "routeGuide": true,
+  "activeNavigation": true,
   "documentNavigation": { "position": "center" },
-  "RouteguideBrandPositionDefault": "left",
-  "RouteguideBrandContainerTopDefault": false,
+  "routeGuideBrandPositionDefault": "left",
+  "routeGuideBrandContainerTopDefault": false,
   "backgroundEffects": {
     "enabled": true,
     "overrides": { "accessibility": { "showPauseButton": true } }
@@ -297,21 +297,21 @@ The following fragment belongs inside \`site\` in \`gitpagedocs/config.json\`:
 }
 \`\`\`
 
-\`RouteGuide\` keeps breadcrumbs available; \`ActiveNavigation\` enables quick navigation. These settings do not define a device breakpoint. The viewer handles its layout based on the available space. Use the mobile menu control to reach language, theme and animation actions when the header is collapsed.
+\`RouteGuide\` keeps breadcrumbs available; \`activeNavigation\` enables quick navigation. These settings do not define a device breakpoint. The viewer handles its layout based on the available space. Use the mobile menu control to reach language, theme and animation actions when the header is collapsed.
 
 ## Limit the outline deliberately
 
-For a long Markdown reference, index the main heading hierarchy instead of every paragraph. Add this fragment to the corresponding \`routes-md\` item:
+For a long Markdown reference, index the main heading hierarchy instead of every paragraph. Add this fragment to the corresponding \`routesMd\` item:
 
 \`\`\`json
 {
-  "RouteguideBrand": true,
-  "RouteGuideTags": ["h1", "h2", "h3"],
-  "RouteguideBrandPosition": "left"
+  "routeGuideBrand": true,
+  "routeGuideTags": ["h1", "h2", "h3"],
+  "routeGuideBrandPosition": "left"
 }
 \`\`\`
 
-Headings below the chosen levels remain visible in the document. If a particular document benefits from an outline above its content at all widths, set \`RouteguideBrandContainerTop\` to true on that route and test the resulting reading order. See [Configure the document guide](route-guide.md) for empty lists, legacy behavior, ID filters and explicit markers.
+Headings below the chosen levels remain visible in the document. If a particular document benefits from an outline above its content at all widths, set \`routeGuideBrandContainerTop\` to true on that route and test the resulting reading order. See [Configure the document guide](route-guide.md) for empty lists, legacy behavior, ID filters and explicit markers.
 
 ## Write content that can reflow
 
@@ -365,11 +365,11 @@ O fragmento abaixo fica dentro de \`site\`, em \`gitpagedocs/config.json\`:
 \`\`\`json
 {
   "nestedMenusEnabled": true,
-  "RouteGuide": true,
-  "ActiveNavigation": true,
+  "routeGuide": true,
+  "activeNavigation": true,
   "documentNavigation": { "position": "center" },
-  "RouteguideBrandPositionDefault": "left",
-  "RouteguideBrandContainerTopDefault": false,
+  "routeGuideBrandPositionDefault": "left",
+  "routeGuideBrandContainerTopDefault": false,
   "backgroundEffects": {
     "enabled": true,
     "overrides": { "accessibility": { "showPauseButton": true } }
@@ -377,21 +377,21 @@ O fragmento abaixo fica dentro de \`site\`, em \`gitpagedocs/config.json\`:
 }
 \`\`\`
 
-\`RouteGuide\` mantém os breadcrumbs disponíveis; \`ActiveNavigation\` habilita a navegação rápida. Essas opções não definem um breakpoint por aparelho. O visualizador adapta o layout ao espaço disponível. Use o controle do menu móvel para acessar idioma, tema e animações quando o cabeçalho estiver recolhido.
+\`RouteGuide\` mantém os breadcrumbs disponíveis; \`activeNavigation\` habilita a navegação rápida. Essas opções não definem um breakpoint por aparelho. O visualizador adapta o layout ao espaço disponível. Use o controle do menu móvel para acessar idioma, tema e animações quando o cabeçalho estiver recolhido.
 
 ## Limite o índice de forma intencional
 
-Em uma referência Markdown extensa, indexe a hierarquia principal de títulos em vez de todos os parágrafos. Adicione o fragmento é rota correspondente de \`routes-md\`:
+Em uma referência Markdown extensa, indexe a hierarquia principal de títulos em vez de todos os parágrafos. Adicione o fragmento é rota correspondente de \`routesMd\`:
 
 \`\`\`json
 {
-  "RouteguideBrand": true,
-  "RouteGuideTags": ["h1", "h2", "h3"],
-  "RouteguideBrandPosition": "left"
+  "routeGuideBrand": true,
+  "routeGuideTags": ["h1", "h2", "h3"],
+  "routeGuideBrandPosition": "left"
 }
 \`\`\`
 
-Títulos abaixo dos níveis escolhidos continuam visíveis no documento. Se uma página se beneficiar do índice acima do conteúdo em todas as larguras, configure \`RouteguideBrandContainerTop\` como true nessa rota e confira a ordem de leitura. Consulte [Configure o guia do documento](route-guide.md) para listas vazias, comportamento legado, filtros de ID e marcadores explícitos.
+Títulos abaixo dos níveis escolhidos continuam visíveis no documento. Se uma página se beneficiar do índice acima do conteúdo em todas as larguras, configure \`routeGuideBrandContainerTop\` como true nessa rota e confira a ordem de leitura. Consulte [Configure o guia do documento](route-guide.md) para listas vazias, comportamento legado, filtros de ID e marcadores explícitos.
 
 ## Escreva conteúdo que se adapte
 
@@ -445,11 +445,11 @@ El siguiente fragmento pertenece a \`site\`, en \`gitpagedocs/config.json\`:
 \`\`\`json
 {
   "nestedMenusEnabled": true,
-  "RouteGuide": true,
-  "ActiveNavigation": true,
+  "routeGuide": true,
+  "activeNavigation": true,
   "documentNavigation": { "position": "center" },
-  "RouteguideBrandPositionDefault": "left",
-  "RouteguideBrandContainerTopDefault": false,
+  "routeGuideBrandPositionDefault": "left",
+  "routeGuideBrandContainerTopDefault": false,
   "backgroundEffects": {
     "enabled": true,
     "overrides": { "accessibility": { "showPauseButton": true } }
@@ -457,21 +457,21 @@ El siguiente fragmento pertenece a \`site\`, en \`gitpagedocs/config.json\`:
 }
 \`\`\`
 
-\`RouteGuide\` mantiene disponibles las rutas de navegación; \`ActiveNavigation\` habilita la navegación rápida. Estas opciones no definen un breakpoint por dispositivo. El visor adapta el diseño al espacio disponible. Usa el control del menú móvil para acceder al idioma, tema y animaciones cuando la cabecera esté contraída.
+\`RouteGuide\` mantiene disponibles las rutas de navegación; \`activeNavigation\` habilita la navegación rápida. Estas opciones no definen un breakpoint por dispositivo. El visor adapta el diseño al espacio disponible. Usa el control del menú móvil para acceder al idioma, tema y animaciones cuando la cabecera esté contraída.
 
 ## Limita el índice de forma deliberada
 
-En una referencia Markdown extensa, indexa la jerarquía principal de títulos en lugar de todos los párrafos. Añade el fragmento a la ruta correspondiente en \`routes-md\`:
+En una referencia Markdown extensa, indexa la jerarquía principal de títulos en lugar de todos los párrafos. Añade el fragmento a la ruta correspondiente en \`routesMd\`:
 
 \`\`\`json
 {
-  "RouteguideBrand": true,
-  "RouteGuideTags": ["h1", "h2", "h3"],
-  "RouteguideBrandPosition": "left"
+  "routeGuideBrand": true,
+  "routeGuideTags": ["h1", "h2", "h3"],
+  "routeGuideBrandPosition": "left"
 }
 \`\`\`
 
-Los títulos inferiores a los niveles elegidos siguen visibles en el documento. Si una página necesita el índice sobre el contenido en todos los anchos, configura \`RouteguideBrandContainerTop\` como true en esa ruta y revisa el orden de lectura. Consulta [Configura la guía del documento](route-guide.md) para listas vacías, comportamiento anterior, filtros por ID y marcadores explícitos.
+Los títulos inferiores a los niveles elegidos siguen visibles en el documento. Si una página necesita el índice sobre el contenido en todos los anchos, configura \`routeGuideBrandContainerTop\` como true en esa ruta y revisa el orden de lectura. Consulta [Configura la guía del documento](route-guide.md) para listas vacías, comportamiento anterior, filtros por ID y marcadores explícitos.
 
 ## Escribe contenido adaptable
 

@@ -62,7 +62,7 @@ Configura `site.containerPagination` en `gitpagedocs/config.json`. Los cuatro co
 
 ## Archivos y metadatos por ruta
 
-Añade este ejemplo a `routes-md` en la configuración de la versión. La ruta 1 debe existir. El primer elemento puede apuntar a la propia ruta. HTML, vídeo, audio y PDF usan la misma estructura en la colección `routes-*` correspondiente.
+Añade este ejemplo a `routesMd` en la configuración de la versión. La ruta 1 debe existir. El primer elemento puede apuntar a la propia ruta. HTML, vídeo, audio y PDF usan la misma estructura en la colección `routes-*` correspondiente.
 
 ```json
 {

@@ -86,7 +86,7 @@ describe("useBuildDocsControlsConfig", () => {
     const single = makeVersions().slice(1);
     const config = controls({
       data: makeDocsData({
-        config: makeConfig({ site: makeSite({ ProjectLink: " https://github.com/demo/docs " }) }),
+        config: makeConfig({ site: makeSite({ projectLink: " https://github.com/demo/docs " }) }),
         availableVersions: single,
         activeVersion: undefined,
         activeVersionId: undefined,
@@ -103,14 +103,14 @@ describe("useBuildDocsControlsConfig", () => {
     });
 
     const fromVersion = controls({
-      data: makeDocsData({ activeVersion: { ...makeVersions()[0], ProjectLink: "https://example.com/version" } }),
+      data: makeDocsData({ activeVersion: { ...makeVersions()[0], projectLink: "https://example.com/version" } }),
     });
     expect(fromVersion.fallbackProjectLink).toBe("https://example.com/version");
     expect(controls().fallbackProjectLink).toBeUndefined();
   });
 
   it("gates focus mode on the site flag and the page having markdown", () => {
-    const enabled = makeDocsData({ config: makeConfig({ site: makeSite({ FocusMode: true, ActiveNavigation: true }) }) });
+    const enabled = makeDocsData({ config: makeConfig({ site: makeSite({ focusMode: { enabled: true }, activeNavigation: true }) }) });
     expect(controls({ data: enabled, pageHasMarkdown: true })).toMatchObject({ focusModeEnabled: true, activeNavigation: true });
     expect(controls({ data: enabled, pageHasMarkdown: false }).focusModeEnabled).toBe(false);
     expect(controls({ pageHasMarkdown: true })).toMatchObject({ focusModeEnabled: false, activeNavigation: false });
@@ -215,7 +215,7 @@ describe("useDocsShellConfig", () => {
   });
 
   it("disables the footer only when the site says so and defaults the mode to dark", () => {
-    const disabled = shellConfig(makeDocsData({ config: makeConfig({ site: makeSite({ FooterEnabled: false, FooterLinkName: "Docs", FooterDateMode: "year" }) }) }));
+    const disabled = shellConfig(makeDocsData({ config: makeConfig({ site: makeSite({ footerEnabled: false, footerLinkName: "Docs", footerDateMode: "year" }) }) }));
     expect(disabled.footerEnabled).toBe(false);
     expect(disabled.footerConfig).toMatchObject({ linkName: "Docs", dateMode: "year" });
 

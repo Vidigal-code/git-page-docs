@@ -94,7 +94,7 @@ describe("evaluateRouteAccess", () => {
 function buildDocsData(): LoadedDocsData {
   const config = {
     auth: AUTH_CONFIG,
-    "routes-md": [
+    routesMd: [
       {
         id: 6,
         title: { en: "Authorized Routes", pt: "Rotas autorizadas" },
@@ -102,13 +102,13 @@ function buildDocsData(): LoadedDocsData {
         authorization: { accessKeyId: "docs-key" },
       },
     ],
-    "routes-html": [
+    routesHtml: [
       { id: 2, title: { en: "External" }, url: { en: "https://example.com/page" } },
     ],
-    "routes-video": [
+    routesVideo: [
       { id: 8, title: { en: "Video" }, authorization: { requireExternalAuth: true } },
     ],
-    "routes-audio": [
+    routesAudio: [
       { id: 12, title: { en: "Audio" }, audio: { pathAudio: { en: "media/audio-en.mp3" } } },
     ],
   };

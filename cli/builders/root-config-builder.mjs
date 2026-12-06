@@ -22,16 +22,15 @@ export function buildRootConfig(options = {}) {
 
   const versionEntries = DOC_VERSIONS.map((id) => ({
     id,
+    projectLink,
     path: `gitpagedocs/docs/versions/${id}/config.json`,
-    ProjectLink: projectLink,
-    PathConfig: `gitpagedocs/docs/versions/${id}/config.json`,
-    PreviewProject: "",
-    UpdateDate: "",
+    previewProject: "",
+    updateDate: "",
     branch: "",
     release: "",
     commit: "",
-    "source-viewer": true,
-    "source-viewer-path": sourceViewerPath,
+    sourceViewer: true,
+    sourceViewerPath,
   }));
 
   const baseSiteConfig = getDefaultSiteConfig(projectLink, options.languageToggles);
@@ -39,17 +38,17 @@ export function buildRootConfig(options = {}) {
   return {
     site: {
       ...baseSiteConfig,
-      layoutsConfigPathOficial: useOfficialLayouts,
-      layoutsConfigPathTemplatesOficial: useOfficialLayouts ? OFFICIAL_LAYOUTS_TEMPLATES_URL : "",
-      layoutsConfigPathOficialUrl: useOfficialLayouts ? OFFICIAL_LAYOUTS_CONFIG_URL : "",
+      layoutsConfigPathOfficial: useOfficialLayouts,
+      layoutsConfigPathTemplatesOfficial: useOfficialLayouts ? OFFICIAL_LAYOUTS_TEMPLATES_URL : "",
+      layoutsConfigPathOfficialUrl: useOfficialLayouts ? OFFICIAL_LAYOUTS_CONFIG_URL : "",
       layoutsConfigPath: useLocalLayoutConfig ? layoutsLinks.config : "",
       layoutsConfigPathTemplates: useLocalLayoutConfig ? layoutsLinks.templates : "",
       repositorySearchHome,
       rendering: renderingUrl,
-      AiChatEnabled: true,
+      aiChatEnabled: true,
       docsAccess: { enabled: false, publicKey: "" },
     },
-    VersionControl: {
+    versionControl: {
       versions: versionEntries,
     },
   };

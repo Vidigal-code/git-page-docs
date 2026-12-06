@@ -175,9 +175,9 @@ export function toDocsShellCssVars(
     ["--card-shadow" as string]: card.boxShadow,
     ["--card-radius" as string]: card.borderRadius,
     ["--toc-scroll-max-height-desktop" as string]:
-      site?.TocScrollMaxHeightDesktop ?? TOC_SCROLL_MAX_HEIGHT_DESKTOP_DEFAULT,
+      site?.tocScrollMaxHeightDesktop ?? TOC_SCROLL_MAX_HEIGHT_DESKTOP_DEFAULT,
     ["--toc-scroll-max-height-mobile" as string]:
-      site?.TocScrollMaxHeightMobile ?? TOC_SCROLL_MAX_HEIGHT_MOBILE_DEFAULT,
+      site?.tocScrollMaxHeightMobile ?? TOC_SCROLL_MAX_HEIGHT_MOBILE_DEFAULT,
   };
 }
 

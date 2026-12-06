@@ -14,12 +14,12 @@ export const ROUTE_DEFAULTS_KEY = "routeDefaults";
 
 /** Every route list a config can carry (`routes` is the markdown alias). */
 export const ROUTE_LIST_KEYS = [
-  "routes-md",
-  "routes-source-viewer",
-  "routes-html",
-  "routes-video",
-  "routes-audio",
-  "routes-pdf",
+  "routesMd",
+  "routesSourceViewer",
+  "routesHtml",
+  "routesVideo",
+  "routesAudio",
+  "routesPdf",
   "routes",
 ] as const;
 

@@ -159,7 +159,7 @@ describe("toDocsShellCssVars", () => {
         headerControls: { common: { borderRadius: "9px", border: "1px solid green", backgroundColor: "#444" } },
       },
     } as unknown as ThemeTemplate;
-    const site = { TocScrollMaxHeightDesktop: "500px", TocScrollMaxHeightMobile: "200px" } as unknown as SiteConfig;
+    const site = { tocScrollMaxHeightDesktop: "500px", tocScrollMaxHeightMobile: "200px" } as unknown as SiteConfig;
 
     expect(toDocsShellCssVars(theme, site)).toMatchObject({
       "--primary": "#123456",

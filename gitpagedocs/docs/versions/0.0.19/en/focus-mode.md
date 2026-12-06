@@ -1,8 +1,8 @@
 # Focus mode
 
-Focus mode opens the current Markdown document in a reading dialog. Enable it with `site.FocusMode`; the control is available only for a real Markdown page. `site.icons.FocusMode` changes its icon/text appearance and does not enable or disable the feature.
+Focus mode opens the current Markdown document in a reading dialog. Enable it with `site.focusMode.enabled`; the control is available only for a real Markdown page. `site.icons.focusMode` changes its icon/text appearance and does not enable or disable the feature.
 
-The default focus icon is `LuScanEye`, an eye inside a frame that identifies focused reading separately from the fullscreen expand icon. The button retains its translated accessible name. Existing custom icons and `reactIcon: false` text controls remain supported; changing the default does not replace an explicit `site.icons.FocusMode.tag` override.
+The default focus icon is `LuScanEye`, an eye inside a frame that identifies focused reading separately from the fullscreen expand icon. The button retains its translated accessible name. Existing custom icons and `reactIcon: false` text controls remain supported; changing the default does not replace an explicit `site.icons.focusMode.tag` override.
 
 ## Configure the controls
 
@@ -11,7 +11,7 @@ Merge this fragment into `gitpagedocs/config.json`:
 ```json
 {
   "site": {
-    "FocusMode": true,
+    "focusMode": { "enabled": true },
     "focusMode": {
       "copyEnabled": true,
       "downloadEnabled": true,
@@ -31,7 +31,7 @@ Each option defaults to `true`; setting one to `false` hides its corresponding a
 - `sectionNavigationEnabled` controls the four section buttons; `documentNavigationEnabled` controls the four document buttons. Unavailable directions are disabled at the ends.
 - Documents without a translation in the active language, non-Markdown destinations and inaccessible pages are skipped.
 - Switching documents keeps the dialog open and starts at the first section. Section/document counters show the current position.
-- `site.ActiveNavigation` controls the quick-navigation interface; it does not disable focus-mode document navigation.
+- `site.activeNavigation` controls the quick-navigation interface; it does not disable focus-mode document navigation.
 
 ## Copy and download
 

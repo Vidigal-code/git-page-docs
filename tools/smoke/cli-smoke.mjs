@@ -40,8 +40,8 @@ ensureExists(path.join("gitpagedocs", "config.json"));
 ensureExists(path.join("gitpagedocs", "icon.svg"));
 
 const rootConfig = readJson(path.join("gitpagedocs", "config.json"));
-if (!rootConfig.site || !rootConfig.VersionControl) {
-  throw new Error("Invalid root config: missing site or VersionControl.");
+if (!rootConfig.site || !rootConfig.versionControl) {
+  throw new Error("Invalid root config: missing site or versionControl.");
 }
 if (rootConfig.site.langmenu || rootConfig.translations) {
   throw new Error("Root config must not inline UI strings any more: they belong in gitpagedocs/langs/.");
@@ -74,14 +74,14 @@ for (const version of DOC_VERSIONS) {
   const versionConfigPath = path.join("gitpagedocs", "docs", "versions", version, "config.json");
   ensureExists(versionConfigPath);
   const versionConfig = readJson(versionConfigPath);
-  if (!Array.isArray(versionConfig["routes-md"])) {
-    throw new Error(`Invalid version config (${version}): routes-md is missing.`);
+  if (!Array.isArray(versionConfig.routesMd)) {
+    throw new Error(`Invalid version config (${version}): routesMd is missing.`);
   }
-  if (!Array.isArray(versionConfig["routes-html"])) {
-    throw new Error(`Invalid version config (${version}): routes-html is missing.`);
+  if (!Array.isArray(versionConfig.routesHtml)) {
+    throw new Error(`Invalid version config (${version}): routesHtml is missing.`);
   }
-  if (!Array.isArray(versionConfig["routes-pdf"]) || versionConfig["routes-pdf"].length === 0) {
-    throw new Error(`Invalid version config (${version}): routes-pdf is missing.`);
+  if (!Array.isArray(versionConfig.routesPdf) || versionConfig.routesPdf.length === 0) {
+    throw new Error(`Invalid version config (${version}): routesPdf is missing.`);
   }
   const pdfPath = path.join(root, "gitpagedocs", "docs", "versions", version, "en", PDF_GUIDE_FILENAME);
   if (readFileSync(pdfPath).subarray(0, 5).toString("ascii") !== "%PDF-") {

@@ -148,10 +148,10 @@ describe("useDocsShellState", () => {
   });
 
   it("derives the default mode and base theme from the site, falling back to the first layout", () => {
-    const light = setupState(makeDocsData({ config: makeConfig({ site: makeSite({ ThemeModeDefault: "light" }) }) }));
+    const light = setupState(makeDocsData({ config: makeConfig({ site: makeSite({ defaultThemeMode: "light" }) }) }));
     expect(light.result.current.activeThemeId).toBe("aurora-light");
 
-    const noDefault = setupState(makeDocsData({ config: makeConfig({ site: makeSite({ ThemeDefault: "" }) }) }));
+    const noDefault = setupState(makeDocsData({ config: makeConfig({ site: makeSite({ defaultTheme: "" }) }) }));
     expect(noDefault.result.current.activeThemeId).toBe("aurora-dark");
   });
 

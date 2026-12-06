@@ -41,7 +41,7 @@ Near-black graphite with crisp white accents
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "carbon-dark" } }
+{ "site": { "defaultTheme": "carbon-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=carbon-dark`.

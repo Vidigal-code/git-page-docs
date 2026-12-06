@@ -108,7 +108,7 @@ describe("header icon", () => {
     expect(resolveHeaderIconConfig({ IconImageMenuHeader: "generic.png" }, "dark", "")).toMatchObject({
       iconImage: "/generic.png",
     });
-    expect(resolveHeaderIconConfig({ SiteIconPath: "site.png" }, "light", "")).toMatchObject({ iconImage: "/site.png" });
+    expect(resolveHeaderIconConfig({ iconPath: "site.png" }, "light", "")).toMatchObject({ iconImage: "/site.png" });
     expect(resolveHeaderIconConfig({}, "light", "")).toMatchObject({ iconImage: "/icon.svg", useReactIcon: true });
   });
 

@@ -176,7 +176,7 @@ The following object is the template's top-level `backgroundEffects`. Customize 
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "saffron-hour-dark" } }
+{ "site": { "defaultTheme": "saffron-hour-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=saffron-hour-dark`.

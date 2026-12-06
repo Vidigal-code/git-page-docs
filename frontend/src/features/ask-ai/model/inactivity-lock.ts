@@ -1,13 +1,13 @@
 /**
  * @file inactivity-lock.ts
- * @description Auto-lock of the AI chat: after `AiChatAutoLockSeconds` without
+ * @description Auto-lock of the AI chat: after `aiChatAutoLockSeconds` without
  * any interaction the session password is dropped again, leaving the stored
  * keys encrypted at rest. The last seconds are announced by a countdown the
  * reader can cancel (keep the session) or confirm (lock right away).
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-/** `site.AiChatAutoLockSeconds` default; 0 disables the auto-lock. */
+/** `site.aiChatAutoLockSeconds` default; 0 disables the auto-lock. */
 export const DEFAULT_AUTO_LOCK_SECONDS = 30;
 
 /** How long before the limit the countdown dialog appears. */

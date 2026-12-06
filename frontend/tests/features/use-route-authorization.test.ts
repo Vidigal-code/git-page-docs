@@ -52,12 +52,12 @@ function buildData(auth: AuthConfig | undefined = DEFAULT_AUTH, pages?: LoadedPa
       },
     },
     auth,
-    "routes-md": MD_ROUTES,
-    "routes-html": [],
-    "routes-video": [
+    routesMd: MD_ROUTES,
+    routesHtml: [],
+    routesVideo: [
       { id: 8, title: { en: "Video" }, video: { pathVideo: { en: "media/v.mp4" } }, authorization: { requiredRoles: ["editor"] } },
     ],
-    "routes-audio": [],
+    routesAudio: [],
   };
   const defaultPages = [
     { id: 1, md: { config: MD_ROUTES[0] } },
@@ -220,7 +220,7 @@ describe("useRouteAuthorization", () => {
   it("checks PDF-only pages against their PDF authorization before direct navigation", async () => {
     const route = { id: 23, pdf: { pathPdf: { en: "docs/private.pdf" } }, authorization: { requiredRoles: ["reader"] } };
     const data = buildData(DEFAULT_AUTH, [{ id: 23, pdf: { routeId: 23, config: route, pathPdfByLanguage: { en: "/docs/private.pdf" } } }]);
-    data.config["routes-pdf"] = [route];
+    data.config.routesPdf = [route];
     const anonymous = renderAuth(data);
     await waitFor(() => expect(anonymous.result.current.providersResolved).toBe(true));
     expect(anonymous.result.current.isPageAccessible(0)).toBe(false);

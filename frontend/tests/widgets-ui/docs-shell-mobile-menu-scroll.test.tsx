@@ -30,7 +30,7 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 it("reveals the current document when mobile navigation opens after Next", async () => {
-  render(<DocsShell data={makeDocsData({ config: makeConfig({ "menus-header-html": [] }) })} />);
+  render(<DocsShell data={makeDocsData({ config: makeConfig({ menusHeaderHtml: [] }) })} />);
   fireEvent.click(await screen.findByRole("button", { name: "Next" }));
   await waitFor(() => expect(screen.getByRole("complementary").querySelector('[aria-current="page"]')?.textContent).toBe("Install"));
   fireEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Menu" }));

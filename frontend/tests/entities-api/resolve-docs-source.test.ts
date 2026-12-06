@@ -3,13 +3,13 @@ import { resolveDocsSource } from "@/entities/docs/api/resolve-docs-source";
 import { minimalConfig, requestedUrls, stubRepoFetch } from "./test-helpers";
 
 const REMOTE_CONFIG = {
-  site: { name: "Remote", defaultLanguage: "en", rendering: "", ThemeDefault: "x", HideThemeSelector: false, languages: { en: true, pt: false } },
+  site: { name: "Remote", defaultLanguage: "en", rendering: "", defaultTheme: "x", hideThemeSelector: false, languages: { en: true, pt: false } },
   routes: [],
-  "menus-header": [],
+  menusHeader: [],
 };
 
 function localConfig(site: Record<string, unknown> = {}) {
-  return minimalConfig({}, { name: "Local", ProjectLink: "https://github.com/me/mine", ...site });
+  return minimalConfig({}, { name: "Local", projectLink: "https://github.com/me/mine", ...site });
 }
 
 beforeEach(() => {
@@ -100,7 +100,7 @@ describe("resolveDocsSource with repository search enabled", () => {
   it("matches the project's repository through site.rendering as well", async () => {
     stubRepoFetch({});
 
-    const resolved = await resolveDocsSource(["them", "theirs"], localConfig({ ProjectLink: "", rendering: "https://github.com/them/theirs" }));
+    const resolved = await resolveDocsSource(["them", "theirs"], localConfig({ projectLink: "", rendering: "https://github.com/them/theirs" }));
 
     expect(resolved).toMatchObject({ source: "local", owner: "them", repo: "theirs", hasGitPageDocs: false });
     expect(resolved.config.site.name).toBe("Local");
@@ -125,7 +125,7 @@ describe("resolveDocsSource on a GitHub Pages build", () => {
 
     vi.stubEnv("GITHUB_REPOSITORY", "");
     expect((await resolveDocsSource(undefined, localConfig({ rendering: "https://github.com/x/git-page-docs" }))).showRepositorySearchHome).toBe(true);
-    expect((await resolveDocsSource(undefined, localConfig({ ProjectLink: "https://github.com/x/GIT-PAGE-DOCS" }))).showRepositorySearchHome).toBe(true);
+    expect((await resolveDocsSource(undefined, localConfig({ projectLink: "https://github.com/x/GIT-PAGE-DOCS" }))).showRepositorySearchHome).toBe(true);
   });
 
   it("still resolves requested repositories remotely", async () => {

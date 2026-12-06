@@ -31,7 +31,7 @@ const breadcrumbProps: ComponentProps<typeof MdContainer> = {
 };
 
 it("lets an individual document hide the breadcrumb when it is enabled for the site", () => {
-  render(<MdContainer {...breadcrumbProps} config={{ id: 1, RouteGuide: false }} routeGuideEnabled />);
+  render(<MdContainer {...breadcrumbProps} config={{ id: 1, routeGuide: false }} routeGuideEnabled />);
   expect(screen.queryByRole("navigation", { name: "Breadcrumb" })).toBeNull();
   expect(screen.getByRole("heading", { name: "Install" })).not.toBeNull();
 });
@@ -42,17 +42,17 @@ it.each([
   { site: true, route: undefined, visible: true },
   { site: undefined, route: undefined, visible: true },
 ])("resolves document $route and site $site to breadcrumb visibility $visible", ({ site, route, visible }) => {
-  render(<MdContainer {...breadcrumbProps} config={{ id: 1, RouteGuide: route }} routeGuideEnabled={site} />);
+  render(<MdContainer {...breadcrumbProps} config={{ id: 1, routeGuide: route }} routeGuideEnabled={site} />);
   expect(Boolean(screen.queryByRole("navigation", { name: "Breadcrumb" }))).toBe(visible);
 });
 
 it("applies version route defaults while preserving an individual document override", () => {
-  const version = expandVersionConfig<{ routeDefaults: { RouteGuide: boolean }; "routes-md": ContentTypeRouteConfig[] }>({
-    routeDefaults: { RouteGuide: false },
-    "routes-md": [{ id: 1 }, { id: 2, RouteGuide: true }],
+  const version = expandVersionConfig<{ routeDefaults: { routeGuide: boolean }; "routesMd": ContentTypeRouteConfig[] }>({
+    routeDefaults: { routeGuide: false },
+    routesMd: [{ id: 1 }, { id: 2, routeGuide: true }],
   });
-  const { rerender } = render(<MdContainer {...breadcrumbProps} config={version["routes-md"][0]} routeGuideEnabled />);
+  const { rerender } = render(<MdContainer {...breadcrumbProps} config={version.routesMd[0]} routeGuideEnabled />);
   expect(screen.queryByRole("navigation", { name: "Breadcrumb" })).toBeNull();
-  rerender(<MdContainer {...breadcrumbProps} config={version["routes-md"][1]} routeGuideEnabled={false} />);
+  rerender(<MdContainer {...breadcrumbProps} config={version.routesMd[1]} routeGuideEnabled={false} />);
   expect(screen.getByRole("navigation", { name: "Breadcrumb" })).not.toBeNull();
 });

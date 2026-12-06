@@ -113,7 +113,7 @@ describe("useDocsShellUrlParams", () => {
     };
     const data = makeDocsData({
       pages: [makePages()[0], { id: 50, md: owner }],
-      config: makeConfig({ "routes-md": [owner.config] }),
+      config: makeConfig({ routesMd: [owner.config] }),
       pathToPageMap: { [INTRO]: { pageIndex: 0, contentType: "md" }, "lessons.md": { pageIndex: 1, contentType: "md" } },
     });
     const searchParams = new URLSearchParams("menu=en&id=1");

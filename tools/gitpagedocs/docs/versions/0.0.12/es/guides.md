@@ -10,6 +10,6 @@ Elige un recorrido por la documentación según lo que necesites hacer. Esta pá
 
 ## Recorre una sección
 
-Un elemento padre puede tener `path-click` traducido y `submenus` a la vez. Sus hijos conservan destinos propios. El breadcrumb sigue la misma jerarquía: un ancestro con documento disponible es navegable y la página actual indica tu posición. Por ejemplo, Guías → Configura tu sitio → Configuración permite volver a cualquier introducción sin perder la estructura del menú.
+Un elemento padre puede tener `pathClick` traducido y `submenus` a la vez. Sus hijos conservan destinos propios. El breadcrumb sigue la misma jerarquía: un ancestro con documento disponible es navegable y la página actual indica tu posición. Por ejemplo, Guías → Configura tu sitio → Configuración permite volver a cualquier introducción sin perder la estructura del menú.
 
 > Versión: 0.0.12

@@ -23,11 +23,11 @@ it("follows consecutive breadcrumb parents while keeping the sidebar collapsed",
   const child = "docs/configuration.md";
   const data = makeDocsData({
     config: makeConfig({
-      site: makeSite({ RouteGuide: true, AiChatEnabled: false }),
-      "menus-header-html": [],
-      "menus-header-md": [{ id: 10, en: { title: "Guides", "path-click": INTRO }, submenus: [
-        { id: 11, en: { title: "Configure your site", "path-click": GUIDE }, submenus: [
-          { id: 12, en: { title: "Configuration", "path-click": child } },
+      site: makeSite({ routeGuide: true, aiChatEnabled: false }),
+      menusHeaderHtml: [],
+      menusHeaderMd: [{ id: 10, en: { title: "Guides", pathClick: INTRO }, submenus: [
+        { id: 11, en: { title: "Configure your site", pathClick: GUIDE }, submenus: [
+          { id: 12, en: { title: "Configuration", pathClick: child } },
         ] },
       ] }],
     }),

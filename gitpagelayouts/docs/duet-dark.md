@@ -41,7 +41,7 @@ Polarity-flipped ink duet: white pill controls and flat elevated cards on black
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "duet-dark" } }
+{ "site": { "defaultTheme": "duet-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=duet-dark`.

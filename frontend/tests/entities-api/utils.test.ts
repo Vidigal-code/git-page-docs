@@ -83,7 +83,7 @@ describe("route guards", () => {
     expect(hasVideo({ id: 1 })).toBe(false);
   });
 
-  it("hasAudio accepts routes-audio entries but not background-music blocks", () => {
+  it("hasAudio accepts routesAudio entries but not background-music blocks", () => {
     expect(hasAudio({ id: 1, audio: { audioType: { en: "mp3" }, pathAudio: { en: "u" } } })).toBe(true);
     expect(hasAudio({ id: 1, audio: { tracks: [{ url: "u", type: "mp3" }] } })).toBe(false);
     expect(hasAudio({ id: 1 })).toBe(false);

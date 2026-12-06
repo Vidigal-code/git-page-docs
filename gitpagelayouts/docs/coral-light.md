@@ -41,7 +41,7 @@ Warm coral and peach on a soft light canvas
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "coral-light" } }
+{ "site": { "defaultTheme": "coral-light" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=coral-light`.

@@ -41,7 +41,7 @@ Modern dark theme with purple + cyan accents and glassy cards
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "aurora-dark" } }
+{ "site": { "defaultTheme": "aurora-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=aurora-dark`.

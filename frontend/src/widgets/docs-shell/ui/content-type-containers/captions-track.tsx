@@ -31,7 +31,7 @@ export function resolveCaptionsTrackProps(captions: CaptionsByLanguage | undefin
   };
 }
 
-/** Captions of a `routes-audio` entry; background-music (`tracks`) configs carry none at route level. */
+/** Captions of a `routesAudio` entry; background-music (`tracks`) configs carry none at route level. */
 export function getAudioRouteCaptions(config: ContentTypeRouteConfig | undefined): CaptionsByLanguage | undefined {
   const audio = config?.audio;
   return audio && "pathAudio" in audio ? audio.captions : undefined;

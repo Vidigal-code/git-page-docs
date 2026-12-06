@@ -15,13 +15,13 @@ Principais chaves:
 
 - `name`: título do projeto no UI
 - `defaultLanguage`: idioma padrão
-- `HideThemeSelector`: oculta o seletor e fixa a família do tema; a troca claro/escuro continua disponível quando suportada
-- `ThemeDefault`: id do tema inicial
-- `ThemeModeDefault`: modo inicial (`light` ou `dark`)
+- `hideThemeSelector`: oculta o seletor e fixa a família do tema; a troca claro/escuro continua disponível quando suportada
+- `defaultTheme`: id do tema inicial
+- `defaultThemeMode`: modo inicial (`light` ou `dark`)
 - `ProjectLink`: URL de repositório para acoes no cabeçalho
 - `docsVersion`: versão inicial selecionada
-- `ActiveNavigation`: habilita a navegação rápida e o atalho Ctrl+K
-- `FocusMode`: habilita modo foco/leitura
+- `activeNavigation`: habilita a navegação rápida e o atalho Ctrl+K
+- `focusMode.enabled`: habilita modo foco/leitura
 - `icons`: ícones do cabeçalho. `icons.defaults` guarda o que todos compartilham (`reactIcon`, `colorDark`, `colorLight`, `size`, `imgDark`, `imgLight`, `imgWidth`, `imgHeight`) e cada ícone define seu `tag` e o que muda (`null` remove um campo). As chaves planas abaixo continuam valendo e vencem quando as duas formas existem.
 - `IconImageMenuHeaderImgWidth`, `IconImageMenuHeaderImgHeight`: tamanho do ícone principal
 - `IconImageMenuHeaderLightImg`, `IconImageMenuHeaderDarkImg`: ícone principal (light/dark)
@@ -66,39 +66,39 @@ Em `gitpagedocs/config.json`, estas entradas de `site.icons` configuram idioma, 
 {
   "site": {
     "icons": {
-      "LanguageSelector": {
+      "languageSelector": {
         "reactIcon": true, "tag": "SiGoogletranslate", "size": "22px",
         "colorDark": "currentColor", "colorLight": "currentColor"
       },
-      "ThemeSelector": {
+      "themeSelector": {
         "reactIcon": true, "tag": "LuPencil", "size": "22px",
         "colorDark": "currentColor", "colorLight": "currentColor"
       },
-      "FocusMode": {
+      "focusMode": {
         "reactIcon": true, "tag": "LuScanEye", "size": "22px",
         "colorDark": "currentColor", "colorLight": "currentColor"
       },
-      "VersionSelector": {
+      "versionSelector": {
         "reactIcon": true, "tag": "LuGitBranch", "size": "22px",
         "colorDark": "currentColor", "colorLight": "currentColor"
       },
-      "QuickNavigation": {
+      "quickNavigation": {
         "reactIcon": true, "tag": "LuSearch", "size": "22px",
         "colorDark": "currentColor", "colorLight": "currentColor"
       },
-      "PdfDownload": {
+      "pdfDownload": {
         "reactIcon": true, "tag": "LuDownload", "size": "22px",
         "colorDark": "currentColor", "colorLight": "currentColor"
       },
-      "PdfOpenInNewTab": {
+      "pdfOpenInNewTab": {
         "reactIcon": true, "tag": "LuExternalLink", "size": "22px",
         "colorDark": "currentColor", "colorLight": "currentColor"
       },
-      "DocumentPrevious": {
+      "documentPrevious": {
         "reactIcon": true, "tag": "LuChevronLeft", "size": "22px",
         "colorDark": "currentColor", "colorLight": "currentColor"
       },
-      "DocumentNext": {
+      "documentNext": {
         "reactIcon": true, "tag": "LuChevronRight", "size": "22px",
         "colorDark": "currentColor", "colorLight": "currentColor"
       }
@@ -107,26 +107,26 @@ Em `gitpagedocs/config.json`, estas entradas de `site.icons` configuram idioma, 
 }
 ```
 
-Cada controle é independente: `reactIcon: true` mostra o ícone (padrão); `false` exibe texto. Personalize `tag`, `size`, `colorDark` e `colorLight` por controle; `currentColor` acompanha o tema ativo. Controles com ícone mantêm seus nomes acessíveis, e seletores mantêm os menus. O atalho Ctrl+K continua disponível. `site.FocusMode` ainda habilita o modo foco; `site.icons.FocusMode` só altera a aparência do botão. `site.icons.PdfDownload` e `site.icons.PdfOpenInNewTab` selecionam texto ou ícone de forma independente; as opções correspondentes em `site.pdf` e no `pdf` da rota controlam a disponibilidade de cada ação.
+Cada controle é independente: `reactIcon: true` mostra o ícone (padrão); `false` exibe texto. Personalize `tag`, `size`, `colorDark` e `colorLight` por controle; `currentColor` acompanha o tema ativo. Controles com ícone mantêm seus nomes acessíveis, e seletores mantêm os menus. O atalho Ctrl+K continua disponível. `site.focusMode.enabled` ainda habilita o modo foco; `site.icons.focusMode` só altera a aparência do botão. `site.icons.pdfDownload` e `site.icons.pdfOpenInNewTab` selecionam texto ou ícone de forma independente; as opções correspondentes em `site.pdf` e no `pdf` da rota controlam a disponibilidade de cada ação.
 
 Configs compactos podem mover valores comuns para `site.icons.defaults`; campos omitidos herdam esses defaults. Defina `reactIcon: false` em uma entrada específica para substituir o ícone padrão por texto.
 
-## Seção `VersionControl`
+## Seção `versionControl`
 
-`site.icons.VersionSelector` usa `LuGitBranch` por padrão. Defina `reactIcon: false` para mostrar o texto da versão selecionada; `true` mostra o ícone. Personalize os mesmos campos `tag`, `size`, `colorDark` e `colorLight`. O seletor aparece somente quando há mais de uma versão de documentação, preserva o nome acessível localizado do seletor e mostra a versão selecionada no tooltip.
+`site.icons.versionSelector` usa `LuGitBranch` por padrão. Defina `reactIcon: false` para mostrar o texto da versão selecionada; `true` mostra o ícone. Personalize os mesmos campos `tag`, `size`, `colorDark` e `colorLight`. O seletor aparece somente quando há mais de uma versão de documentação, preserva o nome acessível localizado do seletor e mostra a versão selecionada no tooltip.
 
-`VersionControl.versions` define:
+`versionControl.versions` define:
 
 - `id`: identificador da versão
 - `path`: caminho do config da versão
 - links opcionais (`ProjectLink`, `branch`, `release`, `commit`)
-- metadados opcionais do source viewer (`source-viewer`, `source-viewer-path`)
+- metadados opcionais do source viewer (`source-viewer`, `sourceViewerPath`)
 
 ### Links nomeados do repositório
 
 Cada entrada de versão pode definir `branch`, `release` e `commit` como listas de `{ "name": "Nome exibido", "url": "https://..." }`. Adicione quantos links forem necessários em cada categoria. `name` é o texto exibido, incluindo caracteres Unicode e acentos, e a ordem configurada é preservada. `ProjectLink` continua sendo uma única URL do repositório.
 
-Mescle a entrada histórica `0.0.16` abaixo em `VersionControl.versions`, no arquivo `gitpagedocs/config.json`; preserve as outras versões e campos. As URLs de releases e commits correspondem ao histórico publicado do projeto. `develop` é apenas um exemplo: substitua `YOUR_OWNER`/`YOUR_REPOSITORY` e crie ou escolha essa branch no seu repositório antes de usar sua URL.
+Mescle a entrada histórica `0.0.16` abaixo em `versionControl.versions`, no arquivo `gitpagedocs/config.json`; preserve as outras versões e campos. As URLs de releases e commits correspondem ao histórico publicado do projeto. `develop` é apenas um exemplo: substitua `YOUR_OWNER`/`YOUR_REPOSITORY` e crie ou escolha essa branch no seu repositório antes de usar sua URL.
 
 ```json
 {
@@ -169,12 +169,12 @@ Uma lista vazia oculta a categoria. Strings antigas com uma única URL continuam
 
 Use URLs HTTP(S), preferencialmente absolutas para repositórios externos. Links relativos seguros continuam aceitos e são resolvidos a partir da URL atual da página do visualizador, não da raiz do repositório Git. Esquemas não permitidos, como `javascript:` e `data:`, são omitidos. A validação do link não verifica se a branch, release ou commit existe; mantenha os destinos atualizados.
 
-O botão de links da versão abre um diálogo responsivo para a versão ativa da documentação, agrupado em Branch, Release e Commit. Grupos vazios são omitidos; quando os três estão vazios, o botão de links não aparece. Listas longas rolam dentro do diálogo, e cores, bordas e superfícies acompanham o tema selecionado. Use Tab/Shift+Tab e Enter para navegar pelos links, ou Escape/o botão de fechar para sair. Os links são âncoras nativas que abrem outra aba com `noopener noreferrer`; eles não alteram a versão selecionada da documentação. Configure o ícone ou imagem do botão (reactIcon: false usa uma imagem configurada; sem imagem, mantém o ícone) em `site.icons.VersionLinks`, com os mesmos campos de aparência dos outros controles do cabeçalho.
+O botão de links da versão abre um diálogo responsivo para a versão ativa da documentação, agrupado em Branch, Release e Commit. Grupos vazios são omitidos; quando os três estão vazios, o botão de links não aparece. Listas longas rolam dentro do diálogo, e cores, bordas e superfícies acompanham o tema selecionado. Use Tab/Shift+Tab e Enter para navegar pelos links, ou Escape/o botão de fechar para sair. Os links são âncoras nativas que abrem outra aba com `noopener noreferrer`; eles não alteram a versão selecionada da documentação. Configure o ícone ou imagem do botão (reactIcon: false usa uma imagem configurada; sem imagem, mantém o ícone) em `site.icons.versionLinks`, com os mesmos campos de aparência dos outros controles do cabeçalho.
 
 ## Navegação e rotas
 
 - `routes`: caminhos markdown por idioma (legado)
-- `menus-header`: menu hierarquico
+- `menusHeader`: menu hierarquico
 - `translations`: labels de UI para not-found e navegação
 
 ## Autorização (config de versão)
@@ -188,16 +188,16 @@ O botão de links da versão abre um diálogo responsivo para a versão ativa da
 
 Configs de versão suportam múltiplos tipos:
 
-- `routes-md`: Rotas markdown com `title`, `description` (centralizados via `titlePosition`, `descriptionPosition`)
-- `routes-source-viewer`: Containers de código fonte com `source-viewer: true` e `source-viewer-path`
-- `routes-html`: Caminhos de páginas HTML por idioma
-- `routes-video`: Config de vídeo com `video.videoType` (youtube, vimeo, mp4, etc.) e `video.pathVideo`
-- `routes-audio`: Config de áudio com `audio.audioType` (youtube, mp3, etc.) e `audio.pathAudio`
-- `routes-pdf`: PDF com `pdf.pathPdf` por idioma; consulte Documentos PDF.
+- `routesMd`: Rotas markdown com `title`, `description` (centralizados via `titlePosition`, `descriptionPosition`)
+- `routesSourceViewer`: Containers de código fonte com `sourceViewer: true` e `sourceViewerPath`
+- `routesHtml`: Caminhos de páginas HTML por idioma
+- `routesVideo`: Config de vídeo com `video.videoType` (youtube, vimeo, mp4, etc.) e `video.pathVideo`
+- `routesAudio`: Config de áudio com `audio.audioType` (youtube, mp3, etc.) e `audio.pathAudio`
+- `routesPdf`: PDF com `pdf.pathPdf` por idioma; consulte Documentos PDF.
 - `authorization` (md/html/vídeo): guarda de acesso por chave, papeis e autenticação externa
-- `menus-header-md`, `menus-header-source-viewer`, `menus-header-html`, `menus-header-video`, `menus-header-audio`, `menus-header-pdf`: menus por tipo
-- `hierarchyPage`: ordem dos containers na página `{ md: 0, "source-viewer": 1, html: 2, video: 3, audio: 4, pdf: 5 }`
-- `hierarchyMenu`: ordem das seções do menu `{ md: 0, "source-viewer": 1, html: 2, video: 3, audio: 4, pdf: 5 }`
+- `menusHeaderMd`, `menusHeaderSourceViewer`, `menusHeaderHtml`, `menusHeaderVideo`, `menusHeaderAudio`, `menusHeaderPdf`: menus por tipo
+- `hierarchyPage`: ordem dos containers na página `{ md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5 }`
+- `hierarchyMenu`: ordem das seções do menu `{ md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5 }`
 
 Cada rota pode incluir `title`, `description` (por idioma), `titleCss`, `titlePosition: "center"`, `descriptionPosition: "center"`, `titleIsVisible`, `descriptionIsVisible`.
 
@@ -205,18 +205,18 @@ Configurações que todas as rotas compartilham ficam uma única vez em `routeDe
 
 ## Variáveis por rota (blockLink, container, url, browseAll)
 
-Opções por rota em `routes-md`, `routes-html` e `routes-video`:
+Opções por rota em `routesMd`, `routesHtml` e `routesVideo`:
 
 - **`blockLink`** (padrão: true) – Para HTML: se true, links abrem em nova aba (`target="_blank"`); se false, no próprio contexto.
 - **`container`** – `"full"` = altura automática; numero (ex: `500`) = altura fixa em px com overflow auto. Aplica-se a md, html e vídeo.
-- **`url`** – Apenas em `routes-html`: `Record<LanguageCode, string>` com URLs externas. Quando definido, o iframe usa `src={url}` em vez de HTML local via `srcDoc`. Rotas com `url` não geram arquivos HTML locais.
+- **`url`** – Apenas em `routesHtml`: `Record<LanguageCode, string>` com URLs externas. Quando definido, o iframe usa `src={url}` em vez de HTML local via `srcDoc`. Rotas com `url` não geram arquivos HTML locais.
 - **`browseAll`** (padrão: false) – Se true, o container mostra botões Anterior/Próximo para navegar entre todos os itens daquele tipo.
 
 ## Tipos de conteúdo: path vs url (HTML)
 
-- **Markdown (`routes-md`)**: usa `path` apontando para arquivos `.md` locais.
-- **HTML (`routes-html`)**: usa `path` para arquivos HTML locais (sem extensão .html no config) ou `url` para URLs externas. Com `url`, o iframe carrega a página externa; nenhum arquivo local é gerado.
-- **Vídeo (`routes-video`)**: usa `video.pathVideo` e `video.videoType` (youtube, vimeo, mp4, etc.).
+- **Markdown (`routesMd`)**: usa `path` apontando para arquivos `.md` locais.
+- **HTML (`routesHtml`)**: usa `path` para arquivos HTML locais (sem extensão .html no config) ou `url` para URLs externas. Com `url`, o iframe carrega a página externa; nenhum arquivo local é gerado.
+- **Vídeo (`routesVideo`)**: usa `video.pathVideo` e `video.videoType` (youtube, vimeo, mp4, etc.).
 
 ## Variáveis de ambiente
 
@@ -227,19 +227,19 @@ Opções por rota em `routes-md`, `routes-html` e `routes-video`:
 
 | Chave | Padrão / finalidade |
 | --- | --- |
-| `ActiveNavigation` | true; navegação rápida e atalho Ctrl+K |
-| `FocusMode / focusMode` | Habilitação geral (true) e controles independentes de cópia, download, seção e documento; consulte Modo foco |
+| `activeNavigation` | true; navegação rápida e atalho Ctrl+K |
+| `focusMode` | Habilitação geral (true) e controles independentes de cópia, download, seção e documento; consulte Modo foco |
 | `pdf` | Habilitação geral, prévia, download e nova aba; todos true |
 | `containerPagination` | Ativo; abaixo/à direita, quatro ícones e contador; consulte Containers paginados |
 | `markdownMarkers` | Ativo; cores do tema para alvos realçados e links no índice; consulte Marcadores de Markdown |
 | `nestedMenusEnabled` | true; árvore recursiva, ou destinos em lista plana quando false |
 | `RouteGuide` | true; breadcrumbs, com sobrescrita por padrão da versão e rota Markdown |
 | `accessibility` | Habilitado por padrão; opções de narração na página Acessibilidade |
-| `HideThemeSelector` | false; true fixa a família de ThemeDefault e oculta seu seletor, mantendo os modos claro/escuro suportados |
-| `FooterEnabled` | true; exibe o rodapé |
-| `FooterLinkName / FooterLinkUrl` | Texto e destino do link do rodapé |
-| `FooterDateMode / FooterDateCustom` | browser, year ou custom; custom usa o texto configurado |
-| `SiteHeaderName / SiteIconPath` | Marca do cabeçalho e caminho do ícone do site |
+| `hideThemeSelector` | false; true fixa a família de defaultTheme e oculta seu seletor, mantendo os modos claro/escuro suportados |
+| `footerEnabled` | true; exibe o rodapé |
+| `footerLinkName / footerLinkUrl` | Texto e destino do link do rodapé |
+| `footerDateMode / footerDateCustom` | browser, year ou custom; custom usa o texto configurado |
+| `headerName / iconPath` | Marca do cabeçalho e caminho do ícone do site |
 | `audioPlayerEnabled` | true; controles de áudio de fundo |
 | `audioAutoPlayOnLoad` | false; autoplay depende da política do navegador |
 | `audioLoopEnabled / audioSequentialPlayback` | false; repetir faixa / avançar faixas nativas |
@@ -248,15 +248,15 @@ Opções por rota em `routes-md`, `routes-html` e `routes-video`:
 | `audioPopoverHideSource / audioPopoverShowMinutes` | false / true; origem e duração de faixas nativas |
 | `audioPopoverSourceCustomLabel` | Texto opcional da origem por idioma |
 | `mediaExclusivePlayback` | true; um áudio entre narração, rádio, faixas e vídeo |
-| `AiChatEnabled / AiChatAutoLockSeconds` | true / 30; exibe chat e bloqueia por inatividade (0 desativa temporizador) |
+| `aiChatEnabled / aiChatAutoLockSeconds` | true / 30; exibe chat e bloqueia por inatividade (0 desativa temporizador) |
 | `docsAccess` | enabled e publicKey configuram o bloqueio da documentação; arquivos públicos continuam públicos |
-| `RouteguideBrandPositionDefault / RouteguideBrandContainerTopDefault` | center / false; posição do sumário de títulos, separado dos breadcrumbs |
-| `TocScrollMaxHeightDesktop` | min(65vh, 400px); limite configurado de rolagem do sumário. Desde a 0.0.25, guias laterais em telas com mais de 1024 pixels CSS usam a altura disponível da janela; os demais layouts mantêm suas regras anteriores |
-| `TocScrollMaxHeightMobile` | min(45vh, 280px); limite de rolagem do sumário móvel, sem alteração pela regra do guia lateral desktop |
+| `routeGuideBrandPositionDefault / routeGuideBrandContainerTopDefault` | center / false; posição do sumário de títulos, separado dos breadcrumbs |
+| `tocScrollMaxHeightDesktop` | min(65vh, 400px); limite configurado de rolagem do sumário. Desde a 0.0.25, guias laterais em telas com mais de 1024 pixels CSS usam a altura disponível da janela; os demais layouts mantêm suas regras anteriores |
+| `tocScrollMaxHeightMobile` | min(45vh, 280px); limite de rolagem do sumário móvel, sem alteração pela regra do guia lateral desktop |
 
 ## Adicionar versão ou documento
 
-Crie a pasta da versão com seu config e registre-a em `VersionControl.versions` com `id` e `path`. Adicione uma entrada `routes-md` com ID único e caminhos por idioma; acrescente destinos correspondentes no menu. Use `routeDefaults` para valores compartilhados pelas rotas; campos explícitos da rota prevalecem. Consulte Navegação para submenus e sobrescritas de `RouteGuide`.
+Crie a pasta da versão com seu config e registre-a em `versionControl.versions` com `id` e `path`. Adicione uma entrada `routesMd` com ID único e caminhos por idioma; acrescente destinos correspondentes no menu. Use `routeDefaults` para valores compartilhados pelas rotas; campos explícitos da rota prevalecem. Consulte Navegação para submenus e sobrescritas de `RouteGuide`.
 
 Opções visuais são configuração pública. Nunca coloque credenciais de provedor ou chaves privadas no JSON do site. Os exemplos de Rotas autorizadas demonstram controles no cliente, não proteção de arquivos para download no servidor.
 

@@ -41,7 +41,7 @@ Deep teal waters with bright cyan accents
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "lagoon-dark" } }
+{ "site": { "defaultTheme": "lagoon-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=lagoon-dark`.

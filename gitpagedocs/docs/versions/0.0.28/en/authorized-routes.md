@@ -18,7 +18,7 @@ Use top-level `auth` in version config:
 
 ## Route-level authorization
 
-Inside each route (`routes-md`, `routes-html`, `routes-video`):
+Inside each route (`routesMd`, `routesHtml`, `routesVideo`):
 
 - `authorization.accessKeyId`
 - `authorization.requiredRoles`
@@ -58,14 +58,14 @@ Supported adapters:
 {
   "auth": {
     "accessKeys": {
-      "docs-key": "open-gitpagedocs-docs"
+      "docsKey": "open-gitpagedocs-docs"
     },
     "providers": [
       { "type": "authjs", "enabled": true, "sessionEndpoint": "/api/auth/session" },
       { "type": "jwt", "enabled": true, "tokenStorageKey": "git-page-docs:jwt-token" }
     ]
   },
-  "routes-md": [
+  "routesMd": [
     {
       "id": 6,
       "path": {
@@ -74,7 +74,7 @@ Supported adapters:
         "es": "gitpagedocs/docs/versions/0.0.28/es/authorized-routes.md"
       },
       "authorization": {
-        "accessKeyId": "docs-key",
+        "accessKeyId": "docsKey",
         "requiredRoles": ["maintainer"],
         "requireExternalAuth": true,
         "allowedProviders": ["authjs", "jwt"]

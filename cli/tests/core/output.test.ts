@@ -29,8 +29,8 @@ interface Route {
 
 interface VersionConfig {
   routes?: Route[];
-  "routes-md"?: Route[];
-  "routes-html"?: Route[];
+  routesMd?: Route[];
+  routesHtml?: Route[];
   [key: string]: unknown;
 }
 
@@ -134,20 +134,20 @@ describe("writeConfigOnlyOutput with the real artifacts", { timeout: DOC_GENERAT
     });
     for (const versionId of DOC_VERSIONS) {
       const config = readJson(root, `gitpagedocs/docs/versions/${versionId}/config.json`) as {
-        "routes-html": { id: number; path: Record<string, string> }[];
-        "menus-header-html": Record<string, { title: string; "path-click": string }>[];
+        routesHtml: { id: number; path: Record<string, string> }[];
+        menusHeaderHtml: Record<string, { title: string; "pathClick": string }>[];
       };
-      const route = config["routes-html"].find((entry) => entry.id === 29);
+      const route = config.routesHtml.find((entry) => entry.id === 29);
       expect(route).toBeDefined();
       for (const language of SUPPORTED_LANGUAGES) {
         const destination = `gitpagedocs/docs/versions/${versionId}/${language}/doom.html`;
         expect(route?.path[language]).toBe(destination);
-        expect(config["menus-header-html"][0][language]["path-click"]).toBe(destination);
+        expect(config.menusHeaderHtml[0][language].pathClick).toBe(destination);
         const html = readFileSync(at(root, destination), "utf8");
         expect(html.toLowerCase()).toContain("<!doctype html>");
         expect(html).toContain(`lang="${language}"`);
         expect(html).toContain("DOOM");
-        expect(readFileSync(at(root, `gitpagedocs/docs/versions/${versionId}/${language}/html-containers.md`), "utf8")).toContain("menus-header-html");
+        expect(readFileSync(at(root, `gitpagedocs/docs/versions/${versionId}/${language}/html-containers.md`), "utf8")).toContain("menusHeaderHtml");
       }
     }
   });
@@ -294,14 +294,14 @@ describe("writeConfigOnlyOutput with synthetic artifacts", () => {
       docsHtml: { sourceViewer: { en: "<html>viewer</html>" } },
       versionConfigs: {
         [versionId]: {
-          // Legacy `routes` key instead of `routes-md`; one route without any path.
+          // Legacy `routes` key instead of `routesMd`; one route without any path.
           routes: [
             { path: { en: `gitpagedocs/docs/versions/${versionId}/en/index.md`, pt: `gitpagedocs/docs/versions/${versionId}/pt/index.md` } },
             { path: { en: `gitpagedocs/docs/versions/${versionId}/en/faq.md`, fr: `gitpagedocs/docs/versions/${versionId}/fr/faq.md` } },
             { path: { en: `gitpagedocs/docs/versions/${versionId}/en/unknown-page.md` } },
             {},
           ],
-          "routes-html": [
+          routesHtml: [
             { url: "https://example.com/external" },
             {
               path: {
@@ -365,7 +365,7 @@ describe("writeConfigOnlyOutput with synthetic artifacts", () => {
       rootConfig: {},
       languageBundles: {},
       layoutsConfig: {},
-      versionConfigs: { "1.0.0": { "routes-md": [{ path: { en: "gitpagedocs/docs/versions/1.0.0/en/index.md" } }] } },
+      versionConfigs: { "1.0.0": { routesMd: [{ path: { en: "gitpagedocs/docs/versions/1.0.0/en/index.md" } }] } },
     };
 
     await writeConfigOnlyOutput({

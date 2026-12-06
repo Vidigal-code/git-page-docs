@@ -41,7 +41,7 @@ Dark canvas with orchid purple and pink
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "orchid-dark" } }
+{ "site": { "defaultTheme": "orchid-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=orchid-dark`.

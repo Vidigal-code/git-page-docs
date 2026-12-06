@@ -12,7 +12,7 @@ it("keeps the configured violet theme when the selector is hidden despite the Po
   const pathname = "/Vidigal-code/git-page-link-create";
   setWindowUrl(`${pathname}?${query}`);
   const data = makeDocsData();
-  data.config.site = makeSite({ HideThemeSelector: true, ThemeDefault: "violet-dark", ThemeModeDefault: "dark" });
+  data.config.site = makeSite({ hideThemeSelector: true, defaultTheme: "violet-dark", defaultThemeMode: "dark" });
   const themeIds = { "aurora-dark": "violet-dark", "aurora-light": "violet-light", "mono-dark": "polaris-parallax-dark" };
   data.layoutsConfig.layouts = makeLayouts().map(layout => ({ ...layout, id: themeIds[layout.id as keyof typeof themeIds] }));
   const { result } = renderHook(() => useDocsShellState(data, {

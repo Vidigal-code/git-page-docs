@@ -9,6 +9,7 @@ import path from "node:path";
 import { mkdtempSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { patchManagedRegion, START_MARKER, END_MARKER } from "../src/documentation/marker-patcher";
 import { DocUpdater } from "../src/documentation/doc-updater";
+import { ROUTE_LIST_KEY, type ContentTypeId } from "../src/config-format";
 import { providersSection, cliCommandsSection, CLI_COMMANDS } from "../src/documentation/sections";
 import { FileService } from "../src/filesystem/file-service";
 import packageJson from "../package.json";
@@ -68,7 +69,7 @@ function assertComposedPages(config: Record<string, unknown>, ids: Set<number>):
       check("composed block has a unique nonempty ID", blockId.trim().length > 0 && !blockIds.has(blockId), blockId);
       blockIds.add(blockId);
       check("composed block type is supported", blockTypes.has(blockType), blockType);
-      const routes = asArray(config[`routes-${blockType}`]);
+      const routes = asArray(config[ROUTE_LIST_KEY[blockType as ContentTypeId]]);
       check("composed block points to a route of its type", routes.some((route) => route.id === block.routeId), blockId);
     }
   }
@@ -76,29 +77,29 @@ function assertComposedPages(config: Record<string, unknown>, ids: Set<number>):
 
 function assertGeneratedMenuContract(): void {
   const config = readGeneratedVersionConfig();
-  const routeKeys = ["routes-md", "routes-source-viewer", "routes-html", "routes-video", "routes-audio", "routes-pdf"];
-  const menuKeys = ["menus-header-md", "menus-header-source-viewer", "menus-header-html", "menus-header-video", "menus-header-audio", "menus-header-pdf"];
+  const routeKeys = ["routesMd", "routesSourceViewer", "routesHtml", "routesVideo", "routesAudio", "routesPdf"];
+  const menuKeys = ["menusHeaderMd", "menusHeaderSourceViewer", "menusHeaderHtml", "menusHeaderVideo", "menusHeaderAudio", "menusHeaderPdf"];
   const ids = routeIds(config, routeKeys);
   assertComposedPages(config, ids);
 
-  check("generated config includes source viewer routes", asArray(config["routes-source-viewer"]).length > 0);
-  check("generated config includes HTML routes", asArray(config["routes-html"]).length > 0);
-  check("generated config includes video routes", asArray(config["routes-video"]).length > 0);
-  check("generated config includes audio routes", asArray(config["routes-audio"]).length > 0);
-  check("generated config includes PDF routes", asArray(config["routes-pdf"]).length > 0);
-  check("generated config includes source viewer menu", asArray(config["menus-header-source-viewer"]).length > 0);
-  check("generated config includes HTML menu", asArray(config["menus-header-html"]).length > 0);
-  check("generated config includes video menu", asArray(config["menus-header-video"]).length > 0);
-  check("generated config includes audio menu", asArray(config["menus-header-audio"]).length > 0);
-  check("generated config includes PDF menu", asArray(config["menus-header-pdf"]).length > 0);
+  check("generated config includes source viewer routes", asArray(config.routesSourceViewer).length > 0);
+  check("generated config includes HTML routes", asArray(config.routesHtml).length > 0);
+  check("generated config includes video routes", asArray(config.routesVideo).length > 0);
+  check("generated config includes audio routes", asArray(config.routesAudio).length > 0);
+  check("generated config includes PDF routes", asArray(config.routesPdf).length > 0);
+  check("generated config includes source viewer menu", asArray(config.menusHeaderSourceViewer).length > 0);
+  check("generated config includes HTML menu", asArray(config.menusHeaderHtml).length > 0);
+  check("generated config includes video menu", asArray(config.menusHeaderVideo).length > 0);
+  check("generated config includes audio menu", asArray(config.menusHeaderAudio).length > 0);
+  check("generated config includes PDF menu", asArray(config.menusHeaderPdf).length > 0);
 
   for (const key of menuKeys) {
     for (const item of menuItems(config[key])) {
       for (const lang of ["pt", "en", "es"]) {
-        const localized = item[lang] as { "path-click"?: string } | undefined;
-        const pathClick = localized?.["path-click"];
-        if (pathClick && !pathClick.startsWith("page:") && (key === "menus-header-md" || key === "menus-header-html")) {
-          const routeKey = key.replace("menus-header-", "routes-");
+        const localized = item[lang] as { pathClick?: string } | undefined;
+        const pathClick = localized?.pathClick;
+        if (pathClick && !pathClick.startsWith("page:") && (key === "menusHeaderMd" || key === "menusHeaderHtml")) {
+          const routeKey = key.replace("menusHeader", "routes");
           const routeExists = asArray(config[routeKey]).some((route) => {
             const paths = route.path as Record<string, unknown> | undefined;
             return paths?.[lang] === pathClick;

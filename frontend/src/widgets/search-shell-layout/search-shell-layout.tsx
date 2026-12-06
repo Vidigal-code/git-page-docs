@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import dynamic from "next/dynamic";
 import { resolveThemeBackground, type SiteBackgroundEffectsConfig, type SiteConfig, type ThemeTemplate } from "@/entities/docs";
 import { BackgroundAnimationControl, useThemeBackgroundPlayback } from "@/features/theme-background";
-import { SiteFooter, type FooterConfig, type FooterDateMode } from "@/shared/ui/site-footer";
+import { SiteFooter, type FooterConfig, type footerDateMode } from "@/shared/ui/site-footer";
 import { useDocumentThemeVars } from "@/shared/lib/use-document-theme-vars";
 import { resolveControlIcon } from "@/shared/lib/icons/resolve-control-icon";
 import styles from "./search-shell-layout.module.css";
@@ -99,7 +99,7 @@ export function SearchShellLayout({
     projectLabel: DEFAULT_FOOTER_LABELS[language] ?? DEFAULT_FOOTER_LABELS.en,
     linkName: "GitPageDocs",
     linkUrl: projectFooterUrl,
-    dateMode: "browser" as FooterDateMode,
+    dateMode: "browser" as footerDateMode,
     dateCustom: "",
   };
 

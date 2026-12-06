@@ -5,7 +5,8 @@
  *   IconSearchReactIcones, IconSearchReactIconesTag, IconSearchReactIconesTagColorDark, …
  * Compact form (what config.json stores): the values every icon shares once, and
  * per icon only what differs:
- *   "icons": { "defaults": { "reactIcon": true, "size": "25px", … }, "Search": { "tag": "FiSearch" } }
+ *   "icons": { "defaults": { "reactIcon": true, "size": "25px", … }, "search": { "tag": "FiSearch" } }
+ * Icon names are camelCase in the compact form (`search`) and capitalised inside a flat key.
  *
  * A field set to `null` in an icon entry means "this icon has no such key", so
  * `expandSiteIcons(compactSiteIcons(site))` reproduces the flat site exactly.
@@ -55,18 +56,28 @@ function isIconValue(value: unknown): value is SiteIconValue {
   return value === null || ["string", "number", "boolean"].includes(typeof value);
 }
 
-/** `IconSearchReactIconesTag` -> `{ name: "Search", field: "tag" }`; undefined for any other key. */
+/** `IconSearchReactIconesTag` -> `{ name: "search", field: "tag" }`; undefined for any other key. */
 function parseIconKey(key: string): { name: string; field: SiteIconField } | undefined {
   if (!key.startsWith(ICON_KEY_PREFIX)) return undefined;
   const body = key.slice(ICON_KEY_PREFIX.length);
   const field = FIELDS_BY_SUFFIX_LENGTH.find((candidate) => body.endsWith(ICON_FIELD_SUFFIX[candidate]));
   if (!field) return undefined;
   const name = body.slice(0, -ICON_FIELD_SUFFIX[field].length);
-  return name ? { name, field } : undefined;
+  return name ? { name: compactIconName(name), field } : undefined;
 }
 
-function iconKey(name: string, field: SiteIconField): string {
-  return `${ICON_KEY_PREFIX}${name}${ICON_FIELD_SUFFIX[field]}`;
+/** `navMenuOpen` -> `NavMenuOpen`, the form an icon name takes inside a flat key. */
+function flatIconName(compactName: string): string {
+  return compactName.charAt(0).toUpperCase() + compactName.slice(1);
+}
+
+/** `NavMenuOpen` -> `navMenuOpen`, the name of an entry of the compact form. */
+function compactIconName(flatName: string): string {
+  return flatName.charAt(0).toLowerCase() + flatName.slice(1);
+}
+
+function iconKey(compactName: string, field: SiteIconField): string {
+  return `${ICON_KEY_PREFIX}${flatIconName(compactName)}${ICON_FIELD_SUFFIX[field]}`;
 }
 
 /** Most frequent value shared by at least two icons; the first one seen wins a tie. */

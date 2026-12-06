@@ -41,7 +41,7 @@ Warm amber light interface with soft gold tones
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "amber-light" } }
+{ "site": { "defaultTheme": "amber-light" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=amber-light`.

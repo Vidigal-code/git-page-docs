@@ -54,7 +54,7 @@ describe("config-loader", () => {
 
   it("preserves accented and special site names in UTF-8 JSON with a byte-order mark", async () => {
     workspace = createTempWorkspace();
-    const config = { site: { name: 'Documentação — Español, 日本語 & <exemplos> 🚀', SiteHeaderName: 'Ações e soluções: çãéíóú ñ ¿? "' } };
+    const config = { site: { name: 'Documentação — Español, 日本語 & <exemplos> 🚀', headerName: 'Ações e soluções: çãéíóú ñ ¿? "' } };
     workspace.write("gitpagedocs/config.json", `\uFEFF${JSON.stringify(config)}`);
     await expect(loadRootConfig(workspace.root)).resolves.toEqual(config);
   });

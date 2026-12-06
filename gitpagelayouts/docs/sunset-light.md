@@ -41,7 +41,7 @@ Warm light theme with orange + rose accents (soft, modern UI)
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "sunset-light" } }
+{ "site": { "defaultTheme": "sunset-light" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=sunset-light`.

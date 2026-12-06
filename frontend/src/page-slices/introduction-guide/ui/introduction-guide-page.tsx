@@ -59,7 +59,7 @@ function GuidePageContent() {
   const layouts = useMemo(() => standaloneConfig?.layoutsConfig?.layouts ?? [], [standaloneConfig]);
   const themes = standaloneConfig?.themes ?? {};
   const siteName = siteConfig?.name ?? "GitPageDocs";
-  const initialThemeBaseId = (siteConfig.HideThemeSelector ? siteConfig.ThemeDefault : undefined)
+  const initialThemeBaseId = (siteConfig.hideThemeSelector ? siteConfig.defaultTheme : undefined)
     || layouts.find((layout) => layout.id === "aurora-dark")?.id || layouts[0]?.id;
 
   const {
@@ -76,8 +76,8 @@ function GuidePageContent() {
     defaultLanguage: "en",
     availableLanguages: GUIDE_LANGUAGES,
     layouts,
-    themeSelectionMode: siteConfig.HideThemeSelector ? "fixed" : "selectable",
-    configuredDefaultMode: siteConfig.HideThemeSelector && siteConfig.ThemeModeDefault === "light" ? "light" : "dark",
+    themeSelectionMode: siteConfig.hideThemeSelector ? "fixed" : "selectable",
+    configuredDefaultMode: siteConfig.hideThemeSelector && siteConfig.defaultThemeMode === "light" ? "light" : "dark",
     initialThemeBaseId,
   });
 
@@ -115,7 +115,7 @@ function GuidePageContent() {
       additionalControls={backgroundControl}
       languageSelectorIcon={resolveControlIcon(siteConfig, { name: "LanguageSelector", mode: activeLayout?.mode ?? "dark" })}
       themeSelectorIcon={resolveControlIcon(siteConfig, { name: "ThemeSelector", mode: activeLayout?.mode ?? "dark" })}
-      hideThemeSelector={siteConfig.HideThemeSelector}
+      hideThemeSelector={siteConfig.hideThemeSelector}
       themeVarsStyle={cssVars}
       siteName={headerIconConfig.headerName}
       basePath={basePath}

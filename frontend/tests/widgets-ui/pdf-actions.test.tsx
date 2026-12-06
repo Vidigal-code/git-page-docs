@@ -138,7 +138,7 @@ it("reuses the validated preview when opening a PDF and localizes popup errors",
   await waitFor(() => expect(tab.location.replace).toHaveBeenCalledWith(openedUrl));
   expect(fetchPdf).toHaveBeenCalledTimes(1);
   vi.mocked(window.open).mockReturnValueOnce(null);
-  rerender(<PdfContainer {...baseProps} language="pt" langmenu={{ pt: { PdfOpenInNewTab: "Abrir PDF", PdfOpenError: "Permita a nova guia." } }} />);
+  rerender(<PdfContainer {...baseProps} language="pt" langmenu={{ pt: { pdfOpenInNewTab: "Abrir PDF", pdfOpenError: "Permita a nova guia." } }} />);
   fireEvent.click(screen.getByRole("button", { name: "Abrir PDF" }));
   expect((await screen.findByRole("alert")).textContent).toBe("Permita a nova guia.");
 });

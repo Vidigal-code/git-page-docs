@@ -61,7 +61,7 @@ describe("parseCliOptions explicit flags", () => {
 describe("buildRootConfig layout references", () => {
   it("points at the official layouts when local layouts are off", () => {
     const site = siteOf({ useLocalLayoutConfig: false });
-    expect(site.layoutsConfigPathOficial).toBe(true);
+    expect(site.layoutsConfigPathOfficial).toBe(true);
     expect(site.layoutsConfigPath).toBe("");
     expect(site.layoutsConfigPathTemplates).toBe("");
   });
@@ -73,7 +73,7 @@ describe("buildRootConfig layout references", () => {
       githubRepo: "docs",
       layoutsDir: "gitpagelayouts",
     });
-    expect(site.layoutsConfigPathOficial).toBe(false);
+    expect(site.layoutsConfigPathOfficial).toBe(false);
     expect(site.layoutsConfigPath).toBe(
       "https://github.com/acme/docs/blob/HEAD/gitpagelayouts/config.json",
     );

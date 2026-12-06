@@ -33,7 +33,7 @@ interface MdContainerProps extends RouteContainerFrameProps {
   routeGuideIconConfig?: ResolvedRouteGuideIconConfig;
   /** Default TOC position when not set in config. */
   tocPositionDefault?: TocPosition;
-  /** Default for RouteguideBrandContainerTop when not set in config. */
+  /** Default for routeGuideBrandContainerTop when not set in config. */
   tocContainerTopDefault?: boolean;
   /** When true, TOC links use default anchor behavior (for fullscreen mode) */
   useDefaultScrollBehavior?: boolean;
@@ -82,7 +82,7 @@ export function MdContainer(props: Readonly<MdContainerProps>): ReactElement {
     },
   };
   const breadcrumb =
-    (config?.RouteGuide ?? routeGuideEnabled) &&
+    (config?.routeGuide ?? routeGuideEnabled) &&
     breadcrumbTrail.length > 0 &&
     onBreadcrumbClick &&
     routeGuideIconConfig ? (
@@ -97,7 +97,7 @@ export function MdContainer(props: Readonly<MdContainerProps>): ReactElement {
 
   const { html: renderedHtml, headings } = useMarkdownContent({ html, config, language, instanceId, defaults: markdownMarkerDefaults });
 
-  const fromConfig = config && "RouteguideBrandPosition" in config ? config.RouteguideBrandPosition : undefined;
+  const fromConfig = config && "routeGuideBrandPosition" in config ? config.routeGuideBrandPosition : undefined;
   const tocPosition: TocPosition =
     (fromConfig && VALID_TOC_POSITIONS.has(fromConfig) ? fromConfig : null) ??
     (VALID_TOC_POSITIONS.has(tocPositionDefault) ? tocPositionDefault : "center");
@@ -145,7 +145,7 @@ export function MdContainer(props: Readonly<MdContainerProps>): ReactElement {
         position={tocPosition}
         markdownContent={documentCard}
         useDefaultScrollBehavior={useDefaultScrollBehavior}
-        containerTop={config?.RouteguideBrandContainerTop ?? tocContainerTopDefault ?? false}
+        containerTop={config?.routeGuideBrandContainerTop ?? tocContainerTopDefault ?? false}
       />
     ) : (
       documentCard

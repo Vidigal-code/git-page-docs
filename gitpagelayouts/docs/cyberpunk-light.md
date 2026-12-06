@@ -41,7 +41,7 @@ Futuristic light theme with bright pink and cyan accents
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "cyberpunk-light" } }
+{ "site": { "defaultTheme": "cyberpunk-light" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=cyberpunk-light`.

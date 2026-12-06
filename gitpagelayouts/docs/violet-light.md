@@ -41,7 +41,7 @@ Violet light palette with smooth, modern highlights
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "violet-light" } }
+{ "site": { "defaultTheme": "violet-light" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=violet-light`.

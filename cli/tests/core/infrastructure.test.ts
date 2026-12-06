@@ -149,7 +149,7 @@ describe("createHomeRuntime", () => {
 describe("GitPageDocsConfigRepository", () => {
   it("patches site.docsAccess in place and preserves every other key", async () => {
     const root = makeRoot();
-    const file = seed(root, "gitpagedocs/config.json", JSON.stringify({ site: { name: "X", other: 1 }, VersionControl: { versions: [] } }));
+    const file = seed(root, "gitpagedocs/config.json", JSON.stringify({ site: { name: "X", other: 1 }, versionControl: { versions: [] } }));
     const repository = new GitPageDocsConfigRepository(root);
 
     const written = await repository.patchDocsAccess("pk-1");
@@ -158,7 +158,7 @@ describe("GitPageDocsConfigRepository", () => {
     expect(text.endsWith("\n")).toBe(true);
     expect(JSON.parse(text)).toEqual({
       site: { name: "X", other: 1, docsAccess: { enabled: true, publicKey: "pk-1" } },
-      VersionControl: { versions: [] },
+      versionControl: { versions: [] },
     });
 
     await repository.patchDocsAccess("pk-2", false);

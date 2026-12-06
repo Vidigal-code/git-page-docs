@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { loadVersionConfig, resolveActiveVersionId } from "@/entities/docs/api/version/resolve-version";
+import { loadVersionConfig, loadVersionConfigResult, resolveActiveVersionId } from "@/entities/docs/api/version/resolve-version";
 import type { VersionEntry } from "@/entities/docs/model/types";
 import { createTempWorkspace, requestedUrls, stubFetch, type TempWorkspace } from "./test-helpers";
 
@@ -39,7 +39,7 @@ describe("loadVersionConfig", () => {
 
   const routesOnly = { routes: [{ id: 1, path: { en: "docs/v1/en/a.md" } }] };
 
-  it("returns undefined when the entry has neither PathConfig nor path", async () => {
+  it("returns undefined when the entry has no path", async () => {
     await expect(loadVersionConfig({ versionEntry: { id: "v1", path: "" }, source: "local" })).resolves.toBeUndefined();
   });
 
@@ -59,29 +59,43 @@ describe("loadVersionConfig", () => {
     stubFetch([
       [
         "example.com/compact.json",
-        { routeDefaults: { blockLink: true, marginTop: "" }, "routes-md": [{ id: 1, marginTop: "4px" }, { id: 2 }] },
+        { routeDefaults: { blockLink: true, marginTop: "" }, routesMd: [{ id: 1, marginTop: "4px" }, { id: 2 }] },
       ],
     ]);
 
     const result = await loadVersionConfig({ versionEntry: { id: "v1", path: "https://example.com/compact.json" }, source: "local" });
 
     expect(result).not.toHaveProperty("routeDefaults");
-    expect(result?.["routes-md"]).toEqual([
+    expect(result?.routesMd).toEqual([
       { id: 1, blockLink: true, marginTop: "4px" },
       { id: 2, blockLink: true, marginTop: "" },
     ]);
   });
 
-  it("prefers PathConfig over path", async () => {
-    const fetchSpy = stubFetch([["from-path-config.json", routesOnly]]);
+  it("reports a stored version config in an outdated format instead of applying it", async () => {
+    const versionPath = "https://example.com/outdated.json";
+    stubFetch([["outdated.json", { "routes-md": [{ id: 1, RouteguideBrand: true }] }]]);
+    const options = { versionEntry: { id: "v1", path: versionPath }, source: "local" as const };
 
-    const result = await loadVersionConfig({
-      versionEntry: { id: "v1", path: "https://example.com/from-path.json", PathConfig: "https://example.com/from-path-config.json" },
-      source: "local",
+    await expect(loadVersionConfigResult(options)).resolves.toEqual({
+      configError: {
+        kind: "outdatedFormat",
+        file: versionPath,
+        keys: [
+          { path: "routes-md", replacement: "routesMd" },
+          { path: "routes-md[].RouteguideBrand", replacement: "routeGuideBrand" },
+        ],
+      },
     });
+    await expect(loadVersionConfig(options)).resolves.toBeUndefined();
+  });
 
-    expect(result).toEqual(routesOnly);
-    expect(requestedUrls(fetchSpy)).toEqual(["https://example.com/from-path-config.json"]);
+  it("returns the config without an error when the stored file is current", async () => {
+    stubFetch([["current.json", routesOnly]]);
+
+    await expect(
+      loadVersionConfigResult({ versionEntry: { id: "v1", path: "https://example.com/current.json" }, source: "local" }),
+    ).resolves.toEqual({ config: routesOnly });
   });
 
   it("walks the repo-relative candidates in order for a remote repository", async () => {
@@ -154,7 +168,7 @@ describe("loadVersionConfig", () => {
 
   it("discards a config that carries no routes, menus or auth", async () => {
     workspace = createTempWorkspace();
-    workspace.write("docs/v1/config.json", { routes: [], "menus-header": [], hierarchyPage: { md: 0, html: 1, video: 2 } });
+    workspace.write("docs/v1/config.json", { routes: [], menusHeader: [], hierarchyPage: { md: 0, html: 1, video: 2 } });
 
     await expect(
       loadVersionConfig({ versionEntry: { id: "v1", path: "docs/v1/config.json" }, source: "local" }),
@@ -162,17 +176,17 @@ describe("loadVersionConfig", () => {
   });
 
   it.each([
-    ["routes-md", { "routes-md": [{ id: 1, path: { en: "a.md" } }] }],
-    ["routes-source-viewer", { "routes-source-viewer": [{ id: 1 }] }],
-    ["routes-html", { "routes-html": [{ id: 1 }] }],
-    ["routes-video", { "routes-video": [{ id: 1 }] }],
-    ["routes-audio", { "routes-audio": [{ id: 1 }] }],
-    ["menus-header", { "menus-header": [{ id: 1 }] }],
-    ["menus-header-md", { "menus-header-md": [{ id: 1 }] }],
-    ["menus-header-source-viewer", { "menus-header-source-viewer": [{ id: 1 }] }],
-    ["menus-header-html", { "menus-header-html": [{ id: 1 }] }],
-    ["menus-header-video", { "menus-header-video": [{ id: 1 }] }],
-    ["menus-header-audio", { "menus-header-audio": [{ id: 1 }] }],
+    ["routesMd", { routesMd: [{ id: 1, path: { en: "a.md" } }] }],
+    ["routesSourceViewer", { routesSourceViewer: [{ id: 1 }] }],
+    ["routesHtml", { routesHtml: [{ id: 1 }] }],
+    ["routesVideo", { routesVideo: [{ id: 1 }] }],
+    ["routesAudio", { routesAudio: [{ id: 1 }] }],
+    ["menusHeader", { menusHeader: [{ id: 1 }] }],
+    ["menusHeaderMd", { menusHeaderMd: [{ id: 1 }] }],
+    ["menusHeaderSourceViewer", { menusHeaderSourceViewer: [{ id: 1 }] }],
+    ["menusHeaderHtml", { menusHeaderHtml: [{ id: 1 }] }],
+    ["menusHeaderVideo", { menusHeaderVideo: [{ id: 1 }] }],
+    ["menusHeaderAudio", { menusHeaderAudio: [{ id: 1 }] }],
     ["auth", { auth: { accessKeys: {} } }],
   ])("keeps a config that only carries %s", async (_label, config) => {
     workspace = createTempWorkspace();

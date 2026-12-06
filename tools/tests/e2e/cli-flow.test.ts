@@ -53,7 +53,7 @@ describe("E2E: CLI bin in a temp project", () => {
     expect(existsSync(path.join(dir, "gitpagedocs", "docs", "versions", DOC_VERSIONS[0], "config.json"))).toBe(true);
     const cfg = JSON.parse(readFileSync(path.join(dir, "gitpagedocs", "config.json"), "utf8"));
     expect(cfg.site).toBeTruthy();
-    expect(cfg.VersionControl).toBeTruthy();
+    expect(cfg.versionControl).toBeTruthy();
     expect(cfg.site.langmenu).toBeUndefined();
     expect(cfg.translations).toBeUndefined();
   });

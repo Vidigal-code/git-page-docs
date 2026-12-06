@@ -41,7 +41,7 @@ Warm marigold amber on a bright canvas
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "marigold-light" } }
+{ "site": { "defaultTheme": "marigold-light" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=marigold-light`.

@@ -41,7 +41,7 @@ Moody forest dark theme with green accents
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "forest-dark" } }
+{ "site": { "defaultTheme": "forest-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=forest-dark`.

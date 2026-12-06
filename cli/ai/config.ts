@@ -24,7 +24,7 @@ export const DEFAULT_AI_DOC_PROMPT =
  * return documentation in the gitpagedocs pattern: a sequence of pages, each
  * introduced by a machine-parseable delimiter line so the CLI can split the
  * response into individual versioned markdown pages and wire them into the
- * viewer's config.json (routes-md + menus-header-md).
+ * viewer's config.json (routesMd + menusHeaderMd).
  */
 export const GITPAGEDOCS_DOC_SYSTEM_PROMPT = [
   'You are the documentation engine for "gitpagedocs", a generator of multilingual,',

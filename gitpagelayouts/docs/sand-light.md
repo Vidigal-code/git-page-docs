@@ -41,7 +41,7 @@ Warm desert sand and beige on light canvas
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "sand-light" } }
+{ "site": { "defaultTheme": "sand-light" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=sand-light`.

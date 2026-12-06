@@ -34,9 +34,9 @@ Each template usually includes:
 
 ## Choose and customize
 
-Select an installed theme through the theme selector or configure `site.ThemeDefault` with its exact ID. `ThemeModeDefault` sets the initial light/dark mode.
+Select an installed theme through the theme selector or configure `site.defaultTheme` with its exact ID. `defaultThemeMode` sets the initial light/dark mode.
 
-With `HideThemeSelector: true`, `ThemeDefault` fixes the theme family and the theme selector stays hidden. A different theme from the URL, saved storage or another tab cannot replace that family. The light/dark button remains available when the catalog contains a compatible pair. `ThemeModeDefault` is the initial fallback; a valid URL mode, saved mode or button selection can choose either supported variant. Mode changes survive navigation and reload. With `false` or the option omitted, readers can also choose another theme family.
+With `hideThemeSelector: true`, `defaultTheme` fixes the theme family and the theme selector stays hidden. A different theme from the URL, saved storage or another tab cannot replace that family. The light/dark button remains available when the catalog contains a compatible pair. `defaultThemeMode` is the initial fallback; a valid URL mode, saved mode or button selection can choose either supported variant. Mode changes survive navigation and reload. With `false` or the option omitted, readers can also choose another theme family.
 
 Use an installed theme ID and a supported light/dark pair. An absent or invalid default still falls back to the first available theme; a theme without a supported matching pair keeps its available mode.
 
@@ -171,12 +171,12 @@ Pairing is declared in the catalog: both entries use `supportsLightAndDarkModes:
 
 ### Configure everything in JSON
 
-No JavaScript edits are needed. Select a preset with `site.ThemeDefault` or the theme selector. A template's optional top-level `backgroundEffects` defines its background. In `gitpagedocs/config.json`, `site.backgroundEffects` controls all backgrounds and customizes individual themes:
+No JavaScript edits are needed. Select a preset with `site.defaultTheme` or the theme selector. A template's optional top-level `backgroundEffects` defines its background. In `gitpagedocs/config.json`, `site.backgroundEffects` controls all backgrounds and customizes individual themes:
 
 ```json
 {
   "site": {
-    "ThemeDefault": "matrix-rain-dark",
+    "defaultTheme": "matrix-rain-dark",
     "backgroundEffects": {
       "enabled": true,
       "overrides": {
@@ -223,14 +223,14 @@ No JavaScript edits are needed. Select a preset with `site.ThemeDefault` or the 
       }
     },
     "icons": {
-      "BackgroundAnimationPause": {
+      "backgroundAnimationPause": {
         "reactIcon": true,
         "tag": "FiPause",
         "size": "22px",
         "colorDark": "currentColor",
         "colorLight": "currentColor"
       },
-      "BackgroundAnimationResume": {
+      "backgroundAnimationResume": {
         "reactIcon": true,
         "tag": "FiPlay",
         "size": "22px",
@@ -262,7 +262,7 @@ Particles omitted by `auto` remain mounted but hidden. Their native animation is
 
 The pause/resume control sits beside the navigation lock in the documentation menu, including the collapsed sidebar and mobile menu. Search pages expose it in their header. A manual pause remains active when opening or closing menus and when changing themes; use Resume to continue. Reduced-motion and hidden-tab protections still take precedence.
 
-`site.backgroundEffects.overrides.accessibility.showPauseButton` defaults explicitly to `true`. Set it to `false` to hide the control only; this does not stop animation. Disable all backgrounds with the master `site.backgroundEffects.enabled: false`. Customize `site.icons.BackgroundAnimationPause` (`FiPause`) and `BackgroundAnimationResume` (`FiPlay`) independently using `reactIcon`, `tag`, `size`, `colorDark` and `colorLight`. The defaults are icons, 22px and `currentColor`; `reactIcon: false` shows localized action text while retaining the accessible name.
+`site.backgroundEffects.overrides.accessibility.showPauseButton` defaults explicitly to `true`. Set it to `false` to hide the control only; this does not stop animation. Disable all backgrounds with the master `site.backgroundEffects.enabled: false`. Customize `site.icons.backgroundAnimationPause` (`FiPause`) and `BackgroundAnimationResume` (`FiPlay`) independently using `reactIcon`, `tag`, `size`, `colorDark` and `colorLight`. The defaults are icons, 22px and `currentColor`; `reactIcon: false` shows localized action text while retaining the accessible name.
 
 ### Background and layer fields
 
@@ -294,6 +294,6 @@ In this repository, add a preset to the `layouts` array in `gitpagelayouts/confi
 
 The official catalog and `npx @gitpagedocs/cli --layoutconfig` expose the same 174 themes, including all 110 animated presets. Existing configurations and all 124 previously shipped themes keep working. Older viewers without background support still use the template's ordinary colors and components.
 
-For an unpublished source-checkout preview, set `GITPAGEDOCS_LAYOUTS_SOURCE=local` before starting the development server. Only `NODE_ENV=development` honors this switch: it reads the local `gitpagelayouts/` catalog without changing the saved configuration. Production and an unset/unknown value continue following JSON configuration. To use local templates in production, configure `site.layoutsConfigPathOficial: false` and the appropriate local/custom layout paths instead.
+For an unpublished source-checkout preview, set `GITPAGEDOCS_LAYOUTS_SOURCE=local` before starting the development server. Only `NODE_ENV=development` honors this switch: it reads the local `gitpagelayouts/` catalog without changing the saved configuration. Production and an unset/unknown value continue following JSON configuration. To use local templates in production, configure `site.layoutsConfigPathOfficial: false` and the appropriate local/custom layout paths instead.
 
 > Version: 0.0.24

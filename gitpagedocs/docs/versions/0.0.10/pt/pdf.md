@@ -27,7 +27,7 @@ Adicione este bloco dentro de `site` em `gitpagedocs/config.json`:
 
 A precedência das ações é `rota.pdf.<flag>` > `site.pdf.<flag>` > `true`. Um `true` explícito na rota habilita aquela ação mesmo quando o padrão do site é `false`; `site.pdf.enabled: false` continua desabilitando todos os PDFs. Sem caminho para o idioma selecionado, o PDF fica indisponível; não há fallback automático de idioma.
 
-As ações PDF usam ícones por padrão. Configure `site.icons.PdfDownload` (`LuDownload`) e `site.icons.PdfOpenInNewTab` (`LuExternalLink`) individualmente com `reactIcon`, `tag`, `size`, `colorDark` e `colorLight`. Por exemplo, `"PdfDownload": { "reactIcon": false }` exibe texto no download enquanto a nova aba continua com ícone. A aparência não altera as opções de habilitação acima.
+As ações PDF usam ícones por padrão. Configure `site.icons.pdfDownload` (`LuDownload`) e `site.icons.pdfOpenInNewTab` (`LuExternalLink`) individualmente com `reactIcon`, `tag`, `size`, `colorDark` e `colorLight`. Por exemplo, `"pdfDownload": { "reactIcon": false }` exibe texto no download enquanto a nova aba continua com ícone. A aparência não altera as opções de habilitação acima.
 
 ## Exemplo de rota e menu
 
@@ -35,7 +35,7 @@ Em `gitpagedocs/docs/versions/0.0.10/config.json`, mantenha as listas de rotas e
 
 ```json
 {
-  "routes-pdf": [{
+  "routesPdf": [{
     "id": 23,
     "title": { "en": "Project guide (English)", "pt": "Guia do projeto (inglês)", "es": "Guía del proyecto (inglés)" },
     "pdf": {
@@ -49,11 +49,11 @@ Em `gitpagedocs/docs/versions/0.0.10/config.json`, mantenha as listas de rotas e
       "openInNewTabEnabled": true
     }
   }],
-  "menus-header-pdf": [{
+  "menusHeaderPdf": [{
     "id": 23,
-    "en": { "title": "Project guide (English)", "path-click": "page:23" },
-    "pt": { "title": "Guia do projeto (inglês)", "path-click": "page:23" },
-    "es": { "title": "Guía del proyecto (inglés)", "path-click": "page:23" }
+    "en": { "title": "Project guide (English)", "pathClick": "page:23" },
+    "pt": { "title": "Guia do projeto (inglês)", "pathClick": "page:23" },
+    "es": { "title": "Guía del proyecto (inglés)", "pathClick": "page:23" }
   }]
 }
 ```

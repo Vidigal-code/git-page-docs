@@ -4,7 +4,7 @@ Una ruta HTML muestra un documento local o una página externa dentro de un ifra
 
 ## Configura una ruta HTML local
 
-Añade esta ruta al array `routes-html` existente en la configuración de la versión. Conserva las demás rutas y utiliza un ID distinto para cada destino. Crea cada archivo referenciado como HTML UTF-8 o genera el ejemplo incluido mediante la CLI.
+Añade esta ruta al array `routesHtml` existente en la configuración de la versión. Conserva las demás rutas y utiliza un ID distinto para cada destino. Crea cada archivo referenciado como HTML UTF-8 o genera el ejemplo incluido mediante la CLI.
 
 ```json
 {
@@ -32,7 +32,7 @@ Añade esta ruta al array `routes-html` existente en la configuración de la ver
 }
 ```
 
-Añade un elemento traducido en `menus-header-html`. Cada `path-click` debe coincidir con la ruta de su idioma, como `gitpagedocs/docs/versions/0.0.17/es/doom.html`; no sustituyas esta ruta HTML local por `page:29`. Una etiqueta de menú no crea una ruta. HTML admite la misma estructura recursiva `submenus` que los demás menús.
+Añade un elemento traducido en `menusHeaderHtml`. Cada `pathClick` debe coincidir con la ruta de su idioma, como `gitpagedocs/docs/versions/0.0.17/es/doom.html`; no sustituyas esta ruta HTML local por `page:29`. Una etiqueta de menú no crea una ruta. HTML admite la misma estructura recursiva `submenus` que los demás menús.
 
 ## Tamaño, contenido y URLs externas
 

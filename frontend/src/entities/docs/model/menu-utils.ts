@@ -5,16 +5,17 @@ import type {
   LoadedDocsData,
 } from "@/entities/docs/model/types";
 import { DEFAULT_HIERARCHY } from "@/shared/config/constants";
+import { HIERARCHY_KEY } from "@gitpagedocs/tools/config-format";
 import { CONTENT_TYPES } from "./types/config";
 
 /** Config sections whose routes resolve to a `page:<id>` path click. */
-type PageRoutesKey = "routes-source-viewer" | "routes-video" | "routes-audio" | "routes-pdf";
+type PageRoutesKey = "routesSourceViewer" | "routesVideo" | "routesAudio" | "routesPdf";
 
 const PAGE_ROUTES_KEY_BY_CONTENT_TYPE: Partial<Record<ContentType, PageRoutesKey>> = {
-  "source-viewer": "routes-source-viewer",
-  video: "routes-video",
-  audio: "routes-audio",
-  pdf: "routes-pdf",
+  "source-viewer": "routesSourceViewer",
+  video: "routesVideo",
+  audio: "routesAudio",
+  pdf: "routesPdf",
 };
 
 export function getRouteIndexByPath(data: LoadedDocsData, language: LanguageCode, filePath: string): number {
@@ -24,7 +25,7 @@ export function getRouteIndexByPath(data: LoadedDocsData, language: LanguageCode
 function getOrderedContentTypes(data: LoadedDocsData): ContentType[] {
   const hierarchy = data.config.hierarchyPage ?? DEFAULT_HIERARCHY;
   return CONTENT_TYPES.filter((type) => type !== "pdf" || data.config.site.pdf?.enabled !== false).sort(
-    (a, b) => (hierarchy[a] ?? 999) - (hierarchy[b] ?? 999),
+    (a, b) => (hierarchy[HIERARCHY_KEY[a]] ?? 999) - (hierarchy[HIERARCHY_KEY[b]] ?? 999),
   );
 }
 
@@ -94,10 +95,10 @@ function findPathClickInConfigRoutes(
 ): string | undefined {
   const { contentType, language } = selection;
   if (contentType === "md") {
-    return findPathInRoutes(data.config["routes-md"] ?? data.config.routes, routeId, language);
+    return findPathInRoutes(data.config.routesMd ?? data.config.routes, routeId, language);
   }
   if (contentType === "html") {
-    const route = data.config["routes-html"]?.find((candidate) => candidate.id === routeId);
+    const route = data.config.routesHtml?.find((candidate) => candidate.id === routeId);
     return route ? getHtmlPathClick(route, language) : undefined;
   }
   const routesKey = PAGE_ROUTES_KEY_BY_CONTENT_TYPE[contentType];

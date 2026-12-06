@@ -111,16 +111,24 @@
       }
     },
     "derived": {
-      "components.button.border": "1px solid {cardBorder}",
-      "components.button.hoverGlow": "0 0 0 3px {primary|0.18}",
-      "components.select.border": "1px solid {cardBorder}",
-      "components.select.backgroundColor": "{cardBackground}",
-      "components.select.iconColor": "{secondary}",
-      "components.select.hoverBorderColor": "{primary|0.7}",
-      "components.select.focusBorderColor": "{primary|0.85}",
-      "components.select.focusGlow": "0 0 0 4px {primary|0.18}",
-      "components.checkbox.accentColor": "{primary}",
-      "components.checkbox.checkMarkColor": "{background}"
+      "components": {
+        "button": {
+          "border": "1px solid {cardBorder}",
+          "hoverGlow": "0 0 0 3px {primary|0.18}"
+        },
+        "select": {
+          "border": "1px solid {cardBorder}",
+          "backgroundColor": "{cardBackground}",
+          "iconColor": "{secondary}",
+          "hoverBorderColor": "{primary|0.7}",
+          "focusBorderColor": "{primary|0.85}",
+          "focusGlow": "0 0 0 4px {primary|0.18}"
+        },
+        "checkbox": {
+          "accentColor": "{primary}",
+          "checkMarkColor": "{background}"
+        }
+      }
     }
   },
   "layouts": [

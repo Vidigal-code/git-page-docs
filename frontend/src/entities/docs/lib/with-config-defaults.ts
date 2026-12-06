@@ -55,7 +55,7 @@ function deepMergeDefaults<T>(base: T, override: unknown): T {
  * baseline defaults. The compact forms are expanded first (`site.icons` into the
  * flat `Icon*` keys, `routeDefaults` under every route), so every consumer reads
  * one shape. Only chrome defaults are merged — routes, menus, auth and
- * VersionControl come from the loaded config (they are deployment content).
+ * versionControl come from the loaded config (they are deployment content).
  */
 export function withConfigDefaults(config: GitPageDocsConfig): GitPageDocsConfig {
   const expanded = applyRouteDefaults(config as unknown as Record<string, unknown>) as unknown as GitPageDocsConfig;

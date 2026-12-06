@@ -21,6 +21,8 @@ export interface PdfOptions {
 }
 
 export interface FocusModeOptions {
+  /** Master switch of the focus mode control. */
+  enabled?: boolean;
   copyEnabled?: boolean;
   downloadEnabled?: boolean;
   sectionNavigationEnabled?: boolean;
@@ -57,14 +59,13 @@ export interface SiteConfig extends IconConfigFields<StandardIconName> {
   languages?: Record<LanguageCode, boolean>;
   /** The languages whose gitpagedocs/langs/<lang>.json loaded; legacy configs may list it inline. */
   supportedLanguages?: LanguageCode[];
-  HideThemeSelector: boolean;
-  ThemeDefault: string;
-  ThemeModeDefault?: ThemeMode;
+  hideThemeSelector: boolean;
+  defaultTheme: string;
+  defaultThemeMode?: ThemeMode;
   backgroundEffects?: SiteBackgroundEffectsConfig;
-  ProjectLink?: string;
+  projectLink?: string;
   docsVersion?: string;
-  ActiveNavigation?: boolean;
-  FocusMode?: boolean;
+  activeNavigation?: boolean;
   focusMode?: FocusModeOptions;
   backToTop?: BackToTopOptions;
   documentNavigation?: DocumentNavigationOptions;
@@ -73,13 +74,13 @@ export interface SiteConfig extends IconConfigFields<StandardIconName> {
   pdf?: PdfOptions;
   nestedMenusEnabled?: boolean;
   accessibility?: AccessibilitySettings;
-  FooterEnabled?: boolean;
-  FooterLinkName?: string;
-  FooterLinkUrl?: string;
-  FooterDateMode?: "browser" | "year" | "custom";
-  FooterDateCustom?: string;
-  SiteIconPath?: string;
-  SiteHeaderName?: string;
+  footerEnabled?: boolean;
+  footerLinkName?: string;
+  footerLinkUrl?: string;
+  footerDateMode?: "browser" | "year" | "custom";
+  footerDateCustom?: string;
+  iconPath?: string;
+  headerName?: string;
   /** Header brand icon: single-image and per-mode aliases beside the standard IconImageMenuHeader* fields */
   IconImageMenuHeader?: string;
   IconImageMenuHeaderLight?: string;
@@ -94,7 +95,7 @@ export interface SiteConfig extends IconConfigFields<StandardIconName> {
   IconPreviewProjectLinkLight?: string;
   IconPreviewProjectLinkHeaderDark?: string;
   /** If true, show breadcrumb (icon > ancestor > current) above MD container */
-  RouteGuide?: boolean;
+  routeGuide?: boolean;
   /** Route guide breadcrumb icon: declared inline because its dimensions are numbers, unlike IconConfigFields */
   IconRouteGuideLightImg?: string;
   IconRouteGuideDarkImg?: string;
@@ -105,10 +106,10 @@ export interface SiteConfig extends IconConfigFields<StandardIconName> {
   IconRouteGuideReactIconesTagSize?: string;
   IconRouteGuideImgWidth?: number;
   IconRouteGuideImgHeight?: number;
-  /** Default TOC position when RouteguideBrand is true. "center" | "left" | "right" */
-  RouteguideBrandPositionDefault?: "center" | "left" | "right";
-  /** Default for RouteguideBrandContainerTop when not set per route. If false, TOC beside content on desktop. */
-  RouteguideBrandContainerTopDefault?: boolean;
+  /** Default TOC position when routeGuideBrand is true. "center" | "left" | "right" */
+  routeGuideBrandPositionDefault?: "center" | "left" | "right";
+  /** Default for routeGuideBrandContainerTop when not set per route. If false, TOC beside content on desktop. */
+  routeGuideBrandContainerTopDefault?: boolean;
   /** Background music player: enable play/pause button in header */
   audioPlayerEnabled?: boolean;
   /** Background music: autoplay on page load (browser may block) */
@@ -141,9 +142,9 @@ export interface SiteConfig extends IconConfigFields<StandardIconName> {
   mediaExclusivePlayback?: boolean;
 
   /** AI Chat toggle: enable/disable entirely */
-  AiChatEnabled?: boolean;
+  aiChatEnabled?: boolean;
   /** Seconds of inactivity before the AI chat locks again (keys stay encrypted); 0 disables. Default 30. */
-  AiChatAutoLockSeconds?: number;
+  aiChatAutoLockSeconds?: number;
 
   /** Documentation-wide password gate. When enabled with a publicKey, the
    * frontend blocks all docs until the visitor enters the password or private key. */
@@ -159,12 +160,12 @@ export interface SiteConfig extends IconConfigFields<StandardIconName> {
   /** If true, show elapsed time / duration (minutes:seconds) for native tracks */
   audioPopoverShowMinutes?: boolean;
   /** Configured TOC scroll cap, e.g. "min(65vh, 400px)". Since 0.0.25, side guides on screens wider than 1024 CSS pixels use available viewport height instead. */
-  TocScrollMaxHeightDesktop?: string;
+  tocScrollMaxHeightDesktop?: string;
   /** TOC scroll max-height mobile, e.g. "220px" */
-  TocScrollMaxHeightMobile?: string;
-  layoutsConfigPathOficial?: boolean;
-  layoutsConfigPathOficialUrl?: string;
-  layoutsConfigPathTemplatesOficial?: string;
+  tocScrollMaxHeightMobile?: string;
+  layoutsConfigPathOfficial?: boolean;
+  layoutsConfigPathOfficialUrl?: string;
+  layoutsConfigPathTemplatesOfficial?: string;
   layoutsConfigPath?: string;
   layoutsConfigPathTemplates?: string;
   repositorySearchHome?: boolean;

@@ -10,16 +10,16 @@ export function buildFooterConfigFromData(
 ): FooterConfig {
   const site = data.config.site;
   const fallbackLinkUrl =
-    data.activeVersion?.ProjectLink?.trim() || site.ProjectLink?.trim() || PROJECT_FOOTER_URL;
+    data.activeVersion?.projectLink?.trim() || site.projectLink?.trim() || PROJECT_FOOTER_URL;
   return {
     projectLabel: resolveTranslation(
       data.config.translations?.footer?.footerLabel,
       language,
       getLangMenuLabelFromMenu(site.langmenu, language, "footerLabel", "Project"),
     ),
-    linkName: site.FooterLinkName?.trim() || "GitPageDocs",
-    linkUrl: site.FooterLinkUrl?.trim() || fallbackLinkUrl,
-    dateMode: site.FooterDateMode === "year" || site.FooterDateMode === "custom" ? site.FooterDateMode : "browser",
-    dateCustom: site.FooterDateCustom?.trim() || "",
+    linkName: site.footerLinkName?.trim() || "GitPageDocs",
+    linkUrl: site.footerLinkUrl?.trim() || fallbackLinkUrl,
+    dateMode: site.footerDateMode === "year" || site.footerDateMode === "custom" ? site.footerDateMode : "browser",
+    dateCustom: site.footerDateCustom?.trim() || "",
   };
 }

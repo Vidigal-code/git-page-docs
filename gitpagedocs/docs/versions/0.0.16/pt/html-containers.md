@@ -4,7 +4,7 @@ Uma rota HTML exibe um documento local ou uma página externa dentro de um ifram
 
 ## Configure uma rota HTML local
 
-Adicione esta rota ao array `routes-html` existente na configuração da versão. Preserve as demais rotas e use um ID distinto para cada destino. Crie cada arquivo referenciado como HTML UTF-8 ou gere o exemplo incluído pela CLI.
+Adicione esta rota ao array `routesHtml` existente na configuração da versão. Preserve as demais rotas e use um ID distinto para cada destino. Crie cada arquivo referenciado como HTML UTF-8 ou gere o exemplo incluído pela CLI.
 
 ```json
 {
@@ -32,7 +32,7 @@ Adicione esta rota ao array `routes-html` existente na configuração da versão
 }
 ```
 
-Adicione um item traduzido em `menus-header-html`. Cada `path-click` deve corresponder ao caminho da rota no mesmo idioma, como `gitpagedocs/docs/versions/0.0.16/pt/doom.html`; não substitua esse caminho HTML local por `page:29`. Um rótulo de menu não cria uma rota. HTML aceita a mesma estrutura recursiva `submenus` dos outros menus.
+Adicione um item traduzido em `menusHeaderHtml`. Cada `pathClick` deve corresponder ao caminho da rota no mesmo idioma, como `gitpagedocs/docs/versions/0.0.16/pt/doom.html`; não substitua esse caminho HTML local por `page:29`. Um rótulo de menu não cria uma rota. HTML aceita a mesma estrutura recursiva `submenus` dos outros menus.
 
 ## Dimensões, conteúdo e URLs externas
 

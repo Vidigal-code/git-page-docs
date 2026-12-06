@@ -41,7 +41,7 @@ Fresh forest light theme with natural greens
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "forest-light" } }
+{ "site": { "defaultTheme": "forest-light" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=forest-light`.

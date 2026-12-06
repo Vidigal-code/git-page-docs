@@ -41,7 +41,7 @@ Royal purple velvet with warm gold accents
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "velvet-dark" } }
+{ "site": { "defaultTheme": "velvet-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=velvet-dark`.

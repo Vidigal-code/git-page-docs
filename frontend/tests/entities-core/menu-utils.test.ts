@@ -82,40 +82,40 @@ describe("getPathClickByRouteId", () => {
 
     it("falls through to the config routes when the page carries no resolvable content", () => {
       const page: LoadedPage = { id: 1, html: { routeId: 1, config: { id: 1 }, htmlByLanguage: {} } };
-      const data = makeDocsData({ "routes-video": [{ id: 1 }] }, { pages: [page] });
+      const data = makeDocsData({ routesVideo: [{ id: 1 }] }, { pages: [page] });
       expect(getPathClickByRouteId(data, 1, "en")).toBe("page:1");
     });
   });
 
   describe("when the route id only exists in the config", () => {
-    it("reads routes-md, falling back to routes", () => {
-      expect(getPathClickByRouteId(makeDocsData({ "routes-md": [mdRoute] }), 1, "pt")).toBe(INTRO_PT);
+    it("reads routesMd, falling back to routes", () => {
+      expect(getPathClickByRouteId(makeDocsData({ routesMd: [mdRoute] }), 1, "pt")).toBe(INTRO_PT);
       expect(getPathClickByRouteId(makeDocsData({ routes: [{ id: 1, path: { en: INTRO_EN } }] }), 1, "en")).toBe(INTRO_EN);
     });
 
-    it("reads routes-html by path, then by external url", () => {
-      expect(getPathClickByRouteId(makeDocsData({ "routes-html": [htmlRoute] }), 1, "en")).toBe(LANDING);
-      expect(getPathClickByRouteId(makeDocsData({ "routes-html": [htmlUrlRoute] }), 1, "en")).toBe(`url:${LANDING_URL}`);
-      expect(getPathClickByRouteId(makeDocsData({ "routes-html": [{ id: 1 }] }), 1, "en")).toBeNull();
+    it("reads routesHtml by path, then by external url", () => {
+      expect(getPathClickByRouteId(makeDocsData({ routesHtml: [htmlRoute] }), 1, "en")).toBe(LANDING);
+      expect(getPathClickByRouteId(makeDocsData({ routesHtml: [htmlUrlRoute] }), 1, "en")).toBe(`url:${LANDING_URL}`);
+      expect(getPathClickByRouteId(makeDocsData({ routesHtml: [{ id: 1 }] }), 1, "en")).toBeNull();
     });
 
     it("returns page:<id> for source-viewer, video and audio routes", () => {
-      expect(getPathClickByRouteId(makeDocsData({ "routes-source-viewer": [{ id: 7 }] }), 7, "en")).toBe("page:7");
-      expect(getPathClickByRouteId(makeDocsData({ "routes-video": [{ id: 8 }] }), 8, "en")).toBe("page:8");
-      expect(getPathClickByRouteId(makeDocsData({ "routes-audio": [{ id: 9 }] }), 9, "en")).toBe("page:9");
+      expect(getPathClickByRouteId(makeDocsData({ routesSourceViewer: [{ id: 7 }] }), 7, "en")).toBe("page:7");
+      expect(getPathClickByRouteId(makeDocsData({ routesVideo: [{ id: 8 }] }), 8, "en")).toBe("page:8");
+      expect(getPathClickByRouteId(makeDocsData({ routesAudio: [{ id: 9 }] }), 9, "en")).toBe("page:9");
     });
 
     it("honours hierarchyPage when the id exists in several sections", () => {
       const data = makeDocsData({
-        "routes-md": [mdRoute],
-        "routes-audio": [{ id: 1 }],
+        routesMd: [mdRoute],
+        routesAudio: [{ id: 1 }],
         hierarchyPage: { audio: 0, md: 1, html: 2, video: 3 },
       });
       expect(getPathClickByRouteId(data, 1, "en")).toBe("page:1");
     });
 
     it("returns null for an unknown id", () => {
-      const data = makeDocsData({ routes: [{ id: 2, path: { en: INTRO_EN } }], "routes-html": [htmlRoute] });
+      const data = makeDocsData({ routes: [{ id: 2, path: { en: INTRO_EN } }], routesHtml: [htmlRoute] });
       expect(getPathClickByRouteId(data, 3, "en")).toBeNull();
     });
   });

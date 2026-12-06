@@ -429,7 +429,7 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
     iconImgHeight: iconImageMenuHeaderImgHeight,
   } = headerIconConfig;
 
-  const routeGuideEnabled = data.config.site.RouteGuide !== false;
+  const routeGuideEnabled = data.config.site.routeGuide !== false;
   const currentPagePath = getCurrentPagePath(sourceCurrentPage, language);
   const breadcrumbTrail = useMemo(
     () => (currentPagePath ? getCurrentPageBreadcrumbTrail(headerMenuTree, currentPagePath) : []),
@@ -497,7 +497,7 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
     [data.config.site, activeLayout?.mode]
   );
 
-  const isAiChatEnabledGlobal = data.config.site.AiChatEnabled !== false;
+  const isAiChatEnabledGlobal = data.config.site.aiChatEnabled !== false;
 
   // Warm the code-split drawer chunk off the critical path (idle time after
   // hydration) so the first open is instant without touching first load.
@@ -751,7 +751,7 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
             icons={aiChatIconConfig}
             labels={labels}
             systemContext={aiContext}
-            autoLockSeconds={data.config.site.AiChatAutoLockSeconds}
+            autoLockSeconds={data.config.site.aiChatAutoLockSeconds}
           />
         )}
         <DocsShellAudioSurface {...controlsProps} />

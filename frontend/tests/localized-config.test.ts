@@ -6,7 +6,7 @@ import type { ContentTypeRouteConfig, GitPageDocsConfig } from "@/entities/docs/
 
 const LEGACY_CONFIG = {
   site: { name: "Legacy", defaultLanguage: "en", rendering: "" },
-  VersionControl: { versions: [] },
+  versionControl: { versions: [] },
 } as unknown as GitPageDocsConfig;
 
 function withSite(overrides: Record<string, unknown>): GitPageDocsConfig {

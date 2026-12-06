@@ -61,7 +61,7 @@ describe("captions track", () => {
     expect(resolveCaptionsSrc(undefined, "es")).toBe(EMPTY_CAPTIONS_PATH);
   });
 
-  it("reads route captions only from a routes-audio config", () => {
+  it("reads route captions only from a routesAudio config", () => {
     expect(
       getAudioRouteCaptions({ id: 1, audio: { audioType: { en: "mp3" }, pathAudio: { en: "/a.mp3" }, captions: { en: "/a.vtt" } } }),
     ).toEqual({ en: "/a.vtt" });

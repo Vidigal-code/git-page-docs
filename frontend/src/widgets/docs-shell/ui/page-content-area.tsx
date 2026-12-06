@@ -291,8 +291,8 @@ function LegacyPageContentArea({
         homePathClick={navigation.homePathClick}
         homeAncestorKeys={navigation.homeAncestorKeys}
         routeGuideIconConfig={navigation.routeGuideIconConfig}
-        tocPositionDefault={data.config.site?.RouteguideBrandPositionDefault ?? "center"}
-        tocContainerTopDefault={data.config.site?.RouteguideBrandContainerTopDefault ?? false}
+        tocPositionDefault={data.config.site?.routeGuideBrandPositionDefault ?? "center"}
+        tocContainerTopDefault={data.config.site?.routeGuideBrandContainerTopDefault ?? false}
         onFullscreenOpen={mdFullscreenOpen}
         onFullscreenClose={onFullscreenClose}
         markdownSource={currentMd.sourceByLanguage?.[language]}

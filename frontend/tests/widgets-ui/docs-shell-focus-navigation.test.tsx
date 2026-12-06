@@ -41,12 +41,12 @@ it("counts the active translated pagination file in focus document navigation", 
     pages: [{ id: 1, md: owner }, { id: 2, md: translated }, { id: 3, md: next }],
     pathToPageMap: { "page:1": { pageIndex: 0, contentType: "md" }, "page:3": { pageIndex: 2, contentType: "md" } },
     config: makeConfig({
-      site: makeSite({ FocusMode: true, AiChatEnabled: false }),
-      "routes-md": [owner.config, translated.config, next.config],
-      "menus-header-html": [],
-      "menus-header-md": [
-        { id: 1, en: { title: "Localized container", "path-click": "page:1" } },
-        { id: 3, en: { title: "Next document", "path-click": "page:3" } },
+      site: makeSite({ focusMode: { enabled: true }, aiChatEnabled: false }),
+      routesMd: [owner.config, translated.config, next.config],
+      menusHeaderHtml: [],
+      menusHeaderMd: [
+        { id: 1, en: { title: "Localized container", pathClick: "page:1" } },
+        { id: 3, en: { title: "Next document", pathClick: "page:3" } },
       ],
     }),
   });
@@ -69,8 +69,8 @@ it("copies the authorized Markdown composition in focus and downloads it with th
   const secret: LoadedMdContent = { routeId: 3, config: { id: 3, path: { en: "secret.md" }, authorization: { requiredRoles: ["editor"] } }, markdownByLanguage: { en: "<h1>Secret</h1>" }, sourceByLanguage: { en: "# Secret" } };
   const page: LoadedPage = { id: 39, blocks: [{ id: "one", type: "md", content: first }, { id: "two", type: "md", content: second }, { id: "private", type: "md", content: secret }] };
   const data = makeDocsData({ pages: [page], pathToPageMap: { "page:39": { pageIndex: 0, contentType: "md" } }, config: makeConfig({
-    site: makeSite({ FocusMode: true, AiChatEnabled: false, focusMode: { sectionNavigationEnabled: false } }),
-    pages: [{ id: 39, blocks: [] }], "menus-header-md": [{ id: 39, en: { title: "Composition", "path-click": "page:39" } }], "menus-header-html": [],
+    site: makeSite({ aiChatEnabled: false, focusMode: { enabled: true, sectionNavigationEnabled: false } }),
+    pages: [{ id: 39, blocks: [] }], menusHeaderMd: [{ id: 39, en: { title: "Composition", pathClick: "page:39" } }], menusHeaderHtml: [],
   }) });
   let filename = "";
   vi.stubGlobal("URL", class extends URL { static createObjectURL = () => "blob:combined"; static revokeObjectURL = vi.fn(); });
@@ -92,7 +92,7 @@ it("keeps the focus dialog open when following nested menu documents and resets 
   if (!pages[0].md || !pages[1].md) throw new Error("Markdown fixtures are required");
   pages[0].md.markdownByLanguage.en = "<h1>Introduction</h1><p>First section.</p><h2>Details</h2><p>Second section.</p>";
   pages[1].md.markdownByLanguage.en = "<h1>Installation</h1><p>Install first.</p><h2>Configuration</h2><p>Configure second.</p>";
-  const data = makeDocsData({ pages, config: makeConfig({ site: makeSite({ FocusMode: true }) }) });
+  const data = makeDocsData({ pages, config: makeConfig({ site: makeSite({ focusMode: { enabled: true } }) }) });
   render(<DocsShell data={data} />);
   await waitFor(() => expect(screen.getByRole("button", { name: "Focus mode" })).toBeTruthy());
   fireEvent.click(screen.getByRole("button", { name: "Focus mode" }));
@@ -109,7 +109,7 @@ it("shows the entire document when section navigation is disabled", async () => 
   const pages = makePages();
   if (!pages[0].md) throw new Error("Markdown fixture is required");
   pages[0].md.markdownByLanguage.en = "<h1>Introduction</h1><p>First section.</p><h2>Details</h2><p>Second section.</p>";
-  const data = makeDocsData({ pages, config: makeConfig({ site: makeSite({ FocusMode: true, focusMode: { sectionNavigationEnabled: false } }) }) });
+  const data = makeDocsData({ pages, config: makeConfig({ site: makeSite({ focusMode: { enabled: true, sectionNavigationEnabled: false } }) }) });
   render(<DocsShell data={data} />);
   await waitFor(() => expect(screen.getByRole("button", { name: "Focus mode" })).toBeTruthy());
   fireEvent.click(screen.getByRole("button", { name: "Focus mode" }));
@@ -126,8 +126,8 @@ it("offers four document and four section actions without closing focus or retai
   pages[1].md.markdownByLanguage.en = "<h1>Installation first</h1><h2>Installation middle</h2><h2>Installation last</h2>";
   const thirdPath = "docs/third.md";
   pages[2] = { id: 3, md: { routeId: 3, config: { id: 3, path: { en: thirdPath } }, markdownByLanguage: { en: "<h1>Last document first</h1><h2>Last document middle</h2><h2>Last document last</h2>" } } };
-  const config = makeConfig({ site: makeSite({ FocusMode: true }), "menus-header-html": [] });
-  config["menus-header-md"]?.push({ id: 3, en: { title: "Last document", "path-click": thirdPath } });
+  const config = makeConfig({ site: makeSite({ focusMode: { enabled: true } }), menusHeaderHtml: [] });
+  config.menusHeaderMd?.push({ id: 3, en: { title: "Last document", pathClick: thirdPath } });
   const data = makeDocsData({ pages, config });
   data.pathToPageMap = { ...data.pathToPageMap, [thirdPath]: { pageIndex: 2, contentType: "md" } };
   render(<DocsShell data={data} />);

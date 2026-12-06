@@ -7,8 +7,8 @@ it("enables the menu animation control with configurable icons by default", () =
   expect(site).toMatchObject({
     backgroundEffects: { enabled: true, overrides: { accessibility: { showPauseButton: true } } },
     icons: {
-      BackgroundAnimationPause: { tag: "FiPause" },
-      BackgroundAnimationResume: { tag: "FiPlay" },
+      backgroundAnimationPause: { tag: "FiPause" },
+      backgroundAnimationResume: { tag: "FiPlay" },
     },
   });
 });
@@ -29,34 +29,34 @@ it("generates icons for header controls, PDF actions and document navigation by 
   });
 
   expect(site).toMatchObject({
-    FocusMode: true,
+    focusMode: { enabled: true },
     icons: {
       defaults: { reactIcon: true, size: "22px", colorDark: "currentColor", colorLight: "currentColor" },
-      QuickNavigation: {
+      quickNavigation: {
         tag: "LuSearch",
       },
-      LanguageSelector: {
+      languageSelector: {
         tag: "SiGoogletranslate",
       },
-      ThemeSelector: {
+      themeSelector: {
         tag: "LuPencil",
       },
-      VersionSelector: {
+      versionSelector: {
         tag: "LuGitBranch",
       },
-      FocusMode: {
+      focusMode: {
         tag: "LuScanEye",
       },
-      PdfDownload: {
+      pdfDownload: {
         tag: "LuDownload",
       },
-      PdfOpenInNewTab: {
+      pdfOpenInNewTab: {
         tag: "LuExternalLink",
       },
-      DocumentPrevious: {
+      documentPrevious: {
         tag: "LuChevronLeft",
       },
-      DocumentNext: {
+      documentNext: {
         tag: "LuChevronRight",
       },
     },

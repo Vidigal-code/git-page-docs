@@ -25,7 +25,7 @@ ${defaults}
 
 ## Per-route files and metadata
 
-Add the following to \`routes-md\` in the version configuration. Route 1 must already exist. The first item may reference the owner route itself. For HTML, video, audio and PDF, use the same pagination structure inside the corresponding \`routes-*\` collection.
+Add the following to \`routesMd\` in the version configuration. Route 1 must already exist. The first item may reference the owner route itself. For HTML, video, audio and PDF, use the same pagination structure inside the corresponding \`routes-*\` collection.
 
 \`\`\`json
 ${route}
@@ -70,7 +70,7 @@ ${defaults}
 
 ## Arquivos e metadados por rota
 
-Adicione este exemplo a \`routes-md\` na configuração da versão. A rota 1 já deve existir. O primeiro item pode apontar para a própria rota. HTML, vídeo, áudio e PDF utilizam a mesma estrutura na coleção \`routes-*\` correspondente.
+Adicione este exemplo a \`routesMd\` na configuração da versão. A rota 1 já deve existir. O primeiro item pode apontar para a própria rota. HTML, vídeo, áudio e PDF utilizam a mesma estrutura na coleção \`routes-*\` correspondente.
 
 \`\`\`json
 ${route}
@@ -115,7 +115,7 @@ ${defaults}
 
 ## Archivos y metadatos por ruta
 
-Añade este ejemplo a \`routes-md\` en la configuración de la versión. La ruta 1 debe existir. El primer elemento puede apuntar a la propia ruta. HTML, vídeo, audio y PDF usan la misma estructura en la colección \`routes-*\` correspondiente.
+Añade este ejemplo a \`routesMd\` en la configuración de la versión. La ruta 1 debe existir. El primer elemento puede apuntar a la propia ruta. HTML, vídeo, audio y PDF usan la misma estructura en la colección \`routes-*\` correspondiente.
 
 \`\`\`json
 ${route}

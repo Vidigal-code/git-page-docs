@@ -26,11 +26,11 @@ it("navigates Markdown documents through labelled arrow icons and disables unava
   pages[1].md.markdownByLanguage.en = "<h1>Second document</h1>";
   const site = {
     ...makeSite(), icons: {
-      DocumentPrevious: { reactIcon: true, tag: "FiChevronLeft" },
-      DocumentNext: { reactIcon: true, tag: "FiChevronRight" },
+      documentPrevious: { reactIcon: true, tag: "FiChevronLeft" },
+      documentNext: { reactIcon: true, tag: "FiChevronRight" },
     },
   };
-  const config = withConfigDefaults({ ...makeConfig({ "menus-header-html": [] }), site });
+  const config = withConfigDefaults({ ...makeConfig({ menusHeaderHtml: [] }), site });
   render(<DocsShell data={makeDocsData({ pages, config })} />);
   const previous = await screen.findByRole("button", { name: "Previous" });
   const next = screen.getByRole("button", { name: "Next" });
@@ -53,9 +53,9 @@ it.each([
   { previousEnabled: true, nextEnabled: false, previousText: "", nextText: "Next" },
 ])("configures both directions independently when quick navigation is disabled ($previousEnabled/$nextEnabled)", async ({ previousEnabled, nextEnabled, previousText, nextText }) => {
   const site = {
-    ...makeSite(), ActiveNavigation: false, icons: {
-      DocumentPrevious: { reactIcon: previousEnabled },
-      DocumentNext: { reactIcon: nextEnabled },
+    ...makeSite(), activeNavigation: false, icons: {
+      documentPrevious: { reactIcon: previousEnabled },
+      documentNext: { reactIcon: nextEnabled },
     },
   };
   const config = withConfigDefaults({ ...makeConfig(), site });

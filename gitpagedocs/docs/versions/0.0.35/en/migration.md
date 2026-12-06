@@ -18,11 +18,13 @@ The last command returns exit code 1 when differences exist; that is expected. T
 
 ## Merge the configuration deliberately
 
-Preserve `gitpagedocs/config.json` site identity, deployment settings and `VersionControl.versions` entries. Each version points to its own `docs/versions/<version>/config.json`; keep those files, their document IDs, route paths and menu destinations aligned. Retain historical version directories needed by existing links. Route arrays are content, not defaults that the viewer reconstructs.
+Preserve `gitpagedocs/config.json` site identity, deployment settings and `versionControl.versions` entries. Each version points to its own `docs/versions/<version>/config.json`; keep those files, their document IDs, route paths and menu destinations aligned. Retain historical version directories needed by existing links. Route arrays are content, not defaults that the viewer reconstructs.
 
 Copy only the new settings you want. Version `routeDefaults` supplies shared route settings; an explicit route field overrides its default. Keep per-language Markdown, PDFs and `gitpagedocs/langs/<language>.json` bundles. The root `site.languages` switches available languages; enabling a language does not create translated documents.
 
-Compact `site.icons.defaults` shares icon values, and each named entry can override them. Existing flat `Icon*ReactIcones` fields take precedence over compact entries. Remove conflicting duplicates only after confirming their intended effect. Version 0.0.10 defaults LanguageSelector, ThemeSelector, FocusMode, QuickNavigation, PdfDownload, PdfOpenInNewTab, DocumentPrevious and DocumentNext to icons; set an entry's `reactIcon: false` to retain text.
+Since 0.0.37 every configuration key is camelCase: `versionControl`, `routesMd`, `menusHeaderMd`, `pathClick`, `site.defaultTheme`, `site.focusMode.enabled`, `routeGuideBrand` and `site.icons.<control>`. Keys of earlier releases (`VersionControl`, `routes-md`, `path-click`, `ThemeDefault`) are no longer read. A site that still carries them shows an error page that names the file and each outdated key with its current name. Generate the documentation again with the current CLI, or rename the keys, and publish it.
+
+Compact `site.icons.defaults` shares icon values, and each named entry can override them. Flat `Icon*ReactIcones` fields of earlier releases are no longer read; move their values into the compact entries. Version 0.0.10 defaults languageSelector, themeSelector, focusMode, quickNavigation, pdfDownload, pdfOpenInNewTab, documentPrevious and documentNext to icons; set an entry's `reactIcon: false` to retain text.
 
 PDF opening now fetches validated bytes and opens an `application/pdf` Blob in a new tab. External hosting must allow CORS even when preview is disabled. Review the three PDF action switches independently, test popup permissions and preserve translated error labels. Browser PDF preferences still apply.
 

@@ -41,7 +41,7 @@ Warm light lava palette with energetic contrast
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "lava-light" } }
+{ "site": { "defaultTheme": "lava-light" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=lava-light`.

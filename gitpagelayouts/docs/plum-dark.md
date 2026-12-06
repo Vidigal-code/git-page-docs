@@ -41,7 +41,7 @@ Dark plum canvas with violet and rose accents
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "plum-dark" } }
+{ "site": { "defaultTheme": "plum-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=plum-dark`.

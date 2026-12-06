@@ -41,7 +41,7 @@ Calm Nord-inspired light theme (clean, readable, modern)
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "nord-light" } }
+{ "site": { "defaultTheme": "nord-light" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=nord-light`.

@@ -41,7 +41,7 @@ Modern light theme with purple + teal accents and soft shadows
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "aurora-light" } }
+{ "site": { "defaultTheme": "aurora-light" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=aurora-light`.

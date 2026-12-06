@@ -8,9 +8,9 @@ it("preserves guide diagnostics when explicit marker configuration is malformed"
   const result = prepareMarkdownContent({
     html: "<h1>Overview</h1>",
     language: "en",
-    config: JSON.parse('{"id":1,"RouteguideBrand":true,"RouteGuideTags":["script"],"markdownMarkers":{"items":{}}}') as MarkdownContentOptions["config"],
+    config: JSON.parse('{"id":1,"routeGuideBrand":true,"routeGuideTags":["script"],"markdownMarkers":{"items":{}}}') as MarkdownContentOptions["config"],
   });
-  expect(result.issues).toEqual(["RouteGuideTags: unsupported tag script", "items must be an array"]);
+  expect(result.issues).toEqual(["routeGuideTags: unsupported tag script", "items must be an array"]);
 });
 
 it("highlights a localized phrase across inline formatting and adds its navigation target", () => {
@@ -18,7 +18,7 @@ it("highlights a localized phrase across inline formatting and adds its navigati
     html: '<h2 id="setup">Setup</h2><p>Leia a <strong>configuração</strong> completa.</p>',
     language: "pt",
     config: {
-      id: 1, RouteguideBrand: true, RouteGuideSpeciFicbrand: ["setup"],
+      id: 1, routeGuideBrand: true, routeGuideSpecificBrand: ["setup"],
       markdownMarkers: { items: [{ id: "reading", text: { pt: "a configuração completa", en: "the complete configuration" }, label: { pt: "Configuração importante", en: "Important configuration" } }] },
     },
   });
@@ -50,7 +50,7 @@ it("avoids duplicate targets, preserves existing fragment links and reports inva
   const result = prepareMarkdownContent({
     html: '<h2 id="résumé">Summary</h2><a href="#r%C3%A9sum%C3%A9">Jump</a><p id="markdown-marker-note">Text</p>',
     language: "en", instanceId: "second",
-    config: { id: 1, RouteguideBrand: true, markdownMarkers: { items: [
+    config: { id: 1, routeGuideBrand: true, markdownMarkers: { items: [
       { id: "heading", selector: "h2", label: "Marked summary" },
       { id: "note", text: "Text" }, { id: "note", text: "Jump" }, { id: "", text: "Jump" },
     ] } },
@@ -112,7 +112,7 @@ it("reports invalid or missing targets without creating dead links or marking ex
 it("keeps headings unchanged when markers are disabled and ignores individually disabled items", () => {
   const options: MarkdownContentOptions & { config: NonNullable<MarkdownContentOptions["config"]> } = {
     html: '<h2 id="heading">Heading</h2><p>Keep this.</p>', language: "en",
-    config: { id: 1, RouteguideBrand: true, markdownMarkers: { items: [{ id: "keep", text: "Keep" }] } },
+    config: { id: 1, routeGuideBrand: true, markdownMarkers: { items: [{ id: "keep", text: "Keep" }] } },
     defaults: { enabled: false },
   };
   expect(prepareMarkdownContent(options).html).toBe(options.html);
@@ -125,7 +125,7 @@ it("marks the requested table occurrence, retains existing anchors and orders th
   const result = prepareMarkdownContent({
     html: '<p>Before</p><table><tr><td>First</td><td id="price">Second</td></tr></table><h2 id="after">After</h2>',
     language: "en", instanceId: "page-1-details",
-    config: { id: 1, RouteguideBrand: true, markdownMarkers: { items: [
+    config: { id: 1, routeGuideBrand: true, markdownMarkers: { items: [
       { id: "table", selector: "td", occurrence: 2, label: "Price" },
     ] } },
   });

@@ -15,7 +15,7 @@ export function hasVideo(route: ContentTypeRouteConfig): route is ContentTypeRou
   return Boolean(route.video?.pathVideo && route.video?.videoType);
 }
 
-/** routes-audio: narrows to AudioRouteConfig (pathAudio, audioType), not PageRouteAudioConfig (tracks) */
+/** routesAudio: narrows to AudioRouteConfig (pathAudio, audioType), not PageRouteAudioConfig (tracks) */
 export function hasAudio(route: ContentTypeRouteConfig): route is ContentTypeRouteConfig & { audio: AudioRouteConfig } {
   const a = route.audio;
   return Boolean(a && "pathAudio" in a && "audioType" in a && a.pathAudio && a.audioType);

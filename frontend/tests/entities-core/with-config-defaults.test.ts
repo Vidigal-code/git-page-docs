@@ -7,15 +7,15 @@ import {
 import type { GitPageDocsConfig, SiteConfig } from "@/entities/docs/model/types";
 
 function config(site: Partial<SiteConfig> | undefined, extra: Partial<GitPageDocsConfig> = {}): GitPageDocsConfig {
-  return { site: site as SiteConfig, routes: [{ id: 1, path: { en: "a.md" } }], "menus-header": [], ...extra };
+  return { site: site as SiteConfig, routes: [{ id: 1, path: { en: "a.md" } }], menusHeader: [], ...extra };
 }
 
 describe("withConfigDefaults", () => {
   it("backfills missing site fields from the baseline while keeping explicit values", () => {
-    const result = withConfigDefaults(config({ name: "Mine", ThemeDefault: "carbon-dark" }));
+    const result = withConfigDefaults(config({ name: "Mine", defaultTheme: "carbon-dark" }));
     expect(result.site.name).toBe("Mine");
-    expect(result.site.ThemeDefault).toBe("carbon-dark");
-    expect(result.site.FooterLinkName).toBe(SITE_CONFIG_DEFAULTS.FooterLinkName);
+    expect(result.site.defaultTheme).toBe("carbon-dark");
+    expect(result.site.footerLinkName).toBe(SITE_CONFIG_DEFAULTS.footerLinkName);
     expect(result.site.langmenu.en.footerLabel).toBe("Project");
   });
 
@@ -28,9 +28,9 @@ describe("withConfigDefaults", () => {
 
   it("replaces arrays wholesale and ignores undefined overrides", () => {
     const tracks = [{ url: "a.mp3", type: "mp3" }];
-    const result = withConfigDefaults(config({ audioTracks: tracks, FooterLinkName: undefined }));
+    const result = withConfigDefaults(config({ audioTracks: tracks, footerLinkName: undefined }));
     expect(result.site.audioTracks).toBe(tracks);
-    expect(result.site.FooterLinkName).toBe(SITE_CONFIG_DEFAULTS.FooterLinkName);
+    expect(result.site.footerLinkName).toBe(SITE_CONFIG_DEFAULTS.footerLinkName);
   });
 
   it("uses the full baseline when the site section is missing", () => {
@@ -39,14 +39,14 @@ describe("withConfigDefaults", () => {
 
   it("backfills translations recursively without touching routes or menus", () => {
     const translations = { navigation: { next: { en: "Forward" } } };
-    const result = withConfigDefaults(config({}, { translations, "routes-md": [{ id: 1, path: { en: "a.md" } }] }));
+    const result = withConfigDefaults(config({}, { translations, routesMd: [{ id: 1, path: { en: "a.md" } }] }));
     expect(result.translations?.navigation?.next?.en).toBe("Forward");
     expect(result.translations?.navigation?.next?.pt).toBe(TRANSLATIONS_CONFIG_DEFAULTS.navigation?.next?.pt);
     expect(result.translations?.navigation?.previous).toEqual(TRANSLATIONS_CONFIG_DEFAULTS.navigation?.previous);
     expect(result.translations?.footer).toEqual(TRANSLATIONS_CONFIG_DEFAULTS.footer);
     expect(result.routes).toEqual([{ id: 1, path: { en: "a.md" } }]);
-    expect(result["routes-md"]).toEqual([{ id: 1, path: { en: "a.md" } }]);
-    expect(result["menus-header"]).toEqual([]);
+    expect(result.routesMd).toEqual([{ id: 1, path: { en: "a.md" } }]);
+    expect(result.menusHeader).toEqual([]);
   });
 
   it("does not mutate the baseline objects", () => {
@@ -65,7 +65,7 @@ describe("withConfigDefaults with the compact config format", () => {
         name: "Compact",
         icons: {
           defaults: { reactIcon: true, colorDark: "White", colorLight: "black", size: "25px" },
-          NavMenuOpen: { tag: "FaBars", size: "22px" },
+          navMenuOpen: { tag: "FaBars", size: "22px" },
         },
       },
     } as unknown as GitPageDocsConfig;
@@ -82,13 +82,13 @@ describe("withConfigDefaults with the compact config format", () => {
     const config = {
       site: { name: "Routes" },
       routeDefaults: { titleCss: "font-weight: 700;", marginTop: "" },
-      "routes-md": [{ id: 1, marginTop: "8px" }, { id: 2 }],
+      routesMd: [{ id: 1, marginTop: "8px" }, { id: 2 }],
     } as unknown as GitPageDocsConfig;
 
     const merged = withConfigDefaults(config) as unknown as Record<string, unknown>;
 
     expect(merged).not.toHaveProperty("routeDefaults");
-    expect(merged["routes-md"]).toEqual([
+    expect(merged.routesMd).toEqual([
       { id: 1, titleCss: "font-weight: 700;", marginTop: "8px" },
       { id: 2, titleCss: "font-weight: 700;", marginTop: "" },
     ]);

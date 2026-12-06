@@ -24,7 +24,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 it.each(["document", "fullscreen"] as const)("uses the active mode for custom %s title and description colors", async (surface) => {
   const data = makeDocsData();
-  data.config.site.HideThemeSelector = true;
+  data.config.site.hideThemeSelector = true;
   const contentData = surface === "fullscreen" ? data.pages?.[PAGE_INDEX.audio].audio : data.pages?.[PAGE_INDEX.intro].md;
   if (!contentData) throw new Error("The documentation fixture requires the requested content");
   contentData.config = {
@@ -50,7 +50,7 @@ it.each(["document", "fullscreen"] as const)("uses the active mode for custom %s
 it("uses the active mode for the breadcrumb image", async () => {
   const data = makeDocsData();
   Object.assign(data.config.site, {
-    HideThemeSelector: true, IconRouteGuideReactIcones: false,
+    hideThemeSelector: true, IconRouteGuideReactIcones: false,
     IconRouteGuideDarkImg: "https://assets.example.test/guide-dark.svg",
     IconRouteGuideLightImg: "https://assets.example.test/guide-light.svg",
   });
@@ -66,7 +66,7 @@ it("uses the active mode for the documentation lock image", async () => {
   const publicKey = "public-test-fingerprint";
   localStorage.setItem("git-page-docs:docs-access:demo-docs", publicKey);
   Object.assign(data.config.site, {
-    HideThemeSelector: true, docsAccess: { enabled: true, publicKey },
+    hideThemeSelector: true, docsAccess: { enabled: true, publicKey },
     IconDocsLockReactIcones: false,
     IconDocsLockDarkImg: "https://assets.example.test/lock-dark.svg",
     IconDocsLockLightImg: "https://assets.example.test/lock-light.svg",

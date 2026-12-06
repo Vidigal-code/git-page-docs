@@ -1,6 +1,6 @@
 # Bloques de contenido ordenados
 
-Una página puede contener varios documentos Markdown, reproductores HTML, vídeos, pistas de audio y PDFs en cualquier orden. Añade un array `pages` en el nivel principal del config de la versión. Cada bloque referencia una ruta ya definida en `routes-md`, `routes-html`, `routes-video`, `routes-audio` o `routes-pdf`. La página tiene una sola URL; los bloques no crean destinos de navegación separados.
+Una página puede contener varios documentos Markdown, reproductores HTML, vídeos, pistas de audio y PDFs en cualquier orden. Añade un array `pages` en el nivel principal del config de la versión. Cada bloque referencia una ruta ya definida en `routesMd`, `routesHtml`, `routesVideo`, `routesAudio` o `routesPdf`. La página tiene una sola URL; los bloques no crean destinos de navegación separados.
 
 ## Ejemplo completo con repeticiones
 
@@ -78,7 +78,7 @@ La página 39 del scaffold combina tres bloques Markdown, dos HTML, dos vídeos,
 }
 ```
 
-Añade un destino de menú con `"path-click": "page:39"` en cada idioma. La entrada incluida está en Guías → Lee y explora → Múltiples bloques de contenido. Su etiqueta es independiente de las etiquetas de cada bloque.
+Añade un destino de menú con `"pathClick": "page:39"` en cada idioma. La entrada incluida está en Guías → Lee y explora → Múltiples bloques de contenido. Su etiqueta es independiente de las etiquetas de cada bloque.
 
 ## Orden, repetición y opciones individuales
 

@@ -63,7 +63,7 @@ git-page-docs/
 
 API keys are never saved on the computer, neither by the site nor by the CLI or the MCP server:
 
-- **Site (`/ai` console and chat drawer)** — a **local password** derives (PBKDF2-HMAC-SHA-256) an AES-256-GCM key; keys stay encrypted in the tab's `sessionStorage`, are decrypted only for each request and are erased when the tab or the browser closes. The chat drawer also **locks itself after `site.AiChatAutoLockSeconds`** idle seconds (default 30) and asks for the password again — see [AI chat drawer (auto-lock)](#ai-chat-drawer-auto-lock).
+- **Site (`/ai` console and chat drawer)** — a **local password** derives (PBKDF2-HMAC-SHA-256) an AES-256-GCM key; keys stay encrypted in the tab's `sessionStorage`, are decrypted only for each request and are erased when the tab or the browser closes. The chat drawer also **locks itself after `site.aiChatAutoLockSeconds`** idle seconds (default 30) and asks for the password again — see [AI chat drawer (auto-lock)](#ai-chat-drawer-auto-lock).
 - **CLI (`gitpagedocs ai` / `gitpagedocs chat`)** — the key is **never written to disk**. It comes from the provider's environment variable or from a **masked prompt**, is kept sealed in memory (AES-256-GCM under a random one-time key) for that run only and is destroyed when the command ends. `.gitpagedocsconfig` stores settings only — see [Manual config](#manual-config-gitpagedocsconfig).
 - **MCP** — keys are read from the server process environment when a provider call is built; they are never stored, and any key echoed by a provider is removed from the error returned to the client.
 - **Transport** — every provider receives the key in a request header (Google Gemini through `x-goog-api-key`), never in the URL.
@@ -305,16 +305,16 @@ gitpagelayouts/
 
 Main layout source keys in `gitpagedocs/config.json` (or `config.js` / `config.ts`):
 
-- `layoutsConfigPathOficial`
-- `layoutsConfigPathOficialUrl`
-- `layoutsConfigPathTemplatesOficial`
+- `layoutsConfigPathOfficial`
+- `layoutsConfigPathOfficialUrl`
+- `layoutsConfigPathTemplatesOfficial`
 - `layoutsConfigPath`
 - `layoutsConfigPathTemplates`
 
 Behavior:
 
-- If `layoutsConfigPathOficial=true`, runtime prefers official layout/template sources.
-- If `layoutsConfigPathOficial=false`, runtime prefers your repository layout/template sources (`gitpagelayouts/**` or your custom paths).
+- If `layoutsConfigPathOfficial=true`, runtime prefers official layout/template sources.
+- If `layoutsConfigPathOfficial=false`, runtime prefers your repository layout/template sources (`gitpagelayouts/**` or your custom paths).
 
 ## Compact config format
 
@@ -327,7 +327,7 @@ Behavior:
   ```json
   "icons": {
     "defaults": { "reactIcon": true, "colorDark": "currentColor", "colorLight": "currentColor", "size": "22px" },
-    "NavMenuOpen": { "tag": "LuMenu" }
+    "navMenuOpen": { "tag": "LuMenu" }
   }
   ```
 
@@ -340,7 +340,7 @@ over the compact form.
 
 ## Version selector visibility
 
-In the docs shell, the **version** dropdown is hidden when `VersionControl.versions` resolves to **at most one unique** `id`:
+In the docs shell, the **version** dropdown is hidden when `versionControl.versions` resolves to **at most one unique** `id`:
 
 - One entry, or multiple entries with the same `id`, shows **no** version selector (duplicate `id` rows are deduplicated; the first wins).
 - Two or more **distinct** `id` values show the version selector.
@@ -348,9 +348,9 @@ In the docs shell, the **version** dropdown is hidden when `VersionControl.versi
 
 ## Named links for documentation versions
 
-Each version entry can define `branch`, `release` and `commit` as arrays of `{ "name": "Display name", "url": "https://..." }`. Add as many links as needed to each category. `name` is the displayed text, including Unicode characters and accents, and the configured order is preserved. `ProjectLink` remains a single repository URL.
+Each version entry can define `branch`, `release` and `commit` as arrays of `{ "name": "Display name", "url": "https://..." }`. Add as many links as needed to each category. `name` is the displayed text, including Unicode characters and accents, and the configured order is preserved. `projectLink` remains a single repository URL.
 
-Merge the following historical `0.0.16` entry into `VersionControl.versions` in `gitpagedocs/config.json`; retain your other versions and fields. The release and commit URLs refer to published project history. `develop` is only an example: replace `YOUR_OWNER`/`YOUR_REPOSITORY` and create or select that branch in your own repository before using its URL.
+Merge the following historical `0.0.16` entry into `versionControl.versions` in `gitpagedocs/config.json`; retain your other versions and fields. The release and commit URLs refer to published project history. `develop` is only an example: replace `YOUR_OWNER`/`YOUR_REPOSITORY` and create or select that branch in your own repository before using its URL.
 
 ```json
 {
@@ -393,7 +393,7 @@ An empty array hides that category. Legacy single URL strings still work, such a
 
 Use HTTP(S) URLs, preferably absolute URLs for external repositories. Safe relative links remain supported and resolve against the viewer's current page URL, not the Git repository root. Unsupported schemes such as `javascript:` or `data:` are omitted. Link validation does not check whether a branch, release or commit exists; keep those destinations current.
 
-The version-links button opens a responsive dialog for the active documentation version, grouped into Branch, Release and Commit. Empty groups are omitted; when all three groups are empty there is no links button. Long lists scroll inside the dialog, and colors, borders and surfaces follow the selected theme. Use Tab/Shift+Tab and Enter to navigate links, or Escape/the close button to dismiss the dialog. Links are native anchors that open a new tab with `noopener noreferrer`; they do not change the selected documentation version. Configure the trigger's icon or image (reactIcon: false uses a configured image; without one, the icon remains) through `site.icons.VersionLinks`, using the same appearance fields as the other header controls.
+The version-links button opens a responsive dialog for the active documentation version, grouped into Branch, Release and Commit. Empty groups are omitted; when all three groups are empty there is no links button. Long lists scroll inside the dialog, and colors, borders and surfaces follow the selected theme. Use Tab/Shift+Tab and Enter to navigate links, or Escape/the close button to dismiss the dialog. Links are native anchors that open a new tab with `noopener noreferrer`; they do not change the selected documentation version. Configure the trigger's icon or image (reactIcon: false uses a configured image; without one, the icon remains) through `site.icons.versionLinks`, using the same appearance fields as the other header controls.
 
 ## Repository Search Behavior
 
@@ -408,7 +408,7 @@ Recommended for local testing:
 GITPAGEDOCS_REPOSITORY_SEARCH=true
 ```
 
-Version configs can render a GitHub-style source browser inside the docs through `routes-source-viewer` and `menus-header-source-viewer`. Each source viewer route uses `source-viewer: true` and `source-viewer-path`, for example `https://github.com/Vidigal-code/git-page-docs/tree/main`.
+Version configs can render a GitHub-style source browser inside the docs through `routesSourceViewer` and `menusHeaderSourceViewer`. Each source viewer route uses `sourceViewer: true` and `sourceViewerPath`, for example `https://github.com/Vidigal-code/git-page-docs/tree/main`.
 
 ## Scripts
 
@@ -463,7 +463,7 @@ All routes for accessing documentation files on the official site or self-hosted
 | `id` | route id (e.g. `1`, `2`) | Navigate to page by route id |
 | `name` | slug (e.g. `getting-started`) | Navigate to page by filename slug |
 | `mdfull` | `en`, `pt`, `es` | Markdown fullscreen mode |
-| `htmlfull` | `en`, `pt`, `es` | HTML fullscreen mode for a `routes-html` entry; the scaffold includes the localized DOOM example (route 29) |
+| `htmlfull` | `en`, `pt`, `es` | HTML fullscreen mode for a `routesHtml` entry; the scaffold includes the localized DOOM example (route 29) |
 | `file` | path (with `mdfull` or `htmlfull`) | File to show in fullscreen |
 | `videofull` | `en`, `pt`, `es` | Video fullscreen mode |
 | `audiofull` | `en`, `pt`, `es` | Audio fullscreen mode |
@@ -588,7 +588,7 @@ Expanding video, audio or HTML preserves the selected file and the same player o
 
 ## Video routes
 
-Video pages come from `routes-video` in the version config. Each route sets `video.videoType`
+Video pages come from `routesVideo` in the version config. Each route sets `video.videoType`
 (`youtube`, `vimeo`, `mp4`, …) and `video.pathVideo` per language; for YouTube, `pathVideo` is the
 video id. The viewer renders the route inside the docs shell, and `?videofull=<lang>&id=<route id>`
 (or `&slug=<video id>`) opens it fullscreen.
@@ -601,11 +601,11 @@ do not embed them.
 
 A video route that shares its `id` with a markdown route is shown on the same page. The *Introduction
 to Git* page (`id=5`) uses this to show the test video in a video container **above** its markdown:
-the version config has a `routes-video` entry with `"id": 5` (no menu entry of its own) and the
+the version config has a `routesVideo` entry with `"id": 5` (no menu entry of its own) and the
 markdown route sets a page order that puts the video first:
 
 ```json
-{ "id": 5, "hierarchyPage": { "video": 0, "md": 1, "source-viewer": 2, "html": 3, "audio": 4 } }
+{ "id": 5, "hierarchyPage": { "video": 0, "md": 1, sourceViewer: 2, "html": 3, "audio": 4 } }
 ```
 
 Test video (GitHub channel, *A brief introduction to Git for beginners*):
@@ -621,7 +621,7 @@ Route definition in `gitpagedocs/docs/versions/0.0.22/config.json`:
 
 ```json
 {
-  "routes-video": [
+  "routesVideo": [
     {
       "id": 11,
       "title": { "en": "A brief introduction to Git for beginners | GitHub" },
@@ -632,8 +632,8 @@ Route definition in `gitpagedocs/docs/versions/0.0.22/config.json`:
       }
     }
   ],
-  "menus-header-video": [
-    { "id": 11, "en": { "title": "A brief introduction to Git for beginner...", "path-click": "page:11" } }
+  "menusHeaderVideo": [
+    { "id": 11, "en": { "title": "A brief introduction to Git for beginner...", "pathClick": "page:11" } }
   ]
 }
 ```
@@ -708,7 +708,7 @@ Example:
       { "type": "jwt", "enabled": true, "tokenStorageKey": "git-page-docs:jwt-token" }
     ]
   },
-  "routes-md": [
+  "routesMd": [
     {
       "id": 6,
       "path": {
@@ -780,7 +780,7 @@ See [`cli/README.md`](cli/README.md#gitpagedocs-chat).
 returns documentation split into multiple pages. `gitpagedocs ai` first scaffolds the base
 `gitpagedocs/` structure, then writes each page to
 `gitpagedocs/docs/versions/<latest>/<lang>/<slug>.md` (in every language) **and wires them
-into that version's `config.json`** (`routes-md` + `menus-header-md`), so the AI pages show up
+into that version's `config.json`** (`routesMd` + `menusHeaderMd`), so the AI pages show up
 directly in the docs viewer menu. The added entries are tagged `aiGenerated` and are
 idempotent — re-running `gitpagedocs ai` replaces them instead of duplicating.
 
@@ -860,8 +860,8 @@ The in-docs chat drawer keeps the provider key in an encrypted vault scoped to t
 
 | Key | Default | Description |
 | --- | --- | --- |
-| `AiChatEnabled` | `true` (anything but `false`) | Shows the AI chat button in the sidebar and mounts the drawer |
-| `AiChatAutoLockSeconds` | `30` | Idle seconds before the drawer locks itself (`60`, `100`, …; `0` disables; a non-numeric or negative value falls back to `30`) |
+| `aiChatEnabled` | `true` (anything but `false`) | Shows the AI chat button in the sidebar and mounts the drawer |
+| `aiChatAutoLockSeconds` | `30` | Idle seconds before the drawer locks itself (`60`, `100`, …; `0` disables; a non-numeric or negative value falls back to `30`) |
 
 Behavior:
 
@@ -889,7 +889,7 @@ Behavior:
 - The exclamation-mark button in the drawer header opens a **"How to use and risks"** tab, readable
   before any password exists: how the vault and the per-request decryption work, a step-by-step guide,
   every event of the flow and the risks that remain. Its text comes from the `langmenu` keys
-  `aiChatInfo*` (one list item per line; `{seconds}` shows `AiChatAutoLockSeconds`).
+  `aiChatInfo*` (one list item per line; `{seconds}` shows `aiChatAutoLockSeconds`).
 - Transient provider errors (HTTP 408/425/429/500/502/503/504) are retried up to 3 times with
   backoff; a final failure is shown as a plain sentence ending with *Try again!*
   (`langmenu.aiChatRetryHint`), never as a bracketed status code.
@@ -973,7 +973,7 @@ ISC. See [repository](https://github.com/Vidigal-code/git-page-docs) for details
 ### User references
 
 The generated documentation includes 37 Markdown pages per language: focused references plus complete configuration recipes, migration/compatibility, troubleshooting, contributing/testing, document-guide configuration, narrow/foldable layouts and HTML-container guides. All pages are available in English, Portuguese and Spanish; Markdown filenames stay in English while titles and content preserve UTF-8 accents and special characters.
-The scaffold registers documentation versions 0.0.36, 0.0.35, 0.0.34, 0.0.33, 0.0.32, 0.0.31, 0.0.30, 0.0.29, 0.0.28, 0.0.27, 0.0.26, 0.0.25, 0.0.24, 0.0.23, 0.0.22, 0.0.21, 0.0.20, 0.0.19, 0.0.18, 0.0.17, 0.0.16, 0.0.15, 0.0.14, 0.0.13, 0.0.12, 0.0.11, 0.0.10 and 0.0.9 in descending order with the current examples; the npm package version is 0.0.36. Paths and version badges match each generated documentation version. Existing older version folders are preserved.
+The scaffold registers documentation versions 0.0.37, 0.0.36, 0.0.35, 0.0.34, 0.0.33, 0.0.32, 0.0.31, 0.0.30, 0.0.29, 0.0.28, 0.0.27, 0.0.26, 0.0.25, 0.0.24, 0.0.23, 0.0.22, 0.0.21, 0.0.20, 0.0.19, 0.0.18, 0.0.17, 0.0.16, 0.0.15, 0.0.14, 0.0.13, 0.0.12, 0.0.11, 0.0.10 and 0.0.9 in descending order with the current examples; the npm package version is 0.0.37. Paths and version badges match each generated documentation version. Existing older version folders are preserved.
 
 The scaffold has real nested sections: Guides → Configure your site / Read and explore / Automate and integrate → documents, plus Operations and development and Git/GitHub groups. Getting Started and Project overview remain the first destinations. Every parent section has its own localized Markdown overview: click its title to read it, or use the separate arrow to expand children. Breadcrumb ancestors such as Guides → Configure your site remain navigable. Recursive `submenus` can extend the hierarchy without a fixed depth limit; `site.nestedMenusEnabled: false` keeps every destination in a flat presentation.
 With the navigation padlock unlocked, Previous and Next center the current destination inside the desktop sidebar or mobile drawer, within its scroll range. Opening, unlocking or resizing the menu also centers it. Manual scrolling is preserved between page changes; a locked menu preserves its position. Theme and language icon buttons fill mobile-menu rows with centered icons; desktop-header controls remain compact. The responsive-layout reference covers widths of 280, 320, 344, 390 and 768 CSS pixels and folding/orientation checks.
@@ -990,9 +990,9 @@ Add `accTitle` and `accDescr` for accessible diagram titles and descriptions. Th
 Configure controls through `gitpagedocs/config.json` → `site.icons`. `LanguageSelector`, `ThemeSelector`, `VersionSelector`, `FocusMode`, `QuickNavigation`, `PdfDownload`, `PdfOpenInNewTab`, `DocumentPrevious` and `DocumentNext` use icons by default. Set `reactIcon: false` independently to display text; `true` displays the icon. Customize `tag`, `size`, `colorDark` and `colorLight` per entry. Compact configs inherit omitted values from `icons.defaults`, so an omitted per-control `reactIcon` does not mean text mode. The Ctrl+K shortcut and accessible control names remain available.
 Standalone pages apply official icon defaults from their first render while settings load or are unavailable. Loading documentation, opening a repository, search, the introduction guide, source viewer and not-found states keep accessible control names. Explicit text preferences remain effective after the configuration loads.
 `VersionSelector` uses `LuGitBranch` by default; `reactIcon: false` displays the selected version as text. It appears only when more than one documentation version is available, retains the selector's localized accessible name and shows the selected version in its tooltip.
-Each `VersionControl.versions` entry accepts `branch`, `release` and `commit` arrays of `{ name, url }`. Names support Unicode, preserve their configured order and remain unchanged when the interface language changes. Legacy URL strings use translated category labels; empty categories are hidden. HTTP(S) and safe relative URLs are supported, unsupported schemes and invalid entries are omitted, and exact duplicates within a category appear once. The responsive version-links dialog groups links by category, scrolls long lists internally, follows theme tokens and supports keyboard navigation and Escape. Native links open a new tab with `noopener noreferrer`; `site.icons.VersionLinks` configures the trigger appearance. See Configuration for the historical 0.0.16 example and complete behavior.
+Each `versionControl.versions` entry accepts `branch`, `release` and `commit` arrays of `{ name, url }`. Names support Unicode, preserve their configured order and remain unchanged when the interface language changes. Legacy URL strings use translated category labels; empty categories are hidden. HTTP(S) and safe relative URLs are supported, unsupported schemes and invalid entries are omitted, and exact duplicates within a category appear once. The responsive version-links dialog groups links by category, scrolls long lists internally, follows theme tokens and supports keyboard navigation and Escape. Native links open a new tab with `noopener noreferrer`; `site.icons.versionLinks` configures the trigger appearance. See Configuration for the historical 0.0.16 example and complete behavior.
 
-`site.nestedMenusEnabled` selects recursive or flat navigation. Breadcrumbs use `RouteGuide` with route > version defaults > site precedence and have 1rem of spacing above and below (16 CSS pixels at the default root font size). `site.FocusMode` enables reading mode; `site.focusMode` controls copy, download, section navigation and document navigation independently.
+`site.nestedMenusEnabled` selects recursive or flat navigation. Breadcrumbs use `routeGuide` with route > version defaults > site precedence and have 1rem of spacing above and below (16 CSS pixels at the default root font size). `site.focusMode.enabled` enables reading mode; `site.focusMode` controls copy, download, section navigation and document navigation independently.
 
 Focus mode provides eight navigation buttons: first, previous, next and last document, plus first, previous, next and last section. Each navigation flag controls its group of four; document changes keep the reader open and restart at the first section.
 Focus narration reads only the displayed section. Section/document changes and entering/leaving focus stop the previous speech; a new reading uses the visible content while retaining voice, speed and volume preferences. With `sectionNavigationEnabled: false`, the whole document is visible and narratable. Source copy/download still covers the complete document.
@@ -1001,7 +1001,7 @@ Documentation pages and the introduction guide use `site.backToTop: { enabled: t
 Expanding video, audio or HTML preserves the selected file and the same player or iframe instance when opening and closing. The viewer requests native fullscreen when available; Escape or browser controls close it and synchronize the URL. If fullscreen is unavailable or denied, the same content expands inside the page without a modal, with a close button and Escape handling within the expanded region. Markdown and PDF keep their existing viewing behavior.
 The introduction guide changes one chapter per wheel/trackpad gesture, keyboard step or vertical swipe. Chapter-rail selections and back to top are immediate; back to top also focuses the hero. One header play/pause control pauses the guide effects and theme background together without resetting the current chapter. Effects start enabled, while reduced-motion preferences always prevail; a disabled control explains the system preference. The hero is readable from first render, with optional small parallax offsets and brief section reveals; short landscape viewports keep the stacked reading layout.
 
-Document-footer controls use `DocumentPrevious` (`LuChevronLeft`) and `DocumentNext` (`LuChevronRight`); either can use its translated text with `reactIcon: false`. The footer appears for multiple available menu destinations and disables unavailable directions. `site.ActiveNavigation` controls quick navigation and Ctrl+K separately.
+Document-footer controls use `DocumentPrevious` (`LuChevronLeft`) and `DocumentNext` (`LuChevronRight`); either can use its translated text with `reactIcon: false`. The footer appears for multiple available menu destinations and disables unavailable directions. `site.activeNavigation` controls quick navigation and Ctrl+K separately.
 `site.documentNavigation.position` in `gitpagedocs/config.json` accepts `left`, `center` or `right`; it defaults to `center` when omitted or invalid. Previous, Next and Back to top remain grouped in that order on desktop and mobile. The position setting does not change the arrow's `site.backToTop` visibility rules or the introduction-guide arrow.
 
 `site.accessibility.narration` configures native browser reading. Voices and offline availability depend on the browser and operating system. `site.mediaExclusivePlayback` coordinates narration, radio, audio and video so only one audible source plays by default.
@@ -1014,7 +1014,7 @@ The catalog contains 174 themes: 64 original themes, 20 standalone animated back
 
 Customize `site.backgroundEffects` in `gitpagedocs/config.json`: `enabled: false` disables every background; `overrides` applies common settings; `themes[themeId]` applies theme-specific settings. Templates provide optional top-level `backgroundEffects`. Precedence is template → global overrides → per-theme overrides, while `layers` replaces the complete array. Adjust layer counts/colors, animation speed and pointer/scroll parallax without editing JavaScript. Reduced-motion preferences and a visitor pause control are supported; every new preset retains both protections.
 `backgroundEffects.performance.mode` accepts `auto` or `full` through the same override hierarchy. Presets use `auto`: the whole background shares a budget of 8 visible particles at widths of at least 768 CSS pixels, or 4 below 768. Each nonempty layer retains at least one particle, so that minimum takes precedence when there are more layers than the budget. The remaining budget is allocated deterministically by layer count. `full` displays every configured particle. Explicit custom `layers` without a performance mode retain their counts with `full`; opt into `auto` to adapt them. Omitted particles stay mounted, hidden and paused for phase-preserving resizing. Colors, geometry, trajectories, blur/glow, speed and seed stay unchanged. Pointer, scroll and resize events share at most one pending animation-frame update for parallax; idle input does not start a polling loop.
-Pause/resume sits beside the navigation lock in the documentation menu (expanded, collapsed and mobile), or in the search-page header. A manual pause survives menu and theme changes until Resume is selected. `site.backgroundEffects.overrides.accessibility.showPauseButton` defaults to `true`; `false` hides only the control. Configure `site.icons.BackgroundAnimationPause` (`FiPause`) and `BackgroundAnimationResume` (`FiPlay`) with `reactIcon`, `tag`, `size`, `colorDark` and `colorLight`. Defaults are icons, 22px and `currentColor`; `reactIcon: false` shows localized text. Use the background master switch to disable the effect itself.
+Pause/resume sits beside the navigation lock in the documentation menu (expanded, collapsed and mobile), or in the search-page header. A manual pause survives menu and theme changes until Resume is selected. `site.backgroundEffects.overrides.accessibility.showPauseButton` defaults to `true`; `false` hides only the control. Configure `site.icons.backgroundAnimationPause` (`FiPause`) and `BackgroundAnimationResume` (`FiPlay`) with `reactIcon`, `tag`, `size`, `colorDark` and `colorLight`. Defaults are icons, 22px and `currentColor`; `reactIcon: false` shows localized text. Use the background master switch to disable the effect itself.
 
 Preset sources live in the `layouts` array of `gitpagelayouts/config.json`, with metadata, colors and `overrides.backgroundEffects` in each entry. `pnpm run layouts:sync` expands templates and compiles the same presets into the CLI package; existing themes do not acquire an animation implicitly.
 
@@ -1022,15 +1022,15 @@ Preset sources live in the `layouts` array of `gitpagelayouts/config.json`, with
 
 Read or download the [GitPageDocs project guide (PDF, English)](cli/content/assets/gitpagedocs-project-guide.pdf). The CLI includes this real PDF in each generated version under `en/gitpagedocs-project-guide.pdf`; the example route points all three languages to the English document.
 
-Configure `site.pdf` with `enabled`, `previewEnabled`, `downloadEnabled` and `openInNewTabEnabled` (all default to `true`). The version config uses `routes-pdf`, `pdf.pathPdf` per language and `menus-header-pdf` with `page:23` for the bundled example. Route-level preview/download/new-tab options go inside `pdf`; `hierarchyPage.pdf` and `hierarchyMenu.pdf` order the content and menu sections.
+Configure `site.pdf` with `enabled`, `previewEnabled`, `downloadEnabled` and `openInNewTabEnabled` (all default to `true`). The version config uses `routesPdf`, `pdf.pathPdf` per language and `menusHeaderPdf` with `page:23` for the bundled example. Route-level preview/download/new-tab options go inside `pdf`; `hierarchyPage.pdf` and `hierarchyMenu.pdf` order the content and menu sections.
 
 ```json
-{ "id": 23, "pdf": { "pathPdf": { "en": "gitpagedocs/docs/versions/0.0.36/en/gitpagedocs-project-guide.pdf", "pt": "gitpagedocs/docs/versions/0.0.36/en/gitpagedocs-project-guide.pdf", "es": "gitpagedocs/docs/versions/0.0.36/en/gitpagedocs-project-guide.pdf" }, "previewEnabled": true, "downloadEnabled": true, "openInNewTabEnabled": true } }
+{ "id": 23, "pdf": { "pathPdf": { "en": "gitpagedocs/docs/versions/0.0.37/en/gitpagedocs-project-guide.pdf", "pt": "gitpagedocs/docs/versions/0.0.37/en/gitpagedocs-project-guide.pdf", "es": "gitpagedocs/docs/versions/0.0.37/en/gitpagedocs-project-guide.pdf" }, "previewEnabled": true, "downloadEnabled": true, "openInNewTabEnabled": true } }
 ```
 
 The native browser viewer handles PDF previews and new tabs through validated `application/pdf` Blob URLs. Preview, download and new-tab actions all require CORS permission for external files. Opening a new tab does not navigate to the raw repository URL, so that server's Content-Type/Content-Disposition does not force a download. Browser PDF support and user preferences still apply. With preview disabled, the first download or new-tab action loads the PDF; cached bytes are reused. File/network errors and blocked pop-ups are reported without silently falling back to the raw URL.
 
-PDF action icons are independent: `site.icons.PdfDownload` defaults to `LuDownload`, and `site.icons.PdfOpenInNewTab` defaults to `LuExternalLink`. For example, `"PdfDownload": { "reactIcon": false }` shows download text while the new-tab control remains an icon. The `site.pdf` and route `pdf` action flags control availability separately from appearance.
+PDF action icons are independent: `site.icons.pdfDownload` defaults to `LuDownload`, and `site.icons.pdfOpenInNewTab` defaults to `LuExternalLink`. For example, `"PdfDownload": { "reactIcon": false }` shows download text while the new-tab control remains an icon. The `site.pdf` and route `pdf` action flags control availability separately from appearance.
 
 Next.js dev/build stages repository PDFs and supported native audio/video files from `gitpagedocs/` into public assets and respects the Pages subpath. Files outside that tree must already be in `frontend/public/` or available by HTTP(S). Remote repository routes resolve native media against the repository's raw-file URL. See the generated PDF documents and Paginated containers pages for complete examples.
 
@@ -1048,29 +1048,29 @@ A Markdown, HTML, video, audio or PDF route can define `pagination.items: [{ rou
 
 `site.containerPagination` supplies shared defaults; route `pagination` overrides them. Defaults are enabled, bottom/right aligned, icon controls for first/previous/next/last, plus current/total count. Configure `alignment`, `placement`, `display`, `showCount`, individual `controls`, React Icons `icons`/`iconSize` and localized `labels`. Pagination also works in Markdown focus mode without closing it; Ctrl+K can open a container's available files. See `container-pagination.md` for complete options, access rules and examples.
 
-`routes-md[].RouteGuideTags` selects safe HTML element types for the automatic Markdown guide. Official routes explicitly select h1, h2 and h3; omitted lists preserve h1–h6 compatibility, and an empty list disables automatic entries. `RouteguideBrand` enables automatic indexing; `RouteGuideSpeciFicbrand` filters eligible element IDs. Labels use title, alt or visible text, limited to 96 characters plus an ellipsis. Unsupported tags are reported and skipped; selecting a tag never bypasses sanitization. See `route-guide.md` for configuration, examples, stable IDs and collapsed details.
-`routes-md[].markdownMarkers.items` marks arbitrary visible Markdown text or elements using exactly one of `text` or `selector`, with a unique `id`, optional one-based `occurrence`, localized `label` and theme colors. Every valid marker highlights its target and adds an index link. `site.markdownMarkers` supplies shared enablement/styles; route and item options refine them. Explicit markers remain available with `RouteGuideTags: []` or `RouteguideBrand: false` and keep their configured label when an automatic entry shares the target. Targets remain unique across repeated Markdown blocks, and source copy/download stays unchanged. See `markdown-markers.md` for translated examples and validation behavior.
+`routesMd[].routeGuideTags` selects safe HTML element types for the automatic Markdown guide. Official routes explicitly select h1, h2 and h3; omitted lists preserve h1–h6 compatibility, and an empty list disables automatic entries. `routeGuideBrand` enables automatic indexing; `routeGuideSpecificBrand` filters eligible element IDs. Labels use title, alt or visible text, limited to 96 characters plus an ellipsis. Unsupported tags are reported and skipped; selecting a tag never bypasses sanitization. See `route-guide.md` for configuration, examples, stable IDs and collapsed details.
+`routesMd[].markdownMarkers.items` marks arbitrary visible Markdown text or elements using exactly one of `text` or `selector`, with a unique `id`, optional one-based `occurrence`, localized `label` and theme colors. Every valid marker highlights its target and adds an index link. `site.markdownMarkers` supplies shared enablement/styles; route and item options refine them. Explicit markers remain available with `routeGuideTags: []` or `routeGuideBrand: false` and keep their configured label when an automatic entry shares the target. Targets remain unique across repeated Markdown blocks, and source copy/download stays unchanged. See `markdown-markers.md` for translated examples and validation behavior.
 
 ### HTML containers and the DOOM example
 
 The scaffold includes a local HTML demonstration whose outer documentation container supplies its title and description. The HTML itself contains only the externally hosted DOOM player, without duplicated prose or a custom load button. Game assets are not bundled. The wrapper is generated as `docs/versions/<version>/{en,pt,es}/doom.html`; the HTML containers guide explains sizing, external URLs and browser restrictions.
 
-Keep both `routes-html` and `menus-header-html` in the version configuration. Menu paths must match the localized HTML paths; local HTML does not use a `page:29` alias. Merge this example with existing arrays:
+Keep both `routesHtml` and `menusHeaderHtml` in the version configuration. Menu paths must match the localized HTML paths; local HTML does not use a `page:29` alias. Merge this example with existing arrays:
 
 ```json
 {
-  "routes-html": [{
+  "routesHtml": [{
     "id": 29,
     "title": { "en": "DOOM: HTML example", "pt": "DOOM: exemplo HTML", "es": "DOOM: ejemplo HTML" },
     "description": { "en": "Load an interactive HTML demo", "pt": "Carregue uma demonstração HTML interativa", "es": "Carga una demostración HTML interactiva" },
     "titleIsVisible": true, "descriptionIsVisible": true, "container": "full",
-    "path": { "en": "gitpagedocs/docs/versions/0.0.36/en/doom.html", "pt": "gitpagedocs/docs/versions/0.0.36/pt/doom.html", "es": "gitpagedocs/docs/versions/0.0.36/es/doom.html" }
+    "path": { "en": "gitpagedocs/docs/versions/0.0.37/en/doom.html", "pt": "gitpagedocs/docs/versions/0.0.37/pt/doom.html", "es": "gitpagedocs/docs/versions/0.0.37/es/doom.html" }
   }],
-  "menus-header-html": [{
+  "menusHeaderHtml": [{
     "id": 29,
-    "en": { "title": "DOOM: HTML example", "path-click": "gitpagedocs/docs/versions/0.0.36/en/doom.html" },
-    "pt": { "title": "DOOM: exemplo HTML", "path-click": "gitpagedocs/docs/versions/0.0.36/pt/doom.html" },
-    "es": { "title": "DOOM: ejemplo HTML", "path-click": "gitpagedocs/docs/versions/0.0.36/es/doom.html" }
+    "en": { "title": "DOOM: HTML example", "pathClick": "gitpagedocs/docs/versions/0.0.37/en/doom.html" },
+    "pt": { "title": "DOOM: exemplo HTML", "pathClick": "gitpagedocs/docs/versions/0.0.37/pt/doom.html" },
+    "es": { "title": "DOOM: ejemplo HTML", "pathClick": "gitpagedocs/docs/versions/0.0.37/es/doom.html" }
   }]
 }
 ```

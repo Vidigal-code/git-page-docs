@@ -174,7 +174,7 @@ The following object is the template's top-level `backgroundEffects`. Customize 
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "iridescent-drift-dark" } }
+{ "site": { "defaultTheme": "iridescent-drift-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=iridescent-drift-dark`.

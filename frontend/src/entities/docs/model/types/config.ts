@@ -64,7 +64,7 @@ export interface RouteAuthorizationConfig {
 
 export interface HierarchyConfig {
   md: number;
-  "source-viewer"?: number;
+  sourceViewer?: number;
   html: number;
   video: number;
   audio?: number;
@@ -118,7 +118,7 @@ export interface AudioTrackConfig {
   captions?: Record<LanguageCode, string>;
 }
 
-/** Per-route background audio (routes-md, routes-html, routes-video) */
+/** Per-route background audio (routesMd, routesHtml, routesVideo) */
 export interface PageRouteAudioConfig {
   enabled?: boolean;
   autoPlayOnLoad?: boolean;
@@ -145,11 +145,11 @@ export interface ContentTypeRouteConfig {
   descriptionPosition?: string;
   descriptionIsVisible?: boolean;
   path?: Record<LanguageCode, string>;
-  "source-viewer"?: boolean;
-  "source-viewer-path"?: string | Record<LanguageCode, string>;
+  sourceViewer?: boolean;
+  sourceViewerPath?: string | Record<LanguageCode, string>;
   video?: VideoRouteConfig;
   pdf?: PdfRouteConfig;
-  /** routes-audio: AudioRouteConfig. routes-md/html/video: PageRouteAudioConfig (background music). Discriminate by "tracks" vs "pathAudio". */
+  /** routesAudio: AudioRouteConfig. routesMd/html/video: PageRouteAudioConfig (background music). Discriminate by "tracks" vs "pathAudio". */
   audio?: AudioRouteConfig | PageRouteAudioConfig;
   fullscreenEnabled?: boolean;
   /** CSS value (e.g. "16px", "1rem"). When empty, uses default. Controls container margin-top. */
@@ -160,27 +160,27 @@ export interface ContentTypeRouteConfig {
   blockLink?: boolean;
   /** "full" = auto-extend height; number = fixed height in px with overflow auto. */
   container?: "full" | number;
-  /** For routes-html: external URL per language. When set, iframe uses src instead of srcDoc. */
+  /** For routesHtml: external URL per language. When set, iframe uses src instead of srcDoc. */
   url?: Record<LanguageCode, string>;
   /** If true, container shows prev/next buttons to browse all items of that type. */
   browseAll?: boolean;
   /** Overrides the site's breadcrumb visibility for this document. */
-  RouteGuide?: boolean;
+  routeGuide?: boolean;
   /** Enables automatic document-guide entries. Explicit Markdown markers remain independent. */
-  RouteguideBrand?: boolean;
+  routeGuideBrand?: boolean;
   /** HTML element names included in the Markdown guide. Omitted preserves h1-h6; an empty array disables automatic entries. */
-  RouteGuideTags?: string[];
+  routeGuideTags?: string[];
   /** Element IDs to retain among eligible automatic guide entries. An empty list does not filter them. */
-  RouteGuideSpeciFicbrand?: string[];
+  routeGuideSpecificBrand?: string[];
   markdownMarkers?: MarkdownMarkersConfig;
   pagination?: ContainerPaginationConfig;
   /** TOC position: "center" | "left" | "right". Desktop only; mobile always center. */
-  RouteguideBrandPosition?: "center" | "left" | "right";
+  routeGuideBrandPosition?: "center" | "left" | "right";
   /** If true, TOC on top of content. If false, TOC beside content on desktop. Mobile always on top. */
-  RouteguideBrandContainerTop?: boolean;
-  /** For routes-video: slug per language for URL identification (e.g. ?videofull=pt&slug=copilot) */
+  routeGuideBrandContainerTop?: boolean;
+  /** For routesVideo: slug per language for URL identification (e.g. ?videofull=pt&slug=copilot) */
   videoSlug?: Record<LanguageCode, string>;
-  /** For routes-audio: slug per language for URL identification (e.g. ?audiofull=pt&slug=...) */
+  /** For routesAudio: slug per language for URL identification (e.g. ?audiofull=pt&slug=...) */
   audioSlug?: Record<LanguageCode, string>;
   /** Route-level authorization rules for access-key, roles and external providers. */
   authorization?: RouteAuthorizationConfig;
@@ -201,7 +201,7 @@ export interface HeaderMenuItem {
 
 export interface HeaderMenuLocalizedContent {
   title: string;
-  "path-click": string;
+  pathClick: string;
   submenus?: HeaderMenuLocalizedContent[];
 }
 
@@ -210,21 +210,21 @@ export interface GitPageDocsConfig {
   auth?: AuthConfig;
   pages?: PageCompositionConfig[];
   routes: RouteConfig[];
-  "menus-header": HeaderMenuItem[];
-  "routes-md"?: ContentTypeRouteConfig[] | RouteConfig[];
-  "routes-source-viewer"?: ContentTypeRouteConfig[];
-  "routes-html"?: ContentTypeRouteConfig[];
-  "routes-video"?: ContentTypeRouteConfig[];
-  "routes-audio"?: ContentTypeRouteConfig[];
-  "routes-pdf"?: ContentTypeRouteConfig[];
-  "menus-header-md"?: HeaderMenuItem[];
-  "menus-header-source-viewer"?: HeaderMenuItem[];
-  "menus-header-html"?: HeaderMenuItem[];
-  "menus-header-video"?: HeaderMenuItem[];
-  "menus-header-audio"?: HeaderMenuItem[];
-  "menus-header-pdf"?: HeaderMenuItem[];
+  menusHeader: HeaderMenuItem[];
+  routesMd?: ContentTypeRouteConfig[] | RouteConfig[];
+  routesSourceViewer?: ContentTypeRouteConfig[];
+  routesHtml?: ContentTypeRouteConfig[];
+  routesVideo?: ContentTypeRouteConfig[];
+  routesAudio?: ContentTypeRouteConfig[];
+  routesPdf?: ContentTypeRouteConfig[];
+  menusHeaderMd?: HeaderMenuItem[];
+  menusHeaderSourceViewer?: HeaderMenuItem[];
+  menusHeaderHtml?: HeaderMenuItem[];
+  menusHeaderVideo?: HeaderMenuItem[];
+  menusHeaderAudio?: HeaderMenuItem[];
+  menusHeaderPdf?: HeaderMenuItem[];
   hierarchyPage?: HierarchyConfig;
   hierarchyMenu?: HierarchyConfig;
-  VersionControl?: VersionControlConfig;
+  versionControl?: VersionControlConfig;
   translations?: UiTranslationsConfig;
 }

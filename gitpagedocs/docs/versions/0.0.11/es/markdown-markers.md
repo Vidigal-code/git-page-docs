@@ -4,7 +4,7 @@ Un marcador resalta una frase o un elemento HTML dentro del Markdown renderizado
 
 ## Conserva el índice de títulos
 
-`RouteguideBrand` activa entradas automáticas del índice. `RouteGuideTags` selecciona tipos de elementos HTML seguros después de renderizar Markdown; las páginas oficiales usan `["h1", "h2", "h3"]`, omitirlo conserva títulos h1–h6 y `[]` desactiva las entradas automáticas. `RouteGuideSpeciFicbrand` filtra entradas elegibles por ID; un array vacío no limita las etiquetas seleccionadas. Los marcadores se configuran por separado en `routes-md[].markdownMarkers` y siguen disponibles con una lista vacía o `RouteguideBrand: false`. Consulta [Configura la guía del documento](route-guide.md). El índice sigue el orden del documento y reutiliza el ID del destino; cuando una entrada automática y un marcador comparten destino, prevalece el rótulo explícito del marcador.
+`routeGuideBrand` activa entradas automáticas del índice. `routeGuideTags` selecciona tipos de elementos HTML seguros después de renderizar Markdown; las páginas oficiales usan `["h1", "h2", "h3"]`, omitirlo conserva títulos h1–h6 y `[]` desactiva las entradas automáticas. `routeGuideSpecificBrand` filtra entradas elegibles por ID; un array vacío no limita las etiquetas seleccionadas. Los marcadores se configuran por separado en `routesMd[].markdownMarkers` y siguen disponibles con una lista vacía o `routeGuideBrand: false`. Consulta [Configura la guía del documento](route-guide.md). El índice sigue el orden del documento y reutiliza el ID del destino; cuando una entrada automática y un marcador comparten destino, prevalece el rótulo explícito del marcador.
 
 ## Valores del sitio
 
@@ -34,13 +34,13 @@ Añade estos campos a una ruta Markdown existente en la configuración de la ver
 ```json
 {
   "id": 51,
-  "RouteguideBrand": true,
-  "RouteGuideTags": [
+  "routeGuideBrand": true,
+  "routeGuideTags": [
     "h1",
     "h2",
     "h3"
   ],
-  "RouteGuideSpeciFicbrand": [],
+  "routeGuideSpecificBrand": [],
   "markdownMarkers": {
     "enabled": true,
     "items": [

@@ -41,7 +41,7 @@ Soft blush pinks on an airy light canvas
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "blush-light" } }
+{ "site": { "defaultTheme": "blush-light" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=blush-light`.

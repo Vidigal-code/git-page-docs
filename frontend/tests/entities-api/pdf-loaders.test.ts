@@ -11,13 +11,13 @@ afterEach(() => {
 const PDF_PATH = "gitpagedocs/docs/versions/v2/pt/guide.pdf";
 const VERSION_PATH = "gitpagedocs/docs/versions/v2/config.json";
 const PDF_ROUTE = { id: 12, pdf: { pathPdf: { pt: PDF_PATH, es: "https://example.org/manual.pdf" } } };
-const PDF_MENU = { id: 12, pt: { title: "Manual", "path-click": "page:12" } };
-const VERSION = { "routes-pdf": [PDF_ROUTE], "menus-header-pdf": [PDF_MENU], hierarchyPage: { pdf: 0 } };
+const PDF_MENU = { id: 12, pt: { title: "Manual", pathClick: "page:12" } };
+const VERSION = { routesPdf: [PDF_ROUTE], menusHeaderPdf: [PDF_MENU], hierarchyPage: { pdf: 0 } };
 
 function config() {
   return minimalConfig({
-    "routes-pdf": [{ id: 1, pdf: { pathPdf: { en: "old.pdf" } } }],
-    VersionControl: { versions: [{ id: "v2", path: VERSION_PATH }] },
+    routesPdf: [{ id: 1, pdf: { pathPdf: { en: "old.pdf" } } }],
+    versionControl: { versions: [{ id: "v2", path: VERSION_PATH }] },
   }, { docsVersion: "v2", languages: { en: true, pt: true, es: false } });
 }
 
@@ -31,7 +31,7 @@ it("loads a PDF-only remote version without requesting PDF bodies", async () => 
   expect(data?.availableLanguages).toEqual(["pt"]);
   const resolvedPath = `https://raw.githubusercontent.com/author/manual/HEAD/${PDF_PATH}`;
   expect(data?.pages[0].pdf?.pathPdfByLanguage).toEqual({ pt: resolvedPath });
-  expect(data?.config["menus-header-pdf"]).toEqual([PDF_MENU]);
+  expect(data?.config.menusHeaderPdf).toEqual([PDF_MENU]);
   expect(data?.pathToPageMap?.[PDF_PATH]).toEqual({ pageIndex: 0, contentType: "pdf" });
   expect(data?.pathToPageMap?.[resolvedPath]).toEqual({ pageIndex: 0, contentType: "pdf" });
   expect(data?.pathToPageMap?.["page:12"]).toEqual({ pageIndex: 0, contentType: "pdf" });
@@ -40,7 +40,7 @@ it("loads a PDF-only remote version without requesting PDF bodies", async () => 
 });
 
 it.each([{}, { pathPdf: null }])("ignores an incomplete remote PDF configuration %j", async (pdf) => {
-  stubRepoFetch({ "author/manual/gitpagedocs/config.json": minimalConfig({ "routes-pdf": [{ id: 23, pdf }] }) });
+  stubRepoFetch({ "author/manual/gitpagedocs/config.json": minimalConfig({ routesPdf: [{ id: 23, pdf }] }) });
   const data = await loadRemoteDocsData("author", "manual");
   expect(data?.pages).toEqual([]);
   expect(data?.pathToPageMap).toEqual({});
@@ -56,8 +56,8 @@ it.each(["local", "remote"])("keeps valid Markdown and PDF when %s PDF routes co
   ];
   const documentPath = "gitpagedocs/docs/en/intro.md";
   const rootConfig = minimalConfig({
-    "routes-md": [{ id: 1, path: { en: documentPath } }],
-    "routes-pdf": [...malformedRoutes, { id: 12, pdf: { pathPdf: { en: PDF_PATH } } }],
+    routesMd: [{ id: 1, path: { en: documentPath } }],
+    routesPdf: [...malformedRoutes, { id: 12, pdf: { pathPdf: { en: PDF_PATH } } }],
   });
   vi.stubEnv("GITHUB_ACTIONS", "");
   vi.stubEnv("GITPAGEDOCS_REPOSITORY_SEARCH", "");
@@ -71,7 +71,7 @@ it.each(["local", "remote"])("keeps valid Markdown and PDF when %s PDF routes co
     expect(data?.pages.map((page) => page.id)).toEqual([1, 12]);
     expect(data?.pages[0].md?.markdownByLanguage.en).toContain("Introduction");
     expect(data?.pages[1].pdf?.pathPdfByLanguage.en).toContain(PDF_PATH);
-    expect(data?.config["routes-pdf"]).toHaveLength(1);
+    expect(data?.config.routesPdf).toHaveLength(1);
   } finally {
     workspace.cleanup();
   }
@@ -90,7 +90,7 @@ it("loads a PDF-only local version with its menus, hierarchy and enabled languag
     expect(data.pages.map((page) => page.id)).toEqual([12]);
     expect(data.availableLanguages).toEqual(["pt"]);
     expect(data.pages[0].pdf?.pathPdfByLanguage.pt).toBe(`/${PDF_PATH}`);
-    expect(data.config["menus-header-pdf"]).toEqual([PDF_MENU]);
+    expect(data.config.menusHeaderPdf).toEqual([PDF_MENU]);
     expect(data.config.hierarchyPage).toEqual({ pdf: 0 });
     expect(data.docs).toEqual([]);
     expect(requestedUrls(fetch).some((url) => url.endsWith(".pdf"))).toBe(false);

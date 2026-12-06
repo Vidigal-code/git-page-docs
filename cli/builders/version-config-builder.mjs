@@ -39,7 +39,7 @@ import { buildPaginatedRoutes, PAGINATED_PAGE } from "../data/paginated-pages.mj
  * generated with --owner/--repo stay public, since visitors of those sites
  * have no discoverable unlock recipe. */
 const EXTERNAL_AUTH_PROVIDERS = ["authjs", "clerk", "firebase", "jwt"];
-const DOCS_ACCESS_KEY_ID = "docs-key";
+const DOCS_ACCESS_KEY_ID = "docsKey";
 const MAINTAINER_ROLE = "maintainer";
 const VIDEO_ROUTE_AUTHORIZATION = {
   requireExternalAuth: true,
@@ -155,16 +155,16 @@ function buildMarkdownMenus(entries, base) {
     if (typeof entry === "number") {
       return {
         id: entry,
-        pt: { title: ROUTE_METAS[entry].titles.pt, "path-click": `${base}/pt/${ROUTE_PATHS[entry].pt}` },
-        en: { title: ROUTE_METAS[entry].titles.en, "path-click": `${base}/en/${ROUTE_PATHS[entry].en}` },
-        es: { title: ROUTE_METAS[entry].titles.es, "path-click": `${base}/es/${ROUTE_PATHS[entry].es}` },
+        pt: { title: ROUTE_METAS[entry].titles.pt, pathClick: `${base}/pt/${ROUTE_PATHS[entry].pt}` },
+        en: { title: ROUTE_METAS[entry].titles.en, pathClick: `${base}/en/${ROUTE_PATHS[entry].en}` },
+        es: { title: ROUTE_METAS[entry].titles.es, pathClick: `${base}/es/${ROUTE_PATHS[entry].es}` },
       };
     }
     const parentPaths = ROUTE_PATHS[entry.routeId];
     const parentLabels = Object.fromEntries(SUPPORTED_LANGUAGES.map((language) => [language, {
       title: entry.titles[language],
-      ...(parentPaths ? { "path-click": `${base}/${language}/${parentPaths[language]}` } : {}),
-      ...(entry.pathClick ? { "path-click": entry.pathClick } : {}),
+      ...(parentPaths ? { pathClick: `${base}/${language}/${parentPaths[language]}` } : {}),
+      ...(entry.pathClick ? { pathClick: entry.pathClick } : {}),
     }]));
     return {
       id: entry.id,
@@ -200,38 +200,38 @@ function buildVersionMenus(versionId) {
     const routeId = id + VIDEO_ROUTE_ID_OFFSET;
     return {
       id: routeId,
-      pt: { title: `${VIDEO_METAS[id].title.pt.slice(0, 40)}...`, "path-click": `page:${routeId}` },
-      en: { title: `${VIDEO_METAS[id].title.en.slice(0, 40)}...`, "path-click": `page:${routeId}` },
-      es: { title: `${VIDEO_METAS[id].title.es.slice(0, 40)}...`, "path-click": `page:${routeId}` },
+      pt: { title: `${VIDEO_METAS[id].title.pt.slice(0, 40)}...`, pathClick: `page:${routeId}` },
+      en: { title: `${VIDEO_METAS[id].title.en.slice(0, 40)}...`, pathClick: `page:${routeId}` },
+      es: { title: `${VIDEO_METAS[id].title.es.slice(0, 40)}...`, pathClick: `page:${routeId}` },
     };
   });
   const menuAudio = [
     {
       id: AUDIO_META_ID12.id,
-      pt: { title: AUDIO_META_ID12.title.pt, "path-click": `page:${AUDIO_META_ID12.id}` },
-      en: { title: AUDIO_META_ID12.title.en, "path-click": `page:${AUDIO_META_ID12.id}` },
-      es: { title: AUDIO_META_ID12.title.es, "path-click": `page:${AUDIO_META_ID12.id}` },
+      pt: { title: AUDIO_META_ID12.title.pt, pathClick: `page:${AUDIO_META_ID12.id}` },
+      en: { title: AUDIO_META_ID12.title.en, pathClick: `page:${AUDIO_META_ID12.id}` },
+      es: { title: AUDIO_META_ID12.title.es, pathClick: `page:${AUDIO_META_ID12.id}` },
     },
   ];
   const menuSourceViewer = [
     {
       id: SOURCE_VIEWER_META.id,
-      pt: { title: SOURCE_VIEWER_META.titles.pt, "path-click": `page:${SOURCE_VIEWER_META.id}` },
-      en: { title: SOURCE_VIEWER_META.titles.en, "path-click": `page:${SOURCE_VIEWER_META.id}` },
-      es: { title: SOURCE_VIEWER_META.titles.es, "path-click": `page:${SOURCE_VIEWER_META.id}` },
+      pt: { title: SOURCE_VIEWER_META.titles.pt, pathClick: `page:${SOURCE_VIEWER_META.id}` },
+      en: { title: SOURCE_VIEWER_META.titles.en, pathClick: `page:${SOURCE_VIEWER_META.id}` },
+      es: { title: SOURCE_VIEWER_META.titles.es, pathClick: `page:${SOURCE_VIEWER_META.id}` },
     },
   ];
   const menuPdf = [{
     id: PDF_GUIDE_META.id,
-    pt: { title: PDF_GUIDE_META.titles.pt, "path-click": `page:${PDF_GUIDE_META.id}` },
-    en: { title: PDF_GUIDE_META.titles.en, "path-click": `page:${PDF_GUIDE_META.id}` },
-    es: { title: PDF_GUIDE_META.titles.es, "path-click": `page:${PDF_GUIDE_META.id}` },
+    pt: { title: PDF_GUIDE_META.titles.pt, pathClick: `page:${PDF_GUIDE_META.id}` },
+    en: { title: PDF_GUIDE_META.titles.en, pathClick: `page:${PDF_GUIDE_META.id}` },
+    es: { title: PDF_GUIDE_META.titles.es, pathClick: `page:${PDF_GUIDE_META.id}` },
   }];
   const htmlPaths = htmlExamplePaths(versionId);
   const menuHtml = [{
     id: HTML_DOOM_META.id,
     ...Object.fromEntries(SUPPORTED_LANGUAGES.map((language) => [language, {
-      title: HTML_DOOM_META.titles[language], "path-click": htmlPaths[language],
+      title: HTML_DOOM_META.titles[language], pathClick: htmlPaths[language],
     }])),
   }];
   return { md: menuMd, sourceViewer: menuSourceViewer, html: menuHtml, video: menuVideo, audio: menuAudio, pdf: menuPdf };
@@ -251,7 +251,7 @@ export function buildVersionConfig(versionId, options = {}) {
   return {
     auth: {
       accessKeys: {
-        "docs-key": "open-gitpagedocs-docs",
+        [DOCS_ACCESS_KEY_ID]: "open-gitpagedocs-docs",
       },
       rolesStorageKey: "git-page-docs:route-auth:roles",
       providers: [
@@ -261,19 +261,19 @@ export function buildVersionConfig(versionId, options = {}) {
         { type: "jwt", enabled: true, tokenStorageKey: "git-page-docs:jwt-token", rolesClaimPath: "roles" },
       ],
     },
-    "routes-md": [...buildVersionMdRoutes(versionId, includeDemoAuthorization), ...paginated["routes-md"]],
-    "routes-source-viewer": buildVersionSourceViewerRoutes(options),
-    "routes-html": [...buildVersionHtmlRoutes(versionId), ...paginated["routes-html"]],
-    "routes-video": [...buildVersionVideoRoutes(versionId, includeDemoAuthorization), ...paginated["routes-video"]],
-    "routes-audio": [...buildVersionAudioRoutes(versionId), ...paginated["routes-audio"]],
-    "routes-pdf": [buildPdfRoute(PDF_GUIDE_META, `gitpagedocs/docs/versions/${versionId}/en/${PDF_GUIDE_FILENAME}`), ...paginated["routes-pdf"]],
+    routesMd: [...buildVersionMdRoutes(versionId, includeDemoAuthorization), ...paginated.routesMd],
+    routesSourceViewer: buildVersionSourceViewerRoutes(options),
+    routesHtml: [...buildVersionHtmlRoutes(versionId), ...paginated.routesHtml],
+    routesVideo: [...buildVersionVideoRoutes(versionId, includeDemoAuthorization), ...paginated.routesVideo],
+    routesAudio: [...buildVersionAudioRoutes(versionId), ...paginated.routesAudio],
+    routesPdf: [buildPdfRoute(PDF_GUIDE_META, `gitpagedocs/docs/versions/${versionId}/en/${PDF_GUIDE_FILENAME}`), ...paginated.routesPdf],
     pages: structuredClone([...COMPOSED_PAGES, PAGINATED_PAGE]),
-    "menus-header-md": menus.md,
-    "menus-header-source-viewer": menus.sourceViewer,
-    "menus-header-html": menus.html,
-    "menus-header-video": menus.video,
-    "menus-header-audio": menus.audio,
-    "menus-header-pdf": menus.pdf,
+    menusHeaderMd: menus.md,
+    menusHeaderSourceViewer: menus.sourceViewer,
+    menusHeaderHtml: menus.html,
+    menusHeaderVideo: menus.video,
+    menusHeaderAudio: menus.audio,
+    menusHeaderPdf: menus.pdf,
     hierarchyPage: DEFAULT_HIERARCHY,
     hierarchyMenu: DEFAULT_HIERARCHY,
   };

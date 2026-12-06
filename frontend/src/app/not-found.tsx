@@ -25,6 +25,7 @@ import {
 import { SearchShellLayout, type SearchShellHeaderSlot } from "@/widgets/search-shell-layout";
 import notFoundStyles from "./not-found.module.css";
 import { DocsShell } from "@/widgets/docs-shell";
+import { ConfigErrorScreen } from "@/page-slices/docs-route/ui/config-error-screen";
 import {
   RETURN_HOME,
   LOADING_DOCUMENTATION,
@@ -159,6 +160,9 @@ function useRemoteDocs(path: RepoPath, repoStatus: RepoStatus, language: Support
         }
         setAppLoadFailed(true);
       })
+      .catch(() => {
+        if (!cancelled) setAppLoadFailed(true);
+      })
       .finally(() => {
         if (cancelled) return;
         setAppLoading(false);
@@ -219,7 +223,7 @@ function useNotFoundShell() {
   const layouts = useMemo(() => standaloneConfig?.layoutsConfig?.layouts ?? [], [standaloneConfig]);
   const themes = standaloneConfig?.themes ?? {};
   const siteName = siteConfig?.name ?? "GitPageDocs";
-  const initialThemeBaseId = (siteConfig.HideThemeSelector ? siteConfig.ThemeDefault : undefined)
+  const initialThemeBaseId = (siteConfig.hideThemeSelector ? siteConfig.defaultTheme : undefined)
     || layouts.find((layout) => layout.id === "aurora-dark")?.id || layouts[0]?.id;
 
   const {
@@ -236,8 +240,8 @@ function useNotFoundShell() {
     defaultLanguage: "en",
     availableLanguages: SEARCH_LANGUAGES,
     layouts,
-    themeSelectionMode: siteConfig.HideThemeSelector ? "fixed" : "selectable",
-    configuredDefaultMode: siteConfig.HideThemeSelector && siteConfig.ThemeModeDefault === "light" ? "light" : "dark",
+    themeSelectionMode: siteConfig.hideThemeSelector ? "fixed" : "selectable",
+    configuredDefaultMode: siteConfig.hideThemeSelector && siteConfig.defaultThemeMode === "light" ? "light" : "dark",
     initialThemeBaseId,
   });
 
@@ -262,7 +266,7 @@ function useNotFoundShell() {
       additionalControls={backgroundControl}
       languageSelectorIcon={resolveControlIcon(siteConfig, { name: "LanguageSelector", mode: activeLayout?.mode ?? "dark" })}
       themeSelectorIcon={resolveControlIcon(siteConfig, { name: "ThemeSelector", mode: activeLayout?.mode ?? "dark" })}
-      hideThemeSelector={siteConfig.HideThemeSelector}
+      hideThemeSelector={siteConfig.hideThemeSelector}
       themeVarsStyle={cssVars}
       siteName={headerName}
       basePath={basePath}
@@ -409,6 +413,8 @@ function NotFoundContent() {
   let body: ReactNode;
   if (!mounted) {
     body = <p style={styles.loading}>{pickNotFoundText(LOADING_FALLBACK, safeLang)}</p>;
+  } else if (loadedData?.configError && loadingTransitionDone) {
+    return <ConfigErrorScreen data={loadedData} error={loadedData.configError} />;
   } else if (loadedData && loadingTransitionDone) {
     return <DocsShell data={loadedData} />;
   } else if (isResolving) {

@@ -42,9 +42,9 @@ it("carries the theme selected after the search screen opened", () => {
 
 it("keeps the configured family for repository navigation while allowing a mode choice", () => {
   const data = makeDocsData({ activeRepository: { source: "remote", owner: "owner", repo: "docs" } });
-  data.config.site.HideThemeSelector = true;
-  data.config.site.ThemeDefault = "aurora-dark";
-  data.config.site.ThemeModeDefault = "light";
+  data.config.site.hideThemeSelector = true;
+  data.config.site.defaultTheme = "aurora-dark";
+  data.config.site.defaultThemeMode = "light";
   render(<RepositorySearchScreen data={data} repositoryNotUsingGitPageDocs={false} />);
 
   expect(screen.queryByRole("button", { name: "Theme selector" })).toBeNull();

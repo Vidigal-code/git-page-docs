@@ -12,7 +12,7 @@ const layoutExample = JSON.stringify({
 export const CONTENT_BLOCKS_DOCS = {
   en: `# Ordered content blocks
 
-A page can contain several Markdown documents, HTML players, videos, audio tracks and PDFs in any order. Add a top-level \`pages\` array to the version configuration. Each block references a route already defined in the corresponding \`routes-md\`, \`routes-html\`, \`routes-video\`, \`routes-audio\` or \`routes-pdf\` list. The page has one URL; blocks do not create separate navigation destinations.
+A page can contain several Markdown documents, HTML players, videos, audio tracks and PDFs in any order. Add a top-level \`pages\` array to the version configuration. Each block references a route already defined in the corresponding \`routesMd\`, \`routesHtml\`, \`routesVideo\`, \`routesAudio\` or \`routesPdf\` list. The page has one URL; blocks do not create separate navigation destinations.
 
 ## Complete repeated-block example
 
@@ -22,7 +22,7 @@ The scaffold's page 39 combines three Markdown blocks, two HTML blocks, two vide
 ${blocksExample}
 \`\`\`
 
-Add a menu destination with \`"path-click": "page:39"\` in each language. The bundled entry is under Guides → Read and explore → Multiple content blocks. Its label is independent of the labels of the individual blocks.
+Add a menu destination with \`"pathClick": "page:39"\` in each language. The bundled entry is under Guides → Read and explore → Multiple content blocks. Its label is independent of the labels of the individual blocks.
 
 ## Ordering, repetition and individual settings
 
@@ -55,7 +55,7 @@ Page-level \`authorization\` protects the composed destination, and each referen
 `,
   pt: `# Blocos de conteúdo ordenados
 
-Uma página pode conter vários documentos Markdown, players HTML, vídeos, faixas de áudio e PDFs em qualquer ordem. Adicione um array \`pages\` no nível principal do config da versão. Cada bloco referencia uma rota já definida em \`routes-md\`, \`routes-html\`, \`routes-video\`, \`routes-audio\` ou \`routes-pdf\`. A página possui uma única URL; os blocos não criam destinos de navegação separados.
+Uma página pode conter vários documentos Markdown, players HTML, vídeos, faixas de áudio e PDFs em qualquer ordem. Adicione um array \`pages\` no nível principal do config da versão. Cada bloco referencia uma rota já definida em \`routesMd\`, \`routesHtml\`, \`routesVideo\`, \`routesAudio\` ou \`routesPdf\`. A página possui uma única URL; os blocos não criam destinos de navegação separados.
 
 ## Exemplo completo com repetições
 
@@ -65,7 +65,7 @@ A página 39 do scaffold reúne três blocos Markdown, dois HTML, dois vídeos, 
 ${blocksExample}
 \`\`\`
 
-Adicione um destino de menu com \`"path-click": "page:39"\` em cada idioma. A entrada incluída fica em Guias → Leia e explore → Múltiplos blocos de conteúdo. Seu rótulo é independente dos rótulos de cada bloco.
+Adicione um destino de menu com \`"pathClick": "page:39"\` em cada idioma. A entrada incluída fica em Guias → Leia e explore → Múltiplos blocos de conteúdo. Seu rótulo é independente dos rótulos de cada bloco.
 
 ## Ordem, repetição e opções individuais
 
@@ -98,7 +98,7 @@ O campo \`authorization\` da página protege o destino composto, e cada rota ref
 `,
   es: `# Bloques de contenido ordenados
 
-Una página puede contener varios documentos Markdown, reproductores HTML, vídeos, pistas de audio y PDFs en cualquier orden. Añade un array \`pages\` en el nivel principal del config de la versión. Cada bloque referencia una ruta ya definida en \`routes-md\`, \`routes-html\`, \`routes-video\`, \`routes-audio\` o \`routes-pdf\`. La página tiene una sola URL; los bloques no crean destinos de navegación separados.
+Una página puede contener varios documentos Markdown, reproductores HTML, vídeos, pistas de audio y PDFs en cualquier orden. Añade un array \`pages\` en el nivel principal del config de la versión. Cada bloque referencia una ruta ya definida en \`routesMd\`, \`routesHtml\`, \`routesVideo\`, \`routesAudio\` o \`routesPdf\`. La página tiene una sola URL; los bloques no crean destinos de navegación separados.
 
 ## Ejemplo completo con repeticiones
 
@@ -108,7 +108,7 @@ La página 39 del scaffold combina tres bloques Markdown, dos HTML, dos vídeos,
 ${blocksExample}
 \`\`\`
 
-Añade un destino de menú con \`"path-click": "page:39"\` en cada idioma. La entrada incluida está en Guías → Lee y explora → Múltiples bloques de contenido. Su etiqueta es independiente de las etiquetas de cada bloque.
+Añade un destino de menú con \`"pathClick": "page:39"\` en cada idioma. La entrada incluida está en Guías → Lee y explora → Múltiples bloques de contenido. Su etiqueta es independiente de las etiquetas de cada bloque.
 
 ## Orden, repetición y opciones individuales
 

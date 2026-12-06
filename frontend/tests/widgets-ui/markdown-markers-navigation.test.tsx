@@ -16,7 +16,7 @@ it("shows a marker-only index and scrolls to the highlighted text when its link 
   HTMLElement.prototype.scrollIntoView = scroll;
   render(<MdContainer language="en" html="<p>Read this important detail.</p>"
     fullscreenCloseLabel="Close" fullscreenExpandLabel="Expand"
-    config={{ id: 1, RouteguideBrand: false, markdownMarkers: { items: [
+    config={{ id: 1, routeGuideBrand: false, markdownMarkers: { items: [
       { id: "detail", text: "important detail", label: "Read the detail" },
     ] } }} />);
   const link = screen.getByRole("link", { name: "Read the detail" });

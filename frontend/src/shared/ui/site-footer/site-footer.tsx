@@ -3,13 +3,13 @@
 import { useEffect, useState } from "react";
 import styles from "./site-footer.module.css";
 
-export type FooterDateMode = "browser" | "year" | "custom";
+export type footerDateMode = "browser" | "year" | "custom";
 
 export interface FooterConfig {
   projectLabel: string;
   linkName: string;
   linkUrl: string;
-  dateMode?: FooterDateMode;
+  dateMode?: footerDateMode;
   dateCustom?: string;
 }
 
@@ -18,7 +18,7 @@ export interface SiteFooterProps {
   projectLabel: string;
   linkName: string;
   linkUrl: string;
-  dateMode?: FooterDateMode;
+  dateMode?: footerDateMode;
   dateCustom?: string;
 }
 

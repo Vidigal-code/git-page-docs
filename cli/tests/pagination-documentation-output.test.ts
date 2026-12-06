@@ -5,7 +5,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 interface Route { id: number; path?: Record<string, string> }
-interface VersionConfig { "routes-md": Route[]; "routes-html": Route[]; "menus-header-md": unknown[] }
+interface VersionConfig { routesMd: Route[]; "routesHtml": Route[]; "menusHeaderMd": unknown[] }
 interface Artifacts {
   rootConfig: Record<string, unknown>;
   languageBundles: Record<string, unknown>;
@@ -40,12 +40,12 @@ async function generateDocumentation(): Promise<{ root: string; config: VersionC
 it("writes localized pagination and marker guides reachable through their generated routes and menus", async () => {
   const { root, config } = await generateDocumentation();
   for (const guide of [{ id: 41, file: "container-pagination.md" }, { id: 42, file: "markdown-markers.md" }]) {
-    const route = config["routes-md"].find(candidate => candidate.id === guide.id);
+    const route = config.routesMd.find(candidate => candidate.id === guide.id);
     expect(route).toBeDefined();
     for (const language of ["en", "pt", "es"]) {
       const expectedPath = `gitpagedocs/docs/versions/0.0.13/${language}/${guide.file}`;
       expect(route?.path?.[language]).toBe(expectedPath);
-      expect(JSON.stringify(config["menus-header-md"])).toContain(expectedPath);
+      expect(JSON.stringify(config.menusHeaderMd)).toContain(expectedPath);
       expect(readFileSync(path.join(root, expectedPath), "utf8")).toMatch(/^# .+/);
     }
   }
@@ -73,7 +73,7 @@ it("preserves pagination on every content route builder and keeps Markdown marke
   const paths = { en: "first.md" };
   const titles = { en: "First" };
   const descriptions = { en: "Description" };
-  const options = { pagination, markdownMarkers, RouteGuideSpeciFicbrand: ["setup"] };
+  const options = { pagination, markdownMarkers, routeGuideSpecificBrand: ["setup"] };
   const markdown = builders.buildMdRoute("0.0.13", 1, paths, titles, descriptions, options);
   const routes = [
     markdown,
@@ -84,5 +84,5 @@ it("preserves pagination on every content route builder and keeps Markdown marke
   ];
   for (const route of routes) expect(route.pagination).toEqual(pagination);
   expect(markdown.markdownMarkers).toEqual(markdownMarkers);
-  expect(markdown.RouteGuideSpeciFicbrand).toEqual(["setup"]);
+  expect(markdown.routeGuideSpecificBrand).toEqual(["setup"]);
 });

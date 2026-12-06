@@ -41,8 +41,8 @@ export function SourceViewerPage({ data, initialRoute }: Readonly<SourceViewerPa
   }, [initialRoute]);
 
   const defaultLanguage = data.config.site.defaultLanguage;
-  const configuredDefaultMode = data.config.site.ThemeModeDefault === "light" ? "light" : "dark";
-  const initialThemeBaseId = data.config.site.ThemeDefault || data.layoutsConfig.layouts[0]?.id;
+  const configuredDefaultMode = data.config.site.defaultThemeMode === "light" ? "light" : "dark";
+  const initialThemeBaseId = data.config.site.defaultTheme || data.layoutsConfig.layouts[0]?.id;
   const siteName = data.config.site.name ?? "GitPageDocs";
 
   const {
@@ -59,7 +59,7 @@ export function SourceViewerPage({ data, initialRoute }: Readonly<SourceViewerPa
     defaultLanguage,
     availableLanguages: data.availableLanguages,
     layouts: data.layoutsConfig.layouts,
-    themeSelectionMode: data.config.site.HideThemeSelector ? "fixed" : "selectable",
+    themeSelectionMode: data.config.site.hideThemeSelector ? "fixed" : "selectable",
     configuredDefaultMode,
     initialThemeBaseId,
   });
@@ -84,7 +84,7 @@ export function SourceViewerPage({ data, initialRoute }: Readonly<SourceViewerPa
       additionalControls={backgroundControl}
       languageSelectorIcon={resolveControlIcon(data.config.site, { name: "LanguageSelector", mode: activeLayout?.mode ?? "dark" })}
       themeSelectorIcon={resolveControlIcon(data.config.site, { name: "ThemeSelector", mode: activeLayout?.mode ?? "dark" })}
-      hideThemeSelector={data.config.site.HideThemeSelector}
+      hideThemeSelector={data.config.site.hideThemeSelector}
       themeVarsStyle={cssVars}
       siteName={headerIconConfig.headerName}
       basePath={basePath}
@@ -110,7 +110,7 @@ export function SourceViewerPage({ data, initialRoute }: Readonly<SourceViewerPa
   return (
     <SearchShellLayout
       header={header}
-      footerEnabled={data.config.site.FooterEnabled !== false}
+      footerEnabled={data.config.site.footerEnabled !== false}
       projectFooterUrl={PROJECT_FOOTER_URL}
       language={language}
       style={cssVars}

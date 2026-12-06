@@ -41,7 +41,7 @@ Premium graphite dark interface with blue glow
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "graphite-dark" } }
+{ "site": { "defaultTheme": "graphite-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=graphite-dark`.

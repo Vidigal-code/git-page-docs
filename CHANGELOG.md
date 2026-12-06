@@ -3,6 +3,17 @@
 All notable changes to Git Page Docs are documented here. Versions follow semver and count from the
 0.0.1 baseline below.
 
+## 0.0.37 - 2026-12-06 - camelCase configuration keys
+
+- **Breaking:** every configuration key is camelCase and the names of earlier releases are no longer read. Generate the documentation again with this version, or rename the keys, before publishing.
+- Root configuration: `VersionControl` is `versionControl`; a version entry keeps one `path` (the duplicate `PathConfig` is gone) and uses `projectLink`, `previewProject`, `updateDate`, `sourceViewer` and `sourceViewerPath`.
+- Site: `ThemeDefault` is `defaultTheme`, `ThemeModeDefault` is `defaultThemeMode`, `SiteHeaderName` is `headerName`, `SiteIconPath` is `iconPath`, `RouteGuide` is `routeGuide`, and the focus mode switch `FocusMode` moved into `focusMode.enabled`. The remaining PascalCase keys only change their first letter, the misspelled `layoutsConfigPath*Oficial*` keys are `layoutsConfigPath*Official*`, and `site.icons` entries are camelCase (`navMenuOpen`). Flat `Icon*` keys are no longer read from a configuration file.
+- Version configuration: `routes-md` is `routesMd` (likewise `routesHtml`, `routesVideo`, `routesAudio`, `routesPdf`, `routesSourceViewer`), `menus-header-md` is `menusHeaderMd` (likewise for the other types), `path-click` is `pathClick`, the `source-viewer` keys are `sourceViewer` and `sourceViewerPath`, and the route guide keys are `routeGuide`, `routeGuideBrand`, `routeGuideSpecificBrand`, `routeGuideTags`, `routeGuideBrandPosition` and `routeGuideBrandContainerTop`. The content type value `source-viewer` and its URLs are unchanged.
+- Language bundles: the six `Pdf*` labels start with a lower-case letter (`pdfDownload`). The default access key id of the generated example is `docsKey`.
+- Layout catalog: `base.derived` in `gitpagelayouts/config.json` is a nested object instead of dotted paths used as keys. Generated templates are unchanged.
+- A site whose root or active version configuration still uses an earlier format shows a dedicated error page in English, Portuguese and Spanish: it states that the documentation could not be rendered, names the file and each outdated key with its current name, and recommends updating the documentation. The remote loader no longer leaves a failed load unhandled.
+- Update packages and documentation to 0.0.37 while preserving earlier documentation versions.
+
 ## 0.0.36 - 2026-12-06 - Project retrieval and guided publishing
 
 - Add retrieval over the project (pure TypeScript, in memory): text files are split into passages and ranked against a question by term relevance (BM25). No index is written to disk and no embedding service is called.

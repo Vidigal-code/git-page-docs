@@ -33,14 +33,14 @@ export function resolveRule(rule, colors) {
   });
 }
 
-function setPath(target, dotted, value) {
-  const parts = dotted.split(".");
-  let node = target;
-  for (const part of parts.slice(0, -1)) {
-    if (!isPlainObject(node[part])) node[part] = {};
-    node = node[part];
-  }
-  node[parts.at(-1)] = value;
+/** Resolves every rule of the nested `derived` tree against the palette. */
+export function resolveDerived(derived, colors) {
+  return Object.fromEntries(
+    Object.entries(derived).map(([key, value]) => [
+      key,
+      isPlainObject(value) ? resolveDerived(value, colors) : resolveRule(value, colors),
+    ]),
+  );
 }
 
 function deepMerge(target, source) {
@@ -93,9 +93,7 @@ function expandUnordered(base, layout) {
   }
   template.colors = { ...layout.colors };
   const body = deepMerge(deepMerge({}, stripIdentity(base.shared)), modeDefaults);
-  for (const [dotted, rule] of Object.entries(base.derived ?? {})) {
-    setPath(body, dotted, resolveRule(rule, layout.colors));
-  }
+  deepMerge(body, resolveDerived(base.derived ?? {}, layout.colors));
   deepMerge(body, layout.overrides);
   return { ...template, ...body };
 }

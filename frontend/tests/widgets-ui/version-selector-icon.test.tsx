@@ -42,7 +42,7 @@ function renderVersionControls({ site = {}, mode = "light", language = "en", ver
 
 it("selects a version from the configured icon and preserves its accessible name and current version", () => {
   const onVersionChange = renderVersionControls({ site: {
-    icons: { VersionSelector: { reactIcon: true, tag: "InvalidIcon", colorDark: "red", colorLight: "blue", size: "26px" } },
+    icons: { versionSelector: { reactIcon: true, tag: "InvalidIcon", colorDark: "red", colorLight: "blue", size: "26px" } },
   } });
   const trigger = screen.getByRole("button", { name: "Version" });
   expect(trigger.textContent).toBe("");
@@ -64,7 +64,7 @@ it("inherits the version icon default when no presentation override is supplied"
 });
 
 it.each([false, "true", 1])("keeps the selected version as text unless reactIcon is boolean true (%s)", (reactIcon) => {
-  const onVersionChange = renderVersionControls({ site: { icons: { VersionSelector: { reactIcon } } } });
+  const onVersionChange = renderVersionControls({ site: { icons: { versionSelector: { reactIcon } } } });
   const trigger = screen.getByRole("button", { name: "Version" });
   expect(trigger.textContent).toBe("v1");
   fireEvent.click(trigger);

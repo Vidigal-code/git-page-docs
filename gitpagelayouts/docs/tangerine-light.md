@@ -41,7 +41,7 @@ Bright tangerine orange on a light canvas
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "tangerine-light" } }
+{ "site": { "defaultTheme": "tangerine-light" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=tangerine-light`.

@@ -39,22 +39,22 @@ async function prepareDocumentation(page: Page, position: Alignment): Promise<vo
     ["gitpagedocs/config.json", {
       site: {
         name: "Document controls", defaultLanguage: "en", languages: { en: true },
-        HideThemeSelector: true, ThemeDefault: theme.id, ThemeModeDefault: "dark",
-        AiChatEnabled: false, audioPlayerEnabled: false, backgroundEffects: { enabled: false },
+        hideThemeSelector: true, defaultTheme: theme.id, defaultThemeMode: "dark",
+        aiChatEnabled: false, audioPlayerEnabled: false, backgroundEffects: { enabled: false },
         documentNavigation: { position }, backToTop: { enabled: true, minPageHeightViewports: 1.5 },
-        layoutsConfigPathOficial: false,
+        layoutsConfigPathOfficial: false,
         layoutsConfigPath: `${RAW_REPOSITORY_URL}gitpagelayouts/config.json`,
         layoutsConfigPathTemplates: `${RAW_REPOSITORY_URL}gitpagelayouts/templates`,
       },
-      VersionControl: { versions: [{ id: VERSION, path: `${VERSION_PATH}/config.json` }] },
+      versionControl: { versions: [{ id: VERSION, path: `${VERSION_PATH}/config.json` }] },
     }],
     [`${VERSION_PATH}/config.json`, {
-      "routes-md": DOCUMENTS.map(document => ({
+      routesMd: DOCUMENTS.map(document => ({
         id: document.id, path: { en: `${VERSION_PATH}/en/${document.id}.md` },
-        title: { en: document.title }, container: "full", RouteguideBrand: false,
+        title: { en: document.title }, container: "full", routeGuideBrand: false,
       })),
-      "menus-header-md": DOCUMENTS.map(document => ({
-        id: document.id, en: { title: document.title, "path-click": `${VERSION_PATH}/en/${document.id}.md` },
+      menusHeaderMd: DOCUMENTS.map(document => ({
+        id: document.id, en: { title: document.title, pathClick: `${VERSION_PATH}/en/${document.id}.md` },
       })),
     }],
     ["gitpagelayouts/config.json", { layouts: layouts.layouts.filter(layout => layout.id === theme.id) }],

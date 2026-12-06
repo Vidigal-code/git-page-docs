@@ -41,7 +41,7 @@ Dark amber interface with rich golden accents
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "amber-dark" } }
+{ "site": { "defaultTheme": "amber-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=amber-dark`.

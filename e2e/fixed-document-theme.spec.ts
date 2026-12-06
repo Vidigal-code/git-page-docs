@@ -31,20 +31,20 @@ async function prepareDocumentation(page: Page, policy: "fixed" | "selectable"):
   );
   const config = {
     site: {
-      name: SITE_NAME, SiteHeaderName: SITE_NAME, defaultLanguage: "en",
-      HideThemeSelector: policy === "fixed", ThemeDefault: THEME_IDS.fixed.dark, ThemeModeDefault: "dark",
-      layoutsConfigPathOficial: false,
+      name: SITE_NAME, headerName: SITE_NAME, defaultLanguage: "en",
+      hideThemeSelector: policy === "fixed", defaultTheme: THEME_IDS.fixed.dark, defaultThemeMode: "dark",
+      layoutsConfigPathOfficial: false,
       layoutsConfigPath: `${RAW_REPOSITORY_URL}gitpagelayouts/config.json`,
       layoutsConfigPathTemplates: `${RAW_REPOSITORY_URL}gitpagelayouts/templates`,
     },
-    VersionControl: { versions: [{ id: "1.0.0", path: "gitpagedocs/docs/versions/1.0.0/config.json" }] },
+    versionControl: { versions: [{ id: "1.0.0", path: "gitpagedocs/docs/versions/1.0.0/config.json" }] },
   };
-  const menu = { title: "Code reference", "path-click": DOCUMENT_PATH };
+  const menu = { title: "Code reference", pathClick: DOCUMENT_PATH };
   const artifacts = new Map<string, unknown>([
     ["gitpagedocs/config.json", config],
     ["gitpagedocs/docs/versions/1.0.0/config.json", {
-      "routes-md": [{ id: 10, path: { en: DOCUMENT_PATH }, title: { en: menu.title }, container: "full" }],
-      "menus-header-md": [{ id: 10, en: menu }],
+      routesMd: [{ id: 10, path: { en: DOCUMENT_PATH }, title: { en: menu.title }, container: "full" }],
+      menusHeaderMd: [{ id: 10, en: menu }],
     }],
     ["gitpagelayouts/config.json", { layouts: layouts.layouts.filter(layout => themes.some(theme => theme.id === layout.id)) }],
     ...themes.map(theme => [`gitpagelayouts/templates/${theme.id}.json`, theme] as const),

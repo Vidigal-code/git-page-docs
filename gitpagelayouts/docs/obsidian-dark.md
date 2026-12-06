@@ -41,7 +41,7 @@ Volcanic black glass with teal highlights
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "obsidian-dark" } }
+{ "site": { "defaultTheme": "obsidian-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=obsidian-dark`.

@@ -23,7 +23,7 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 function renderDocumentation(site: Partial<SiteConfig> = {}): void {
-  const data = makeDocsData({ config: makeConfig({ site: makeSite({ AiChatEnabled: false, ...site }) }) });
+  const data = makeDocsData({ config: makeConfig({ site: makeSite({ aiChatEnabled: false, ...site }) }) });
   render(<DocsShell data={data} />);
 }
 
@@ -68,7 +68,7 @@ it("respects the current reduced-motion preference when returning focus to the b
 });
 
 it("keeps the page return-to-top control outside the focus dialog", async () => {
-  renderDocumentation({ FocusMode: true });
+  renderDocumentation({ focusMode: { enabled: true } });
   fireEvent.click(await screen.findByRole("button", { name: "Focus mode" }));
   const dialog = await screen.findByRole("dialog", { name: "Focus mode" });
   expect(within(dialog).queryByRole("button", { name: "Back to top" })).toBeNull();

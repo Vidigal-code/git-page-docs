@@ -7,9 +7,9 @@
       "pt": true,
       "es": true
     },
-    "HideThemeSelector": false,
-    "ThemeDefault": "aurora-dark",
-    "ThemeModeDefault": "dark",
+    "hideThemeSelector": false,
+    "defaultTheme": "aurora-dark",
+    "defaultThemeMode": "dark",
     "backToTop": {
       "enabled": true,
       "minPageHeightViewports": 3
@@ -92,192 +92,192 @@
         "imgWidth": 20,
         "imgHeight": 20
       },
-      "BackgroundAnimationPause": {
+      "backgroundAnimationPause": {
         "tag": "FiPause",
         "imgDark": null,
         "imgLight": null,
         "imgWidth": null,
         "imgHeight": null
       },
-      "BackgroundAnimationResume": {
+      "backgroundAnimationResume": {
         "tag": "FiPlay",
         "imgDark": null,
         "imgLight": null,
         "imgWidth": null,
         "imgHeight": null
       },
-      "QuickNavigation": {
+      "quickNavigation": {
         "tag": "LuSearch",
         "imgDark": null,
         "imgLight": null,
         "imgWidth": null,
         "imgHeight": null
       },
-      "LanguageSelector": {
+      "languageSelector": {
         "tag": "SiGoogletranslate",
         "imgDark": null,
         "imgLight": null,
         "imgWidth": null,
         "imgHeight": null
       },
-      "ThemeSelector": {
+      "themeSelector": {
         "tag": "LuPencil",
         "imgDark": null,
         "imgLight": null,
         "imgWidth": null,
         "imgHeight": null
       },
-      "VersionSelector": {
+      "versionSelector": {
         "tag": "LuGitBranch",
         "imgDark": null,
         "imgLight": null,
         "imgWidth": null,
         "imgHeight": null
       },
-      "FocusMode": {
+      "focusMode": {
         "tag": "LuScanEye",
         "imgDark": null,
         "imgLight": null,
         "imgWidth": null,
         "imgHeight": null
       },
-      "PdfDownload": {
+      "pdfDownload": {
         "tag": "LuDownload",
         "imgDark": null,
         "imgLight": null,
         "imgWidth": null,
         "imgHeight": null
       },
-      "PdfOpenInNewTab": {
+      "pdfOpenInNewTab": {
         "tag": "LuExternalLink",
         "imgDark": null,
         "imgLight": null,
         "imgWidth": null,
         "imgHeight": null
       },
-      "DocumentPrevious": {
+      "documentPrevious": {
         "tag": "LuChevronLeft",
         "imgDark": null,
         "imgLight": null,
         "imgWidth": null,
         "imgHeight": null
       },
-      "DocumentNext": {
+      "documentNext": {
         "tag": "LuChevronRight",
         "imgDark": null,
         "imgLight": null,
         "imgWidth": null,
         "imgHeight": null
       },
-      "ImageMenuHeader": {
+      "imageMenuHeader": {
         "tag": "LuBookOpenText"
       },
-      "ProjectLink": {
+      "projectLink": {
         "tag": "LuGithub",
         "size": null
       },
-      "VersionLinks": {
+      "versionLinks": {
         "tag": "LuGitBranch"
       },
-      "InfoHeaderMenu": {
+      "infoHeaderMenu": {
         "tag": "LuInfo"
       },
-      "PreviewProjectLink": {
+      "previewProjectLink": {
         "tag": "LuGlobe"
       },
-      "NavMenuOpen": {
+      "navMenuOpen": {
         "tag": "LuMenu"
       },
-      "NavMenuClose": {
+      "navMenuClose": {
         "tag": "LuX"
       },
-      "NavMenuMobileOpen": {
+      "navMenuMobileOpen": {
         "tag": "LuMenu"
       },
-      "NavMenuMobileClose": {
+      "navMenuMobileClose": {
         "tag": "LuX"
       },
-      "NavMenuBlockActive": {
+      "navMenuBlockActive": {
         "tag": "LuLockKeyhole"
       },
-      "NavMenuBlockInactive": {
+      "navMenuBlockInactive": {
         "tag": "LuLockKeyholeOpen"
       },
-      "DocsLock": {
+      "docsLock": {
         "tag": "LuLockKeyhole"
       },
-      "AudioPlay": {
+      "audioPlay": {
         "tag": "LuCirclePlay",
         "imgDark": null,
         "imgLight": null,
         "imgWidth": null,
         "imgHeight": null
       },
-      "AudioPause": {
+      "audioPause": {
         "tag": "LuCirclePause",
         "imgDark": null,
         "imgLight": null,
         "imgWidth": null,
         "imgHeight": null
       },
-      "AudioPlayerPopoverClose": {
+      "audioPlayerPopoverClose": {
         "tag": "LuX"
       },
-      "AudioPlayerPopoverPlay": {
+      "audioPlayerPopoverPlay": {
         "tag": "LuPlay"
       },
-      "AudioPlayerPopoverPause": {
+      "audioPlayerPopoverPause": {
         "tag": "LuPause"
       },
-      "AudioPlayerPopoverRestart": {
+      "audioPlayerPopoverRestart": {
         "tag": "LuRotateCcw"
       },
-      "AudioPlayerPopoverLoopOn": {
+      "audioPlayerPopoverLoopOn": {
         "tag": "LuRepeat"
       },
-      "AudioPlayerPopoverLoopOff": {
+      "audioPlayerPopoverLoopOff": {
         "tag": "LuRepeat2"
       },
-      "AiChatOpen": {
+      "aiChatOpen": {
         "tag": "LuMessagesSquare"
       },
-      "AiChatClose": {
+      "aiChatClose": {
         "tag": "LuX"
       },
-      "AiChatSettings": {
+      "aiChatSettings": {
         "tag": "LuSettings2"
       },
-      "AiChatSend": {
+      "aiChatSend": {
         "tag": "LuSend"
       },
-      "AiChatCancel": {
+      "aiChatCancel": {
         "tag": "LuCircleStop"
       },
-      "AiChatTrash": {
+      "aiChatTrash": {
         "tag": "LuTrash2"
       },
-      "AiChatClearChat": {
+      "aiChatClearChat": {
         "tag": "LuMessageSquareX"
       },
-      "AiChatClearData": {
+      "aiChatClearData": {
         "tag": "LuDatabaseZap"
       },
-      "AiChatExpand": {
+      "aiChatExpand": {
         "tag": "LuMaximize2"
       },
-      "AiChatCollapse": {
+      "aiChatCollapse": {
         "tag": "LuMinimize2"
       },
-      "SidebarCollapse": {
+      "sidebarCollapse": {
         "tag": "LuPanelLeftClose"
       },
-      "SidebarExpand": {
+      "sidebarExpand": {
         "tag": "LuPanelLeftOpen"
       }
     },
-    "ActiveNavigation": true,
-    "FocusMode": true,
+    "activeNavigation": true,
     "focusMode": {
+      "enabled": true,
       "copyEnabled": true,
       "downloadEnabled": true,
       "sectionNavigationEnabled": true,
@@ -290,7 +290,7 @@
       "downloadEnabled": true,
       "openInNewTabEnabled": true
     },
-    "RouteGuide": true,
+    "routeGuide": true,
     "accessibility": {
       "enabled": true,
       "narration": {
@@ -299,16 +299,16 @@
         "defaultVolume": 1
       }
     },
-    "FooterEnabled": true,
-    "FooterLinkName": "GitPageDocs",
-    "FooterLinkUrl": "https://github.com/Vidigal-code/git-page-docs",
-    "FooterDateMode": "browser",
-    "FooterDateCustom": "",
-    "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
-    "SiteIconPath": "/icon.svg",
-    "SiteHeaderName": "Git Page Docs",
-    "RouteguideBrandPositionDefault": "center",
-    "RouteguideBrandContainerTopDefault": false,
+    "footerEnabled": true,
+    "footerLinkName": "GitPageDocs",
+    "footerLinkUrl": "https://github.com/Vidigal-code/git-page-docs",
+    "footerDateMode": "browser",
+    "footerDateCustom": "",
+    "projectLink": "https://github.com/Vidigal-code/git-page-docs",
+    "iconPath": "/icon.svg",
+    "headerName": "Git Page Docs",
+    "routeGuideBrandPositionDefault": "center",
+    "routeGuideBrandContainerTopDefault": false,
     "audioPlayerEnabled": true,
     "audioAutoPlayOnLoad": false,
     "audioLoopEnabled": false,
@@ -316,7 +316,7 @@
     "audioPopoverHideSource": false,
     "audioPopoverShowMinutes": true,
     "mediaExclusivePlayback": true,
-    "AiChatAutoLockSeconds": 30,
+    "aiChatAutoLockSeconds": 30,
     "audioTracks": [
       {
         "url": "https://www.youtube.com/watch?v=xAR6N9N8e6U",
@@ -337,386 +337,370 @@
         }
       }
     ],
-    "TocScrollMaxHeightDesktop": "min(65vh, 400px)",
-    "TocScrollMaxHeightMobile": "min(45vh, 280px)",
-    "layoutsConfigPathOficial": true,
-    "layoutsConfigPathTemplatesOficial": "https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagelayouts/templates",
-    "layoutsConfigPathOficialUrl": "https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagelayouts/config.json",
+    "tocScrollMaxHeightDesktop": "min(65vh, 400px)",
+    "tocScrollMaxHeightMobile": "min(45vh, 280px)",
+    "layoutsConfigPathOfficial": true,
+    "layoutsConfigPathTemplatesOfficial": "https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagelayouts/templates",
+    "layoutsConfigPathOfficialUrl": "https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagelayouts/config.json",
     "layoutsConfigPath": "",
     "layoutsConfigPathTemplates": "",
     "repositorySearchHome": true,
     "rendering": "https://vidigal-code.github.io/git-page-docs/",
-    "AiChatEnabled": true,
+    "aiChatEnabled": true,
     "docsAccess": {
       "enabled": false,
       "publicKey": ""
     }
   },
-  "VersionControl": {
+  "versionControl": {
     "versions": [
       {
-        "id": "0.0.36",
-        "path": "gitpagedocs/docs/versions/0.0.36/config.json",
-        "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
-        "PathConfig": "gitpagedocs/docs/versions/0.0.36/config.json",
-        "PreviewProject": "",
-        "UpdateDate": "",
+        "id": "0.0.37",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
+        "path": "gitpagedocs/docs/versions/0.0.37/config.json",
+        "previewProject": "",
+        "updateDate": "",
         "branch": "",
         "release": "",
         "commit": "",
-        "source-viewer": true,
-        "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+      },
+      {
+        "id": "0.0.36",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
+        "path": "gitpagedocs/docs/versions/0.0.36/config.json",
+        "previewProject": "",
+        "updateDate": "",
+        "branch": "",
+        "release": "",
+        "commit": "",
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
       },
       {
         "id": "0.0.35",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
         "path": "gitpagedocs/docs/versions/0.0.35/config.json",
-        "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
-        "PathConfig": "gitpagedocs/docs/versions/0.0.35/config.json",
-        "PreviewProject": "",
-        "UpdateDate": "",
+        "previewProject": "",
+        "updateDate": "",
         "branch": "",
         "release": "",
         "commit": "",
-        "source-viewer": true,
-        "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
       },
       {
         "id": "0.0.34",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
         "path": "gitpagedocs/docs/versions/0.0.34/config.json",
-        "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
-        "PathConfig": "gitpagedocs/docs/versions/0.0.34/config.json",
-        "PreviewProject": "",
-        "UpdateDate": "",
+        "previewProject": "",
+        "updateDate": "",
         "branch": "",
         "release": "",
         "commit": "",
-        "source-viewer": true,
-        "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
       },
       {
         "id": "0.0.33",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
         "path": "gitpagedocs/docs/versions/0.0.33/config.json",
-        "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
-        "PathConfig": "gitpagedocs/docs/versions/0.0.33/config.json",
-        "PreviewProject": "",
-        "UpdateDate": "",
+        "previewProject": "",
+        "updateDate": "",
         "branch": "",
         "release": "",
         "commit": "",
-        "source-viewer": true,
-        "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
       },
       {
         "id": "0.0.32",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
         "path": "gitpagedocs/docs/versions/0.0.32/config.json",
-        "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
-        "PathConfig": "gitpagedocs/docs/versions/0.0.32/config.json",
-        "PreviewProject": "",
-        "UpdateDate": "",
+        "previewProject": "",
+        "updateDate": "",
         "branch": "",
         "release": "",
         "commit": "",
-        "source-viewer": true,
-        "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
       },
       {
         "id": "0.0.31",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
         "path": "gitpagedocs/docs/versions/0.0.31/config.json",
-        "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
-        "PathConfig": "gitpagedocs/docs/versions/0.0.31/config.json",
-        "PreviewProject": "",
-        "UpdateDate": "",
+        "previewProject": "",
+        "updateDate": "",
         "branch": "",
         "release": "",
         "commit": "",
-        "source-viewer": true,
-        "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
       },
       {
         "id": "0.0.30",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
         "path": "gitpagedocs/docs/versions/0.0.30/config.json",
-        "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
-        "PathConfig": "gitpagedocs/docs/versions/0.0.30/config.json",
-        "PreviewProject": "",
-        "UpdateDate": "",
+        "previewProject": "",
+        "updateDate": "",
         "branch": "",
         "release": "",
         "commit": "",
-        "source-viewer": true,
-        "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
       },
       {
         "id": "0.0.29",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
         "path": "gitpagedocs/docs/versions/0.0.29/config.json",
-        "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
-        "PathConfig": "gitpagedocs/docs/versions/0.0.29/config.json",
-        "PreviewProject": "",
-        "UpdateDate": "",
+        "previewProject": "",
+        "updateDate": "",
         "branch": "",
         "release": "",
         "commit": "",
-        "source-viewer": true,
-        "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
       },
       {
         "id": "0.0.28",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
         "path": "gitpagedocs/docs/versions/0.0.28/config.json",
-        "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
-        "PathConfig": "gitpagedocs/docs/versions/0.0.28/config.json",
-        "PreviewProject": "",
-        "UpdateDate": "",
+        "previewProject": "",
+        "updateDate": "",
         "branch": "",
         "release": "",
         "commit": "",
-        "source-viewer": true,
-        "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
       },
       {
         "id": "0.0.27",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
         "path": "gitpagedocs/docs/versions/0.0.27/config.json",
-        "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
-        "PathConfig": "gitpagedocs/docs/versions/0.0.27/config.json",
-        "PreviewProject": "",
-        "UpdateDate": "",
+        "previewProject": "",
+        "updateDate": "",
         "branch": "",
         "release": "",
         "commit": "",
-        "source-viewer": true,
-        "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
       },
       {
         "id": "0.0.26",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
         "path": "gitpagedocs/docs/versions/0.0.26/config.json",
-        "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
-        "PathConfig": "gitpagedocs/docs/versions/0.0.26/config.json",
-        "PreviewProject": "",
-        "UpdateDate": "",
+        "previewProject": "",
+        "updateDate": "",
         "branch": "",
         "release": "",
         "commit": "",
-        "source-viewer": true,
-        "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
       },
       {
         "id": "0.0.25",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
         "path": "gitpagedocs/docs/versions/0.0.25/config.json",
-        "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
-        "PathConfig": "gitpagedocs/docs/versions/0.0.25/config.json",
-        "PreviewProject": "",
-        "UpdateDate": "",
+        "previewProject": "",
+        "updateDate": "",
         "branch": "",
         "release": "",
         "commit": "",
-        "source-viewer": true,
-        "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
       },
       {
         "id": "0.0.24",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
         "path": "gitpagedocs/docs/versions/0.0.24/config.json",
-        "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
-        "PathConfig": "gitpagedocs/docs/versions/0.0.24/config.json",
-        "PreviewProject": "",
-        "UpdateDate": "",
+        "previewProject": "",
+        "updateDate": "",
         "branch": "",
         "release": "",
         "commit": "",
-        "source-viewer": true,
-        "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
       },
       {
         "id": "0.0.23",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
         "path": "gitpagedocs/docs/versions/0.0.23/config.json",
-        "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
-        "PathConfig": "gitpagedocs/docs/versions/0.0.23/config.json",
-        "PreviewProject": "",
-        "UpdateDate": "",
+        "previewProject": "",
+        "updateDate": "",
         "branch": "",
         "release": "",
         "commit": "",
-        "source-viewer": true,
-        "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
       },
       {
         "id": "0.0.22",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
         "path": "gitpagedocs/docs/versions/0.0.22/config.json",
-        "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
-        "PathConfig": "gitpagedocs/docs/versions/0.0.22/config.json",
-        "PreviewProject": "",
-        "UpdateDate": "",
+        "previewProject": "",
+        "updateDate": "",
         "branch": "",
         "release": "",
         "commit": "",
-        "source-viewer": true,
-        "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
       },
       {
         "id": "0.0.21",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
         "path": "gitpagedocs/docs/versions/0.0.21/config.json",
-        "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
-        "PathConfig": "gitpagedocs/docs/versions/0.0.21/config.json",
-        "PreviewProject": "",
-        "UpdateDate": "",
+        "previewProject": "",
+        "updateDate": "",
         "branch": "",
         "release": "",
         "commit": "",
-        "source-viewer": true,
-        "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
       },
       {
         "id": "0.0.20",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
         "path": "gitpagedocs/docs/versions/0.0.20/config.json",
-        "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
-        "PathConfig": "gitpagedocs/docs/versions/0.0.20/config.json",
-        "PreviewProject": "",
-        "UpdateDate": "",
+        "previewProject": "",
+        "updateDate": "",
         "branch": "",
         "release": "",
         "commit": "",
-        "source-viewer": true,
-        "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
       },
       {
         "id": "0.0.19",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
         "path": "gitpagedocs/docs/versions/0.0.19/config.json",
-        "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
-        "PathConfig": "gitpagedocs/docs/versions/0.0.19/config.json",
-        "PreviewProject": "",
-        "UpdateDate": "",
+        "previewProject": "",
+        "updateDate": "",
         "branch": "",
         "release": "",
         "commit": "",
-        "source-viewer": true,
-        "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
       },
       {
         "id": "0.0.18",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
         "path": "gitpagedocs/docs/versions/0.0.18/config.json",
-        "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
-        "PathConfig": "gitpagedocs/docs/versions/0.0.18/config.json",
-        "PreviewProject": "",
-        "UpdateDate": "",
+        "previewProject": "",
+        "updateDate": "",
         "branch": "",
         "release": "",
         "commit": "",
-        "source-viewer": true,
-        "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
       },
       {
         "id": "0.0.17",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
         "path": "gitpagedocs/docs/versions/0.0.17/config.json",
-        "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
-        "PathConfig": "gitpagedocs/docs/versions/0.0.17/config.json",
-        "PreviewProject": "",
-        "UpdateDate": "",
+        "previewProject": "",
+        "updateDate": "",
         "branch": "",
         "release": "",
         "commit": "",
-        "source-viewer": true,
-        "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
       },
       {
         "id": "0.0.16",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
         "path": "gitpagedocs/docs/versions/0.0.16/config.json",
-        "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
-        "PathConfig": "gitpagedocs/docs/versions/0.0.16/config.json",
-        "PreviewProject": "",
-        "UpdateDate": "",
+        "previewProject": "",
+        "updateDate": "",
         "branch": "",
         "release": "",
         "commit": "",
-        "source-viewer": true,
-        "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
       },
       {
         "id": "0.0.15",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
         "path": "gitpagedocs/docs/versions/0.0.15/config.json",
-        "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
-        "PathConfig": "gitpagedocs/docs/versions/0.0.15/config.json",
-        "PreviewProject": "",
-        "UpdateDate": "",
+        "previewProject": "",
+        "updateDate": "",
         "branch": "",
         "release": "",
         "commit": "",
-        "source-viewer": true,
-        "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
       },
       {
         "id": "0.0.14",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
         "path": "gitpagedocs/docs/versions/0.0.14/config.json",
-        "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
-        "PathConfig": "gitpagedocs/docs/versions/0.0.14/config.json",
-        "PreviewProject": "",
-        "UpdateDate": "",
+        "previewProject": "",
+        "updateDate": "",
         "branch": "",
         "release": "",
         "commit": "",
-        "source-viewer": true,
-        "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
       },
       {
         "id": "0.0.13",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
         "path": "gitpagedocs/docs/versions/0.0.13/config.json",
-        "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
-        "PathConfig": "gitpagedocs/docs/versions/0.0.13/config.json",
-        "PreviewProject": "",
-        "UpdateDate": "",
+        "previewProject": "",
+        "updateDate": "",
         "branch": "",
         "release": "",
         "commit": "",
-        "source-viewer": true,
-        "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
       },
       {
         "id": "0.0.12",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
         "path": "gitpagedocs/docs/versions/0.0.12/config.json",
-        "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
-        "PathConfig": "gitpagedocs/docs/versions/0.0.12/config.json",
-        "PreviewProject": "",
-        "UpdateDate": "",
+        "previewProject": "",
+        "updateDate": "",
         "branch": "",
         "release": "",
         "commit": "",
-        "source-viewer": true,
-        "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
       },
       {
         "id": "0.0.11",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
         "path": "gitpagedocs/docs/versions/0.0.11/config.json",
-        "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
-        "PathConfig": "gitpagedocs/docs/versions/0.0.11/config.json",
-        "PreviewProject": "",
-        "UpdateDate": "",
+        "previewProject": "",
+        "updateDate": "",
         "branch": "",
         "release": "",
         "commit": "",
-        "source-viewer": true,
-        "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
       },
       {
         "id": "0.0.10",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
         "path": "gitpagedocs/docs/versions/0.0.10/config.json",
-        "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
-        "PathConfig": "gitpagedocs/docs/versions/0.0.10/config.json",
-        "PreviewProject": "",
-        "UpdateDate": "",
+        "previewProject": "",
+        "updateDate": "",
         "branch": "",
         "release": "",
         "commit": "",
-        "source-viewer": true,
-        "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
       },
       {
         "id": "0.0.9",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
         "path": "gitpagedocs/docs/versions/0.0.9/config.json",
-        "ProjectLink": "https://github.com/Vidigal-code/git-page-docs",
-        "PathConfig": "gitpagedocs/docs/versions/0.0.9/config.json",
-        "PreviewProject": "",
-        "UpdateDate": "",
+        "previewProject": "",
+        "updateDate": "",
         "branch": "",
         "release": "",
         "commit": "",
-        "source-viewer": true,
-        "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
       }
     ]
   }

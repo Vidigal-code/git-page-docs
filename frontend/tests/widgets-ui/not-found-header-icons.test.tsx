@@ -119,8 +119,8 @@ it("uses configured modal labels on the not-found page", async () => {
 it.each(["introduction guide", "not found"] as const)("uses the active light mode for the %s brand image", async (page) => {
   vi.stubGlobal("IntersectionObserver", class { observe = vi.fn(); unobserve = vi.fn(); disconnect = vi.fn(); });
   serveOfficialSite({
-    name: "Mode-specific guide", HideThemeSelector: true,
-    ThemeDefault: "motion-light", ThemeModeDefault: "light",
+    name: "Mode-specific guide", hideThemeSelector: true,
+    defaultTheme: "motion-light", defaultThemeMode: "light",
     IconImageMenuHeaderReactIcones: false,
     IconImageMenuHeaderLightImg: "/brand-light.svg", IconImageMenuHeaderDarkImg: "/brand-dark.svg",
   });
@@ -133,7 +133,7 @@ it.each(["introduction guide", "not found"] as const)("uses the active light mod
 it.each(["search", "uninstalled repository", "source viewer", "documentation"] as const)("renders initial controls as icons in %s", (page) => {
   serveOfficialSite(null);
   const data = makeDocsData({
-    config: withConfigDefaults(makeConfig({ site: makeSite({ ThemeDefault: "motion-dark" }) })),
+    config: withConfigDefaults(makeConfig({ site: makeSite({ defaultTheme: "motion-dark" }) })),
     layoutsConfig: { layouts: LAYOUTS }, themes: THEMES,
   });
   if (page === "source viewer") {
@@ -152,8 +152,8 @@ it.each(["search", "source viewer", "documentation", "not found", "introduction 
     document.documentElement.style.setProperty("--background", "#000000");
     vi.stubGlobal("IntersectionObserver", class { observe = vi.fn(); unobserve = vi.fn(); disconnect = vi.fn(); });
     const site = makeSite({
-      name: "Fixed documentation", HideThemeSelector: true,
-      ThemeDefault: "motion-light", ThemeModeDefault: "light",
+      name: "Fixed documentation", hideThemeSelector: true,
+      defaultTheme: "motion-light", defaultThemeMode: "light",
     });
     serveOfficialSite({ ...site });
     const data = makeDocsData({

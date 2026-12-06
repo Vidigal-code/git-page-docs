@@ -34,9 +34,9 @@ Cada template normalmente incluye:
 
 ## Elegir y personalizar
 
-Elige un tema mediante el selector o configura `site.ThemeDefault` con su ID exacto. `ThemeModeDefault` define el modo inicial claro/oscuro.
+Elige un tema mediante el selector o configura `site.defaultTheme` con su ID exacto. `defaultThemeMode` define el modo inicial claro/oscuro.
 
-Con `HideThemeSelector: true`, `ThemeDefault` fija la familia del tema y el selector permanece oculto. Otro tema de la URL, del almacenamiento o de otra pestaña no puede sustituir esa familia. El botón claro/oscuro sigue disponible cuando el catálogo contiene un par compatible. `ThemeModeDefault` es el valor inicial; un modo válido de la URL, del almacenamiento o elegido mediante el botón puede seleccionar una variante compatible. La elección del modo persiste al navegar y recargar. Con `false` o la opción omitida, el lector también puede elegir otra familia de tema.
+Con `hideThemeSelector: true`, `defaultTheme` fija la familia del tema y el selector permanece oculto. Otro tema de la URL, del almacenamiento o de otra pestaña no puede sustituir esa familia. El botón claro/oscuro sigue disponible cuando el catálogo contiene un par compatible. `defaultThemeMode` es el valor inicial; un modo válido de la URL, del almacenamiento o elegido mediante el botón puede seleccionar una variante compatible. La elección del modo persiste al navegar y recargar. Con `false` o la opción omitida, el lector también puede elegir otra familia de tema.
 
 Usa un ID de tema instalado y un par claro/oscuro compatible. Un valor predeterminado ausente o inválido sigue usando el primer tema disponible; un tema sin par compatible conserva su modo disponible.
 
@@ -171,12 +171,12 @@ El emparejamiento se declara en el catálogo: ambas entradas utilizan `supportsL
 
 ### Personalizar todo mediante JSON
 
-No necesitas editar JavaScript. Selecciona un preset mediante `site.ThemeDefault` o el selector. El campo opcional `backgroundEffects`, en la raíz de la plantilla, define su fondo. En `gitpagedocs/config.json`, `site.backgroundEffects` controla todos los fondos y permite ajustes individuales:
+No necesitas editar JavaScript. Selecciona un preset mediante `site.defaultTheme` o el selector. El campo opcional `backgroundEffects`, en la raíz de la plantilla, define su fondo. En `gitpagedocs/config.json`, `site.backgroundEffects` controla todos los fondos y permite ajustes individuales:
 
 ```json
 {
   "site": {
-    "ThemeDefault": "matrix-rain-dark",
+    "defaultTheme": "matrix-rain-dark",
     "backgroundEffects": {
       "enabled": true,
       "overrides": {
@@ -223,14 +223,14 @@ No necesitas editar JavaScript. Selecciona un preset mediante `site.ThemeDefault
       }
     },
     "icons": {
-      "BackgroundAnimationPause": {
+      "backgroundAnimationPause": {
         "reactIcon": true,
         "tag": "FiPause",
         "size": "22px",
         "colorDark": "currentColor",
         "colorLight": "currentColor"
       },
-      "BackgroundAnimationResume": {
+      "backgroundAnimationResume": {
         "reactIcon": true,
         "tag": "FiPlay",
         "size": "22px",
@@ -262,7 +262,7 @@ Las partículas omitidas por `auto` permanecen montadas, pero ocultas. Su animac
 
 El control de pausa/reanudación aparece junto al candado de navegación en el menú de documentación, incluida la barra lateral contraída y el menú móvil. Las páginas de búsqueda lo muestran en su cabecera. La pausa manual se conserva al abrir o cerrar menús y al cambiar de tema; utiliza Reanudar para continuar. Las protecciones de movimiento reducido y pestaña oculta siguen teniendo prioridad.
 
-`site.backgroundEffects.overrides.accessibility.showPauseButton` tiene el valor explícito `true` por defecto. Define `false` para ocultar solo el control; esto no detiene la animación. Desactiva todos los fondos con el interruptor general `site.backgroundEffects.enabled: false`. Personaliza `site.icons.BackgroundAnimationPause` (`FiPause`) y `BackgroundAnimationResume` (`FiPlay`) de forma independiente mediante `reactIcon`, `tag`, `size`, `colorDark` y `colorLight`. Los valores predeterminados son iconos, 22px y `currentColor`; `reactIcon: false` muestra el texto localizado de la acción y conserva su nombre accesible.
+`site.backgroundEffects.overrides.accessibility.showPauseButton` tiene el valor explícito `true` por defecto. Define `false` para ocultar solo el control; esto no detiene la animación. Desactiva todos los fondos con el interruptor general `site.backgroundEffects.enabled: false`. Personaliza `site.icons.backgroundAnimationPause` (`FiPause`) y `BackgroundAnimationResume` (`FiPlay`) de forma independiente mediante `reactIcon`, `tag`, `size`, `colorDark` y `colorLight`. Los valores predeterminados son iconos, 22px y `currentColor`; `reactIcon: false` muestra el texto localizado de la acción y conserva su nombre accesible.
 
 ### Campos del fondo y las capas
 
@@ -294,6 +294,6 @@ En este repositorio, añade el preset al array `layouts` de `gitpagelayouts/conf
 
 El catálogo oficial y `npx @gitpagedocs/cli --layoutconfig` ofrecen los mismos 174 temas, incluidos los 110 presets animados. Las configuraciones antiguas y los 124 temas ya publicados siguen funcionando. Los visores antiguos sin soporte para fondos siguen utilizando los colores y componentes normales de la plantilla.
 
-Para previsualizar cambios aún no publicados en este checkout, define `GITPAGEDOCS_LAYOUTS_SOURCE=local` antes de iniciar el servidor de desarrollo. Solo `NODE_ENV=development` acepta esta opción: lee el catálogo local `gitpagelayouts/` sin modificar la configuración guardada. Producción y valores ausentes/desconocidos siguen respetando el JSON. Para utilizar plantillas locales en producción, configura `site.layoutsConfigPathOficial: false` y las rutas locales/personalizadas correspondientes.
+Para previsualizar cambios aún no publicados en este checkout, define `GITPAGEDOCS_LAYOUTS_SOURCE=local` antes de iniciar el servidor de desarrollo. Solo `NODE_ENV=development` acepta esta opción: lee el catálogo local `gitpagelayouts/` sin modificar la configuración guardada. Producción y valores ausentes/desconocidos siguen respetando el JSON. Para utilizar plantillas locales en producción, configura `site.layoutsConfigPathOfficial: false` y las rutas locales/personalizadas correspondientes.
 
 > Versión: 0.0.26

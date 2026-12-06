@@ -118,7 +118,7 @@ function findMdRoute(routes: (ContentTypeRouteConfig | RouteConfig)[], id: numbe
 }
 
 function findSourceViewerRoute(routes: ContentTypeRouteConfig[], id: number): ContentTypeRouteConfig | undefined {
-  return routes.find((r) => r.id === id && r["source-viewer"] === true);
+  return routes.find((r) => r.id === id && r.sourceViewer === true);
 }
 
 function findHtmlRoute(routes: ContentTypeRouteConfig[], id: number): ContentTypeRouteConfig | undefined {
@@ -155,7 +155,7 @@ async function loadMdContent(route: MdRoute, context: PageLoadContext, index: Pa
   return { routeId: route.id, config: route, markdownByLanguage, sourceByLanguage, fullscreenEnabled };
 }
 
-function resolveSourceViewerPath(rawPath: ContentTypeRouteConfig["source-viewer-path"], preferredLanguage: LanguageCode): string {
+function resolveSourceViewerPath(rawPath: ContentTypeRouteConfig["sourceViewerPath"], preferredLanguage: LanguageCode): string {
   if (typeof rawPath === "string") {
     return rawPath;
   }
@@ -163,7 +163,7 @@ function resolveSourceViewerPath(rawPath: ContentTypeRouteConfig["source-viewer-
 }
 
 function buildSourceViewerContent(route: ContentTypeRouteConfig, context: PageLoadContext, index: PageIndex): LoadedSourceViewerContent {
-  const sourceViewerPath = resolveSourceViewerPath(route["source-viewer-path"], context.languages[0]);
+  const sourceViewerPath = resolveSourceViewerPath(route.sourceViewerPath, context.languages[0]);
   registerPaths(index, "source-viewer", [`page:${route.id}`, sourceViewerPath ? `source-viewer:${sourceViewerPath}` : undefined]);
   return { routeId: route.id, config: route, sourceViewerPath, fullscreenEnabled: route.fullscreenEnabled ?? false };
 }

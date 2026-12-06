@@ -11,11 +11,11 @@ O fragmento abaixo fica dentro de `site`, em `gitpagedocs/config.json`:
 ```json
 {
   "nestedMenusEnabled": true,
-  "RouteGuide": true,
-  "ActiveNavigation": true,
+  "routeGuide": true,
+  "activeNavigation": true,
   "documentNavigation": { "position": "center" },
-  "RouteguideBrandPositionDefault": "left",
-  "RouteguideBrandContainerTopDefault": false,
+  "routeGuideBrandPositionDefault": "left",
+  "routeGuideBrandContainerTopDefault": false,
   "backgroundEffects": {
     "enabled": true,
     "overrides": { "accessibility": { "showPauseButton": true } }
@@ -23,21 +23,21 @@ O fragmento abaixo fica dentro de `site`, em `gitpagedocs/config.json`:
 }
 ```
 
-`RouteGuide` mantém os breadcrumbs disponíveis; `ActiveNavigation` habilita a navegação rápida. Essas opções não definem um breakpoint por aparelho. O visualizador adapta o layout ao espaço disponível. Use o controle do menu móvel para acessar idioma, tema e animações quando o cabeçalho estiver recolhido.
+`RouteGuide` mantém os breadcrumbs disponíveis; `activeNavigation` habilita a navegação rápida. Essas opções não definem um breakpoint por aparelho. O visualizador adapta o layout ao espaço disponível. Use o controle do menu móvel para acessar idioma, tema e animações quando o cabeçalho estiver recolhido.
 
 ## Limite o índice de forma intencional
 
-Em uma referência Markdown extensa, indexe a hierarquia principal de títulos em vez de todos os parágrafos. Adicione o fragmento é rota correspondente de `routes-md`:
+Em uma referência Markdown extensa, indexe a hierarquia principal de títulos em vez de todos os parágrafos. Adicione o fragmento é rota correspondente de `routesMd`:
 
 ```json
 {
-  "RouteguideBrand": true,
-  "RouteGuideTags": ["h1", "h2", "h3"],
-  "RouteguideBrandPosition": "left"
+  "routeGuideBrand": true,
+  "routeGuideTags": ["h1", "h2", "h3"],
+  "routeGuideBrandPosition": "left"
 }
 ```
 
-Títulos abaixo dos níveis escolhidos continuam visíveis no documento. Se uma página se beneficiar do índice acima do conteúdo em todas as larguras, configure `RouteguideBrandContainerTop` como true nessa rota e confira a ordem de leitura. Consulte [Configure o guia do documento](route-guide.md) para listas vazias, comportamento legado, filtros de ID e marcadores explícitos.
+Títulos abaixo dos níveis escolhidos continuam visíveis no documento. Se uma página se beneficiar do índice acima do conteúdo em todas as larguras, configure `routeGuideBrandContainerTop` como true nessa rota e confira a ordem de leitura. Consulte [Configure o guia do documento](route-guide.md) para listas vazias, comportamento legado, filtros de ID e marcadores explícitos.
 
 ## Escreva conteúdo que se adapte
 

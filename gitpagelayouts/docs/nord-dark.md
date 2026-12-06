@@ -41,7 +41,7 @@ Calm Nord-inspired dark theme (icy blues, low contrast glare)
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "nord-dark" } }
+{ "site": { "defaultTheme": "nord-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=nord-dark`.

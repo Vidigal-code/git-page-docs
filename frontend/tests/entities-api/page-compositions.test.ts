@@ -16,15 +16,15 @@ it("loads ordered repeated content blocks from the active version while preservi
   workspace = createTempWorkspace();
   stubRepoFetch({});
   workspace.write("gitpagedocs/config.json", {
-    site: { name: "Blocks", defaultLanguage: "en", docsVersion: "v1" }, routes: [], "menus-header": [],
-    VersionControl: { versions: [{ id: "v1", path: "docs/v1/config.json" }] },
+    site: { name: "Blocks", defaultLanguage: "en", docsVersion: "v1" }, routes: [], menusHeader: [],
+    versionControl: { versions: [{ id: "v1", path: "docs/v1/config.json" }] },
   });
   workspace.write("docs/v1/config.json", {
-    "routes-md": [{ id: 1, path: { en: "one.md" } }, { id: 2, path: { en: "two.md" } }],
-    "routes-html": [{ id: 3, path: { en: "one.html" } }],
-    "routes-video": [{ id: 4, video: { videoType: { en: "mp4" }, pathVideo: { en: "https://example.com/video.mp4" } } }],
-    "routes-audio": [{ id: 5, audio: { audioType: { en: "mp3" }, pathAudio: { en: "https://example.com/audio.mp3" } } }],
-    "routes-pdf": [{ id: 6, pdf: { pathPdf: { en: "manual.pdf" }, downloadEnabled: false } }],
+    routesMd: [{ id: 1, path: { en: "one.md" } }, { id: 2, path: { en: "two.md" } }],
+    routesHtml: [{ id: 3, path: { en: "one.html" } }],
+    routesVideo: [{ id: 4, video: { videoType: { en: "mp4" }, pathVideo: { en: "https://example.com/video.mp4" } } }],
+    routesAudio: [{ id: 5, audio: { audioType: { en: "mp3" }, pathAudio: { en: "https://example.com/audio.mp3" } } }],
+    routesPdf: [{ id: 6, pdf: { pathPdf: { en: "manual.pdf" }, downloadEnabled: false } }],
     pages: [{ id: 39, blocks: [
       { id: "intro", type: "md", routeId: 1 }, { id: "first-html", type: "html", routeId: 3 },
       { id: "first-pdf", type: "pdf", routeId: 6 }, { id: "first-video", type: "video", routeId: 4 },
@@ -33,7 +33,7 @@ it("loads ordered repeated content blocks from the active version while preservi
       { id: "second-audio", type: "audio", routeId: 5 }, { id: "second-pdf", type: "pdf", routeId: 6 },
       { id: "third-pdf", type: "pdf", routeId: 6 },
     ] }],
-    "menus-header-md": [{ id: 39, en: { title: "All content", "path-click": "page:39" } }],
+    menusHeaderMd: [{ id: 39, en: { title: "All content", pathClick: "page:39" } }],
   });
   workspace.write("one.md", "# One");
   workspace.write("two.md", "# Two");
@@ -50,12 +50,12 @@ it("loads ordered repeated content blocks from the active version while preservi
 it("loads remote version blocks in declared order without fetching PDFs as text or changing source destinations", async () => {
   const fetchSpy = stubRepoFetch({
     "owner/repo/gitpagedocs/config.json": {
-      site: { name: "Blocks", defaultLanguage: "en", docsVersion: "v1" }, routes: [], "menus-header": [],
-      VersionControl: { versions: [{ id: "v1", path: "docs/v1/config.json" }] },
+      site: { name: "Blocks", defaultLanguage: "en", docsVersion: "v1" }, routes: [], menusHeader: [],
+      versionControl: { versions: [{ id: "v1", path: "docs/v1/config.json" }] },
     },
     "owner/repo/docs/v1/config.json": {
-      "routes-md": [{ id: 2, path: { en: "one.md" } }],
-      "routes-pdf": [{ id: 3, pdf: { pathPdf: { en: "manual.pdf" } } }],
+      routesMd: [{ id: 2, path: { en: "one.md" } }],
+      routesPdf: [{ id: 3, pdf: { pathPdf: { en: "manual.pdf" } } }],
       pages: [{ id: 1, blocks: [{ id: "pdf", type: "pdf", routeId: 3 }, { id: "md-one", type: "md", routeId: 2 }, { id: "md-two", type: "md", routeId: 2 }] }],
     },
     "owner/repo/one.md": "# Original source",
@@ -73,8 +73,8 @@ it("loads remote version blocks in declared order without fetching PDFs as text 
 it("resolves a composed page URL and its authorization independently from protected block content", async () => {
   stubRepoFetch({
     "owner/repo/gitpagedocs/config.json": {
-      site: { name: "Blocks", defaultLanguage: "en" }, routes: [], "menus-header": [],
-      "routes-md": [{ id: 1, path: { en: "private.md" }, authorization: { requiredRoles: ["editor"] } }],
+      site: { name: "Blocks", defaultLanguage: "en" }, routes: [], menusHeader: [],
+      routesMd: [{ id: 1, path: { en: "private.md" }, authorization: { requiredRoles: ["editor"] } }],
       pages: [{ id: 39, authorization: { requiredRoles: ["reader"] }, blocks: [{ id: "private", type: "md", routeId: 1 }] }],
     },
     "owner/repo/private.md": "# Protected block",
@@ -94,8 +94,8 @@ it("resolves a composed page URL and its authorization independently from protec
 it("ignores malformed definitions, duplicate IDs and missing references while retaining valid blocks and legacy pages", async () => {
   stubRepoFetch({
     "owner/repo/gitpagedocs/config.json": {
-      site: { name: "Blocks", defaultLanguage: "en" }, routes: [], "menus-header": [],
-      "routes-md": [{ id: 1, path: { en: "one.md" } }],
+      site: { name: "Blocks", defaultLanguage: "en" }, routes: [], menusHeader: [],
+      routesMd: [{ id: 1, path: { en: "one.md" } }],
       pages: [null, [], { id: "39", blocks: [] }, { id: 2, blocks: null },
         { id: 1, blocks: [{ id: "collision", type: "md", routeId: 1 }] },
         { id: 39, blocks: [null, { id: "bad-type", type: "unknown", routeId: 1 }, { id: "bad-route", type: "md", routeId: "1" },
@@ -115,10 +115,10 @@ it("ignores malformed definitions, duplicate IDs and missing references while re
 
 it.each(["local", "remote"] as const)("lets an active version clear inherited page compositions (%s)", async (source) => {
   const config = {
-    site: { name: "Blocks", defaultLanguage: "en", docsVersion: "v1" }, routes: [], "menus-header": [],
-    "routes-md": [{ id: 1, path: { en: "one.md" } }],
+    site: { name: "Blocks", defaultLanguage: "en", docsVersion: "v1" }, routes: [], menusHeader: [],
+    routesMd: [{ id: 1, path: { en: "one.md" } }],
     pages: [{ id: 39, blocks: [{ id: "intro", type: "md", routeId: 1 }] }],
-    VersionControl: { versions: [{ id: "v1", path: "docs/v1/config.json" }] },
+    versionControl: { versions: [{ id: "v1", path: "docs/v1/config.json" }] },
   };
   const version = { pages: [] };
   stubRepoFetch({ "owner/repo/gitpagedocs/config.json": config, "owner/repo/docs/v1/config.json": version, "owner/repo/one.md": "# One" });

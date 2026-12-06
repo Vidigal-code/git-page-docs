@@ -45,7 +45,7 @@ function makeData(config: Partial<GitPageDocsConfig> = {}): LoadedDocsData {
         { id: 2, path: { en: GUIDE } },
         { id: 3, path: { en: REFERENCE } },
       ],
-      "menus-header": [],
+      menusHeader: [],
       ...config,
     },
     docs: [],
@@ -63,17 +63,17 @@ function makeData(config: Partial<GitPageDocsConfig> = {}): LoadedDocsData {
   };
 }
 
-const one = (id: number, title: string, pathClick = ""): HeaderMenuItem[] => [{ id, en: { title, "path-click": pathClick } }];
+const one = (id: number, title: string, pathClick = ""): HeaderMenuItem[] => [{ id, en: { title, pathClick: pathClick } }];
 
 const NESTED_MD: HeaderMenuItem[] = [
   {
     id: 1,
-    en: { title: "Guide", "path-click": "" },
+    en: { title: "Guide", pathClick: "" },
     submenus: [
       {
         id: 2,
-        en: { title: "Install", "path-click": INTRO },
-        submenus: [{ id: 3, en: { title: "Windows", "path-click": GUIDE } }],
+        en: { title: "Install", pathClick: INTRO },
+        submenus: [{ id: 3, en: { title: "Windows", pathClick: GUIDE } }],
       },
     ],
   },
@@ -83,17 +83,17 @@ const HTML_MENUS: HeaderMenuItem[] = one(20, "Landing", REFERENCE);
 
 describe("buildHeaderMenuTree", () => {
   const deepItems = ["One", "Two", "Three", "Four"].reduceRight<HeaderMenuItem[]>(
-    (submenus, title, id) => [{ id, en: { title, "path-click": "" }, submenus }],
+    (submenus, title, id) => [{ id, en: { title, pathClick: "" }, submenus }],
     one(5, "Leaf", GUIDE),
   );
   const deepLocalized = ["Two", "Three", "Four"].reduceRight<HeaderMenuLocalizedContent[]>(
-    (submenus, title) => [{ title, "path-click": "", submenus }],
-    [{ title: "Leaf", "path-click": GUIDE }],
+    (submenus, title) => [{ title, pathClick: "", submenus }],
+    [{ title: "Leaf", pathClick: GUIDE }],
   );
 
   it.each([
     { format: "item-level", menus: deepItems },
-    { format: "language-local", menus: [{ id: 1, en: { title: "One", "path-click": "", submenus: deepLocalized } }] },
+    { format: "language-local", menus: [{ id: 1, en: { title: "One", pathClick: "", submenus: deepLocalized } }] },
   ])("preserves five levels of $format nesting and the complete breadcrumb", ({ menus }) => {
     const tree = buildHeaderMenuTree(menus, { data: makeData(), language: "en", pageIndex: 1 });
     expect(getBreadcrumbTrail(tree, GUIDE).map((item) => item.title)).toEqual(["One", "Two", "Three", "Four", "Leaf"]);
@@ -110,7 +110,7 @@ describe("buildHeaderMenuTree", () => {
   });
 
   it("falls back to a generic title and an empty path when the language entry is missing", () => {
-    const menus: HeaderMenuItem[] = [{ id: 9, pt: { title: "Somente PT", "path-click": INTRO } }];
+    const menus: HeaderMenuItem[] = [{ id: 9, pt: { title: "Somente PT", pathClick: INTRO } }];
     expect(buildHeaderMenuTree(menus, { data: makeData(), language: "en", pageIndex: 0 })).toEqual([
       { key: "Menu-9", id: 9, title: "Menu", pathClick: "", active: false, level: 0, searchLabel: "Menu", ancestorKeys: [], children: [] },
     ]);
@@ -145,11 +145,11 @@ describe("buildHeaderMenuTree", () => {
         id: 4,
         en: {
           title: "API",
-          "path-click": "",
+          pathClick: "",
           submenus: [
-            { title: "Auth", "path-click": INTRO, submenus: [{ title: "Tokens", "path-click": GUIDE }] },
-            // Legacy configs may omit title/path-click on localized submenus.
-            { submenus: [{ title: "Leaf", "path-click": REFERENCE }] } as unknown as HeaderMenuLocalizedContent,
+            { title: "Auth", pathClick: INTRO, submenus: [{ title: "Tokens", pathClick: GUIDE }] },
+            // A localized submenu may omit its title and pathClick.
+            { submenus: [{ title: "Leaf", pathClick: REFERENCE }] } as unknown as HeaderMenuLocalizedContent,
           ],
         },
       },
@@ -190,7 +190,7 @@ describe("buildHeaderMenuTree", () => {
     const menus: HeaderMenuItem[] = [
       {
         id: 5,
-        en: { title: "Mixed", "path-click": "", submenus: [{ title: "Lang", "path-click": INTRO }] },
+        en: { title: "Mixed", pathClick: "", submenus: [{ title: "Lang", pathClick: INTRO }] },
         submenus: one(6, "Item", GUIDE),
       },
     ];
@@ -209,7 +209,7 @@ describe("buildHeaderMenuTree", () => {
 
     it("keeps a denied parent when at least one child survives", () => {
       const menus: HeaderMenuItem[] = [
-        { id: 1, en: { title: "Parent", "path-click": GUIDE }, submenus: [...one(2, "Denied", GUIDE), ...one(3, "Allowed", INTRO)] },
+        { id: 1, en: { title: "Parent", pathClick: GUIDE }, submenus: [...one(2, "Denied", GUIDE), ...one(3, "Allowed", INTRO)] },
       ];
       const tree = buildHeaderMenuTree(menus, { data: makeData(), language: "en", pageIndex: 0, ...{ isPathAllowed: denyGuide } });
       expect(tree).toHaveLength(1);
@@ -218,7 +218,7 @@ describe("buildHeaderMenuTree", () => {
     });
 
     it("drops a denied parent whose children are all denied", () => {
-      const menus: HeaderMenuItem[] = [{ id: 1, en: { title: "Parent", "path-click": GUIDE }, submenus: one(2, "Child", GUIDE) }];
+      const menus: HeaderMenuItem[] = [{ id: 1, en: { title: "Parent", pathClick: GUIDE }, submenus: one(2, "Child", GUIDE) }];
       expect(buildHeaderMenuTree(menus, { data: makeData(), language: "en", pageIndex: 0, ...{ isPathAllowed: denyGuide } })).toEqual([]);
     });
 
@@ -228,11 +228,11 @@ describe("buildHeaderMenuTree", () => {
           id: 4,
           en: {
             title: "API",
-            "path-click": "",
+            pathClick: "",
             submenus: [
-              { title: "Denied", "path-click": GUIDE },
-              { title: "Kept", "path-click": INTRO },
-              { title: "Group", "path-click": GUIDE, submenus: [{ title: "Child", "path-click": INTRO }] },
+              { title: "Denied", pathClick: GUIDE },
+              { title: "Kept", pathClick: INTRO },
+              { title: "Group", pathClick: GUIDE, submenus: [{ title: "Child", pathClick: INTRO }] },
             ],
           },
         },
@@ -248,23 +248,23 @@ describe("buildUnifiedHeaderMenuTree", () => {
   const MD_MENUS = one(1, "Intro", INTRO);
 
   it("renders a single section without section headers, at level 0", () => {
-    expect(buildUnifiedHeaderMenuTree(makeData({ "menus-header-md": MD_MENUS }), "en", { pageIndex: 0 })).toEqual([
+    expect(buildUnifiedHeaderMenuTree(makeData({ menusHeaderMd: MD_MENUS }), "en", { pageIndex: 0 })).toEqual([
       { key: "Intro-1", id: 1, title: "Intro", pathClick: INTRO, active: true, level: 0, searchLabel: "Intro", ancestorKeys: [], children: [] },
     ]);
   });
 
-  it("falls back to menus-header when menus-header-md is absent", () => {
-    const tree = buildUnifiedHeaderMenuTree(makeData({ "menus-header": MD_MENUS }), "en", { pageIndex: 0 });
+  it("falls back to menusHeader when menusHeaderMd is absent", () => {
+    const tree = buildUnifiedHeaderMenuTree(makeData({ menusHeader: MD_MENUS }), "en", { pageIndex: 0 });
     expect(tree.map((node) => node.key)).toEqual(["Intro-1"]);
   });
 
   it("returns an empty tree when no section has menus", () => {
     expect(buildUnifiedHeaderMenuTree(makeData(), "en", { pageIndex: 0 })).toEqual([]);
-    expect(buildUnifiedHeaderMenuTree(makeData({ "menus-header-html": [] }), "en", { pageIndex: 0 })).toEqual([]);
+    expect(buildUnifiedHeaderMenuTree(makeData({ menusHeaderHtml: [] }), "en", { pageIndex: 0 })).toEqual([]);
   });
 
   it("inserts a section header row before each section when more than one section exists", () => {
-    const tree = buildUnifiedHeaderMenuTree(makeData({ "menus-header-md": MD_MENUS, "menus-header-html": HTML_MENUS }), "en", { pageIndex: 0 });
+    const tree = buildUnifiedHeaderMenuTree(makeData({ menusHeaderMd: MD_MENUS, menusHeaderHtml: HTML_MENUS }), "en", { pageIndex: 0 });
     expect(tree).toEqual([
       {
         key: "section-md",
@@ -296,7 +296,7 @@ describe("buildUnifiedHeaderMenuTree", () => {
   });
 
   it("treats section headers as sibling rows, not hierarchy parents", () => {
-    const tree = buildUnifiedHeaderMenuTree(makeData({ "menus-header-md": NESTED_MD, "menus-header-html": HTML_MENUS }), "en", { pageIndex: 0 });
+    const tree = buildUnifiedHeaderMenuTree(makeData({ menusHeaderMd: NESTED_MD, menusHeaderHtml: HTML_MENUS }), "en", { pageIndex: 0 });
     expect(tree[0]).toMatchObject({ key: "section-md", isSectionHeader: true, ancestorKeys: [], children: [] });
     const guide = tree[1];
     // The key, search label and ancestor keys start fresh: no "Docs" prefix, no "section-md" ancestor.
@@ -316,12 +316,12 @@ describe("buildUnifiedHeaderMenuTree", () => {
 
   it("orders sections by the default hierarchy (md, source-viewer, html, video, audio, pdf)", () => {
     const data = makeData({
-      "menus-header-pdf": one(60, "P"),
-      "menus-header-audio": one(50, "A"),
-      "menus-header-video": one(40, "V"),
-      "menus-header-html": one(30, "H"),
-      "menus-header-source-viewer": one(20, "S"),
-      "menus-header-md": one(10, "M"),
+      menusHeaderPdf: one(60, "P"),
+      menusHeaderAudio: one(50, "A"),
+      menusHeaderVideo: one(40, "V"),
+      menusHeaderHtml: one(30, "H"),
+      menusHeaderSourceViewer: one(20, "S"),
+      menusHeaderMd: one(10, "M"),
     });
     expect(buildUnifiedHeaderMenuTree(data, "en", { pageIndex: 0 }).map((node) => node.key)).toEqual([
       "section-md",
@@ -341,8 +341,8 @@ describe("buildUnifiedHeaderMenuTree", () => {
 
   it("honours a custom hierarchyMenu order", () => {
     const data = makeData({
-      "menus-header-md": MD_MENUS,
-      "menus-header-html": HTML_MENUS,
+      menusHeaderMd: MD_MENUS,
+      menusHeaderHtml: HTML_MENUS,
       hierarchyMenu: { html: 0, md: 1, video: 2 },
     });
     expect(buildUnifiedHeaderMenuTree(data, "en", { pageIndex: 0 }).map((node) => node.key)).toEqual([
@@ -354,11 +354,11 @@ describe("buildUnifiedHeaderMenuTree", () => {
   });
 
   it("keeps nested PDF destinations and filters denied paths", () => {
-    const data = makeData({ "menus-header-pdf": [{
+    const data = makeData({ menusHeaderPdf: [{
       id: 60,
-      en: { title: "PDF guides", "path-click": "", submenus: [
-        { title: "Public guide", "path-click": "page:23" },
-        { title: "Private guide", "path-click": "page:25" },
+      en: { title: "PDF guides", pathClick: "", submenus: [
+        { title: "Public guide", pathClick: "page:23" },
+        { title: "Private guide", pathClick: "page:25" },
       ] },
     }] });
     const tree = buildUnifiedHeaderMenuTree(data, "en", { pageIndex: 0, isPathAllowed: (value) => value !== "page:25" });
@@ -366,17 +366,17 @@ describe("buildUnifiedHeaderMenuTree", () => {
   });
 
   it("hides the PDF section when the site feature is disabled", () => {
-    const data = makeData({ "menus-header-pdf": one(60, "PDF guide", "page:23") });
+    const data = makeData({ menusHeaderPdf: one(60, "PDF guide", "page:23") });
     data.config.site.pdf = { enabled: false };
     expect(buildUnifiedHeaderMenuTree(data, "en", { pageIndex: 0 })).toEqual([]);
   });
 
   it("resolves section labels from the active language, then English, then the label key", () => {
     const data = makeData({
-      "menus-header-md": MD_MENUS,
-      "menus-header-html": HTML_MENUS,
-      "menus-header-video": one(40, "V"),
-      "menus-header-audio": one(50, "A"),
+      menusHeaderMd: MD_MENUS,
+      menusHeaderHtml: HTML_MENUS,
+      menusHeaderVideo: one(40, "V"),
+      menusHeaderAudio: one(50, "A"),
     });
     const labelsFor = (language: string) =>
       buildUnifiedHeaderMenuTree(data, language, { pageIndex: 0 })
@@ -388,13 +388,13 @@ describe("buildUnifiedHeaderMenuTree", () => {
   });
 
   it("removes the section header when every node of that section is filtered out", () => {
-    const data = makeData({ "menus-header-md": MD_MENUS, "menus-header-html": HTML_MENUS });
+    const data = makeData({ menusHeaderMd: MD_MENUS, menusHeaderHtml: HTML_MENUS });
     const tree = buildUnifiedHeaderMenuTree(data, "en", { pageIndex: 0, isPathAllowed: (pathClick) => pathClick !== REFERENCE });
     expect(tree.map((node) => node.key)).toEqual(["section-md", "Intro-1"]);
   });
 
   it("returns an empty tree when every section is filtered out", () => {
-    const data = makeData({ "menus-header-md": MD_MENUS, "menus-header-html": HTML_MENUS });
+    const data = makeData({ menusHeaderMd: MD_MENUS, menusHeaderHtml: HTML_MENUS });
     expect(buildUnifiedHeaderMenuTree(data, "en", { pageIndex: 0, isPathAllowed: () => false })).toEqual([]);
   });
 });
@@ -405,7 +405,7 @@ describe("flattenMenuTree", () => {
   });
 
   it("flattens depth-first, dropping children and the section flag", () => {
-    const tree = buildUnifiedHeaderMenuTree(makeData({ "menus-header-md": NESTED_MD, "menus-header-html": HTML_MENUS }), "en", { pageIndex: 0 });
+    const tree = buildUnifiedHeaderMenuTree(makeData({ menusHeaderMd: NESTED_MD, menusHeaderHtml: HTML_MENUS }), "en", { pageIndex: 0 });
     const flat = flattenMenuTree(tree);
     expect(flat.map((entry) => entry.key)).toEqual([
       "section-md",
@@ -436,7 +436,7 @@ describe("re-exported menu helpers", () => {
   it("resolves the current breadcrumb through an active page alias", () => {
     const data = makeData();
     data.pathToPageMap = { ...data.pathToPageMap, "page:1": { pageIndex: 0, contentType: "video" } };
-    const menus = [{ id: 1, en: { title: "Guide", "path-click": "" }, submenus: [{ id: 2, en: { title: "Introduction", "path-click": "page:1" } }] }];
+    const menus = [{ id: 1, en: { title: "Guide", pathClick: "" }, submenus: [{ id: 2, en: { title: "Introduction", pathClick: "page:1" } }] }];
     const tree = buildHeaderMenuTree(menus, { data, language: "en", pageIndex: 0 });
     expect(getCurrentPageBreadcrumbTrail(tree, INTRO).map((item) => item.title)).toEqual(["Guide", "Introduction"]);
     expect(getCurrentPageBreadcrumbTrail(tree, "page:1").map((item) => item.title)).toEqual(["Guide", "Introduction"]);

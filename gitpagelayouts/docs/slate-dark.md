@@ -41,7 +41,7 @@ Professional slate dark theme for technical docs
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "slate-dark" } }
+{ "site": { "defaultTheme": "slate-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=slate-dark`.

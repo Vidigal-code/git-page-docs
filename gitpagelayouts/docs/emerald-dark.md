@@ -41,7 +41,7 @@ Dark emerald style with refined green contrast
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "emerald-dark" } }
+{ "site": { "defaultTheme": "emerald-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=emerald-dark`.

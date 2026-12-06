@@ -98,7 +98,7 @@ ${typographySection(template?.typography)}${backgroundSection(template?.backgrou
 Set it as the default theme in \`gitpagedocs/config.json\`:
 
 \`\`\`json
-{ "site": { "ThemeDefault": "${layout.id}" } }
+{ "site": { "defaultTheme": "${layout.id}" } }
 \`\`\`
 
 Or preview it on any Git Page Docs site via the URL parameter \`?theme=${layout.id}\`.
@@ -122,7 +122,7 @@ consume these layouts:
 - **Self-hosted:** generate \`gitpagelayouts/\` with
   \`npx @gitpagedocs/cli --layoutconfig\`, which sets local layout paths and disables
   the official source in your site config. If copying this folder manually, set
-  \`site.layoutsConfigPathOficial: false\` and the corresponding local paths.
+  \`site.layoutsConfigPathOfficial: false\` and the corresponding local paths.
 
 The source of truth is \`config.json\`. Its \`base\` object holds shared values,
 dark/light defaults and palette rules. Each entry in \`layouts\` combines catalog
@@ -141,7 +141,7 @@ characters, orbs, grids and waves. Each preset defines
 presets into \`cli/data/animated-layouts.mjs\`, so local CLI generation offers the
 same palettes and backgrounds without reading files outside its package.
 
-Choose a theme with \`site.ThemeDefault\` or the theme selector. Customize speed,
+Choose a theme with \`site.defaultTheme\` or the theme selector. Customize speed,
 colors, density and parallax through \`site.backgroundEffects.overrides\` or
 \`site.backgroundEffects.themes[themeId]\` in \`gitpagedocs/config.json\`.
 Resolution order is template, global overrides, then per-theme overrides;
@@ -160,7 +160,7 @@ Pause/resume appears beside the navigation lock in the documentation menu and in
 the search-page header. A manual pause survives menu and theme changes.
 \`site.backgroundEffects.overrides.accessibility.showPauseButton\` defaults to
 \`true\`; \`false\` hides the button without disabling motion. Configure
-\`site.icons.BackgroundAnimationPause\` and \`BackgroundAnimationResume\` with
+\`site.icons.backgroundAnimationPause\` and \`BackgroundAnimationResume\` with
 \`reactIcon\`, \`tag\`, \`size\`, \`colorDark\` and \`colorLight\`;
 \`reactIcon: false\` shows localized text. Use the master switch to disable effects.
 

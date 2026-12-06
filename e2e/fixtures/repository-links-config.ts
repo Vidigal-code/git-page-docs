@@ -35,7 +35,7 @@ export const LEGACY_REPOSITORY_LINKS = {
 };
 
 interface FixtureConfig {
-  VersionControl: { versions: VersionEntry[] };
+  versionControl: { versions: VersionEntry[] };
 }
 
 export function prepareRepositoryLinksFixture(): string {
@@ -45,8 +45,8 @@ export function prepareRepositoryLinksFixture(): string {
   }
   const configPath = path.join(FIXTURE_DIRECTORY, "gitpagedocs/config.json");
   const config = JSON.parse(readFileSync(configPath, "utf8")) as FixtureConfig;
-  const currentVersion = config.VersionControl.versions[0];
-  const legacyVersion = config.VersionControl.versions.find((version) => version.id === LEGACY_LINKS_VERSION);
+  const currentVersion = config.versionControl.versions[0];
+  const legacyVersion = config.versionControl.versions.find((version) => version.id === LEGACY_LINKS_VERSION);
   if (!currentVersion || !legacyVersion) {
     throw new Error("Repository links tests require the current and oldest retained documentation versions.");
   }

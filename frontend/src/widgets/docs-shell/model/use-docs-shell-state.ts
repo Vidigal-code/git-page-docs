@@ -19,14 +19,14 @@ export function useDocsShellState(
 ) {
   const popups = useDocsShellPopups();
   const defaultLanguage = data.config.site.defaultLanguage;
-  const configuredDefaultMode = data.config.site.ThemeModeDefault === "light" ? "light" : "dark";
-  const initialThemeBaseId = data.config.site.ThemeDefault || data.layoutsConfig.layouts[0]?.id;
+  const configuredDefaultMode = data.config.site.defaultThemeMode === "light" ? "light" : "dark";
+  const initialThemeBaseId = data.config.site.defaultTheme || data.layoutsConfig.layouts[0]?.id;
 
   const pathname = opts.pathname ?? "/";
 
   const themeState = useDocsShellThemeState({
     layouts: data.layoutsConfig.layouts,
-    themeSelectionMode: data.config.site.HideThemeSelector ? "fixed" : "selectable",
+    themeSelectionMode: data.config.site.hideThemeSelector ? "fixed" : "selectable",
     configuredDefaultMode,
     initialThemeBaseId,
     searchParams: opts.searchParams,

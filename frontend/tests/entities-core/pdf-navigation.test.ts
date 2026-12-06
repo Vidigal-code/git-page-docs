@@ -11,9 +11,9 @@ const route: ContentTypeRouteConfig = { id: 8, title: { en: "Manual" }, pdf: { p
 const page: LoadedPage = { id: 8, pdf: { routeId: 8, config: route, pathPdfByLanguage: { en: RESOLVED_PATH } } };
 
 it("resolves PDF menu paths, direct links and page identifiers without Markdown", () => {
-  const data = makeDocsData({ "routes-pdf": [route] }, { pages: [page] });
+  const data = makeDocsData({ routesPdf: [route] }, { pages: [page] });
   expect(getPathClickByRouteId(data, 8, "en")).toBe("page:8");
-  expect(getPathClickByRouteId(makeDocsData({ "routes-pdf": [route] }), 8, "en")).toBe("page:8");
+  expect(getPathClickByRouteId(makeDocsData({ routesPdf: [route] }), 8, "en")).toBe("page:8");
   for (const pathClick of [RAW_PATH, RESOLVED_PATH, "page:8"]) {
     expect(getPageIndexByPathClick(data, pathClick)).toBe(0);
   }
@@ -30,7 +30,7 @@ it("orders PDF sections by the route hierarchy and respects the site master swit
 });
 
 it("finds PDF authorization for page identifiers and both configured and resolved paths", () => {
-  const data = makeDocsData({ "routes-pdf": [route] }, { pages: [page], pathToPageMap: { [RESOLVED_PATH]: { pageIndex: 0, contentType: "pdf" } } });
+  const data = makeDocsData({ routesPdf: [route] }, { pages: [page], pathToPageMap: { [RESOLVED_PATH]: { pageIndex: 0, contentType: "pdf" } } });
   for (const pathClick of [RAW_PATH, RESOLVED_PATH, "page:8"]) {
     expect(resolveRouteAuthorizationTarget(data, pathClick, "en")).toEqual({ routeId: 8, contentType: "pdf", title: "Manual", authorization: route.authorization });
   }

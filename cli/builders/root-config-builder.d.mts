@@ -9,7 +9,7 @@ export interface RootConfigOptions {
 
 export interface RootConfig {
   site: Record<string, unknown>;
-  VersionControl: { versions: Array<Record<string, unknown>> };
+  versionControl: { versions: Array<Record<string, unknown>> };
   translations: Record<string, unknown>;
 }
 

@@ -41,7 +41,7 @@ Dark forest canvas with mossy green accents
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "moss-dark" } }
+{ "site": { "defaultTheme": "moss-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=moss-dark`.

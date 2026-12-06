@@ -175,7 +175,7 @@ The following object is the template's top-level `backgroundEffects`. Customize 
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "chrome-ripple-light" } }
+{ "site": { "defaultTheme": "chrome-ripple-light" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=chrome-ripple-light`.

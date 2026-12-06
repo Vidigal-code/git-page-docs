@@ -6,15 +6,14 @@ export interface VersionRepositoryLink {
 export interface VersionEntry {
   id: string;
   path: string;
-  PathConfig?: string;
-  ProjectLink?: string;
-  PreviewProject?: string;
-  UpdateDate?: string;
+  projectLink?: string;
+  previewProject?: string;
+  updateDate?: string;
   branch?: string | VersionRepositoryLink[];
   release?: string | VersionRepositoryLink[];
   commit?: string | VersionRepositoryLink[];
-  "source-viewer"?: boolean;
-  "source-viewer-path"?: string;
+  sourceViewer?: boolean;
+  sourceViewerPath?: string;
 }
 
 export interface VersionControlConfig {

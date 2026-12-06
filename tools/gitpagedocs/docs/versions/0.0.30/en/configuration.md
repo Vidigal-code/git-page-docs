@@ -17,9 +17,9 @@ Important keys:
 - `defaultLanguage`
 - `docsVersion`
 - `rendering`
-- `HideThemeSelector`: hide the theme selector and keep the configured theme family; supported light/dark switching remains available
-- `ThemeDefault`
-- `ThemeModeDefault`
+- `hideThemeSelector`: hide the theme selector and keep the configured theme family; supported light/dark switching remains available
+- `defaultTheme`
+- `defaultThemeMode`
 - `ProjectLink`
 
 ## Document navigation position
@@ -46,16 +46,16 @@ The default enables the arrow only on a scrollable page whose total height is at
 
 ## Layout source keys
 
-- `layoutsConfigPathOficial`
-- `layoutsConfigPathOficialUrl`
-- `layoutsConfigPathTemplatesOficial`
+- `layoutsConfigPathOfficial`
+- `layoutsConfigPathOfficialUrl`
+- `layoutsConfigPathTemplatesOfficial`
 - `layoutsConfigPath`
 - `layoutsConfigPathTemplates`
 
 Behavior:
 
-- If `layoutsConfigPathOficial=true`, runtime prefers official layout/template sources.
-- If `layoutsConfigPathOficial=false`, runtime prefers repository-local/custom layout sources.
+- If `layoutsConfigPathOfficial=true`, runtime prefers official layout/template sources.
+- If `layoutsConfigPathOfficial=false`, runtime prefers repository-local/custom layout sources.
 
 ## Language, theme, focus, quick navigation, PDF and document controls
 
@@ -65,39 +65,39 @@ In `gitpagedocs/config.json`, these `site.icons` entries configure the language 
 {
   "site": {
     "icons": {
-      "LanguageSelector": {
+      "languageSelector": {
         "reactIcon": true, "tag": "SiGoogletranslate", "size": "22px",
         "colorDark": "currentColor", "colorLight": "currentColor"
       },
-      "ThemeSelector": {
+      "themeSelector": {
         "reactIcon": true, "tag": "LuPencil", "size": "22px",
         "colorDark": "currentColor", "colorLight": "currentColor"
       },
-      "VersionSelector": {
+      "versionSelector": {
         "reactIcon": true, "tag": "LuGitBranch", "size": "22px",
         "colorDark": "currentColor", "colorLight": "currentColor"
       },
-      "FocusMode": {
+      "focusMode": {
         "reactIcon": true, "tag": "LuScanEye", "size": "22px",
         "colorDark": "currentColor", "colorLight": "currentColor"
       },
-      "QuickNavigation": {
+      "quickNavigation": {
         "reactIcon": true, "tag": "LuSearch", "size": "22px",
         "colorDark": "currentColor", "colorLight": "currentColor"
       },
-      "PdfDownload": {
+      "pdfDownload": {
         "reactIcon": true, "tag": "LuDownload", "size": "22px",
         "colorDark": "currentColor", "colorLight": "currentColor"
       },
-      "PdfOpenInNewTab": {
+      "pdfOpenInNewTab": {
         "reactIcon": true, "tag": "LuExternalLink", "size": "22px",
         "colorDark": "currentColor", "colorLight": "currentColor"
       },
-      "DocumentPrevious": {
+      "documentPrevious": {
         "reactIcon": true, "tag": "LuChevronLeft", "size": "22px",
         "colorDark": "currentColor", "colorLight": "currentColor"
       },
-      "DocumentNext": {
+      "documentNext": {
         "reactIcon": true, "tag": "LuChevronRight", "size": "22px",
         "colorDark": "currentColor", "colorLight": "currentColor"
       }
@@ -106,26 +106,26 @@ In `gitpagedocs/config.json`, these `site.icons` entries configure the language 
 }
 ```
 
-Each control is independent: `reactIcon: true` shows its icon (the default); `false` displays text. Customize `tag`, `size`, `colorDark` and `colorLight` per control; `currentColor` follows the active theme. Icon controls keep their accessible names, and selectors keep their menus. The Ctrl+K shortcut remains available. `site.FocusMode` still enables focus mode; `site.icons.FocusMode` only changes the button's appearance. `site.icons.PdfDownload` and `site.icons.PdfOpenInNewTab` independently select text or icons; the corresponding `site.pdf` and route `pdf` flags control whether each action is available.
+Each control is independent: `reactIcon: true` shows its icon (the default); `false` displays text. Customize `tag`, `size`, `colorDark` and `colorLight` per control; `currentColor` follows the active theme. Icon controls keep their accessible names, and selectors keep their menus. The Ctrl+K shortcut remains available. `site.focusMode.enabled` still enables focus mode; `site.icons.focusMode` only changes the button's appearance. `site.icons.pdfDownload` and `site.icons.pdfOpenInNewTab` independently select text or icons; the corresponding `site.pdf` and route `pdf` flags control whether each action is available.
 
 Compact configs may move shared values into `site.icons.defaults`; omitted fields inherit those defaults. Set `reactIcon: false` on a specific entry to override the default icon presentation with text.
 
-## `VersionControl` section
+## `versionControl` section
 
-`site.icons.VersionSelector` uses `LuGitBranch` by default. Set `reactIcon: false` to display the selected version as text; `true` displays its icon. Customize the same `tag`, `size`, `colorDark` and `colorLight` fields. The selector appears only when more than one documentation version is available, retains the localized accessible name of the selector and shows the selected version in its tooltip.
+`site.icons.versionSelector` uses `LuGitBranch` by default. Set `reactIcon: false` to display the selected version as text; `true` displays its icon. Customize the same `tag`, `size`, `colorDark` and `colorLight` fields. The selector appears only when more than one documentation version is available, retains the localized accessible name of the selector and shows the selected version in its tooltip.
 
-`VersionControl.versions` defines:
+`versionControl.versions` defines:
 
 - `id`
 - `path`
 - optional metadata links (`ProjectLink`, `branch`, `release`, `commit`)
-- optional source viewer metadata (`source-viewer`, `source-viewer-path`)
+- optional source viewer metadata (`source-viewer`, `sourceViewerPath`)
 
 ### Named repository links
 
 Each version entry can define `branch`, `release` and `commit` as arrays of `{ "name": "Display name", "url": "https://..." }`. Add as many links as needed to each category. `name` is the displayed text, including Unicode characters and accents, and the configured order is preserved. `ProjectLink` remains a single repository URL.
 
-Merge the following historical `0.0.16` entry into `VersionControl.versions` in `gitpagedocs/config.json`; retain your other versions and fields. The release and commit URLs refer to published project history. `develop` is only an example: replace `YOUR_OWNER`/`YOUR_REPOSITORY` and create or select that branch in your own repository before using its URL.
+Merge the following historical `0.0.16` entry into `versionControl.versions` in `gitpagedocs/config.json`; retain your other versions and fields. The release and commit URLs refer to published project history. `develop` is only an example: replace `YOUR_OWNER`/`YOUR_REPOSITORY` and create or select that branch in your own repository before using its URL.
 
 ```json
 {
@@ -168,12 +168,12 @@ An empty array hides that category. Legacy single URL strings still work, such a
 
 Use HTTP(S) URLs, preferably absolute URLs for external repositories. Safe relative links remain supported and resolve against the viewer's current page URL, not the Git repository root. Unsupported schemes such as `javascript:` or `data:` are omitted. Link validation does not check whether a branch, release or commit exists; keep those destinations current.
 
-The version-links button opens a responsive dialog for the active documentation version, grouped into Branch, Release and Commit. Empty groups are omitted; when all three groups are empty there is no links button. Long lists scroll inside the dialog, and colors, borders and surfaces follow the selected theme. Use Tab/Shift+Tab and Enter to navigate links, or Escape/the close button to dismiss the dialog. Links are native anchors that open a new tab with `noopener noreferrer`; they do not change the selected documentation version. Configure the trigger's icon or image (reactIcon: false uses a configured image; without one, the icon remains) through `site.icons.VersionLinks`, using the same appearance fields as the other header controls.
+The version-links button opens a responsive dialog for the active documentation version, grouped into Branch, Release and Commit. Empty groups are omitted; when all three groups are empty there is no links button. Long lists scroll inside the dialog, and colors, borders and surfaces follow the selected theme. Use Tab/Shift+Tab and Enter to navigate links, or Escape/the close button to dismiss the dialog. Links are native anchors that open a new tab with `noopener noreferrer`; they do not change the selected documentation version. Configure the trigger's icon or image (reactIcon: false uses a configured image; without one, the icon remains) through `site.icons.versionLinks`, using the same appearance fields as the other header controls.
 
 ## Navigation
 
 - `routes`: markdown paths per language (legacy)
-- `menus-header`: hierarchical menu model
+- `menusHeader`: hierarchical menu model
 - `translations`: UI labels
 
 ## Authorization (version config)
@@ -187,38 +187,38 @@ The version-links button opens a responsive dialog for the active documentation 
 
 Version configs support multiple content types:
 
-- `routes-md`: Markdown routes with optional `title`, `description` (centered via `titlePosition`, `descriptionPosition`)
-- `routes-source-viewer`: Source viewer containers with `source-viewer: true` and `source-viewer-path`
-- `routes-html`: HTML page paths per language
-- `routes-video`: Video config with `video.videoType` (youtube, vimeo, mp4, etc.) and `video.pathVideo`
-- `routes-audio`: Audio config with `audio.audioType` (youtube, mp3, etc.) and `audio.pathAudio`
-- `routes-pdf`: PDF config with `pdf.pathPdf` per language; see PDF documents.
+- `routesMd`: Markdown routes with optional `title`, `description` (centered via `titlePosition`, `descriptionPosition`)
+- `routesSourceViewer`: Source viewer containers with `sourceViewer: true` and `sourceViewerPath`
+- `routesHtml`: HTML page paths per language
+- `routesVideo`: Video config with `video.videoType` (youtube, vimeo, mp4, etc.) and `video.pathVideo`
+- `routesAudio`: Audio config with `audio.audioType` (youtube, mp3, etc.) and `audio.pathAudio`
+- `routesPdf`: PDF config with `pdf.pathPdf` per language; see PDF documents.
 - `authorization` (md/html/video): route guard by access key, roles, and external auth
-- `menus-header-md`, `menus-header-source-viewer`, `menus-header-html`, `menus-header-video`, `menus-header-audio`, `menus-header-pdf`: menus per type
-- `hierarchyPage`: container order on page `{ md: 0, "source-viewer": 1, html: 2, video: 3, audio: 4, pdf: 5 }`
-- `hierarchyMenu`: menu section order `{ md: 0, "source-viewer": 1, html: 2, video: 3, audio: 4, pdf: 5 }`
+- `menusHeaderMd`, `menusHeaderSourceViewer`, `menusHeaderHtml`, `menusHeaderVideo`, `menusHeaderAudio`, `menusHeaderPdf`: menus per type
+- `hierarchyPage`: container order on page `{ md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5 }`
+- `hierarchyMenu`: menu section order `{ md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5 }`
 
 Each route can include `title`, `description` (per language), `titleCss`, `titlePosition: "center"`, `descriptionPosition: "center"`, `titleIsVisible`, `descriptionIsVisible`.
 
 Settings every route shares are written once in `routeDefaults` at the top of the version config; each route keeps only its own values, and a value written on a route wins over `routeDefaults`.
 
-Header icons live in `site.icons`: `defaults` holds what all icons share (`reactIcon`, `colorDark`, `colorLight`, `size`, `imgDark`, `imgLight`, `imgWidth`, `imgHeight`) and each icon entry sets its `tag` plus any difference (`null` removes a field). The older flat keys (`IconNavMenuOpenReactIconesTag`, …) still work and win when both are present.
+Header icons live in `site.icons`: `defaults` holds what all icons share (`reactIcon`, `colorDark`, `colorLight`, `size`, `imgDark`, `imgLight`, `imgWidth`, `imgHeight`) and each icon entry sets its `tag` plus any difference (`null` removes a field). The flat keys of earlier releases (`IconNavMenuOpenReactIconesTag`, …) are no longer read.
 
 ## Route-level variables (blockLink, container, url, browseAll)
 
-Per-route options for `routes-md`, `routes-html`, `routes-video`, and `routes-audio`:
+Per-route options for `routesMd`, `routesHtml`, `routesVideo`, and `routesAudio`:
 
 - **`blockLink`** (default: true) – For HTML: if true, links open in a new tab (`target="_blank"`); if false, links open in the same context.
 - **`container`** – `"full"` = auto-extend height; number (e.g. `500`) = fixed height in px with overflow auto. Applies to md, html, video, and audio containers.
-- **`url`** – For `routes-html` only: `Record<LanguageCode, string>` with external URLs. When set, the iframe uses `src={url}` instead of local HTML via `srcDoc`. Routes with `url` do not generate local HTML files.
+- **`url`** – For `routesHtml` only: `Record<LanguageCode, string>` with external URLs. When set, the iframe uses `src={url}` instead of local HTML via `srcDoc`. Routes with `url` do not generate local HTML files.
 - **`browseAll`** (default: false) – If true, the container shows Previous/Next buttons to browse all items of that type without changing the page.
 
 ## Content types: path vs url (HTML)
 
-- **Markdown (`routes-md`)**: always uses `path` pointing to local `.md` files.
-- **HTML (`routes-html`)**: uses `path` for local HTML files (no `.html` extension in config) or `url` for external URLs. When `url` is set, the iframe loads the external page; no local file is generated.
-- **Video (`routes-video`)**: uses `video.pathVideo` and `video.videoType` (youtube, vimeo, mp4, etc.).
-- **Audio (`routes-audio`)**: uses `audio.pathAudio` and `audio.audioType` (youtube, mp3, etc.). No autoplay by default.
+- **Markdown (`routesMd`)**: always uses `path` pointing to local `.md` files.
+- **HTML (`routesHtml`)**: uses `path` for local HTML files (no `.html` extension in config) or `url` for external URLs. When `url` is set, the iframe loads the external page; no local file is generated.
+- **Video (`routesVideo`)**: uses `video.pathVideo` and `video.videoType` (youtube, vimeo, mp4, etc.).
+- **Audio (`routesAudio`)**: uses `audio.pathAudio` and `audio.audioType` (youtube, mp3, etc.). No autoplay by default.
 
 ## Environment variables
 
@@ -229,19 +229,19 @@ Per-route options for `routes-md`, `routes-html`, `routes-video`, and `routes-au
 
 | Key | Default / purpose |
 | --- | --- |
-| `ActiveNavigation` | true; quick-navigation control and Ctrl+K shortcut |
-| `FocusMode / focusMode` | Master switch (true) and independent copy, download, section and document controls; see Focus mode |
+| `activeNavigation` | true; quick-navigation control and Ctrl+K shortcut |
+| `focusMode` | Master switch (true) and independent copy, download, section and document controls; see Focus mode |
 | `pdf` | PDF master switch, preview, download and new-tab defaults; all true |
 | `containerPagination` | Enabled; bottom/right, four icon controls and count; see Paginated containers |
 | `markdownMarkers` | Enabled; theme colors for highlighted targets and their index links; see Markdown markers |
 | `nestedMenusEnabled` | true; recursive menu tree, or flat destinations when false |
 | `RouteGuide` | true; breadcrumbs, overridable by version defaults and individual Markdown routes |
 | `accessibility` | Enabled by default; narration settings are explained in Accessibility |
-| `HideThemeSelector` | false; true fixes the ThemeDefault family and hides its selector, while supported light/dark modes remain available |
-| `FooterEnabled` | true; show the footer |
-| `FooterLinkName / FooterLinkUrl` | Footer link label and destination |
-| `FooterDateMode / FooterDateCustom` | browser, year or custom; custom uses the configured text |
-| `SiteHeaderName / SiteIconPath` | Header brand and site icon path |
+| `hideThemeSelector` | false; true fixes the defaultTheme family and hides its selector, while supported light/dark modes remain available |
+| `footerEnabled` | true; show the footer |
+| `footerLinkName / footerLinkUrl` | Footer link label and destination |
+| `footerDateMode / footerDateCustom` | browser, year or custom; custom uses the configured text |
+| `headerName / iconPath` | Header brand and site icon path |
 | `audioPlayerEnabled` | true; background audio controls |
 | `audioAutoPlayOnLoad` | false; autoplay remains subject to browser policy |
 | `audioLoopEnabled / audioSequentialPlayback` | false; loop current track / advance native tracks |
@@ -250,15 +250,15 @@ Per-route options for `routes-md`, `routes-html`, `routes-video`, and `routes-au
 | `audioPopoverHideSource / audioPopoverShowMinutes` | false / true; source label and native-track duration |
 | `audioPopoverSourceCustomLabel` | Optional localized source label |
 | `mediaExclusivePlayback` | true; only one audible source among narration, radio, audio and video |
-| `AiChatEnabled / AiChatAutoLockSeconds` | true / 30; show the chat and lock after inactivity (0 disables the timer) |
+| `aiChatEnabled / aiChatAutoLockSeconds` | true / 30; show the chat and lock after inactivity (0 disables the timer) |
 | `docsAccess` | enabled and publicKey configure the documentation gate; public files remain public |
-| `RouteguideBrandPositionDefault / RouteguideBrandContainerTopDefault` | center / false; heading-outline layout, distinct from breadcrumbs |
-| `TocScrollMaxHeightDesktop` | min(65vh, 400px); configured outline scroll limit. Since 0.0.25, side guides on screens wider than 1024 CSS pixels use the available viewport height instead; other layouts keep their previous sizing rules |
-| `TocScrollMaxHeightMobile` | min(45vh, 280px); mobile outline scroll limit, unchanged by the desktop side-guide rule |
+| `routeGuideBrandPositionDefault / routeGuideBrandContainerTopDefault` | center / false; heading-outline layout, distinct from breadcrumbs |
+| `tocScrollMaxHeightDesktop` | min(65vh, 400px); configured outline scroll limit. Since 0.0.25, side guides on screens wider than 1024 CSS pixels use the available viewport height instead; other layouts keep their previous sizing rules |
+| `tocScrollMaxHeightMobile` | min(45vh, 280px); mobile outline scroll limit, unchanged by the desktop side-guide rule |
 
 ## Adding a version or document
 
-Create a version directory and its config, then register it in `VersionControl.versions` with `id` and `path`. Add a `routes-md` entry with a unique page ID and localized paths; add matching menu destinations. Keep `routeDefaults` for values shared by all routes; explicit route fields win. See Navigation for recursive menus and `RouteGuide` overrides.
+Create a version directory and its config, then register it in `versionControl.versions` with `id` and `path`. Add a `routesMd` entry with a unique page ID and localized paths; add matching menu destinations. Keep `routeDefaults` for values shared by all routes; explicit route fields win. See Navigation for recursive menus and `RouteGuide` overrides.
 
 Display settings are public configuration. Never store provider credentials or private keys in site JSON. The examples in Authorized routes demonstrate client-side controls, not server-side protection of downloadable files.
 

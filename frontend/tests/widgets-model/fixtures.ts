@@ -44,8 +44,8 @@ export function makeSite(overrides: Partial<SiteConfig> = {}): SiteConfig {
   return {
     name: "Demo Docs",
     defaultLanguage: "en",
-    HideThemeSelector: false,
-    ThemeDefault: "aurora-dark",
+    hideThemeSelector: false,
+    defaultTheme: "aurora-dark",
     rendering: "static",
     langmenu: {
       en: {
@@ -94,8 +94,8 @@ export function makeVersions(): VersionEntry[] {
       path: "v1",
       branch: "https://github.com/demo/docs/tree/main",
       release: "https://github.com/demo/docs/releases/tag/v1",
-      UpdateDate: "2026-01-15",
-      PreviewProject: "https://demo.example.com",
+      updateDate: "2026-01-15",
+      previewProject: "https://demo.example.com",
     },
     { id: "v2", path: "v2" },
   ];
@@ -108,19 +108,19 @@ export function makeConfig(overrides: Partial<GitPageDocsConfig> = {}): GitPageD
       { id: 1, path: { en: INTRO } },
       { id: 2, path: { en: GUIDE } },
     ],
-    "menus-header": [],
-    "menus-header-md": [
-      { id: 1, en: { title: "Intro", "path-click": INTRO } },
+    menusHeader: [],
+    menusHeaderMd: [
+      { id: 1, en: { title: "Intro", pathClick: INTRO } },
       {
         id: 2,
-        en: { title: "Guide", "path-click": "" },
-        submenus: [{ id: 3, en: { title: "Install", "path-click": GUIDE } }],
+        en: { title: "Guide", pathClick: "" },
+        submenus: [{ id: 3, en: { title: "Install", pathClick: GUIDE } }],
       },
     ],
-    "menus-header-html": [{ id: 20, en: { title: "Landing", "path-click": LANDING } }],
-    "routes-html": [{ id: 20, path: { en: LANDING } }],
-    "routes-video": [{ id: VIDEO_ROUTE_ID, videoSlug: { en: "copilot-overview" } }],
-    "routes-audio": [{ id: AUDIO_ROUTE_ID, audioSlug: { en: "intro-track" } }],
+    menusHeaderHtml: [{ id: 20, en: { title: "Landing", pathClick: LANDING } }],
+    routesHtml: [{ id: 20, path: { en: LANDING } }],
+    routesVideo: [{ id: VIDEO_ROUTE_ID, videoSlug: { en: "copilot-overview" } }],
+    routesAudio: [{ id: AUDIO_ROUTE_ID, audioSlug: { en: "intro-track" } }],
     ...overrides,
   };
 }

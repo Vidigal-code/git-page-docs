@@ -14,11 +14,11 @@ import { GUIDE, INTRO, makeDocsData } from "../widgets-model/fixtures";
 const FOCUS = "docs/focus.md";
 const menus: HeaderMenuItem[] = [{
   id: 1000,
-  en: { title: "Guides", "path-click": INTRO },
+  en: { title: "Guides", pathClick: INTRO },
   submenus: [{
     id: 1001,
-    en: { title: "Read and explore", "path-click": GUIDE },
-    submenus: [{ id: 1002, en: { title: "Focus mode", "path-click": FOCUS } }],
+    en: { title: "Read and explore", pathClick: GUIDE },
+    submenus: [{ id: 1002, en: { title: "Focus mode", pathClick: FOCUS } }],
   }],
 }];
 
@@ -80,8 +80,8 @@ it("opens each Markdown ancestor from the breadcrumb and updates the current tra
 
 it("includes readable parent Markdown in focus and footer order while respecting authorization", () => {
   const data = makeDocsData();
-  data.config["menus-header-md"] = menus;
-  data.config["menus-header-html"] = [];
+  data.config.menusHeaderMd = menus;
+  data.config.menusHeaderHtml = [];
   data.pages = [...(data.pages ?? []), {
     id: 3,
     md: { routeId: 3, config: { id: 3, path: { en: FOCUS } }, markdownByLanguage: { en: "<h1>Focus mode</h1>" } },
@@ -101,7 +101,7 @@ it("includes readable parent Markdown in focus and footer order while respecting
 });
 
 it("keeps pathless groups expandable without navigating away from the current document", () => {
-  const groups: HeaderMenuItem[] = [{ id: 1, en: { title: "Guides", "path-click": "" }, submenus: menus }];
+  const groups: HeaderMenuItem[] = [{ id: 1, en: { title: "Guides", pathClick: "" }, submenus: menus }];
   render(<NavigableMenu menuItems={groups} />);
   const group = screen.getByRole("button", { name: "Guides" });
   expect(group.getAttribute("aria-expanded")).toBe("false");

@@ -41,7 +41,7 @@ Bold dark magma palette with hot orange accents
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "lava-dark" } }
+{ "site": { "defaultTheme": "lava-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=lava-dark`.

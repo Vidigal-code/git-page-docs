@@ -41,7 +41,7 @@ GitHub-inspired dark theme
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "github-dark" } }
+{ "site": { "defaultTheme": "github-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=github-dark`.

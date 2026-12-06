@@ -41,7 +41,7 @@ Warm dark theme with orange + pink accents (sunset vibe)
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "sunset-dark" } }
+{ "site": { "defaultTheme": "sunset-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=sunset-dark`.

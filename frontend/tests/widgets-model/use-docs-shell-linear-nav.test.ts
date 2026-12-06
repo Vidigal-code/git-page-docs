@@ -44,12 +44,12 @@ describe("useDocsShellLinearNav", () => {
   it("keeps only the first menu entry that points at a given page", () => {
     const data = makeDocsData({
       config: makeConfig({
-        "menus-header-md": [
-          { id: 1, en: { title: "Intro", "path-click": INTRO } },
-          { id: 5, en: { title: "Intro again", "path-click": INTRO } },
-          { id: 2, en: { title: "Guide", "path-click": GUIDE } },
+        menusHeaderMd: [
+          { id: 1, en: { title: "Intro", pathClick: INTRO } },
+          { id: 5, en: { title: "Intro again", pathClick: INTRO } },
+          { id: 2, en: { title: "Guide", pathClick: GUIDE } },
         ],
-        "menus-header-html": undefined,
+        menusHeaderHtml: undefined,
       }),
     });
     const { result } = renderHook(() => useDocsShellLinearNav(data, "en", { pageIndex: 0 }));

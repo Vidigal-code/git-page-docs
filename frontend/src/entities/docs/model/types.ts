@@ -52,7 +52,7 @@ export type {
   LoadedContentBlock,
   PathToPageEntry,
 } from "./types/content";
-export type { LoadedDocsData } from "./types/docs";
+export type { ConfigError, LoadedDocsData } from "./types/docs";
 export type { MarkdownMarker, MarkdownMarkerText, MarkdownMarkerStyle, MarkdownMarkersConfig, MarkdownMarkersOptions } from "./types/markdown-markers";
 export type { ContainerPageAction, ContainerPageSelection, ContainerPaginationConfig, ContainerPaginationItem, ContainerPaginationOptions } from "./types/container-pagination";
 export type {

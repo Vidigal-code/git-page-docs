@@ -90,7 +90,7 @@ it.each(["http", "network", "html"])("reports %s download errors and keeps the o
 });
 
 it("localizes PDF actions and status messages from langmenu", async () => {
-  const langmenu = { pt: { titleHeaderMenuPdf: "Documento PDF", PdfDownload: "Baixar PDF", PdfOpenInNewTab: "Abrir em nova guia", PdfUnavailable: "PDF indisponivel", PdfDownloading: "Carregando PDF" } };
+  const langmenu = { pt: { titleHeaderMenuPdf: "Documento PDF", pdfDownload: "Baixar PDF", pdfOpenInNewTab: "Abrir em nova guia", pdfUnavailable: "PDF indisponivel", pdfDownloading: "Carregando PDF" } };
   const { rerender } = render(<PdfContainer {...baseProps} language="pt" langmenu={langmenu} />);
   expect(await screen.findByTitle("Documento PDF")).not.toBeNull();
   expect(screen.getByRole("button", { name: "Baixar PDF" })).not.toBeNull();

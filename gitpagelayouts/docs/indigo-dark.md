@@ -41,7 +41,7 @@ Deep indigo canvas with violet highlights
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "indigo-dark" } }
+{ "site": { "defaultTheme": "indigo-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=indigo-dark`.

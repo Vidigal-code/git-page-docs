@@ -39,7 +39,7 @@ function indexBySlug(pages: AiDocPage[] | undefined): Map<string, AiDocPage> {
 
 /**
  * Write AI-generated pages into the gitpagedocs versioned structure and wire
- * them into the version config.json (routes-md + menus-header-md). Pages are
+ * them into the version config.json (routesMd + menusHeaderMd). Pages are
  * written for ALL three canonical languages (missing languages reuse an
  * available translation) so every route path stays valid. Idempotent: any prior
  * `aiGenerated` routes/menus are replaced, never duplicated. The base config and
@@ -106,8 +106,8 @@ export async function writeVersionDocs(input: VersionDocsWriteInput): Promise<Ve
   }
   const config = JSON.parse(raw) as Record<string, unknown>;
 
-  const routesMd = Array.isArray(config["routes-md"]) ? (config["routes-md"] as Array<Record<string, unknown>>) : [];
-  const menusMd = Array.isArray(config["menus-header-md"]) ? (config["menus-header-md"] as Array<Record<string, unknown>>) : [];
+  const routesMd = Array.isArray(config.routesMd) ? (config.routesMd as Array<Record<string, unknown>>) : [];
+  const menusMd = Array.isArray(config.menusHeaderMd) ? (config.menusHeaderMd as Array<Record<string, unknown>>) : [];
   const keptRoutes = routesMd.filter((route) => route?.aiGenerated !== true);
   const keptMenus = menusMd.filter((menu) => menu?.aiGenerated !== true);
 
@@ -129,14 +129,14 @@ export async function writeVersionDocs(input: VersionDocsWriteInput): Promise<Ve
     newMenus.push({
       id,
       aiGenerated: true,
-      pt: { title: content.pt.title, "path-click": pathByLang.pt },
-      en: { title: content.en.title, "path-click": pathByLang.en },
-      es: { title: content.es.title, "path-click": pathByLang.es },
+      pt: { title: content.pt.title, pathClick: pathByLang.pt },
+      en: { title: content.en.title, pathClick: pathByLang.en },
+      es: { title: content.es.title, pathClick: pathByLang.es },
     });
   });
 
-  config["routes-md"] = [...keptRoutes, ...newRoutes];
-  config["menus-header-md"] = [...keptMenus, ...newMenus];
+  config.routesMd = [...keptRoutes, ...newRoutes];
+  config.menusHeaderMd = [...keptMenus, ...newMenus];
   await fs.writeFile(configAbs, `${JSON.stringify(config, null, 2)}\n`, "utf-8");
 
   return { configPath: configRel, slugs: order, files: writtenFiles };

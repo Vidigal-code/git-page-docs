@@ -100,9 +100,9 @@ export function requestedUrls(spy: ReturnType<typeof vi.fn>): string[] {
 /** Minimal config: only what the loaders read. Everything else is cast away. */
 export function minimalConfig(overrides: Record<string, unknown> = {}, site: Record<string, unknown> = {}): GitPageDocsConfig {
   return {
-    site: { name: "Test", defaultLanguage: "en", rendering: "", ThemeDefault: "aurora-dark", HideThemeSelector: false, ...site },
+    site: { name: "Test", defaultLanguage: "en", rendering: "", defaultTheme: "aurora-dark", hideThemeSelector: false, ...site },
     routes: [],
-    "menus-header": [],
+    menusHeader: [],
     ...overrides,
   } as unknown as GitPageDocsConfig;
 }

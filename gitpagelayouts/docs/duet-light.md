@@ -41,7 +41,7 @@ Black-and-white editorial duet: pill controls, flat 16px cards, ink footer band
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "duet-light" } }
+{ "site": { "defaultTheme": "duet-light" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=duet-light`.

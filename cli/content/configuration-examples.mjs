@@ -4,7 +4,7 @@ const docsDirectory = `gitpagedocs/docs/versions/${PACKAGE_VERSION}`;
 const localizedPath = (file) => Object.fromEntries(["en", "pt", "es"].map((language) => [language, `${docsDirectory}/${language}/${file}`]));
 
 const menuLabels = (titles, file) => Object.fromEntries(["en", "pt", "es"].map((language) => [language, {
-  title: titles[language], "path-click": `${docsDirectory}/${language}/${file}`,
+  title: titles[language], "pathClick": `${docsDirectory}/${language}/${file}`,
 }]));
 
 export const PARENT_MENU_JSON = JSON.stringify({
@@ -35,42 +35,42 @@ export const RECIPE_ROOT_JSON = JSON.stringify({
     docsVersion: PACKAGE_VERSION,
     languages: { en: true, pt: true, es: true },
     nestedMenusEnabled: true,
-    ActiveNavigation: true,
-    RouteGuide: true,
-    FocusMode: true,
+    activeNavigation: true,
+    routeGuide: true,
+    focusMode: { enabled: true },
     focusMode: { copyEnabled: true, downloadEnabled: true, sectionNavigationEnabled: true, documentNavigationEnabled: true },
     icons: {
       defaults: { reactIcon: true, size: "22px", colorDark: "currentColor", colorLight: "currentColor" },
-      LanguageSelector: { tag: "SiGoogletranslate" },
-      ThemeSelector: { tag: "LuPencil" },
-      VersionSelector: { tag: "LuGitBranch" },
-      FocusMode: { tag: "LuScanEye" },
-      QuickNavigation: { tag: "LuSearch" },
-      PdfDownload: { tag: "LuDownload" },
-      PdfOpenInNewTab: { tag: "LuExternalLink" },
-      DocumentPrevious: { tag: "LuChevronLeft" },
-      DocumentNext: { tag: "LuChevronRight" },
+      languageSelector: { tag: "SiGoogletranslate" },
+      themeSelector: { tag: "LuPencil" },
+      versionSelector: { tag: "LuGitBranch" },
+      focusMode: { tag: "LuScanEye" },
+      quickNavigation: { tag: "LuSearch" },
+      pdfDownload: { tag: "LuDownload" },
+      pdfOpenInNewTab: { tag: "LuExternalLink" },
+      documentPrevious: { tag: "LuChevronLeft" },
+      documentNext: { tag: "LuChevronRight" },
     },
     pdf: { enabled: true, previewEnabled: true, downloadEnabled: true, openInNewTabEnabled: true },
   },
-  VersionControl: { versions: [{ id: PACKAGE_VERSION, path: `${docsDirectory}/config.json` }] },
+  versionControl: { versions: [{ id: PACKAGE_VERSION, path: `${docsDirectory}/config.json` }] },
 }, null, 2);
 
 export const RECIPE_VERSION_JSON = JSON.stringify({
-  routeDefaults: { RouteGuide: true },
-  "routes-md": [
+  routeDefaults: { routeGuide: true },
+  "routesMd": [
     { id: 101, title: { en: "Start", pt: "Início", es: "Inicio" }, path: localizedPath("start.md") },
     { id: 102, title: { en: "Next steps", pt: "Próximos passos", es: "Próximos pasos" }, path: localizedPath("next-steps.md") },
   ],
-  "menus-header-md": [{
+  "menusHeaderMd": [{
     id: 3100,
     en: { title: "Guides" }, pt: { title: "Guias" }, es: { title: "Guías" },
     submenus: [{
       id: 3101,
       en: { title: "Getting started" }, pt: { title: "Primeiros passos" }, es: { title: "Primeros pasos" },
       submenus: [
-        { id: 101, en: { title: "Start", "path-click": `${docsDirectory}/en/start.md` }, pt: { title: "Início", "path-click": `${docsDirectory}/pt/start.md` }, es: { title: "Inicio", "path-click": `${docsDirectory}/es/start.md` } },
-        { id: 102, en: { title: "Next steps", "path-click": `${docsDirectory}/en/next-steps.md` }, pt: { title: "Próximos passos", "path-click": `${docsDirectory}/pt/next-steps.md` }, es: { title: "Próximos pasos", "path-click": `${docsDirectory}/es/next-steps.md` } },
+        { id: 101, en: { title: "Start", "pathClick": `${docsDirectory}/en/start.md` }, pt: { title: "Início", "pathClick": `${docsDirectory}/pt/start.md` }, es: { title: "Inicio", "pathClick": `${docsDirectory}/es/start.md` } },
+        { id: 102, en: { title: "Next steps", "pathClick": `${docsDirectory}/en/next-steps.md` }, pt: { title: "Próximos passos", "pathClick": `${docsDirectory}/pt/next-steps.md` }, es: { title: "Próximos pasos", "pathClick": `${docsDirectory}/es/next-steps.md` } },
       ],
     }],
   }],

@@ -34,9 +34,9 @@ Cada template normalmente contém:
 
 ## Escolher e personalizar
 
-Escolha um tema pelo seletor ou configure `site.ThemeDefault` com seu ID exato. `ThemeModeDefault` define o modo inicial claro/escuro.
+Escolha um tema pelo seletor ou configure `site.defaultTheme` com seu ID exato. `defaultThemeMode` define o modo inicial claro/escuro.
 
-Com `HideThemeSelector: true`, `ThemeDefault` fixa a família do tema e o seletor permanece oculto. Outro tema vindo da URL, do armazenamento salvo ou de outra aba não pode substituir essa família. O botão claro/escuro continua disponível quando o catálogo contém um par compatível. `ThemeModeDefault` é o padrão inicial; um modo válido da URL, do armazenamento ou escolhido pelo botão pode selecionar uma das variantes suportadas. A escolha do modo permanece ao navegar e recarregar. Com `false` ou a opção ausente, o leitor também pode escolher outra família de tema.
+Com `hideThemeSelector: true`, `defaultTheme` fixa a família do tema e o seletor permanece oculto. Outro tema vindo da URL, do armazenamento salvo ou de outra aba não pode substituir essa família. O botão claro/escuro continua disponível quando o catálogo contém um par compatível. `defaultThemeMode` é o padrão inicial; um modo válido da URL, do armazenamento ou escolhido pelo botão pode selecionar uma das variantes suportadas. A escolha do modo permanece ao navegar e recarregar. Com `false` ou a opção ausente, o leitor também pode escolher outra família de tema.
 
 Use o ID de um tema instalado e um par claro/escuro compatível. Um padrão ausente ou inválido continua usando o primeiro tema disponível; um tema sem par compatível mantém seu modo disponível.
 
@@ -171,12 +171,12 @@ O pareamento fica no catálogo: as duas entradas usam `supportsLightAndDarkModes
 
 ### Personalizar tudo em JSON
 
-Não é necessário editar JavaScript. Escolha o preset em `site.ThemeDefault` ou no seletor. O campo opcional `backgroundEffects`, na raiz do template, define o fundo. Em `gitpagedocs/config.json`, `site.backgroundEffects` controla todos os fundos e permite ajustes por tema:
+Não é necessário editar JavaScript. Escolha o preset em `site.defaultTheme` ou no seletor. O campo opcional `backgroundEffects`, na raiz do template, define o fundo. Em `gitpagedocs/config.json`, `site.backgroundEffects` controla todos os fundos e permite ajustes por tema:
 
 ```json
 {
   "site": {
-    "ThemeDefault": "matrix-rain-dark",
+    "defaultTheme": "matrix-rain-dark",
     "backgroundEffects": {
       "enabled": true,
       "overrides": {
@@ -223,14 +223,14 @@ Não é necessário editar JavaScript. Escolha o preset em `site.ThemeDefault` o
       }
     },
     "icons": {
-      "BackgroundAnimationPause": {
+      "backgroundAnimationPause": {
         "reactIcon": true,
         "tag": "FiPause",
         "size": "22px",
         "colorDark": "currentColor",
         "colorLight": "currentColor"
       },
-      "BackgroundAnimationResume": {
+      "backgroundAnimationResume": {
         "reactIcon": true,
         "tag": "FiPlay",
         "size": "22px",
@@ -262,7 +262,7 @@ Partículas omitidas por `auto` permanecem montadas, mas ocultas. A animação n
 
 O controle de pausar/retomar fica junto do cadeado de navegação no menu da documentação, inclusive na barra lateral recolhida e no menu móvel. Nas páginas de busca, ele aparece no cabeçalho. A pausa manual permanece ao abrir ou fechar menus e ao trocar de tema; use Retomar para continuar. As proteções de movimento reduzido e aba oculta continuam tendo prioridade.
 
-`site.backgroundEffects.overrides.accessibility.showPauseButton` tem padrão explícito `true`. Defina `false` para ocultar somente o controle; isso não interrompe a animação. Desative todos os fundos com o interruptor geral `site.backgroundEffects.enabled: false`. Personalize `site.icons.BackgroundAnimationPause` (`FiPause`) e `BackgroundAnimationResume` (`FiPlay`) independentemente com `reactIcon`, `tag`, `size`, `colorDark` e `colorLight`. Os padrões são ícones, 22px e `currentColor`; `reactIcon: false` mostra o texto localizado da ação e mantém seu nome acessível.
+`site.backgroundEffects.overrides.accessibility.showPauseButton` tem padrão explícito `true`. Defina `false` para ocultar somente o controle; isso não interrompe a animação. Desative todos os fundos com o interruptor geral `site.backgroundEffects.enabled: false`. Personalize `site.icons.backgroundAnimationPause` (`FiPause`) e `BackgroundAnimationResume` (`FiPlay`) independentemente com `reactIcon`, `tag`, `size`, `colorDark` e `colorLight`. Os padrões são ícones, 22px e `currentColor`; `reactIcon: false` mostra o texto localizado da ação e mantém seu nome acessível.
 
 ### Campos do fundo e das camadas
 
@@ -294,6 +294,6 @@ Neste repositório, adicione o preset ao array `layouts` em `gitpagelayouts/conf
 
 O catálogo oficial e `npx @gitpagedocs/cli --layoutconfig` oferecem os mesmos 174 temas, incluindo os 110 presets animados. Configurações antigas e todos os 124 temas já publicados continuam funcionando. Visualizadores antigos sem suporte aos fundos continuam usando as cores e os componentes normais do template.
 
-Para visualizar alterações ainda não publicadas neste checkout, defina `GITPAGEDOCS_LAYOUTS_SOURCE=local` antes de iniciar o servidor de desenvolvimento. Somente `NODE_ENV=development` aceita essa opção: o catálogo local `gitpagelayouts/` é lido sem alterar a configuração salva. Produção e valores ausentes/desconhecidos continuam seguindo o JSON. Para usar templates locais em produção, configure `site.layoutsConfigPathOficial: false` e os caminhos locais/personalizados correspondentes.
+Para visualizar alterações ainda não publicadas neste checkout, defina `GITPAGEDOCS_LAYOUTS_SOURCE=local` antes de iniciar o servidor de desenvolvimento. Somente `NODE_ENV=development` aceita essa opção: o catálogo local `gitpagelayouts/` é lido sem alterar a configuração salva. Produção e valores ausentes/desconhecidos continuam seguindo o JSON. Para usar templates locais em produção, configure `site.layoutsConfigPathOfficial: false` e os caminhos locais/personalizados correspondentes.
 
 > Versão: 0.0.20

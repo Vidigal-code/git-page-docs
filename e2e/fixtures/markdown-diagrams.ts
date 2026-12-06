@@ -19,8 +19,8 @@ export const DIAGRAM_MARKDOWN = [
 ].join("\n\n");
 
 interface DiagramFixtureConfig {
-  "routes-md": ContentTypeRouteConfig[];
-  "menus-header-md": HeaderMenuItem[];
+  routesMd: ContentTypeRouteConfig[];
+  menusHeaderMd: HeaderMenuItem[];
 }
 
 export function prepareDiagramFixture(root: string, versionConfigPath: string): void {
@@ -28,16 +28,16 @@ export function prepareDiagramFixture(root: string, versionConfigPath: string): 
   const config = JSON.parse(readFileSync(configPath, "utf8")) as DiagramFixtureConfig;
   const documentPath = path.posix.join(path.posix.dirname(versionConfigPath), "en/markdown-diagrams-fixture.md");
   const title = "Markdown diagrams";
-  const menu = { title, "path-click": documentPath };
-  config["routes-md"].push({
+  const menu = { title, pathClick: documentPath };
+  config.routesMd.push({
     id: DIAGRAM_ROUTE_ID,
     path: { en: documentPath, pt: documentPath, es: documentPath },
     titleIsVisible: false,
     container: "full",
     fullscreenEnabled: true,
-    RouteguideBrand: false,
+    routeGuideBrand: false,
   });
-  config["menus-header-md"].push({ id: DIAGRAM_ROUTE_ID, en: menu, pt: menu, es: menu });
+  config.menusHeaderMd.push({ id: DIAGRAM_ROUTE_ID, en: menu, pt: menu, es: menu });
   writeFileSync(path.join(root, documentPath), DIAGRAM_MARKDOWN);
   writeFileSync(configPath, JSON.stringify(config, null, 2));
 }

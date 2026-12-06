@@ -29,7 +29,7 @@ function renderControls({ site = {}, mode = "dark", pageHasMarkdown = true }: Co
   const onQuickNavigation = vi.fn();
   const config = withConfigDefaults({
     ...makeConfig(),
-    site: { ...makeSite({ FocusMode: true, audioPlayerEnabled: false }), ...site },
+    site: { ...makeSite({ focusMode: { enabled: true }, audioPlayerEnabled: false }), ...site },
   });
   function ConfiguredControls() {
     const controls = useBuildDocsControlsConfig({
@@ -49,7 +49,7 @@ function renderControls({ site = {}, mode = "dark", pageHasMarkdown = true }: Co
 
 it("opens focus mode from an icon configured in the compact site settings", () => {
   const { onFocus } = renderControls({ site: {
-    icons: { FocusMode: { reactIcon: true, tag: "MdFullscreen", size: "24px", colorDark: "red" } },
+    icons: { focusMode: { reactIcon: true, tag: "MdFullscreen", size: "24px", colorDark: "red" } },
   } });
   const button = screen.getByRole("button", { name: "Focus mode" });
   expect(button.textContent).toBe("");
@@ -60,8 +60,8 @@ it("opens focus mode from an icon configured in the compact site settings", () =
 
 it("opens quick navigation from its configured icon while preserving the shortcut label", () => {
   const { onQuickNavigation } = renderControls({ site: {
-    ActiveNavigation: true,
-    icons: { QuickNavigation: { reactIcon: true, tag: "FiSearch", size: "24px" } },
+    activeNavigation: true,
+    icons: { quickNavigation: { reactIcon: true, tag: "FiSearch", size: "24px" } },
   } });
   const button = screen.getByRole("button", { name: "Ctrl+K" });
   expect(button.textContent).toBe("");
@@ -73,7 +73,7 @@ it("opens quick navigation from its configured icon while preserving the shortcu
 
 it("configures language and theme icons independently through site.icons", () => {
   const { onLanguageChange } = renderControls({ site: {
-    icons: { LanguageSelector: { reactIcon: true, tag: "FiGlobe" }, ThemeSelector: { reactIcon: false } },
+    icons: { languageSelector: { reactIcon: true, tag: "FiGlobe" }, themeSelector: { reactIcon: false } },
   } });
   const language = screen.getByRole("button", { name: "Language selector" });
   expect(language.textContent).toBe("");
@@ -84,8 +84,8 @@ it("configures language and theme icons independently through site.icons", () =>
 });
 
 it("inherits icon defaults when the compact control flags are omitted", () => {
-  renderControls({ site: { ActiveNavigation: true, icons: {
-    FocusMode: {}, QuickNavigation: {}, LanguageSelector: {}, ThemeSelector: {},
+  renderControls({ site: { activeNavigation: true, icons: {
+    focusMode: {}, quickNavigation: {}, languageSelector: {}, themeSelector: {},
   } } });
   for (const name of ["Focus mode", "Ctrl+K", "Language selector", "Theme selector"]) {
     const button = screen.getByRole("button", { name });
@@ -95,8 +95,8 @@ it("inherits icon defaults when the compact control flags are omitted", () => {
 });
 
 it.each([false, "true", 1])("keeps text controls when reactIcon is overridden without a boolean true (%s)", (reactIcon) => {
-  renderControls({ site: { ActiveNavigation: true, icons: {
-    FocusMode: { reactIcon }, QuickNavigation: { reactIcon }, LanguageSelector: { reactIcon }, ThemeSelector: { reactIcon },
+  renderControls({ site: { activeNavigation: true, icons: {
+    focusMode: { reactIcon }, quickNavigation: { reactIcon }, languageSelector: { reactIcon }, themeSelector: { reactIcon },
   } } });
   expect(screen.getByRole("button", { name: "Focus mode" }).textContent).toBe("Focus mode");
   expect(screen.getByRole("button", { name: "Ctrl+K" }).textContent).toBe("Ctrl+K");
@@ -106,7 +106,7 @@ it.each([false, "true", 1])("keeps text controls when reactIcon is overridden wi
 
 it("uses the active mode color and a usable fallback for an invalid icon tag", () => {
   renderControls({ mode: "light", site: { icons: {
-    FocusMode: { reactIcon: true, tag: "InvalidIconName", size: "28px", colorDark: "red", colorLight: "blue" },
+    focusMode: { reactIcon: true, tag: "InvalidIconName", size: "28px", colorDark: "red", colorLight: "blue" },
   } } });
   const button = screen.getByRole("button", { name: "Focus mode" });
   const icon = button.querySelector("span");
@@ -119,6 +119,6 @@ it("uses the active mode color and a usable fallback for an invalid icon tag", (
 });
 
 it("keeps focus unavailable on pages without Markdown regardless of icon settings", () => {
-  renderControls({ pageHasMarkdown: false, site: { icons: { FocusMode: { reactIcon: true } } } });
+  renderControls({ pageHasMarkdown: false, site: { icons: { focusMode: { reactIcon: true } } } });
   expect(screen.queryByRole("button", { name: "Focus mode" })).toBeNull();
 });

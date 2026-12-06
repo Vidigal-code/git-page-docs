@@ -41,7 +41,7 @@ Open sky-blue accents on a bright canvas
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "azure-light" } }
+{ "site": { "defaultTheme": "azure-light" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=azure-light`.

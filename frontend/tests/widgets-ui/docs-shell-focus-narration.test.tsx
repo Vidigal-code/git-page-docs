@@ -41,7 +41,7 @@ function renderDocument(html = "<h1>Introduction</h1><p>First section.</p><h2>De
   if (!pages[0].md || !pages[1].md) throw new Error("Markdown fixtures are required");
   pages[0].md.markdownByLanguage.en = html;
   pages[1].md.markdownByLanguage.en = "<h1>Installation</h1><p>New document.</p><h2>Setup</h2><p>Following section.</p>";
-  const data = makeDocsData({ pages, config: makeConfig({ site: makeSite({ FocusMode: true, AiChatEnabled: false, focusMode }) }) });
+  const data = makeDocsData({ pages, config: makeConfig({ site: makeSite({ aiChatEnabled: false, focusMode: { enabled: true, ...focusMode } }) }) });
   render(<DocsShell data={data} />);
 }
 

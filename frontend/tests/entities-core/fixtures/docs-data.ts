@@ -5,8 +5,8 @@ export function makeSite(overrides: Partial<SiteConfig> = {}): SiteConfig {
   return {
     name: "Test Site",
     defaultLanguage: "en",
-    HideThemeSelector: false,
-    ThemeDefault: "aurora-dark",
+    hideThemeSelector: false,
+    defaultTheme: "aurora-dark",
     rendering: "",
     langmenu: {
       en: { en: "English", pt: "Portuguese" },
@@ -25,7 +25,7 @@ export function makeDocsData(
     config: {
       site: makeSite(),
       routes: [],
-      "menus-header": [],
+      menusHeader: [],
       ...config,
     },
     docs: [],

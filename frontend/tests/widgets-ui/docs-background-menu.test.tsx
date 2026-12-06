@@ -22,7 +22,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 function animatedData() {
   return makeDocsData({
-    config: makeConfig({ site: makeSite({ AiChatEnabled: false, audioPlayerEnabled: false }) }),
+    config: makeConfig({ site: makeSite({ aiChatEnabled: false, audioPlayerEnabled: false }) }),
     themes: { "aurora-dark": {
       id: "aurora-dark", name: "Aurora", author: "Project", version: "1", mode: "dark",
       supportsLightAndDarkModes: true, colors: {}, typography: { fontFamily: "sans-serif", fontSize: {} },
@@ -74,8 +74,8 @@ it("uses localized icon configuration and keeps pause across a theme change", as
   const data = animatedData();
   data.themes["aurora-light"] = { ...data.themes["aurora-dark"], id: "aurora-light", mode: "light" };
   const site = { ...data.config.site, icons: {
-    BackgroundAnimationPause: { reactIcon: true, tag: "FiPause", colorDark: "red", colorLight: "blue", size: "26px" },
-    BackgroundAnimationResume: { reactIcon: false },
+    backgroundAnimationPause: { reactIcon: true, tag: "FiPause", colorDark: "red", colorLight: "blue", size: "26px" },
+    backgroundAnimationResume: { reactIcon: false },
   } };
   data.config = withConfigDefaults({ ...data.config, site });
   data.config.site.langmenu.en.backgroundAnimationPause = "Freeze landscape";

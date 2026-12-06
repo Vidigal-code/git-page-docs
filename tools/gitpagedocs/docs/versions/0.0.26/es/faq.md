@@ -12,8 +12,8 @@ Verifica:
 
 Verifica:
 
-- `VersionControl.versions[*].path` en `gitpagedocs/config.json`
-- config de versión tiene `routes` y `menus-header` válidos
+- `versionControl.versions[*].path` en `gitpagedocs/config.json`
+- config de versión tiene `routes` y `menusHeader` válidos
 - markdown existe para cada idioma
 
 ## ¿Por qué tema no se aplica correctamente?
@@ -30,11 +30,11 @@ Porque el build de GitHub Pages habilita la página inicial de búsqueda y compo
 
 ## ¿Por qué el icono sigue mostrando texto?
 
-Define `site.icons.<Control>.reactIcon` como booleano `true`, con el nombre exacto exportado por React Icons en `tag`. LanguageSelector, ThemeSelector, VersionSelector, FocusMode, QuickNavigation, PdfDownload, PdfOpenInNewTab, DocumentPrevious y DocumentNext usan iconos por defecto; cambia cualquier entrada a `false` para mostrar texto. Los campos planos `Icon*ReactIcones` tienen prioridad si existen ambos formatos. Comprueba si la propia función está desactivada mediante `HideThemeSelector`, `FocusMode` o las acciones PDF.
+Define `site.icons.<control>.reactIcon` como booleano `true`, con el nombre exacto exportado por React Icons en `tag`. languageSelector, themeSelector, versionSelector, focusMode, quickNavigation, pdfDownload, pdfOpenInNewTab, documentPrevious y documentNext usan iconos por defecto; cambia cualquier entrada a `false` para mostrar texto. Los campos planos `Icon*ReactIcones` de versiones anteriores ya no se leen. Comprueba si la propia función está desactivada mediante `hideThemeSelector`, `focusMode` o las acciones PDF.
 
 ## ¿Por qué los hijos del menú o breadcrumbs son diferentes?
 
-`nestedMenusEnabled: false` aplana los destinos intencionalmente. Revisa `submenus`, objetos de idioma y `path-click`; confirma que las páginas existan y sean accesibles. Los breadcrumbs utilizan `RouteGuide`, con prioridad ruta > versión > sitio. `RouteguideBrand` controla el índice de títulos.
+`nestedMenusEnabled: false` aplana los destinos intencionalmente. Revisa `submenus`, objetos de idioma y `pathClick`; confirma que las páginas existan y sean accesibles. Los breadcrumbs utilizan `RouteGuide`, con prioridad ruta > versión > sitio. `routeGuideBrand` controla el índice de títulos.
 
 ## ¿Por qué la narración está muda o se interrumpe?
 

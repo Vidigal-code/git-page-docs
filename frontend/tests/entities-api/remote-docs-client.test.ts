@@ -86,8 +86,8 @@ describe("fetchOfficialSiteConfig", () => {
         site: {
           icons: {
             defaults: { reactIcon: true, colorDark: "white", colorLight: "black", size: "24px" },
-            LanguageSelector: { tag: "FiGlobe" },
-            ThemeSelector: { tag: "BsSunFill" },
+            languageSelector: { tag: "FiGlobe" },
+            themeSelector: { tag: "BsSunFill" },
           },
           IconThemeSelectorReactIcones: false,
         },
@@ -107,13 +107,13 @@ describe("fetchOfficialSiteConfig", () => {
 
   it("returns the official site section with its language bundles folded in", async () => {
     stubRepoFetch({
-      [`${OFFICIAL}/gitpagedocs/config.json`]: { site: { SiteHeaderName: "Official", languages: { en: true } } },
+      [`${OFFICIAL}/gitpagedocs/config.json`]: { site: { headerName: "Official", languages: { en: true } } },
       [`${OFFICIAL}/gitpagedocs/langs/en.json`]: { langmenu: { menuOpen: "Official EN" } },
     });
 
     const site = await fetchOfficialSiteConfig();
 
-    expect(site?.SiteHeaderName).toBe("Official");
+    expect(site?.headerName).toBe("Official");
     expect(site?.langmenu?.en.menuOpen).toBe("Official EN");
   });
 
@@ -198,7 +198,7 @@ describe("loadLayoutsAndThemes for a remote repository", () => {
       [`${OFFICIAL}/gitpagelayouts/templates/alpha.json`]: template("alpha", "#official"),
     });
 
-    const { themes } = await loadLayoutsAndThemes(siteConfig({ layoutsConfigPathOficial: true }), "o", "r");
+    const { themes } = await loadLayoutsAndThemes(siteConfig({ layoutsConfigPathOfficial: true }), "o", "r");
 
     expect(themes.alpha.colors.background).toBe("#official");
     expect(requestedUrls(fetchSpy).some((url) => url.includes("/o/r/"))).toBe(false);
@@ -212,9 +212,9 @@ describe("loadLayoutsAndThemes for a remote repository", () => {
 
     const { themes } = await loadLayoutsAndThemes(
       siteConfig({
-        layoutsConfigPathOficial: true,
-        layoutsConfigPathOficialUrl: "https://stale.example/config.json",
-        layoutsConfigPathTemplatesOficial: "https://stale.example/templates",
+        layoutsConfigPathOfficial: true,
+        layoutsConfigPathOfficialUrl: "https://stale.example/config.json",
+        layoutsConfigPathTemplatesOfficial: "https://stale.example/templates",
       }),
       "o",
       "r",
@@ -251,32 +251,32 @@ describe("loadRemoteDocsData", () => {
     name: "Remote",
     defaultLanguage: "en",
     rendering: "",
-    ThemeDefault: "alpha",
-    HideThemeSelector: false,
+    defaultTheme: "alpha",
+    hideThemeSelector: false,
     ...overrides,
   });
 
   const VERSION_V1 = {
     auth: { accessKeys: { k: "v" } },
-    "routes-md": [{ id: 2, path: { en: "docs/v1/en/b.md", pt: "docs/v1/pt/b.md", es: "docs/v1/es/b.md" } }],
-    "routes-source-viewer": [{ id: 3, "source-viewer": true, "source-viewer-path": { en: "src/en", pt: "src/pt" } }],
-    "routes-html": [
+    routesMd: [{ id: 2, path: { en: "docs/v1/en/b.md", pt: "docs/v1/pt/b.md", es: "docs/v1/es/b.md" } }],
+    routesSourceViewer: [{ id: 3, sourceViewer: true, sourceViewerPath: { en: "src/en", pt: "src/pt" } }],
+    routesHtml: [
       { id: 4, path: { en: "html/en.html" } },
       { id: 5, url: { en: "https://u/en", pt: "https://u/pt" } },
     ],
-    "routes-video": [{ id: 6, video: { videoType: { en: "youtube" }, pathVideo: { en: "https://v/en" } } }],
-    "routes-audio": [{ id: 7, audio: { audioType: { en: "mp3" }, pathAudio: { en: "https://a/en" } } }],
-    "menus-header": [{ id: 2 }],
-    hierarchyPage: { md: 4, html: 3, video: 2, audio: 1, "source-viewer": 0 },
+    routesVideo: [{ id: 6, video: { videoType: { en: "youtube" }, pathVideo: { en: "https://v/en" } } }],
+    routesAudio: [{ id: 7, audio: { audioType: { en: "mp3" }, pathAudio: { en: "https://a/en" } } }],
+    menusHeader: [{ id: 2 }],
+    hierarchyPage: { md: 4, html: 3, video: 2, audio: 1, sourceViewer: 0 },
   };
 
   const REPO = {
     "o/r/gitpagedocs/config.json": {
       site: remoteSite({ docsVersion: "v1", languages: { en: true, pt: true, es: false } }),
       routes: [],
-      "menus-header": [{ id: 1 }],
-      "routes-md": [{ id: 1, path: { en: "docs/en/root.md" } }],
-      VersionControl: {
+      menusHeader: [{ id: 1 }],
+      routesMd: [{ id: 1, path: { en: "docs/en/root.md" } }],
+      versionControl: {
         versions: [
           { id: "v1", path: "docs/v1/config.json" },
           { id: "v2", path: "https://example.com/v2.json" },
@@ -291,13 +291,51 @@ describe("loadRemoteDocsData", () => {
     "o/r/docs/v1/en/b.md": "# B en",
     "o/r/docs/v1/pt/b.md": "# B pt",
     "o/r/html/en.html": "<b>en</b>",
-    "o/r/docs/v3/config.json": { "routes-md": [], "menus-header": [] },
+    "o/r/docs/v3/config.json": { routesMd: [], menusHeader: [] },
   };
 
   const V2_URL: [string, unknown] = [
     "example.com/v2.json",
-    { routes: [{ id: 9, path: { en: "docs/v2/en/c.md" } }], "menus-header-md": [{ id: 9 }], hierarchyMenu: { md: 1, html: 0, video: 2 } },
+    { routes: [{ id: 9, path: { en: "docs/v2/en/c.md" } }], menusHeaderMd: [{ id: 9 }], hierarchyMenu: { md: 1, html: 0, video: 2 } },
   ];
+
+  it("reports a root configuration in an outdated format", async () => {
+    stubRepoFetch({
+      "o/r/gitpagedocs/config.json": { site: remoteSite({ SiteHeaderName: "Old" }), VersionControl: { versions: [] } },
+    });
+
+    const data = await loadRemoteDocsData("o", "r");
+
+    expect(data?.configError).toEqual({
+      kind: "outdatedFormat",
+      file: "gitpagedocs/config.json",
+      keys: [
+        { path: "site.SiteHeaderName", replacement: "site.headerName" },
+        { path: "VersionControl", replacement: "versionControl" },
+      ],
+    });
+    expect(data?.pages).toEqual([]);
+  });
+
+  it("reports an active version configuration in an outdated format", async () => {
+    stubRepoFetch({
+      ...REPO,
+      "o/r/gitpagedocs/docs/v1/config.json": { "routes-md": [{ id: 2, path: { en: "docs/v1/en/b.md" } }] },
+    });
+
+    const data = await loadRemoteDocsData("o", "r");
+
+    expect(data?.configError).toEqual({
+      kind: "outdatedFormat",
+      file: "docs/v1/config.json",
+      keys: [{ path: "routes-md", replacement: "routesMd" }],
+    });
+  });
+
+  it("reports no error for a configuration in the current format", async () => {
+    stubRepoFetch(REPO);
+    expect((await loadRemoteDocsData("o", "r"))?.configError).toBeUndefined();
+  });
 
   it("is null for a repository without gitpagedocs", async () => {
     stubRepoFetch({});
@@ -313,8 +351,8 @@ describe("loadRemoteDocsData", () => {
       commit: [{ name: "Fix scrolling", url: "https://github.com/o/r/commit/abc" }],
     };
     stubRepoFetch({
-      "o/r/gitpagedocs/config.json": minimalConfig({ VersionControl: { versions: [activeVersion] } }),
-      "o/r/docs/v1/config.json": { "routes-md": [{ id: 1, path: { en: "docs/en/start.md" } }] },
+      "o/r/gitpagedocs/config.json": minimalConfig({ versionControl: { versions: [activeVersion] } }),
+      "o/r/docs/v1/config.json": { routesMd: [{ id: 1, path: { en: "docs/en/start.md" } }] },
       "o/r/docs/en/start.md": "# Start",
     });
 
@@ -342,10 +380,10 @@ describe("loadRemoteDocsData", () => {
     expect(data.config.site.defaultLanguage).toBe("pt");
     expect(data.config.site.langmenu.en.menuOpen).toBe("EN");
     expect(data.config.auth).toEqual({ accessKeys: { k: "v" } });
-    expect(data.config.routes).toEqual([{ id: 2, path: VERSION_V1["routes-md"][0].path }]);
-    expect(data.config["menus-header"]).toEqual([{ id: 2 }]);
+    expect(data.config.routes).toEqual([{ id: 2, path: VERSION_V1["routesMd"][0].path }]);
+    expect(data.config.menusHeader).toEqual([{ id: 2 }]);
     expect(data.config.hierarchyPage).toEqual(VERSION_V1.hierarchyPage);
-    expect(data.config.hierarchyMenu).toEqual({ md: 0, "source-viewer": 1, html: 2, video: 3, audio: 4, pdf: 5 });
+    expect(data.config.hierarchyMenu).toEqual({ md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5 });
 
     expect(data.pages.map((p) => p.id)).toEqual([2, 3, 4, 5, 6, 7]);
     expect(data.docs).toEqual([{ routeId: 2, markdownByLanguage: { en: '<h1 id="b-en">B en</h1>\n', pt: '<h1 id="b-pt">B pt</h1>\n' } }]);
@@ -392,7 +430,7 @@ describe("loadRemoteDocsData", () => {
 
     expect(data.activeVersionId).toBe("v2");
     expect(data.pages.map((p) => p.id)).toEqual([9]);
-    expect(data.config["menus-header"]).toEqual([{ id: 9 }]);
+    expect(data.config.menusHeader).toEqual([{ id: 9 }]);
     expect(data.config.hierarchyMenu).toEqual({ md: 1, html: 0, video: 2 });
     expect(data.config.site.defaultLanguage).toBe("en");
     expect(data.docs[0].markdownByLanguage.en).toBe("<p>Unable to load remote markdown file.</p>");
@@ -405,7 +443,7 @@ describe("loadRemoteDocsData", () => {
     const v3 = await loadRemoteDocsData("o", "r", "v3");
     expect(v3?.pages.map((p) => p.id)).toEqual([1]);
     expect(v3?.docs[0].markdownByLanguage.en).toBe('<h1 id="root">Root</h1>\n');
-    expect(v3?.config["menus-header"]).toEqual([{ id: 1 }]);
+    expect(v3?.config.menusHeader).toEqual([{ id: 1 }]);
 
     const v4 = await loadRemoteDocsData("o", "r", "v4");
     expect(v4?.activeVersionId).toBe("v4");
@@ -417,8 +455,8 @@ describe("loadRemoteDocsData", () => {
       "o/r/gitpagedocs/config.json": {
         site: remoteSite(),
         routes: [],
-        "menus-header": [],
-        VersionControl: { versions: [{ id: "a", path: "" }, { id: "b", path: "" }] },
+        menusHeader: [],
+        versionControl: { versions: [{ id: "a", path: "" }, { id: "b", path: "" }] },
       },
     });
 
@@ -428,28 +466,28 @@ describe("loadRemoteDocsData", () => {
 
   it("derives languages from the first content type that carries them and picks the first available one", async () => {
     const config = (routes: Record<string, unknown>) => ({
-      "o/r/gitpagedocs/config.json": { site: remoteSite({ defaultLanguage: "de" }), routes: [], "menus-header": [], ...routes },
+      "o/r/gitpagedocs/config.json": { site: remoteSite({ defaultLanguage: "de" }), routes: [], menusHeader: [], ...routes },
     });
 
-    stubRepoFetch(config({ "routes-source-viewer": [{ id: 1, title: { fr: "T" } }] }));
+    stubRepoFetch(config({ routesSourceViewer: [{ id: 1, title: { fr: "T" } }] }));
     let data = await loadRemoteDocsData("o", "r");
     expect(data?.availableLanguages).toEqual(["fr"]);
     expect(data?.config.site.defaultLanguage).toBe("fr");
 
-    stubRepoFetch(config({ "routes-html": [{ id: 1, url: { it: "https://x" } }] }));
+    stubRepoFetch(config({ routesHtml: [{ id: 1, url: { it: "https://x" } }] }));
     data = await loadRemoteDocsData("o", "r");
     expect(data?.availableLanguages).toEqual(["it"]);
     expect(data?.pathToPageMap["url:https://x"]).toEqual({ pageIndex: 0, contentType: "html" });
 
-    stubRepoFetch(config({ "routes-html": [{ id: 1, path: { nl: "h.html" } }] }));
+    stubRepoFetch(config({ routesHtml: [{ id: 1, path: { nl: "h.html" } }] }));
     data = await loadRemoteDocsData("o", "r");
     expect(data?.availableLanguages).toEqual(["nl"]);
 
-    stubRepoFetch(config({ "routes-video": [{ id: 1, video: { videoType: { ja: "youtube" }, pathVideo: { ja: "https://v" } } }] }));
+    stubRepoFetch(config({ routesVideo: [{ id: 1, video: { videoType: { ja: "youtube" }, pathVideo: { ja: "https://v" } } }] }));
     data = await loadRemoteDocsData("o", "r");
     expect(data?.availableLanguages).toEqual(["ja"]);
 
-    stubRepoFetch(config({ "routes-audio": [{ id: 1, audio: { audioType: { ko: "mp3" }, pathAudio: { ko: "https://a" } } }] }));
+    stubRepoFetch(config({ routesAudio: [{ id: 1, audio: { audioType: { ko: "mp3" }, pathAudio: { ko: "https://a" } } }] }));
     data = await loadRemoteDocsData("o", "r");
     expect(data?.availableLanguages).toEqual(["ko"]);
 
@@ -464,9 +502,9 @@ describe("loadRemoteDocsData", () => {
       ({
         site: remoteSite(),
         routes: [],
-        "menus-header": [],
-        "routes-md": [{ id: 1, path: { en: "a.md", pt: "b.md" } }],
-        "routes-source-viewer": [{ id: 2, "source-viewer": true, "source-viewer-path": sourceViewerPath }],
+        menusHeader: [],
+        routesMd: [{ id: 1, path: { en: "a.md", pt: "b.md" } }],
+        routesSourceViewer: [{ id: 2, sourceViewer: true, sourceViewerPath: sourceViewerPath }],
       }) as unknown as GitPageDocsConfig;
 
     stubRepoFetch({ "o/r/gitpagedocs/config.json": withSourceViewer({ pt: "pt-src", en: "en-src" }) });
@@ -488,8 +526,8 @@ describe("remote markdown pages keep the original file text", () => {
     stubRepoFetch({
       "o/r/gitpagedocs/config.json": minimalConfig(
         {
-          "routes-md": [{ id: 1, path: { en: "docs/en/a.md", pt: "docs/pt/a.md" } }],
-          "menus-header-md": [{ id: 1 }],
+          routesMd: [{ id: 1, path: { en: "docs/en/a.md", pt: "docs/pt/a.md" } }],
+          menusHeaderMd: [{ id: 1 }],
         },
         { supportedLanguages: ["en", "pt"] },
       ),
@@ -506,7 +544,7 @@ describe("remote markdown pages keep the original file text", () => {
 
   it("leaves unreadable files out of sourceByLanguage", async () => {
     stubRepoFetch({
-      "o/r/gitpagedocs/config.json": minimalConfig({ "routes-md": [{ id: 1, path: { en: "docs/en/missing.md" } }], "menus-header-md": [{ id: 1 }] }),
+      "o/r/gitpagedocs/config.json": minimalConfig({ routesMd: [{ id: 1, path: { en: "docs/en/missing.md" } }], menusHeaderMd: [{ id: 1 }] }),
     });
 
     const data = await loadRemoteDocsData("o", "r", undefined, "en");

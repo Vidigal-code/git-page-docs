@@ -86,9 +86,9 @@ function resolvePageRouteTarget(
   const routeId = Number.parseInt(pageMatch[1] ?? "", 10);
   if (Number.isNaN(routeId)) return undefined;
   return (
-    findById(config["routes-video"], routeId, { language, contentType: "video" }) ??
-    findById(config["routes-audio"], routeId, { language, contentType: "audio" }) ??
-    findById(config["routes-pdf"], routeId, { language, contentType: "pdf" })
+    findById(config.routesVideo, routeId, { language, contentType: "video" }) ??
+    findById(config.routesAudio, routeId, { language, contentType: "audio" }) ??
+    findById(config.routesPdf, routeId, { language, contentType: "pdf" })
   );
 }
 
@@ -106,31 +106,31 @@ export function resolveRouteAuthorizationTarget(
   const pageTarget = resolvePageRouteTarget(data.config, pathClick, language);
   if (pageTarget) return pageTarget;
 
-  const mdRoutes = (data.config["routes-md"] ?? []).filter(
+  const mdRoutes = (data.config.routesMd ?? []).filter(
     (route): route is ContentTypeRouteConfig => "path" in route,
   );
   const mdTarget = findByPath(mdRoutes, pathClick, { language, contentType: "md" });
   if (mdTarget) return mdTarget;
 
-  const htmlRoutes = data.config["routes-html"] ?? [];
+  const htmlRoutes = data.config.routesHtml ?? [];
   const htmlPathTarget = findByPath(htmlRoutes, pathClick, { language, contentType: "html" });
   if (htmlPathTarget) return htmlPathTarget;
   const htmlUrlRoute = htmlRoutes.find((route) => routeHasUrlMatch(route, pathClick));
   if (htmlUrlRoute) return toTarget(htmlUrlRoute, "html", language);
 
-  const videoRoutes = data.config["routes-video"] ?? [];
+  const videoRoutes = data.config.routesVideo ?? [];
   const videoPathTarget = findByPath(videoRoutes, pathClick, { language, contentType: "video" });
   if (videoPathTarget) return videoPathTarget;
   const videoUrlRoute = videoRoutes.find((route) => routeHasVideoMatch(route, pathClick));
   if (videoUrlRoute) return toTarget(videoUrlRoute, "video", language);
 
-  const audioRoutes = data.config["routes-audio"] ?? [];
+  const audioRoutes = data.config.routesAudio ?? [];
   const audioPathTarget = findByPath(audioRoutes, pathClick, { language, contentType: "audio" });
   if (audioPathTarget) return audioPathTarget;
   const audioUrlRoute = audioRoutes.find((route) => routeHasAudioMatch(route, pathClick));
   if (audioUrlRoute) return toTarget(audioUrlRoute, "audio", language);
 
-  const pdfRoute = data.config["routes-pdf"]?.find((route) => Object.values(route.pdf?.pathPdf ?? {}).includes(pathClick));
+  const pdfRoute = data.config.routesPdf?.find((route) => Object.values(route.pdf?.pathPdf ?? {}).includes(pathClick));
   if (pdfRoute) return toTarget(pdfRoute, "pdf", language);
   const entry = data.pathToPageMap?.[pathClick];
   const loadedPdf = entry?.contentType === "pdf" ? data.pages[entry.pageIndex]?.pdf : undefined;

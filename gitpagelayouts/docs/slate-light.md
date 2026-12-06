@@ -41,7 +41,7 @@ Professional slate light theme with neutral tones
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "slate-light" } }
+{ "site": { "defaultTheme": "slate-light" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=slate-light`.

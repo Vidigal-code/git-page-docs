@@ -41,7 +41,7 @@ Charcoal canvas glowing with warm ember orange
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "ember-dark" } }
+{ "site": { "defaultTheme": "ember-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=ember-dark`.

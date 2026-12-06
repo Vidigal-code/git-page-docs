@@ -41,7 +41,7 @@ Minimal light theme with lime accent and clean surfaces
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "mono-light" } }
+{ "site": { "defaultTheme": "mono-light" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=mono-light`.

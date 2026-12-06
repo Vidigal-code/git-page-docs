@@ -4,9 +4,9 @@ This guide builds a small multilingual documentation site with two Markdown page
 
 ## 1. Generate and inspect the scaffold
 
-The scaffold includes versions 0.0.36, 0.0.35, 0.0.34, 0.0.33, 0.0.32, 0.0.31, 0.0.30, 0.0.29, 0.0.28, 0.0.27, 0.0.26, 0.0.25, 0.0.24, 0.0.23, 0.0.22, 0.0.21, 0.0.20, 0.0.19, 0.0.18, 0.0.17, 0.0.16, 0.0.15, 0.0.14, 0.0.13, 0.0.12, 0.0.11, 0.0.10 and 0.0.9 in the version selector, newest first. All versions contain the current examples; the package version is 0.0.36. Their paths and version badges are generated for the selected documentation version. Older existing version folders are not deleted.
+The scaffold includes versions 0.0.37, 0.0.36, 0.0.35, 0.0.34, 0.0.33, 0.0.32, 0.0.31, 0.0.30, 0.0.29, 0.0.28, 0.0.27, 0.0.26, 0.0.25, 0.0.24, 0.0.23, 0.0.22, 0.0.21, 0.0.20, 0.0.19, 0.0.18, 0.0.17, 0.0.16, 0.0.15, 0.0.14, 0.0.13, 0.0.12, 0.0.11, 0.0.10 and 0.0.9 in the version selector, newest first. All versions contain the current examples; the package version is 0.0.37. Their paths and version badges are generated for the selected documentation version. Older existing version folders are not deleted.
 
-Run `npx --yes @gitpagedocs/cli@0.0.36 --no-interactive --owner YOUR_USER --repo YOUR_REPOSITORY` in a new project directory. In this source repository, `node cli/index.mjs` runs the checked-out version. Generation writes configuration and documentation; it does not start the Next.js viewer.
+Run `npx --yes @gitpagedocs/cli@0.0.37 --no-interactive --owner YOUR_USER --repo YOUR_REPOSITORY` in a new project directory. In this source repository, `node cli/index.mjs` runs the checked-out version. Generation writes configuration and documentation; it does not start the Next.js viewer.
 
 Use the following complete JSON as a minimal root-config example in `gitpagedocs/config.json`. For an existing site, merge the relevant fields and preserve its repository identity, deployment settings, themes and other versions.
 
@@ -21,9 +21,8 @@ Use the following complete JSON as a minimal root-config example in `gitpagedocs
       "es": true
     },
     "nestedMenusEnabled": true,
-    "ActiveNavigation": true,
-    "RouteGuide": true,
-    "FocusMode": true,
+    "activeNavigation": true,
+    "routeGuide": true,
     "focusMode": {
       "copyEnabled": true,
       "downloadEnabled": true,
@@ -37,31 +36,31 @@ Use the following complete JSON as a minimal root-config example in `gitpagedocs
         "colorDark": "currentColor",
         "colorLight": "currentColor"
       },
-      "LanguageSelector": {
+      "languageSelector": {
         "tag": "SiGoogletranslate"
       },
-      "ThemeSelector": {
+      "themeSelector": {
         "tag": "LuPencil"
       },
-      "VersionSelector": {
+      "versionSelector": {
         "tag": "LuGitBranch"
       },
-      "FocusMode": {
+      "focusMode": {
         "tag": "LuScanEye"
       },
-      "QuickNavigation": {
+      "quickNavigation": {
         "tag": "LuSearch"
       },
-      "PdfDownload": {
+      "pdfDownload": {
         "tag": "LuDownload"
       },
-      "PdfOpenInNewTab": {
+      "pdfOpenInNewTab": {
         "tag": "LuExternalLink"
       },
-      "DocumentPrevious": {
+      "documentPrevious": {
         "tag": "LuChevronLeft"
       },
-      "DocumentNext": {
+      "documentNext": {
         "tag": "LuChevronRight"
       }
     },
@@ -72,7 +71,7 @@ Use the following complete JSON as a minimal root-config example in `gitpagedocs
       "openInNewTabEnabled": true
     }
   },
-  "VersionControl": {
+  "versionControl": {
     "versions": [
       {
         "id": "0.0.34",
@@ -87,14 +86,14 @@ The nine entries inherit the common icon presentation from `icons.defaults`. To 
 
 ## 2. Create the version configuration
 
-Save the next complete JSON document at the version-config path shown above. A menu category has a title and `submenus`; a leaf has a localized `path-click`. Categories do not need a route. Markdown leaves point to actual Markdown paths rather than `page:<id>` aliases.
+Save the next complete JSON document at the version-config path shown above. A menu category has a title and `submenus`; a leaf has a localized `pathClick`. Categories do not need a route. Markdown leaves point to actual Markdown paths rather than `page:<id>` aliases.
 
 ```json
 {
   "routeDefaults": {
-    "RouteGuide": true
+    "routeGuide": true
   },
-  "routes-md": [
+  "routesMd": [
     {
       "id": 101,
       "title": {
@@ -122,7 +121,7 @@ Save the next complete JSON document at the version-config path shown above. A m
       }
     }
   ],
-  "menus-header-md": [
+  "menusHeaderMd": [
     {
       "id": 3100,
       "en": {
@@ -151,30 +150,30 @@ Save the next complete JSON document at the version-config path shown above. A m
               "id": 101,
               "en": {
                 "title": "Start",
-                "path-click": "gitpagedocs/docs/versions/0.0.34/en/start.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/start.md"
               },
               "pt": {
                 "title": "Início",
-                "path-click": "gitpagedocs/docs/versions/0.0.34/pt/start.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/start.md"
               },
               "es": {
                 "title": "Inicio",
-                "path-click": "gitpagedocs/docs/versions/0.0.34/es/start.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/start.md"
               }
             },
             {
               "id": 102,
               "en": {
                 "title": "Next steps",
-                "path-click": "gitpagedocs/docs/versions/0.0.34/en/next-steps.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/next-steps.md"
               },
               "pt": {
                 "title": "Próximos passos",
-                "path-click": "gitpagedocs/docs/versions/0.0.34/pt/next-steps.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/next-steps.md"
               },
               "es": {
                 "title": "Próximos pasos",
-                "path-click": "gitpagedocs/docs/versions/0.0.34/es/next-steps.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/next-steps.md"
               }
             }
           ]
@@ -191,11 +190,11 @@ Create `start.md` and `next-steps.md` in each of the version's `en`, `pt` and `e
 
 With `nestedMenusEnabled: true`, readers expand Guides → Getting started → page. Setting it to `false` exposes the same destinations as a flat menu. Add further `submenus` recursively when the content justifies it; there is no fixed configured depth limit. Keep sibling identities distinct and avoid repeating the same destination merely to make the tree deeper.
 
-Breadcrumbs use `site.RouteGuide`, then version `routeDefaults.RouteGuide`, then the individual route. The most specific explicit value wins. The separate outline uses `RouteguideBrand` and `RouteGuideTags`; set `["h1", "h2", "h3"]` on a Markdown route to index its first three heading levels, as in the official documentation. See [Configure the document guide](route-guide.md) for other tags and explicit markers. Footer previous/next arrows follow available menu destinations and center the active item in an unlocked desktop or mobile menu; `ActiveNavigation` controls quick navigation and Ctrl+K.
+Breadcrumbs use `site.routeGuide`, then version `routeDefaults.routeGuide`, then the individual route. The most specific explicit value wins. The separate outline uses `routeGuideBrand` and `routeGuideTags`; set `["h1", "h2", "h3"]` on a Markdown route to index its first three heading levels, as in the official documentation. See [Configure the document guide](route-guide.md) for other tags and explicit markers. Footer previous/next arrows follow available menu destinations and center the active item in an unlocked desktop or mobile menu; `activeNavigation` controls quick navigation and Ctrl+K.
 
 ## 4. Add media and verify the result
 
-Use the PDF documents reference to add `routes-pdf` and `menus-header-pdf`; its `page:23` example points to the bundled English file. Preview, download and new-tab controls are independent of their icon appearance. External PDF files need CORS for all three actions; local repository PDFs under `gitpagedocs/` are staged during Next.js dev/build.
+Use the PDF documents reference to add `routesPdf` and `menusHeaderPdf`; its `page:23` example points to the bundled English file. Preview, download and new-tab controls are independent of their icon appearance. External PDF files need CORS for all three actions; local repository PDFs under `gitpagedocs/` are staged during Next.js dev/build.
 
 Check every language, expand all menu groups and follow each leaf. Try direct page URLs, text/icon overrides, focus first/previous/next/last controls and the disabled navigation boundaries. Inspect the generated version config when a label works but a destination does not. Commit the reviewed configuration together with all referenced documents and assets.
 

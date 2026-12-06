@@ -125,7 +125,7 @@ export function useBuildDocsControlsConfig({
 
   return useMemo(
     () => ({
-      fallbackProjectLink: trimToUndefined(data.activeVersion?.ProjectLink) || trimToUndefined(site.ProjectLink),
+      fallbackProjectLink: trimToUndefined(data.activeVersion?.projectLink) || trimToUndefined(site.projectLink),
       projectLabel: getLabel(site, language, { key: "projectLabel", fallback: "Project" }),
       useReactProjectLinkIcon: Boolean(site.IconProjectLinkReactIcones),
       projectLinkReactIconTag: site.IconProjectLinkReactIconesTag || DEFAULT_ICON_TAGS.projectLink,
@@ -154,8 +154,8 @@ export function useBuildDocsControlsConfig({
       infoIconImgHeight: coerceIconSize(site.IconInfoHeaderMenuImgHeight),
       previewIconImgWidth: coerceIconSize(site.IconPreviewProjectLinkImgWidth),
       previewIconImgHeight: coerceIconSize(site.IconPreviewProjectLinkImgHeight),
-      showInfoButton: Boolean(trimToUndefined(data.activeVersion?.UpdateDate)),
-      updateDate: trimToUndefined(data.activeVersion?.UpdateDate) ?? "",
+      showInfoButton: Boolean(trimToUndefined(data.activeVersion?.updateDate)),
+      updateDate: trimToUndefined(data.activeVersion?.updateDate) ?? "",
       lastUpdateLabel: getLabel(site, language, { key: "lastUpdateVersionLabel", fallback: "Last update version" }),
       useReactInfoIcon: Boolean(site.IconInfoHeaderMenuReactIcones),
       infoIconTag: site.IconInfoHeaderMenuReactIconesTag || DEFAULT_ICON_TAGS.info,
@@ -169,8 +169,8 @@ export function useBuildDocsControlsConfig({
         [site.IconInfoHeaderMenuDarkImg, site.IconInfoHeaderMenuHeaderDark],
         [site.IconInfoHeaderMenuLightImg, site.IconInfoHeaderMenuLight],
       ),
-      showPreviewButton: Boolean(trimToUndefined(data.activeVersion?.PreviewProject)),
-      previewProjectUrl: trimToUndefined(data.activeVersion?.PreviewProject) ?? "",
+      showPreviewButton: Boolean(trimToUndefined(data.activeVersion?.previewProject)),
+      previewProjectUrl: trimToUndefined(data.activeVersion?.previewProject) ?? "",
       useReactPreviewIcon: Boolean(site.IconPreviewProjectLinkReactIcones),
       previewIconTag: site.IconPreviewProjectLinkReactIconesTag || DEFAULT_ICON_TAGS.preview,
       previewIconStyle: getReactIconStyle(mode, {
@@ -185,10 +185,10 @@ export function useBuildDocsControlsConfig({
       ),
       // Focus mode paginates the page's markdown, so it stays hidden on routes
       // that have none (source-viewer, media-only, untranslated document).
-      focusModeEnabled: Boolean(site.FocusMode) && pageHasMarkdown,
+      focusModeEnabled: Boolean(site.focusMode?.enabled) && pageHasMarkdown,
       focusModeLabel: getLabel(site, language, { key: "focusMode", fallback: "Focus mode" }),
       focusModeIcon: resolveControlIcon(site, { name: "FocusMode", mode }),
-      activeNavigation: Boolean(site.ActiveNavigation),
+      activeNavigation: Boolean(site.activeNavigation),
       quickNavLabel: getLabel(site, language, { key: "quickNavigation", fallback: "Ctrl+K" }),
       quickNavigationIcon: resolveControlIcon(site, { name: "QuickNavigation", mode }),
       showVersionSelector: data.availableVersions.length > 1,
@@ -206,7 +206,7 @@ export function useBuildDocsControlsConfig({
         close: getLabel(site, language, { key: "menuClose", fallback: "Close" }),
       },
       languageSelectorIcon: resolveControlIcon(site, { name: "LanguageSelector", mode }),
-      hideThemeSelector: Boolean(site.HideThemeSelector),
+      hideThemeSelector: Boolean(site.hideThemeSelector),
       themeSelectorIcon: resolveControlIcon(site, { name: "ThemeSelector", mode }),
       activeThemeId,
       layouts: data.layoutsConfig.layouts,

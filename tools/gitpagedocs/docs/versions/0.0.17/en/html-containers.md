@@ -4,7 +4,7 @@ An HTML route displays a local document or an external web page inside an iframe
 
 ## Configure a local HTML route
 
-Add this route to the version configuration's existing `routes-html` array. Keep other routes and give each destination a distinct ID. Create each referenced file as UTF-8 HTML, or generate the bundled example with the CLI.
+Add this route to the version configuration's existing `routesHtml` array. Keep other routes and give each destination a distinct ID. Create each referenced file as UTF-8 HTML, or generate the bundled example with the CLI.
 
 ```json
 {
@@ -32,7 +32,7 @@ Add this route to the version configuration's existing `routes-html` array. Keep
 }
 ```
 
-Add a localized item in `menus-header-html`. Each `path-click` must match its language's route path, such as `gitpagedocs/docs/versions/0.0.17/en/doom.html`; do not substitute `page:29` for this local HTML path. Menu labels do not create routes. HTML uses the same recursive `submenus` structure as other menus.
+Add a localized item in `menusHeaderHtml`. Each `pathClick` must match its language's route path, such as `gitpagedocs/docs/versions/0.0.17/en/doom.html`; do not substitute `page:29` for this local HTML path. Menu labels do not create routes. HTML uses the same recursive `submenus` structure as other menus.
 
 ## Size, content and external URLs
 

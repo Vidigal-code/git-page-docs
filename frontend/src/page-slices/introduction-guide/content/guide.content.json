@@ -143,9 +143,9 @@
         {
           "type": "paragraph",
           "text": {
-            "en": "config.json has two top-level sections. site holds the chrome (name, defaultLanguage, theme defaults, header icons, AiChatEnabled, docsAccess). VersionControl lists the documentation versions.",
-            "pt": "O config.json tem duas seções no topo. site contém a aparência (name, defaultLanguage, temas padrão, ícones do cabeçalho, AiChatEnabled, docsAccess). VersionControl lista as versões da documentação.",
-            "es": "config.json tiene dos secciones de nivel superior. site contiene la apariencia (name, defaultLanguage, temas por defecto, iconos de cabecera, AiChatEnabled, docsAccess). VersionControl lista las versiones de la documentación."
+            "en": "config.json has two top-level sections. site holds the chrome (name, defaultLanguage, theme defaults, header icons, aiChatEnabled, docsAccess). versionControl lists the documentation versions.",
+            "pt": "O config.json tem duas seções no topo. site contém a aparência (name, defaultLanguage, temas padrão, ícones do cabeçalho, aiChatEnabled, docsAccess). versionControl lista as versões da documentação.",
+            "es": "config.json tiene dos secciones de nivel superior. site contiene la apariencia (name, defaultLanguage, temas por defecto, iconos de cabecera, aiChatEnabled, docsAccess). versionControl lista las versiones de la documentación."
           }
         },
         {
@@ -160,10 +160,10 @@
           "type": "table",
           "headers": { "en": ["Content type", "Config key"], "pt": ["Tipo de conteúdo", "Chave de config"], "es": ["Tipo de contenido", "Clave de config"] },
           "rows": [
-            [{ "en": "Markdown", "pt": "Markdown", "es": "Markdown" }, "routes-md"],
-            [{ "en": "HTML / source-viewer or external url", "pt": "HTML / source-viewer ou url externa", "es": "HTML / source-viewer o url externa" }, "routes-html"],
-            [{ "en": "Video", "pt": "Vídeo", "es": "Vídeo" }, "routes-video"],
-            [{ "en": "Audio", "pt": "Áudio", "es": "Audio" }, "routes-audio"]
+            [{ "en": "Markdown", "pt": "Markdown", "es": "Markdown" }, "routesMd"],
+            [{ "en": "HTML / source-viewer or external url", "pt": "HTML / source-viewer ou url externa", "es": "HTML / source-viewer o url externa" }, "routesHtml"],
+            [{ "en": "Video", "pt": "Vídeo", "es": "Vídeo" }, "routesVideo"],
+            [{ "en": "Audio", "pt": "Áudio", "es": "Audio" }, "routesAudio"]
           ]
         },
         {
@@ -191,9 +191,9 @@
         {
           "type": "paragraph",
           "text": {
-            "en": "Each theme is a JSON template (colors, typography, component tokens) turned into CSS variables at runtime. Pick a default with site.ThemeDefault and site.ThemeModeDefault; visitors can switch theme and light/dark mode from the header.",
-            "pt": "Cada tema é um template JSON (cores, tipografia, tokens de componentes) convertido em variáveis CSS em tempo real. Defina o padrão com site.ThemeDefault e site.ThemeModeDefault; o visitante troca tema e modo claro/escuro pelo cabeçalho.",
-            "es": "Cada tema es una plantilla JSON (colores, tipografía, tokens de componentes) convertida en variables CSS en tiempo real. Define el predeterminado con site.ThemeDefault y site.ThemeModeDefault; el visitante cambia tema y modo claro/oscuro desde la cabecera."
+            "en": "Each theme is a JSON template (colors, typography, component tokens) turned into CSS variables at runtime. Pick a default with site.defaultTheme and site.defaultThemeMode; visitors can switch theme and light/dark mode from the header.",
+            "pt": "Cada tema é um template JSON (cores, tipografia, tokens de componentes) convertido em variáveis CSS em tempo real. Defina o padrão com site.defaultTheme e site.defaultThemeMode; o visitante troca tema e modo claro/escuro pelo cabeçalho.",
+            "es": "Cada tema es una plantilla JSON (colores, tipografía, tokens de componentes) convertida en variables CSS en tiempo real. Define el predeterminado con site.defaultTheme y site.defaultThemeMode; el visitante cambia tema y modo claro/oscuro desde la cabecera."
           }
         },
         {
@@ -220,9 +220,9 @@
         {
           "type": "paragraph",
           "text": {
-            "en": "The docs ship an AI assistant in two surfaces: an in-docs chat drawer (enabled by site.AiChatEnabled) and a dedicated /ai console. Both share one core across 14 providers: OpenAI, Anthropic, Gemini, OpenRouter, Ollama, Azure OpenAI, Mistral, DeepSeek, Cohere, Groq, xAI, Together, Fireworks and Perplexity.",
-            "pt": "As docs trazem um assistente de IA em duas superfícies: um drawer de chat embutido (ativado por site.AiChatEnabled) e um console /ai dedicado. Ambos compartilham um núcleo com 14 provedores: OpenAI, Anthropic, Gemini, OpenRouter, Ollama, Azure OpenAI, Mistral, DeepSeek, Cohere, Groq, xAI, Together, Fireworks e Perplexity.",
-            "es": "Las docs incluyen un asistente de IA en dos superficies: un drawer de chat integrado (activado por site.AiChatEnabled) y una consola /ai dedicada. Ambos comparten un núcleo con 14 proveedores: OpenAI, Anthropic, Gemini, OpenRouter, Ollama, Azure OpenAI, Mistral, DeepSeek, Cohere, Groq, xAI, Together, Fireworks y Perplexity."
+            "en": "The docs ship an AI assistant in two surfaces: an in-docs chat drawer (enabled by site.aiChatEnabled) and a dedicated /ai console. Both share one core across 14 providers: OpenAI, Anthropic, Gemini, OpenRouter, Ollama, Azure OpenAI, Mistral, DeepSeek, Cohere, Groq, xAI, Together, Fireworks and Perplexity.",
+            "pt": "As docs trazem um assistente de IA em duas superfícies: um drawer de chat embutido (ativado por site.aiChatEnabled) e um console /ai dedicado. Ambos compartilham um núcleo com 14 provedores: OpenAI, Anthropic, Gemini, OpenRouter, Ollama, Azure OpenAI, Mistral, DeepSeek, Cohere, Groq, xAI, Together, Fireworks e Perplexity.",
+            "es": "Las docs incluyen un asistente de IA en dos superficies: un drawer de chat integrado (activado por site.aiChatEnabled) y una consola /ai dedicada. Ambos comparten un núcleo con 14 proveedores: OpenAI, Anthropic, Gemini, OpenRouter, Ollama, Azure OpenAI, Mistral, DeepSeek, Cohere, Groq, xAI, Together, Fireworks y Perplexity."
           }
         },
         {

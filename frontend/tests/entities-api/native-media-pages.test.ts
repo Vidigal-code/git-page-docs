@@ -29,8 +29,8 @@ it("resolves remote native media against the source repository without fetching 
   const videoPath = "gitpagedocs/docs/en/example.mp4";
   const fetch = stubRepoFetch({
     "author/manual/gitpagedocs/config.json": minimalConfig({
-      "routes-video": [{ id: 1, video: { videoType: { en: "mp4" }, pathVideo: { en: videoPath } } }],
-      "routes-audio": [{ id: 2, audio: { audioType: { en: "wav" }, pathAudio: { en: audioPath } } }],
+      routesVideo: [{ id: 1, video: { videoType: { en: "mp4" }, pathVideo: { en: videoPath } } }],
+      routesAudio: [{ id: 2, audio: { audioType: { en: "wav" }, pathAudio: { en: audioPath } } }],
     }),
   });
   const data = await loadRemoteDocsData("author", "manual");

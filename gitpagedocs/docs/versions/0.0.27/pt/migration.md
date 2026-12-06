@@ -18,11 +18,13 @@ O último comando retorna código 1 quando existem diferenças; isso é esperado
 
 ## Combine as configurações com cuidado
 
-Preserve a identidade do site, as opções de publicação e as entradas de `VersionControl.versions` em `gitpagedocs/config.json`. Cada versão aponta para seu próprio `docs/versions/<version>/config.json`; mantenha os arquivos, IDs de documentos, caminhos de rotas e destinos de menus consistentes. Conserve as versões históricas necessárias aos links existentes. Arrays de rotas são conteúdo e não padrões reconstruídos pelo visualizador.
+Preserve a identidade do site, as opções de publicação e as entradas de `versionControl.versions` em `gitpagedocs/config.json`. Cada versão aponta para seu próprio `docs/versions/<version>/config.json`; mantenha os arquivos, IDs de documentos, caminhos de rotas e destinos de menus consistentes. Conserve as versões históricas necessárias aos links existentes. Arrays de rotas são conteúdo e não padrões reconstruídos pelo visualizador.
 
 Copie somente as novas opções desejadas. O `routeDefaults` da versão fornece configurações comuns; um campo explícito na rota prevalece sobre esse padrão. Preserve Markdown, PDFs e os pacotes `gitpagedocs/langs/<idioma>.json` de cada idioma. A opção `site.languages` habilita idiomas na interface, mas não cria traduções dos documentos.
 
-O formato compacto `site.icons.defaults` compartilha valores entre ícones, e cada entrada pode sobrescrevê-los. Campos planos `Icon*ReactIcones` existentes prevalecem sobre as entradas compactas. Remova duplicatas conflitantes apenas depois de confirmar o efeito desejado. Na versão 0.0.10, LanguageSelector, ThemeSelector, FocusMode, QuickNavigation, PdfDownload, PdfOpenInNewTab, DocumentPrevious e DocumentNext usam ícones por padrão; defina `reactIcon: false` na entrada para manter texto.
+Desde a versão 0.0.37, todas as chaves de configuração usam camelCase: `versionControl`, `routesMd`, `menusHeaderMd`, `pathClick`, `site.defaultTheme`, `site.focusMode.enabled`, `routeGuideBrand` e `site.icons.<controle>`. As chaves de versões anteriores (`VersionControl`, `routes-md`, `path-click`, `ThemeDefault`) não são mais lidas. Um site que ainda as utiliza exibe uma página de erro que informa o arquivo e cada chave desatualizada com o nome atual. Gere a documentação novamente com a CLI atual, ou renomeie as chaves, e publique-a.
+
+O formato compacto `site.icons.defaults` compartilha valores entre ícones, e cada entrada pode sobrescrevê-los. Campos planos `Icon*ReactIcones` de versões anteriores não são mais lidos; mova seus valores para as entradas compactas. Na versão 0.0.10, languageSelector, themeSelector, focusMode, quickNavigation, pdfDownload, pdfOpenInNewTab, documentPrevious e documentNext usam ícones por padrão; defina `reactIcon: false` na entrada para manter texto.
 
 A abertura de PDF agora busca bytes validados e abre um Blob `application/pdf` em nova guia. Servidores externos precisam permitir CORS mesmo com a prévia desativada. Revise separadamente as três ações de PDF, teste a permissão de popups e preserve as mensagens traduzidas. As preferências do navegador para PDFs continuam valendo.
 

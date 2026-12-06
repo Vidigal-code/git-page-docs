@@ -39,11 +39,11 @@ function frame(id, title) {
 export function buildPaginatedRoutes(versionId) {
   const base = `gitpagedocs/docs/versions/${versionId}`;
   return {
-    "routes-md": [{
+    routesMd: [{
       ...frame(51, { en: "Paginated Markdown", pt: "Markdown paginado", es: "Markdown paginado" }),
       path: localizedPath(base, "pagination-first.md"),
-      RouteguideBrand: true,
-      RouteGuideTags: [...DEFAULT_MARKDOWN_GUIDE_TAGS],
+      routeGuideBrand: true,
+      routeGuideTags: [...DEFAULT_MARKDOWN_GUIDE_TAGS],
       markdownMarkers: { items: [{
         id: "reading-target",
         text: { en: "This highlighted sentence is a navigation target.", pt: "Esta frase realçada é um destino de navegação.", es: "Esta frase resaltada es un destino de navegación." },
@@ -55,19 +55,19 @@ export function buildPaginatedRoutes(versionId) {
         { routeId: 13, title: { en: "Lesson 3: configuration", pt: "Lição 3: configuração", es: "Lección 3: configuración" } },
       ] },
     }],
-    "routes-html": [
+    routesHtml: [
       { ...frame(52, { en: "HTML: first file", pt: "HTML: primeiro arquivo", es: "HTML: primer archivo" }), path: localizedPath(base, "pagination-first.html"), pagination: { items: [{ routeId: 52 }, { routeId: 62 }] } },
       { ...frame(62, { en: "HTML: second file", pt: "HTML: segundo arquivo", es: "HTML: segundo archivo" }), path: localizedPath(base, "pagination-second.html") },
     ],
-    "routes-video": [
+    routesVideo: [
       { ...frame(53, { en: "Flower video: MP4", pt: "Vídeo de flores: MP4", es: "Vídeo de flores: MP4" }), video: { pathVideo: sharedPath(`${VIDEO_EXAMPLE_ROOT}/flower.mp4`), videoType: sharedPath("mp4") }, pagination: { items: [{ routeId: 53 }, { routeId: 63 }] } },
       { ...frame(63, { en: "Flower video: WebM", pt: "Vídeo de flores: WebM", es: "Vídeo de flores: WebM" }), video: { pathVideo: sharedPath(`${VIDEO_EXAMPLE_ROOT}/flower.webm`), videoType: sharedPath("webm") } },
     ],
-    "routes-audio": [
+    routesAudio: [
       { ...frame(54, { en: "Low tone", pt: "Tom grave", es: "Tono grave" }), audio: { pathAudio: sharedPath(`${base}/en/pagination-low.wav`), audioType: sharedPath("wav") }, pagination: { items: [{ routeId: 54 }, { routeId: 64 }] } },
       { ...frame(64, { en: "High tone", pt: "Tom agudo", es: "Tono agudo" }), audio: { pathAudio: sharedPath(`${base}/en/pagination-high.wav`), audioType: sharedPath("wav") } },
     ],
-    "routes-pdf": [{
+    routesPdf: [{
       ...frame(55, { en: "Pagination quick reference", pt: "Referência rápida de paginação", es: "Referencia rápida de paginación" }),
       pdf: { pathPdf: sharedPath(`${base}/en/pagination-reference.pdf`) },
       pagination: { items: [

@@ -22,7 +22,7 @@ const ALPHA_TEMPLATE = {
 };
 
 function baseSite(overrides: Record<string, unknown> = {}) {
-  return { name: "Local", defaultLanguage: "en", rendering: "", ThemeDefault: "alpha", HideThemeSelector: false, ...overrides };
+  return { name: "Local", defaultLanguage: "en", rendering: "", defaultTheme: "alpha", hideThemeSelector: false, ...overrides };
 }
 
 let workspace: TempWorkspace;
@@ -46,9 +46,9 @@ describe("loadDocsData on a local workspace", () => {
     workspace.write("gitpagedocs/config.json", {
       site: baseSite({ docsVersion: "v1" }),
       routes: [],
-      "menus-header": [{ id: 1, en: { title: "Root", "path-click": "docs/en/root.md" } }],
-      "routes-md": [{ id: 1, path: { en: "docs/en/root.md" } }],
-      VersionControl: {
+      menusHeader: [{ id: 1, en: { title: "Root", pathClick: "docs/en/root.md" } }],
+      routesMd: [{ id: 1, path: { en: "docs/en/root.md" } }],
+      versionControl: {
         versions: [
           { id: "v1", path: "docs/v1/config.json" },
           { id: "v1", path: "docs/v1/duplicate.json" },
@@ -58,8 +58,8 @@ describe("loadDocsData on a local workspace", () => {
     });
     workspace.write("docs/en/root.md", "# Root");
     workspace.write("docs/v1/config.json", {
-      "routes-md": [{ id: 2, path: { en: "docs/v1/en/b.md", pt: "docs/v1/pt/b.md" } }],
-      "menus-header-md": [{ id: 2, en: { title: "B", "path-click": "docs/v1/en/b.md" } }],
+      routesMd: [{ id: 2, path: { en: "docs/v1/en/b.md", pt: "docs/v1/pt/b.md" } }],
+      menusHeaderMd: [{ id: 2, en: { title: "B", pathClick: "docs/v1/en/b.md" } }],
     });
     workspace.write("docs/v1/en/b.md", "# B en");
     workspace.write("docs/v1/pt/b.md", "# B pt");
@@ -70,7 +70,7 @@ describe("loadDocsData on a local workspace", () => {
   function writeOfficialLayoutWorkspace(): ReturnType<typeof vi.fn> {
     writeVersionedWorkspace();
     workspace.write("gitpagedocs/config.json", {
-      site: baseSite({ layoutsConfigPathOficial: true }),
+      site: baseSite({ layoutsConfigPathOfficial: true }),
       routes: [],
     });
     return stubRepoFetch({
@@ -91,7 +91,7 @@ describe("loadDocsData on a local workspace", () => {
     expect(data.layoutsConfig.layouts.map(({ id }) => id)).toEqual(["alpha"]);
     expect(data.themes.alpha).toEqual(ALPHA_TEMPLATE);
     expect(fetchSpy).not.toHaveBeenCalled();
-    expect(data.config.site.layoutsConfigPathOficial).toBe(true);
+    expect(data.config.site.layoutsConfigPathOfficial).toBe(true);
   });
 
   it.each([
@@ -127,7 +127,7 @@ describe("loadDocsData on a local workspace", () => {
     });
     expect(data.availableLanguages).toEqual(["en", "pt"]);
     expect(data.config.routes).toEqual([{ id: 2, path: { en: "docs/v1/en/b.md", pt: "docs/v1/pt/b.md" } }]);
-    expect(data.config["menus-header"]?.[0]?.id).toBe(2);
+    expect(data.config.menusHeader?.[0]?.id).toBe(2);
     expect(data.config.site.name).toBe("Local");
     expect(data.config.site.langmenu.en.menuOpen).toBe("Menu");
     expect(data.layoutsConfig.layouts.map((l) => l.id)).toEqual(["alpha"]);
@@ -146,7 +146,7 @@ describe("loadDocsData on a local workspace", () => {
     expect(data.activeVersionId).toBe("v2");
     expect(data.pages.map((p) => p.id)).toEqual([1]);
     expect(data.docs[0].markdownByLanguage.en).toBe('<h1 id="root">Root</h1>\n');
-    expect(data.config["menus-header"]?.[0]?.id).toBe(1);
+    expect(data.config.menusHeader?.[0]?.id).toBe(1);
     expect(data.availableLanguages).toEqual(["en"]);
   });
 
@@ -161,9 +161,9 @@ describe("loadDocsData on a local workspace", () => {
     workspace.write("gitpagedocs/config.json", {
       site: baseSite({ docsVersion: "v1" }),
       routes: [],
-      VersionControl: { versions: [activeVersion] },
+      versionControl: { versions: [activeVersion] },
     });
-    workspace.write("docs/v1/config.json", { "routes-md": [{ id: 1, path: { en: "docs/en/start.md" } }] });
+    workspace.write("docs/v1/config.json", { routesMd: [{ id: 1, path: { en: "docs/en/start.md" } }] });
     workspace.write("docs/en/start.md", "# Start");
     stubRepoFetch({});
 
@@ -188,7 +188,7 @@ describe("loadDocsData on a local workspace", () => {
     workspace.write("gitpagedocs/config.json", {
       site: baseSite({ languages: { en: true, pt: false } }),
       routes: [{ id: 1, path: { en: "docs/en/a.md", pt: "docs/pt/a.md" } }],
-      "menus-header": [],
+      menusHeader: [],
     });
     workspace.write("gitpagedocs/langs/en.json", { langmenu: { menuOpen: "Bundle EN" } });
     workspace.write("docs/en/a.md", "# A");
@@ -211,7 +211,7 @@ describe("loadDocsData with repository search enabled", () => {
     workspace.write("gitpagedocs/config.json", {
       site: baseSite(),
       routes: [{ id: 1, path: { en: "docs/en/a.md" } }],
-      "menus-header": [],
+      menusHeader: [],
     });
     workspace.write("docs/en/a.md", "# A");
   });
@@ -234,8 +234,8 @@ describe("loadDocsData with repository search enabled", () => {
       "o/r/gitpagedocs/config.json": {
         site: baseSite({ name: "Remote" }),
         routes: [],
-        "menus-header": [],
-        "routes-md": [{ id: 5, path: { en: "docs/en/r.md" } }],
+        menusHeader: [],
+        routesMd: [{ id: 5, path: { en: "docs/en/r.md" } }],
       },
       "o/r/docs/en/r.md": "# R",
     });
@@ -258,5 +258,68 @@ describe("loadDocsData with repository search enabled", () => {
     expect(data.pages).toEqual([]);
     expect(data.config.site.name).toBe("Local");
     expect(data.layoutsConfig.layouts[0].id).toBe(FALLBACK_ID);
+  });
+});
+
+describe("loadDocsData with a configuration in an outdated format", () => {
+  it("reports the root configuration and renders no documentation", async () => {
+    workspace.write("gitpagedocs/config.json", {
+      site: baseSite({ ThemeDefault: "alpha" }),
+      "routes-md": [{ id: 1, path: { en: "docs/en/root.md" } }],
+      VersionControl: { versions: [{ id: "v1", path: "docs/v1/config.json" }] },
+    });
+    workspace.write("docs/en/root.md", "# Root");
+    stubRepoFetch({});
+
+    const data = await loadDocsData(undefined);
+
+    expect(data.configError).toEqual({
+      kind: "outdatedFormat",
+      file: "gitpagedocs/config.json",
+      keys: [
+        { path: "site.ThemeDefault", replacement: "site.defaultTheme" },
+        { path: "routes-md", replacement: "routesMd" },
+        { path: "VersionControl", replacement: "versionControl" },
+      ],
+    });
+    expect(data.pages).toEqual([]);
+    expect(data.config.site.langmenu.pt.configErrorTitle).toBe("Não foi possível renderizar a documentação");
+  });
+
+  it("reports the configuration of the active version", async () => {
+    workspace.write("gitpagedocs/config.json", {
+      site: baseSite(),
+      versionControl: { versions: [{ id: "v1", path: "docs/v1/config.json" }] },
+    });
+    workspace.write("docs/v1/config.json", {
+      "routes-md": [{ id: 2, path: { en: "docs/v1/en/b.md" }, RouteguideBrand: true }],
+      "menus-header-md": [{ id: 2, en: { title: "B", "path-click": "docs/v1/en/b.md" } }],
+    });
+    stubRepoFetch({});
+
+    const data = await loadDocsData(undefined);
+
+    expect(data.configError?.file).toBe("docs/v1/config.json");
+    expect(data.configError?.keys.map((key) => key.path)).toEqual([
+      "routes-md",
+      "routes-md[].RouteguideBrand",
+      "menus-header-md",
+      "menus-header-md[].*.path-click",
+    ]);
+    expect(data.pages).toEqual([]);
+  });
+
+  it("reports nothing for a configuration in the current format", async () => {
+    workspace.write("gitpagedocs/config.json", {
+      site: baseSite(),
+      routesMd: [{ id: 1, path: { en: "docs/en/root.md" } }],
+    });
+    workspace.write("docs/en/root.md", "# Root");
+    stubRepoFetch({});
+
+    const data = await loadDocsData(undefined);
+
+    expect(data.configError).toBeUndefined();
+    expect(data.pages.map((page) => page.id)).toEqual([1]);
   });
 });

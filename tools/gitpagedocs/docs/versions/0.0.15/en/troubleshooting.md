@@ -12,7 +12,7 @@ For a custom mount, inspect `GITPAGEDOCS_PATH`, `GITPAGEDOCS_BASE_PATH` and the 
 
 ## Trace a document from configuration to bytes
 
-Follow `VersionControl.versions[*].path` to the version config, then the route's language-specific path. Check spelling and letter case against the tracked file; deployment hosts may distinguish case even when your workstation does not. A menu label does not create a route. Use a valid destination and check that its authorization rules allow the current reader.
+Follow `versionControl.versions[*].path` to the version config, then the route's language-specific path. Check spelling and letter case against the tracked file; deployment hosts may distinguish case even when your workstation does not. A menu label does not create a route. Use a valid destination and check that its authorization rules allow the current reader.
 
 Confirm `site.languages`, the UI bundle in `langs/` and the document language mapping separately. PDF paths have no automatic language fallback. Preserve UTF-8 in JSON and Markdown, including `site.name` and accented titles. Compare actual saved text with the browser and terminal output before diagnosing an encoding bug; fonts and display contexts can also differ. English filenames are a project convention, not a restriction on accents in content. Do not remove accents to hide corrupted bytes.
 

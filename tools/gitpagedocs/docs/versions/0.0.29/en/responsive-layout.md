@@ -11,11 +11,11 @@ The following fragment belongs inside `site` in `gitpagedocs/config.json`:
 ```json
 {
   "nestedMenusEnabled": true,
-  "RouteGuide": true,
-  "ActiveNavigation": true,
+  "routeGuide": true,
+  "activeNavigation": true,
   "documentNavigation": { "position": "center" },
-  "RouteguideBrandPositionDefault": "left",
-  "RouteguideBrandContainerTopDefault": false,
+  "routeGuideBrandPositionDefault": "left",
+  "routeGuideBrandContainerTopDefault": false,
   "backgroundEffects": {
     "enabled": true,
     "overrides": { "accessibility": { "showPauseButton": true } }
@@ -23,21 +23,21 @@ The following fragment belongs inside `site` in `gitpagedocs/config.json`:
 }
 ```
 
-`RouteGuide` keeps breadcrumbs available; `ActiveNavigation` enables quick navigation. These settings do not define a device breakpoint. The viewer handles its layout based on the available space. Use the mobile menu control to reach language, theme and animation actions when the header is collapsed.
+`RouteGuide` keeps breadcrumbs available; `activeNavigation` enables quick navigation. These settings do not define a device breakpoint. The viewer handles its layout based on the available space. Use the mobile menu control to reach language, theme and animation actions when the header is collapsed.
 
 ## Limit the outline deliberately
 
-For a long Markdown reference, index the main heading hierarchy instead of every paragraph. Add this fragment to the corresponding `routes-md` item:
+For a long Markdown reference, index the main heading hierarchy instead of every paragraph. Add this fragment to the corresponding `routesMd` item:
 
 ```json
 {
-  "RouteguideBrand": true,
-  "RouteGuideTags": ["h1", "h2", "h3"],
-  "RouteguideBrandPosition": "left"
+  "routeGuideBrand": true,
+  "routeGuideTags": ["h1", "h2", "h3"],
+  "routeGuideBrandPosition": "left"
 }
 ```
 
-Headings below the chosen levels remain visible in the document. If a particular document benefits from an outline above its content at all widths, set `RouteguideBrandContainerTop` to true on that route and test the resulting reading order. See [Configure the document guide](route-guide.md) for empty lists, legacy behavior, ID filters and explicit markers.
+Headings below the chosen levels remain visible in the document. If a particular document benefits from an outline above its content at all widths, set `routeGuideBrandContainerTop` to true on that route and test the resulting reading order. See [Configure the document guide](route-guide.md) for empty lists, legacy behavior, ID filters and explicit markers.
 
 ## Write content that can reflow
 

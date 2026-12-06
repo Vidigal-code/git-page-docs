@@ -47,14 +47,14 @@ export async function generateDocsStaticParams(): Promise<{ repo: string[] }[]> 
 
   try {
     const config = await loadRootConfig<{
-      VersionControl?: { versions?: { id: string }[] };
-      site?: { ProjectLink?: string };
+      versionControl?: { versions?: { id: string }[] };
+      site?: { projectLink?: string };
     }>();
-    versions = config?.VersionControl?.versions?.map((version) => version.id) ?? DEFAULT_VERSIONS;
+    versions = config?.versionControl?.versions?.map((version) => version.id) ?? DEFAULT_VERSIONS;
     addVersionPaths(versions);
 
-    if (config?.site?.ProjectLink) {
-      const fromProjectLink = parseOwnerRepoFromUrl(config.site.ProjectLink);
+    if (config?.site?.projectLink) {
+      const fromProjectLink = parseOwnerRepoFromUrl(config.site.projectLink);
       if (fromProjectLink.owner && fromProjectLink.repo) {
         addRepoWithVersions(fromProjectLink.owner, fromProjectLink.repo, versions);
       }

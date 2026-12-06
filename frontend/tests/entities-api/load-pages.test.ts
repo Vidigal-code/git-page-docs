@@ -95,13 +95,13 @@ describe("loadPages", () => {
   describe("source viewer routes", () => {
     it("requires source-viewer: true", async () => {
       const { pages } = await loadPages(
-        options({ sortedIds: [2], routesSourceViewer: [{ id: 2, "source-viewer-path": "src" }] }),
+        options({ sortedIds: [2], routesSourceViewer: [{ id: 2, sourceViewerPath: "src" }] }),
       );
       expect(pages[0].sourceViewer).toBeUndefined();
     });
 
-    it("uses a string source-viewer-path as is and indexes both keys", async () => {
-      const route: ContentTypeRouteConfig = { id: 2, "source-viewer": true, "source-viewer-path": "src/app" };
+    it("uses a string sourceViewerPath as is and indexes both keys", async () => {
+      const route: ContentTypeRouteConfig = { id: 2, sourceViewer: true, sourceViewerPath: "src/app" };
       const { pages, pathToPageMap } = await loadPages(options({ sortedIds: [2], routesSourceViewer: [route] }));
 
       expect(pages[0].sourceViewer).toEqual({ routeId: 2, config: route, sourceViewerPath: "src/app", fullscreenEnabled: false });
@@ -116,23 +116,23 @@ describe("loadPages", () => {
         options({
           sortedIds: [2],
           languages: ["pt", "en"],
-          routesSourceViewer: [{ id: 2, "source-viewer": true, "source-viewer-path": { en: "en-src", pt: "pt-src" }, fullscreenEnabled: true }],
+          routesSourceViewer: [{ id: 2, sourceViewer: true, sourceViewerPath: { en: "en-src", pt: "pt-src" }, fullscreenEnabled: true }],
         }),
       );
       expect(first.pages[0].sourceViewer?.sourceViewerPath).toBe("pt-src");
       expect(first.pages[0].sourceViewer?.fullscreenEnabled).toBe(true);
 
       const en = await loadPages(
-        options({ sortedIds: [2], languages: ["pt"], routesSourceViewer: [{ id: 2, "source-viewer": true, "source-viewer-path": { en: "en-src", es: "es-src" } }] }),
+        options({ sortedIds: [2], languages: ["pt"], routesSourceViewer: [{ id: 2, sourceViewer: true, sourceViewerPath: { en: "en-src", es: "es-src" } }] }),
       );
       expect(en.pages[0].sourceViewer?.sourceViewerPath).toBe("en-src");
 
       const any = await loadPages(
-        options({ sortedIds: [2], languages: ["pt"], routesSourceViewer: [{ id: 2, "source-viewer": true, "source-viewer-path": { es: "es-src" } }] }),
+        options({ sortedIds: [2], languages: ["pt"], routesSourceViewer: [{ id: 2, sourceViewer: true, sourceViewerPath: { es: "es-src" } }] }),
       );
       expect(any.pages[0].sourceViewer?.sourceViewerPath).toBe("es-src");
 
-      const none = await loadPages(options({ sortedIds: [2], routesSourceViewer: [{ id: 2, "source-viewer": true }] }));
+      const none = await loadPages(options({ sortedIds: [2], routesSourceViewer: [{ id: 2, sourceViewer: true }] }));
       expect(none.pages[0].sourceViewer?.sourceViewerPath).toBe("");
       expect(none.pathToPageMap).toEqual({ "page:2": { pageIndex: 0, contentType: "source-viewer" } });
     });
@@ -274,7 +274,7 @@ describe("loadPages", () => {
           { id: 1, path: { en: "docs/en/a.md" } },
           { id: 2, path: { en: "docs/en/b.md" } },
         ],
-        routesSourceViewer: [{ id: 2, "source-viewer": true, "source-viewer-path": "src" }],
+        routesSourceViewer: [{ id: 2, sourceViewer: true, sourceViewerPath: "src" }],
         routesHtml: [{ id: 2, url: { en: "https://h" } }],
         routesVideo: [{ id: 1, video: { videoType: { en: "youtube" }, pathVideo: { en: "https://v" } } }],
         routesAudio: [{ id: 1, audio: { audioType: { en: "mp3" }, pathAudio: { en: "https://a" } } }],

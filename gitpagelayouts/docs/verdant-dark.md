@@ -41,7 +41,7 @@ Rich emerald greens on a dark canvas
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "verdant-dark" } }
+{ "site": { "defaultTheme": "verdant-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=verdant-dark`.

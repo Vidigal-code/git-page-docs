@@ -1,3 +1,4 @@
+import { HIERARCHY_KEY } from "@gitpagedocs/tools/config-format";
 import {
   getBreadcrumbTrail,
   getPageIndexByPathClick,
@@ -47,7 +48,7 @@ function buildLocalizedSubmenuTree(
   const { data, pageIndex, isPathAllowed } = context;
   const entries: MenuNode[] = [];
   submenus.forEach((submenu, index) => {
-    const pathClick = submenu["path-click"] ?? "";
+    const pathClick = submenu.pathClick ?? "";
     const title = submenu.title ?? "Menu";
     const trail = [...parentTrail, title];
     const key = `${parentKey}-l${level}-${index}`;
@@ -96,7 +97,7 @@ export function buildHeaderMenuTree(
   menus.forEach((menu) => {
     const value = menu[language] as HeaderMenuLocalizedContent | undefined;
     const title = value?.title ?? "Menu";
-    const pathClick = value?.["path-click"] ?? "";
+    const pathClick = value?.pathClick ?? "";
     const trail = [...parentTrail, title];
     const key = `${trail.join("-")}-${menu.id}`;
     const ancestorKeys = [...parentAncestors];
@@ -144,16 +145,16 @@ export function buildUnifiedHeaderMenuTree(
   const hierarchyMenu = data.config.hierarchyMenu ?? DEFAULT_HIERARCHY as Record<string, number>;
   const langmenu = data.config.site.langmenu;
   const candidates: { type: ContentType; menus: HeaderMenuItem[]; labelKey: string }[] = [
-    { type: "md", menus: data.config["menus-header-md"] ?? data.config["menus-header"] ?? [], labelKey: "titleHeaderMenuMd" },
-    { type: "source-viewer", menus: data.config["menus-header-source-viewer"] ?? [], labelKey: "titleHeaderMenuSourceViewer" },
-    { type: "html", menus: data.config["menus-header-html"] ?? [], labelKey: "titleHeaderMenuHtml" },
-    { type: "video", menus: data.config["menus-header-video"] ?? [], labelKey: "titleHeaderMenuVideo" },
-    { type: "audio", menus: data.config["menus-header-audio"] ?? [], labelKey: "titleHeaderMenuAudio" },
-    { type: "pdf", menus: data.config["menus-header-pdf"] ?? [], labelKey: "titleHeaderMenuPdf" },
+    { type: "md", menus: data.config.menusHeaderMd ?? data.config.menusHeader ?? [], labelKey: "titleHeaderMenuMd" },
+    { type: "source-viewer", menus: data.config.menusHeaderSourceViewer ?? [], labelKey: "titleHeaderMenuSourceViewer" },
+    { type: "html", menus: data.config.menusHeaderHtml ?? [], labelKey: "titleHeaderMenuHtml" },
+    { type: "video", menus: data.config.menusHeaderVideo ?? [], labelKey: "titleHeaderMenuVideo" },
+    { type: "audio", menus: data.config.menusHeaderAudio ?? [], labelKey: "titleHeaderMenuAudio" },
+    { type: "pdf", menus: data.config.menusHeaderPdf ?? [], labelKey: "titleHeaderMenuPdf" },
   ];
   const sections = candidates.filter(({ type, menus }) => menus.length > 0 && (type !== "pdf" || data.config.site.pdf?.enabled !== false));
 
-  sections.sort((a, b) => (hierarchyMenu[a.type] ?? UNORDERED_SECTION_PRIORITY) - (hierarchyMenu[b.type] ?? UNORDERED_SECTION_PRIORITY));
+  sections.sort((a, b) => (hierarchyMenu[HIERARCHY_KEY[a.type]] ?? UNORDERED_SECTION_PRIORITY) - (hierarchyMenu[HIERARCHY_KEY[b.type]] ?? UNORDERED_SECTION_PRIORITY));
   const showSectionLabels = sections.length > 1;
   const result: MenuNode[] = [];
 

@@ -41,7 +41,7 @@ Visual Studio Code Dark+ theme with editor blue accents
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "vscode-dark" } }
+{ "site": { "defaultTheme": "vscode-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=vscode-dark`.

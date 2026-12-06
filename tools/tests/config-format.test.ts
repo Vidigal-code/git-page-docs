@@ -32,20 +32,20 @@ const FLAT_SITE = {
   IconSearchReactIconesTagSize: "25px",
   IconSearchDarkImg: "",
   IconSearchLightImg: "",
-  ThemeDefault: "aurora",
+  defaultTheme: "aurora",
 };
 
 describe("site icons", () => {
   it("writes the shared icon values once and only the differences per icon", () => {
     const compact = compactSiteIcons(FLAT_SITE) as Record<string, unknown>;
     expect(compact.name).toBe("Docs");
-    expect(compact.ThemeDefault).toBe("aurora");
+    expect(compact.defaultTheme).toBe("aurora");
     expect(Object.keys(compact).some((key) => key.startsWith("Icon"))).toBe(false);
     expect(compact.icons).toEqual({
       defaults: { reactIcon: true, colorDark: "White", colorLight: "black", size: "25px", imgDark: "", imgLight: "" },
-      MenuHeader: { tag: "FaGithubAlt" },
-      Close: { tag: "IoMdClose", size: "20px", imgDark: null, imgLight: null },
-      Search: { tag: "FiSearch" },
+      menuHeader: { tag: "FaGithubAlt" },
+      close: { tag: "IoMdClose", size: "20px", imgDark: null, imgLight: null },
+      search: { tag: "FiSearch" },
     });
   });
 
@@ -84,13 +84,13 @@ describe("route defaults", () => {
   it("inherits defaults for PDF routes and keeps explicit route overrides", () => {
     const config = {
       routeDefaults: { marginTop: "4px" },
-      "routes-pdf": [
+      routesPdf: [
         { id: 23, pdf: { pathPdf: { en: "guide.pdf" } } },
         { id: 25, marginTop: "8px", pdf: { pathPdf: { en: "reference.pdf" } } },
       ],
     };
 
-    expect(applyRouteDefaults(config)["routes-pdf"]).toEqual([
+    expect(applyRouteDefaults(config).routesPdf).toEqual([
       { id: 23, marginTop: "4px", pdf: { pathPdf: { en: "guide.pdf" } } },
       { id: 25, marginTop: "8px", pdf: { pathPdf: { en: "reference.pdf" } } },
     ]);
@@ -107,30 +107,30 @@ describe("route defaults", () => {
   });
 
   it("moves values every route shares into routeDefaults", () => {
-    const config = { "routes-md": [md(1), md(2, { marginTop: "8px" })], "routes-video": [{ ...md(3), video: { pathVideo: "x" } }] };
+    const config = { routesMd: [md(1), md(2, { marginTop: "8px" })], routesVideo: [{ ...md(3), video: { pathVideo: "x" } }] };
     const factored = factorRouteDefaults(config) as Record<string, any>;
     expect(factored.routeDefaults).toEqual({ titleCss: "font-size: 1.85rem;", fullscreenEnabled: true });
-    expect(factored["routes-md"][1]).toEqual({ id: 2, title: { en: "Page 2" }, path: { en: "docs/2.md" }, marginTop: "8px" });
+    expect(factored.routesMd[1]).toEqual({ id: 2, title: { en: "Page 2" }, path: { en: "docs/2.md" }, marginTop: "8px" });
     expect(applyRouteDefaults(factored)).toEqual(config);
   });
 
   it("never factors identity fields and needs at least two routes", () => {
-    const single = { "routes-md": [md(1)] };
+    const single = { routesMd: [md(1)] };
     expect(factorRouteDefaults(single)).toBe(single);
-    const same = { "routes-md": [md(1, { title: { en: "Same" } }), md(2, { title: { en: "Same" } })] };
+    const same = { routesMd: [md(1, { title: { en: "Same" } }), md(2, { title: { en: "Same" } })] };
     expect((factorRouteDefaults(same) as Record<string, any>).routeDefaults).not.toHaveProperty("title");
   });
 
   it("gives explicit route values precedence over routeDefaults", () => {
-    const config = { routeDefaults: { marginTop: "4px" }, "routes-md": [{ id: 1, marginTop: "9px" }, { id: 2 }] };
+    const config = { routeDefaults: { marginTop: "4px" }, routesMd: [{ id: 1, marginTop: "9px" }, { id: 2 }] };
     const applied = applyRouteDefaults(config) as Record<string, any>;
-    expect(applied["routes-md"]).toEqual([{ id: 1, marginTop: "9px" }, { id: 2, marginTop: "4px" }]);
+    expect(applied.routesMd).toEqual([{ id: 1, marginTop: "9px" }, { id: 2, marginTop: "4px" }]);
     expect(applied).not.toHaveProperty("routeDefaults");
   });
 
   it("is how the generator stores version configs, and round-trips their full form", () => {
-    const [latest] = readJson("gitpagedocs/config.json").VersionControl.versions;
-    const stored = readJson(latest.PathConfig ?? latest.path);
+    const [latest] = readJson("gitpagedocs/config.json").versionControl.versions;
+    const stored = readJson(latest.path);
     expect(stored.routeDefaults).toBeDefined();
     const full = applyRouteDefaults(stored);
     expect(applyRouteDefaults(factorRouteDefaults(full))).toEqual(full);

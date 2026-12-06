@@ -41,7 +41,7 @@ Soft cherry-blossom pinks on a bright canvas
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "sakura-light" } }
+{ "site": { "defaultTheme": "sakura-light" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=sakura-light`.

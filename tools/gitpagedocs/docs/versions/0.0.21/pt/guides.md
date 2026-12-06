@@ -10,6 +10,6 @@ Escolha um caminho pela documentação conforme o que precisa realizar. Esta pá
 
 ## Navegue pela seção
 
-Um item pai pode ter `path-click` traduzido e `submenus` ao mesmo tempo. Os filhos mantêm seus próprios destinos. O breadcrumb segue a mesma hierarquia: um ancestral com documento disponível pode ser aberto, e a página atual indica sua posição. Por exemplo, Guias → Configure seu site → Configuração permite voltar a qualquer introdução sem perder a estrutura do menu.
+Um item pai pode ter `pathClick` traduzido e `submenus` ao mesmo tempo. Os filhos mantêm seus próprios destinos. O breadcrumb segue a mesma hierarquia: um ancestral com documento disponível pode ser aberto, e a página atual indica sua posição. Por exemplo, Guias → Configure seu site → Configuração permite voltar a qualquer introdução sem perder a estrutura do menu.
 
 > Versão: 0.0.21

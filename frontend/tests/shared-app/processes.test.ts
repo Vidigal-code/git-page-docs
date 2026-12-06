@@ -41,8 +41,8 @@ describe("generateDocsStaticParams", () => {
 
   it("emits version paths and owner/repo paths from the config and package.json without duplicates", async () => {
     loadRootConfigMock.mockResolvedValue({
-      VersionControl: { versions: [{ id: "2.0.0" }, { id: "1.0.0" }] },
-      site: { ProjectLink: "https://github.com/acme/site" },
+      versionControl: { versions: [{ id: "2.0.0" }, { id: "1.0.0" }] },
+      site: { projectLink: "https://github.com/acme/site" },
     });
     getRepoFromPackageMock.mockResolvedValue({
       fromRepository: { owner: "acme", repo: "site" },
@@ -63,7 +63,7 @@ describe("generateDocsStaticParams", () => {
   });
 
   it("falls back to the built-in version when the config lists none and no repository is known", async () => {
-    loadRootConfigMock.mockResolvedValue({ site: { ProjectLink: "not a url" } });
+    loadRootConfigMock.mockResolvedValue({ site: { projectLink: "not a url" } });
     getRepoFromPackageMock.mockResolvedValue(null);
 
     const params = await generateDocsStaticParams();
@@ -172,7 +172,7 @@ describe("loadDocsRouteData", () => {
 describe("loadSiteMetadata", () => {
   it("reads the header name and icon path from the root config under the base path", async () => {
     vi.stubEnv("NEXT_PUBLIC_GITPAGEDOCS_BASE_PATH", " /git-page-docs ");
-    loadRootConfigMock.mockResolvedValue({ site: { SiteHeaderName: " My Docs ", SiteIconPath: "icons/x.png" } });
+    loadRootConfigMock.mockResolvedValue({ site: { headerName: " My Docs ", iconPath: "icons/x.png" } });
     expect(await loadSiteMetadata()).toEqual({ siteName: "My Docs", iconPath: "/git-page-docs/icons/x.png" });
   });
 

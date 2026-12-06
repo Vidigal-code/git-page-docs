@@ -174,7 +174,7 @@ The following object is the template's top-level `backgroundEffects`. Customize 
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "opaline-fog-light" } }
+{ "site": { "defaultTheme": "opaline-fog-light" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=opaline-fog-light`.

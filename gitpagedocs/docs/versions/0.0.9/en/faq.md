@@ -12,8 +12,8 @@ Check:
 
 Check:
 
-- `VersionControl.versions[*].path` in `gitpagedocs/config.json`
-- that version config has valid `routes` and `menus-header`
+- `versionControl.versions[*].path` in `gitpagedocs/config.json`
+- that version config has valid `routes` and `menusHeader`
 - markdown files exist for each language
 
 ## Why does theme selection not apply correctly?
@@ -30,11 +30,11 @@ Because GitHub Pages build mode enables repository-search home and static-export
 
 ## Why does an icon still show text?
 
-Set `site.icons.<Control>.reactIcon` to the boolean `true`, with an exact React Icons export name in `tag`. LanguageSelector, ThemeSelector, VersionSelector, FocusMode, QuickNavigation, PdfDownload, PdfOpenInNewTab, DocumentPrevious and DocumentNext use icons by default; set any entry to `false` for text. Flat `Icon*ReactIcones` fields take precedence if both formats are present. Check whether the feature itself is disabled, such as `HideThemeSelector`, `FocusMode` or the PDF action flags.
+Set `site.icons.<control>.reactIcon` to the boolean `true`, with an exact React Icons export name in `tag`. languageSelector, themeSelector, versionSelector, focusMode, quickNavigation, pdfDownload, pdfOpenInNewTab, documentPrevious and documentNext use icons by default; set any entry to `false` for text. Flat `Icon*ReactIcones` fields of earlier releases are no longer read. Check whether the feature itself is disabled, such as `hideThemeSelector`, `focusMode` or the PDF action flags.
 
 ## Why do menu children or breadcrumbs differ?
 
-`nestedMenusEnabled: false` intentionally flattens destinations. Check `submenus`, language objects and `path-click`, then confirm that referenced pages exist and are accessible. Breadcrumbs use `RouteGuide` with route > version > site priority. `RouteguideBrand` controls the heading outline instead.
+`nestedMenusEnabled: false` intentionally flattens destinations. Check `submenus`, language objects and `pathClick`, then confirm that referenced pages exist and are accessible. Breadcrumbs use `RouteGuide` with route > version > site priority. `routeGuideBrand` controls the heading outline instead.
 
 ## Why is narration silent or interrupted?
 

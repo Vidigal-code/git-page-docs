@@ -1,6 +1,6 @@
 # Ordered content blocks
 
-A page can contain several Markdown documents, HTML players, videos, audio tracks and PDFs in any order. Add a top-level `pages` array to the version configuration. Each block references a route already defined in the corresponding `routes-md`, `routes-html`, `routes-video`, `routes-audio` or `routes-pdf` list. The page has one URL; blocks do not create separate navigation destinations.
+A page can contain several Markdown documents, HTML players, videos, audio tracks and PDFs in any order. Add a top-level `pages` array to the version configuration. Each block references a route already defined in the corresponding `routesMd`, `routesHtml`, `routesVideo`, `routesAudio` or `routesPdf` list. The page has one URL; blocks do not create separate navigation destinations.
 
 ## Complete repeated-block example
 
@@ -78,7 +78,7 @@ The scaffold's page 39 combines three Markdown blocks, two HTML blocks, two vide
 }
 ```
 
-Add a menu destination with `"path-click": "page:39"` in each language. The bundled entry is under Guides → Read and explore → Multiple content blocks. Its label is independent of the labels of the individual blocks.
+Add a menu destination with `"pathClick": "page:39"` in each language. The bundled entry is under Guides → Read and explore → Multiple content blocks. Its label is independent of the labels of the individual blocks.
 
 ## Ordering, repetition and individual settings
 

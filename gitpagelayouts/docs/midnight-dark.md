@@ -41,7 +41,7 @@ Deep navy canvas with electric-blue accents
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "midnight-dark" } }
+{ "site": { "defaultTheme": "midnight-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=midnight-dark`.

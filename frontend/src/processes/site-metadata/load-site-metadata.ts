@@ -3,8 +3,8 @@ import { FALLBACK_HEADER_NAME, resolveHeaderName, resolveIconPath } from "@/shar
 
 interface RootSiteConfig {
   site?: {
-    SiteHeaderName?: string;
-    SiteIconPath?: string;
+    headerName?: string;
+    iconPath?: string;
     name?: string;
   };
 }
@@ -20,9 +20,9 @@ export async function loadSiteMetadata(): Promise<LoadedSiteMetadata> {
 
   try {
     const config = await loadRootConfig<RootSiteConfig>();
-    siteName = resolveHeaderName(config?.site?.SiteHeaderName, config?.site?.name);
+    siteName = resolveHeaderName(config?.site?.headerName, config?.site?.name);
     const basePath = (process.env.NEXT_PUBLIC_GITPAGEDOCS_BASE_PATH ?? "").trim();
-    iconPath = resolveIconPath(config?.site?.SiteIconPath, basePath);
+    iconPath = resolveIconPath(config?.site?.iconPath, basePath);
   } catch {
     // Keep static fallback metadata when config cannot be loaded.
   }

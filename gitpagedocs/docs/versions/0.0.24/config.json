@@ -1,7 +1,7 @@
 {
   "auth": {
     "accessKeys": {
-      "docs-key": "open-gitpagedocs-docs"
+      "docsKey": "open-gitpagedocs-docs"
     },
     "rolesStorageKey": "git-page-docs:route-auth:roles",
     "providers": [
@@ -34,7 +34,7 @@
     "titleIsVisible": true,
     "descriptionIsVisible": true
   },
-  "routes-md": [
+  "routesMd": [
     {
       "id": 1,
       "title": {
@@ -65,15 +65,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 2,
@@ -105,15 +105,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false,
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false,
       "audio": {
         "enabled": true,
         "autoPlayOnLoad": true,
@@ -161,15 +161,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false,
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false,
       "authorization": {
         "requiredRoles": [
           "maintainer"
@@ -206,15 +206,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 5,
@@ -246,19 +246,19 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false,
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false,
       "hierarchyPage": {
         "video": 0,
         "md": 1,
-        "source-viewer": 2,
+        "sourceViewer": 2,
         "html": 3,
         "audio": 4,
         "pdf": 5
@@ -294,17 +294,17 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false,
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false,
       "authorization": {
-        "accessKeyId": "docs-key",
+        "accessKeyId": "docsKey",
         "requiredRoles": [
           "maintainer"
         ],
@@ -347,15 +347,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 14,
@@ -387,15 +387,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 15,
@@ -427,15 +427,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 16,
@@ -467,15 +467,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 17,
@@ -507,15 +507,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 18,
@@ -547,15 +547,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 19,
@@ -587,15 +587,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 20,
@@ -627,15 +627,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 21,
@@ -667,15 +667,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 22,
@@ -707,15 +707,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 24,
@@ -747,15 +747,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 25,
@@ -787,15 +787,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 26,
@@ -827,15 +827,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 27,
@@ -867,15 +867,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 28,
@@ -907,15 +907,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 30,
@@ -947,15 +947,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 31,
@@ -987,15 +987,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 32,
@@ -1027,15 +1027,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 33,
@@ -1067,15 +1067,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 34,
@@ -1107,15 +1107,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 35,
@@ -1147,15 +1147,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 36,
@@ -1187,15 +1187,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 37,
@@ -1227,15 +1227,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 38,
@@ -1267,15 +1267,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 40,
@@ -1307,15 +1307,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 41,
@@ -1347,15 +1347,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 42,
@@ -1387,15 +1387,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 43,
@@ -1427,15 +1427,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 44,
@@ -1467,15 +1467,15 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 51,
@@ -1492,8 +1492,8 @@
         "pt": "gitpagedocs/docs/versions/0.0.24/pt/pagination-first.md",
         "es": "gitpagedocs/docs/versions/0.0.24/es/pagination-first.md"
       },
-      "RouteguideBrand": true,
-      "RouteGuideTags": [
+      "routeGuideBrand": true,
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
@@ -1550,7 +1550,7 @@
       }
     }
   ],
-  "routes-source-viewer": [
+  "routesSourceViewer": [
     {
       "id": 7,
       "title": {
@@ -1576,20 +1576,20 @@
       "marginBottom": "",
       "blockLink": true,
       "browseAll": false,
-      "RouteguideBrand": false,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteGuideTags": [
+      "routeGuideBrand": false,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
         "h1",
         "h2",
         "h3"
       ],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false,
-      "source-viewer": true,
-      "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false,
+      "sourceViewer": true,
+      "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
     }
   ],
-  "routes-html": [
+  "routesHtml": [
     {
       "id": 29,
       "title": {
@@ -1653,7 +1653,7 @@
       }
     }
   ],
-  "routes-video": [
+  "routesVideo": [
     {
       "id": 5,
       "title": {
@@ -1928,7 +1928,7 @@
       }
     }
   ],
-  "routes-audio": [
+  "routesAudio": [
     {
       "id": 12,
       "title": {
@@ -2024,7 +2024,7 @@
       }
     }
   ],
-  "routes-pdf": [
+  "routesPdf": [
     {
       "id": 23,
       "title": {
@@ -2193,155 +2193,155 @@
       ]
     }
   ],
-  "menus-header-md": [
+  "menusHeaderMd": [
     {
       "id": 1,
       "pt": {
         "title": "Primeiros passos",
-        "path-click": "gitpagedocs/docs/versions/0.0.24/pt/getting-started.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/getting-started.md"
       },
       "en": {
         "title": "Getting Started",
-        "path-click": "gitpagedocs/docs/versions/0.0.24/en/getting-started.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.24/en/getting-started.md"
       },
       "es": {
         "title": "Primeros pasos",
-        "path-click": "gitpagedocs/docs/versions/0.0.24/es/getting-started.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.24/es/getting-started.md"
       }
     },
     {
       "id": 2,
       "pt": {
         "title": "Visão geral do projeto",
-        "path-click": "gitpagedocs/docs/versions/0.0.24/pt/project-overview.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/project-overview.md"
       },
       "en": {
         "title": "Project overview",
-        "path-click": "gitpagedocs/docs/versions/0.0.24/en/project-overview.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.24/en/project-overview.md"
       },
       "es": {
         "title": "Visión general del proyecto",
-        "path-click": "gitpagedocs/docs/versions/0.0.24/es/project-overview.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.24/es/project-overview.md"
       }
     },
     {
       "id": 1000,
       "en": {
         "title": "Guides",
-        "path-click": "gitpagedocs/docs/versions/0.0.24/en/guides.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.24/en/guides.md"
       },
       "pt": {
         "title": "Guias",
-        "path-click": "gitpagedocs/docs/versions/0.0.24/pt/guides.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/guides.md"
       },
       "es": {
         "title": "Guías",
-        "path-click": "gitpagedocs/docs/versions/0.0.24/es/guides.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.24/es/guides.md"
       },
       "submenus": [
         {
           "id": 1001,
           "en": {
             "title": "Configure your site",
-            "path-click": "gitpagedocs/docs/versions/0.0.24/en/configure-your-site.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.24/en/configure-your-site.md"
           },
           "pt": {
             "title": "Configure seu site",
-            "path-click": "gitpagedocs/docs/versions/0.0.24/pt/configure-your-site.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/configure-your-site.md"
           },
           "es": {
             "title": "Configura tu sitio",
-            "path-click": "gitpagedocs/docs/versions/0.0.24/es/configure-your-site.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.24/es/configure-your-site.md"
           },
           "submenus": [
             {
               "id": 13,
               "pt": {
                 "title": "Configuração",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/pt/configuration.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/configuration.md"
               },
               "en": {
                 "title": "Configuration",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/en/configuration.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/en/configuration.md"
               },
               "es": {
                 "title": "Configuración",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/es/configuration.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/es/configuration.md"
               }
             },
             {
               "id": 25,
               "pt": {
                 "title": "Receitas de configuração",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/pt/configuration-recipes.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/configuration-recipes.md"
               },
               "en": {
                 "title": "Configuration recipes",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/en/configuration-recipes.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/en/configuration-recipes.md"
               },
               "es": {
                 "title": "Recetas de configuración",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/es/configuration-recipes.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/es/configuration-recipes.md"
               }
             },
             {
               "id": 16,
               "pt": {
                 "title": "Temas e layouts",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/pt/themes.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/themes.md"
               },
               "en": {
                 "title": "Themes and layouts",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/en/themes.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/en/themes.md"
               },
               "es": {
                 "title": "Temas y diseños",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/es/themes.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/es/themes.md"
               }
             },
             {
               "id": 20,
               "pt": {
                 "title": "Navegação e submenus",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/pt/navigation.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/navigation.md"
               },
               "en": {
                 "title": "Navigation and nested menus",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/en/navigation.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/en/navigation.md"
               },
               "es": {
                 "title": "Navegación y submenús",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/es/navigation.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/es/navigation.md"
               }
             },
             {
               "id": 43,
               "pt": {
                 "title": "Configure o guia do documento",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/pt/route-guide.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/route-guide.md"
               },
               "en": {
                 "title": "Configure the document guide",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/en/route-guide.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/en/route-guide.md"
               },
               "es": {
                 "title": "Configura la guía del documento",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/es/route-guide.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/es/route-guide.md"
               }
             },
             {
               "id": 44,
               "pt": {
                 "title": "Telas estreitas e dobráveis",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/pt/responsive-layout.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/responsive-layout.md"
               },
               "en": {
                 "title": "Narrow and foldable screens",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/en/responsive-layout.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/en/responsive-layout.md"
               },
               "es": {
                 "title": "Pantallas estrechas y plegables",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/es/responsive-layout.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/es/responsive-layout.md"
               }
             }
           ]
@@ -2350,150 +2350,150 @@
           "id": 1002,
           "en": {
             "title": "Read and explore",
-            "path-click": "gitpagedocs/docs/versions/0.0.24/en/read-and-explore.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.24/en/read-and-explore.md"
           },
           "pt": {
             "title": "Leia e explore",
-            "path-click": "gitpagedocs/docs/versions/0.0.24/pt/read-and-explore.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/read-and-explore.md"
           },
           "es": {
             "title": "Lee y explora",
-            "path-click": "gitpagedocs/docs/versions/0.0.24/es/read-and-explore.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.24/es/read-and-explore.md"
           },
           "submenus": [
             {
               "id": 22,
               "pt": {
                 "title": "Modo foco",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/pt/focus-mode.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/focus-mode.md"
               },
               "en": {
                 "title": "Focus mode",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/en/focus-mode.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/en/focus-mode.md"
               },
               "es": {
                 "title": "Modo foco",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/es/focus-mode.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/es/focus-mode.md"
               }
             },
             {
               "id": 21,
               "pt": {
                 "title": "Acessibilidade e narração",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/pt/accessibility.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/accessibility.md"
               },
               "en": {
                 "title": "Accessibility and narration",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/en/accessibility.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/en/accessibility.md"
               },
               "es": {
                 "title": "Accesibilidad y narración",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/es/accessibility.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/es/accessibility.md"
               }
             },
             {
               "id": 24,
               "pt": {
                 "title": "Documentos PDF",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/pt/pdf.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/pdf.md"
               },
               "en": {
                 "title": "PDF documents",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/en/pdf.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/en/pdf.md"
               },
               "es": {
                 "title": "Documentos PDF",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/es/pdf.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/es/pdf.md"
               }
             },
             {
               "id": 30,
               "pt": {
                 "title": "Containers HTML",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/pt/html-containers.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/html-containers.md"
               },
               "en": {
                 "title": "HTML containers",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/en/html-containers.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/en/html-containers.md"
               },
               "es": {
                 "title": "Contenedores HTML",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/es/html-containers.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/es/html-containers.md"
               }
             },
             {
               "id": 40,
               "pt": {
                 "title": "Blocos de conteúdo ordenados",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/pt/content-blocks.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/content-blocks.md"
               },
               "en": {
                 "title": "Ordered content blocks",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/en/content-blocks.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/en/content-blocks.md"
               },
               "es": {
                 "title": "Bloques de contenido ordenados",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/es/content-blocks.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/es/content-blocks.md"
               }
             },
             {
               "id": 41,
               "pt": {
                 "title": "Containers paginados",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/pt/container-pagination.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/container-pagination.md"
               },
               "en": {
                 "title": "Paginated containers",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/en/container-pagination.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/en/container-pagination.md"
               },
               "es": {
                 "title": "Contenedores paginados",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/es/container-pagination.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/es/container-pagination.md"
               }
             },
             {
               "id": 42,
               "pt": {
                 "title": "Marcadores de Markdown",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/pt/markdown-markers.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/markdown-markers.md"
               },
               "en": {
                 "title": "Markdown markers",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/en/markdown-markers.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/en/markdown-markers.md"
               },
               "es": {
                 "title": "Marcadores de Markdown",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/es/markdown-markers.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/es/markdown-markers.md"
               }
             },
             {
               "id": 39,
               "en": {
                 "title": "Multiple content blocks",
-                "path-click": "page:39"
+                "pathClick": "page:39"
               },
               "pt": {
                 "title": "Múltiplos blocos de conteúdo",
-                "path-click": "page:39"
+                "pathClick": "page:39"
               },
               "es": {
                 "title": "Múltiples bloques de contenido",
-                "path-click": "page:39"
+                "pathClick": "page:39"
               }
             },
             {
               "id": 50,
               "en": {
                 "title": "Paginated containers example",
-                "path-click": "page:50"
+                "pathClick": "page:50"
               },
               "pt": {
                 "title": "Exemplo de containers paginados",
-                "path-click": "page:50"
+                "pathClick": "page:50"
               },
               "es": {
                 "title": "Ejemplo de contenedores paginados",
-                "path-click": "page:50"
+                "pathClick": "page:50"
               }
             }
           ]
@@ -2502,60 +2502,60 @@
           "id": 1003,
           "en": {
             "title": "Automate and integrate",
-            "path-click": "gitpagedocs/docs/versions/0.0.24/en/automate-and-integrate.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.24/en/automate-and-integrate.md"
           },
           "pt": {
             "title": "Automatize e integre",
-            "path-click": "gitpagedocs/docs/versions/0.0.24/pt/automate-and-integrate.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/automate-and-integrate.md"
           },
           "es": {
             "title": "Automatiza e integra",
-            "path-click": "gitpagedocs/docs/versions/0.0.24/es/automate-and-integrate.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.24/es/automate-and-integrate.md"
           },
           "submenus": [
             {
               "id": 18,
               "pt": {
                 "title": "Referência da CLI",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/pt/cli.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/cli.md"
               },
               "en": {
                 "title": "CLI reference",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/en/cli.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/en/cli.md"
               },
               "es": {
                 "title": "Referencia de la CLI",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/es/cli.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/es/cli.md"
               }
             },
             {
               "id": 19,
               "pt": {
                 "title": "Servidor MCP",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/pt/mcp.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/mcp.md"
               },
               "en": {
                 "title": "MCP server",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/en/mcp.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/en/mcp.md"
               },
               "es": {
                 "title": "Servidor MCP",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/es/mcp.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/es/mcp.md"
               }
             },
             {
               "id": 6,
               "pt": {
                 "title": "Rotas autorizadas",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/pt/authorized-routes.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/authorized-routes.md"
               },
               "en": {
                 "title": "Authorized routes",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/en/authorized-routes.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/en/authorized-routes.md"
               },
               "es": {
                 "title": "Rutas autorizadas",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/es/authorized-routes.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/es/authorized-routes.md"
               }
             }
           ]
@@ -2566,90 +2566,90 @@
       "id": 1100,
       "en": {
         "title": "Operations and development",
-        "path-click": "gitpagedocs/docs/versions/0.0.24/en/operations-and-development.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.24/en/operations-and-development.md"
       },
       "pt": {
         "title": "Operação e desenvolvimento",
-        "path-click": "gitpagedocs/docs/versions/0.0.24/pt/operations-and-development.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/operations-and-development.md"
       },
       "es": {
         "title": "Operación y desarrollo",
-        "path-click": "gitpagedocs/docs/versions/0.0.24/es/operations-and-development.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.24/es/operations-and-development.md"
       },
       "submenus": [
         {
           "id": 1101,
           "en": {
             "title": "Ship and maintain",
-            "path-click": "gitpagedocs/docs/versions/0.0.24/en/ship-and-maintain.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.24/en/ship-and-maintain.md"
           },
           "pt": {
             "title": "Publique e mantenha",
-            "path-click": "gitpagedocs/docs/versions/0.0.24/pt/ship-and-maintain.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/ship-and-maintain.md"
           },
           "es": {
             "title": "Publica y mantén",
-            "path-click": "gitpagedocs/docs/versions/0.0.24/es/ship-and-maintain.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.24/es/ship-and-maintain.md"
           },
           "submenus": [
             {
               "id": 14,
               "pt": {
                 "title": "Publicação",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/pt/deployment.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/deployment.md"
               },
               "en": {
                 "title": "Deployment",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/en/deployment.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/en/deployment.md"
               },
               "es": {
                 "title": "Publicación",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/es/deployment.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/es/deployment.md"
               }
             },
             {
               "id": 26,
               "pt": {
                 "title": "Migração e compatibilidade",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/pt/migration.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/migration.md"
               },
               "en": {
                 "title": "Migration and compatibility",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/en/migration.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/en/migration.md"
               },
               "es": {
                 "title": "Migración y compatibilidad",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/es/migration.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/es/migration.md"
               }
             },
             {
               "id": 27,
               "pt": {
                 "title": "Solução de problemas",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/pt/troubleshooting.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/troubleshooting.md"
               },
               "en": {
                 "title": "Troubleshooting",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/en/troubleshooting.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/en/troubleshooting.md"
               },
               "es": {
                 "title": "Solución de problemas",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/es/troubleshooting.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/es/troubleshooting.md"
               }
             },
             {
               "id": 17,
               "pt": {
                 "title": "Perguntas frequentes",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/pt/faq.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/faq.md"
               },
               "en": {
                 "title": "FAQ",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/en/faq.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/en/faq.md"
               },
               "es": {
                 "title": "Preguntas frecuentes",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/es/faq.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/es/faq.md"
               }
             }
           ]
@@ -2658,60 +2658,60 @@
           "id": 1102,
           "en": {
             "title": "Develop the project",
-            "path-click": "gitpagedocs/docs/versions/0.0.24/en/develop-the-project.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.24/en/develop-the-project.md"
           },
           "pt": {
             "title": "Desenvolva o projeto",
-            "path-click": "gitpagedocs/docs/versions/0.0.24/pt/develop-the-project.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/develop-the-project.md"
           },
           "es": {
             "title": "Desarrolla el proyecto",
-            "path-click": "gitpagedocs/docs/versions/0.0.24/es/develop-the-project.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.24/es/develop-the-project.md"
           },
           "submenus": [
             {
               "id": 15,
               "pt": {
                 "title": "Arquitetura",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/pt/architecture.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/architecture.md"
               },
               "en": {
                 "title": "Architecture",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/en/architecture.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/en/architecture.md"
               },
               "es": {
                 "title": "Arquitectura",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/es/architecture.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/es/architecture.md"
               }
             },
             {
               "id": 28,
               "pt": {
                 "title": "Contribuição e testes",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/pt/contributing.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/contributing.md"
               },
               "en": {
                 "title": "Contributing and testing",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/en/contributing.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/en/contributing.md"
               },
               "es": {
                 "title": "Contribución y pruebas",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/es/contributing.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/es/contributing.md"
               }
             },
             {
               "id": 3,
               "pt": {
                 "title": "Funcionalidades",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/pt/functionalities.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/functionalities.md"
               },
               "en": {
                 "title": "Functionalities",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/en/functionalities.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/en/functionalities.md"
               },
               "es": {
                 "title": "Funcionalidades",
-                "path-click": "gitpagedocs/docs/versions/0.0.24/es/functionalities.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.24/es/functionalities.md"
               }
             }
           ]
@@ -2722,183 +2722,183 @@
       "id": 1200,
       "en": {
         "title": "Git and GitHub",
-        "path-click": "gitpagedocs/docs/versions/0.0.24/en/git-and-github.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.24/en/git-and-github.md"
       },
       "pt": {
         "title": "Git e GitHub",
-        "path-click": "gitpagedocs/docs/versions/0.0.24/pt/git-and-github.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/git-and-github.md"
       },
       "es": {
         "title": "Git y GitHub",
-        "path-click": "gitpagedocs/docs/versions/0.0.24/es/git-and-github.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.24/es/git-and-github.md"
       },
       "submenus": [
         {
           "id": 5,
           "pt": {
             "title": "Introdução ao Git",
-            "path-click": "gitpagedocs/docs/versions/0.0.24/pt/git-introduction.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/git-introduction.md"
           },
           "en": {
             "title": "Introduction to Git",
-            "path-click": "gitpagedocs/docs/versions/0.0.24/en/git-introduction.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.24/en/git-introduction.md"
           },
           "es": {
             "title": "Introducción a Git",
-            "path-click": "gitpagedocs/docs/versions/0.0.24/es/git-introduction.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.24/es/git-introduction.md"
           }
         },
         {
           "id": 4,
           "pt": {
             "title": "GitHub Issues e Projects",
-            "path-click": "gitpagedocs/docs/versions/0.0.24/pt/github-issues-projects.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/github-issues-projects.md"
           },
           "en": {
             "title": "GitHub issues and projects",
-            "path-click": "gitpagedocs/docs/versions/0.0.24/en/github-issues-projects.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.24/en/github-issues-projects.md"
           },
           "es": {
             "title": "GitHub issues y projects",
-            "path-click": "gitpagedocs/docs/versions/0.0.24/es/github-issues-projects.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.24/es/github-issues-projects.md"
           }
         }
       ]
     }
   ],
-  "menus-header-source-viewer": [
+  "menusHeaderSourceViewer": [
     {
       "id": 7,
       "pt": {
         "title": "Código fonte",
-        "path-click": "page:7"
+        "pathClick": "page:7"
       },
       "en": {
         "title": "Source code",
-        "path-click": "page:7"
+        "pathClick": "page:7"
       },
       "es": {
         "title": "Código fuente",
-        "path-click": "page:7"
+        "pathClick": "page:7"
       }
     }
   ],
-  "menus-header-html": [
+  "menusHeaderHtml": [
     {
       "id": 29,
       "en": {
         "title": "DOOM: HTML example",
-        "path-click": "gitpagedocs/docs/versions/0.0.24/en/doom.html"
+        "pathClick": "gitpagedocs/docs/versions/0.0.24/en/doom.html"
       },
       "pt": {
         "title": "DOOM: exemplo HTML",
-        "path-click": "gitpagedocs/docs/versions/0.0.24/pt/doom.html"
+        "pathClick": "gitpagedocs/docs/versions/0.0.24/pt/doom.html"
       },
       "es": {
         "title": "DOOM: ejemplo HTML",
-        "path-click": "gitpagedocs/docs/versions/0.0.24/es/doom.html"
+        "pathClick": "gitpagedocs/docs/versions/0.0.24/es/doom.html"
       }
     }
   ],
-  "menus-header-video": [
+  "menusHeaderVideo": [
     {
       "id": 8,
       "pt": {
         "title": "Interactive vs non-interactive modes | C...",
-        "path-click": "page:8"
+        "pathClick": "page:8"
       },
       "en": {
         "title": "Interactive vs non-interactive modes | C...",
-        "path-click": "page:8"
+        "pathClick": "page:8"
       },
       "es": {
         "title": "Interactive vs non-interactive modes | C...",
-        "path-click": "page:8"
+        "pathClick": "page:8"
       }
     },
     {
       "id": 9,
       "pt": {
         "title": "How to use GitHub issues and projects | ...",
-        "path-click": "page:9"
+        "pathClick": "page:9"
       },
       "en": {
         "title": "How to use GitHub issues and projects | ...",
-        "path-click": "page:9"
+        "pathClick": "page:9"
       },
       "es": {
         "title": "How to use GitHub issues and projects | ...",
-        "path-click": "page:9"
+        "pathClick": "page:9"
       }
     },
     {
       "id": 10,
       "pt": {
         "title": "How I built an AI Python tutor with the ...",
-        "path-click": "page:10"
+        "pathClick": "page:10"
       },
       "en": {
         "title": "How I built an AI Python tutor with the ...",
-        "path-click": "page:10"
+        "pathClick": "page:10"
       },
       "es": {
         "title": "How I built an AI Python tutor with the ...",
-        "path-click": "page:10"
+        "pathClick": "page:10"
       }
     },
     {
       "id": 11,
       "pt": {
         "title": "A brief introduction to Git for beginner...",
-        "path-click": "page:11"
+        "pathClick": "page:11"
       },
       "en": {
         "title": "A brief introduction to Git for beginner...",
-        "path-click": "page:11"
+        "pathClick": "page:11"
       },
       "es": {
         "title": "A brief introduction to Git for beginner...",
-        "path-click": "page:11"
+        "pathClick": "page:11"
       }
     }
   ],
-  "menus-header-audio": [
+  "menusHeaderAudio": [
     {
       "id": 12,
       "pt": {
         "title": "Trilha de áudio",
-        "path-click": "page:12"
+        "pathClick": "page:12"
       },
       "en": {
         "title": "Audio track",
-        "path-click": "page:12"
+        "pathClick": "page:12"
       },
       "es": {
         "title": "Pista de audio",
-        "path-click": "page:12"
+        "pathClick": "page:12"
       }
     }
   ],
-  "menus-header-pdf": [
+  "menusHeaderPdf": [
     {
       "id": 23,
       "pt": {
         "title": "Guia do projeto em PDF (inglês)",
-        "path-click": "page:23"
+        "pathClick": "page:23"
       },
       "en": {
         "title": "Project guide PDF (English)",
-        "path-click": "page:23"
+        "pathClick": "page:23"
       },
       "es": {
         "title": "Guía del proyecto en PDF (inglés)",
-        "path-click": "page:23"
+        "pathClick": "page:23"
       }
     }
   ],
   "hierarchyPage": {
     "md": 0,
-    "source-viewer": 1,
+    "sourceViewer": 1,
     "html": 2,
     "video": 3,
     "audio": 4,
@@ -2906,7 +2906,7 @@
   },
   "hierarchyMenu": {
     "md": 0,
-    "source-viewer": 1,
+    "sourceViewer": 1,
     "html": 2,
     "video": 3,
     "audio": 4,

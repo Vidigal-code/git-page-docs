@@ -20,11 +20,11 @@ interface MarkdownGuide {
 }
 
 export function prepareMarkdownGuide(html: string, config?: ContentTypeRouteConfig): MarkdownGuide {
-  if (config?.RouteguideBrand !== true) return { html, headings: [], issues: [] };
-  if (config.RouteGuideTags === undefined) {
-    return { html, headings: extractHeadingsFromHtml(html, config.RouteGuideSpeciFicbrand), issues: [] };
+  if (config?.routeGuideBrand !== true) return { html, headings: [], issues: [] };
+  if (config.routeGuideTags === undefined) {
+    return { html, headings: extractHeadingsFromHtml(html, config.routeGuideSpecificBrand), issues: [] };
   }
-  const { tags, issues } = normalizedTags(config.RouteGuideTags);
+  const { tags, issues } = normalizedTags(config.routeGuideTags);
   if (tags.size === 0) return { html, headings: [], issues };
   const tree = fromHtml(html, { fragment: true });
   const elements = documentElements(tree.children);
@@ -39,7 +39,7 @@ export function prepareMarkdownGuide(html: string, config?: ContentTypeRouteConf
     if (!text) continue;
     const id = element.properties.id || uniqueId(`route-guide-${element.tagName}-${createHeadingSlug(text)}`, usedIds);
     element.properties.id = id;
-    if (config.RouteGuideSpeciFicbrand?.length && !config.RouteGuideSpeciFicbrand.includes(String(id))) continue;
+    if (config.routeGuideSpecificBrand?.length && !config.routeGuideSpecificBrand.includes(String(id))) continue;
     headings.push({ id: String(id), text, level: isHeading ? headingLevel : Math.min(headingLevel + 1, MAX_HEADING_LEVEL) });
   }
   return { html: toHtml(tree), headings, issues };
@@ -49,7 +49,7 @@ function normalizedTags(value: unknown): { tags: Set<string>; issues: string[] }
   if (!Array.isArray(value)) {
     return {
       tags: new Set(Array.from({ length: MAX_HEADING_LEVEL }, (_, index) => `h${index + 1}`)),
-      issues: ["RouteGuideTags must be an array of HTML tag names"],
+      issues: ["routeGuideTags must be an array of HTML tag names"],
     };
   }
   const tags = new Set<string>();
@@ -57,7 +57,7 @@ function normalizedTags(value: unknown): { tags: Set<string>; issues: string[] }
   for (const entry of value) {
     const tag = typeof entry === "string" ? entry.trim().toLowerCase() : "";
     if (SUPPORTED_TAGS.has(tag)) tags.add(tag);
-    else issues.push(`RouteGuideTags: unsupported tag ${typeof entry === "string" ? entry.slice(0, MAX_LABEL_LENGTH) : typeof entry}`);
+    else issues.push(`routeGuideTags: unsupported tag ${typeof entry === "string" ? entry.slice(0, MAX_LABEL_LENGTH) : typeof entry}`);
   }
   return { tags, issues };
 }

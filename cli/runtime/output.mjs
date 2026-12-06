@@ -42,7 +42,7 @@ export async function writeText(root, relativePath, data) {
  * folder can hold hand-edited templates and the viewer still reads it, so
  * relocating it is an explicit, confirmed migration rather than a side effect of
  * generating. Switching back to official layouts likewise leaves an existing
- * layouts home in place: `layoutsConfigPathOficial` already decides which source
+ * layouts home in place: `layoutsConfigPathOfficial` already decides which source
  * the viewer uses, so the files are inert rather than harmful.
  */
 async function writeLayoutArtifacts(options) {
@@ -81,7 +81,7 @@ async function writeMarkdownDoc(root, outputDir, versionId, docPath, docs) {
 }
 
 async function writeVersionMarkdownDocs(root, outputDir, versionId, versionConfig, docs) {
-  const versionRoutesMd = versionConfig["routes-md"] ?? versionConfig.routes ?? [];
+  const versionRoutesMd = versionConfig.routesMd ?? versionConfig.routes ?? [];
   for (const route of versionRoutesMd) {
     for (const docPath of Object.values(route.path ?? {})) {
       await writeMarkdownDoc(root, outputDir, versionId, docPath, docs);
@@ -103,7 +103,7 @@ async function writeHtmlDoc(root, outputDir, docPath, docsHtml) {
 }
 
 async function writeVersionHtmlDocs(root, outputDir, versionConfig, docsHtml) {
-  const versionRoutesHtml = versionConfig["routes-html"] ?? [];
+  const versionRoutesHtml = versionConfig.routesHtml ?? [];
   for (const route of versionRoutesHtml) {
     if (route.url) continue;
     for (const docPath of Object.values(route.path ?? {})) {
@@ -164,7 +164,7 @@ export async function writeConfigOnlyOutput(options) {
 
 async function writeBundledMediaArtifacts({ root, pkgRoot, outputDir, artifacts }) {
   for (const [versionId, versionConfig] of Object.entries(artifacts.versionConfigs)) {
-    const routes = [...(versionConfig["routes-pdf"] ?? []), ...(versionConfig["routes-audio"] ?? [])];
+    const routes = [...(versionConfig.routesPdf ?? []), ...(versionConfig.routesAudio ?? [])];
     const mediaPaths = new Set(routes.flatMap(route => Object.values(route.pdf?.pathPdf ?? route.audio?.pathAudio ?? {})));
     for (const fileName of [PDF_GUIDE_FILENAME, ...PAGINATION_ASSETS]) {
       const bundledPath = `gitpagedocs/docs/versions/${versionId}/en/${fileName}`;

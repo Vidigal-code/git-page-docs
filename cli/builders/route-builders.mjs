@@ -47,11 +47,11 @@ export function buildMdRoute(versionId, routeId, pathByLang, titles, description
   const {
     container,
     browseAll = false,
-    RouteguideBrand = true,
-    RouteGuideSpeciFicbrand = [],
-    RouteGuideTags = [...DEFAULT_MARKDOWN_GUIDE_TAGS],
-    RouteguideBrandPosition = "center",
-    RouteguideBrandContainerTop = false,
+    routeGuideBrand = true,
+    routeGuideSpecificBrand = [],
+    routeGuideTags = [...DEFAULT_MARKDOWN_GUIDE_TAGS],
+    routeGuideBrandPosition = "center",
+    routeGuideBrandContainerTop = false,
     audio,
     authorization,
     hierarchyPage,
@@ -67,11 +67,11 @@ export function buildMdRoute(versionId, routeId, pathByLang, titles, description
     ...withDefaults(ROUTE_FRAME_DEFAULTS, options),
     container,
     browseAll,
-    RouteguideBrand,
-    RouteGuideSpeciFicbrand,
-    RouteGuideTags,
-    RouteguideBrandPosition,
-    RouteguideBrandContainerTop,
+    routeGuideBrand,
+    routeGuideSpecificBrand,
+    routeGuideTags,
+    routeGuideBrandPosition,
+    routeGuideBrandContainerTop,
   };
   return assignDefined(out, { container, audio, authorization, hierarchyPage, pagination, markdownMarkers });
 }
@@ -121,12 +121,12 @@ export function buildSourceViewerRoute(routeId, sourceViewerPath, titles, descri
   const base = buildMdRoute("", routeId, {}, titles, descriptions, {
     ...options,
     fullscreenEnabled: false,
-    RouteguideBrand: false,
+    routeGuideBrand: false,
   });
   delete base.path;
   return {
     ...base,
-    "source-viewer": true,
-    "source-viewer-path": sourceViewerPath,
+    sourceViewer: true,
+    sourceViewerPath: sourceViewerPath,
   };
 }

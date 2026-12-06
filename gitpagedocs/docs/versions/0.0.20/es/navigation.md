@@ -6,7 +6,7 @@ Con el candado de navegación desbloqueado, Anterior y Siguiente centran el dest
 
 Los iconos oficiales predeterminados se aplican desde el primer renderizado, incluso durante la carga, la apertura del repositorio o cuando la configuración no está disponible. La opción explícita `reactIcon: false` sigue seleccionando texto localizado al cargar la configuración. Consulta [Pantallas estrechas y plegables](responsive-layout.md) para anchos de 280 a 768 píxeles CSS y comprobaciones de plegado y orientación.
 
-El índice del documento se configura por separado con `routes-md[].RouteGuideTags`. Las páginas oficiales seleccionan `["h1", "h2", "h3"]`; omitir la lista conserva los seis niveles de títulos, y `[]` deja solo marcadores Markdown explícitos. Consulta [Configura la guía del documento](route-guide.md) para etiquetas seguras, filtros de ID y rótulos.
+El índice del documento se configura por separado con `routesMd[].routeGuideTags`. Las páginas oficiales seleccionan `["h1", "h2", "h3"]`; omitir la lista conserva los seis niveles de títulos, y `[]` deja solo marcadores Markdown explícitos. Consulta [Configura la guía del documento](route-guide.md) para etiquetas seguras, filtros de ID y rótulos.
 
 Las rutas definen el contenido; los menús definen cómo encontrarlo. Configúralos en `gitpagedocs/docs/versions/<version>/config.json`. Las opciones visuales globales están en `gitpagedocs/config.json`.
 
@@ -14,7 +14,7 @@ Las rutas definen el contenido; los menús definen cómo encontrarlo. Configúra
 {
   "site": {
     "nestedMenusEnabled": true,
-    "RouteGuide": true
+    "routeGuide": true
   }
 }
 ```
@@ -31,19 +31,19 @@ Expandir vídeo, audio o HTML conserva el archivo seleccionado y la misma instan
 
 ## Crear el árbol de menús
 
-Cada entrada de `menus-header-md` tiene `id` y objetos `pt`, `en`, `es` con `title` y `path-click` opcional. Añade `submenus` con nuevas entradas para anidar el árbol. El objeto de un idioma también acepta `submenus` localizados con título/ruta. Utiliza una forma de manera consistente para no listar el mismo hijo dos veces.
+Cada entrada de `menusHeaderMd` tiene `id` y objetos `pt`, `en`, `es` con `title` y `pathClick` opcional. Añade `submenus` con nuevas entradas para anidar el árbol. El objeto de un idioma también acepta `submenus` localizados con título/ruta. Utiliza una forma de manera consistente para no listar el mismo hijo dos veces.
 
-Los grupos sin `path-click` organizan sus hijos. Para el destino de una ruta Markdown, utiliza su ruta localizada real de `routes-md[].path`. Las rutas source-viewer, vídeo, audio, PDF y las composiciones explícitas de `pages` registran `page:<id>`; una ruta Markdown simple utiliza la ruta del archivo. El ejemplo utiliza la versión `0.0.8`: sustituye ese segmento por la versión editada y crea los tres archivos chapter.
+Los grupos sin `pathClick` organizan sus hijos. Para el destino de una ruta Markdown, utiliza su ruta localizada real de `routesMd[].path`. Las rutas source-viewer, vídeo, audio, PDF y las composiciones explícitas de `pages` registran `page:<id>`; una ruta Markdown simple utiliza la ruta del archivo. El ejemplo utiliza la versión `0.0.8`: sustituye ese segmento por la versión editada y crea los tres archivos chapter.
 
 ```json
 {
   "routeDefaults": {
-    "RouteGuide": false
+    "routeGuide": false
   },
-  "routes-md": [
+  "routesMd": [
     {
       "id": 101,
-      "RouteGuide": true,
+      "routeGuide": true,
       "path": {
         "pt": "gitpagedocs/docs/versions/0.0.8/pt/chapter.md",
         "en": "gitpagedocs/docs/versions/0.0.8/en/chapter.md",
@@ -51,7 +51,7 @@ Los grupos sin `path-click` organizan sus hijos. Para el destino de una ruta Mar
       }
     }
   ],
-  "menus-header-md": [
+  "menusHeaderMd": [
     {
       "id": 900,
       "pt": {
@@ -80,15 +80,15 @@ Los grupos sin `path-click` organizan sus hijos. Para el destino de una ruta Mar
               "id": 101,
               "pt": {
                 "title": "Primeiro capítulo",
-                "path-click": "gitpagedocs/docs/versions/0.0.8/pt/chapter.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.8/pt/chapter.md"
               },
               "en": {
                 "title": "First chapter",
-                "path-click": "gitpagedocs/docs/versions/0.0.8/en/chapter.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.8/en/chapter.md"
               },
               "es": {
                 "title": "Primer capítulo",
-                "path-click": "gitpagedocs/docs/versions/0.0.8/es/chapter.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.8/es/chapter.md"
               }
             }
           ]
@@ -101,54 +101,54 @@ Los grupos sin `path-click` organizan sus hijos. Para el destino de una ruta Mar
 
 ## Comportamiento del anidamiento
 
-Un padre puede ser documento y grupo a la vez. Conserva su `path-click` localizado junto con `submenus`: el título abre su página Markdown y la flecha separada expande o contrae los hijos. El scaffold incluye resúmenes útiles para los ocho grupos padres. Los antecesores de los breadcrumbs enlazan a esos documentos; el destino actual sigue marcado como actual. Un grupo sin ruta puede organizar hijos, pero no tiene un destino para abrir.
+Un padre puede ser documento y grupo a la vez. Conserva su `pathClick` localizado junto con `submenus`: el título abre su página Markdown y la flecha separada expande o contrae los hijos. El scaffold incluye resúmenes útiles para los ocho grupos padres. Los antecesores de los breadcrumbs enlazan a esos documentos; el destino actual sigue marcado como actual. Un grupo sin ruta puede organizar hijos, pero no tiene un destino para abrir.
 
-El siguiente fragmento utiliza las rutas Markdown 31, 32 y 13 incluidas en el scaffold. Combínalo con `menus-header-md` y conserva las definiciones correspondientes en `routes-md` y sus archivos:
+El siguiente fragmento utiliza las rutas Markdown 31, 32 y 13 incluidas en el scaffold. Combínalo con `menusHeaderMd` y conserva las definiciones correspondientes en `routesMd` y sus archivos:
 
 ```json
 {
   "id": 1000,
   "en": {
     "title": "Guides",
-    "path-click": "gitpagedocs/docs/versions/0.0.20/en/guides.md"
+    "pathClick": "gitpagedocs/docs/versions/0.0.20/en/guides.md"
   },
   "pt": {
     "title": "Guias",
-    "path-click": "gitpagedocs/docs/versions/0.0.20/pt/guides.md"
+    "pathClick": "gitpagedocs/docs/versions/0.0.20/pt/guides.md"
   },
   "es": {
     "title": "Guías",
-    "path-click": "gitpagedocs/docs/versions/0.0.20/es/guides.md"
+    "pathClick": "gitpagedocs/docs/versions/0.0.20/es/guides.md"
   },
   "submenus": [
     {
       "id": 1001,
       "en": {
         "title": "Configure your site",
-        "path-click": "gitpagedocs/docs/versions/0.0.20/en/configure-your-site.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.20/en/configure-your-site.md"
       },
       "pt": {
         "title": "Configure seu site",
-        "path-click": "gitpagedocs/docs/versions/0.0.20/pt/configure-your-site.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.20/pt/configure-your-site.md"
       },
       "es": {
         "title": "Configura tu sitio",
-        "path-click": "gitpagedocs/docs/versions/0.0.20/es/configure-your-site.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.20/es/configure-your-site.md"
       },
       "submenus": [
         {
           "id": 13,
           "en": {
             "title": "Configuration",
-            "path-click": "gitpagedocs/docs/versions/0.0.20/en/configuration.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.20/en/configuration.md"
           },
           "pt": {
             "title": "Configuração",
-            "path-click": "gitpagedocs/docs/versions/0.0.20/pt/configuration.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.20/pt/configuration.md"
           },
           "es": {
             "title": "Configuración",
-            "path-click": "gitpagedocs/docs/versions/0.0.20/es/configuration.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.20/es/configuration.md"
           }
         }
       ]
@@ -159,21 +159,21 @@ El siguiente fragmento utiliza las rutas Markdown 31, 32 y 13 incluidas en el sc
 
 `site.nestedMenusEnabled: true` muestra menús recursivos expandibles. Puedes añadir `submenus` en cualquier nodo: no existe un límite fijo de profundidad en la aplicación. La configuración debe ser finita y adecuada para la memoria del navegador y la usabilidad. Con `false`, los destinos aparecen en una lista plana; las páginas anidadas no se eliminan.
 
-El árbol sirve para navegación lateral, etiquetas de búsqueda, expansión de padres y rutas de navegación. Mantén IDs estables y sin ambigüedad; los destinos protegidos siguen las reglas de autorización de su página. La misma estructura se aplica a `menus-header-source-viewer`, `menus-header-html`, `menus-header-video`, `menus-header-audio` y `menus-header-pdf`. `hierarchyMenu` ordena las secciones por tipo; `hierarchyPage` ordena los contenedores que comparten el ID de página.
+El árbol sirve para navegación lateral, etiquetas de búsqueda, expansión de padres y rutas de navegación. Mantén IDs estables y sin ambigüedad; los destinos protegidos siguen las reglas de autorización de su página. La misma estructura se aplica a `menusHeaderSourceViewer`, `menusHeaderHtml`, `menusHeaderVideo`, `menusHeaderAudio` y `menusHeaderPdf`. `hierarchyMenu` ordena las secciones por tipo; `hierarchyPage` ordena los contenedores que comparten el ID de página.
 
 ## Ruta de navegación: RouteGuide
 
 La ruta de navegación tiene 1rem de espacio arriba y abajo (16 píxeles CSS con el tamaño raíz predeterminado), separando el camino del contenido que la rodea.
 
-`RouteGuide` controla los breadcrumbs. La prioridad es `routes-md[].RouteGuide` de la página, después `routeDefaults.RouteGuide` de la versión, después `site.RouteGuide`, con `true` como valor final por defecto. El ejemplo desactiva la ruta de navegación para la versión y la activa en el capítulo 101. Los archivos existentes de la versión `0.0.8` aceptan los mismos campos.
+`RouteGuide` controla los breadcrumbs. La prioridad es `routesMd[].routeGuide` de la página, después `routeDefaults.routeGuide` de la versión, después `site.routeGuide`, con `true` como valor final por defecto. El ejemplo desactiva la ruta de navegación para la versión y la activa en el capítulo 101. Los archivos existentes de la versión `0.0.8` aceptan los mismos campos.
 
-`RouteguideBrand` y `RouteguideBrandPosition` son opciones separadas del índice de títulos del documento; no controlan los breadcrumbs.
+`routeGuideBrand` y `routeGuideBrandPosition` son opciones separadas del índice de títulos del documento; no controlan los breadcrumbs.
 
 ## URLs y anterior/siguiente
 
-Las URLs versionadas utilizan `/v/<version>/`; `?lang=pt` elige el idioma y `?id=101` elige la página. `?name=chapter` selecciona el slug del documento. Mantén `VersionControl.versions[].path` apuntando al config de la versión correspondiente. `site.ActiveNavigation` activa la navegación rápida y su atajo Ctrl+K. Los controles anterior/siguiente del pie siguen los destinos disponibles en el menú; la navegación entre documentos en modo foco tiene su propia opción. Consulta Modo foco para controles de sección y documento.
+Las URLs versionadas utilizan `/v/<version>/`; `?lang=pt` elige el idioma y `?id=101` elige la página. `?name=chapter` selecciona el slug del documento. Mantén `versionControl.versions[].path` apuntando al config de la versión correspondiente. `site.activeNavigation` activa la navegación rápida y su atajo Ctrl+K. Los controles anterior/siguiente del pie siguen los destinos disponibles en el menú; la navegación entre documentos en modo foco tiene su propia opción. Consulta Modo foco para controles de sección y documento.
 
-Los botones anterior/siguiente del pie usan `site.icons.DocumentPrevious` (`LuChevronLeft`) y `site.icons.DocumentNext` (`LuChevronRight`) por defecto. Define `reactIcon: false` en cualquier entrada para mostrar su texto traducido; cada entrada también acepta `tag`, `size`, `colorDark` y `colorLight`. La apariencia no cambia la navegación: el pie aparece cuando hay más de un destino disponible en el menú, y la dirección no disponible permanece desactivada en los extremos.
+Los botones anterior/siguiente del pie usan `site.icons.documentPrevious` (`LuChevronLeft`) y `site.icons.documentNext` (`LuChevronRight`) por defecto. Define `reactIcon: false` en cualquier entrada para mostrar su texto traducido; cada entrada también acepta `tag`, `size`, `colorDark` y `colorLight`. La apariencia no cambia la navegación: el pie aparece cuando hay más de un destino disponible en el menú, y la dirección no disponible permanece desactivada en los extremos.
 
 El grupo de navegación queda dentro del contenedor Markdown, debajo del documento con 8px de separación. Sigue `site.documentNavigation.position` (`left`, `center` o `right`) e incluye Volver arriba cuando `site.backToTop` lo permite. Con varios bloques Markdown, el último bloque visible contiene el grupo; las páginas sin Markdown visible conservan los controles después de su contenido. Los controles de sección y documento del modo foco siguen separados.
 

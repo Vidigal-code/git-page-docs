@@ -89,7 +89,7 @@ export function useDocsShellConfig({
     headerIconConfig,
     controlsConfig,
     navMenuConfig,
-    footerEnabled: data.config.site.FooterEnabled !== false,
+    footerEnabled: data.config.site.footerEnabled !== false,
     footerConfig,
   };
 }

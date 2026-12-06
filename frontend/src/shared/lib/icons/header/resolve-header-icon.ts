@@ -6,9 +6,9 @@ export const FALLBACK_HEADER_NAME = "Git Page Docs";
 
 /** Minimal config shape for header icon resolution (SiteConfig satisfies this) */
 export interface HeaderIconConfigInput extends IconConfigFields<"ImageMenuHeader"> {
-  SiteHeaderName?: string;
+  headerName?: string;
   name?: string;
-  SiteIconPath?: string;
+  iconPath?: string;
   IconImageMenuHeader?: string;
   IconImageMenuHeaderLight?: string;
   IconImageMenuHeaderDark?: string;
@@ -40,7 +40,7 @@ export function resolveHeaderIconConfig(
   mode: "dark" | "light",
   basePath: string
 ): ResolvedHeaderIconConfig {
-  const headerName = resolveHeaderName(site?.SiteHeaderName, site?.name);
+  const headerName = resolveHeaderName(site?.headerName, site?.name);
   if (!site) {
     return {
       iconImage: resolveIconPath(undefined, basePath),
@@ -57,7 +57,7 @@ export function resolveHeaderIconConfig(
       ? site.IconImageMenuHeaderDarkImg?.trim() || site.IconImageMenuHeaderDark?.trim()
       : site.IconImageMenuHeaderLightImg?.trim() || site.IconImageMenuHeaderLight?.trim()) ||
     site.IconImageMenuHeader?.trim() ||
-    site.SiteIconPath?.trim();
+    site.iconPath?.trim();
   const iconImage = resolveIconPath(rawIconImage, basePath);
   const useReactIcon = (site.IconImageMenuHeaderReactIcones ?? !rawIconImage);
   const reactIconTag = site.IconImageMenuHeaderReactIconesTag || "FaGithubAlt";

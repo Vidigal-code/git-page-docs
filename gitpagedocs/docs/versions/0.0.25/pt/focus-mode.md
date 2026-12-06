@@ -1,8 +1,8 @@
 # Modo foco
 
-O modo foco abre o documento Markdown atual em um diálogo de leitura. Ative-o com `site.FocusMode`; o controle aparece apenas para uma página Markdown real. `site.icons.FocusMode` muda a aparência em ícone/texto e não habilita ou desabilita o recurso.
+O modo foco abre o documento Markdown atual em um diálogo de leitura. Ative-o com `site.focusMode.enabled`; o controle aparece apenas para uma página Markdown real. `site.icons.focusMode` muda a aparência em ícone/texto e não habilita ou desabilita o recurso.
 
-O ícone padrão do modo foco é `LuScanEye`, um olho dentro de uma moldura que identifica a leitura focada e se distingue do ícone de expansão da tela cheia. O botão mantém seu nome acessível traduzido. Ícones personalizados existentes e controles em texto com `reactIcon: false` continuam disponíveis; a mudança do padrão não substitui um override explícito de `site.icons.FocusMode.tag`.
+O ícone padrão do modo foco é `LuScanEye`, um olho dentro de uma moldura que identifica a leitura focada e se distingue do ícone de expansão da tela cheia. O botão mantém seu nome acessível traduzido. Ícones personalizados existentes e controles em texto com `reactIcon: false` continuam disponíveis; a mudança do padrão não substitui um override explícito de `site.icons.focusMode.tag`.
 
 ## Configurar os controles
 
@@ -11,7 +11,7 @@ Mescle este fragmento em `gitpagedocs/config.json`:
 ```json
 {
   "site": {
-    "FocusMode": true,
+    "focusMode": { "enabled": true },
     "focusMode": {
       "copyEnabled": true,
       "downloadEnabled": true,
@@ -31,7 +31,7 @@ Cada opção tem padrão `true`; `false` oculta a ação ou o grupo de navegaç�
 - `sectionNavigationEnabled` controla os quatro botões de seção; `documentNavigationEnabled` controla os quatro botões de documento. Direções indisponíveis ficam desabilitadas nas extremidades.
 - Documentos sem tradução no idioma ativo, destinos sem Markdown e páginas sem permissão são ignorados.
 - Trocar de documento mantém o diálogo aberto e volta à primeira seção. Contadores de seção/documento mostram a posição atual.
-- `site.ActiveNavigation` controla a navegação rápida; não desabilita a navegação de documentos no modo foco.
+- `site.activeNavigation` controla a navegação rápida; não desabilita a navegação de documentos no modo foco.
 
 ## Copiar e baixar
 

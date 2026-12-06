@@ -161,7 +161,7 @@ The following object is the template's top-level `backgroundEffects`. Customize 
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "petal-parallax-light" } }
+{ "site": { "defaultTheme": "petal-parallax-light" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=petal-parallax-light`.

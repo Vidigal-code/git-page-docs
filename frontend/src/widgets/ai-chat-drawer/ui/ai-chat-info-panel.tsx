@@ -70,7 +70,7 @@ function InfoSection({ spec, title, items }: Readonly<InfoSectionProps>) {
 
 interface AiChatInfoPanelProps {
     labels: AiChatInfoLabels;
-    /** `site.AiChatAutoLockSeconds`, shown in the inactivity item (0 or unset shows the default). */
+    /** `site.aiChatAutoLockSeconds`, shown in the inactivity item (0 or unset shows the default). */
     autoLockSeconds?: number;
     onClose: () => void;
 }

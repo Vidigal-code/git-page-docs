@@ -67,7 +67,7 @@ export function useStandaloneShellPreferences({
   // True only when the theme came from the URL or a user action. The internal
   // default must never be written back to the URL: standalone wrappers mount
   // before remote repository configs load, and a polluted `theme` param would
-  // override the repository's ThemeDefault.
+  // override the repository's defaultTheme.
   const [themeExplicit, setThemeExplicit] = useState(false);
 
   function getCurrentPathname(): string {

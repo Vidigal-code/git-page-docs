@@ -41,7 +41,7 @@ Cool steel grays with icy blue highlights
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "steel-dark" } }
+{ "site": { "defaultTheme": "steel-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=steel-dark`.

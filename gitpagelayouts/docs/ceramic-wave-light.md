@@ -176,7 +176,7 @@ The following object is the template's top-level `backgroundEffects`. Customize 
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "ceramic-wave-light" } }
+{ "site": { "defaultTheme": "ceramic-wave-light" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=ceramic-wave-light`.

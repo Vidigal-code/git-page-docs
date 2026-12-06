@@ -41,7 +41,7 @@ Modern violet dark gradient with vivid contrast
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "violet-dark" } }
+{ "site": { "defaultTheme": "violet-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=violet-dark`.

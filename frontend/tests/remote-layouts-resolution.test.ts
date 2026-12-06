@@ -60,9 +60,9 @@ function stubRegistryFetch(): void {
 function staleOfficialConfig(): GitPageDocsConfig {
   return {
     site: {
-      layoutsConfigPathOficial: true,
-      layoutsConfigPathOficialUrl: `https://github.com/Vidigal-code/git-page-docs/blob/main/${RETIRED_DIR}/config.json`,
-      layoutsConfigPathTemplatesOficial: `https://github.com/Vidigal-code/git-page-docs/blob/main/${RETIRED_DIR}/templates`,
+      layoutsConfigPathOfficial: true,
+      layoutsConfigPathOfficialUrl: `https://github.com/Vidigal-code/git-page-docs/blob/main/${RETIRED_DIR}/config.json`,
+      layoutsConfigPathTemplatesOfficial: `https://github.com/Vidigal-code/git-page-docs/blob/main/${RETIRED_DIR}/templates`,
     },
   } as unknown as GitPageDocsConfig;
 }
@@ -92,9 +92,9 @@ describe("remote layouts resolution with a stale official config", () => {
     );
     const config = {
       site: {
-        layoutsConfigPathOficial: true,
-        layoutsConfigPathOficialUrl: "https://example.com/custom-home/config.json",
-        layoutsConfigPathTemplatesOficial: "https://example.com/custom-templates",
+        layoutsConfigPathOfficial: true,
+        layoutsConfigPathOfficialUrl: "https://example.com/custom-home/config.json",
+        layoutsConfigPathTemplatesOfficial: "https://example.com/custom-templates",
       },
     } as unknown as GitPageDocsConfig;
 

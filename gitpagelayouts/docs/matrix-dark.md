@@ -41,7 +41,7 @@ Dark theme with neon green accents inspired by The Matrix
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "matrix-dark" } }
+{ "site": { "defaultTheme": "matrix-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=matrix-dark`.

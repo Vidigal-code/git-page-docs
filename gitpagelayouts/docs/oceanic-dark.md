@@ -41,7 +41,7 @@ Deep ocean dark UI with cyan and blue accents
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "oceanic-dark" } }
+{ "site": { "defaultTheme": "oceanic-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=oceanic-dark`.

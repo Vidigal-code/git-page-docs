@@ -18,7 +18,7 @@ Usa `auth` en la raiz del config de versión:
 
 ## Autorización por ruta
 
-Dentro de cada ruta (`routes-md`, `routes-html`, `routes-video`):
+Dentro de cada ruta (`routesMd`, `routesHtml`, `routesVideo`):
 
 - `authorization.accessKeyId`
 - `authorization.requiredRoles`

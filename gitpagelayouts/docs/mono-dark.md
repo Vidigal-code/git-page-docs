@@ -41,7 +41,7 @@ Minimal dark theme with lime accent and high readability
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "mono-dark" } }
+{ "site": { "defaultTheme": "mono-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=mono-dark`.

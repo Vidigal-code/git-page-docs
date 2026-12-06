@@ -31,7 +31,7 @@ interface AiChatDrawerProps {
     icons: any;
     labels: any;
     systemContext?: string;
-    /** `site.AiChatAutoLockSeconds`: idle seconds before the vault locks again (0 disables, default 30). */
+    /** `site.aiChatAutoLockSeconds`: idle seconds before the vault locks again (0 disables, default 30). */
     autoLockSeconds?: number;
 }
 

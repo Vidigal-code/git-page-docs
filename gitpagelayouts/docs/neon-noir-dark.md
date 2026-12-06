@@ -41,7 +41,7 @@ Black canvas with magenta and cyan neon
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "neon-noir-dark" } }
+{ "site": { "defaultTheme": "neon-noir-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=neon-noir-dark`.

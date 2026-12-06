@@ -41,7 +41,7 @@ Dark canvas with bold crimson accents
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "crimson-dark" } }
+{ "site": { "defaultTheme": "crimson-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=crimson-dark`.

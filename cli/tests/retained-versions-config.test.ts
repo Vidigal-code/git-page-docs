@@ -9,7 +9,8 @@ import { DOCS as documentationTemplates } from "../content/docs.mjs";
 import { writeConfigOnlyOutput as writeOutput } from "../runtime/output.mjs";
 
 it("offers documentation versions from 0.0.9 through the current release in descending order", () => {
-  expect(buildRootConfig().VersionControl.versions).toMatchObject([
+  expect(buildRootConfig().versionControl.versions).toMatchObject([
+    { id: "0.0.37", path: "gitpagedocs/docs/versions/0.0.37/config.json" },
     { id: "0.0.36", path: "gitpagedocs/docs/versions/0.0.36/config.json" },
     { id: "0.0.35", path: "gitpagedocs/docs/versions/0.0.35/config.json" },
     { id: "0.0.34", path: "gitpagedocs/docs/versions/0.0.34/config.json" },
@@ -43,7 +44,7 @@ it("offers documentation versions from 0.0.9 through the current release in desc
 
 interface RecipeConfig {
   site: { docsVersion: string };
-  VersionControl: { versions: { id: string; path: string }[] };
+  versionControl: { versions: { id: string; path: string }[] };
 }
 
 interface RecipeOutputOptions {
@@ -53,7 +54,7 @@ interface RecipeOutputOptions {
     rootConfig: ReturnType<typeof buildRootConfig>;
     languageBundles: Record<string, unknown>;
     docs: Record<string, Record<string, string>>;
-    versionConfigs: Record<string, { "routes-md": { path: Record<string, string> }[] }>;
+    versionConfigs: Record<string, { routesMd: { path: Record<string, string> }[] }>;
   };
   useLocalLayoutConfig: boolean;
 }
@@ -62,7 +63,7 @@ const DOCS = documentationTemplates as Record<string, Record<string, string>>;
 const writeConfigOnlyOutput = writeOutput as (options: RecipeOutputOptions) => Promise<void>;
 const LANGUAGES = ["en", "pt", "es"] as const;
 const RECIPE_FILE = "configuration-recipes.md";
-const CURRENT_PACKAGE = "@gitpagedocs/cli@0.0.36";
+const CURRENT_PACKAGE = "@gitpagedocs/cli@0.0.37";
 const HISTORICAL_VERSIONS = ["0.0.32", "0.0.31", "0.0.30", "0.0.29", "0.0.28", "0.0.27", "0.0.26", "0.0.25", "0.0.24", "0.0.23", "0.0.22", "0.0.21", "0.0.20", "0.0.19", "0.0.18", "0.0.17", "0.0.16", "0.0.15", "0.0.14", "0.0.13", "0.0.12", "0.0.11", "0.0.10", "0.0.9"];
 
 it.each(["0.0.32", "0.0.31", "0.0.30", "0.0.29", "0.0.28", "0.0.27", "0.0.26", "0.0.25", "0.0.24", "0.0.23", "0.0.22", "0.0.21", "0.0.20", "0.0.19", "0.0.18", "0.0.17", "0.0.16", "0.0.15", "0.0.14", "0.0.9"])(
@@ -82,7 +83,7 @@ it.each(["0.0.32", "0.0.31", "0.0.30", "0.0.29", "0.0.28", "0.0.27", "0.0.26", "
           docs: Object.fromEntries(LANGUAGES.map((language) => [
             language, { configurationRecipes: DOCS[language].configurationRecipes },
           ])),
-          versionConfigs: { [versionId]: { "routes-md": [{ path: documentationPaths }] } },
+          versionConfigs: { [versionId]: { routesMd: [{ path: documentationPaths }] } },
         },
         useLocalLayoutConfig: false,
       });
@@ -93,7 +94,7 @@ it.each(["0.0.32", "0.0.31", "0.0.30", "0.0.29", "0.0.28", "0.0.27", "0.0.26", "
         expect(jsonExample).toBeDefined();
         const recipe = JSON.parse(jsonExample!) as RecipeConfig;
         expect(recipe.site.docsVersion).toBe(versionId);
-        expect(recipe.VersionControl.versions).toEqual([
+        expect(recipe.versionControl.versions).toEqual([
           { id: versionId, path: `gitpagedocs/docs/versions/${versionId}/config.json` },
         ]);
         expect(content).toContain(CURRENT_PACKAGE);

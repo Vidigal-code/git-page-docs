@@ -8,6 +8,7 @@ import type {
 } from "../../model/types";
 import { CONTENT_TYPES } from "../../model/types/config";
 import { DEFAULT_HIERARCHY } from "@/shared/config/constants";
+import { HIERARCHY_KEY } from "@gitpagedocs/tools/config-format";
 
 const UNORDERED_CONTENT = 999;
 
@@ -44,8 +45,8 @@ export function resolvePageHierarchy(
     }
 
     return availableTypes.sort((a, b) => {
-        const orderA = effectiveHierarchy[a] ?? UNORDERED_CONTENT;
-        const orderB = effectiveHierarchy[b] ?? UNORDERED_CONTENT;
+        const orderA = effectiveHierarchy[HIERARCHY_KEY[a]] ?? UNORDERED_CONTENT;
+        const orderB = effectiveHierarchy[HIERARCHY_KEY[b]] ?? UNORDERED_CONTENT;
         return orderA - orderB;
     });
 }

@@ -62,7 +62,7 @@ describe("executeAiRunPlan (full generation pipeline)", () => {
     mkdirSync(path.dirname(versionConfigPath()), { recursive: true });
     writeFileSync(
       versionConfigPath(),
-      JSON.stringify({ "routes-md": [], "menus-header-md": [] }, null, 2),
+      JSON.stringify({ routesMd: [], menusHeaderMd: [] }, null, 2),
       "utf-8",
     );
     provider = new FakeLlmProvider();
@@ -94,13 +94,13 @@ describe("executeAiRunPlan (full generation pipeline)", () => {
 
     // Version config wired with aiGenerated routes + menus in the dedicated id range.
     const config = JSON.parse(readFileSync(versionConfigPath(), "utf-8")) as {
-      "routes-md": Array<{ id: number; aiGenerated?: boolean; title: Record<string, string> }>;
-      "menus-header-md": Array<{ id: number; aiGenerated?: boolean }>;
+      routesMd: Array<{ id: number; aiGenerated?: boolean; title: Record<string, string> }>;
+      menusHeaderMd: Array<{ id: number; aiGenerated?: boolean }>;
     };
-    expect(config["routes-md"].map((route) => route.id)).toEqual([1001, 1002]);
-    expect(config["routes-md"].every((route) => route.aiGenerated)).toBe(true);
-    expect(config["routes-md"][0].title.pt).toBe("Overview (Portuguese)");
-    expect(config["menus-header-md"].map((menu) => menu.id)).toEqual([1001, 1002]);
+    expect(config.routesMd.map((route) => route.id)).toEqual([1001, 1002]);
+    expect(config.routesMd.every((route) => route.aiGenerated)).toBe(true);
+    expect(config.routesMd[0].title.pt).toBe("Overview (Portuguese)");
+    expect(config.menusHeaderMd.map((menu) => menu.id)).toEqual([1001, 1002]);
   });
 
   it("is idempotent: re-running replaces aiGenerated routes instead of duplicating", async () => {
@@ -108,25 +108,25 @@ describe("executeAiRunPlan (full generation pipeline)", () => {
     await executeAiRunPlan(buildPlan(["en"]), cwd, () => provider);
 
     const config = JSON.parse(readFileSync(versionConfigPath(), "utf-8")) as {
-      "routes-md": Array<{ id: number }>;
+      routesMd: Array<{ id: number }>;
     };
-    expect(config["routes-md"].map((route) => route.id)).toEqual([1001, 1002]);
+    expect(config.routesMd.map((route) => route.id)).toEqual([1001, 1002]);
   });
 
   it("preserves deterministic base routes while wiring AI routes", async () => {
     const baseRoute = { id: 1, title: { en: "Base" }, path: { en: "x.md" } };
     writeFileSync(
       versionConfigPath(),
-      JSON.stringify({ "routes-md": [baseRoute], "menus-header-md": [] }, null, 2),
+      JSON.stringify({ routesMd: [baseRoute], menusHeaderMd: [] }, null, 2),
       "utf-8",
     );
 
     await executeAiRunPlan(buildPlan(["en"]), cwd, () => provider);
 
     const config = JSON.parse(readFileSync(versionConfigPath(), "utf-8")) as {
-      "routes-md": Array<{ id: number }>;
+      routesMd: Array<{ id: number }>;
     };
-    expect(config["routes-md"].map((route) => route.id)).toEqual([1, 1001, 1002]);
+    expect(config.routesMd.map((route) => route.id)).toEqual([1, 1001, 1002]);
   });
 
   it("scans multiple paths, including a ../ path outside the working repository", async () => {
@@ -207,7 +207,7 @@ describe("executeAiRunPlan context size", () => {
     mkdirSync(path.join(cwd, "src"), { recursive: true });
     const versionDir = path.join(cwd, "gitpagedocs", "docs", "versions", VERSION_ID);
     mkdirSync(versionDir, { recursive: true });
-    writeFileSync(path.join(versionDir, "config.json"), JSON.stringify({ "routes-md": [], "menus-header-md": [] }), "utf-8");
+    writeFileSync(path.join(versionDir, "config.json"), JSON.stringify({ routesMd: [], menusHeaderMd: [] }), "utf-8");
     writeFileSync(path.join(cwd, "src", "setup.md"), "# Getting started\n\nInstall the package and run the setup command.\n", "utf-8");
     const filler = Array.from({ length: 400 }, (_, index) => `export const value${index} = ${index};`).join("\n");
     writeFileSync(path.join(cwd, "src", "generated.ts"), filler, "utf-8");

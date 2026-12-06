@@ -46,15 +46,15 @@ See **CLI reference** for all commands, flags, examples and compatibility behavi
 
 | Type | Config key | Description |
 |------|------------|-------------|
-| Markdown | `routes-md` | .md files with `path` per language |
-| HTML | `routes-html` | local `path` or external `url` |
-| Video | `routes-video` | `video.pathVideo`, `video.videoType` |
-| Audio | `routes-audio` | `audio.pathAudio`, `audio.audioType` |
-| PDF | `routes-pdf` | `pdf.pathPdf` per language; native preview and download |
+| Markdown | `routesMd` | .md files with `path` per language |
+| HTML | `routesHtml` | local `path` or external `url` |
+| Video | `routesVideo` | `video.pathVideo`, `video.videoType` |
+| Audio | `routesAudio` | `audio.pathAudio`, `audio.audioType` |
+| PDF | `routesPdf` | `pdf.pathPdf` per language; native preview and download |
 
 ## Source code viewer
 
-The version config can render a **Source code** container through `routes-source-viewer` and `menus-header-source-viewer`. The viewer reads GitHub repository trees at runtime and applies the current documentation theme.
+The version config can render a **Source code** container through `routesSourceViewer` and `menusHeaderSourceViewer`. The viewer reads GitHub repository trees at runtime and applies the current documentation theme.
 
 Since 0.0.27, the main Source code pane has a maximum height of 70% of the dynamic viewport height. Long directory listings, README previews and file contents scroll inside this pane; the sidebar keeps its own scroll area. Code retains horizontal scrolling for long lines. This behavior applies to configured source-viewer routes and does not add a route automatically.
 
@@ -62,7 +62,7 @@ Since 0.0.30, Source code recognizes UTF-16LE and UTF-16BE files with a byte ord
 
 The Files tree scrolls horizontally and vertically and shows complete file and folder names. Clicking a folder row expands or collapses its children without replacing the open file or changing the current URL. The central directory listing, breadcrumbs and filtered folder results continue to navigate directories.
 
-- Repository tree from `source-viewer-path`; branch defaults to `main`
+- Repository tree from `sourceViewerPath`; branch defaults to `main`
 - Folder navigation and file filtering
 - GitHub-style directory listing
 - Code rendering with line numbers
@@ -74,8 +74,8 @@ The browser uses a GitHub-style repository header, branch, path breadcrumbs and 
 ## Config keys (site)
 
 - `name`, `defaultLanguage`
-- `docsVersion`, `rendering`, `ThemeDefault`, `ThemeModeDefault`
-- `ProjectLink`, `layoutsConfigPathOficial`, `layoutsConfigPath`
+- `docsVersion`, `rendering`, `defaultTheme`, `defaultThemeMode`
+- `ProjectLink`, `layoutsConfigPathOfficial`, `layoutsConfigPath`
 - Languages: `site.languages` (enable/disable each one); UI strings: `gitpagedocs/langs/<lang>.json`
 
 ## Media playback (one sound at a time)
@@ -91,12 +91,12 @@ To show a video without sound while the radio or an audio track explains it, set
 
 ## AI assistant
 
-The docs ship an AI assistant in two surfaces: an in-docs **chat drawer** (the AI chat button in the sidebar, enabled via `site.AiChatEnabled`) and a dedicated **`/ai` console** page.
+The docs ship an AI assistant in two surfaces: an in-docs **chat drawer** (the AI chat button in the sidebar, enabled via `site.aiChatEnabled`) and a dedicated **`/ai` console** page.
 
 - **14 providers** via one shared core: OpenAI, Anthropic, Gemini, OpenRouter, Ollama, Azure OpenAI, Mistral, DeepSeek, Cohere, Groq, xAI, Together, Fireworks, Perplexity.
 - **Model selection** — pick from each provider's catalog (`gitpagedocs models <provider>`); a stored model id the provider has retired is replaced by the provider default automatically.
 - **Encrypted at rest** — your API key is sealed with AES-256-GCM behind a **local password** and is never stored in plaintext or logged.
-- **Inactivity auto-lock** — the chat drawer locks itself after `site.AiChatAutoLockSeconds` idle seconds (default 30, `0` disables): a centered countdown modal in your language lets you cancel or lock now, and unlocking asks for the password again.
+- **Inactivity auto-lock** — the chat drawer locks itself after `site.aiChatAutoLockSeconds` idle seconds (default 30, `0` disables): a centered countdown modal in your language lets you cancel or lock now, and unlocking asks for the password again.
 - **Resilient providers** — transient provider errors are retried (3 attempts) and a final failure is a plain message ending with "Try again!".
 - **AI documentation generation** — `gitpagedocs ai` scans chosen paths and writes multilingual markdown (pt/en/es); reusable via `.gitpagedocsconfig`, which stores settings only: the API key comes from the provider's environment variable or a masked prompt, lives in memory for that run and is never saved. `gitpagedocs chat` brings the same assistant to the terminal.
 

@@ -62,7 +62,7 @@ Configure `site.containerPagination` in `gitpagedocs/config.json`. All four cont
 
 ## Per-route files and metadata
 
-Add the following to `routes-md` in the version configuration. Route 1 must already exist. The first item may reference the owner route itself. For HTML, video, audio and PDF, use the same pagination structure inside the corresponding `routes-*` collection.
+Add the following to `routesMd` in the version configuration. Route 1 must already exist. The first item may reference the owner route itself. For HTML, video, audio and PDF, use the same pagination structure inside the corresponding `routes-*` collection.
 
 ```json
 {

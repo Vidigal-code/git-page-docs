@@ -41,7 +41,7 @@ Futuristic dark theme with neon pink and cyan accents
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "cyberpunk-dark" } }
+{ "site": { "defaultTheme": "cyberpunk-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=cyberpunk-dark`.

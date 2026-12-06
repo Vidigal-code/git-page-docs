@@ -31,7 +31,7 @@ export function useStandaloneShellConfig(): {
     return {
       ...SITE_CONFIG_DEFAULTS,
       ...official,
-      SiteHeaderName: official?.SiteHeaderName ?? official?.name ?? SITE_CONFIG_DEFAULTS.SiteHeaderName,
+      headerName: official?.headerName ?? official?.name ?? SITE_CONFIG_DEFAULTS.headerName,
     };
   }, [config?.siteConfig]);
 

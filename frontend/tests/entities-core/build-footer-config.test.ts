@@ -28,28 +28,28 @@ describe("buildFooterConfigFromData", () => {
   });
 
   it("trims the link name and url, preferring the explicit footer url over project links", () => {
-    const site = makeSite({ FooterLinkName: "  Docs  ", FooterLinkUrl: " https://footer.example ", ProjectLink: "https://site.example" });
-    const data = makeDocsData({ site }, { activeVersion: { id: "v1", path: "v1", ProjectLink: "https://version.example" } });
+    const site = makeSite({ footerLinkName: "  Docs  ", footerLinkUrl: " https://footer.example ", projectLink: "https://site.example" });
+    const data = makeDocsData({ site }, { activeVersion: { id: "v1", path: "v1", projectLink: "https://version.example" } });
     expect(buildFooterConfigFromData(data, "en")).toMatchObject({ linkName: "Docs", linkUrl: "https://footer.example" });
   });
 
   it("falls back to the active version link, then the site link, then the project url", () => {
     const versioned = makeDocsData(
-      { site: makeSite({ ProjectLink: "https://site.example" }) },
-      { activeVersion: { id: "v1", path: "v1", ProjectLink: " https://version.example " } },
+      { site: makeSite({ projectLink: "https://site.example" }) },
+      { activeVersion: { id: "v1", path: "v1", projectLink: " https://version.example " } },
     );
     expect(buildFooterConfigFromData(versioned, "en").linkUrl).toBe("https://version.example");
-    expect(buildFooterConfigFromData(makeDocsData({ site: makeSite({ ProjectLink: "https://site.example" }) }), "en").linkUrl).toBe(
+    expect(buildFooterConfigFromData(makeDocsData({ site: makeSite({ projectLink: "https://site.example" }) }), "en").linkUrl).toBe(
       "https://site.example",
     );
-    expect(buildFooterConfigFromData(makeDocsData({ site: makeSite({ ProjectLink: "  " }) }), "en").linkUrl).toBe(PROJECT_FOOTER_URL);
+    expect(buildFooterConfigFromData(makeDocsData({ site: makeSite({ projectLink: "  " }) }), "en").linkUrl).toBe(PROJECT_FOOTER_URL);
   });
 
   it("keeps only the known date modes and trims the custom date", () => {
-    expect(buildFooterConfigFromData(makeDocsData({ site: makeSite({ FooterDateMode: "year" }) }), "en").dateMode).toBe("year");
-    const custom = buildFooterConfigFromData(makeDocsData({ site: makeSite({ FooterDateMode: "custom", FooterDateCustom: " 2024 " }) }), "en");
+    expect(buildFooterConfigFromData(makeDocsData({ site: makeSite({ footerDateMode: "year" }) }), "en").dateMode).toBe("year");
+    const custom = buildFooterConfigFromData(makeDocsData({ site: makeSite({ footerDateMode: "custom", footerDateCustom: " 2024 " }) }), "en");
     expect(custom).toMatchObject({ dateMode: "custom", dateCustom: "2024" });
     const unknownMode = "epoch" as unknown as "year";
-    expect(buildFooterConfigFromData(makeDocsData({ site: makeSite({ FooterDateMode: unknownMode }) }), "en").dateMode).toBe("browser");
+    expect(buildFooterConfigFromData(makeDocsData({ site: makeSite({ footerDateMode: unknownMode }) }), "en").dateMode).toBe("browser");
   });
 });

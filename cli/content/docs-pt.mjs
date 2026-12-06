@@ -47,33 +47,33 @@ Adicione este bloco dentro de \`site\` em \`gitpagedocs/config.json\`:
 
 A precedência das ações é \`rota.pdf.<flag>\` > \`site.pdf.<flag>\` > \`true\`. Um \`true\` explícito na rota habilita aquela ação mesmo quando o padrão do site é \`false\`; \`site.pdf.enabled: false\` continua desabilitando todos os PDFs. Sem caminho para o idioma selecionado, o PDF fica indisponível; não há fallback automático de idioma.
 
-As ações PDF usam ícones por padrão. Configure \`site.icons.PdfDownload\` (\`LuDownload\`) e \`site.icons.PdfOpenInNewTab\` (\`LuExternalLink\`) individualmente com \`reactIcon\`, \`tag\`, \`size\`, \`colorDark\` e \`colorLight\`. Por exemplo, \`"PdfDownload": { "reactIcon": false }\` exibe texto no download enquanto a nova aba continua com ícone. A aparência não altera as opções de habilitação acima.
+As ações PDF usam ícones por padrão. Configure \`site.icons.pdfDownload\` (\`LuDownload\`) e \`site.icons.pdfOpenInNewTab\` (\`LuExternalLink\`) individualmente com \`reactIcon\`, \`tag\`, \`size\`, \`colorDark\` e \`colorLight\`. Por exemplo, \`"pdfDownload": { "reactIcon": false }\` exibe texto no download enquanto a nova aba continua com ícone. A aparência não altera as opções de habilitação acima.
 
 ## Exemplo de rota e menu
 
-Em \`gitpagedocs/docs/versions/0.0.36/config.json\`, mantenha as listas de rotas e menus no nível principal:
+Em \`gitpagedocs/docs/versions/0.0.37/config.json\`, mantenha as listas de rotas e menus no nível principal:
 
 \`\`\`json
 {
-  "routes-pdf": [{
+  "routesPdf": [{
     "id": 23,
     "title": { "en": "Project guide (English)", "pt": "Guia do projeto (inglês)", "es": "Guía del proyecto (inglés)" },
     "pdf": {
       "pathPdf": {
-        "en": "gitpagedocs/docs/versions/0.0.36/en/gitpagedocs-project-guide.pdf",
-        "pt": "gitpagedocs/docs/versions/0.0.36/en/gitpagedocs-project-guide.pdf",
-        "es": "gitpagedocs/docs/versions/0.0.36/en/gitpagedocs-project-guide.pdf"
+        "en": "gitpagedocs/docs/versions/0.0.37/en/gitpagedocs-project-guide.pdf",
+        "pt": "gitpagedocs/docs/versions/0.0.37/en/gitpagedocs-project-guide.pdf",
+        "es": "gitpagedocs/docs/versions/0.0.37/en/gitpagedocs-project-guide.pdf"
       },
       "previewEnabled": true,
       "downloadEnabled": true,
       "openInNewTabEnabled": true
     }
   }],
-  "menus-header-pdf": [{
+  "menusHeaderPdf": [{
     "id": 23,
-    "en": { "title": "Project guide (English)", "path-click": "page:23" },
-    "pt": { "title": "Guia do projeto (inglês)", "path-click": "page:23" },
-    "es": { "title": "Guía del proyecto (inglés)", "path-click": "page:23" }
+    "en": { "title": "Project guide (English)", "pathClick": "page:23" },
+    "pt": { "title": "Guia do projeto (inglês)", "pathClick": "page:23" },
+    "es": { "title": "Guía del proyecto (inglés)", "pathClick": "page:23" }
   }]
 }
 \`\`\`
@@ -270,15 +270,15 @@ Consulte **Referência da CLI** para comandos, flags, exemplos e compatibilidade
 
 | Tipo | Chave config | Descrição |
 |------|--------------|-----------|
-| Markdown | \`routes-md\` | Arquivos .md com \`path\` por idioma |
-| HTML | \`routes-html\` | \`path\` local ou \`url\` externa |
-| Vídeo | \`routes-video\` | \`video.pathVideo\`, \`video.videoType\` |
-| Áudio | \`routes-audio\` | \`audio.pathAudio\`, \`audio.audioType\` |
-| PDF | \`routes-pdf\` | \`pdf.pathPdf\` por idioma; prévia nativa e download |
+| Markdown | \`routesMd\` | Arquivos .md com \`path\` por idioma |
+| HTML | \`routesHtml\` | \`path\` local ou \`url\` externa |
+| Vídeo | \`routesVideo\` | \`video.pathVideo\`, \`video.videoType\` |
+| Áudio | \`routesAudio\` | \`audio.pathAudio\`, \`audio.audioType\` |
+| PDF | \`routesPdf\` | \`pdf.pathPdf\` por idioma; prévia nativa e download |
 
 ## Visualizador de código fonte
 
-O config da versão pode renderizar um container **Código fonte** via \`routes-source-viewer\` e \`menus-header-source-viewer\`. O viewer lê a árvore do repositório no GitHub em tempo de execução e aplica o tema atual da documentação.
+O config da versão pode renderizar um container **Código fonte** via \`routesSourceViewer\` e \`menusHeaderSourceViewer\`. O viewer lê a árvore do repositório no GitHub em tempo de execução e aplica o tema atual da documentação.
 
 Desde a 0.0.27, o painel principal de Código fonte tem altura máxima de 70% da altura dinâmica da janela. Listas extensas de diretórios, prévias do README e conteúdos de arquivos rolam dentro desse painel; a barra lateral mantém sua própria área de rolagem. O código preserva a rolagem horizontal para linhas longas. Esse comportamento vale para rotas source-viewer configuradas e não adiciona uma rota automaticamente.
 
@@ -286,7 +286,7 @@ Desde a 0.0.30, Código fonte reconhece arquivos UTF-16LE e UTF-16BE com marca d
 
 A árvore de arquivos permite rolagem horizontal e vertical e mostra os nomes completos de arquivos e pastas. Clicar na linha de uma pasta expande ou recolhe seus itens sem trocar o arquivo aberto nem o endereço atual. A listagem central, os caminhos de navegação e os resultados de pastas filtrados continuam permitindo navegar pelos diretórios.
 
-- Árvore do repositório a partir de \`source-viewer-path\`; a branch padrão é \`main\`
+- Árvore do repositório a partir de \`sourceViewerPath\`; a branch padrão é \`main\`
 - Navegação por pastas e filtro de arquivos
 - Listagem de diretórios no estilo GitHub
 - Renderização de código com números de linha
@@ -298,8 +298,8 @@ O navegador usa cabeçalho do repositório, branch, trilha do caminho e tabela d
 ## Chaves de config (site)
 
 - \`name\`, \`defaultLanguage\`
-- \`docsVersion\`, \`rendering\`, \`ThemeDefault\`, \`ThemeModeDefault\`
-- \`ProjectLink\`, \`layoutsConfigPathOficial\`, \`layoutsConfigPath\`
+- \`docsVersion\`, \`rendering\`, \`defaultTheme\`, \`defaultThemeMode\`
+- \`ProjectLink\`, \`layoutsConfigPathOfficial\`, \`layoutsConfigPath\`
 - Idiomas: \`site.languages\` (liga/desliga cada um); textos da UI: \`gitpagedocs/langs/<lang>.json\`
 
 ## Reprodução de midia (um som por vez)
@@ -315,12 +315,12 @@ Para mostrar um vídeo sem som enquanto o rádio ou uma trilha de áudio o expli
 
 ## Assistente de IA
 
-Os docs trazem um assistente de IA em duas superfícies: um **chat drawer** dentro dos docs (botão de chat de IA na barra lateral, ativado por \`site.AiChatEnabled\`) e uma página **console \`/ai\`** dedicada.
+Os docs trazem um assistente de IA em duas superfícies: um **chat drawer** dentro dos docs (botão de chat de IA na barra lateral, ativado por \`site.aiChatEnabled\`) e uma página **console \`/ai\`** dedicada.
 
 - **14 provedores** em um único core compartilhado: OpenAI, Anthropic, Gemini, OpenRouter, Ollama, Azure OpenAI, Mistral, DeepSeek, Cohere, Groq, xAI, Together, Fireworks, Perplexity.
 - **Escolha de modelo** — a partir do catálogo de cada provedor (\`gitpagedocs models <provedor>\`); um id de modelo salvo que o provedor aposentou é trocado pelo padrão do provedor automaticamente.
 - **Criptografia em repouso** — sua chave de API e selada com AES-256-GCM atras de uma **senha local** e nunca fica em texto puro nem em logs.
-- **Bloqueio por inatividade** — o chat drawer se bloqueia sozinho após \`site.AiChatAutoLockSeconds\` segundos sem uso (padrão 30, \`0\` desativa): um modal centralizado com contagem regressiva, no seu idioma, permite cancelar ou bloquear agora, e desbloquear pede a senha de novo.
+- **Bloqueio por inatividade** — o chat drawer se bloqueia sozinho após \`site.aiChatAutoLockSeconds\` segundos sem uso (padrão 30, \`0\` desativa): um modal centralizado com contagem regressiva, no seu idioma, permite cancelar ou bloquear agora, e desbloquear pede a senha de novo.
 - **Provedores resilientes** — erros transitórios do provedor são repetidos (3 tentativas) e uma falha final vira uma mensagem simples terminando em "Tente novamente!".
 - **Geração de documentação com IA** — \`gitpagedocs ai\` varre os caminhos escolhidos e escreve markdown multilíngue (pt/en/es); reutilizável via \`.gitpagedocsconfig\`, que guarda só as configurações: a chave de API vem da variável de ambiente do provedor ou de um prompt mascarado, fica em memória só naquela execução e nunca é salva. \`gitpagedocs chat\` leva o mesmo assistente ao terminal.
 
@@ -345,13 +345,13 @@ Principais chaves:
 
 - \`name\`: título do projeto no UI
 - \`defaultLanguage\`: idioma padrão
-- \`HideThemeSelector\`: oculta o seletor e fixa a família do tema; a troca claro/escuro continua disponível quando suportada
-- \`ThemeDefault\`: id do tema inicial
-- \`ThemeModeDefault\`: modo inicial (\`light\` ou \`dark\`)
+- \`hideThemeSelector\`: oculta o seletor e fixa a família do tema; a troca claro/escuro continua disponível quando suportada
+- \`defaultTheme\`: id do tema inicial
+- \`defaultThemeMode\`: modo inicial (\`light\` ou \`dark\`)
 - \`ProjectLink\`: URL de repositório para acoes no cabeçalho
 - \`docsVersion\`: versão inicial selecionada
-- \`ActiveNavigation\`: habilita a navegação rápida e o atalho Ctrl+K
-- \`FocusMode\`: habilita modo foco/leitura
+- \`activeNavigation\`: habilita a navegação rápida e o atalho Ctrl+K
+- \`focusMode.enabled\`: habilita modo foco/leitura
 - \`icons\`: ícones do cabeçalho. \`icons.defaults\` guarda o que todos compartilham (\`reactIcon\`, \`colorDark\`, \`colorLight\`, \`size\`, \`imgDark\`, \`imgLight\`, \`imgWidth\`, \`imgHeight\`) e cada ícone define seu \`tag\` e o que muda (\`null\` remove um campo). As chaves planas abaixo continuam valendo e vencem quando as duas formas existem.
 - \`IconImageMenuHeaderImgWidth\`, \`IconImageMenuHeaderImgHeight\`: tamanho do ícone principal
 - \`IconImageMenuHeaderLightImg\`, \`IconImageMenuHeaderDarkImg\`: ícone principal (light/dark)
@@ -396,39 +396,39 @@ Em \`gitpagedocs/config.json\`, estas entradas de \`site.icons\` configuram idio
 {
   "site": {
     "icons": {
-      "LanguageSelector": {
+      "languageSelector": {
         "reactIcon": true, "tag": "SiGoogletranslate", "size": "22px",
         "colorDark": "currentColor", "colorLight": "currentColor"
       },
-      "ThemeSelector": {
+      "themeSelector": {
         "reactIcon": true, "tag": "LuPencil", "size": "22px",
         "colorDark": "currentColor", "colorLight": "currentColor"
       },
-      "FocusMode": {
+      "focusMode": {
         "reactIcon": true, "tag": "LuScanEye", "size": "22px",
         "colorDark": "currentColor", "colorLight": "currentColor"
       },
-      "VersionSelector": {
+      "versionSelector": {
         "reactIcon": true, "tag": "LuGitBranch", "size": "22px",
         "colorDark": "currentColor", "colorLight": "currentColor"
       },
-      "QuickNavigation": {
+      "quickNavigation": {
         "reactIcon": true, "tag": "LuSearch", "size": "22px",
         "colorDark": "currentColor", "colorLight": "currentColor"
       },
-      "PdfDownload": {
+      "pdfDownload": {
         "reactIcon": true, "tag": "LuDownload", "size": "22px",
         "colorDark": "currentColor", "colorLight": "currentColor"
       },
-      "PdfOpenInNewTab": {
+      "pdfOpenInNewTab": {
         "reactIcon": true, "tag": "LuExternalLink", "size": "22px",
         "colorDark": "currentColor", "colorLight": "currentColor"
       },
-      "DocumentPrevious": {
+      "documentPrevious": {
         "reactIcon": true, "tag": "LuChevronLeft", "size": "22px",
         "colorDark": "currentColor", "colorLight": "currentColor"
       },
-      "DocumentNext": {
+      "documentNext": {
         "reactIcon": true, "tag": "LuChevronRight", "size": "22px",
         "colorDark": "currentColor", "colorLight": "currentColor"
       }
@@ -437,26 +437,26 @@ Em \`gitpagedocs/config.json\`, estas entradas de \`site.icons\` configuram idio
 }
 \`\`\`
 
-Cada controle é independente: \`reactIcon: true\` mostra o ícone (padrão); \`false\` exibe texto. Personalize \`tag\`, \`size\`, \`colorDark\` e \`colorLight\` por controle; \`currentColor\` acompanha o tema ativo. Controles com ícone mantêm seus nomes acessíveis, e seletores mantêm os menus. O atalho Ctrl+K continua disponível. \`site.FocusMode\` ainda habilita o modo foco; \`site.icons.FocusMode\` só altera a aparência do botão. \`site.icons.PdfDownload\` e \`site.icons.PdfOpenInNewTab\` selecionam texto ou ícone de forma independente; as opções correspondentes em \`site.pdf\` e no \`pdf\` da rota controlam a disponibilidade de cada ação.
+Cada controle é independente: \`reactIcon: true\` mostra o ícone (padrão); \`false\` exibe texto. Personalize \`tag\`, \`size\`, \`colorDark\` e \`colorLight\` por controle; \`currentColor\` acompanha o tema ativo. Controles com ícone mantêm seus nomes acessíveis, e seletores mantêm os menus. O atalho Ctrl+K continua disponível. \`site.focusMode.enabled\` ainda habilita o modo foco; \`site.icons.focusMode\` só altera a aparência do botão. \`site.icons.pdfDownload\` e \`site.icons.pdfOpenInNewTab\` selecionam texto ou ícone de forma independente; as opções correspondentes em \`site.pdf\` e no \`pdf\` da rota controlam a disponibilidade de cada ação.
 
 Configs compactos podem mover valores comuns para \`site.icons.defaults\`; campos omitidos herdam esses defaults. Defina \`reactIcon: false\` em uma entrada específica para substituir o ícone padrão por texto.
 
-## Seção \`VersionControl\`
+## Seção \`versionControl\`
 
-\`site.icons.VersionSelector\` usa \`LuGitBranch\` por padrão. Defina \`reactIcon: false\` para mostrar o texto da versão selecionada; \`true\` mostra o ícone. Personalize os mesmos campos \`tag\`, \`size\`, \`colorDark\` e \`colorLight\`. O seletor aparece somente quando há mais de uma versão de documentação, preserva o nome acessível localizado do seletor e mostra a versão selecionada no tooltip.
+\`site.icons.versionSelector\` usa \`LuGitBranch\` por padrão. Defina \`reactIcon: false\` para mostrar o texto da versão selecionada; \`true\` mostra o ícone. Personalize os mesmos campos \`tag\`, \`size\`, \`colorDark\` e \`colorLight\`. O seletor aparece somente quando há mais de uma versão de documentação, preserva o nome acessível localizado do seletor e mostra a versão selecionada no tooltip.
 
-\`VersionControl.versions\` define:
+\`versionControl.versions\` define:
 
 - \`id\`: identificador da versão
 - \`path\`: caminho do config da versão
 - links opcionais (\`ProjectLink\`, \`branch\`, \`release\`, \`commit\`)
-- metadados opcionais do source viewer (\`source-viewer\`, \`source-viewer-path\`)
+- metadados opcionais do source viewer (\`source-viewer\`, \`sourceViewerPath\`)
 
 ### Links nomeados do repositório
 
 Cada entrada de versão pode definir \`branch\`, \`release\` e \`commit\` como listas de \`{ "name": "Nome exibido", "url": "https://..." }\`. Adicione quantos links forem necessários em cada categoria. \`name\` é o texto exibido, incluindo caracteres Unicode e acentos, e a ordem configurada é preservada. \`ProjectLink\` continua sendo uma única URL do repositório.
 
-Mescle a entrada histórica \`0.0.16\` abaixo em \`VersionControl.versions\`, no arquivo \`gitpagedocs/config.json\`; preserve as outras versões e campos. As URLs de releases e commits correspondem ao histórico publicado do projeto. \`develop\` é apenas um exemplo: substitua \`YOUR_OWNER\`/\`YOUR_REPOSITORY\` e crie ou escolha essa branch no seu repositório antes de usar sua URL.
+Mescle a entrada histórica \`0.0.16\` abaixo em \`versionControl.versions\`, no arquivo \`gitpagedocs/config.json\`; preserve as outras versões e campos. As URLs de releases e commits correspondem ao histórico publicado do projeto. \`develop\` é apenas um exemplo: substitua \`YOUR_OWNER\`/\`YOUR_REPOSITORY\` e crie ou escolha essa branch no seu repositório antes de usar sua URL.
 
 \`\`\`json
 {
@@ -499,12 +499,12 @@ Uma lista vazia oculta a categoria. Strings antigas com uma única URL continuam
 
 Use URLs HTTP(S), preferencialmente absolutas para repositórios externos. Links relativos seguros continuam aceitos e são resolvidos a partir da URL atual da página do visualizador, não da raiz do repositório Git. Esquemas não permitidos, como \`javascript:\` e \`data:\`, são omitidos. A validação do link não verifica se a branch, release ou commit existe; mantenha os destinos atualizados.
 
-O botão de links da versão abre um diálogo responsivo para a versão ativa da documentação, agrupado em Branch, Release e Commit. Grupos vazios são omitidos; quando os três estão vazios, o botão de links não aparece. Listas longas rolam dentro do diálogo, e cores, bordas e superfícies acompanham o tema selecionado. Use Tab/Shift+Tab e Enter para navegar pelos links, ou Escape/o botão de fechar para sair. Os links são âncoras nativas que abrem outra aba com \`noopener noreferrer\`; eles não alteram a versão selecionada da documentação. Configure o ícone ou imagem do botão (reactIcon: false usa uma imagem configurada; sem imagem, mantém o ícone) em \`site.icons.VersionLinks\`, com os mesmos campos de aparência dos outros controles do cabeçalho.
+O botão de links da versão abre um diálogo responsivo para a versão ativa da documentação, agrupado em Branch, Release e Commit. Grupos vazios são omitidos; quando os três estão vazios, o botão de links não aparece. Listas longas rolam dentro do diálogo, e cores, bordas e superfícies acompanham o tema selecionado. Use Tab/Shift+Tab e Enter para navegar pelos links, ou Escape/o botão de fechar para sair. Os links são âncoras nativas que abrem outra aba com \`noopener noreferrer\`; eles não alteram a versão selecionada da documentação. Configure o ícone ou imagem do botão (reactIcon: false usa uma imagem configurada; sem imagem, mantém o ícone) em \`site.icons.versionLinks\`, com os mesmos campos de aparência dos outros controles do cabeçalho.
 
 ## Navegação e rotas
 
 - \`routes\`: caminhos markdown por idioma (legado)
-- \`menus-header\`: menu hierarquico
+- \`menusHeader\`: menu hierarquico
 - \`translations\`: labels de UI para not-found e navegação
 
 ## Autorização (config de versão)
@@ -518,16 +518,16 @@ O botão de links da versão abre um diálogo responsivo para a versão ativa da
 
 Configs de versão suportam múltiplos tipos:
 
-- \`routes-md\`: Rotas markdown com \`title\`, \`description\` (centralizados via \`titlePosition\`, \`descriptionPosition\`)
-- \`routes-source-viewer\`: Containers de código fonte com \`source-viewer: true\` e \`source-viewer-path\`
-- \`routes-html\`: Caminhos de páginas HTML por idioma
-- \`routes-video\`: Config de vídeo com \`video.videoType\` (youtube, vimeo, mp4, etc.) e \`video.pathVideo\`
-- \`routes-audio\`: Config de áudio com \`audio.audioType\` (youtube, mp3, etc.) e \`audio.pathAudio\`
-- \`routes-pdf\`: PDF com \`pdf.pathPdf\` por idioma; consulte Documentos PDF.
+- \`routesMd\`: Rotas markdown com \`title\`, \`description\` (centralizados via \`titlePosition\`, \`descriptionPosition\`)
+- \`routesSourceViewer\`: Containers de código fonte com \`sourceViewer: true\` e \`sourceViewerPath\`
+- \`routesHtml\`: Caminhos de páginas HTML por idioma
+- \`routesVideo\`: Config de vídeo com \`video.videoType\` (youtube, vimeo, mp4, etc.) e \`video.pathVideo\`
+- \`routesAudio\`: Config de áudio com \`audio.audioType\` (youtube, mp3, etc.) e \`audio.pathAudio\`
+- \`routesPdf\`: PDF com \`pdf.pathPdf\` por idioma; consulte Documentos PDF.
 - \`authorization\` (md/html/vídeo): guarda de acesso por chave, papeis e autenticação externa
-- \`menus-header-md\`, \`menus-header-source-viewer\`, \`menus-header-html\`, \`menus-header-video\`, \`menus-header-audio\`, \`menus-header-pdf\`: menus por tipo
-- \`hierarchyPage\`: ordem dos containers na página \`{ md: 0, "source-viewer": 1, html: 2, video: 3, audio: 4, pdf: 5 }\`
-- \`hierarchyMenu\`: ordem das seções do menu \`{ md: 0, "source-viewer": 1, html: 2, video: 3, audio: 4, pdf: 5 }\`
+- \`menusHeaderMd\`, \`menusHeaderSourceViewer\`, \`menusHeaderHtml\`, \`menusHeaderVideo\`, \`menusHeaderAudio\`, \`menusHeaderPdf\`: menus por tipo
+- \`hierarchyPage\`: ordem dos containers na página \`{ md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5 }\`
+- \`hierarchyMenu\`: ordem das seções do menu \`{ md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5 }\`
 
 Cada rota pode incluir \`title\`, \`description\` (por idioma), \`titleCss\`, \`titlePosition: "center"\`, \`descriptionPosition: "center"\`, \`titleIsVisible\`, \`descriptionIsVisible\`.
 
@@ -535,18 +535,18 @@ Configurações que todas as rotas compartilham ficam uma única vez em \`routeD
 
 ## Variáveis por rota (blockLink, container, url, browseAll)
 
-Opções por rota em \`routes-md\`, \`routes-html\` e \`routes-video\`:
+Opções por rota em \`routesMd\`, \`routesHtml\` e \`routesVideo\`:
 
 - **\`blockLink\`** (padrão: true) – Para HTML: se true, links abrem em nova aba (\`target="_blank"\`); se false, no próprio contexto.
 - **\`container\`** – \`"full"\` = altura automática; numero (ex: \`500\`) = altura fixa em px com overflow auto. Aplica-se a md, html e vídeo.
-- **\`url\`** – Apenas em \`routes-html\`: \`Record<LanguageCode, string>\` com URLs externas. Quando definido, o iframe usa \`src={url}\` em vez de HTML local via \`srcDoc\`. Rotas com \`url\` não geram arquivos HTML locais.
+- **\`url\`** – Apenas em \`routesHtml\`: \`Record<LanguageCode, string>\` com URLs externas. Quando definido, o iframe usa \`src={url}\` em vez de HTML local via \`srcDoc\`. Rotas com \`url\` não geram arquivos HTML locais.
 - **\`browseAll\`** (padrão: false) – Se true, o container mostra botões Anterior/Próximo para navegar entre todos os itens daquele tipo.
 
 ## Tipos de conteúdo: path vs url (HTML)
 
-- **Markdown (\`routes-md\`)**: usa \`path\` apontando para arquivos \`.md\` locais.
-- **HTML (\`routes-html\`)**: usa \`path\` para arquivos HTML locais (sem extensão .html no config) ou \`url\` para URLs externas. Com \`url\`, o iframe carrega a página externa; nenhum arquivo local é gerado.
-- **Vídeo (\`routes-video\`)**: usa \`video.pathVideo\` e \`video.videoType\` (youtube, vimeo, mp4, etc.).
+- **Markdown (\`routesMd\`)**: usa \`path\` apontando para arquivos \`.md\` locais.
+- **HTML (\`routesHtml\`)**: usa \`path\` para arquivos HTML locais (sem extensão .html no config) ou \`url\` para URLs externas. Com \`url\`, o iframe carrega a página externa; nenhum arquivo local é gerado.
+- **Vídeo (\`routesVideo\`)**: usa \`video.pathVideo\` e \`video.videoType\` (youtube, vimeo, mp4, etc.).
 
 ## Variáveis de ambiente
 
@@ -557,19 +557,19 @@ Opções por rota em \`routes-md\`, \`routes-html\` e \`routes-video\`:
 
 | Chave | Padrão / finalidade |
 | --- | --- |
-| \`ActiveNavigation\` | true; navegação rápida e atalho Ctrl+K |
-| \`FocusMode / focusMode\` | Habilitação geral (true) e controles independentes de cópia, download, seção e documento; consulte Modo foco |
+| \`activeNavigation\` | true; navegação rápida e atalho Ctrl+K |
+| \`focusMode\` | Habilitação geral (true) e controles independentes de cópia, download, seção e documento; consulte Modo foco |
 | \`pdf\` | Habilitação geral, prévia, download e nova aba; todos true |
 | \`containerPagination\` | Ativo; abaixo/à direita, quatro ícones e contador; consulte Containers paginados |
 | \`markdownMarkers\` | Ativo; cores do tema para alvos realçados e links no índice; consulte Marcadores de Markdown |
 | \`nestedMenusEnabled\` | true; árvore recursiva, ou destinos em lista plana quando false |
 | \`RouteGuide\` | true; breadcrumbs, com sobrescrita por padrão da versão e rota Markdown |
 | \`accessibility\` | Habilitado por padrão; opções de narração na página Acessibilidade |
-| \`HideThemeSelector\` | false; true fixa a família de ThemeDefault e oculta seu seletor, mantendo os modos claro/escuro suportados |
-| \`FooterEnabled\` | true; exibe o rodapé |
-| \`FooterLinkName / FooterLinkUrl\` | Texto e destino do link do rodapé |
-| \`FooterDateMode / FooterDateCustom\` | browser, year ou custom; custom usa o texto configurado |
-| \`SiteHeaderName / SiteIconPath\` | Marca do cabeçalho e caminho do ícone do site |
+| \`hideThemeSelector\` | false; true fixa a família de defaultTheme e oculta seu seletor, mantendo os modos claro/escuro suportados |
+| \`footerEnabled\` | true; exibe o rodapé |
+| \`footerLinkName / footerLinkUrl\` | Texto e destino do link do rodapé |
+| \`footerDateMode / footerDateCustom\` | browser, year ou custom; custom usa o texto configurado |
+| \`headerName / iconPath\` | Marca do cabeçalho e caminho do ícone do site |
 | \`audioPlayerEnabled\` | true; controles de áudio de fundo |
 | \`audioAutoPlayOnLoad\` | false; autoplay depende da política do navegador |
 | \`audioLoopEnabled / audioSequentialPlayback\` | false; repetir faixa / avançar faixas nativas |
@@ -578,15 +578,15 @@ Opções por rota em \`routes-md\`, \`routes-html\` e \`routes-video\`:
 | \`audioPopoverHideSource / audioPopoverShowMinutes\` | false / true; origem e duração de faixas nativas |
 | \`audioPopoverSourceCustomLabel\` | Texto opcional da origem por idioma |
 | \`mediaExclusivePlayback\` | true; um áudio entre narração, rádio, faixas e vídeo |
-| \`AiChatEnabled / AiChatAutoLockSeconds\` | true / 30; exibe chat e bloqueia por inatividade (0 desativa temporizador) |
+| \`aiChatEnabled / aiChatAutoLockSeconds\` | true / 30; exibe chat e bloqueia por inatividade (0 desativa temporizador) |
 | \`docsAccess\` | enabled e publicKey configuram o bloqueio da documentação; arquivos públicos continuam públicos |
-| \`RouteguideBrandPositionDefault / RouteguideBrandContainerTopDefault\` | center / false; posição do sumário de títulos, separado dos breadcrumbs |
-| \`TocScrollMaxHeightDesktop\` | min(65vh, 400px); limite configurado de rolagem do sumário. Desde a 0.0.25, guias laterais em telas com mais de 1024 pixels CSS usam a altura disponível da janela; os demais layouts mantêm suas regras anteriores |
-| \`TocScrollMaxHeightMobile\` | min(45vh, 280px); limite de rolagem do sumário móvel, sem alteração pela regra do guia lateral desktop |
+| \`routeGuideBrandPositionDefault / routeGuideBrandContainerTopDefault\` | center / false; posição do sumário de títulos, separado dos breadcrumbs |
+| \`tocScrollMaxHeightDesktop\` | min(65vh, 400px); limite configurado de rolagem do sumário. Desde a 0.0.25, guias laterais em telas com mais de 1024 pixels CSS usam a altura disponível da janela; os demais layouts mantêm suas regras anteriores |
+| \`tocScrollMaxHeightMobile\` | min(45vh, 280px); limite de rolagem do sumário móvel, sem alteração pela regra do guia lateral desktop |
 
 ## Adicionar versão ou documento
 
-Crie a pasta da versão com seu config e registre-a em \`VersionControl.versions\` com \`id\` e \`path\`. Adicione uma entrada \`routes-md\` com ID único e caminhos por idioma; acrescente destinos correspondentes no menu. Use \`routeDefaults\` para valores compartilhados pelas rotas; campos explícitos da rota prevalecem. Consulte Navegação para submenus e sobrescritas de \`RouteGuide\`.
+Crie a pasta da versão com seu config e registre-a em \`versionControl.versions\` com \`id\` e \`path\`. Adicione uma entrada \`routesMd\` com ID único e caminhos por idioma; acrescente destinos correspondentes no menu. Use \`routeDefaults\` para valores compartilhados pelas rotas; campos explícitos da rota prevalecem. Consulte Navegação para submenus e sobrescritas de \`RouteGuide\`.
 
 Opções visuais são configuração pública. Nunca coloque credenciais de provedor ou chaves privadas no JSON do site. Os exemplos de Rotas autorizadas demonstram controles no cliente, não proteção de arquivos para download no servidor.
 
@@ -653,7 +653,7 @@ O projeto e organizado por fronteiras de feature e responsabilidades do runtime.
 
 ## Segurança: credenciais de IA só de sessão
 
-O console \`/ai\` e o chat drawer exigem uma senha local que deriva (PBKDF2) uma chave AES-256-GCM; as chaves ficam criptografadas no \`sessionStorage\` da aba, só são descriptografadas a cada requisição e são apagadas quando a aba ou o navegador fecha (\`@gitpagedocs/tools/security\`). O drawer se bloqueia sozinho após \`site.AiChatAutoLockSeconds\` segundos sem uso (padrão 30; \`0\` desativa): um modal centralizado com contagem regressiva, no idioma selecionado, permite cancelar ou bloquear agora, e voltar exige a senha de novo. Na CLI, a chave nunca é gravada em disco: vem da variável de ambiente do provedor ou de um prompt mascarado, fica selada em memória naquela execução e é destruída quando o comando termina; chaves guardadas por versões anteriores são apagadas na execução seguinte. Todo provedor recebe a chave em um cabeçalho da requisição, nunca na URL.
+O console \`/ai\` e o chat drawer exigem uma senha local que deriva (PBKDF2) uma chave AES-256-GCM; as chaves ficam criptografadas no \`sessionStorage\` da aba, só são descriptografadas a cada requisição e são apagadas quando a aba ou o navegador fecha (\`@gitpagedocs/tools/security\`). O drawer se bloqueia sozinho após \`site.aiChatAutoLockSeconds\` segundos sem uso (padrão 30; \`0\` desativa): um modal centralizado com contagem regressiva, no idioma selecionado, permite cancelar ou bloquear agora, e voltar exige a senha de novo. Na CLI, a chave nunca é gravada em disco: vem da variável de ambiente do provedor ou de um prompt mascarado, fica selada em memória naquela execução e é destruída quando o comando termina; chaves guardadas por versões anteriores são apagadas na execução seguinte. Todo provedor recebe a chave em um cabeçalho da requisição, nunca na URL.
 
 ## Fluxo de dados
 
@@ -711,7 +711,7 @@ Use \`auth\` no topo do config de versão:
 
 ## Autorização por rota
 
-Dentro de cada rota (\`routes-md\`, \`routes-html\`, \`routes-video\`):
+Dentro de cada rota (\`routesMd\`, \`routesHtml\`, \`routesVideo\`):
 
 - \`authorization.accessKeyId\`
 - \`authorization.requiredRoles\`
@@ -781,9 +781,9 @@ Cada template normalmente contém:
 
 ## Escolher e personalizar
 
-Escolha um tema pelo seletor ou configure \`site.ThemeDefault\` com seu ID exato. \`ThemeModeDefault\` define o modo inicial claro/escuro.
+Escolha um tema pelo seletor ou configure \`site.defaultTheme\` com seu ID exato. \`defaultThemeMode\` define o modo inicial claro/escuro.
 
-Com \`HideThemeSelector: true\`, \`ThemeDefault\` fixa a família do tema e o seletor permanece oculto. Outro tema vindo da URL, do armazenamento salvo ou de outra aba não pode substituir essa família. O botão claro/escuro continua disponível quando o catálogo contém um par compatível. \`ThemeModeDefault\` é o padrão inicial; um modo válido da URL, do armazenamento ou escolhido pelo botão pode selecionar uma das variantes suportadas. A escolha do modo permanece ao navegar e recarregar. Com \`false\` ou a opção ausente, o leitor também pode escolher outra família de tema.
+Com \`hideThemeSelector: true\`, \`defaultTheme\` fixa a família do tema e o seletor permanece oculto. Outro tema vindo da URL, do armazenamento salvo ou de outra aba não pode substituir essa família. O botão claro/escuro continua disponível quando o catálogo contém um par compatível. \`defaultThemeMode\` é o padrão inicial; um modo válido da URL, do armazenamento ou escolhido pelo botão pode selecionar uma das variantes suportadas. A escolha do modo permanece ao navegar e recarregar. Com \`false\` ou a opção ausente, o leitor também pode escolher outra família de tema.
 
 Use o ID de um tema instalado e um par claro/escuro compatível. Um padrão ausente ou inválido continua usando o primeiro tema disponível; um tema sem par compatível mantém seu modo disponível.
 
@@ -1004,7 +1004,7 @@ Com o cadeado de navegação destravado, Anterior e Próximo centralizam o desti
 
 Os ícones oficiais padrão são usados desde a primeira renderização, inclusive no carregamento, na abertura do repositório e quando a configuração está indisponível. A opção explícita \`reactIcon: false\` continua selecionando texto localizado após o carregamento das configurações. Veja [Telas estreitas e dobráveis](responsive-layout.md) para larguras de 280 a 768 pixels CSS e verificações de dobra e orientação.
 
-O índice do documento é configurado separadamente em \`routes-md[].RouteGuideTags\`. As páginas oficiais selecionam \`["h1", "h2", "h3"]\`; listas omitidas preservam os seis níveis de títulos, e \`[]\` deixa somente marcadores Markdown explícitos. Veja [Configure o guia do documento](route-guide.md) para tags seguras, filtros por ID e rótulos.
+O índice do documento é configurado separadamente em \`routesMd[].routeGuideTags\`. As páginas oficiais selecionam \`["h1", "h2", "h3"]\`; listas omitidas preservam os seis níveis de títulos, e \`[]\` deixa somente marcadores Markdown explícitos. Veja [Configure o guia do documento](route-guide.md) para tags seguras, filtros por ID e rótulos.
 
 Rotas definem o conteúdo; menus definem como o leitor o encontra. Configure-os em \`gitpagedocs/docs/versions/<version>/config.json\`. Opções visuais globais ficam em \`gitpagedocs/config.json\`.
 
@@ -1012,7 +1012,7 @@ Rotas definem o conteúdo; menus definem como o leitor o encontra. Configure-os 
 {
   "site": {
     "nestedMenusEnabled": true,
-    "RouteGuide": true
+    "routeGuide": true
   }
 }
 \`\`\`
@@ -1029,19 +1029,19 @@ Expandir vídeo, áudio ou HTML preserva o arquivo selecionado e a mesma instân
 
 ## Montar a árvore de menus
 
-Cada entrada de \`menus-header-md\` tem \`id\` e objetos \`pt\`, \`en\`, \`es\` com \`title\` e \`path-click\` opcional. Adicione \`submenus\` com novas entradas para aninhar a árvore. O objeto de um idioma também aceita \`submenus\` localizados com título/caminho. Use uma forma de maneira consistente para não listar o mesmo filho duas vezes.
+Cada entrada de \`menusHeaderMd\` tem \`id\` e objetos \`pt\`, \`en\`, \`es\` com \`title\` e \`pathClick\` opcional. Adicione \`submenus\` com novas entradas para aninhar a árvore. O objeto de um idioma também aceita \`submenus\` localizados com título/caminho. Use uma forma de maneira consistente para não listar o mesmo filho duas vezes.
 
-Grupos sem \`path-click\` organizam os filhos. Para o destino de uma rota Markdown, use seu caminho localizado real de \`routes-md[].path\`. Rotas source-viewer, vídeo, áudio, PDF e composições explícitas em \`pages\` registram \`page:<id>\`; uma rota Markdown simples usa o caminho do arquivo. O exemplo usa a versão \`0.0.8\`: troque esse trecho pela versão editada e crie os três arquivos chapter.
+Grupos sem \`pathClick\` organizam os filhos. Para o destino de uma rota Markdown, use seu caminho localizado real de \`routesMd[].path\`. Rotas source-viewer, vídeo, áudio, PDF e composições explícitas em \`pages\` registram \`page:<id>\`; uma rota Markdown simples usa o caminho do arquivo. O exemplo usa a versão \`0.0.8\`: troque esse trecho pela versão editada e crie os três arquivos chapter.
 
 \`\`\`json
 {
   "routeDefaults": {
-    "RouteGuide": false
+    "routeGuide": false
   },
-  "routes-md": [
+  "routesMd": [
     {
       "id": 101,
-      "RouteGuide": true,
+      "routeGuide": true,
       "path": {
         "pt": "gitpagedocs/docs/versions/0.0.8/pt/chapter.md",
         "en": "gitpagedocs/docs/versions/0.0.8/en/chapter.md",
@@ -1049,7 +1049,7 @@ Grupos sem \`path-click\` organizam os filhos. Para o destino de uma rota Markdo
       }
     }
   ],
-  "menus-header-md": [
+  "menusHeaderMd": [
     {
       "id": 900,
       "pt": {
@@ -1078,15 +1078,15 @@ Grupos sem \`path-click\` organizam os filhos. Para o destino de uma rota Markdo
               "id": 101,
               "pt": {
                 "title": "Primeiro capítulo",
-                "path-click": "gitpagedocs/docs/versions/0.0.8/pt/chapter.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.8/pt/chapter.md"
               },
               "en": {
                 "title": "First chapter",
-                "path-click": "gitpagedocs/docs/versions/0.0.8/en/chapter.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.8/en/chapter.md"
               },
               "es": {
                 "title": "Primer capítulo",
-                "path-click": "gitpagedocs/docs/versions/0.0.8/es/chapter.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.8/es/chapter.md"
               }
             }
           ]
@@ -1099,9 +1099,9 @@ Grupos sem \`path-click\` organizam os filhos. Para o destino de uma rota Markdo
 
 ## Comportamento do aninhamento
 
-Um pai pode ser documento e grupo ao mesmo tempo. Mantenha seu \`path-click\` localizado junto com \`submenus\`: o título abre a página Markdown e a seta separada expande ou recolhe os filhos. O scaffold inclui visões gerais úteis para os oito grupos pais. Os ancestrais dos breadcrumbs apontam para esses documentos; o destino atual continua marcado como atual. Um grupo sem caminho ainda organiza filhos, mas não possui destino para abrir.
+Um pai pode ser documento e grupo ao mesmo tempo. Mantenha seu \`pathClick\` localizado junto com \`submenus\`: o título abre a página Markdown e a seta separada expande ou recolhe os filhos. O scaffold inclui visões gerais úteis para os oito grupos pais. Os ancestrais dos breadcrumbs apontam para esses documentos; o destino atual continua marcado como atual. Um grupo sem caminho ainda organiza filhos, mas não possui destino para abrir.
 
-O trecho abaixo usa as rotas Markdown 31, 32 e 13 já presentes no scaffold. Combine-o com \`menus-header-md\` e preserve as definições correspondentes em \`routes-md\` e seus arquivos:
+O trecho abaixo usa as rotas Markdown 31, 32 e 13 já presentes no scaffold. Combine-o com \`menusHeaderMd\` e preserve as definições correspondentes em \`routesMd\` e seus arquivos:
 
 \`\`\`json
 ${PARENT_MENU_JSON}
@@ -1109,21 +1109,21 @@ ${PARENT_MENU_JSON}
 
 \`site.nestedMenusEnabled: true\` exibe menus recursivos expansíveis. Você pode acrescentar \`submenus\` em qualquer nó: não há limite fixo de profundidade na aplicação. A configuração deve ser finita e adequada à memória do navegador e à usabilidade. Com \`false\`, os destinos aparecem em uma lista plana; as páginas aninhadas não são removidas.
 
-A árvore atende à navegação lateral, aos rótulos de busca, à expansão dos pais e à trilha de navegação. Mantenha IDs estáveis e sem ambiguidade; destinos protegidos seguem as regras de autorização da página. A mesma estrutura vale para \`menus-header-source-viewer\`, \`menus-header-html\`, \`menus-header-video\`, \`menus-header-audio\` e \`menus-header-pdf\`. \`hierarchyMenu\` ordena as seções por tipo; \`hierarchyPage\` ordena os containers que compartilham o ID da página.
+A árvore atende à navegação lateral, aos rótulos de busca, à expansão dos pais e à trilha de navegação. Mantenha IDs estáveis e sem ambiguidade; destinos protegidos seguem as regras de autorização da página. A mesma estrutura vale para \`menusHeaderSourceViewer\`, \`menusHeaderHtml\`, \`menusHeaderVideo\`, \`menusHeaderAudio\` e \`menusHeaderPdf\`. \`hierarchyMenu\` ordena as seções por tipo; \`hierarchyPage\` ordena os containers que compartilham o ID da página.
 
 ## Trilha de navegação: RouteGuide
 
 A trilha de navegação tem 1rem de espaçamento acima e abaixo (16 pixels CSS no tamanho padrão da fonte raiz), separando o caminho do conteúdo ao redor.
 
-\`RouteGuide\` controla os breadcrumbs. A prioridade é \`routes-md[].RouteGuide\` da página, depois \`routeDefaults.RouteGuide\` da versão, depois \`site.RouteGuide\`, usando \`true\` como padrão final. O exemplo desliga a trilha na versão e a liga no capítulo 101. Arquivos existentes da versão \`0.0.8\` aceitam os mesmos campos.
+\`RouteGuide\` controla os breadcrumbs. A prioridade é \`routesMd[].routeGuide\` da página, depois \`routeDefaults.routeGuide\` da versão, depois \`site.routeGuide\`, usando \`true\` como padrão final. O exemplo desliga a trilha na versão e a liga no capítulo 101. Arquivos existentes da versão \`0.0.8\` aceitam os mesmos campos.
 
-\`RouteguideBrand\` e \`RouteguideBrandPosition\` são configurações separadas do sumário de títulos do documento; não controlam os breadcrumbs.
+\`routeGuideBrand\` e \`routeGuideBrandPosition\` são configurações separadas do sumário de títulos do documento; não controlam os breadcrumbs.
 
 ## URLs e anterior/próximo
 
-URLs versionadas usam \`/v/<version>/\`; \`?lang=pt\` escolhe o idioma e \`?id=101\` escolhe a página. \`?name=chapter\` seleciona o slug do documento. Mantenha \`VersionControl.versions[].path\` apontando para o config da versão correspondente. \`site.ActiveNavigation\` ativa a navegação rápida e seu atalho Ctrl+K. Os controles anterior/próximo do rodapé seguem os destinos disponíveis no menu; a navegação entre documentos no modo foco possui opção própria. Consulte Modo foco para os controles de seção e documento.
+URLs versionadas usam \`/v/<version>/\`; \`?lang=pt\` escolhe o idioma e \`?id=101\` escolhe a página. \`?name=chapter\` seleciona o slug do documento. Mantenha \`versionControl.versions[].path\` apontando para o config da versão correspondente. \`site.activeNavigation\` ativa a navegação rápida e seu atalho Ctrl+K. Os controles anterior/próximo do rodapé seguem os destinos disponíveis no menu; a navegação entre documentos no modo foco possui opção própria. Consulte Modo foco para os controles de seção e documento.
 
-Os botões Voltar/Próximo do rodapé usam \`site.icons.DocumentPrevious\` (\`LuChevronLeft\`) e \`site.icons.DocumentNext\` (\`LuChevronRight\`) por padrão. Defina \`reactIcon: false\` em qualquer entrada para exibir seu texto traduzido; cada entrada também aceita \`tag\`, \`size\`, \`colorDark\` e \`colorLight\`. A aparência não muda a navegação: o rodapé aparece quando há mais de um destino disponível no menu, e a direção indisponível continua desabilitada nas extremidades.
+Os botões Voltar/Próximo do rodapé usam \`site.icons.documentPrevious\` (\`LuChevronLeft\`) e \`site.icons.documentNext\` (\`LuChevronRight\`) por padrão. Defina \`reactIcon: false\` em qualquer entrada para exibir seu texto traduzido; cada entrada também aceita \`tag\`, \`size\`, \`colorDark\` e \`colorLight\`. A aparência não muda a navegação: o rodapé aparece quando há mais de um destino disponível no menu, e a direção indisponível continua desabilitada nas extremidades.
 
 O grupo de navegação fica dentro do contêiner Markdown, abaixo do documento com 8px de separação. Ele segue \`site.documentNavigation.position\` (\`left\`, \`center\` ou \`right\`) e inclui Voltar ao topo quando \`site.backToTop\` permite. Com vários blocos Markdown, o último bloco visível contém o grupo; páginas sem Markdown visível mantêm os controles após seu conteúdo. Os controles de seção e documento do modo foco continuam separados.
 
@@ -1131,9 +1131,9 @@ Teste um menu novo pela lateral, por URL direta e em cada idioma habilitado; con
 `,
     focusMode: `# Modo foco
 
-O modo foco abre o documento Markdown atual em um diálogo de leitura. Ative-o com \`site.FocusMode\`; o controle aparece apenas para uma página Markdown real. \`site.icons.FocusMode\` muda a aparência em ícone/texto e não habilita ou desabilita o recurso.
+O modo foco abre o documento Markdown atual em um diálogo de leitura. Ative-o com \`site.focusMode.enabled\`; o controle aparece apenas para uma página Markdown real. \`site.icons.focusMode\` muda a aparência em ícone/texto e não habilita ou desabilita o recurso.
 
-O ícone padrão do modo foco é \`LuScanEye\`, um olho dentro de uma moldura que identifica a leitura focada e se distingue do ícone de expansão da tela cheia. O botão mantém seu nome acessível traduzido. Ícones personalizados existentes e controles em texto com \`reactIcon: false\` continuam disponíveis; a mudança do padrão não substitui um override explícito de \`site.icons.FocusMode.tag\`.
+O ícone padrão do modo foco é \`LuScanEye\`, um olho dentro de uma moldura que identifica a leitura focada e se distingue do ícone de expansão da tela cheia. O botão mantém seu nome acessível traduzido. Ícones personalizados existentes e controles em texto com \`reactIcon: false\` continuam disponíveis; a mudança do padrão não substitui um override explícito de \`site.icons.focusMode.tag\`.
 
 ## Configurar os controles
 
@@ -1142,7 +1142,7 @@ Mescle este fragmento em \`gitpagedocs/config.json\`:
 \`\`\`json
 {
   "site": {
-    "FocusMode": true,
+    "focusMode": { "enabled": true },
     "focusMode": {
       "copyEnabled": true,
       "downloadEnabled": true,
@@ -1162,7 +1162,7 @@ Cada opção tem padrão \`true\`; \`false\` oculta a ação ou o grupo de naveg
 - \`sectionNavigationEnabled\` controla os quatro botões de seção; \`documentNavigationEnabled\` controla os quatro botões de documento. Direções indisponíveis ficam desabilitadas nas extremidades.
 - Documentos sem tradução no idioma ativo, destinos sem Markdown e páginas sem permissão são ignorados.
 - Trocar de documento mantém o diálogo aberto e volta à primeira seção. Contadores de seção/documento mostram a posição atual.
-- \`site.ActiveNavigation\` controla a navegação rápida; não desabilita a navegação de documentos no modo foco.
+- \`site.activeNavigation\` controla a navegação rápida; não desabilita a navegação de documentos no modo foco.
 
 ## Copiar e baixar
 
@@ -1255,8 +1255,8 @@ Verifique:
 
 Verifique:
 
-- \`VersionControl.versions[*].path\` em \`gitpagedocs/config.json\`
-- config da versão possui \`routes\` e \`menus-header\` válidos
+- \`versionControl.versions[*].path\` em \`gitpagedocs/config.json\`
+- config da versão possui \`routes\` e \`menusHeader\` válidos
 - markdown existe para cada idioma
 
 ## Por que tema não aplica corretamente?
@@ -1273,11 +1273,11 @@ Porque o build de GitHub Pages habilita página inicial de busca e comportamento
 
 ## Por que o ícone ainda mostra texto?
 
-Defina \`site.icons.<Controle>.reactIcon\` como booleano \`true\`, com o nome exato exportado por React Icons em \`tag\`. LanguageSelector, ThemeSelector, VersionSelector, FocusMode, QuickNavigation, PdfDownload, PdfOpenInNewTab, DocumentPrevious e DocumentNext usam ícones por padrão; altere qualquer entrada para \`false\` para exibir texto. Campos planos \`Icon*ReactIcones\` prevalecem se os dois formatos existirem. Confira se o próprio recurso está desabilitado por opções como \`HideThemeSelector\`, \`FocusMode\` ou as ações PDF.
+Defina \`site.icons.<controle>.reactIcon\` como booleano \`true\`, com o nome exato exportado por React Icons em \`tag\`. languageSelector, themeSelector, versionSelector, focusMode, quickNavigation, pdfDownload, pdfOpenInNewTab, documentPrevious e documentNext usam ícones por padrão; altere qualquer entrada para \`false\` para exibir texto. Campos planos \`Icon*ReactIcones\` de versões anteriores não são mais lidos. Confira se o próprio recurso está desabilitado por opções como \`hideThemeSelector\`, \`focusMode\` ou as ações PDF.
 
 ## Por que filhos de menus ou breadcrumbs aparecem diferentes?
 
-\`nestedMenusEnabled: false\` achata os destinos intencionalmente. Confira \`submenus\`, objetos de idioma e \`path-click\`; confirme que as páginas existem e são acessíveis. Breadcrumbs usam \`RouteGuide\`, com prioridade rota > versão > site. \`RouteguideBrand\` controla o sumário de títulos.
+\`nestedMenusEnabled: false\` achata os destinos intencionalmente. Confira \`submenus\`, objetos de idioma e \`pathClick\`; confirme que as páginas existem e são acessíveis. Breadcrumbs usam \`RouteGuide\`, com prioridade rota > versão > site. \`routeGuideBrand\` controla o sumário de títulos.
 
 ## Por que a narração fica muda ou é interrompida?
 

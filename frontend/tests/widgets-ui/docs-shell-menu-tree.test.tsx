@@ -25,7 +25,7 @@ describe("menu presentation", () => {
   });
 
   it("keeps authorized children accessible without making a denied parent a flat destination", () => {
-    const menus = [{ id: 1, en: { title: "Restricted", "path-click": GUIDE }, submenus: [{ id: 2, en: { title: "Allowed", "path-click": INTRO } }] }];
+    const menus = [{ id: 1, en: { title: "Restricted", pathClick: GUIDE }, submenus: [{ id: 2, en: { title: "Allowed", pathClick: INTRO } }] }];
     const tree = buildHeaderMenuTree(menus, { data: makeDocsData(), language: "en", pageIndex: 1, isPathAllowed: (path) => path !== GUIDE });
     expect(getMenuDisplayNodes(tree, { nestedMenusEnabled: false }).map((node) => node.pathClick)).toEqual([INTRO]);
     expect(tree[0]).toMatchObject({ pathClick: "", active: false });

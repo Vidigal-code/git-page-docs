@@ -41,7 +41,7 @@ Visual Studio Code Light+ theme with clean editor tones
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "vscode-light" } }
+{ "site": { "defaultTheme": "vscode-light" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=vscode-light`.

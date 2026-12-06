@@ -1,6 +1,8 @@
 import { expandVersionConfig } from "../../lib/expand-version-config";
+import { findConfigError } from "../../lib/config-error";
 import type {
   AuthConfig,
+  ConfigError,
   ContentTypeRouteConfig,
   GitPageDocsConfig,
   HierarchyConfig,
@@ -15,19 +17,19 @@ export interface VersionRoutesConfig {
   auth?: AuthConfig;
   pages?: PageCompositionConfig[];
   routes?: RouteConfig[];
-  "menus-header"?: GitPageDocsConfig["menus-header"];
-  "routes-md"?: ContentTypeRouteConfig[] | RouteConfig[];
-  "routes-source-viewer"?: ContentTypeRouteConfig[];
-  "routes-html"?: ContentTypeRouteConfig[];
-  "routes-video"?: ContentTypeRouteConfig[];
-  "routes-audio"?: ContentTypeRouteConfig[];
-  "routes-pdf"?: ContentTypeRouteConfig[];
-  "menus-header-md"?: GitPageDocsConfig["menus-header"];
-  "menus-header-source-viewer"?: GitPageDocsConfig["menus-header"];
-  "menus-header-html"?: GitPageDocsConfig["menus-header"];
-  "menus-header-video"?: GitPageDocsConfig["menus-header"];
-  "menus-header-audio"?: GitPageDocsConfig["menus-header"];
-  "menus-header-pdf"?: GitPageDocsConfig["menus-header"];
+  menusHeader?: GitPageDocsConfig["menusHeader"];
+  routesMd?: ContentTypeRouteConfig[] | RouteConfig[];
+  routesSourceViewer?: ContentTypeRouteConfig[];
+  routesHtml?: ContentTypeRouteConfig[];
+  routesVideo?: ContentTypeRouteConfig[];
+  routesAudio?: ContentTypeRouteConfig[];
+  routesPdf?: ContentTypeRouteConfig[];
+  menusHeaderMd?: GitPageDocsConfig["menusHeader"];
+  menusHeaderSourceViewer?: GitPageDocsConfig["menusHeader"];
+  menusHeaderHtml?: GitPageDocsConfig["menusHeader"];
+  menusHeaderVideo?: GitPageDocsConfig["menusHeader"];
+  menusHeaderAudio?: GitPageDocsConfig["menusHeader"];
+  menusHeaderPdf?: GitPageDocsConfig["menusHeader"];
   hierarchyPage?: HierarchyConfig;
   hierarchyMenu?: HierarchyConfig;
 }
@@ -36,22 +38,22 @@ type VersionListKey = Exclude<keyof VersionRoutesConfig, "auth" | "hierarchyPage
 
 const ROUTE_LIST_KEYS: readonly VersionListKey[] = [
   "routes",
-  "routes-md",
-  "routes-source-viewer",
-  "routes-html",
-  "routes-video",
-  "routes-audio",
-  "routes-pdf",
+  "routesMd",
+  "routesSourceViewer",
+  "routesHtml",
+  "routesVideo",
+  "routesAudio",
+  "routesPdf",
 ];
 
 const MENU_LIST_KEYS: readonly VersionListKey[] = [
-  "menus-header",
-  "menus-header-md",
-  "menus-header-source-viewer",
-  "menus-header-html",
-  "menus-header-video",
-  "menus-header-audio",
-  "menus-header-pdf",
+  "menusHeader",
+  "menusHeaderMd",
+  "menusHeaderSourceViewer",
+  "menusHeaderHtml",
+  "menusHeaderVideo",
+  "menusHeaderAudio",
+  "menusHeaderPdf",
 ];
 
 export function resolveActiveVersionId(
@@ -135,13 +137,32 @@ function hasVersionContent(versionConfig: VersionRoutesConfig): boolean {
   );
 }
 
-export async function loadVersionConfig(options: LoadVersionConfigOptions): Promise<VersionRoutesConfig | undefined> {
-  const versionPath = options.versionEntry.PathConfig || options.versionEntry.path;
+export interface VersionConfigResult {
+  /** The version configuration, when it exists and carries content. */
+  config?: VersionRoutesConfig;
+  /** Set instead of `config` when the stored file cannot be rendered. */
+  configError?: ConfigError;
+}
+
+/** Reads a version configuration and reports a stored file that is in an outdated format. */
+export async function loadVersionConfigResult(options: LoadVersionConfigOptions): Promise<VersionConfigResult> {
+  const versionPath = options.versionEntry.path;
   if (!versionPath) {
-    return undefined;
+    return {};
   }
 
   const stored = await readVersionConfig(versionPath, options);
-  const versionConfig = stored ? expandVersionConfig(stored) : null;
-  return versionConfig && hasVersionContent(versionConfig) ? versionConfig : undefined;
+  if (!stored) {
+    return {};
+  }
+  const configError = findConfigError(versionPath, stored);
+  if (configError) {
+    return { configError };
+  }
+  const versionConfig = expandVersionConfig(stored);
+  return hasVersionContent(versionConfig) ? { config: versionConfig } : {};
+}
+
+export async function loadVersionConfig(options: LoadVersionConfigOptions): Promise<VersionRoutesConfig | undefined> {
+  return (await loadVersionConfigResult(options)).config;
 }

@@ -41,7 +41,7 @@ Deep blue canvas with vivid cobalt highlights
 Set it as the default theme in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "ThemeDefault": "cobalt-dark" } }
+{ "site": { "defaultTheme": "cobalt-dark" } }
 ```
 
 Or preview it on any Git Page Docs site via the URL parameter `?theme=cobalt-dark`.
