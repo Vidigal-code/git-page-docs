@@ -102,6 +102,6 @@ Los docs traen un asistente de IA en dos superficies: un **panel de chat** dentr
 
 ## Servidor MCP
 
-`gitpagedocs mcp start` levanta un servidor Model Context Protocol (stdio) que expone **20 tools** (sistema de archivos, IA, generación/análisis de docs) y **7 resources** (`project://structure|docs|config|repository|readme|ai/providers|ai/models`) para editores y agentes de IA.
+`gitpagedocs mcp start` levanta un servidor Model Context Protocol (stdio) que expone **22 tools** (sistema de archivos, IA, generación/análisis de docs) y **7 resources** (`project://structure|docs|config|repository|readme|ai/providers|ai/models`) para editores y agentes de IA.
 
 > Versión: 0.0.25

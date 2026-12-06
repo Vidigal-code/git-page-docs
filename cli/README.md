@@ -24,7 +24,7 @@ npx @gitpagedocs/cli
 | `gitpagedocs --home` | Standalone distribution (`gitpagedocshome/`: static site + .env + Dockerfile) |
 | `gitpagedocs -i` / `--interactive` | Interactive prompts |
 | `gitpagedocs ai` | Interactive AI documentation generator — writes pages in the gitpagedocs pattern (see below) |
-| `gitpagedocs chat [question]` | Streaming AI chat in the terminal — REPL on a TTY, one-shot with a question or piped stdin; `--provider`, `--model`, `--system` (see below) |
+| `gitpagedocs chat [question]` | Streaming AI chat in the terminal — REPL on a TTY, one-shot with a question or piped stdin; `--provider`, `--model`, `--system`, `--project` (see below) |
 | `gitpagedocs provider [id]` · `models [provider]` | List AI providers / catalog models |
 | `gitpagedocs document[:repo\|:file\|:folder]` | Generate documentation with AI in the gitpagedocs pattern |
 | `gitpagedocs password` | Set a documentation access password (writes the public key to `config.json`, prints the private key) |
@@ -39,7 +39,7 @@ The AI-CLI implementation lives in `cli/ai/` (relocated from the frontend so the
 
 ## Generated documentation and themes
 
-Version 0.0.35 registers documentation versions 0.0.35, 0.0.34, 0.0.33, 0.0.32, 0.0.31, 0.0.30, 0.0.29, 0.0.28, 0.0.27, 0.0.26, 0.0.25, 0.0.24, 0.0.23, 0.0.22, 0.0.21, 0.0.20, 0.0.19, 0.0.18, 0.0.17, 0.0.16, 0.0.15, 0.0.14, 0.0.13, 0.0.12, 0.0.11, 0.0.10 and 0.0.9, newest first, with English, Portuguese and Spanish pages. Existing older folders are preserved. Source content lives in `content/`; defaults and UI labels live in `data/`; edit these sources before regeneration. The published package includes the English PDF guide and the local HTML integration for the externally hosted DOOM player.
+Version 0.0.36 registers documentation versions 0.0.36, 0.0.35, 0.0.34, 0.0.33, 0.0.32, 0.0.31, 0.0.30, 0.0.29, 0.0.28, 0.0.27, 0.0.26, 0.0.25, 0.0.24, 0.0.23, 0.0.22, 0.0.21, 0.0.20, 0.0.19, 0.0.18, 0.0.17, 0.0.16, 0.0.15, 0.0.14, 0.0.13, 0.0.12, 0.0.11, 0.0.10 and 0.0.9, newest first, with English, Portuguese and Spanish pages. Existing older folders are preserved. Source content lives in `content/`; defaults and UI labels live in `data/`; edit these sources before regeneration. The published package includes the English PDF guide and the local HTML integration for the externally hosted DOOM player.
 
 The scaffold includes independent file pagination for Markdown, HTML, video, audio and PDF in page 50, with two localized HTML samples, local WAV tracks and a PDF reference. Configure shared controls in `site.containerPagination` and each sequence in its route's `pagination.items`. The generated pagination and Markdown markers guides explain defaults, route overrides, focus/search integration and theme-aware highlights linked from the document index. `RouteGuideSpeciFicbrand` keeps its existing heading-filter behavior.
 
@@ -53,7 +53,7 @@ Mermaid fences render diagrams in Markdown pages, focus mode and source-viewer p
 
 `site.icons.VersionSelector` and `BackgroundAnimationPause`/`BackgroundAnimationResume` use the same `reactIcon`, `tag`, `size`, `colorDark` and `colorLight` contract as other controls. Pause/resume appears in the navigation menu beside its lock; a manual pause persists across theme and menu changes. `reactIcon: false` selects localized text independently for each control.
 
-The [MCP reference](../mcp/README.md) documents installation, client configuration, all 20 tools and seven resources. MCP runs over stdio and reads provider credentials from its environment; it never stores them.
+The [MCP reference](../mcp/README.md) documents installation, client configuration, all 22 tools and seven resources. MCP runs over stdio and reads provider credentials from its environment; it never stores them.
 
 ## Version repository links
 
@@ -193,6 +193,13 @@ that version's `config.json`** (`routes-md` + `menus-header-md`) so the pages re
 viewer menu. Entries are tagged `aiGenerated` and idempotent (re-running replaces them). A
 later plain `gitpagedocs` rebuild drops the wiring — re-run `gitpagedocs ai` to restore.
 
+The workflow ends by asking whether to publish. Answering yes asks for the GitHub owner and
+repository (the `origin` remote is suggested), writes the Pages workflow, commits `gitpagedocs/`
+and pushes it. A failed push keeps the generated files and prints the command to retry.
+
+Sources larger than the context size are reduced to the passages most relevant to the
+documentation; `GITPAGEDOCS_AI_CONTEXT_CHARS` (4,000 to 2,000,000, default 120,000) changes it.
+
 ### `.gitpagedocsconfig` (manual mode)
 
 The file lives in the per-user OS config directory (never inside the repository) and is
@@ -255,6 +262,14 @@ provider id), the stored `.gitpagedocsconfig`, then the first provider whose env
 variable holds a key. The key itself comes from that environment variable or, on a terminal,
 from a masked prompt; it lasts for the run only. Output streams to stdout while status lines
 go to stderr, so the answer can be piped.
+
+`--project` answers from the text files of the current directory: for each question the most
+relevant passages are retrieved in memory (term relevance, no index on disk and no embedding
+service), sent with the question, and their sources are printed. Secret files are never read.
+
+```bash
+gitpagedocs chat --project "where is the API key read?"
+```
 
 ### Interactive fallback
 

@@ -79,6 +79,21 @@ describe("FileService protected paths", () => {
     await expect(files.read("docs/settings.md")).rejects.toThrow(ValidationError);
   });
 
+  it("reads the text files of the project without the protected, binary or oversized ones", async () => {
+    writeFileSync(path.join(dir, "big.md"), "x".repeat(5_000), "utf8");
+    writeFileSync(path.join(dir, "logo.png"), "not text", "utf8");
+
+    const texts = await files.readTextFiles(".", { maxFileBytes: 1_000 });
+    const paths = texts.map((file) => file.path);
+
+    expect(paths.length).toBeGreaterThan(0);
+    expect(texts.every((file) => typeof file.content === "string")).toBe(true);
+    expect(paths).not.toContain("big.md");
+    expect(paths).not.toContain("logo.png");
+    expect(paths.some((file) => file === ".env" || file.startsWith(".git/"))).toBe(false);
+    expect(await files.readTextFiles(".", { maxFiles: 1 })).toHaveLength(1);
+  });
+
   it("reports a directory given where a file is expected", async () => {
     await expect(files.read("docs")).rejects.toThrow(ValidationError);
   });

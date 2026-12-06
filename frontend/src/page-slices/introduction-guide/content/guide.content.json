@@ -250,9 +250,9 @@
         {
           "type": "paragraph",
           "text": {
-            "en": "gitpagedocs mcp start runs a Model Context Protocol server over stdio exposing 20 tools (filesystem, AI, doc generation/analysis) and 7 resources for editors and AI agents.",
-            "pt": "gitpagedocs mcp start executa um servidor Model Context Protocol via stdio expondo 20 ferramentas (filesystem, IA, geração/análise de docs) e 7 recursos para editores e agentes de IA.",
-            "es": "gitpagedocs mcp start ejecuta un servidor Model Context Protocol por stdio exponiendo 20 herramientas (filesystem, IA, generación/análisis de docs) y 7 recursos para editores y agentes de IA."
+            "en": "gitpagedocs mcp start runs a Model Context Protocol server over stdio exposing 22 tools (filesystem, AI, doc generation/analysis) and 7 resources for editors and AI agents.",
+            "pt": "gitpagedocs mcp start executa um servidor Model Context Protocol via stdio expondo 22 ferramentas (filesystem, IA, geração/análise de docs) e 7 recursos para editores e agentes de IA.",
+            "es": "gitpagedocs mcp start ejecuta un servidor Model Context Protocol por stdio exponiendo 22 herramientas (filesystem, IA, generación/análisis de docs) y 7 recursos para editores y agentes de IA."
           }
         },
         {

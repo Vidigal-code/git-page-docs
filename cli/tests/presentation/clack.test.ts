@@ -48,15 +48,30 @@ describe("askText", () => {
     clackPrompts.text.mockResolvedValue("typed");
     const validate = vi.fn((value: string) => (value ? undefined : "Required"));
 
-    await expect(askText({ message: "Name:", defaultValue: "d", placeholder: "p", validate })).resolves.toBe("typed");
+    await expect(askText({ message: "Name:", placeholder: "p", validate })).resolves.toBe("typed");
 
     const options = firstCallOptions<{ message: string; placeholder: string; defaultValue: string; validate: Validator }>(
       clackPrompts.text,
     );
-    expect(options).toMatchObject({ message: "Name:", placeholder: "p", defaultValue: "d" });
+    expect(options).toMatchObject({ message: "Name:", placeholder: "p" });
     expect(options.validate?.(undefined)).toBe("Required");
     expect(validate).toHaveBeenCalledWith("");
     expect(options.validate?.("x")).toBeUndefined();
+  });
+
+  it("shows the default and validates it when the answer is left empty", async () => {
+    clackPrompts.text.mockResolvedValue("src");
+    const validate = vi.fn((value: string) => (value ? undefined : "Required"));
+
+    await askText({ message: "Paths:", defaultValue: "src", validate });
+
+    const options = firstCallOptions<{ placeholder: string; defaultValue: string; validate: Validator }>(clackPrompts.text);
+    expect(options).toMatchObject({ placeholder: "src", defaultValue: "src" });
+    expect(options.validate?.(undefined)).toBeUndefined();
+    expect(options.validate?.("")).toBeUndefined();
+    expect(validate).toHaveBeenLastCalledWith("src");
+    expect(options.validate?.("typed")).toBeUndefined();
+    expect(validate).toHaveBeenLastCalledWith("typed");
   });
 
   it("passes no validator when none is given", async () => {

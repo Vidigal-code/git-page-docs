@@ -1,6 +1,6 @@
 # Servidor MCP
 
-O servidor Model Context Protocol expõe 20 tools e 7 resources por **stdio**. Ele inicia como processo filho do cliente MCP. Não abre porta HTTP nem executa um daemon em segundo plano.
+O servidor Model Context Protocol expõe 22 tools e 7 resources por **stdio**. Ele inicia como processo filho do cliente MCP. Não abre porta HTTP nem executa um daemon em segundo plano.
 
 ## Instalar e conectar
 
@@ -73,6 +73,8 @@ Quando a seleção salva está ausente, ilegível ou contém JSON inválido, o p
 | `list_ai_models` | `provider?` | Consulta o catálogo local de modelos |
 | `configure_ai_provider` | `provider, model?` | Salva .gitpagedocs-mcp.json |
 | `ask_ai` | `prompt, provider?, model?, system?` | Retorna uma resposta, sem histórico de conversa |
+| `retrieve_context` | `query, maxChars?` | Retorna os trechos do projeto mais relevantes para a consulta, com caminhos e linhas; não chama provedor |
+| `ask_project` | `question, provider?, model?` | Responde a uma pergunta com base nos trechos recuperados do projeto e lista as fontes |
 | `generate_documentation` | `path, provider?` | Documenta um arquivo fonte |
 | `generate_api_docs` | `path, provider?` | Descreve a API de um arquivo |
 | `generate_database_docs` | `path, provider?` | Descreve modelos de dados de um arquivo |
@@ -118,6 +120,7 @@ A etapa de geração envia o conteúdo selecionado do projeto ao provedor config
 - Caminhos protegidos: `read_file`, `search_project` e toda ferramenta que lê conteúdo de arquivo recusam `.git/`, `.env` e `.env.*` (exceto `.env.example`, `.env.sample` e `.env.template`), `.npmrc`, `.netrc`, `.pypirc`, chaves privadas SSH (`id_rsa`, `id_dsa`, `id_ecdsa`, `id_ed25519`) e arquivos terminados em `.pem`, `.key`, `.p12`, `.pfx`, `.jks` ou `.keystore`; o conteúdo deles nunca é devolvido nem enviado a um provedor. `write_file` e `update_documentation` recusam os mesmos caminhos e `.github/workflows/`. Os nomes ainda podem aparecer em uma listagem.
 - As entradas são validadas antes de qualquer trabalho: IDs de provedor precisam existir no catálogo; nomes de modelo aceitam até 200 caracteres entre letras, dígitos e `. : / @ _ -`; caminhos aceitam até 1.024 caracteres, buscas 500, prompts 200.000 e conteúdo gravado 2.000.000.
 - Uma chamada ao provedor termina com erro após 300 segundos sem resposta. Defina `GITPAGEDOCS_AI_TIMEOUT_MS` (milissegundos, até 3.600.000) no ambiente do servidor para modelos locais lentos.
+- Recuperação: `retrieve_context` e `ask_project` leem até 1.000 arquivos de texto de no máximo 128.000 bytes, dividem-nos em trechos de cerca de 1.600 caracteres e os classificam em memória pela relevância dos termos (BM25) em relação à pergunta. Nada é indexado em disco e nenhum serviço de embeddings é chamado. Caminhos protegidos nunca são lidos. O contexto padrão é de 24.000 caracteres; `maxChars` aceita de 200 a 200.000.
 - A partir da versão 0.0.15 dos pacotes, as ferramentas de arquivos verificam tanto os caminhos lexicais quanto os caminhos canônicos do sistema de arquivos. Leituras e listagens de diretórios rejeitam links simbólicos/junctions que apontam para fora da raiz do projeto. Gravações também validam o ancestral existente mais próximo antes de criar diretórios e rejeitam links simbólicos no destino, inclusive links para arquivos internos. A busca ignora arquivos vinculados cujo conteúdo não pode ser lido com segurança.
 - Essas verificações protegem contra links já presentes quando uma solicitação é tratada; não constituem um sandbox do sistema operacional contra a substituição concorrente de caminhos por outro processo. Execute o servidor em um projeto confiável, com permissões adequadas no sistema de arquivos. O carregamento de configuração e a persistência da seleção de provedor usam caminhos separados; ler `project://config` pode importar configuração JavaScript/TypeScript.
 - Falhas de tools incluem `isError: true`. Resources ausentes retornam `Unavailable: ...`. Consulte stderr no cliente para falhas de inicialização; stdout é reservado para JSON-RPC.

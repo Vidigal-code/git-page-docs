@@ -84,7 +84,7 @@ const EXPECTED_TOOLS = [
   "generate_documentation", "update_documentation", "generate_readme", "generate_api_docs",
   "generate_architecture_docs", "generate_database_docs", "generate_changelog",
   "generate_release_notes", "validate_docs", "analyze_repository", "analyze_project",
-  "analyze_source_code",
+  "analyze_source_code", "retrieve_context", "ask_project",
 ];
 const EXPECTED_RESOURCES = [
   "project://structure", "project://docs", "project://config",
@@ -212,7 +212,7 @@ async function main(): Promise<void> {
     console.error(`\n[smoke:mcp] FAILED with ${failures} failure(s).`);
     process.exit(1);
   }
-  console.log("\n[smoke:mcp] OK - MCP server verified (20 tools, 7 resources, full AI surface).");
+  console.log("\n[smoke:mcp] OK - MCP server verified (22 tools, 7 resources, full AI surface).");
 }
 
 main().catch((err) => {

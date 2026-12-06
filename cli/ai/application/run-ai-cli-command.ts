@@ -5,9 +5,10 @@ import { FileSystemAdapter, type FilePayload } from "../infrastructure/file-syst
 import {
   AiConfigFileRepository,
 } from "../infrastructure/ai-config-file";
-import type { AiCliRunPlan, AiCliRunSummary } from "../core/models/ai-cli-config";
+import type { AiCliRunPlan, AiCliRunSummary, PublishTarget } from "../core/models/ai-cli-config";
 import { promptMissingDirectories, runAiInteractivePrompt } from "../presentation/ai-prompts";
-import { GITPAGEDOCS_DOC_SYSTEM_PROMPT } from "../config";
+import { retrieveContext } from "@gitpagedocs/tools";
+import { DOCUMENTATION_RETRIEVAL_FOCUS, GITPAGEDOCS_DOC_SYSTEM_PROMPT, resolveAiContextChars } from "../config";
 import { parseAiPages, type AiDocPage } from "./docs-pattern";
 import { writeVersionDocs } from "../infrastructure/version-docs-writer";
 // @ts-expect-error .mjs runtime module is type-less in this package.
@@ -23,6 +24,26 @@ function aggregateFilesPayload(files: FilePayload[]): string {
   return files
     .map((file) => `\n\n--- FILE: ${file.filePath} ---\n\n${file.content}`)
     .join("");
+}
+
+interface GenerationPayload {
+  readonly text: string;
+  /** True when the sources did not fit and only the most relevant passages were kept. */
+  readonly limited: boolean;
+}
+
+/**
+ * The source text sent to the model. Sources that fit the context are sent
+ * whole; larger ones are reduced to the passages most relevant to the
+ * documentation being written, so a big repository does not overflow the model.
+ */
+function buildGenerationPayload(files: FilePayload[], guidance: string, maxChars: number): GenerationPayload {
+  const whole = aggregateFilesPayload(files);
+  if (whole.length <= maxChars) return { text: whole, limited: false };
+
+  const documents = files.map((file) => ({ path: file.filePath, content: file.content }));
+  const query = `${DOCUMENTATION_RETRIEVAL_FOCUS} ${guidance}`;
+  return { text: retrieveContext(documents, query, { maxChars }).context, limited: true };
 }
 
 function buildLanguagePrompt(basePrompt: string, language: "pt" | "en" | "es"): string {
@@ -109,12 +130,12 @@ export async function executeAiRunPlan(
     };
   }
 
-  const payload = aggregateFilesPayload(files);
+  const payload = buildGenerationPayload(files, plan.config.ai.contextPrompt, resolveAiContextChars());
   const pagesByLang: Partial<Record<"pt" | "en" | "es", AiDocPage[]>> = {};
 
   for (const language of plan.config.ai.languages) {
     const prompt = buildLanguagePrompt(plan.config.ai.contextPrompt, language);
-    const markdown = await aiService.runGeneration(payload, prompt);
+    const markdown = await aiService.runGeneration(payload.text, prompt);
     pagesByLang[language] = parseAiPages(markdown);
   }
 
@@ -128,6 +149,7 @@ export async function executeAiRunPlan(
     scannedFilesCount: files.length,
     outputs: result.files,
     pages: result.slugs,
+    ...(payload.limited ? { contextLimited: true } : {}),
   };
 }
 
@@ -136,15 +158,24 @@ export interface RunAiCliCommandOptions {
   onInfo?: (message: string) => void;
   /** Provided by the composition root to scaffold the base gitpagedocs/ tree
    * (so the version config.json exists before AI pages are wired into it). */
-  onScaffold?: () => Promise<void>;
+  onScaffold?: (publish?: PublishTarget) => Promise<void>;
+  /** The GitHub repository of the working directory, suggested when asking where to publish. */
+  detectRepository?: () => PublishTarget | null;
 }
 
-export async function runAiCliCommand(options: RunAiCliCommandOptions): Promise<{ summary: AiCliRunSummary; runConfigScaffold: boolean }> {
+export interface RunAiCliCommandResult {
+  summary: AiCliRunSummary;
+  runConfigScaffold: boolean;
+  /** The repository the user chose to publish to; absent keeps the files local. */
+  publish?: PublishTarget;
+}
+
+export async function runAiCliCommand(options: RunAiCliCommandOptions): Promise<RunAiCliCommandResult> {
   const logInfo = options.onInfo ?? (() => undefined);
   const configRepo = new AiConfigFileRepository();
   await purgeStoredKeys(configRepo, logInfo);
 
-  const plan = await runAiInteractivePrompt(await configRepo.read());
+  const plan = await runAiInteractivePrompt(await configRepo.read(), options.detectRepository?.() ?? null);
   try {
     if (plan.saveConfig) {
       await configRepo.write(plan.config);
@@ -155,11 +186,11 @@ export async function runAiCliCommand(options: RunAiCliCommandOptions): Promise<
     // config.json exists and the AI pages can be wired into it.
     if (plan.runConfigScaffold && options.onScaffold) {
       logInfo("[gitpagedocs] Generating base gitpagedocs structure...");
-      await options.onScaffold();
+      await options.onScaffold(plan.publish);
     }
 
     const summary = await executeAiRunPlan(plan, options.cwd);
-    return { summary, runConfigScaffold: plan.runConfigScaffold };
+    return { summary, runConfigScaffold: plan.runConfigScaffold, publish: plan.publish };
   } finally {
     plan.apiKey?.destroy();
   }

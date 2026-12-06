@@ -1,6 +1,6 @@
 # Servidor MCP
 
-El servidor Model Context Protocol expone 20 tools y 7 resources mediante **stdio**. Se inicia como proceso hijo del cliente MCP. No abre un puerto HTTP ni ejecuta un daemon en segundo plano.
+El servidor Model Context Protocol expone 22 tools y 7 resources mediante **stdio**. Se inicia como proceso hijo del cliente MCP. No abre un puerto HTTP ni ejecuta un daemon en segundo plano.
 
 ## Instalar y conectar
 
@@ -73,6 +73,8 @@ Cuando la selección guardada está ausente, no se puede leer o contiene JSON in
 | `list_ai_models` | `provider?` | Consulta el catálogo local de modelos |
 | `configure_ai_provider` | `provider, model?` | Guarda .gitpagedocs-mcp.json |
 | `ask_ai` | `prompt, provider?, model?, system?` | Devuelve una respuesta, sin historial de conversación |
+| `retrieve_context` | `query, maxChars?` | Devuelve los fragmentos del proyecto más relevantes para la consulta, con rutas y líneas; no llama a un proveedor |
+| `ask_project` | `question, provider?, model?` | Responde a una pregunta a partir de los fragmentos recuperados del proyecto y enumera las fuentes |
 | `generate_documentation` | `path, provider?` | Documenta un archivo fuente |
 | `generate_api_docs` | `path, provider?` | Describe la API de un archivo |
 | `generate_database_docs` | `path, provider?` | Describe modelos de datos de un archivo |
@@ -118,6 +120,7 @@ La generación envía el contenido seleccionado del proyecto al proveedor config
 - Rutas protegidas: `read_file`, `search_project` y toda herramienta que lee contenido de archivos rechazan `.git/`, `.env` y `.env.*` (excepto `.env.example`, `.env.sample` y `.env.template`), `.npmrc`, `.netrc`, `.pypirc`, claves privadas SSH (`id_rsa`, `id_dsa`, `id_ecdsa`, `id_ed25519`) y archivos terminados en `.pem`, `.key`, `.p12`, `.pfx`, `.jks` o `.keystore`; su contenido nunca se devuelve ni se envía a un proveedor. `write_file` y `update_documentation` rechazan las mismas rutas y `.github/workflows/`. Los nombres aún pueden aparecer en un listado.
 - Las entradas se validan antes de cualquier trabajo: los ID de proveedor deben existir en el catálogo; los nombres de modelo admiten hasta 200 caracteres entre letras, dígitos y `. : / @ _ -`; las rutas admiten hasta 1.024 caracteres, las búsquedas 500, los prompts 200.000 y el contenido escrito 2.000.000.
 - Una llamada al proveedor termina con error tras 300 segundos sin respuesta. Define `GITPAGEDOCS_AI_TIMEOUT_MS` (milisegundos, hasta 3.600.000) en el entorno del servidor para modelos locales lentos.
+- Recuperación: `retrieve_context` y `ask_project` leen hasta 1.000 archivos de texto de 128.000 bytes como máximo, los dividen en fragmentos de unos 1.600 caracteres y los ordenan en memoria por relevancia de términos (BM25) respecto a la pregunta. No se indexa nada en disco ni se llama a un servicio de embeddings. Las rutas protegidas nunca se leen. El contexto predeterminado es de 24.000 caracteres; `maxChars` admite de 200 a 200.000.
 - A partir de la versión 0.0.15 de los paquetes, las herramientas de archivos comprueban tanto las rutas léxicas como las rutas canónicas del sistema de archivos. Las lecturas y las listas de directorios rechazan enlaces simbólicos/junctions que apuntan fuera de la raíz del proyecto. Las escrituras también validan el ancestro existente más cercano antes de crear directorios y rechazan enlaces simbólicos en el destino, incluidos los enlaces a archivos internos. La búsqueda omite archivos enlazados cuyo contenido no se puede leer de forma segura.
 - Estas comprobaciones protegen contra enlaces presentes cuando se procesa una solicitud; no constituyen un sandbox del sistema operativo contra la sustitución concurrente de rutas por otro proceso. Ejecuta el servidor en un proyecto de confianza con los permisos adecuados del sistema de archivos. La carga de configuración y la persistencia de la selección del proveedor usan rutas separadas; leer `project://config` puede importar configuración JavaScript/TypeScript.
 - Los fallos de tools incluyen `isError: true`. Los resources ausentes devuelven `Unavailable: ...`. Revisa stderr en el cliente para errores de inicio; stdout está reservado para JSON-RPC.

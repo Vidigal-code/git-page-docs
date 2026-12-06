@@ -25,7 +25,7 @@ const EXPECTED_TOOLS = [
   "generate_documentation", "update_documentation", "generate_readme", "generate_api_docs",
   "generate_architecture_docs", "generate_database_docs", "generate_changelog",
   "generate_release_notes", "validate_docs", "analyze_repository", "analyze_project",
-  "analyze_source_code",
+  "analyze_source_code", "retrieve_context", "ask_project",
 ];
 const EXPECTED_RESOURCES = [
   "project://structure", "project://docs", "project://config",

@@ -104,7 +104,7 @@ describe("runAiCliCommand", () => {
 
     const result = await runAiCliCommand({ cwd, onInfo: (message) => messages.push(message), onScaffold });
 
-    expect(aiPrompts.runAiInteractivePrompt).toHaveBeenCalledWith(CONFIG);
+    expect(aiPrompts.runAiInteractivePrompt).toHaveBeenCalledWith(CONFIG, null);
     expect(messages).toContain(
       `[gitpagedocs:ai] Configuration saved to ${path.join(configDir, AI_CLI_CONFIG_FILENAME)} (the API key is not saved)`,
     );
@@ -135,10 +135,25 @@ describe("runAiCliCommand", () => {
 
     const result = await runAiCliCommand({ cwd });
 
-    expect(aiPrompts.runAiInteractivePrompt).toHaveBeenCalledWith(null);
+    expect(aiPrompts.runAiInteractivePrompt).toHaveBeenCalledWith(null, null);
     expect(existsSync(path.join(configDir, AI_CLI_CONFIG_FILENAME))).toBe(false);
     expect(result.runConfigScaffold).toBe(false);
     expect(result.summary.skippedDirectories).toEqual(["missing-dir"]);
+  });
+
+  it("suggests the detected repository, scaffolds for the chosen one and returns it for publishing", async () => {
+    const cwd = makeRoot("gpd-ai-cmd-");
+    vi.stubEnv("GITPAGEDOCS_CONFIG_DIR", path.join(makeRoot("gpd-ai-cmd-cfg-"), "gitpagedocs"));
+    const publish = { owner: "acme", repo: "docs" };
+    aiPrompts.runAiInteractivePrompt.mockResolvedValue({ config: CONFIG, saveConfig: false, runConfigScaffold: true, publish });
+    aiPrompts.promptMissingDirectories.mockResolvedValue({ replacementPaths: [], abort: true });
+    const onScaffold = vi.fn(async () => undefined);
+
+    const result = await runAiCliCommand({ cwd, onScaffold, detectRepository: () => ({ owner: "detected", repo: "remote" }) });
+
+    expect(aiPrompts.runAiInteractivePrompt).toHaveBeenCalledWith(null, { owner: "detected", repo: "remote" });
+    expect(onScaffold).toHaveBeenCalledWith(publish);
+    expect(result.publish).toEqual(publish);
   });
 
   it("erases keys stored by an earlier version before asking anything", async () => {
@@ -160,7 +175,7 @@ describe("runAiCliCommand", () => {
 
     await runAiCliCommand({ cwd, onInfo: (message) => messages.push(message) });
 
-    expect(aiPrompts.runAiInteractivePrompt).toHaveBeenCalledWith(CONFIG);
+    expect(aiPrompts.runAiInteractivePrompt).toHaveBeenCalledWith(CONFIG, null);
     expect(readFileSync(configPath, "utf-8")).not.toContain("sk-legacy");
     expect(existsSync(vaultPath)).toBe(false);
     expect(messages).toEqual([

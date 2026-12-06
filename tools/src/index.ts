@@ -27,3 +27,6 @@ export * from "./config-format";
 // Phase 7 — filesystem + documentation services.
 export * from "./filesystem";
 export * from "./documentation";
+
+// Retrieval of project passages for grounded answers.
+export * from "./retrieval";

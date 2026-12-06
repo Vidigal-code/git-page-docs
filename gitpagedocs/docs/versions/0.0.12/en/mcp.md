@@ -1,6 +1,6 @@
 # MCP server
 
-The Model Context Protocol server exposes 20 tools and 7 resources over **stdio**. It starts as a child process of your MCP client. It does not open an HTTP port or run a background daemon.
+The Model Context Protocol server exposes 22 tools and 7 resources over **stdio**. It starts as a child process of your MCP client. It does not open an HTTP port or run a background daemon.
 
 ## Install and connect
 
@@ -73,6 +73,8 @@ When the saved selection is absent, unreadable or invalid JSON, the default prov
 | `list_ai_models` | `provider?` | Read the local model catalog |
 | `configure_ai_provider` | `provider, model?` | Save .gitpagedocs-mcp.json |
 | `ask_ai` | `prompt, provider?, model?, system?` | Return one response, without conversation history |
+| `retrieve_context` | `query, maxChars?` | Return the project passages most relevant to a query, with file paths and line ranges; no provider call |
+| `ask_project` | `question, provider?, model?` | Answer a question from the retrieved project passages and list the sources |
 | `generate_documentation` | `path, provider?` | Document one source file |
 | `generate_api_docs` | `path, provider?` | Describe the API in one file |
 | `generate_database_docs` | `path, provider?` | Describe data models in one file |
@@ -118,6 +120,7 @@ The generation step sends selected project content to the configured provider.
 - Protected paths: `read_file`, `search_project` and every tool that reads file content refuse `.git/`, `.env` and `.env.*` (except `.env.example`, `.env.sample` and `.env.template`), `.npmrc`, `.netrc`, `.pypirc`, SSH private keys (`id_rsa`, `id_dsa`, `id_ecdsa`, `id_ed25519`) and files ending in `.pem`, `.key`, `.p12`, `.pfx`, `.jks` or `.keystore`, so their content is never returned or sent to a provider. `write_file` and `update_documentation` refuse the same paths and `.github/workflows/`. The names can still appear in a listing.
 - Inputs are validated before any work starts: provider IDs must come from the catalog; model names take up to 200 characters of letters, digits and `. : / @ _ -`; paths take up to 1,024 characters, search queries 500, prompts 200,000 and written content 2,000,000.
 - A provider call ends with an error after 300 seconds without an answer. Set `GITPAGEDOCS_AI_TIMEOUT_MS` (milliseconds, up to 3,600,000) in the server environment for slow local models.
+- Retrieval: `retrieve_context` and `ask_project` read up to 1,000 text files of at most 128,000 bytes, split them into passages of about 1,600 characters and rank them against the question by term relevance (BM25) in memory. Nothing is indexed on disk and no embedding service is called. Protected paths are never read. The default context is 24,000 characters; `maxChars` accepts 200 to 200,000.
 - Starting with package version 0.0.15, filesystem tools check both lexical paths and canonical filesystem paths. Reads and directory listings reject symlinks/junctions that resolve outside the project root. Writes also validate the nearest existing parent before creating directories and reject symbolic links at the destination, including links to internal files. Search skips linked files whose contents cannot be read safely.
 - These checks protect against links already present when a request is handled; they are not an operating-system sandbox against concurrent path replacement by another process. Run the server in a trusted project with appropriate filesystem permissions. Configuration loading and provider-selection persistence use separate filesystem paths; loading `project://config` can import JavaScript/TypeScript configuration.
 - Tool failures include `isError: true`. Missing resources return `Unavailable: ...`. Check the client's stderr log for startup errors; stdout is reserved for JSON-RPC.

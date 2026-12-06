@@ -133,12 +133,24 @@ describe("promptUseExistingConfig", () => {
 
   it("takes the key from the provider environment variable without prompting", async () => {
     vi.stubEnv("ANTHROPIC_API_KEY", "env-key");
-    clack.askConfirm.mockResolvedValue(true);
+    clack.askConfirm.mockResolvedValueOnce(true).mockResolvedValueOnce(true).mockResolvedValue(false);
 
     const plan = await promptUseExistingConfig(EXISTING);
 
     expect(clack.askPassword).not.toHaveBeenCalled();
     expect(plan?.apiKey?.reveal()).toBe("env-key");
+    expect(plan?.publish).toBeUndefined();
+  });
+
+  it("asks where to publish, suggesting the detected repository", async () => {
+    vi.stubEnv("ANTHROPIC_API_KEY", "env-key");
+    clack.askConfirm.mockResolvedValue(true);
+    clack.askText.mockResolvedValueOnce("acme").mockResolvedValueOnce("docs");
+
+    const plan = await promptUseExistingConfig(EXISTING, { owner: "acme", repo: "docs" });
+
+    expect(plan?.publish).toEqual({ owner: "acme", repo: "docs" });
+    expect(textCall(0).defaultValue).toBe("acme");
   });
 });
 
@@ -232,12 +244,15 @@ describe("runAiInteractivePrompt", () => {
       .mockResolvedValueOnce("src")
       .mockResolvedValueOnce("out")
       .mockResolvedValueOnce("p")
-      .mockResolvedValueOnce("");
+      .mockResolvedValueOnce("")
+      .mockResolvedValueOnce("acme")
+      .mockResolvedValueOnce("docs");
     clack.askMultiSelect.mockResolvedValue(["pt"]);
 
     const plan = await runAiInteractivePrompt(null);
 
     expect(plan.config.ai).toMatchObject({ provider: "claude", model: "my-model" });
+    expect(plan.publish).toEqual({ owner: "acme", repo: "docs" });
     expect(plan.apiKey?.reveal()).toBe("key");
     expect(textCall(0)).toMatchObject({ message: "Enter the model id:", defaultValue: PROVIDER_CATALOG.anthropic.defaultModel });
     expect(textCall(0).validate?.(" ")).toBe("Provide a model id");

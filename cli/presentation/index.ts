@@ -8,6 +8,7 @@ import { runNewCommand } from "./commands/run-command";
 import { dispatchMode } from "../application/use-cases/dispatch-mode";
 import type {
   CliRuntimeParams,
+  CliCommandContext,
   ConfigOnlyRuntimePort,
   HomeRuntimePort,
 } from "../application/ports/cli-runtime-ports";
@@ -18,7 +19,12 @@ import { createThemeTemplate } from "../builders/theme-template.mjs";
 // @ts-expect-error .mjs modules are runtime-only in this package.
 import { LAYOUTS } from "../data/layouts.mjs";
 // @ts-expect-error .mjs modules are runtime-only in this package.
-import { executeConfigOnly } from "../application/config-only/handler.mjs";
+import { executeConfigOnly, publishGeneratedArtifacts } from "../application/config-only/handler.mjs";
+// @ts-expect-error .mjs modules are runtime-only in this package.
+import { detectRepoFromGit } from "../runtime/git-ops.mjs";
+// @ts-expect-error .mjs modules are runtime-only in this package.
+import { resolveRenderingUrl } from "../builders/project-links.mjs";
+import { toErrorMessage } from "@gitpagedocs/tools";
 // @ts-expect-error .mjs modules are runtime-only in this package.
 import { executeHome } from "../application/home/handler.mjs";
 // @ts-expect-error .mjs modules are runtime-only in this package.
@@ -90,8 +96,9 @@ async function main(): Promise<void> {
         cwd: process.cwd(),
         onInfo: (message: string) => console.log(message),
         // Scaffold the base gitpagedocs/ structure before AI pages are wired in.
-        onScaffold: async () => {
-          await executeConfigOnly({ ...context, prebuiltDir: safePrebuiltDir }, configOnlyRuntime);
+        detectRepository: () => detectRepoFromGit(process.cwd()),
+        onScaffold: async (target?: PublishTarget) => {
+          await executeConfigOnly({ ...context, options: publishOptions(context.options, target), prebuiltDir: safePrebuiltDir }, configOnlyRuntime);
         },
       });
 
@@ -108,9 +115,50 @@ async function main(): Promise<void> {
       console.log(
         `[gitpagedocs:ai] ${outputCount} Markdown ${outputCount === 1 ? "file" : "files"} generated and linked to the latest version's config.json.`,
       );
+
+      if (result.summary.contextLimited) {
+        console.log(
+          "[gitpagedocs:ai] The sources exceeded the context size, so the most relevant passages were sent. Set GITPAGEDOCS_AI_CONTEXT_CHARS to send more.",
+        );
+      }
+
+      if (result.publish && outputCount > 0) {
+        await publishDocumentation(result.publish, context, configOnlyRuntime);
+      }
     },
   });
   printCredits();
+}
+
+interface PublishTarget {
+  owner: string;
+  repo: string;
+}
+
+/** The run options pointed at the repository the user chose to publish to. */
+function publishOptions<T extends { githubOwner: string; githubRepo: string }>(options: T, target?: PublishTarget): T {
+  return target ? { ...options, githubOwner: target.owner, githubRepo: target.repo } : options;
+}
+
+/**
+ * Commits and pushes the generated documentation. A failure keeps the generated
+ * files, is reported with its cause and marks the run as failed.
+ */
+async function publishDocumentation(
+  target: PublishTarget,
+  context: CliCommandContext,
+  runtime: ConfigOnlyRuntimePort,
+): Promise<void> {
+  console.log(`[gitpagedocs:ai] Publishing to ${target.owner}/${target.repo}...`);
+  try {
+    await publishGeneratedArtifacts({ options: publishOptions(context.options, target), root: context.root }, runtime);
+  } catch (error) {
+    console.error(`[gitpagedocs:ai] Publishing failed: ${toErrorMessage(error)}`);
+    console.error(`[gitpagedocs:ai] The generated files were kept. Fix the problem and run: gitpagedocs deploy --owner ${target.owner} --repo ${target.repo}`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log(`[gitpagedocs:ai] Published. The site will be available at ${resolveRenderingUrl(target.owner, target.repo)} once the Pages workflow finishes.`);
 }
 
 main().catch((err: unknown) => {

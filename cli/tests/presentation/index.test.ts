@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   resolveOptions: vi.fn<(argv: string[], env: NodeJS.ProcessEnv) => Promise<CliOptions>>(),
   dispatchMode: vi.fn<(options: CliOptions, params: CliRuntimeParams, runner: CliCommandRunner) => Promise<void>>(),
   executeConfigOnly: vi.fn(),
+  publishGeneratedArtifacts: vi.fn(),
   executeHome: vi.fn(),
   runAiCliCommand: vi.fn(),
   buildConfigArtifacts: vi.fn(),
@@ -24,7 +25,10 @@ vi.mock("../../application/use-cases/dispatch-mode", () => ({ dispatchMode: mock
 vi.mock("../../builders/config-orchestrator.mjs", () => ({ buildConfigArtifacts: mocks.buildConfigArtifacts }));
 vi.mock("../../builders/theme-template.mjs", () => ({ createThemeTemplate: mocks.createThemeTemplate }));
 vi.mock("../../data/layouts.mjs", () => ({ LAYOUTS: [{ file: "dark.json" }] }));
-vi.mock("../../application/config-only/handler.mjs", () => ({ executeConfigOnly: mocks.executeConfigOnly }));
+vi.mock("../../application/config-only/handler.mjs", () => ({
+  executeConfigOnly: mocks.executeConfigOnly,
+  publishGeneratedArtifacts: mocks.publishGeneratedArtifacts,
+}));
 vi.mock("../../application/home/handler.mjs", () => ({ executeHome: mocks.executeHome }));
 vi.mock("../../infrastructure/config-only/runtime.mjs", () => ({ createConfigOnlyRuntime: () => ({ kind: "config-only" }) }));
 vi.mock("../../infrastructure/home/runtime.mjs", () => ({ createHomeRuntime: () => ({ kind: "home" }) }));
@@ -193,6 +197,71 @@ describe("cli entry point", () => {
     expect(logged.join("\n")).toContain("GitPageDocs pages: overview, usage");
     expect(logged.join("\n")).toContain("2 Markdown files generated and linked to the latest version's config.json");
     expect(mocks.printCredits).toHaveBeenCalledTimes(1);
+  });
+
+  it("publishes the generated pages to the repository the user chose and reports the site address", async () => {
+    mocks.resolveOptions.mockResolvedValue(options({ mode: "ai" }));
+    dispatchToRunner();
+    const publish = { owner: "acme", repo: "docs" };
+    mocks.runAiCliCommand.mockImplementation(async (input: { onScaffold: (target?: typeof publish) => Promise<void> }) => {
+      await input.onScaffold(publish);
+      return { summary: { scannedDirectories: ["src"], skippedDirectories: [], scannedFilesCount: 1, outputs: ["a"], pages: ["overview"] }, runConfigScaffold: true, publish };
+    });
+
+    await runEntry("ai");
+
+    const chosen = expect.objectContaining({ options: expect.objectContaining({ githubOwner: "acme", githubRepo: "docs" }) });
+    expect(mocks.executeConfigOnly).toHaveBeenCalledWith(chosen, { kind: "config-only" });
+    expect(mocks.publishGeneratedArtifacts).toHaveBeenCalledWith(chosen, { kind: "config-only" });
+    expect(logged).toContain("[gitpagedocs:ai] Publishing to acme/docs...");
+    expect(logged.join("\n")).toContain("https://acme.github.io/docs/");
+    expect(process.exitCode).toBeUndefined();
+  });
+
+  it("keeps the generated files and fails the run when publishing fails", async () => {
+    mocks.resolveOptions.mockResolvedValue(options({ mode: "ai" }));
+    dispatchToRunner();
+    mocks.runAiCliCommand.mockResolvedValue({
+      summary: { scannedDirectories: ["src"], skippedDirectories: [], scannedFilesCount: 1, outputs: ["a"], pages: ["overview"] },
+      runConfigScaffold: false,
+      publish: { owner: "acme", repo: "docs" },
+    });
+    mocks.publishGeneratedArtifacts.mockRejectedValue(new Error("Current directory is not a git repository."));
+
+    await runEntry("ai");
+
+    const reported = errors.map((parts) => parts.join(" ")).join("\n");
+    expect(reported).toContain("Publishing failed: Current directory is not a git repository.");
+    expect(reported).toContain("gitpagedocs deploy --owner acme --repo docs");
+    expect(logged.join("\n")).toContain("GitPageDocs pages: overview");
+    expect(process.exitCode).toBe(1);
+  });
+
+  it("tells the user when the sources were reduced to fit the context", async () => {
+    mocks.resolveOptions.mockResolvedValue(options({ mode: "ai" }));
+    dispatchToRunner();
+    mocks.runAiCliCommand.mockResolvedValue({
+      summary: { scannedDirectories: ["src"], skippedDirectories: [], scannedFilesCount: 9, outputs: ["a"], pages: ["overview"], contextLimited: true },
+      runConfigScaffold: false,
+    });
+
+    await runEntry("ai");
+
+    expect(logged.join("|")).toContain("Set GITPAGEDOCS_AI_CONTEXT_CHARS to send more.");
+  });
+
+  it("publishes nothing when the scan produced no pages", async () => {
+    mocks.resolveOptions.mockResolvedValue(options({ mode: "ai" }));
+    dispatchToRunner();
+    mocks.runAiCliCommand.mockResolvedValue({
+      summary: { scannedDirectories: [], skippedDirectories: [], scannedFilesCount: 0, outputs: [] },
+      runConfigScaffold: false,
+      publish: { owner: "acme", repo: "docs" },
+    });
+
+    await runEntry("ai");
+
+    expect(mocks.publishGeneratedArtifacts).not.toHaveBeenCalled();
   });
 
   it("explains an empty AI scan and falls back to the pkgRoot prebuilt dir", async () => {

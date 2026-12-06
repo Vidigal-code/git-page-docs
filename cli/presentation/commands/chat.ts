@@ -1,6 +1,15 @@
 import readline from "node:readline";
 import { createDefaultFactory } from "@gitpagedocs/tools/ai";
-import { PROVIDER_CATALOG, redactSecrets, toErrorMessage, type SessionSecret } from "@gitpagedocs/tools";
+import {
+  buildGroundedPrompt,
+  FileService,
+  formatSource,
+  GROUNDED_ANSWER_SYSTEM,
+  PROVIDER_CATALOG,
+  redactSecrets,
+  toErrorMessage,
+  type SessionSecret,
+} from "@gitpagedocs/tools";
 import type { AIProvider, AiProviderId, ProviderConfig } from "@gitpagedocs/tools/ports";
 import { ChatSession } from "../../ai/core/chat-session";
 import { purgeStoredKeys } from "../../ai/application/purge-stored-keys";
@@ -30,7 +39,35 @@ interface ChatFlags {
   model?: string;
   system?: string;
   question?: string;
+  /** Answer from the files of the working directory. */
+  project?: boolean;
 }
+
+/** Turns what the user typed into the text sent to the model. */
+type TurnPreparer = (input: string) => Promise<string>;
+
+const sendAsTyped: TurnPreparer = async (input) => input;
+
+/**
+ * Prepares each turn with the passages of the project most relevant to it and
+ * tells the user which files they came from.
+ */
+function groundOnProject(root: string): TurnPreparer {
+  const files = new FileService(root);
+  return async (input) => {
+    const grounded = buildGroundedPrompt(input, await files.readTextFiles());
+    const sources = grounded.sources.map(formatSource).join(", ");
+    writeChrome(sources ? `Sources: ${sources}` : "No readable project files were found.");
+    return grounded.prompt;
+  };
+}
+
+/** Flags that take the next argument as their value. */
+const VALUE_FLAGS: ReadonlyMap<string, "provider" | "model" | "system"> = new Map([
+  ["--provider", "provider"],
+  ["--model", "model"],
+  ["--system", "system"],
+]);
 
 function parseChatArgs(args: readonly string[]): ChatFlags {
   // args[0] is the verb ("chat"); parse flags and collect the free-text question.
@@ -38,18 +75,19 @@ function parseChatArgs(args: readonly string[]): ChatFlags {
   const positional: string[] = [];
   for (let i = 1; i < args.length; i += 1) {
     const arg = args[i];
-    if (arg === "--provider" || arg === "--model" || arg === "--system") {
+    const valueFlag = VALUE_FLAGS.get(arg);
+    if (valueFlag) {
+      // A flag without a value is ignored; otherwise its value is consumed.
       const value = args[i + 1];
       if (value !== undefined) {
-        if (arg === "--provider") flags.provider = value;
-        else if (arg === "--model") flags.model = value;
-        else flags.system = value;
+        flags[valueFlag] = value;
         i += 1;
       }
-      continue;
+    } else if (arg === "--project") {
+      flags.project = true;
+    } else if (!arg.startsWith("--")) {
+      positional.push(arg);
     }
-    if (arg.startsWith("--")) continue;
-    positional.push(arg);
   }
   const question = positional.join(" ").trim();
   if (question) flags.question = question;
@@ -131,12 +169,17 @@ async function streamTurn(
 }
 
 /** One-shot mode: a single question in, the answer out, then exit. */
-async function runOneShot(connection: ChatConnection, session: ChatSession, question: string): Promise<void> {
+async function runOneShot(
+  connection: ChatConnection,
+  session: ChatSession,
+  question: string,
+  prepare: TurnPreparer,
+): Promise<void> {
   const controller = new AbortController();
   const onSigint = () => controller.abort();
   process.on("SIGINT", onSigint);
   try {
-    const ok = await streamTurn(connection, session, question, controller.signal);
+    const ok = await streamTurn(connection, session, await prepare(question), controller.signal);
     if (!ok) process.exitCode = 1;
   } finally {
     process.off("SIGINT", onSigint);
@@ -144,7 +187,7 @@ async function runOneShot(connection: ChatConnection, session: ChatSession, ques
 }
 
 /** Interactive REPL: requires a TTY on both ends. */
-async function runRepl(connection: ChatConnection, session: ChatSession): Promise<void> {
+async function runRepl(connection: ChatConnection, session: ChatSession, prepare: TurnPreparer): Promise<void> {
   const { config } = connection;
   const spec = PROVIDER_CATALOG[config.providerId];
   writeChrome(`Chat — ${spec.label} · ${config.model}`);
@@ -202,7 +245,7 @@ async function runRepl(connection: ChatConnection, session: ChatSession): Promis
       continue;
     }
     generating = new AbortController();
-    await streamTurn(connection, session, input, generating.signal);
+    await streamTurn(connection, session, await prepare(input), generating.signal);
     generating = null;
     rl.prompt();
   }
@@ -224,13 +267,15 @@ function setupEnvVarHint(providerFlag: string | undefined): string {
   return spec?.envVars[0] ?? fallback;
 }
 
-async function runChatSession(connection: ChatConnection, flags: ChatFlags): Promise<void> {
-  const session = new ChatSession(flags.system ?? DEFAULT_CHAT_SYSTEM_PROMPT);
+async function runChatSession(connection: ChatConnection, flags: ChatFlags, cwd: string): Promise<void> {
+  const defaultSystem = flags.project ? GROUNDED_ANSWER_SYSTEM : DEFAULT_CHAT_SYSTEM_PROMPT;
+  const session = new ChatSession(flags.system ?? defaultSystem);
+  const prepare = flags.project ? groundOnProject(cwd) : sendAsTyped;
   const piped = await readPipedStdin();
   const oneShot = [flags.question, piped].filter(Boolean).join("\n\n").trim();
 
   if (oneShot) {
-    await runOneShot(connection, session, oneShot);
+    await runOneShot(connection, session, oneShot, prepare);
     return;
   }
 
@@ -241,12 +286,13 @@ async function runChatSession(connection: ChatConnection, flags: ChatFlags): Pro
     return;
   }
 
-  await runRepl(connection, session);
+  await runRepl(connection, session, prepare);
 }
 
 /**
  * `gitpagedocs chat [question]` — interactive AI chat in the terminal.
- * Flags: --provider <id>, --model <id>, --system <prompt>.
+ * Flags: --provider <id>, --model <id>, --system <prompt>, --project (answer
+ * from the files of the working directory).
  * One-shot when a question is given or stdin is piped; a REPL on a TTY.
  * The API key comes from the provider's environment variable or a masked
  * prompt, stays sealed in memory for the run and is never written to disk.
@@ -276,7 +322,7 @@ export async function runChat(ctx: CommandContext): Promise<void> {
   };
 
   try {
-    await runChatSession(connection, flags);
+    await runChatSession(connection, flags, ctx.cwd);
   } finally {
     creds.apiKey?.destroy();
   }

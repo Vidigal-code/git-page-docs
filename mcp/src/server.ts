@@ -4,6 +4,7 @@ import { ServerContext } from "./context";
 import { registerFilesystemTools } from "./tools/register-filesystem";
 import { registerAiTools } from "./tools/register-ai";
 import { registerDocsTools } from "./tools/register-docs";
+import { registerRetrievalTools } from "./tools/register-retrieval";
 import { registerResources } from "./resources/register-resources";
 
 const packageManifest = createRequire(import.meta.url)("../package.json") as { version: string };
@@ -20,6 +21,7 @@ export function createServer(root: string = process.cwd(), ctx: ServerContext = 
   registerFilesystemTools(server, ctx);
   registerAiTools(server, ctx);
   registerDocsTools(server, ctx);
+  registerRetrievalTools(server, ctx);
   registerResources(server, ctx);
 
   return server;

@@ -28,15 +28,18 @@ export interface AskTextOptions {
   validate?: (value: string) => string | undefined;
 }
 
+/**
+ * Text prompt. The default is shown as the placeholder and is what an empty
+ * answer means, so the validator receives it instead of an empty string.
+ */
 export async function askText(options: AskTextOptions): Promise<string> {
+  const { validate, defaultValue } = options;
   const result = await text({
     message: options.message,
-    placeholder: options.placeholder,
-    defaultValue: options.defaultValue,
+    placeholder: options.placeholder ?? defaultValue,
+    defaultValue,
     initialValue: undefined,
-    validate: options.validate
-      ? (value) => options.validate?.(value ?? "")
-      : undefined,
+    validate: validate ? (value) => validate(value || defaultValue || "") : undefined,
   });
   return exitIfCancelled(result);
 }

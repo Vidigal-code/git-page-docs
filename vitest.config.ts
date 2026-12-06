@@ -1,5 +1,14 @@
+import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
+
+// The jsdom suites are CPU-bound: one worker per core on a many-core machine starves
+// them past the per-test timeout, so the pool is capped.
+const MAX_TEST_WORKERS = 8;
+
+// Suites that render the documentation shell or run git take seconds on a busy
+// machine; the default of five leaves no margin.
+const TEST_TIMEOUT_MS = 20_000;
 
 export default defineConfig({
   // tsconfig keeps jsx: "preserve" for Next.js; give Vitest a real JSX transform so
@@ -20,6 +29,8 @@ export default defineConfig({
       "frontend/tests/**/*.test.{ts,tsx}",
     ],
     environment: "node",
+    maxWorkers: Math.min(MAX_TEST_WORKERS, availableParallelism()),
+    testTimeout: TEST_TIMEOUT_MS,
     coverage: {
       provider: "v8",
       // Every workspace package is measured (SonarQube imports the lcov); only

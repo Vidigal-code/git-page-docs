@@ -87,7 +87,7 @@ pnpm run smoke:flags     # parser + reporter flag contract (Phase 3)
 pnpm run smoke:core      # tools core self-test (config loader, caches, logger, filesystem)
 pnpm run smoke:ai        # AI provider catalog / factory / streaming self-test
 pnpm run smoke:secweb    # web crypto + encrypted vault self-test
-pnpm run smoke:mcp       # MCP server self-test (20 tools, 7 resources)
+pnpm run smoke:mcp       # MCP server self-test (22 tools, 7 resources)
 pnpm run smoke:docs      # documentation automation self-test (managed regions)
 pnpm run baseline:check  # byte-level config.json + langs contract
 pnpm run smoke:all       # all of the above

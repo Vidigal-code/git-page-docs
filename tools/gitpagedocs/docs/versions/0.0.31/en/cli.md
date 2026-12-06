@@ -58,6 +58,9 @@ npx gitpagedocs mcp start
 
 - `init` is an alias of generation. `providers` aliases `provider`; `--version` and `-v` alias `version`.
 - `document`, `document:repo`, `document:file`, `document:folder` and `--ai` select the interactive documentation workflow. Select directories in its prompts; these aliases do not implement a separate positional file/folder API.
+- The documentation workflow ends by asking whether to publish. Answering yes asks for the GitHub owner and repository (the `origin` remote is suggested), writes the Pages workflow, commits `gitpagedocs/` and pushes. A failed push keeps the generated files and prints the command to retry.
+- Sources larger than the context size are reduced to the passages most relevant to the documentation. `GITPAGEDOCS_AI_CONTEXT_CHARS` (4,000 to 2,000,000; default 120,000) changes the size.
+- `chat --project` answers from the text files of the current directory: the passages most relevant to each question are sent with it and their sources are printed.
 - `chat` accepts `--provider <id>`, `--model <id>` and `--system <prompt>`. With a question or piped stdin it answers once; an interactive terminal without a question starts a conversation.
 - `--build`, `--serve` and `--full` are compatibility flags: the ordinary scaffold remains config-only and they do not start a local server.
 - `--home` builds `frontend/` from a runtime checkout and writes the static export plus supporting files. Its output directory is recreated when it is not `.`; keep your source documentation outside that destination. Installing the CLI alone does not supply `frontend/`.

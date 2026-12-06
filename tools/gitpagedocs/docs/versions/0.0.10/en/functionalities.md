@@ -102,6 +102,6 @@ The docs ship an AI assistant in two surfaces: an in-docs **chat drawer** (the A
 
 ## MCP server
 
-`gitpagedocs mcp start` runs a Model Context Protocol server (stdio) exposing **20 tools** (filesystem, AI, doc generation/analysis) and **7 resources** (`project://structure|docs|config|repository|readme|ai/providers|ai/models`) for editors and AI agents.
+`gitpagedocs mcp start` runs a Model Context Protocol server (stdio) exposing **22 tools** (filesystem, AI, doc generation/analysis) and **7 resources** (`project://structure|docs|config|repository|readme|ai/providers|ai/models`) for editors and AI agents.
 
 > Version: 0.0.10

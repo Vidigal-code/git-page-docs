@@ -7,7 +7,8 @@ import type { SessionSecret } from '@gitpagedocs/tools';
 import { PROVIDER_CATALOG, legacyProviderToCatalogId } from '@gitpagedocs/tools/ai';
 import { resolveSessionApiKey } from '../application/session-api-key';
 import { clackApiKeyPrompt } from './api-key-prompt';
-import type { AiCliConfig, AiCliRunPlan } from '../core/models/ai-cli-config';
+import type { AiCliConfig, AiCliRunPlan, PublishTarget } from '../core/models/ai-cli-config';
+import { askPublishTarget } from './publish-prompt';
 import {
     askText,
     askConfirm,
@@ -29,6 +30,7 @@ export interface InteractiveCliAnswers {
     saveConfig: boolean;
     runConfigScaffold: boolean;
     contextPrompt: string;
+    publish?: PublishTarget;
 }
 
 function parseCommaSeparated(value: string): string[] {
@@ -116,6 +118,7 @@ function toPlan(answers: InteractiveCliAnswers): AiCliRunPlan {
         apiKey: answers.apiKey,
         saveConfig: answers.saveConfig,
         runConfigScaffold: answers.runConfigScaffold,
+        publish: answers.publish,
     };
 }
 
@@ -150,7 +153,10 @@ export async function promptMissingDirectories(
     };
 }
 
-export async function promptUseExistingConfig(existingConfig: AiCliConfig): Promise<AiCliRunPlan | null> {
+export async function promptUseExistingConfig(
+    existingConfig: AiCliConfig,
+    detectedRepository: PublishTarget | null = null,
+): Promise<AiCliRunPlan | null> {
     const useExistingConfig = await askConfirm(
         'Found .gitpagedocsconfig. Do you want to use this configuration?',
         true,
@@ -168,14 +174,18 @@ export async function promptUseExistingConfig(existingConfig: AiCliConfig): Prom
         apiKey: await askSessionApiKey(existingConfig.ai.provider),
         saveConfig: false,
         runConfigScaffold,
+        publish: await askPublishTarget(detectedRepository),
     };
 }
 
-export async function runAiInteractivePrompt(existingConfig?: AiCliConfig | null): Promise<AiCliRunPlan> {
+export async function runAiInteractivePrompt(
+    existingConfig?: AiCliConfig | null,
+    detectedRepository: PublishTarget | null = null,
+): Promise<AiCliRunPlan> {
     intro('GitPageDocs AI CLI - interactive mode');
 
     if (existingConfig) {
-        const existingPlan = await promptUseExistingConfig(existingConfig);
+        const existingPlan = await promptUseExistingConfig(existingConfig, detectedRepository);
         if (existingPlan) return existingPlan;
     }
 
@@ -240,6 +250,8 @@ export async function runAiInteractivePrompt(existingConfig?: AiCliConfig | null
         true,
     );
 
+    const publish = await askPublishTarget(detectedRepository);
+
     return toPlan({
         provider,
         apiKey,
@@ -252,5 +264,6 @@ export async function runAiInteractivePrompt(existingConfig?: AiCliConfig | null
         contextPrompt,
         saveConfig,
         runConfigScaffold,
+        publish,
     });
 }

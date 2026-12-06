@@ -48,3 +48,21 @@ export const GITPAGEDOCS_DOC_SYSTEM_PROMPT = [
 ].join('\n');
 
 export const OLLAMA_DEFAULT_BASE_URL = 'http://localhost:11434';
+
+/** Most source text, in characters, sent to the model for one documentation run. */
+export const DEFAULT_AI_CONTEXT_CHARS = 120_000;
+export const AI_CONTEXT_CHARS_ENV = 'GITPAGEDOCS_AI_CONTEXT_CHARS';
+const MIN_AI_CONTEXT_CHARS = 4_000;
+const MAX_AI_CONTEXT_CHARS = 2_000_000;
+
+/** The configured context size: a whole number within the supported range, else the default. */
+export function resolveAiContextChars(env: NodeJS.ProcessEnv = process.env): number {
+  const raw = env[AI_CONTEXT_CHARS_ENV]?.trim() ?? '';
+  if (!/^\d+$/.test(raw)) return DEFAULT_AI_CONTEXT_CHARS;
+  const value = Number(raw);
+  return value >= MIN_AI_CONTEXT_CHARS && value <= MAX_AI_CONTEXT_CHARS ? value : DEFAULT_AI_CONTEXT_CHARS;
+}
+
+/** What a documentation run looks for when the sources do not fit the context. */
+export const DOCUMENTATION_RETRIEVAL_FOCUS =
+  'overview purpose getting started install setup architecture modules configuration options usage commands api deployment';

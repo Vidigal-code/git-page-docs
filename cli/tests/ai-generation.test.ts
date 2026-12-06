@@ -187,3 +187,52 @@ describe("executeAiRunPlan (full generation pipeline)", () => {
     expect(readFileSync(versionConfigPath(), "utf-8")).toBe(currentConfig);
   });
 });
+
+describe("executeAiRunPlan context size", () => {
+  let cwd: string;
+  const received: string[] = [];
+  const provider: ILLMProvider = {
+    async generateDocumentation(fileContent: string): Promise<string> {
+      received.push(fileContent);
+      return "=== PAGE: overview | Overview ===\n# Overview";
+    },
+    async chat(): Promise<string> {
+      return "";
+    },
+  };
+
+  beforeEach(() => {
+    received.length = 0;
+    cwd = mkdtempSync(path.join(os.tmpdir(), "gpd-ai-context-"));
+    mkdirSync(path.join(cwd, "src"), { recursive: true });
+    const versionDir = path.join(cwd, "gitpagedocs", "docs", "versions", VERSION_ID);
+    mkdirSync(versionDir, { recursive: true });
+    writeFileSync(path.join(versionDir, "config.json"), JSON.stringify({ "routes-md": [], "menus-header-md": [] }), "utf-8");
+    writeFileSync(path.join(cwd, "src", "setup.md"), "# Getting started\n\nInstall the package and run the setup command.\n", "utf-8");
+    const filler = Array.from({ length: 400 }, (_, index) => `export const value${index} = ${index};`).join("\n");
+    writeFileSync(path.join(cwd, "src", "generated.ts"), filler, "utf-8");
+  });
+
+  afterEach(() => {
+    delete process.env.GITPAGEDOCS_AI_CONTEXT_CHARS;
+    rmSync(cwd, { recursive: true, force: true });
+  });
+
+  it("sends every source whole when they fit the context", async () => {
+    const summary = await executeAiRunPlan(buildPlan(["en"]), cwd, () => provider);
+
+    expect(summary.contextLimited).toBeUndefined();
+    expect(received[0]).toContain("export const value399 = 399;");
+    expect(received[0]).toContain("Install the package");
+  });
+
+  it("keeps the passages relevant to documentation when the sources exceed the context", async () => {
+    process.env.GITPAGEDOCS_AI_CONTEXT_CHARS = "4000";
+
+    const summary = await executeAiRunPlan(buildPlan(["en"]), cwd, () => provider);
+
+    expect(summary.contextLimited).toBe(true);
+    expect(received[0].length).toBeLessThanOrEqual(4000);
+    expect(received[0]).toContain("Install the package and run the setup command.");
+  });
+});

@@ -3,6 +3,15 @@
 All notable changes to Git Page Docs are documented here. Versions follow semver and count from the
 0.0.1 baseline below.
 
+## 0.0.36 - 2026-12-06 - Project retrieval and guided publishing
+
+- Add retrieval over the project (pure TypeScript, in memory): text files are split into passages and ranked against a question by term relevance (BM25). No index is written to disk and no embedding service is called.
+- MCP: `retrieve_context` returns the passages most relevant to a query with file paths and line ranges, and `ask_project` answers a question from those passages and lists its sources. Protected paths are never read.
+- CLI: `gitpagedocs chat --project` answers from the text files of the current directory and prints the sources of each answer.
+- CLI: the `gitpagedocs ai` workflow ends by asking whether to publish; it suggests the repository of the git remote, writes the Pages workflow, commits and pushes. A failed push keeps the generated files and prints the command to retry.
+- CLI: sources larger than the context size are reduced to the passages most relevant to the documentation; `GITPAGEDOCS_AI_CONTEXT_CHARS` changes the size.
+- Update packages and documentation to 0.0.36 while preserving earlier documentation versions.
+
 ## 0.0.35 - 2026-12-06 - Hardened MCP tool inputs
 
 - MCP file tools refuse protected paths: reads and searches skip `.git/`, `.env` files (templates such as `.env.example` stay readable), `.npmrc`, `.netrc`, `.pypirc`, SSH private keys and key/certificate stores, so their content is never returned or sent to a provider; writes refuse the same paths and `.github/workflows/`.

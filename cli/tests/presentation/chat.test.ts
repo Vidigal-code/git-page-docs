@@ -420,3 +420,64 @@ describe("runChat REPL", () => {
     expect(stderr()).toContain("Bye.");
   });
 });
+
+describe("runChat --project", () => {
+  let projectRoot: string;
+
+  function projectContext(...args: string[]): CommandContext {
+    return { ...context(...args), cwd: projectRoot };
+  }
+
+  beforeEach(() => {
+    projectRoot = mkdtempSync(path.join(os.tmpdir(), "gpd-chat-project-"));
+    mkdirSync(path.join(projectRoot, "src"));
+    writeFileSync(path.join(projectRoot, "src", "payment.ts"), "export function refundPayment(id) {\n  return gateway.refund(id);\n}\n", "utf-8");
+    writeFileSync(path.join(projectRoot, ".env"), "GATEWAY_TOKEN=fixture-secret refund\n", "utf-8");
+  });
+
+  afterEach(() => rmSync(projectRoot, { recursive: true, force: true }));
+
+  it("answers from the passages of the project and names their sources", async () => {
+    streamDeltas(["Through the gateway."]);
+
+    await runChat(projectContext("--project", "How", "does", "a", "refund", "work?"));
+
+    const [request] = llm.stream.mock.calls[0];
+    const sent = request.messages[0].content;
+    expect(sent).toContain("Question:\nHow does a refund work?");
+    expect(sent).toContain("--- src/payment.ts (lines 1-3) ---");
+    expect(sent).toContain("gateway.refund(id)");
+    expect(sent).not.toContain("fixture-secret");
+    expect(request.system).toContain("using only the project excerpts");
+    expect(stderr()).toContain("Sources: src/payment.ts:1-3");
+    expect(stdout()).toBe("Through the gateway.\n");
+  });
+
+  it("keeps an explicit system prompt", async () => {
+    streamDeltas(["ok"]);
+    await runChat(projectContext("--project", "--system", "be terse", "refund"));
+    expect(llm.stream.mock.calls[0][0].system).toBe("be terse");
+  });
+
+  it("says so when the directory has no readable text", async () => {
+    streamDeltas(["ok"]);
+    rmSync(path.join(projectRoot, "src"), { recursive: true, force: true });
+
+    await runChat(projectContext("--project", "refund"));
+
+    expect(stderr()).toContain("No readable project files were found.");
+    expect(llm.stream.mock.calls[0][0].messages[0].content).toContain("(no readable project files were found)");
+  });
+
+  it("retrieves passages for every turn of a conversation", async () => {
+    setTty(process.stdout, true);
+    setStdin(Readable.from([]), true);
+    streamDeltas(["reply"]);
+    fakeReadline(["refund", "/exit"]);
+
+    await runChat(projectContext("--project"));
+
+    expect(llm.stream.mock.calls[0][0].messages[0].content).toContain("gateway.refund(id)");
+    expect(stderr()).toContain("Sources: src/payment.ts:1-3");
+  });
+});

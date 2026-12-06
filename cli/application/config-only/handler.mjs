@@ -15,6 +15,21 @@ import { reportAll } from "../report/config-only-reporter.mjs";
  * @param {Array} params.layouts - Layout definitions
  * @param {import("../ports/cli-runtime-ports").ConfigOnlyRuntimePort} runtime
  */
+/**
+ * Writes the GitHub Pages workflow, then commits and pushes the generated
+ * artifacts to the repository named in the options.
+ * @param {{ options: Object, root: string }} params
+ * @param {import("../ports/cli-runtime-ports").ConfigOnlyRuntimePort} runtime
+ */
+export async function publishGeneratedArtifacts({ options, root }, runtime) {
+  await runtime.ensureGitHubPagesWorkflow(
+    () => runtime.getCurrentGitBranch(root),
+    (relativePath, content) => runtime.writeText(root, relativePath, content),
+    options.docsPath || "",
+  );
+  runtime.runGitPushForGeneratedArtifacts(options, root, sanitizeSegment);
+}
+
 export async function executeConfigOnly(params, runtime) {
   if (!runtime) {
     throw new Error("Config-only runtime is required.");
@@ -42,12 +57,7 @@ export async function executeConfigOnly(params, runtime) {
   });
 
   if (options.shouldPush) {
-    await runtime.ensureGitHubPagesWorkflow(
-      () => runtime.getCurrentGitBranch(root),
-      (relativePath, content) => runtime.writeText(root, relativePath, content),
-      options.docsPath || "",
-    );
-    runtime.runGitPushForGeneratedArtifacts(options, root, sanitizeSegment);
+    await publishGeneratedArtifacts({ options, root }, runtime);
   }
 
   const reportLines = reportAll(options, runtime.hasPath(prebuiltDir));

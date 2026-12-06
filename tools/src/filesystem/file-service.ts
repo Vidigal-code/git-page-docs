@@ -20,6 +20,19 @@ export interface SearchOptions {
   maxFileBytes?: number;
 }
 
+/** A text file of the project with its content. */
+export interface TextFile {
+  path: string;
+  content: string;
+}
+
+export interface ReadTextFilesOptions {
+  /** Most files returned. */
+  maxFiles?: number;
+  /** Files larger than this are left out. */
+  maxFileBytes?: number;
+}
+
 export interface SearchMatch {
   readonly file: string;
   readonly line: number;
@@ -209,6 +222,24 @@ export class FileService {
     } catch {
       return undefined;
     }
+  }
+
+  /**
+   * The readable text files under `relativeDir` with their content. Protected,
+   * oversized and unreadable files are left out, as in `search()`.
+   */
+  async readTextFiles(relativeDir = ".", options: ReadTextFilesOptions = {}): Promise<TextFile[]> {
+    const { maxFiles = 1_000, maxFileBytes = 128_000 } = options;
+    const entries = await this.list(relativeDir, { recursive: true, maxEntries: 5000 });
+    const files: TextFile[] = [];
+
+    for (const entry of entries) {
+      if (files.length >= maxFiles) break;
+      if (!FileService.isSearchable(entry)) continue;
+      const content = await this.readForSearch(entry, maxFileBytes);
+      if (content !== undefined) files.push({ path: entry, content });
+    }
+    return files;
   }
 
   async search(query: string, options: SearchOptions = {}): Promise<SearchMatch[]> {

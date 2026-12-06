@@ -7,7 +7,7 @@ Git Page Docs is a **pnpm + turborepo monorepo** that turns a repository's `gitp
 - **frontend/** — Next.js 15 (App Router, React 19) documentation viewer, static-exported for GitHub Pages.
 - **cli/** — the published `@gitpagedocs/cli` npm package (`npm install -g @gitpagedocs/cli`): scaffolds the docs contract, generates docs with AI, configures Pages, and runs the MCP server.
 - **tools/** — `@gitpagedocs/tools`, the shared business-logic core: the 14-provider AI system, session-only secrets and the browser's encrypted session vault, the config loader, caches, and the logger.
-- **mcp/** — `@gitpagedocs/mcp`, a Model Context Protocol server (20 tools + 7 resources).
+- **mcp/** — `@gitpagedocs/mcp`, a Model Context Protocol server (22 tools + 7 resources).
 - **gitpagedocs/** — the user contract: `config.json`, versioned docs, and layouts.
 
 ## Stack

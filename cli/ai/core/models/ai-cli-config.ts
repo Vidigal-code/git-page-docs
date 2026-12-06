@@ -21,12 +21,20 @@ export interface AiCliConfig {
   };
 }
 
+/** GitHub repository that receives the generated documentation. */
+export interface PublishTarget {
+  owner: string;
+  repo: string;
+}
+
 export interface AiCliRunPlan {
   config: AiCliConfig;
   /** Key for this run only, sealed in memory. */
   apiKey?: SessionSecret;
   saveConfig: boolean;
   runConfigScaffold: boolean;
+  /** Where to publish once generation finishes; absent keeps the files local. */
+  publish?: PublishTarget;
 }
 
 export interface AiCliRunSummary {
@@ -36,4 +44,6 @@ export interface AiCliRunSummary {
   outputs: string[];
   /** Slugs of the gitpagedocs pages wired into the version config (if any). */
   pages?: string[];
+  /** True when the sources exceeded the context and only the most relevant passages were sent. */
+  contextLimited?: boolean;
 }

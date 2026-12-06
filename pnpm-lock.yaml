@@ -93,10 +93,10 @@ importers:
         specifier: ^1.5.1
         version: 1.5.1
       '@gitpagedocs/mcp':
-        specifier: ^0.0.35
+        specifier: ^0.0.36
         version: link:../mcp
       '@gitpagedocs/tools':
-        specifier: ^0.0.35
+        specifier: ^0.0.36
         version: link:../tools
       tsx:
         specifier: ^4.21.0
@@ -163,7 +163,7 @@ importers:
   mcp:
     dependencies:
       '@gitpagedocs/tools':
-        specifier: ^0.0.35
+        specifier: ^0.0.36
         version: link:../tools
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.2

@@ -52,7 +52,7 @@ PDF actions use icons by default. Configure \`site.icons.PdfDownload\` (\`LuDown
 
 ## Route and menu example
 
-In \`gitpagedocs/docs/versions/0.0.35/config.json\`, keep route and menu arrays at the top level:
+In \`gitpagedocs/docs/versions/0.0.36/config.json\`, keep route and menu arrays at the top level:
 
 \`\`\`json
 {
@@ -61,9 +61,9 @@ In \`gitpagedocs/docs/versions/0.0.35/config.json\`, keep route and menu arrays 
     "title": { "en": "Project guide (English)", "pt": "Guia do projeto (inglês)", "es": "Guía del proyecto (inglés)" },
     "pdf": {
       "pathPdf": {
-        "en": "gitpagedocs/docs/versions/0.0.35/en/gitpagedocs-project-guide.pdf",
-        "pt": "gitpagedocs/docs/versions/0.0.35/en/gitpagedocs-project-guide.pdf",
-        "es": "gitpagedocs/docs/versions/0.0.35/en/gitpagedocs-project-guide.pdf"
+        "en": "gitpagedocs/docs/versions/0.0.36/en/gitpagedocs-project-guide.pdf",
+        "pt": "gitpagedocs/docs/versions/0.0.36/en/gitpagedocs-project-guide.pdf",
+        "es": "gitpagedocs/docs/versions/0.0.36/en/gitpagedocs-project-guide.pdf"
       },
       "previewEnabled": true,
       "downloadEnabled": true,
@@ -135,7 +135,7 @@ The runtime expects this structure:
 ## Detailed references
 
 - **CLI reference**: installation, every command and compatibility flags.
-- **MCP server**: client setup, all 20 tools, 7 resources and provider configuration.
+- **MCP server**: client setup, all 22 tools, 7 resources and provider configuration.
 - **Navigation and nested menus**: recursive trees, URLs and breadcrumb overrides.
 - **Ordered content blocks**: repeat and reorder Markdown, HTML, video, audio and PDF in one page; independently position configured titles and descriptions.
 - **Focus mode**: copy/download Markdown and section/document navigation.
@@ -206,7 +206,7 @@ Git Page Docs is a **pnpm + turborepo monorepo** that turns a repository's \`git
 - **frontend/** — Next.js 15 (App Router, React 19) documentation viewer, static-exported for GitHub Pages.
 - **cli/** — the published \`@gitpagedocs/cli\` npm package (\`npm install -g @gitpagedocs/cli\`): scaffolds the docs contract, generates docs with AI, configures Pages, and runs the MCP server.
 - **tools/** — \`@gitpagedocs/tools\`, the shared business-logic core: the 14-provider AI system, session-only secrets and the browser's encrypted session vault, the config loader, caches, and the logger.
-- **mcp/** — \`@gitpagedocs/mcp\`, a Model Context Protocol server (20 tools + 7 resources).
+- **mcp/** — \`@gitpagedocs/mcp\`, a Model Context Protocol server (22 tools + 7 resources).
 - **gitpagedocs/** — the user contract: \`config.json\`, versioned docs, and layouts.
 
 ## Stack
@@ -327,7 +327,7 @@ The docs ship an AI assistant in two surfaces: an in-docs **chat drawer** (the A
 
 ## MCP server
 
-\`gitpagedocs mcp start\` runs a Model Context Protocol server (stdio) exposing **20 tools** (filesystem, AI, doc generation/analysis) and **7 resources** (\`project://structure|docs|config|repository|readme|ai/providers|ai/models\`) for editors and AI agents.
+\`gitpagedocs mcp start\` runs a Model Context Protocol server (stdio) exposing **22 tools** (filesystem, AI, doc generation/analysis) and **7 resources** (\`project://structure|docs|config|repository|readme|ai/providers|ai/models\`) for editors and AI agents.
 `,
     githubIssuesProjects: `# GitHub Issues and Projects
 
@@ -843,7 +843,7 @@ ${THEME_BACKGROUND_DOCS.en}
 `,
     mcp: `# MCP server
 
-The Model Context Protocol server exposes 20 tools and 7 resources over **stdio**. It starts as a child process of your MCP client. It does not open an HTTP port or run a background daemon.
+The Model Context Protocol server exposes 22 tools and 7 resources over **stdio**. It starts as a child process of your MCP client. It does not open an HTTP port or run a background daemon.
 
 ## Install and connect
 
@@ -916,6 +916,8 @@ When the saved selection is absent, unreadable or invalid JSON, the default prov
 | \`list_ai_models\` | \`provider?\` | Read the local model catalog |
 | \`configure_ai_provider\` | \`provider, model?\` | Save .gitpagedocs-mcp.json |
 | \`ask_ai\` | \`prompt, provider?, model?, system?\` | Return one response, without conversation history |
+| \`retrieve_context\` | \`query, maxChars?\` | Return the project passages most relevant to a query, with file paths and line ranges; no provider call |
+| \`ask_project\` | \`question, provider?, model?\` | Answer a question from the retrieved project passages and list the sources |
 | \`generate_documentation\` | \`path, provider?\` | Document one source file |
 | \`generate_api_docs\` | \`path, provider?\` | Describe the API in one file |
 | \`generate_database_docs\` | \`path, provider?\` | Describe data models in one file |
@@ -961,6 +963,7 @@ The generation step sends selected project content to the configured provider.
 - Protected paths: \`read_file\`, \`search_project\` and every tool that reads file content refuse \`.git/\`, \`.env\` and \`.env.*\` (except \`.env.example\`, \`.env.sample\` and \`.env.template\`), \`.npmrc\`, \`.netrc\`, \`.pypirc\`, SSH private keys (\`id_rsa\`, \`id_dsa\`, \`id_ecdsa\`, \`id_ed25519\`) and files ending in \`.pem\`, \`.key\`, \`.p12\`, \`.pfx\`, \`.jks\` or \`.keystore\`, so their content is never returned or sent to a provider. \`write_file\` and \`update_documentation\` refuse the same paths and \`.github/workflows/\`. The names can still appear in a listing.
 - Inputs are validated before any work starts: provider IDs must come from the catalog; model names take up to 200 characters of letters, digits and \`. : / @ _ -\`; paths take up to 1,024 characters, search queries 500, prompts 200,000 and written content 2,000,000.
 - A provider call ends with an error after 300 seconds without an answer. Set \`GITPAGEDOCS_AI_TIMEOUT_MS\` (milliseconds, up to 3,600,000) in the server environment for slow local models.
+- Retrieval: \`retrieve_context\` and \`ask_project\` read up to 1,000 text files of at most 128,000 bytes, split them into passages of about 1,600 characters and rank them against the question by term relevance (BM25) in memory. Nothing is indexed on disk and no embedding service is called. Protected paths are never read. The default context is 24,000 characters; \`maxChars\` accepts 200 to 200,000.
 - Starting with package version 0.0.15, filesystem tools check both lexical paths and canonical filesystem paths. Reads and directory listings reject symlinks/junctions that resolve outside the project root. Writes also validate the nearest existing parent before creating directories and reject symbolic links at the destination, including links to internal files. Search skips linked files whose contents cannot be read safely.
 - These checks protect against links already present when a request is handled; they are not an operating-system sandbox against concurrent path replacement by another process. Run the server in a trusted project with appropriate filesystem permissions. Configuration loading and provider-selection persistence use separate filesystem paths; loading \`project://config\` can import JavaScript/TypeScript configuration.
 - Tool failures include \`isError: true\`. Missing resources return \`Unavailable: ...\`. Check the client's stderr log for startup errors; stdout is reserved for JSON-RPC.
@@ -1026,6 +1029,9 @@ npx gitpagedocs mcp start
 
 - \`init\` is an alias of generation. \`providers\` aliases \`provider\`; \`--version\` and \`-v\` alias \`version\`.
 - \`document\`, \`document:repo\`, \`document:file\`, \`document:folder\` and \`--ai\` select the interactive documentation workflow. Select directories in its prompts; these aliases do not implement a separate positional file/folder API.
+- The documentation workflow ends by asking whether to publish. Answering yes asks for the GitHub owner and repository (the \`origin\` remote is suggested), writes the Pages workflow, commits \`gitpagedocs/\` and pushes. A failed push keeps the generated files and prints the command to retry.
+- Sources larger than the context size are reduced to the passages most relevant to the documentation. \`GITPAGEDOCS_AI_CONTEXT_CHARS\` (4,000 to 2,000,000; default 120,000) changes the size.
+- \`chat --project\` answers from the text files of the current directory: the passages most relevant to each question are sent with it and their sources are printed.
 - \`chat\` accepts \`--provider <id>\`, \`--model <id>\` and \`--system <prompt>\`. With a question or piped stdin it answers once; an interactive terminal without a question starts a conversation.
 - \`--build\`, \`--serve\` and \`--full\` are compatibility flags: the ordinary scaffold remains config-only and they do not start a local server.
 - \`--home\` builds \`frontend/\` from a runtime checkout and writes the static export plus supporting files. Its output directory is recreated when it is not \`.\`; keep your source documentation outside that destination. Installing the CLI alone does not supply \`frontend/\`.
