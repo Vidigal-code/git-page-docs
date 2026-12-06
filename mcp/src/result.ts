@@ -24,9 +24,13 @@ function describeThrown(error: unknown): string {
   return error instanceof Error ? `${error.name}: ${error.message}` : toErrorMessage(error);
 }
 
+/** The text of a failure as a client may see it, without any API key of the environment. */
+export function describeFailure(error: unknown): string {
+  return redactSecrets(describeThrown(error), listApiKeysFromEnv());
+}
+
 export function errorResult(error: unknown): TextResult {
-  const message = describeThrown(error);
-  return { content: [{ type: "text", text: redactSecrets(message, listApiKeysFromEnv()) }], isError: true };
+  return { content: [{ type: "text", text: describeFailure(error) }], isError: true };
 }
 
 /** Wrap a tool handler so thrown errors become structured isError results. */

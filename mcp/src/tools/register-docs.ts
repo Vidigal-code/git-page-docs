@@ -1,9 +1,10 @@
-import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { DocumentationService, RepositoryError, patchManagedRegion, type DocKind, type AiProviderId } from "@gitpagedocs/tools";
 import type { ServerContext } from "../context";
 import { text, safe } from "../result";
+import { pathSchema, promptSchema, providerSchema } from "../schemas";
 import { repoListing, fileContext, packageContext, gitLog, docsContext } from "../gather";
+import { withProviderDeadline } from "../deadline";
 
 async function generate(
   ctx: ServerContext,
@@ -14,10 +15,10 @@ async function generate(
 ): Promise<string> {
   const { provider: impl, config } = await ctx.resolveProvider(provider);
   const service = new DocumentationService(impl, config);
-  return service.generate({ kind, context, instructions });
+  return withProviderDeadline((signal) => service.generate({ kind, context, instructions, signal }));
 }
 
-const providerOpt = z.string().optional().describe("Override the configured AI provider id.");
+const providerOpt = providerSchema.optional().describe("Override the configured AI provider id.");
 
 function isMissingFile(error: unknown): boolean {
   const cause = error instanceof RepositoryError ? error.cause : undefined;
@@ -38,11 +39,11 @@ export function registerDocsTools(server: McpServer, ctx: ServerContext): void {
       {
         description,
         inputSchema: withPath
-          ? { path: z.string().describe("Relative file path."), provider: providerOpt }
+          ? { path: pathSchema.describe("Relative file path."), provider: providerOpt }
           : { provider: providerOpt },
       },
-      safe(async (args: { path?: string; provider?: string }) =>
-        text(await generate(ctx, kind, await gather(args), undefined, args.provider as AiProviderId | undefined)),
+      safe(async (args: { path?: string; provider?: AiProviderId }) =>
+        text(await generate(ctx, kind, await gather(args), undefined, args.provider)),
       ),
     );
   };
@@ -77,8 +78,8 @@ export function registerDocsTools(server: McpServer, ctx: ServerContext): void {
     {
       description: "Regenerate and patch the managed region of a documentation file (preserves manual content).",
       inputSchema: {
-        path: z.string().describe("Target documentation file."),
-        instructions: z.string().optional().describe("What to update."),
+        path: pathSchema.describe("Target documentation file."),
+        instructions: promptSchema.optional().describe("What to update."),
         provider: providerOpt,
       },
     },
@@ -94,7 +95,7 @@ export function registerDocsTools(server: McpServer, ctx: ServerContext): void {
         "update",
         `Existing file:\n${existing}`,
         instructions,
-        provider as AiProviderId | undefined,
+        provider,
       );
       const patched = patchManagedRegion(existing, generated);
       const written = await ctx.files.write(path, patched.content);

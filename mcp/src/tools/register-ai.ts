@@ -1,10 +1,9 @@
-import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { PROVIDER_CATALOG, ALL_PROVIDER_IDS, type AiProviderId } from "@gitpagedocs/tools";
+import { PROVIDER_CATALOG, ALL_PROVIDER_IDS } from "@gitpagedocs/tools";
 import type { ServerContext } from "../context";
 import { json, text, safe } from "../result";
-
-const providerEnum = z.enum(ALL_PROVIDER_IDS as [AiProviderId, ...AiProviderId[]]);
+import { modelSchema, promptSchema, providerSchema } from "../schemas";
+import { withProviderDeadline } from "../deadline";
 
 /** AI provider/model info, configuration, and one-shot generation. */
 export function registerAiTools(server: McpServer, ctx: ServerContext): void {
@@ -27,7 +26,7 @@ export function registerAiTools(server: McpServer, ctx: ServerContext): void {
     "list_ai_models",
     {
       description: "List the catalog models for a provider (or all providers).",
-      inputSchema: { provider: providerEnum.optional() },
+      inputSchema: { provider: providerSchema.optional() },
     },
     safe(async ({ provider }) => {
       const ids = provider ? [provider] : ALL_PROVIDER_IDS;
@@ -41,8 +40,8 @@ export function registerAiTools(server: McpServer, ctx: ServerContext): void {
       description:
         "Set the default AI provider/model for this project. Only the provider and model are saved; API keys are read from environment variables and never stored.",
       inputSchema: {
-        provider: providerEnum,
-        model: z.string().optional(),
+        provider: providerSchema,
+        model: modelSchema.optional(),
       },
     },
     safe(async ({ provider, model }) => {
@@ -57,17 +56,16 @@ export function registerAiTools(server: McpServer, ctx: ServerContext): void {
     {
       description: "Ask the configured AI provider a question and return its answer.",
       inputSchema: {
-        prompt: z.string().describe("The user prompt."),
-        provider: providerEnum.optional(),
-        model: z.string().optional(),
-        system: z.string().optional().describe("Optional system instruction."),
+        prompt: promptSchema.describe("The user prompt."),
+        provider: providerSchema.optional(),
+        model: modelSchema.optional(),
+        system: promptSchema.optional().describe("Optional system instruction."),
       },
     },
     safe(async ({ prompt, provider, model, system }) => {
       const { provider: impl, config } = await ctx.resolveProvider(provider, model);
-      const response = await impl.generate(
-        { system, messages: [{ role: "user", content: prompt }], temperature: 0.3 },
-        config,
+      const response = await withProviderDeadline((signal) =>
+        impl.generate({ system, messages: [{ role: "user", content: prompt }], temperature: 0.3, signal }, config),
       );
       return text(response.text);
     }),

@@ -1,4 +1,4 @@
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import type { ServerContext } from "./context";
 
 const MAX_CONTEXT = 24_000;
@@ -26,7 +26,7 @@ export async function packageContext(ctx: ServerContext): Promise<string> {
 
 export function gitLog(ctx: ServerContext, count = 50): string {
   try {
-    const out = execSync(`git log --oneline -n ${count}`, {
+    const out = execFileSync("git", ["log", "--oneline", "-n", String(count)], {
       cwd: ctx.root,
       stdio: ["ignore", "pipe", "ignore"],
     }).toString();

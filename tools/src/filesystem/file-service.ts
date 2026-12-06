@@ -2,6 +2,7 @@ import path from "node:path";
 import type { Stats } from "node:fs";
 import { readFile, writeFile, mkdir, readdir, stat, realpath, lstat } from "node:fs/promises";
 import { RepositoryError, ValidationError } from "../errors/app-error";
+import { isProtectedPath, type FileAccess } from "./protected-paths";
 
 const DEFAULT_IGNORE = new Set([
   "node_modules", ".git", ".next", "out", "dist", "prebuilt", ".turbo", "coverage",
@@ -29,12 +30,12 @@ export interface SearchMatch {
 const TEXT_EXTENSIONS = new Set([
   ".md", ".markdown", ".mdx", ".txt", ".json", ".yml", ".yaml",
   ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs",
-  ".css", ".scss", ".htm", ".html", ".svg", ".toml", ".env",
+  ".css", ".scss", ".htm", ".html", ".svg", ".toml",
 ]);
 
 /**
  * Whether a repo-relative file path carries a text extension. The suffix after
- * the last dot is compared, so a dotfile such as `.env` counts and a dot in a
+ * the last dot is compared, so a dotfile such as `.toml` counts and a dot in a
  * folder name (`dir.x/file`) does not.
  */
 function isTextFile(file: string): boolean {
@@ -77,6 +78,12 @@ function assertContained(root: string, absolute: string, requestedPath: string):
   }
 }
 
+function assertNotProtected(relativePath: string, access: FileAccess, requestedPath: string): void {
+  if (isProtectedPath(relativePath, access)) {
+    throw new ValidationError(`Access to a protected path is denied: ${requestedPath}`);
+  }
+}
+
 interface ResolvedPath {
   absolute: string;
   symbolicLink: boolean;
@@ -84,7 +91,9 @@ interface ResolvedPath {
 
 /**
  * Root-bounded filesystem service. All paths are resolved relative to `root`
- * and may not escape it — the single safe FS surface for the CLI and MCP.
+ * and may not escape it, and secret files, repository internals and (for
+ * writing) workflow definitions are refused — the single safe FS surface for
+ * the CLI and MCP.
  */
 export class FileService {
   private readonly root: string;
@@ -103,8 +112,9 @@ export class FileService {
     return path.relative(this.root, abs).split(path.sep).join("/");
   }
 
-  private async resolvePhysicalPath(relativePath: string): Promise<ResolvedPath> {
+  private async resolvePhysicalPath(relativePath: string, access: FileAccess = "read"): Promise<ResolvedPath> {
     const requested = this.resolveInside(relativePath);
+    assertNotProtected(this.toRel(requested), access, relativePath);
     try {
       const root = await realpath(this.root);
       let ancestor = requested;
@@ -124,7 +134,9 @@ export class FileService {
         throw cause;
       });
       assertContained(root, resolved, relativePath);
-      return { absolute: path.join(resolved, ...missing), symbolicLink: missing.length === 0 && existing.isSymbolicLink() };
+      const absolute = path.join(resolved, ...missing);
+      assertNotProtected(path.relative(root, absolute), access, relativePath);
+      return { absolute, symbolicLink: missing.length === 0 && existing.isSymbolicLink() };
     } catch (cause) {
       if (cause instanceof ValidationError || cause instanceof RepositoryError) throw cause;
       throw new RepositoryError(`Cannot resolve path: ${relativePath}`, { cause });
@@ -132,7 +144,7 @@ export class FileService {
   }
 
   private async resolveWritablePath(relativePath: string): Promise<string> {
-    const resolved = await this.resolvePhysicalPath(relativePath);
+    const resolved = await this.resolvePhysicalPath(relativePath, "write");
     if (resolved.symbolicLink) throw new ValidationError(`Cannot write through a symbolic link: ${relativePath}`);
     return resolved.absolute;
   }
@@ -169,6 +181,7 @@ export class FileService {
     const info = await stat(abs).catch((cause) => {
       throw new RepositoryError(`File not found: ${relativePath}`, { cause });
     });
+    if (info.isDirectory()) throw new ValidationError(`Not a file: ${relativePath}`);
     if (info.size > maxBytes) {
       throw new ValidationError(`File too large (${info.size} bytes > ${maxBytes}): ${relativePath}`);
     }

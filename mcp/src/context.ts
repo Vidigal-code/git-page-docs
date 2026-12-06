@@ -8,13 +8,13 @@ import {
   createDefaultFactory,
   resolveApiKeyFromEnv,
   PROVIDER_CATALOG,
-  ALL_PROVIDER_IDS,
   ConfigurationError,
   ProviderError,
   type AiProviderId,
   type AIProvider,
   type ProviderConfig,
 } from "@gitpagedocs/tools";
+import { modelSchema, providerSchema } from "./schemas";
 
 const SELECTION_FILE = ".gitpagedocs-mcp.json";
 
@@ -24,10 +24,7 @@ const BASE_URL_ENV_KEYS: Partial<Record<AiProviderId, string>> = {
   "azure-openai": "AZURE_OPENAI_BASE_URL",
 };
 
-const selectionSchema = z.object({
-  provider: z.enum(ALL_PROVIDER_IDS as [AiProviderId, ...AiProviderId[]]),
-  model: z.string().optional(),
-});
+const selectionSchema = z.object({ provider: providerSchema, model: modelSchema.optional() });
 
 type ProviderSelection = z.infer<typeof selectionSchema>;
 
@@ -92,8 +89,8 @@ export class ServerContext {
   ): Promise<{ provider: AIProvider; config: ProviderConfig }> {
     const selection = await this.loadSelection();
     const id = providerId ?? selection.provider;
+    if (!Object.hasOwn(PROVIDER_CATALOG, id)) throw new ConfigurationError(`Unknown AI provider: ${id}`);
     const spec = PROVIDER_CATALOG[id];
-    if (!spec) throw new ConfigurationError(`Unknown AI provider: ${id}`);
     const apiKey = resolveApiKeyFromEnv(id);
     if (spec.auth !== "none" && !apiKey) {
       throw new ProviderError(`No API key for ${spec.label}. Set ${spec.envVars.join(" or ")} in the environment.`);

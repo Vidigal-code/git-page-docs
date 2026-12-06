@@ -52,7 +52,7 @@ PDF actions use icons by default. Configure \`site.icons.PdfDownload\` (\`LuDown
 
 ## Route and menu example
 
-In \`gitpagedocs/docs/versions/0.0.34/config.json\`, keep route and menu arrays at the top level:
+In \`gitpagedocs/docs/versions/0.0.35/config.json\`, keep route and menu arrays at the top level:
 
 \`\`\`json
 {
@@ -61,9 +61,9 @@ In \`gitpagedocs/docs/versions/0.0.34/config.json\`, keep route and menu arrays 
     "title": { "en": "Project guide (English)", "pt": "Guia do projeto (inglês)", "es": "Guía del proyecto (inglés)" },
     "pdf": {
       "pathPdf": {
-        "en": "gitpagedocs/docs/versions/0.0.34/en/gitpagedocs-project-guide.pdf",
-        "pt": "gitpagedocs/docs/versions/0.0.34/en/gitpagedocs-project-guide.pdf",
-        "es": "gitpagedocs/docs/versions/0.0.34/en/gitpagedocs-project-guide.pdf"
+        "en": "gitpagedocs/docs/versions/0.0.35/en/gitpagedocs-project-guide.pdf",
+        "pt": "gitpagedocs/docs/versions/0.0.35/en/gitpagedocs-project-guide.pdf",
+        "es": "gitpagedocs/docs/versions/0.0.35/en/gitpagedocs-project-guide.pdf"
       },
       "previewEnabled": true,
       "downloadEnabled": true,
@@ -957,7 +957,10 @@ The generation step sends selected project content to the configured provider.
 - File reads: up to 512,000 bytes. Listing: up to 2,000 entries; gathered project trees: 400 entries.
 - Search: up to 5,000 entries, 200 matches, 240 characters per matching line.
 - Documentation gathering: first 40 Markdown files among up to 2,000 entries; files over 40,000 bytes are skipped. Gathered file and Markdown context is limited to 24,000 characters. This is not a global prompt limit: tree/package context, an existing document and a caller-supplied question can add content according to the selected tool.
-- Listing skips build/dependency directories such as \`node_modules\`, \`.git\`, \`.next\`, \`out\`, \`dist\`, \`prebuilt\`, \`.turbo\` and \`coverage\`. It does not interpret \`.gitignore\`; files such as \`.env\` are not automatically excluded. Run only in a trusted project and select the content to expose.
+- Listing skips build/dependency directories such as \`node_modules\`, \`.git\`, \`.next\`, \`out\`, \`dist\`, \`prebuilt\`, \`.turbo\` and \`coverage\`. It does not interpret \`.gitignore\`; other ignored files stay visible. Run only in a trusted project and select the content to expose.
+- Protected paths: \`read_file\`, \`search_project\` and every tool that reads file content refuse \`.git/\`, \`.env\` and \`.env.*\` (except \`.env.example\`, \`.env.sample\` and \`.env.template\`), \`.npmrc\`, \`.netrc\`, \`.pypirc\`, SSH private keys (\`id_rsa\`, \`id_dsa\`, \`id_ecdsa\`, \`id_ed25519\`) and files ending in \`.pem\`, \`.key\`, \`.p12\`, \`.pfx\`, \`.jks\` or \`.keystore\`, so their content is never returned or sent to a provider. \`write_file\` and \`update_documentation\` refuse the same paths and \`.github/workflows/\`. The names can still appear in a listing.
+- Inputs are validated before any work starts: provider IDs must come from the catalog; model names take up to 200 characters of letters, digits and \`. : / @ _ -\`; paths take up to 1,024 characters, search queries 500, prompts 200,000 and written content 2,000,000.
+- A provider call ends with an error after 300 seconds without an answer. Set \`GITPAGEDOCS_AI_TIMEOUT_MS\` (milliseconds, up to 3,600,000) in the server environment for slow local models.
 - Starting with package version 0.0.15, filesystem tools check both lexical paths and canonical filesystem paths. Reads and directory listings reject symlinks/junctions that resolve outside the project root. Writes also validate the nearest existing parent before creating directories and reject symbolic links at the destination, including links to internal files. Search skips linked files whose contents cannot be read safely.
 - These checks protect against links already present when a request is handled; they are not an operating-system sandbox against concurrent path replacement by another process. Run the server in a trusted project with appropriate filesystem permissions. Configuration loading and provider-selection persistence use separate filesystem paths; loading \`project://config\` can import JavaScript/TypeScript configuration.
 - Tool failures include \`isError: true\`. Missing resources return \`Unavailable: ...\`. Check the client's stderr log for startup errors; stdout is reserved for JSON-RPC.

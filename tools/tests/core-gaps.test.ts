@@ -67,13 +67,13 @@ describe("FileService search filtering", () => {
   }
 
   it("matches text extensions case-insensitively, including dotfiles, and ignores dots in folder names", async () => {
-    seed(".env", "SECRET=1\n");
+    seed(".toml", "SECRET=1\n");
     seed("UPPER.MD", "secret heading\n");
     seed("dir.x/file", "secret inside\n");
     seed("image.png", "secret bytes\n");
 
     const files = (await fs.search("secret")).map((match) => match.file).sort();
-    expect(files).toEqual([".env", "UPPER.MD"]);
+    expect(files).toEqual([".toml", "UPPER.MD"]);
 
     const explicit = (await fs.search("secret", { extension: "file" })).map((match) => match.file);
     expect(explicit).toEqual(["dir.x/file"]);

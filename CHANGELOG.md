@@ -3,6 +3,14 @@
 All notable changes to Git Page Docs are documented here. Versions follow semver and count from the
 0.0.1 baseline below.
 
+## 0.0.35 - 2026-12-06 - Hardened MCP tool inputs
+
+- MCP file tools refuse protected paths: reads and searches skip `.git/`, `.env` files (templates such as `.env.example` stay readable), `.npmrc`, `.netrc`, `.pypirc`, SSH private keys and key/certificate stores, so their content is never returned or sent to a provider; writes refuse the same paths and `.github/workflows/`.
+- MCP tool inputs are validated before any work: provider IDs must come from the catalog, model names are limited to 200 safe characters, and paths, queries, prompts and written content have size limits.
+- A provider call from the MCP server ends with an error after 300 seconds without an answer; `GITPAGEDOCS_AI_TIMEOUT_MS` changes the limit.
+- Reading a directory with `read_file` reports a validation error instead of a raw filesystem error.
+- Update packages and documentation to 0.0.35 while preserving earlier documentation versions.
+
 ## 0.0.34 - 2026-12-06 - Session-only AI keys
 
 - The CLI no longer writes an API key to disk. `gitpagedocs ai` and `gitpagedocs chat` read it from the provider's environment variable or from a masked prompt, keep it sealed in memory (AES-256-GCM under a random one-time key) for that run and destroy it when the command ends.

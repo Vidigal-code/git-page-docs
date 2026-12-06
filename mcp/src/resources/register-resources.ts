@@ -2,6 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { PROVIDER_CATALOG, ALL_PROVIDER_IDS } from "@gitpagedocs/tools";
 import type { ServerContext } from "../context";
 import { repoListing, docsContext, packageContext } from "../gather";
+import { describeFailure } from "../result";
 
 /** Read-only project resources exposed over the MCP `project://` scheme. */
 export function registerResources(server: McpServer, ctx: ServerContext): void {
@@ -17,7 +18,7 @@ export function registerResources(server: McpServer, ctx: ServerContext): void {
       try {
         body = await read();
       } catch (error) {
-        body = `Unavailable: ${String(error)}`;
+        body = `Unavailable: ${describeFailure(error)}`;
       }
       return { contents: [{ uri: u.href, mimeType, text: body }] };
     });
