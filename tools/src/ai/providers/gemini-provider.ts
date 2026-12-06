@@ -10,9 +10,9 @@ import type {
 } from "../../ports/ai";
 import type { ProviderSpec } from "../catalog";
 import { type FetchLike, ensureOk, readSseData, resolveFetch } from "../http/streaming";
-import { collect, requireKey, resolveBaseUrl } from "./shared";
+import { buildAuthHeaders, collect, resolveBaseUrl } from "./shared";
 
-/** Google Gemini streamGenerateContent adapter (SSE, API key in query). */
+/** Google Gemini streamGenerateContent adapter (SSE, API key in the `x-goog-api-key` header). */
 export class GeminiProvider implements AIProvider {
   readonly id: AiProviderId;
   readonly capabilities: ProviderCapabilities;
@@ -36,11 +36,9 @@ export class GeminiProvider implements AIProvider {
 
   async *stream(request: GenerateRequest, config: ProviderConfig): AsyncGenerator<string> {
     const fetchImpl = resolveFetch(this.fetchImpl);
-    requireKey(this.spec, config);
     const base = resolveBaseUrl(this.spec, config);
     const model = encodeURIComponent(config.model || this.spec.defaultModel);
-    const query = new URLSearchParams({ alt: "sse", key: config.apiKey as string });
-    const url = `${base}/${model}:streamGenerateContent?${query.toString()}`;
+    const url = `${base}/${model}:streamGenerateContent?alt=sse`;
 
     const contents = request.messages
       .filter((m) => m.role !== "system")
@@ -54,7 +52,7 @@ export class GeminiProvider implements AIProvider {
 
     const response = await fetchImpl(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: buildAuthHeaders(this.spec, config),
       body: JSON.stringify({
         contents,
         systemInstruction: systemText ? { parts: [{ text: systemText }] } : undefined,

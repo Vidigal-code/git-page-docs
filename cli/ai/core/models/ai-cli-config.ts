@@ -1,16 +1,17 @@
+import type { SessionSecret } from "@gitpagedocs/tools";
 import type { AiProviderId } from "../../config";
 
 export const AI_CLI_CONFIG_FILENAME = ".gitpagedocsconfig";
 
+/** Key vault written by earlier versions; it is deleted whenever it is found. */
+export const LEGACY_KEY_VAULT_FILENAME = ".gitpagedocsvault";
+
+/** Persisted settings of the AI commands. It never carries an API key. */
 export interface AiCliConfig {
   version: 1;
   ai: {
     provider: AiProviderId;
     model: string;
-    /** Only in memory during a run: the file never stores the key in clear. */
-    apiKey?: string;
-    /** The key lives sealed in the `.gitpagedocsvault` next to this file. */
-    apiKeyEncrypted?: boolean;
     baseUrl?: string;
     paths: string[];
     languages: Array<"pt" | "en" | "es">;
@@ -22,6 +23,8 @@ export interface AiCliConfig {
 
 export interface AiCliRunPlan {
   config: AiCliConfig;
+  /** Key for this run only, sealed in memory. */
+  apiKey?: SessionSecret;
   saveConfig: boolean;
   runConfigScaffold: boolean;
 }

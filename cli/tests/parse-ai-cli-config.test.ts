@@ -7,7 +7,6 @@ const VALID: AiCliConfig = {
   ai: {
     provider: "claude",
     model: "claude-3-5-sonnet-20240620",
-    apiKey: "key",
     paths: ["src", "docs"],
     languages: ["en"],
     outputDir: "gitpagedocs/docs",
@@ -21,14 +20,19 @@ describe("parseAiCliConfig", () => {
     expect(parseAiCliConfig(VALID)).toEqual(VALID);
   });
 
-  it("accepts an Ollama config with baseUrl and no apiKey", () => {
+  it("accepts an Ollama config with baseUrl", () => {
     const ollama: AiCliConfig = {
       version: 1,
-      ai: { ...VALID.ai, provider: "ollama", apiKey: undefined, baseUrl: "http://localhost:11434" },
+      ai: { ...VALID.ai, provider: "ollama", baseUrl: "http://localhost:11434" },
     };
-    const parsed = parseAiCliConfig(JSON.parse(JSON.stringify(ollama)));
-    expect(parsed?.ai.baseUrl).toBe("http://localhost:11434");
-    expect(parsed?.ai.apiKey).toBeUndefined();
+    expect(parseAiCliConfig(structuredClone(ollama))).toEqual(ollama);
+  });
+
+  it("drops an API key and the encrypted-key flag stored by earlier versions", () => {
+    const legacy = { ...VALID, ai: { ...VALID.ai, apiKey: "sk-legacy", apiKeyEncrypted: true } };
+    const parsed = parseAiCliConfig(legacy);
+    expect(parsed).toEqual(VALID);
+    expect(JSON.stringify(parsed)).not.toContain("sk-legacy");
   });
 
   it("strips unknown fields", () => {
@@ -45,7 +49,6 @@ describe("parseAiCliConfig", () => {
       ai: {
         provider: "openai",
         model: "gpt-4o-mini",
-        apiKey: "k",
         paths: [],
         languages: ["en", "pt", "es"],
         outputDir: "gitpagedocs/docs",
@@ -78,7 +81,6 @@ describe("parseAiCliConfig", () => {
       filePrefix: "ai-generated",
       contextPrompt: "",
     });
-    expect(parsed?.ai.apiKey).toBeUndefined();
   });
 
   it.each([

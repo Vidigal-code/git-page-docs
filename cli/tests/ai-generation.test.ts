@@ -38,7 +38,6 @@ function buildPlan(languages: AiCliRunPlan["config"]["ai"]["languages"]): AiCliR
       ai: {
         provider: "openai",
         model: "fake-model",
-        apiKey: "fake-key",
         paths: ["src"],
         languages,
         outputDir: "gitpagedocs/docs",

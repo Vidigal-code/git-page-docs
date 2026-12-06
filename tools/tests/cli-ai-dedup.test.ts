@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { ToolsLlmProvider } from "../../cli/ai/infrastructure/llm/tools-llm-provider";
+import { SessionSecret } from "../src/security/session-secret";
 // @ts-expect-error .mjs runtime module
 import { detectRepoFromGit } from "../../cli/runtime/git-ops.mjs";
 
@@ -25,7 +26,7 @@ describe("ToolsLlmProvider (CLI AI dedup)", () => {
 
   it("openai: generateDocumentation delegates to the shared core with the doc prompt", async () => {
     mock('data: {"choices":[{"delta":{"content":"DOC"}}]}\n\ndata: [DONE]\n\n');
-    const provider = new ToolsLlmProvider("openai", { model: "gpt-4o-mini", apiKey: "sk-x" });
+    const provider = new ToolsLlmProvider("openai", { model: "gpt-4o-mini", apiKey: SessionSecret.seal("sk-x") });
     const out = await provider.generateDocumentation("const x=1;", "Custom writer prompt");
     expect(out).toBe("DOC");
     expect(lastUrl).toContain("openai.com");
@@ -35,7 +36,7 @@ describe("ToolsLlmProvider (CLI AI dedup)", () => {
 
   it("claude maps to anthropic (endpoint + x-api-key)", async () => {
     mock('data: {"type":"content_block_delta","delta":{"text":"HI"}}\n\n');
-    const provider = new ToolsLlmProvider("claude", { model: "claude-sonnet-4-6", apiKey: "sk-ant" });
+    const provider = new ToolsLlmProvider("claude", { model: "claude-sonnet-4-6", apiKey: SessionSecret.seal("sk-ant") });
     const out = await provider.chat([{ role: "user", content: "hello" }]);
     expect(out).toBe("HI");
     expect(lastUrl).toContain("anthropic.com");

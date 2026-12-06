@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import type { AiCliConfig } from "../../ai/core/models/ai-cli-config";
 import { AI_MODEL_DEFAULTS, OLLAMA_DEFAULT_BASE_URL } from "../../ai/config";
 
@@ -15,6 +15,7 @@ interface Choice {
 
 const clack = vi.hoisted(() => ({
   askText: vi.fn<(options: { message: string; defaultValue?: string; validate?: (v: string) => string | undefined }) => Promise<string>>(),
+  askPassword: vi.fn<(options: { message: string; validate?: (v: string) => string | undefined }) => Promise<string>>(),
   askConfirm: vi.fn<(message: string, initial?: boolean) => Promise<boolean>>(),
   askSelect: vi.fn<(message: string, options: unknown[], initial?: string) => Promise<string>>(),
   askMultiSelect: vi.fn<(message: string, options: unknown[], initial?: string[]) => Promise<string[]>>(),
@@ -43,7 +44,6 @@ const EXISTING: AiCliConfig = {
   ai: {
     provider: "claude",
     model: "claude-3-5-sonnet-20240620",
-    apiKey: "stored",
     paths: ["src"],
     languages: ["en"],
     outputDir: "gitpagedocs/docs",
@@ -61,8 +61,20 @@ function selectCall(index: number): { message: string; options: Choice[]; initia
   return { message, options: options as Choice[], initial };
 }
 
+/** Hides API keys of the developer machine so every test decides its own key source. */
+function clearProviderEnvKeys(): void {
+  for (const spec of Object.values(PROVIDER_CATALOG)) {
+    for (const name of spec.envVars) vi.stubEnv(name, "");
+  }
+}
+
 beforeEach(() => {
   for (const mock of Object.values(clack)) mock.mockReset();
+  clearProviderEnvKeys();
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
 });
 
 describe("promptMissingDirectories", () => {
@@ -106,24 +118,39 @@ describe("promptUseExistingConfig", () => {
     expect(clack.askConfirm).toHaveBeenCalledTimes(1);
   });
 
-  it("reuses the stored config and asks about the scaffold", async () => {
+  it("reuses the stored config, asks about the scaffold and asks the key for this run with a masked prompt", async () => {
     clack.askConfirm.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
-    await expect(promptUseExistingConfig(EXISTING)).resolves.toEqual({
-      config: EXISTING,
-      saveConfig: false,
-      runConfigScaffold: false,
-    });
+    clack.askPassword.mockResolvedValue("typed-key");
+
+    const plan = await promptUseExistingConfig(EXISTING);
+
+    expect(plan).toMatchObject({ config: EXISTING, saveConfig: false, runConfigScaffold: false });
+    expect(plan?.apiKey?.reveal()).toBe("typed-key");
+    expect(clack.askPassword.mock.calls[0][0].message).toBe(
+      "Anthropic API key (hidden, used for this run only, never saved):",
+    );
+  });
+
+  it("takes the key from the provider environment variable without prompting", async () => {
+    vi.stubEnv("ANTHROPIC_API_KEY", "env-key");
+    clack.askConfirm.mockResolvedValue(true);
+
+    const plan = await promptUseExistingConfig(EXISTING);
+
+    expect(clack.askPassword).not.toHaveBeenCalled();
+    expect(plan?.apiKey?.reveal()).toBe("env-key");
   });
 });
 
 describe("runAiInteractivePrompt", () => {
   it("short-circuits to the stored config when accepted", async () => {
     clack.askConfirm.mockResolvedValueOnce(true).mockResolvedValueOnce(true);
+    clack.askPassword.mockResolvedValue("typed-key");
 
     const plan = await runAiInteractivePrompt(EXISTING);
 
     expect(clack.intro).toHaveBeenCalledWith("GitPageDocs AI CLI - interactive mode");
-    expect(plan).toEqual({ config: EXISTING, saveConfig: false, runConfigScaffold: true });
+    expect(plan).toMatchObject({ config: EXISTING, saveConfig: false, runConfigScaffold: true });
     expect(clack.askSelect).not.toHaveBeenCalled();
   });
 
@@ -133,8 +160,8 @@ describe("runAiInteractivePrompt", () => {
       .mockResolvedValueOnce(true) // save
       .mockResolvedValueOnce(false); // scaffold
     clack.askSelect.mockResolvedValueOnce("openai").mockResolvedValueOnce("gpt-4o");
+    clack.askPassword.mockResolvedValue("sk-key");
     clack.askText
-      .mockResolvedValueOnce("sk-key")
       .mockResolvedValueOnce("src, cli")
       .mockResolvedValueOnce("out/docs")
       .mockResolvedValueOnce("prefix")
@@ -143,13 +170,14 @@ describe("runAiInteractivePrompt", () => {
 
     const plan = await runAiInteractivePrompt(EXISTING);
 
-    expect(plan).toEqual({
+    expect(plan.apiKey?.reveal()).toBe("sk-key");
+    expect(JSON.stringify(plan)).not.toContain("sk-key");
+    expect(plan).toMatchObject({
       config: {
         version: 1,
         ai: {
           provider: "openai",
           model: "gpt-4o",
-          apiKey: "sk-key",
           baseUrl: undefined,
           paths: ["src", "cli"],
           languages: ["en", "es"],
@@ -171,14 +199,19 @@ describe("runAiInteractivePrompt", () => {
     );
     expect(modelSelect.options.at(-1)).toEqual({ value: "__custom_model__", label: "Custom — enter a model id manually" });
 
-    expect(textCall(0)).toMatchObject({ message: "Provider API key:", defaultValue: undefined });
-    expect(textCall(0).validate?.("")).toBe("Required field");
-    expect(textCall(0).validate?.("k")).toBeUndefined();
-    expect(textCall(1).validate?.("")).toBe("Provide at least one path.");
-    expect(textCall(2).validate?.(" ")).toBe("Provide an output directory");
-    expect(textCall(2).validate?.("d")).toBeUndefined();
-    expect(textCall(3).validate?.(" ")).toBe("Provide a prefix");
-    expect(textCall(3).validate?.("p")).toBeUndefined();
+    const keyPrompt = clack.askPassword.mock.calls[0][0];
+    expect(keyPrompt.message).toBe("OpenAI API key (hidden, used for this run only, never saved):");
+    expect(keyPrompt.validate?.(" ")).toBe("Required field");
+    expect(keyPrompt.validate?.("k")).toBeUndefined();
+    expect(clack.askText.mock.calls.map(([options]) => options.message).join("\n")).not.toMatch(/api key/i);
+    expect(clack.askConfirm.mock.calls[1][0]).toBe(
+      "Save this configuration to .gitpagedocsconfig for future runs? (the API key is never saved)",
+    );
+    expect(textCall(0).validate?.("")).toBe("Provide at least one path.");
+    expect(textCall(1).validate?.(" ")).toBe("Provide an output directory");
+    expect(textCall(1).validate?.("d")).toBeUndefined();
+    expect(textCall(2).validate?.(" ")).toBe("Provide a prefix");
+    expect(textCall(2).validate?.("p")).toBeUndefined();
     expect(clack.askMultiSelect).toHaveBeenCalledWith(
       "Documentation languages to generate:",
       [
@@ -193,8 +226,8 @@ describe("runAiInteractivePrompt", () => {
   it("lets the user type a custom model id", async () => {
     clack.askConfirm.mockResolvedValue(true);
     clack.askSelect.mockResolvedValueOnce("claude").mockResolvedValueOnce("__custom_model__");
+    clack.askPassword.mockResolvedValue("key");
     clack.askText
-      .mockResolvedValueOnce("key")
       .mockResolvedValueOnce("my-model")
       .mockResolvedValueOnce("src")
       .mockResolvedValueOnce("out")
@@ -204,10 +237,11 @@ describe("runAiInteractivePrompt", () => {
 
     const plan = await runAiInteractivePrompt(null);
 
-    expect(plan.config.ai).toMatchObject({ provider: "claude", model: "my-model", apiKey: "key" });
-    expect(textCall(1)).toMatchObject({ message: "Enter the model id:", defaultValue: PROVIDER_CATALOG.anthropic.defaultModel });
-    expect(textCall(1).validate?.(" ")).toBe("Provide a model id");
-    expect(textCall(1).validate?.("m")).toBeUndefined();
+    expect(plan.config.ai).toMatchObject({ provider: "claude", model: "my-model" });
+    expect(plan.apiKey?.reveal()).toBe("key");
+    expect(textCall(0)).toMatchObject({ message: "Enter the model id:", defaultValue: PROVIDER_CATALOG.anthropic.defaultModel });
+    expect(textCall(0).validate?.(" ")).toBe("Provide a model id");
+    expect(textCall(0).validate?.("m")).toBeUndefined();
   });
 
   it("asks for a host instead of a key for Ollama and falls back to a free-text model", async () => {
@@ -225,12 +259,15 @@ describe("runAiInteractivePrompt", () => {
     const plan = await runAiInteractivePrompt(undefined);
 
     expect(clack.askSelect).toHaveBeenCalledTimes(1);
+    expect(clack.askPassword).not.toHaveBeenCalled();
+    expect(plan.apiKey).toBeUndefined();
     expect(textCall(0)).toMatchObject({ message: "Ollama host URL:", defaultValue: OLLAMA_DEFAULT_BASE_URL });
+    expect(textCall(0).validate?.("")).toBe("Required field");
+    expect(textCall(0).validate?.("http://host")).toBeUndefined();
     expect(textCall(1)).toMatchObject({ message: "Which model do you want to use?", defaultValue: AI_MODEL_DEFAULTS.ollama });
     expect(plan.config.ai).toMatchObject({
       provider: "ollama",
       model: "llama3.1",
-      apiKey: undefined,
       baseUrl: "http://ollama.local:11434",
     });
     expect(plan.saveConfig).toBe(false);

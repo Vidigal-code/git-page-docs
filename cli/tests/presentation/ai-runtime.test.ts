@@ -30,9 +30,9 @@ import { ToolsLlmProvider } from "../../ai/infrastructure/llm/tools-llm-provider
 import { FileSystemAdapter } from "../../ai/infrastructure/file-system-adapter";
 import { writeVersionDocs } from "../../ai/infrastructure/version-docs-writer";
 import { AiConfigFileRepository } from "../../ai/infrastructure/ai-config-file";
-import { AI_KEY_VAULT_FILENAME, AiKeyVault } from "../../ai/infrastructure/ai-key-vault";
 import { resolveChatCredentials } from "../../ai/application/resolve-chat-credentials";
-import { AI_CLI_CONFIG_FILENAME } from "../../ai/core/models/ai-cli-config";
+import { AI_CLI_CONFIG_FILENAME, LEGACY_KEY_VAULT_FILENAME } from "../../ai/core/models/ai-cli-config";
+import { SessionSecret } from "@gitpagedocs/tools";
 import { DEFAULT_AI_DOC_PROMPT } from "../../ai/config";
 
 const CONFIG: AiCliConfig = {
@@ -40,7 +40,6 @@ const CONFIG: AiCliConfig = {
   ai: {
     provider: "openai",
     model: "gpt-4o-mini",
-    apiKey: "sk-test",
     paths: ["missing-dir"],
     languages: ["en"],
     outputDir: "gitpagedocs/docs",
@@ -89,7 +88,13 @@ describe("runAiCliCommand", () => {
     vi.stubEnv("GITPAGEDOCS_CONFIG_DIR", configDir);
     await new AiConfigFileRepository({ configDir }).write(CONFIG);
 
-    const plan: AiCliRunPlan = { config: { ...CONFIG, ai: { ...CONFIG.ai, model: "gpt-4o" } }, saveConfig: true, runConfigScaffold: true };
+    const apiKey = SessionSecret.seal("sk-test");
+    const plan: AiCliRunPlan = {
+      config: { ...CONFIG, ai: { ...CONFIG.ai, model: "gpt-4o" } },
+      apiKey,
+      saveConfig: true,
+      runConfigScaffold: true,
+    };
     aiPrompts.runAiInteractivePrompt.mockResolvedValue(plan);
     aiPrompts.promptMissingDirectories.mockResolvedValue({ replacementPaths: [], abort: true });
     const messages: string[] = [];
@@ -97,26 +102,22 @@ describe("runAiCliCommand", () => {
       messages.push("scaffold");
     });
 
-    const passwordPrompt = { create: vi.fn(async () => "vault-pw"), unlock: vi.fn(async () => "vault-pw") };
-    const result = await runAiCliCommand({ cwd, onInfo: (message) => messages.push(message), onScaffold, passwordPrompt, env: {} });
+    const result = await runAiCliCommand({ cwd, onInfo: (message) => messages.push(message), onScaffold });
 
     expect(aiPrompts.runAiInteractivePrompt).toHaveBeenCalledWith(CONFIG);
-    const vaultPath = path.join(configDir, AI_KEY_VAULT_FILENAME);
     expect(messages).toContain(
-      `[gitpagedocs:ai] Configuration saved to ${path.join(configDir, AI_CLI_CONFIG_FILENAME)} (API key encrypted in ${vaultPath})`,
+      `[gitpagedocs:ai] Configuration saved to ${path.join(configDir, AI_CLI_CONFIG_FILENAME)} (the API key is not saved)`,
     );
     expect(messages).toContain("[gitpagedocs] Generating base gitpagedocs structure...");
     expect(messages.indexOf("[gitpagedocs] Generating base gitpagedocs structure...")).toBeLessThan(messages.indexOf("scaffold"));
     expect(onScaffold).toHaveBeenCalledTimes(1);
-    // First run: the password is created once, and the file never holds the key in clear.
-    expect(passwordPrompt.create).toHaveBeenCalledTimes(1);
-    expect(passwordPrompt.unlock).not.toHaveBeenCalled();
-    const saved = JSON.parse(readFileSync(path.join(configDir, AI_CLI_CONFIG_FILENAME), "utf-8")) as AiCliConfig;
-    expect(saved.ai.model).toBe("gpt-4o");
-    expect(saved.ai.apiKey).toBeUndefined();
-    expect(saved.ai.apiKeyEncrypted).toBe(true);
-    expect(readFileSync(vaultPath, "utf-8")).not.toContain("sk-test");
-    expect(await new AiKeyVault({ configDir }).getKey("vault-pw", "openai")).toBe("sk-test");
+    // The key lives only in the run: nothing on disk carries it, and it is destroyed afterwards.
+    const savedText = readFileSync(path.join(configDir, AI_CLI_CONFIG_FILENAME), "utf-8");
+    expect((JSON.parse(savedText) as AiCliConfig).ai.model).toBe("gpt-4o");
+    expect(savedText).not.toContain("sk-test");
+    expect(savedText).not.toContain("apiKey");
+    expect(existsSync(path.join(configDir, LEGACY_KEY_VAULT_FILENAME))).toBe(false);
+    expect(() => apiKey.reveal()).toThrow(/destroyed/i);
     expect(existsSync(path.join(cwd, AI_CLI_CONFIG_FILENAME))).toBe(false);
     expect(result).toEqual({
       summary: { scannedDirectories: [], skippedDirectories: ["missing-dir"], scannedFilesCount: 0, outputs: [] },
@@ -140,32 +141,45 @@ describe("runAiCliCommand", () => {
     expect(result.summary.skippedDirectories).toEqual(["missing-dir"]);
   });
 
-  it("asks the vault password when reusing a stored config whose key is encrypted", async () => {
+  it("erases keys stored by an earlier version before asking anything", async () => {
     const cwd = makeRoot("gpd-ai-cmd-");
     const configDir = path.join(makeRoot("gpd-ai-cmd-cfg-"), "gitpagedocs");
     vi.stubEnv("GITPAGEDOCS_CONFIG_DIR", configDir);
-    const vault = new AiKeyVault({ configDir });
-    await vault.initialize("vault-pw");
-    await vault.setKey("vault-pw", "openai", "sk-test");
-    const { apiKey: _plain, ...aiWithoutKey } = CONFIG.ai;
-    await new AiConfigFileRepository({ configDir }).write({ ...CONFIG, ai: { ...aiWithoutKey, apiKeyEncrypted: true } });
+    mkdirSync(configDir, { recursive: true });
+    const configPath = path.join(configDir, AI_CLI_CONFIG_FILENAME);
+    const vaultPath = path.join(configDir, LEGACY_KEY_VAULT_FILENAME);
+    writeFileSync(configPath, JSON.stringify({ ...CONFIG, ai: { ...CONFIG.ai, apiKey: "sk-legacy", apiKeyEncrypted: true } }), "utf-8");
+    writeFileSync(vaultPath, "{}", "utf-8");
     aiPrompts.runAiInteractivePrompt.mockImplementation(async (existing) => ({
       config: existing as AiCliConfig,
       saveConfig: false,
       runConfigScaffold: false,
     }));
     aiPrompts.promptMissingDirectories.mockResolvedValue({ replacementPaths: [], abort: false });
-    const passwordPrompt = { create: vi.fn(async () => "never"), unlock: vi.fn(async () => "vault-pw") };
+    const messages: string[] = [];
 
-    const result = await runAiCliCommand({ cwd, passwordPrompt, env: {} });
+    await runAiCliCommand({ cwd, onInfo: (message) => messages.push(message) });
 
-    expect(aiPrompts.runAiInteractivePrompt).toHaveBeenCalledWith(expect.objectContaining({ ai: expect.objectContaining({ apiKeyEncrypted: true }) }));
-    expect(passwordPrompt.unlock).toHaveBeenCalledTimes(1);
-    expect(passwordPrompt.create).not.toHaveBeenCalled();
-    expect(result.summary.skippedDirectories).toEqual(["missing-dir"]);
-    // The file still carries no key after the run.
-    const stored = JSON.parse(readFileSync(path.join(configDir, AI_CLI_CONFIG_FILENAME), "utf-8")) as AiCliConfig;
-    expect(stored.ai.apiKey).toBeUndefined();
+    expect(aiPrompts.runAiInteractivePrompt).toHaveBeenCalledWith(CONFIG);
+    expect(readFileSync(configPath, "utf-8")).not.toContain("sk-legacy");
+    expect(existsSync(vaultPath)).toBe(false);
+    expect(messages).toEqual([
+      `[gitpagedocs:ai] Removed an API key stored by an earlier version: ${configPath}`,
+      `[gitpagedocs:ai] Removed an API key stored by an earlier version: ${vaultPath}`,
+    ]);
+  });
+
+  it("destroys the session key even when the run fails", async () => {
+    const cwd = makeRoot("gpd-ai-cmd-");
+    vi.stubEnv("GITPAGEDOCS_CONFIG_DIR", path.join(makeRoot("gpd-ai-cmd-cfg-"), "gitpagedocs"));
+    const apiKey = SessionSecret.seal("sk-test");
+    aiPrompts.runAiInteractivePrompt.mockResolvedValue({ config: CONFIG, apiKey, saveConfig: false, runConfigScaffold: true });
+    const onScaffold = vi.fn(async () => {
+      throw new Error("scaffold failed");
+    });
+
+    await expect(runAiCliCommand({ cwd, onScaffold })).rejects.toThrow("scaffold failed");
+    expect(() => apiKey.reveal()).toThrow(/destroyed/i);
   });
 });
 
@@ -202,13 +216,13 @@ describe("executeAiRunPlan missing-directory recovery", () => {
 
 describe("ToolsLlmProvider and the provider factory", () => {
   it("creates a tools-backed provider for the legacy provider id", () => {
-    const provider = createAiProvider({ provider: "claude", model: "m", apiKey: "k", baseUrl: "http://x" });
+    const provider = createAiProvider({ provider: "claude", model: "m", apiKey: SessionSecret.seal("k"), baseUrl: "http://x" });
     expect(provider).toBeInstanceOf(ToolsLlmProvider);
   });
 
   it("maps system messages into the request system field and forwards the config", async () => {
     llm.generate.mockResolvedValue({ text: "answer", model: "m" });
-    const provider = new ToolsLlmProvider("claude", { model: "claude-x", apiKey: "k", baseUrl: "http://proxy" });
+    const provider = new ToolsLlmProvider("claude", { model: "claude-x", apiKey: SessionSecret.seal("k"), baseUrl: "http://proxy" });
 
     const reply = await provider.chat([
       { role: "system", content: "rule one" },
@@ -324,11 +338,11 @@ describe("resolveChatCredentials default provider", () => {
     expect(creds).toBeNull();
   });
 
-  it("survives a config repository failure", async () => {
-    const creds = await resolveChatCredentials({
+  it("reports a config repository failure instead of hiding it", async () => {
+    const failing = resolveChatCredentials({
       configRepo: { read: async () => Promise.reject(new Error("disk")) },
       env: { OPENAI_API_KEY: "k" },
     });
-    expect(creds?.providerId).toBe("openai");
+    await expect(failing).rejects.toThrow("disk");
   });
 });

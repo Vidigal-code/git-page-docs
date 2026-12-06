@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { resolveApiKeyFromEnv, detectConfiguredProviders } from "../src/ai/env-credentials";
+import { resolveApiKeyFromEnv, detectConfiguredProviders, listApiKeysFromEnv } from "../src/ai/env-credentials";
 import { PROVIDER_CATALOG, ALL_PROVIDER_IDS } from "../src/ai/catalog";
 
 describe("resolveApiKeyFromEnv", () => {
@@ -37,5 +37,12 @@ describe("catalog envVars contract", () => {
         expect(spec.envVars.length, `${id} should declare an env var`).toBeGreaterThan(0);
       }
     }
+  });
+});
+
+describe("listApiKeysFromEnv", () => {
+  it("returns every API key value the catalog can read from the environment", () => {
+    const keys = listApiKeysFromEnv({ OPENAI_API_KEY: "o-key", CLAUDE_API_KEY: " c-key ", UNRELATED: "x", GROQ_API_KEY: "" });
+    expect([...keys].sort()).toEqual(["c-key", "o-key"]);
   });
 });

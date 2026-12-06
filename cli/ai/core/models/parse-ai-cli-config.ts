@@ -43,7 +43,8 @@ function asProviderId(value: unknown): AiProviderId | null {
  * hand-edited configs keep working: only the version-1 envelope and a known
  * provider are required; every other field falls back to the interactive
  * prompt defaults. Returns a sanitized {@link AiCliConfig} with only known
- * fields, or `null` when the payload cannot identify a provider.
+ * fields (an API key stored by an earlier version is dropped), or `null` when
+ * the payload cannot identify a provider.
  */
 export function parseAiCliConfig(raw: unknown): AiCliConfig | null {
   if (typeof raw !== "object" || raw === null) return null;
@@ -56,8 +57,6 @@ export function parseAiCliConfig(raw: unknown): AiCliConfig | null {
   if (!provider) return null;
 
   const model = asOptionalString(ai.model)?.trim() || AI_MODEL_DEFAULTS[provider];
-  const apiKey = asOptionalString(ai.apiKey);
-  const apiKeyEncrypted = ai.apiKeyEncrypted === true;
   const baseUrl = asOptionalString(ai.baseUrl);
 
   return {
@@ -65,8 +64,6 @@ export function parseAiCliConfig(raw: unknown): AiCliConfig | null {
     ai: {
       provider,
       model,
-      ...(apiKey !== undefined ? { apiKey } : {}),
-      ...(apiKeyEncrypted ? { apiKeyEncrypted: true } : {}),
       ...(baseUrl !== undefined ? { baseUrl } : {}),
       paths: asPaths(ai.paths),
       languages: asLanguages(ai.languages),

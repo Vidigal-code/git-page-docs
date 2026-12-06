@@ -23,6 +23,7 @@ export { CohereProvider } from "./providers/cohere-provider";
 export {
   resolveApiKeyFromEnv,
   detectConfiguredProviders,
+  listApiKeysFromEnv,
   type EnvLookup,
 } from "./env-credentials";
 export {

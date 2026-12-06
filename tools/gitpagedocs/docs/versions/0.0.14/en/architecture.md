@@ -15,9 +15,9 @@ A pnpm + turborepo monorepo where all business logic lives in one shared core (`
 - `frontend/src/entities/docs/api/load-docs-data.ts` — local/remote config loading, version resolution, markdown parse, layouts + themes.
 - `frontend/src/widgets/docs-shell/docs-shell.tsx` — UI rendering, language/version/theme state, URL sync, AI chat drawer mount.
 
-## Security: encrypted AI credentials
+## Security: session-only AI credentials
 
-The `/ai` console and the chat drawer gate access behind a local password that derives (PBKDF2) an AES-256-GCM key; keys live encrypted in `localStorage` and are decrypted only for the session (`@gitpagedocs/tools/security`).
+The `/ai` console and the chat drawer gate access behind a local password that derives (PBKDF2) an AES-256-GCM key; keys stay encrypted in the tab's `sessionStorage`, are decrypted only for each request and are erased when the tab or the browser closes (`@gitpagedocs/tools/security`). In the CLI the key is never written to disk: it comes from the provider's environment variable or a masked prompt, is sealed in memory for that run and destroyed when the command ends; keys stored by earlier versions are erased on the next run. Every provider receives the key in a request header, never in the URL.
 
 ## Data flow
 

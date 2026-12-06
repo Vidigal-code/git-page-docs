@@ -55,16 +55,18 @@ git-page-docs/
 | --- | --- | --- |
 | **frontend/** | `@gitpagedocs/frontend` (private) | Next.js App Router viewer: versioned, multilingual documentation, 174 themes including 110 animated presets, the in-docs AI chat drawer and `/ai` console. Built from the repository root; the Pages environment exports `frontend/out/`. |
 | **cli/** | `gitpagedocs` (`bin`) | Hexagonal CLI (`@clack/prompts`) that scaffolds `gitpagedocs/`, generates docs with AI, configures GitHub Pages, and launches the MCP server. |
-| **mcp/** | `@gitpagedocs/mcp` | MCP server (SDK 1.29): 20 tools + 7 resources for repository analysis and AI doc generation, all delegating to `tools/`. |
-| **tools/** | `@gitpagedocs/tools` | Shared core: 14-provider AI system (registry/factory, no switch chains), encrypted credential vault (AES-256-GCM) + password gate, logger with secret redaction, caches, config loader, filesystem + documentation services. Browser-safe subpath exports (`./ai`, `./crypto/web`, `./security/web`, …). |
+| **mcp/** | `@gitpagedocs/mcp` | MCP server (SDK 1.32): 20 tools + 7 resources for repository analysis and AI doc generation, all delegating to `tools/`. |
+| **tools/** | `@gitpagedocs/tools` | Shared core: 14-provider AI system (registry/factory, no switch chains), session-only secrets and the browser's encrypted session vault (AES-256-GCM) + password gate, secret redaction, caches, config loader, filesystem + documentation services. Browser-safe subpath exports (`./ai`, `./crypto/web`, `./security/web`, …). |
 | **gitpagedocs/** | — | The user-facing contract: `config.{json,js,ts}` and `docs/versions/**`. Never broken by refactors. |
 
-### Security: encrypted AI credentials
+### Security: session-only AI credentials
 
-API keys are never stored in plaintext, neither on the site nor by the CLI:
+API keys are never saved on the computer, neither by the site nor by the CLI or the MCP server:
 
-- **Site (`/ai` console and chat drawer)** — a **local password** derives (PBKDF2-HMAC-SHA-256) an AES-256-GCM key; keys are encrypted at rest in `localStorage` and decrypted only for the session. The chat drawer also **locks itself after `site.AiChatAutoLockSeconds`** idle seconds (default 30) and asks for the password again — see [AI chat drawer (auto-lock)](#ai-chat-drawer-auto-lock).
-- **CLI (`gitpagedocs ai` / `gitpagedocs chat`)** — the key never sits in `.gitpagedocsconfig`: it is sealed in the encrypted vault file `.gitpagedocsvault` next to it, with a **vault password created on first use and asked on every run** (`GITPAGEDOCS_VAULT_PASSWORD` for non-interactive runs). The config only records `"apiKeyEncrypted": true` — see [Manual config](#manual-config-gitpagedocsconfig).
+- **Site (`/ai` console and chat drawer)** — a **local password** derives (PBKDF2-HMAC-SHA-256) an AES-256-GCM key; keys stay encrypted in the tab's `sessionStorage`, are decrypted only for each request and are erased when the tab or the browser closes. The chat drawer also **locks itself after `site.AiChatAutoLockSeconds`** idle seconds (default 30) and asks for the password again — see [AI chat drawer (auto-lock)](#ai-chat-drawer-auto-lock).
+- **CLI (`gitpagedocs ai` / `gitpagedocs chat`)** — the key is **never written to disk**. It comes from the provider's environment variable or from a **masked prompt**, is kept sealed in memory (AES-256-GCM under a random one-time key) for that run only and is destroyed when the command ends. `.gitpagedocsconfig` stores settings only — see [Manual config](#manual-config-gitpagedocsconfig).
+- **MCP** — keys are read from the server process environment when a provider call is built; they are never stored, and any key echoed by a provider is removed from the error returned to the client.
+- **Transport** — every provider receives the key in a request header (Google Gemini through `x-goog-api-key`), never in the URL.
 
 ### Tooling
 
@@ -741,7 +743,7 @@ Example:
 | `--home` | Standalone distribution in `gitpagedocshome/` (static site + .env + Dockerfile + README) |
 | `--interactive` / `-i` | Run in interactive mode (already the default in a terminal) |
 | `--no-interactive` / `--yes` / `-y` | Never prompt; use flags and defaults (implied in CI and when stdin is piped) |
-| `ai` or `--ai` | Interactive AI documentation mode (paths, provider, API key/base URL, multilingual output) |
+| `ai` or `--ai` | Interactive AI documentation mode (paths, provider, masked API key/base URL, multilingual output) |
 | `pages actions` | Detect owner/repo/branch from the git remote and, after confirmation, switch Pages to GitHub Actions |
 | `pages deploy` | Resolve owner/repo (flags or git remote), confirm, then run the full `--push` flow and print the site URL |
 | `--build` | Compatibility flag (no change to output) |
@@ -763,14 +765,14 @@ npx @gitpagedocs/cli ai
 This mode provides:
 
 - provider selection from the shared catalog (`gitpagedocs provider` lists the supported IDs)
-- API key / base URL input
+- API key from the provider's environment variable or a masked prompt (Ollama asks for the base URL)
 - path input (supports multiple paths and cross-repo paths)
 - multilingual markdown generation (`pt`, `en`, `es`)
-- optional `.gitpagedocsconfig` persistence for manual reuse — the API key is sealed in the
-  encrypted vault `.gitpagedocsvault` (vault password created on first use, asked on every run)
+- optional `.gitpagedocsconfig` persistence of the settings for reuse — the API key is never
+  saved and is asked again (or read from the environment) on every run
 - interactive fallback when directories are missing (fix/skip/abort)
 
-The same credentials power `gitpagedocs chat [question]`, a streaming AI chat in the terminal
+The same key sources power `gitpagedocs chat [question]`, a streaming AI chat in the terminal
 (REPL on a TTY; one-shot with a question or piped stdin; `--provider`, `--model`, `--system`).
 See [`cli/README.md`](cli/README.md#gitpagedocs-chat).
 
@@ -795,10 +797,8 @@ permissions on POSIX systems:
 - macOS: `~/Library/Application Support/gitpagedocs/.gitpagedocsconfig`
 - Linux: `$XDG_CONFIG_HOME/gitpagedocs/.gitpagedocsconfig` (or `~/.config/gitpagedocs/.gitpagedocsconfig`)
 
-Set `GITPAGEDOCS_CONFIG_DIR` to override the directory. Delete the stored file, the
-vault and their credentials at any time with `npx @gitpagedocs/cli config clear`. File contents:
-
-The example below assumes the interactive setup has already saved a key in the encrypted vault. Creating `apiKeyEncrypted: true` manually does not create a key; run setup and decline reuse of an incomplete configuration to enter credentials.
+Set `GITPAGEDOCS_CONFIG_DIR` to override the directory. Delete the stored file at any time
+with `npx @gitpagedocs/cli config clear`. File contents:
 
 ```json
 {
@@ -806,7 +806,6 @@ The example below assumes the interactive setup has already saved a key in the e
   "ai": {
     "provider": "openai",
     "model": "gpt-4o-mini",
-    "apiKeyEncrypted": true,
     "paths": ["src", "cli", "../another-repo/src"],
     "languages": ["pt", "en", "es"],
     "outputDir": "gitpagedocs/docs",
@@ -816,19 +815,24 @@ The example below assumes the interactive setup has already saved a key in the e
 }
 ```
 
-**The API key is not in this file.** When a configuration is saved, the key is sealed into the
-encrypted vault `.gitpagedocsvault` in the same directory (AES-256-GCM; key derived from your
-password with PBKDF2-HMAC-SHA-256, 210k iterations) and the config only keeps
-`"apiKeyEncrypted": true`:
+**The API key is never in this file, nor anywhere else on disk.** Each run of
+`gitpagedocs ai` / `gitpagedocs chat` gets the key for that run only:
 
-- the **vault password is created on first use** (typed twice) and **asked on every run** of
-  `gitpagedocs ai` / `gitpagedocs chat` that uses the stored key (3 attempts, then the run aborts);
-- `GITPAGEDOCS_VAULT_PASSWORD` supplies it without a prompt (CI, pipes, no TTY);
-- a plaintext `"apiKey"` written by 0.0.1 is sealed into the vault and removed from the file
-  when `ai` or `chat` reuses that configuration and unlocks it with the vault password;
-- `gitpagedocs config clear` deletes the config **and** the vault.
+- from the provider's environment variable when it is set (`OPENAI_API_KEY`,
+  `ANTHROPIC_API_KEY` or `CLAUDE_API_KEY`, `GEMINI_API_KEY` or `GOOGLE_API_KEY`, … — the
+  right choice for CI, pipes and runs without a terminal);
+- otherwise from a **masked prompt** (the input is not echoed);
+- the key is sealed in memory with AES-256-GCM under a random one-time key, revealed only
+  while a request is sent, and destroyed when the command ends;
+- a key echoed by a provider in an error message is removed before the message is printed.
 
-For Ollama, use `baseUrl` instead of an API key (no vault involved).
+Files written by earlier versions stay readable. A plaintext `"apiKey"`, the
+`"apiKeyEncrypted"` flag and the `.gitpagedocsvault` file they used are **erased
+automatically** the next time `ai` or `chat` runs (the other settings are kept), and
+`GITPAGEDOCS_VAULT_PASSWORD` is no longer read. `gitpagedocs config clear` deletes the
+config and any such leftover vault.
+
+For Ollama, use `baseUrl` instead of an API key.
 
 ## Documentation password gate
 
@@ -851,8 +855,8 @@ This is a client-side viewing gate. Public repository files and static assets re
 
 ## AI chat drawer (auto-lock)
 
-The in-docs chat drawer keeps the provider key in the encrypted `localStorage` vault and unlocks
-it with the local password. Two `site` keys in `gitpagedocs/config.json` control it:
+The in-docs chat drawer keeps the provider key in an encrypted vault scoped to the browser tab
+(`sessionStorage`, erased when the tab closes) and unlocks it with the local password. Two `site` keys in `gitpagedocs/config.json` control it:
 
 | Key | Default | Description |
 | --- | --- | --- |
@@ -956,7 +960,7 @@ ISC. See [repository](https://github.com/Vidigal-code/git-page-docs) for details
 - `gitpagedocs chat [question]` — streaming AI chat in the terminal (REPL on a TTY; one-shot with a question or piped stdin)
 - `gitpagedocs document[:repo|:file|:folder]` — aliases of the interactive documentation generator; select input directories in its prompts
 - `gitpagedocs password` — set a documentation access password (writes the public key to config.json)
-- `gitpagedocs config clear` — delete the stored .gitpagedocsconfig and the encrypted key vault
+- `gitpagedocs config clear` — delete the stored .gitpagedocsconfig (and a key vault left by an earlier version)
 - `gitpagedocs docs` — refresh the managed regions of README, CONTRIBUTING and SECURITY
 - `gitpagedocs deploy | pages` — configure GitHub Pages via Actions and push
 - `gitpagedocs pages actions` — switch the repository's GitHub Pages source to GitHub Actions (no docs generation or push)
@@ -969,7 +973,7 @@ ISC. See [repository](https://github.com/Vidigal-code/git-page-docs) for details
 ### User references
 
 The generated documentation includes 37 Markdown pages per language: focused references plus complete configuration recipes, migration/compatibility, troubleshooting, contributing/testing, document-guide configuration, narrow/foldable layouts and HTML-container guides. All pages are available in English, Portuguese and Spanish; Markdown filenames stay in English while titles and content preserve UTF-8 accents and special characters.
-The scaffold registers documentation versions 0.0.33, 0.0.32, 0.0.31, 0.0.30, 0.0.29, 0.0.28, 0.0.27, 0.0.26, 0.0.25, 0.0.24, 0.0.23, 0.0.22, 0.0.21, 0.0.20, 0.0.19, 0.0.18, 0.0.17, 0.0.16, 0.0.15, 0.0.14, 0.0.13, 0.0.12, 0.0.11, 0.0.10 and 0.0.9 in descending order with the current examples; the npm package version is 0.0.33. Paths and version badges match each generated documentation version. Existing older version folders are preserved.
+The scaffold registers documentation versions 0.0.34, 0.0.33, 0.0.32, 0.0.31, 0.0.30, 0.0.29, 0.0.28, 0.0.27, 0.0.26, 0.0.25, 0.0.24, 0.0.23, 0.0.22, 0.0.21, 0.0.20, 0.0.19, 0.0.18, 0.0.17, 0.0.16, 0.0.15, 0.0.14, 0.0.13, 0.0.12, 0.0.11, 0.0.10 and 0.0.9 in descending order with the current examples; the npm package version is 0.0.34. Paths and version badges match each generated documentation version. Existing older version folders are preserved.
 
 The scaffold has real nested sections: Guides → Configure your site / Read and explore / Automate and integrate → documents, plus Operations and development and Git/GitHub groups. Getting Started and Project overview remain the first destinations. Every parent section has its own localized Markdown overview: click its title to read it, or use the separate arrow to expand children. Breadcrumb ancestors such as Guides → Configure your site remain navigable. Recursive `submenus` can extend the hierarchy without a fixed depth limit; `site.nestedMenusEnabled: false` keeps every destination in a flat presentation.
 With the navigation padlock unlocked, Previous and Next center the current destination inside the desktop sidebar or mobile drawer, within its scroll range. Opening, unlocking or resizing the menu also centers it. Manual scrolling is preserved between page changes; a locked menu preserves its position. Theme and language icon buttons fill mobile-menu rows with centered icons; desktop-header controls remain compact. The responsive-layout reference covers widths of 280, 320, 344, 390 and 768 CSS pixels and folding/orientation checks.
@@ -1021,7 +1025,7 @@ Read or download the [GitPageDocs project guide (PDF, English)](cli/content/asse
 Configure `site.pdf` with `enabled`, `previewEnabled`, `downloadEnabled` and `openInNewTabEnabled` (all default to `true`). The version config uses `routes-pdf`, `pdf.pathPdf` per language and `menus-header-pdf` with `page:23` for the bundled example. Route-level preview/download/new-tab options go inside `pdf`; `hierarchyPage.pdf` and `hierarchyMenu.pdf` order the content and menu sections.
 
 ```json
-{ "id": 23, "pdf": { "pathPdf": { "en": "gitpagedocs/docs/versions/0.0.33/en/gitpagedocs-project-guide.pdf", "pt": "gitpagedocs/docs/versions/0.0.33/en/gitpagedocs-project-guide.pdf", "es": "gitpagedocs/docs/versions/0.0.33/en/gitpagedocs-project-guide.pdf" }, "previewEnabled": true, "downloadEnabled": true, "openInNewTabEnabled": true } }
+{ "id": 23, "pdf": { "pathPdf": { "en": "gitpagedocs/docs/versions/0.0.34/en/gitpagedocs-project-guide.pdf", "pt": "gitpagedocs/docs/versions/0.0.34/en/gitpagedocs-project-guide.pdf", "es": "gitpagedocs/docs/versions/0.0.34/en/gitpagedocs-project-guide.pdf" }, "previewEnabled": true, "downloadEnabled": true, "openInNewTabEnabled": true } }
 ```
 
 The native browser viewer handles PDF previews and new tabs through validated `application/pdf` Blob URLs. Preview, download and new-tab actions all require CORS permission for external files. Opening a new tab does not navigate to the raw repository URL, so that server's Content-Type/Content-Disposition does not force a download. Browser PDF support and user preferences still apply. With preview disabled, the first download or new-tab action loads the PDF; cached bytes are reused. File/network errors and blocked pop-ups are reported without silently falling back to the raw URL.
@@ -1060,13 +1064,13 @@ Keep both `routes-html` and `menus-header-html` in the version configuration. Me
     "title": { "en": "DOOM: HTML example", "pt": "DOOM: exemplo HTML", "es": "DOOM: ejemplo HTML" },
     "description": { "en": "Load an interactive HTML demo", "pt": "Carregue uma demonstração HTML interativa", "es": "Carga una demostración HTML interactiva" },
     "titleIsVisible": true, "descriptionIsVisible": true, "container": "full",
-    "path": { "en": "gitpagedocs/docs/versions/0.0.33/en/doom.html", "pt": "gitpagedocs/docs/versions/0.0.33/pt/doom.html", "es": "gitpagedocs/docs/versions/0.0.33/es/doom.html" }
+    "path": { "en": "gitpagedocs/docs/versions/0.0.34/en/doom.html", "pt": "gitpagedocs/docs/versions/0.0.34/pt/doom.html", "es": "gitpagedocs/docs/versions/0.0.34/es/doom.html" }
   }],
   "menus-header-html": [{
     "id": 29,
-    "en": { "title": "DOOM: HTML example", "path-click": "gitpagedocs/docs/versions/0.0.33/en/doom.html" },
-    "pt": { "title": "DOOM: exemplo HTML", "path-click": "gitpagedocs/docs/versions/0.0.33/pt/doom.html" },
-    "es": { "title": "DOOM: ejemplo HTML", "path-click": "gitpagedocs/docs/versions/0.0.33/es/doom.html" }
+    "en": { "title": "DOOM: HTML example", "path-click": "gitpagedocs/docs/versions/0.0.34/en/doom.html" },
+    "pt": { "title": "DOOM: exemplo HTML", "path-click": "gitpagedocs/docs/versions/0.0.34/pt/doom.html" },
+    "es": { "title": "DOOM: ejemplo HTML", "path-click": "gitpagedocs/docs/versions/0.0.34/es/doom.html" }
   }]
 }
 ```

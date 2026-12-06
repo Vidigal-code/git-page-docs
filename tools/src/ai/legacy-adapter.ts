@@ -14,9 +14,11 @@ const LEGACY_ALIASES: Readonly<Record<string, AiProviderId>> = {
   ollama: "ollama",
 };
 
+/** A legacy alias or any catalog id; anything else falls back to "openai". */
 export function legacyProviderToCatalogId(legacy: string | undefined): AiProviderId {
   const key = (legacy ?? "").trim().toLowerCase();
-  return LEGACY_ALIASES[key] ?? "openai";
+  if (key in LEGACY_ALIASES) return LEGACY_ALIASES[key];
+  return key in PROVIDER_CATALOG ? (key as AiProviderId) : "openai";
 }
 
 export interface ParsedLegacyProvider {

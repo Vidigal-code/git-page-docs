@@ -66,7 +66,7 @@ npx gitpagedocs mcp start
 
 ## Configuración y credenciales
 
-Las opciones visuales están en `gitpagedocs/config.json`. El generador interactivo/chat guarda `.gitpagedocsconfig` y su bóveda cifrada `.gitpagedocsvault` en la carpeta de configuración del usuario: `%APPDATA%/gitpagedocs` en Windows, `~/Library/Application Support/gitpagedocs` en macOS y la carpeta XDG en Linux. `config clear` elimina esa configuración y la bóveda. MCP utiliza `.gitpagedocs-mcp.json` en la raíz del proyecto y el entorno del proceso; consulta la página MCP.
+Las opciones visuales están en `gitpagedocs/config.json`. El generador interactivo/chat guarda `.gitpagedocsconfig` (solo configuración, nunca una clave de API) en la carpeta de configuración del usuario: `%APPDATA%/gitpagedocs` en Windows, `~/Library/Application Support/gitpagedocs` en macOS y la carpeta XDG en Linux. `config clear` elimina esa configuración. MCP utiliza `.gitpagedocs-mcp.json` en la raíz del proyecto y el entorno del proceso; consulta la página MCP.
 
 `gitpagedocs docs` actualiza solo regiones delimitadas por marcadores en README.md, CONTRIBUTING.md y SECURITY.md, conservando el texto alrededor. `password` configura el par de claves de acceso a la documentación; los controles de presentación del cliente no vuelven confidenciales los archivos de un repositorio público.
 

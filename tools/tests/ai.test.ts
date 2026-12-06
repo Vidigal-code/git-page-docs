@@ -186,3 +186,13 @@ describe("legacy adapter", () => {
     expect(parseLegacyProviderAndModel("gemini").model.length).toBeGreaterThan(0);
   });
 });
+
+describe("legacyProviderToCatalogId", () => {
+  it("maps the legacy alias, accepts any catalog id and falls back to openai", () => {
+    expect(legacyProviderToCatalogId("claude")).toBe("anthropic");
+    expect(legacyProviderToCatalogId(" Mistral ")).toBe("mistral");
+    expect(legacyProviderToCatalogId("azure-openai")).toBe("azure-openai");
+    expect(legacyProviderToCatalogId("unknown")).toBe("openai");
+    expect(legacyProviderToCatalogId(undefined)).toBe("openai");
+  });
+});

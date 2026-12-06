@@ -4,7 +4,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { ALL_PROVIDER_IDS, PROVIDER_CATALOG, ConfigurationError, ProviderError, ValidationError } from "@gitpagedocs/tools";
-import { ServerContext, PROVIDER_ENV_KEYS } from "../src/context";
+import { ServerContext } from "../src/context";
 import { clamp, docsContext, fileContext, gitLog, packageContext, repoListing } from "../src/gather";
 import { errorResult, json, safe, text } from "../src/result";
 
@@ -25,8 +25,8 @@ afterEach(() => {
 
 /** Remove every provider key so resolution depends only on what a test stubs. */
 function clearProviderKeys(): void {
-  for (const names of Object.values(PROVIDER_ENV_KEYS)) {
-    for (const name of names) vi.stubEnv(name, "");
+  for (const spec of Object.values(PROVIDER_CATALOG)) {
+    for (const name of spec.envVars) vi.stubEnv(name, "");
   }
 }
 
@@ -36,6 +36,27 @@ describe("ServerContext selection", () => {
     expect(await new ServerContext(dir).loadSelection()).toEqual({ provider: "openai" });
     writeFileSync(path.join(dir, ".gitpagedocs-mcp.json"), "{not json", "utf8");
     expect(await new ServerContext(dir).loadSelection()).toEqual({ provider: "openai" });
+  });
+
+  it("reports a selection file that names an unknown provider or has the wrong shape", async () => {
+    const dir = makeDir();
+    const file = path.join(dir, ".gitpagedocs-mcp.json");
+    for (const invalid of ['{"provider":"nope"}', '{"provider":"openai","model":7}', "[]", "null"]) {
+      writeFileSync(file, invalid, "utf8");
+      await expect(new ServerContext(dir).loadSelection()).rejects.toBeInstanceOf(ConfigurationError);
+    }
+  });
+
+  it("refuses to save a selection for an unknown provider", async () => {
+    const dir = makeDir();
+    await expect(new ServerContext(dir).saveSelection({ provider: "nope" as never })).rejects.toThrow();
+  });
+
+  it("saves only the provider and model, never anything else passed along", async () => {
+    const dir = makeDir();
+    const selection = { provider: "openai", model: "gpt-4o", apiKey: "sk-must-not-be-saved" } as never;
+    await new ServerContext(dir).saveSelection(selection);
+    expect(readFileSync(path.join(dir, ".gitpagedocs-mcp.json"), "utf8")).not.toContain("sk-must-not-be-saved");
   });
 
   it("round-trips a saved selection as pretty JSON", async () => {
@@ -52,9 +73,13 @@ describe("ServerContext selection", () => {
 });
 
 describe("ServerContext.resolveProvider", () => {
-  it("knows an env variable for every catalog provider", () => {
-    expect(Object.keys(PROVIDER_ENV_KEYS).sort()).toEqual([...ALL_PROVIDER_IDS].sort());
-    expect(PROVIDER_ENV_KEYS.ollama).toEqual([]);
+  it("reads the key of every keyed catalog provider from its declared env variable", async () => {
+    for (const id of ALL_PROVIDER_IDS.filter((providerId) => PROVIDER_CATALOG[providerId].auth !== "none")) {
+      clearProviderKeys();
+      vi.stubEnv(PROVIDER_CATALOG[id].envVars[0], `${id}-key`);
+      const { config } = await new ServerContext(makeDir()).resolveProvider(id);
+      expect(config.apiKey).toBe(`${id}-key`);
+    }
   });
 
   it("rejects an unknown provider id", async () => {
@@ -182,6 +207,17 @@ describe("result helpers", () => {
     });
     expect(errorResult(new Error("plain"))).toEqual({ content: [{ type: "text", text: "Error: plain" }], isError: true });
     expect(errorResult("oops").content[0].text).toBe("oops");
+  });
+
+  it("removes every API key of the environment from an error before it reaches the client", () => {
+    vi.stubEnv("OPENAI_API_KEY", "sk-live-openai-key");
+    vi.stubEnv("GEMINI_API_KEY", "gemini-live-key");
+    const echoed = new ProviderError("OpenAI request failed: 401 key sk-live-openai-key / gemini-live-key");
+
+    const message = errorResult(echoed).content[0].text;
+
+    expect(message).toBe("PROVIDER_ERROR: OpenAI request failed: 401 key [redacted] / [redacted]");
+    expect(errorResult("raw sk-live-openai-key").content[0].text).toBe("raw [redacted]");
   });
 
   it("turns thrown errors into error results and passes successes through", async () => {

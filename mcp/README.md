@@ -29,7 +29,7 @@ Open the client's MCP server controls, start GitPageDocs and list its tools/reso
 
 ## Configure a provider
 
-Provider calls read credentials from the server process environment. MCP does not automatically load `.env` or the CLI's encrypted vault. Use the client's protected input/secret facility to inject environment values; never place real keys in a committed configuration. Restart the MCP process after changing its environment.
+Provider calls read credentials from the server process environment at the moment the call is built; the server never stores a key, writes it to the project or returns it — a key echoed by a provider is replaced by `[redacted]` in the error sent to the client. MCP does not automatically load `.env`. Use the client's protected input/secret facility to inject environment values; never place real keys in a committed configuration. Restart the MCP process after changing its environment.
 
 Select a provider using `configure_ai_provider` or `.gitpagedocs-mcp.json` at the project root:
 
@@ -57,7 +57,7 @@ Select a provider using `configure_ai_provider` or `.gitpagedocs-mcp.json` at th
 | `fireworks` | `FIREWORKS_API_KEY` |
 | `perplexity` | `PERPLEXITY_API_KEY` |
 
-When the saved selection is absent, unreadable or invalid JSON, the default provider is OpenAI. An unknown provider ID in readable JSON produces an explicit error instead of selecting another provider. Ollama does not require an API key; its local service and chosen model must be available. `OLLAMA_BASE_URL` is optional. Azure's base URL is the complete chat-operation URL, including deployment and API-version query when required. Model listings are the bundled catalog, not a live availability check.
+When the saved selection is absent or not valid JSON, the default provider is OpenAI. Readable JSON with an unknown provider ID or a wrong shape produces an explicit error instead of selecting another provider. Only the provider and model are ever written to that file. Ollama does not require an API key; its local service and chosen model must be available. `OLLAMA_BASE_URL` is optional. Azure's base URL is the complete chat-operation URL, including deployment and API-version query when required. Model listings are the bundled catalog, not a live availability check.
 
 ## Tool reference
 

@@ -98,7 +98,7 @@ Los docs traen un asistente de IA en dos superficies: un **panel de chat** dentr
 - **Cifrado en reposo** — tu clave de API se sella con AES-256-GCM detrás de una **contraseña local** y nunca queda en texto plano ni en logs.
 - **Bloqueo por inactividad** — el panel de chat se bloquea solo tras `site.AiChatAutoLockSeconds` segundos sin uso (por defecto 30, `0` lo desactiva): un modal centrado con cuenta regresiva, en tu idioma, permite cancelar o bloquear ahora, y desbloquear pide la contraseña de nuevo.
 - **Proveedores resilientes** — los errores transitorios del proveedor se reintentan (3 intentos) y un fallo final es un mensaje simple que termina en "¡Inténtalo de nuevo!".
-- **Generación de documentación con IA** — `gitpagedocs ai` recorre las rutas elegidas y escribe markdown multilingüe (pt/en/es); reutilizable vía `.gitpagedocsconfig`, cuya clave de API queda sellada en la bóveda cifrada `.gitpagedocsvault` (la contraseña de la bóveda se pide en cada ejecución). `gitpagedocs chat` lleva el mismo asistente a la terminal.
+- **Generación de documentación con IA** — `gitpagedocs ai` recorre las rutas elegidas y escribe markdown multilingüe (pt/en/es); reutilizable vía `.gitpagedocsconfig`, que guarda solo la configuración: la clave de API viene de la variable de entorno del proveedor o de un prompt enmascarado, vive en memoria solo en esa ejecución y nunca se guarda. `gitpagedocs chat` lleva el mismo asistente a la terminal.
 
 ## Servidor MCP
 

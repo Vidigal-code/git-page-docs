@@ -46,10 +46,11 @@ export interface AskPasswordOptions {
   validate?: (value: string) => string | undefined;
 }
 
-/** Masked password prompt (input hidden as the user types). */
+/** Masked prompt for secrets: input is hidden as the user types and cleared when validation fails. */
 export async function askPassword(options: AskPasswordOptions): Promise<string> {
   const result = await password({
     message: options.message,
+    clearOnError: true,
     validate: options.validate
       ? (value) => options.validate?.(value ?? "")
       : undefined,

@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  toErrorMessage,
   AppError,
   ValidationError,
   ProviderError,
@@ -46,5 +47,14 @@ describe("errors", () => {
     expect(isAppError(new Error("x"))).toBe(false);
     expect(isAppError("nope")).toBe(false);
     expect(isAppError(null)).toBe(false);
+  });
+});
+
+describe("toErrorMessage", () => {
+  it("returns the message of an Error and the text form of anything else", () => {
+    expect(toErrorMessage(new Error("boom"))).toBe("boom");
+    expect(toErrorMessage("plain text")).toBe("plain text");
+    expect(toErrorMessage({ status: 500 })).toBe('{"status":500}');
+    expect(toErrorMessage(undefined)).toBe("undefined");
   });
 });

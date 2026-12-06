@@ -1,14 +1,15 @@
-import { legacyProviderToCatalogId, resolveApiKeyFromEnv } from "@gitpagedocs/tools/ai";
+import { legacyProviderToCatalogId, resolveApiKeyFromEnv, type EnvLookup } from "@gitpagedocs/tools/ai";
 import type { AiProviderId } from "@gitpagedocs/tools/ports";
-import { PROVIDER_CATALOG } from "@gitpagedocs/tools";
+import { PROVIDER_CATALOG, type SessionSecret } from "@gitpagedocs/tools";
 import { AiConfigFileRepository } from "../infrastructure/ai-config-file";
 import type { AiCliConfig } from "../core/models/ai-cli-config";
-import { needsVaultPassword, type StoredKeyUnlocker } from "./ai-credentials";
+import { resolveSessionApiKey, type ApiKeyPrompt } from "./session-api-key";
 
 export interface ResolvedChatCredentials {
   readonly providerId: AiProviderId;
   readonly model: string;
-  readonly apiKey?: string;
+  /** Sealed in memory for this run; absent for keyless providers. */
+  readonly apiKey?: SessionSecret;
   readonly baseUrl?: string;
 }
 
@@ -20,58 +21,44 @@ export interface ResolveChatCredentialsInput {
   /** Injectable for tests; defaults to a real config file repository. */
   readonly configRepo?: Pick<AiConfigFileRepository, "read">;
   /** Injectable for tests; defaults to process.env. */
-  readonly env?: Readonly<Record<string, string | undefined>>;
-  /**
-   * Decrypts the key of a stored config (asking the vault password) and
-   * migrates a legacy plaintext key into the vault. Without it a plaintext
-   * key is used as is and an encrypted one is unreachable.
-   */
-  readonly unlockStoredKey?: StoredKeyUnlocker;
+  readonly env?: EnvLookup;
+  /** Asks for the key when the environment has none; absent without a terminal. */
+  readonly apiKeyPrompt?: ApiKeyPrompt;
 }
 
 /**
- * Resolves the provider, model and credentials for a chat turn, layering
- * sources by priority: explicit overrides > stored .gitpagedocsconfig > env
- * vars declared by the catalog. Returns null when no provider can be
- * determined and no key/base URL is available, so the caller can guide setup.
+ * Resolves the provider, model and credentials for a chat run. Provider and
+ * model: explicit overrides > stored .gitpagedocsconfig > first provider with
+ * an environment key > openai. The API key is never stored: it comes from the
+ * provider's environment variable or from the prompt, for this run only.
+ * Returns null when the provider needs a key and none is available.
  */
 export async function resolveChatCredentials(
   input: ResolveChatCredentialsInput,
 ): Promise<ResolvedChatCredentials | null> {
   const env = input.env ?? process.env;
   const configRepo = input.configRepo ?? new AiConfigFileRepository();
-  const stored = await configRepo.read().catch(() => null);
+  const stored = await configRepo.read();
 
   const providerId = resolveProviderId(input.providerOverride, stored, env);
   const spec = PROVIDER_CATALOG[providerId];
   const model = input.modelOverride?.trim() || stored?.ai.model?.trim() || spec.defaultModel;
   const baseUrl = stored?.ai.baseUrl?.trim() || undefined;
-  const storedKey =
-    stored && input.unlockStoredKey && needsVaultPassword(stored)
-      ? await input.unlockStoredKey(stored)
-      : stored?.ai.apiKey?.trim();
-  const apiKey = storedKey?.trim() || resolveApiKeyFromEnv(providerId, env);
 
-  const keyless = spec.auth === "none";
-  if (!keyless && !apiKey) return null;
+  const apiKey = await resolveSessionApiKey({ providerId, env, prompt: input.apiKeyPrompt });
+  if (spec.auth !== "none" && !apiKey) return null;
 
   return { providerId, model, apiKey, baseUrl };
 }
 
 /** Explicit override > stored config > first provider with an env key > openai. */
-function resolveProviderId(
-  override: string | undefined,
-  stored: AiCliConfig | null,
-  env: Readonly<Record<string, string | undefined>>,
-): AiProviderId {
+function resolveProviderId(override: string | undefined, stored: AiCliConfig | null, env: EnvLookup): AiProviderId {
   if (override) return legacyProviderToCatalogId(override);
   if (stored) return legacyProviderToCatalogId(stored.ai.provider);
   return firstProviderFromEnv(env) ?? "openai";
 }
 
-function firstProviderFromEnv(
-  env: Readonly<Record<string, string | undefined>>,
-): AiProviderId | undefined {
+function firstProviderFromEnv(env: EnvLookup): AiProviderId | undefined {
   for (const id of Object.keys(PROVIDER_CATALOG) as AiProviderId[]) {
     if (resolveApiKeyFromEnv(id, env)) return id;
   }

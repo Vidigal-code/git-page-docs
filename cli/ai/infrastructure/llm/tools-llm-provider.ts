@@ -1,4 +1,5 @@
 import { createDefaultFactory, legacyProviderToCatalogId } from "@gitpagedocs/tools/ai";
+import type { SessionSecret } from "@gitpagedocs/tools";
 import type { AiMessage, ProviderConfig } from "@gitpagedocs/tools/ports";
 import type { ILLMProvider, ChatMessage, ILLMProviderConfig } from "../../core/ports/illm-provider";
 import { DEFAULT_AI_DOC_PROMPT, type AiProviderId } from "../../config";
@@ -14,7 +15,7 @@ const factory = createDefaultFactory();
 export class ToolsLlmProvider implements ILLMProvider {
   private readonly providerId;
   private readonly model: string;
-  private readonly apiKey?: string;
+  private readonly apiKey?: SessionSecret;
   private readonly baseUrl?: string;
 
   constructor(legacyProvider: AiProviderId, config: ILLMProviderConfig) {
@@ -43,7 +44,7 @@ export class ToolsLlmProvider implements ILLMProvider {
     const config: ProviderConfig = {
       providerId: this.providerId,
       model: this.model,
-      apiKey: this.apiKey,
+      apiKey: this.apiKey?.reveal(),
       baseUrl: this.baseUrl,
     };
     const response = await factory

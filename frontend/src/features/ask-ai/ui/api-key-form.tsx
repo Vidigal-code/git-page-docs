@@ -46,7 +46,7 @@ export const ApiKeyForm: React.FC<ApiKeyFormProps> = ({ onSave, labels }) => {
         <form onSubmit={handleSave} className={styles.formContainer}>
             <div className={styles.formHeader}>
                 <h3>{labels?.aiChatConfigTitle || "Configure AI Assistant"}</h3>
-                <p>{labels?.aiChatConfigDesc || "Your key will be securely saved only in your browser, NEVER on the server."}</p>
+                <p>{labels?.aiChatConfigDesc || "Your key stays encrypted in this browser tab only until it closes, NEVER on the server."}</p>
             </div>
 
             <div className={styles.formGroup}>

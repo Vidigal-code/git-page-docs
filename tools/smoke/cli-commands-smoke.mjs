@@ -52,9 +52,9 @@ try {
   writeFileSync(path.join(configDir, CONFIG_FILENAME), storedConfig, "utf-8");
 
   expectContains(
-    "config clear wipes stored credentials",
+    "config clear removes the stored configuration",
     run("config clear", { cwd: workDir, env }),
-    "credentials wiped",
+    "Stored AI configuration removed",
   );
   if (existsSync(path.join(configDir, CONFIG_FILENAME))) {
     throw new Error("[smoke:commands] config clear left a .gitpagedocsconfig behind.");

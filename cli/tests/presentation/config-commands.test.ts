@@ -132,7 +132,7 @@ describe("runConfigClear", () => {
     await runConfigClear(context(cwd, ["config", "clear"]));
 
     const text = output();
-    expect(text).toContain("Stored AI configuration removed (credentials wiped):");
+    expect(text).toContain("Stored AI configuration removed:");
     expect(text).toContain(`    - ${path.resolve(stored)}`);
     expect(existsSync(stored)).toBe(false);
   });

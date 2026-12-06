@@ -29,7 +29,7 @@ Abra os controles de servidor MCP do cliente, inicie GitPageDocs e liste tools/r
 
 ## Configurar um provedor
 
-As chamadas de provedor leem credenciais do ambiente do processo MCP. O MCP não carrega `.env` nem o cofre criptografado da CLI automaticamente. Use o recurso de entrada protegida/segredos do cliente para injetar variáveis; nunca grave chaves reais em configuração versionada. Reinicie o processo MCP após alterar seu ambiente.
+As chamadas de provedor leem credenciais do ambiente do processo MCP. O servidor nunca guarda a chave, e uma chave devolvida pelo provedor vira `[redacted]` no erro enviado ao cliente. O MCP não carrega `.env` automaticamente. Use o recurso de entrada protegida/segredos do cliente para injetar variáveis; nunca grave chaves reais em configuração versionada. Reinicie o processo MCP após alterar seu ambiente.
 
 Selecione o provedor com `configure_ai_provider` ou pelo arquivo `.gitpagedocs-mcp.json` na raiz do projeto:
 

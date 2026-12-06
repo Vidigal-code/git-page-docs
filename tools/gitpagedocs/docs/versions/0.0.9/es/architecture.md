@@ -15,9 +15,9 @@ El proyecto está organizado por fronteras de feature y responsabilidades de run
 - `frontend/src/entities/docs/api/load-docs-data.ts` — config local/remota, versión, parse markdown, layouts + temas.
 - `frontend/src/widgets/docs-shell/docs-shell.tsx` — UI, estado idioma/versión/tema, sync de URL, montaje del chat de IA.
 
-## Seguridad: credenciales de IA cifradas
+## Seguridad: credenciales de IA solo de sesión
 
-La consola `/ai` y el panel de chat exigen una contraseña local que deriva (PBKDF2) una clave AES-256-GCM; las claves quedan cifradas en `localStorage` y solo se descifran durante la sesión (`@gitpagedocs/tools/security`). El panel se bloquea solo tras `site.AiChatAutoLockSeconds` segundos sin uso (por defecto 30; `0` lo desactiva): un modal centrado con cuenta regresiva, en el idioma seleccionado, permite cancelar o bloquear ahora, y volver exige la contraseña de nuevo. En la CLI, la clave de `.gitpagedocsconfig` queda sellada en la bóveda cifrada `.gitpagedocsvault` y la contraseña de la bóveda se pide en cada ejecución.
+La consola `/ai` y el panel de chat exigen una contraseña local que deriva (PBKDF2) una clave AES-256-GCM; las claves quedan cifradas en el `sessionStorage` de la pestaña, solo se descifran en cada solicitud y se borran al cerrar la pestaña o el navegador (`@gitpagedocs/tools/security`). El panel se bloquea solo tras `site.AiChatAutoLockSeconds` segundos sin uso (por defecto 30; `0` lo desactiva): un modal centrado con cuenta regresiva, en el idioma seleccionado, permite cancelar o bloquear ahora, y volver exige la contraseña de nuevo. En la CLI, la clave nunca se escribe en disco: viene de la variable de entorno del proveedor o de un prompt enmascarado, queda sellada en memoria en esa ejecución y se destruye cuando el comando termina; las claves guardadas por versiones anteriores se borran en la siguiente ejecución. Todo proveedor recibe la clave en un encabezado de la solicitud, nunca en la URL.
 
 ## Flujo de datos
 

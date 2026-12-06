@@ -1,5 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { Readable } from "node:stream";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { SessionSecret } from "@gitpagedocs/tools";
 import type { GenerateRequest, ProviderConfig } from "@gitpagedocs/tools/ports";
 import type { ResolvedChatCredentials } from "../../ai/application/resolve-chat-credentials";
 
@@ -24,8 +28,16 @@ vi.mock("node:readline", () => ({ default: readline }));
 
 import { runChat } from "../../presentation/commands/chat";
 import type { CommandContext } from "../../presentation/commands/run-command";
+import { LEGACY_KEY_VAULT_FILENAME } from "../../ai/core/models/ai-cli-config";
 
-const OPENAI: ResolvedChatCredentials = { providerId: "openai", model: "gpt-4o-mini", apiKey: "sk", baseUrl: undefined };
+const SESSION_KEY = "sk-session-key";
+
+/** Fresh credentials per run: the command destroys the key when it ends. */
+function openAiCredentials(): ResolvedChatCredentials {
+  return { providerId: "openai", model: "gpt-4o-mini", apiKey: SessionSecret.seal(SESSION_KEY), baseUrl: undefined };
+}
+
+let configDir: string;
 
 const stdinDescriptor = Object.getOwnPropertyDescriptor(process, "stdin") as PropertyDescriptor;
 const originalStdoutTty = process.stdout.isTTY;
@@ -120,8 +132,10 @@ beforeEach(() => {
     stderrWrites.push(String(chunk));
     return true;
   }) as typeof process.stderr.write);
+  configDir = path.join(mkdtempSync(path.join(os.tmpdir(), "gpd-chat-cfg-")), "gitpagedocs");
+  vi.stubEnv("GITPAGEDOCS_CONFIG_DIR", configDir);
   credentials.resolveChatCredentials.mockReset();
-  credentials.resolveChatCredentials.mockResolvedValue(OPENAI);
+  credentials.resolveChatCredentials.mockImplementation(async () => openAiCredentials());
   llm.stream.mockReset();
   readline.createInterface.mockReset();
   setTty(process.stderr, false);
@@ -131,6 +145,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.unstubAllEnvs();
+  rmSync(path.dirname(configDir), { recursive: true, force: true });
   vi.restoreAllMocks();
   vi.useRealTimers();
   Object.defineProperty(process, "stdin", stdinDescriptor);
@@ -149,7 +165,7 @@ describe("runChat setup guidance", () => {
       expect.objectContaining({
         providerOverride: "anthropic",
         modelOverride: undefined,
-        unlockStoredKey: expect.any(Function),
+        apiKeyPrompt: expect.any(Function),
       }),
     );
     expect(stderr()).toContain("No AI credentials found.");
@@ -193,7 +209,7 @@ describe("runChat one-shot", () => {
     const [request, config] = llm.stream.mock.calls[0];
     expect(request.system).toBe("be terse");
     expect(request.messages).toEqual([{ role: "user", content: "What is up?" }]);
-    expect(config).toEqual({ providerId: "openai", model: "gpt-4o-mini", apiKey: "sk", baseUrl: undefined });
+    expect(config).toEqual({ providerId: "openai", model: "gpt-4o-mini", apiKey: SESSION_KEY, baseUrl: undefined });
     expect(process.exitCode).toBeUndefined();
   });
 
@@ -230,6 +246,51 @@ describe("runChat one-shot", () => {
     expect(stdout()).toBe("partial");
     expect(stderr()).toContain("Error: boom");
     expect(process.exitCode).toBe(1);
+  });
+
+  it("removes the session key from a provider error before printing it", async () => {
+    llm.stream.mockImplementation(() => {
+      async function* failing(): AsyncGenerator<string> {
+        throw new Error(`401 invalid key ${SESSION_KEY}`);
+      }
+      return failing();
+    });
+
+    await runChat(context("q"));
+
+    expect(stderr()).toContain("Error: 401 invalid key [redacted]");
+    expect(stderr()).not.toContain(SESSION_KEY);
+  });
+
+  it("destroys the session key when the run ends", async () => {
+    const creds = openAiCredentials();
+    credentials.resolveChatCredentials.mockResolvedValue(creds);
+    streamDeltas(["ok"]);
+
+    await runChat(context("q"));
+
+    expect(() => creds.apiKey?.reveal()).toThrow(/destroyed/i);
+  });
+
+  it("offers no key prompt without a terminal on stdin", async () => {
+    setStdin(Readable.from(["piped question"]), false);
+    streamDeltas(["ok"]);
+
+    await runChat(context());
+
+    expect(credentials.resolveChatCredentials).toHaveBeenCalledWith(expect.objectContaining({ apiKeyPrompt: undefined }));
+  });
+
+  it("erases a key vault left by an earlier version and says so", async () => {
+    mkdirSync(configDir, { recursive: true });
+    const vaultPath = path.join(configDir, LEGACY_KEY_VAULT_FILENAME);
+    writeFileSync(vaultPath, "{}", "utf-8");
+    streamDeltas(["ok"]);
+
+    await runChat(context("q"));
+
+    expect(existsSync(vaultPath)).toBe(false);
+    expect(stderr()).toContain(`Removed an API key stored by an earlier version: ${vaultPath}`);
   });
 
   it("treats a provider abort as an interruption", async () => {

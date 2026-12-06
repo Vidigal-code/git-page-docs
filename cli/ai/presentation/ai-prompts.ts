@@ -3,7 +3,10 @@ import {
     OLLAMA_DEFAULT_BASE_URL,
     type AiProviderId,
 } from '../config';
+import type { SessionSecret } from '@gitpagedocs/tools';
 import { PROVIDER_CATALOG, legacyProviderToCatalogId } from '@gitpagedocs/tools/ai';
+import { resolveSessionApiKey } from '../application/session-api-key';
+import { clackApiKeyPrompt } from './api-key-prompt';
 import type { AiCliConfig, AiCliRunPlan } from '../core/models/ai-cli-config';
 import {
     askText,
@@ -15,7 +18,9 @@ import {
 
 export interface InteractiveCliAnswers {
     provider: AiProviderId;
-    apiKeyOrHost: string;
+    /** Sealed for this run; never part of the saved configuration. */
+    apiKey?: SessionSecret;
+    baseUrl?: string;
     model: string;
     targetDirs: string[];
     languages: Array<'pt' | 'en' | 'es'>;
@@ -40,6 +45,19 @@ function validateCommaSeparatedDirectories(value: string): string | undefined {
 }
 
 const CUSTOM_MODEL = '__custom_model__';
+
+/** The key for this run: the provider's environment variable, otherwise a masked prompt. */
+function askSessionApiKey(provider: AiProviderId): Promise<SessionSecret | undefined> {
+    return resolveSessionApiKey({ providerId: legacyProviderToCatalogId(provider), prompt: clackApiKeyPrompt });
+}
+
+function askOllamaHost(): Promise<string> {
+    return askText({
+        message: 'Ollama host URL:',
+        defaultValue: OLLAMA_DEFAULT_BASE_URL,
+        validate: (input) => (input.length > 0 ? undefined : 'Required field'),
+    });
+}
 
 /**
  * Ask for the model as a SELECT of the provider's real catalog models (with the
@@ -84,8 +102,7 @@ function toPlan(answers: InteractiveCliAnswers): AiCliRunPlan {
         ai: {
             provider: answers.provider,
             model: answers.model,
-            apiKey: answers.provider === 'ollama' ? undefined : answers.apiKeyOrHost,
-            baseUrl: answers.provider === 'ollama' ? answers.apiKeyOrHost : undefined,
+            baseUrl: answers.baseUrl,
             paths: answers.targetDirs,
             languages: answers.languages,
             outputDir: answers.outputDir,
@@ -96,6 +113,7 @@ function toPlan(answers: InteractiveCliAnswers): AiCliRunPlan {
 
     return {
         config,
+        apiKey: answers.apiKey,
         saveConfig: answers.saveConfig,
         runConfigScaffold: answers.runConfigScaffold,
     };
@@ -147,6 +165,7 @@ export async function promptUseExistingConfig(existingConfig: AiCliConfig): Prom
 
     return {
         config: existingConfig,
+        apiKey: await askSessionApiKey(existingConfig.ai.provider),
         saveConfig: false,
         runConfigScaffold,
     };
@@ -171,11 +190,8 @@ export async function runAiInteractivePrompt(existingConfig?: AiCliConfig | null
         'openai',
     );
 
-    const apiKeyOrHost = await askText({
-        message: provider === 'ollama' ? 'Ollama host URL:' : 'Provider API key:',
-        defaultValue: provider === 'ollama' ? OLLAMA_DEFAULT_BASE_URL : undefined,
-        validate: (input) => (input.length > 0 ? undefined : 'Required field'),
-    });
+    const baseUrl = provider === 'ollama' ? await askOllamaHost() : undefined;
+    const apiKey = await askSessionApiKey(provider);
 
     const model = await askModel(provider);
 
@@ -215,7 +231,7 @@ export async function runAiInteractivePrompt(existingConfig?: AiCliConfig | null
     });
 
     const saveConfig = await askConfirm(
-        'Save this configuration to .gitpagedocsconfig for future manual use?',
+        'Save this configuration to .gitpagedocsconfig for future runs? (the API key is never saved)',
         true,
     );
 
@@ -226,7 +242,8 @@ export async function runAiInteractivePrompt(existingConfig?: AiCliConfig | null
 
     return toPlan({
         provider,
-        apiKeyOrHost,
+        apiKey,
+        baseUrl,
         model,
         targetDirs: parseCommaSeparated(targetDirsRaw),
         languages,

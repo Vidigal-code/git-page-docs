@@ -22,7 +22,10 @@ export function buildAuthHeaders(spec: ProviderSpec, config: ProviderConfig): Re
       requireKey(spec, config);
       headers["api-key"] = config.apiKey as string;
       break;
-    case "query-key":
+    case "x-goog-api-key":
+      requireKey(spec, config);
+      headers["x-goog-api-key"] = config.apiKey as string;
+      break;
     case "none":
       break;
   }

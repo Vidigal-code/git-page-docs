@@ -38,7 +38,8 @@ export function registerAiTools(server: McpServer, ctx: ServerContext): void {
   server.registerTool(
     "configure_ai_provider",
     {
-      description: "Set the default AI provider/model for this project (non-secret; keys come from env).",
+      description:
+        "Set the default AI provider/model for this project. Only the provider and model are saved; API keys are read from environment variables and never stored.",
       inputSchema: {
         provider: providerEnum,
         model: z.string().optional(),

@@ -52,7 +52,7 @@ PDF actions use icons by default. Configure \`site.icons.PdfDownload\` (\`LuDown
 
 ## Route and menu example
 
-In \`gitpagedocs/docs/versions/0.0.33/config.json\`, keep route and menu arrays at the top level:
+In \`gitpagedocs/docs/versions/0.0.34/config.json\`, keep route and menu arrays at the top level:
 
 \`\`\`json
 {
@@ -61,9 +61,9 @@ In \`gitpagedocs/docs/versions/0.0.33/config.json\`, keep route and menu arrays 
     "title": { "en": "Project guide (English)", "pt": "Guia do projeto (inglês)", "es": "Guía del proyecto (inglés)" },
     "pdf": {
       "pathPdf": {
-        "en": "gitpagedocs/docs/versions/0.0.33/en/gitpagedocs-project-guide.pdf",
-        "pt": "gitpagedocs/docs/versions/0.0.33/en/gitpagedocs-project-guide.pdf",
-        "es": "gitpagedocs/docs/versions/0.0.33/en/gitpagedocs-project-guide.pdf"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/gitpagedocs-project-guide.pdf",
+        "pt": "gitpagedocs/docs/versions/0.0.34/en/gitpagedocs-project-guide.pdf",
+        "es": "gitpagedocs/docs/versions/0.0.34/en/gitpagedocs-project-guide.pdf"
       },
       "previewEnabled": true,
       "downloadEnabled": true,
@@ -205,7 +205,7 @@ Git Page Docs is a **pnpm + turborepo monorepo** that turns a repository's \`git
 
 - **frontend/** — Next.js 15 (App Router, React 19) documentation viewer, static-exported for GitHub Pages.
 - **cli/** — the published \`@gitpagedocs/cli\` npm package (\`npm install -g @gitpagedocs/cli\`): scaffolds the docs contract, generates docs with AI, configures Pages, and runs the MCP server.
-- **tools/** — \`@gitpagedocs/tools\`, the shared business-logic core: the 14-provider AI system, the encrypted credential vault, the config loader, caches, and the logger.
+- **tools/** — \`@gitpagedocs/tools\`, the shared business-logic core: the 14-provider AI system, session-only secrets and the browser's encrypted session vault, the config loader, caches, and the logger.
 - **mcp/** — \`@gitpagedocs/mcp\`, a Model Context Protocol server (20 tools + 7 resources).
 - **gitpagedocs/** — the user contract: \`config.json\`, versioned docs, and layouts.
 
@@ -219,7 +219,7 @@ Git Page Docs is a **pnpm + turborepo monorepo** that turns a repository's \`git
 
 - Multilingual (\`en\`, \`pt\`, \`es\`) and version-aware routing (\`/v/:version\`)
 - 14-provider AI system (OpenAI, Anthropic, Gemini, Ollama, Mistral, DeepSeek, Cohere, Groq, xAI, and more) with streaming
-- AI API keys stored **encrypted at rest** (AES-256-GCM) behind a local password gate — never plaintext
+- AI API keys kept **only for the session**, encrypted (AES-256-GCM) — never saved on the computer, never plaintext
 - In-docs **AI chat drawer** plus a dedicated **\`/ai\` console**
 - 174-theme layout system (dark and light variants); local and GitHub Pages execution modes
 `,
@@ -323,7 +323,7 @@ The docs ship an AI assistant in two surfaces: an in-docs **chat drawer** (the A
 - **Encrypted at rest** — your API key is sealed with AES-256-GCM behind a **local password** and is never stored in plaintext or logged.
 - **Inactivity auto-lock** — the chat drawer locks itself after \`site.AiChatAutoLockSeconds\` idle seconds (default 30, \`0\` disables): a centered countdown modal in your language lets you cancel or lock now, and unlocking asks for the password again.
 - **Resilient providers** — transient provider errors are retried (3 attempts) and a final failure is a plain message ending with "Try again!".
-- **AI documentation generation** — \`gitpagedocs ai\` scans chosen paths and writes multilingual markdown (pt/en/es); reusable via \`.gitpagedocsconfig\`, whose API key lives sealed in the encrypted \`.gitpagedocsvault\` (the vault password is asked on every run). \`gitpagedocs chat\` brings the same assistant to the terminal.
+- **AI documentation generation** — \`gitpagedocs ai\` scans chosen paths and writes multilingual markdown (pt/en/es); reusable via \`.gitpagedocsconfig\`, which stores settings only: the API key comes from the provider's environment variable or a masked prompt, lives in memory for that run and is never saved. \`gitpagedocs chat\` brings the same assistant to the terminal.
 
 ## MCP server
 
@@ -774,9 +774,9 @@ A pnpm + turborepo monorepo where all business logic lives in one shared core (\
 - \`frontend/src/entities/docs/api/load-docs-data.ts\` — local/remote config loading, version resolution, markdown parse, layouts + themes.
 - \`frontend/src/widgets/docs-shell/docs-shell.tsx\` — UI rendering, language/version/theme state, URL sync, AI chat drawer mount.
 
-## Security: encrypted AI credentials
+## Security: session-only AI credentials
 
-The \`/ai\` console and the chat drawer gate access behind a local password that derives (PBKDF2) an AES-256-GCM key; keys live encrypted in \`localStorage\` and are decrypted only for the session (\`@gitpagedocs/tools/security\`).
+The \`/ai\` console and the chat drawer gate access behind a local password that derives (PBKDF2) an AES-256-GCM key; keys stay encrypted in the tab's \`sessionStorage\`, are decrypted only for each request and are erased when the tab or the browser closes (\`@gitpagedocs/tools/security\`). In the CLI the key is never written to disk: it comes from the provider's environment variable or a masked prompt, is sealed in memory for that run and destroyed when the command ends; keys stored by earlier versions are erased on the next run. Every provider receives the key in a request header, never in the URL.
 
 ## Data flow
 
@@ -872,7 +872,7 @@ Open the client's MCP server controls, start GitPageDocs and list its tools/reso
 
 ## Configure a provider
 
-Provider calls read credentials from the server process environment. MCP does not automatically load \`.env\` or the CLI's encrypted vault. Use the client's protected input/secret facility to inject environment values; never place real keys in a committed configuration. Restart the MCP process after changing its environment.
+Provider calls read credentials from the server process environment. The server never stores a key, and a key echoed by a provider is replaced by \`[redacted]\` in the error sent to the client. MCP does not automatically load \`.env\`. Use the client's protected input/secret facility to inject environment values; never place real keys in a committed configuration. Restart the MCP process after changing its environment.
 
 Select a provider using \`configure_ai_provider\` or \`.gitpagedocs-mcp.json\` at the project root:
 
@@ -1031,7 +1031,7 @@ npx gitpagedocs mcp start
 
 ## Configuration and credentials
 
-Site display settings are in \`gitpagedocs/config.json\`. The interactive generator/chat stores \`.gitpagedocsconfig\` and its encrypted \`.gitpagedocsvault\` in the per-user OS configuration directory: \`%APPDATA%/gitpagedocs\` on Windows, \`~/Library/Application Support/gitpagedocs\` on macOS, and the XDG config location on Linux. \`config clear\` removes those saved settings and the vault. MCP uses its own project-local \`.gitpagedocs-mcp.json\` plus process environment; see the MCP page.
+Site display settings are in \`gitpagedocs/config.json\`. The interactive generator/chat stores \`.gitpagedocsconfig\` (settings only, never an API key) in the per-user OS configuration directory: \`%APPDATA%/gitpagedocs\` on Windows, \`~/Library/Application Support/gitpagedocs\` on macOS, and the XDG config location on Linux. \`config clear\` removes those saved settings. MCP uses its own project-local \`.gitpagedocs-mcp.json\` plus process environment; see the MCP page.
 
 \`gitpagedocs docs\` updates only marker-bounded regions of README.md, CONTRIBUTING.md and SECURITY.md, preserving surrounding prose. \`password\` configures the documentation access key pair; client-side presentation controls do not make public repository files confidential.
 `,

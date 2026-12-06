@@ -29,7 +29,7 @@ Open the client's MCP server controls, start GitPageDocs and list its tools/reso
 
 ## Configure a provider
 
-Provider calls read credentials from the server process environment. MCP does not automatically load `.env` or the CLI's encrypted vault. Use the client's protected input/secret facility to inject environment values; never place real keys in a committed configuration. Restart the MCP process after changing its environment.
+Provider calls read credentials from the server process environment. The server never stores a key, and a key echoed by a provider is replaced by `[redacted]` in the error sent to the client. MCP does not automatically load `.env`. Use the client's protected input/secret facility to inject environment values; never place real keys in a committed configuration. Restart the MCP process after changing its environment.
 
 Select a provider using `configure_ai_provider` or `.gitpagedocs-mcp.json` at the project root:
 

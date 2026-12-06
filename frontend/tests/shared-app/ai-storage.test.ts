@@ -50,6 +50,23 @@ describe("AiSecureStorage", () => {
     expect(await aiSecureStorage.isInitialized()).toBe(false);
   });
 
+  it("keeps the vault in sessionStorage and erases the one earlier versions left in localStorage", async () => {
+    const persistent = memoryStorage();
+    const session = memoryStorage();
+    persistent.setItem("gitpagedocs:vault", "legacy-encrypted-vault");
+    persistent.setItem("gitpagedocs_ai_provider", "openai");
+    vi.stubGlobal("window", { localStorage: persistent, sessionStorage: session });
+
+    const storage = new AiSecureStorage();
+    await storage.setPassword("hunter2");
+    await storage.saveKey("hunter2", "openai", "sk-secret");
+
+    expect(persistent.dump()).toEqual({ gitpagedocs_ai_provider: "openai" });
+    expect(Object.keys(session.dump())).toEqual(["gitpagedocs:vault"]);
+    expect(JSON.stringify(session.dump())).not.toContain("sk-secret");
+    expect(await storage.getKey("hunter2", "openai")).toBe("sk-secret");
+  }, 60_000);
+
   it("encrypts keys behind the local password in the injected storage", async () => {
     const backing = memoryStorage();
     const storage = new AiSecureStorage(backing);

@@ -21,6 +21,14 @@ export function resolveApiKeyFromEnv(
   return undefined;
 }
 
+/** Every API key value present in the environment, for redacting outgoing text. */
+export function listApiKeysFromEnv(env: EnvLookup = process.env): string[] {
+  return Object.values(PROVIDER_CATALOG)
+    .flatMap((spec) => spec.envVars)
+    .map((name) => env[name]?.trim() ?? "")
+    .filter(Boolean);
+}
+
 /** Provider ids that have at least one API key present in the environment. */
 export function detectConfiguredProviders(env: EnvLookup = process.env): AiProviderId[] {
   return (Object.keys(PROVIDER_CATALOG) as AiProviderId[]).filter((id) =>

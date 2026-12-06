@@ -1,3 +1,4 @@
+import type { SessionSecret } from "@gitpagedocs/tools";
 import type { AiProviderId } from "../config";
 import type { ILLMProvider } from "../core/ports/illm-provider";
 import { ToolsLlmProvider } from "../infrastructure/llm/tools-llm-provider";
@@ -11,7 +12,7 @@ import { ToolsLlmProvider } from "../infrastructure/llm/tools-llm-provider";
 export function createAiProvider(input: {
   provider: AiProviderId;
   model: string;
-  apiKey?: string;
+  apiKey?: SessionSecret;
   baseUrl?: string;
 }): ILLMProvider {
   return new ToolsLlmProvider(input.provider, {

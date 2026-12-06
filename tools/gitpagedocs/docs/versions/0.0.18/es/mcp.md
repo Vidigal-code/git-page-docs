@@ -29,7 +29,7 @@ Abre los controles del servidor MCP del cliente, inicia GitPageDocs y lista sus 
 
 ## Configurar un proveedor
 
-Las llamadas al proveedor leen credenciales del entorno del proceso MCP. MCP no carga `.env` ni la bóveda cifrada de la CLI automáticamente. Utiliza la función de entrada protegida/secretos del cliente para inyectar variables; nunca guardes claves reales en configuración versionada. Reinicia el proceso MCP después de cambiar su entorno.
+Las llamadas al proveedor leen credenciales del entorno del proceso MCP. El servidor nunca guarda la clave, y una clave devuelta por el proveedor se reemplaza por `[redacted]` en el error enviado al cliente. MCP no carga `.env` automáticamente. Utiliza la función de entrada protegida/secretos del cliente para inyectar variables; nunca guardes claves reales en configuración versionada. Reinicia el proceso MCP después de cambiar su entorno.
 
 Selecciona el proveedor con `configure_ai_provider` o con `.gitpagedocs-mcp.json` en la raíz del proyecto:
 

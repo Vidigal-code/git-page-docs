@@ -31,7 +31,7 @@ npx @gitpagedocs/cli
 | `gitpagedocs deploy` / `pages deploy` | Configure GitHub Pages via Actions, generate, commit and push |
 | `gitpagedocs pages actions` | Switch the repository's Pages source to GitHub Actions; no generation or push |
 | `gitpagedocs docs` | Refresh managed regions of README/CONTRIBUTING/SECURITY |
-| `gitpagedocs config clear` | Delete the stored `.gitpagedocsconfig` **and** the encrypted key vault `.gitpagedocsvault` (wipes saved AI credentials) |
+| `gitpagedocs config clear` | Delete the stored `.gitpagedocsconfig` (and a `.gitpagedocsvault` left by an earlier version) |
 | `gitpagedocs doctor` · `version` · `update` | Diagnostics / version / registry update check |
 | `gitpagedocs mcp start` | Start the MCP server over stdio |
 
@@ -39,7 +39,7 @@ The AI-CLI implementation lives in `cli/ai/` (relocated from the frontend so the
 
 ## Generated documentation and themes
 
-Version 0.0.33 registers documentation versions 0.0.33, 0.0.32, 0.0.31, 0.0.30, 0.0.29, 0.0.28, 0.0.27, 0.0.26, 0.0.25, 0.0.24, 0.0.23, 0.0.22, 0.0.21, 0.0.20, 0.0.19, 0.0.18, 0.0.17, 0.0.16, 0.0.15, 0.0.14, 0.0.13, 0.0.12, 0.0.11, 0.0.10 and 0.0.9, newest first, with English, Portuguese and Spanish pages. Existing older folders are preserved. Source content lives in `content/`; defaults and UI labels live in `data/`; edit these sources before regeneration. The published package includes the English PDF guide and the local HTML integration for the externally hosted DOOM player.
+Version 0.0.34 registers documentation versions 0.0.34, 0.0.33, 0.0.32, 0.0.31, 0.0.30, 0.0.29, 0.0.28, 0.0.27, 0.0.26, 0.0.25, 0.0.24, 0.0.23, 0.0.22, 0.0.21, 0.0.20, 0.0.19, 0.0.18, 0.0.17, 0.0.16, 0.0.15, 0.0.14, 0.0.13, 0.0.12, 0.0.11, 0.0.10 and 0.0.9, newest first, with English, Portuguese and Spanish pages. Existing older folders are preserved. Source content lives in `content/`; defaults and UI labels live in `data/`; edit these sources before regeneration. The published package includes the English PDF guide and the local HTML integration for the externally hosted DOOM player.
 
 The scaffold includes independent file pagination for Markdown, HTML, video, audio and PDF in page 50, with two localized HTML samples, local WAV tracks and a PDF reference. Configure shared controls in `site.containerPagination` and each sequence in its route's `pagination.items`. The generated pagination and Markdown markers guides explain defaults, route overrides, focus/search integration and theme-aware highlights linked from the document index. `RouteGuideSpeciFicbrand` keeps its existing heading-filter behavior.
 
@@ -53,7 +53,7 @@ Mermaid fences render diagrams in Markdown pages, focus mode and source-viewer p
 
 `site.icons.VersionSelector` and `BackgroundAnimationPause`/`BackgroundAnimationResume` use the same `reactIcon`, `tag`, `size`, `colorDark` and `colorLight` contract as other controls. Pause/resume appears in the navigation menu beside its lock; a manual pause persists across theme and menu changes. `reactIcon: false` selects localized text independently for each control.
 
-The [MCP reference](../mcp/README.md) documents installation, client configuration, all 20 tools and seven resources. MCP runs over stdio and reads provider credentials from its environment; it does not automatically unlock the CLI vault.
+The [MCP reference](../mcp/README.md) documents installation, client configuration, all 20 tools and seven resources. MCP runs over stdio and reads provider credentials from its environment; it never stores them.
 
 ## Version repository links
 
@@ -80,10 +80,10 @@ cli/
 |-- index.mjs                          # Node entry (bootstraps TS presentation via tsx)
 |-- package.json                       # the published `gitpagedocs` package
 |-- ai/                                # AI CLI: docs generator + terminal chat
-|   |-- application/                   # run-ai-cli-command, resolve-chat-credentials, ai-credentials (seal/unseal), vault-password
-|   |-- infrastructure/                # ai-config-file (.gitpagedocsconfig), ai-key-vault (.gitpagedocsvault), file-system-adapter, version-docs-writer
+|   |-- application/                   # run-ai-cli-command, resolve-chat-credentials, session-api-key (key for one run), purge-stored-keys
+|   |-- infrastructure/                # ai-config-file (.gitpagedocsconfig, settings only), file-system-adapter, version-docs-writer
 |   |-- core/                          # chat-session, config models + parser
-|   `-- presentation/                  # @clack prompts (ai-prompts, vault-prompts)
+|   `-- presentation/                  # @clack prompts (ai-prompts, masked api-key-prompt)
 |-- contracts/                         # Stable contracts for external tooling
 |   `-- doc-versions.mjs
 |
@@ -177,11 +177,11 @@ npx @gitpagedocs/cli ai
 ### What it does
 
 - asks for a provider from the shared catalog (14 providers, including OpenAI, Anthropic, Gemini and Ollama)
-- asks API key or Ollama URL
+- takes the API key from the provider's environment variable or asks it in a masked prompt (Ollama: asks the URL)
 - asks paths to scan (supports one or many paths, including other repositories)
 - generates documentation in `pt`, `en`, `es` **in the gitpagedocs pattern**
-- optionally persists config in `.gitpagedocsconfig`, sealing the API key in the encrypted
-  vault `.gitpagedocsvault` (vault password created on first use, asked on every run)
+- optionally persists the settings in `.gitpagedocsconfig`; the API key is never saved and is
+  resolved again on every run
 
 ### gitpagedocs pattern output
 
@@ -195,26 +195,21 @@ later plain `gitpagedocs` rebuild drops the wiring — re-run `gitpagedocs ai` t
 
 ### `.gitpagedocsconfig` (manual mode)
 
-The file lives in the per-user OS config directory (never inside the repository, so
-the API key cannot be committed by accident) and is written with owner-only
-permissions on POSIX systems:
+The file lives in the per-user OS config directory (never inside the repository) and is
+written with owner-only permissions on POSIX systems. It holds settings only:
 
 - Windows: `%APPDATA%\gitpagedocs\.gitpagedocsconfig`
 - macOS: `~/Library/Application Support/gitpagedocs/.gitpagedocsconfig`
 - Linux: `$XDG_CONFIG_HOME/gitpagedocs/.gitpagedocsconfig` (or `~/.config/gitpagedocs/.gitpagedocsconfig`)
 
-Set `GITPAGEDOCS_CONFIG_DIR` to override the directory; delete the stored file,
-the vault and their credentials with `gitpagedocs config clear`. This example describes
-a saved configuration whose key already exists in the encrypted vault. Edit its non-secret
-settings and then run `npx @gitpagedocs/cli ai`. For a new installation, run the interactive
-setup first; if no key exists, decline reuse of the configuration and enter the credentials.
+Set `GITPAGEDOCS_CONFIG_DIR` to override the directory; delete the stored file with
+`gitpagedocs config clear`. Edit the settings and then run `npx @gitpagedocs/cli ai`.
 
 ```json
 {
 	"version": 1,
 	"ai": {
 		"provider": "openai",
-		"apiKeyEncrypted": true,
 		"paths": ["src", "cli", "../another-repo/src"],
 		"languages": ["pt", "en", "es"],
 		"outputDir": "gitpagedocs/docs",
@@ -224,24 +219,27 @@ setup first; if no key exists, decline reuse of the configuration and enter the 
 }
 ```
 
-**The API key is not in this file.** Saving a configuration seals the key into the
-encrypted vault `.gitpagedocsvault` in the same directory (`cli/ai/infrastructure/ai-key-vault.ts`
-over `EncryptedCredentialVault` + `FileVaultStorage` from `@gitpagedocs/tools`: AES-256-GCM, key
-derived from your password with PBKDF2-HMAC-SHA-256, 210k iterations) and the config only keeps
-`"apiKeyEncrypted": true`.
+**The API key is never in this file, nor anywhere else on disk.** Every run of
+`gitpagedocs ai` / `gitpagedocs chat` resolves the key for that run only
+(`cli/ai/application/session-api-key.ts`):
 
-- The **vault password is created on first use** (typed twice, at least 4 characters) and
-  **asked on every run** of `gitpagedocs ai` / `gitpagedocs chat` that uses the stored key
-  (3 attempts, then the run aborts with `Vault password rejected`).
-- `GITPAGEDOCS_VAULT_PASSWORD` supplies the password without a prompt (CI, pipes, no TTY);
-  on a first run it initializes the vault, otherwise it must match the existing one.
-- A plaintext `"apiKey"` written by 0.0.1 is sealed into the vault and removed from the file
-  when `ai` or `chat` reuses that configuration and unlocks it with the vault password.
-- If you hand-write the file, leave the key out: enter it in the `gitpagedocs ai` prompt (it is
-  sealed on save). `gitpagedocs chat` can also read the provider's environment variable
-  (`gitpagedocs provider <id>` lists it) when no key is stored.
+1. the provider's environment variable, when set (`gitpagedocs provider <id>` lists it) —
+   use it for CI, pipes and runs without a terminal;
+2. otherwise a **masked prompt** (`cli/ai/presentation/api-key-prompt.ts`): the input is not
+   echoed and is cleared when validation fails.
 
-For Ollama, use `baseUrl` instead of an API key (no vault involved).
+The key is then held as a `SessionSecret` from `@gitpagedocs/tools`: sealed in memory with
+AES-256-GCM under a random one-time key, revealed only while a request is being sent, absent
+from logs and serialized objects, and destroyed (key material zero-filled) when the command
+ends. A key echoed by a provider in an error message is replaced by `[redacted]` before the
+message is printed.
+
+Files written by earlier versions stay readable: a plaintext `"apiKey"`, the
+`"apiKeyEncrypted"` flag and the `.gitpagedocsvault` file are **erased automatically** the
+next time `ai` or `chat` runs, keeping the other settings. `GITPAGEDOCS_VAULT_PASSWORD` is
+no longer read.
+
+For Ollama, use `baseUrl` instead of an API key.
 
 ### `gitpagedocs chat`
 
@@ -252,10 +250,11 @@ git diff | gitpagedocs chat "review this diff"    # piped stdin is appended to t
 gitpagedocs chat --provider gemini --model gemini-2.5-pro --system "Answer in Portuguese" "..."
 ```
 
-Credentials are resolved in this order: `--provider`/`--model` flags, the stored
-`.gitpagedocsconfig` (its key is decrypted after the vault password prompt, or from
-`GITPAGEDOCS_VAULT_PASSWORD`), then the provider's environment variable. Output streams to
-stdout while status lines go to stderr, so the answer can be piped.
+Provider and model are resolved in this order: `--provider`/`--model` flags (any catalog
+provider id), the stored `.gitpagedocsconfig`, then the first provider whose environment
+variable holds a key. The key itself comes from that environment variable or, on a terminal,
+from a masked prompt; it lasts for the run only. Output streams to stdout while status lines
+go to stderr, so the answer can be piped.
 
 ### Interactive fallback
 

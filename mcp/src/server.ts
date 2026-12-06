@@ -1,3 +1,4 @@
+import { createRequire } from "node:module";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { ServerContext } from "./context";
 import { registerFilesystemTools } from "./tools/register-filesystem";
@@ -5,7 +6,10 @@ import { registerAiTools } from "./tools/register-ai";
 import { registerDocsTools } from "./tools/register-docs";
 import { registerResources } from "./resources/register-resources";
 
-export const SERVER_INFO = { name: "gitpagedocs-mcp", version: "0.1.0" } as const;
+const packageManifest = createRequire(import.meta.url)("../package.json") as { version: string };
+
+/** Reported to MCP clients; the version follows the published package. */
+export const SERVER_INFO = { name: "gitpagedocs-mcp", version: packageManifest.version } as const;
 
 /** Build the MCP server with every tool and resource registered.
  * The context is injectable so integration tests can supply deterministic

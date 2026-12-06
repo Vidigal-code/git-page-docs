@@ -66,7 +66,7 @@ npx gitpagedocs mcp start
 
 ## Configuration and credentials
 
-Site display settings are in `gitpagedocs/config.json`. The interactive generator/chat stores `.gitpagedocsconfig` and its encrypted `.gitpagedocsvault` in the per-user OS configuration directory: `%APPDATA%/gitpagedocs` on Windows, `~/Library/Application Support/gitpagedocs` on macOS, and the XDG config location on Linux. `config clear` removes those saved settings and the vault. MCP uses its own project-local `.gitpagedocs-mcp.json` plus process environment; see the MCP page.
+Site display settings are in `gitpagedocs/config.json`. The interactive generator/chat stores `.gitpagedocsconfig` (settings only, never an API key) in the per-user OS configuration directory: `%APPDATA%/gitpagedocs` on Windows, `~/Library/Application Support/gitpagedocs` on macOS, and the XDG config location on Linux. `config clear` removes those saved settings. MCP uses its own project-local `.gitpagedocs-mcp.json` plus process environment; see the MCP page.
 
 `gitpagedocs docs` updates only marker-bounded regions of README.md, CONTRIBUTING.md and SECURITY.md, preserving surrounding prose. `password` configures the documentation access key pair; client-side presentation controls do not make public repository files confidential.
 

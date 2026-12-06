@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { ChatSession } from "../ai/core/chat-session";
 import { resolveChatCredentials } from "../ai/application/resolve-chat-credentials";
 import type { AiCliConfig } from "../ai/core/models/ai-cli-config";
@@ -33,78 +33,92 @@ describe("ChatSession", () => {
 
 describe("resolveChatCredentials", () => {
   const emptyConfigRepo = { read: async (): Promise<AiCliConfig | null> => null };
-
-  it("resolves from the stored config first", async () => {
-    const stored: AiCliConfig = {
-      version: 1,
-      ai: {
-        provider: "claude",
-        model: "claude-sonnet-4-6",
-        apiKey: "stored-key",
-        paths: [],
-        languages: ["en"],
-        outputDir: "",
-        filePrefix: "",
-        contextPrompt: "",
-      },
-    };
-    const creds = await resolveChatCredentials({
-      configRepo: { read: async () => stored },
-      env: {},
-    });
-    expect(creds).toEqual({
-      providerId: "anthropic",
+  const stored: AiCliConfig = {
+    version: 1,
+    ai: {
+      provider: "claude",
       model: "claude-sonnet-4-6",
-      apiKey: "stored-key",
-      baseUrl: undefined,
-    });
+      baseUrl: " http://proxy ",
+      paths: [],
+      languages: ["en"],
+      outputDir: "",
+      filePrefix: "",
+      contextPrompt: "",
+    },
+  };
+  const storedConfigRepo = { read: async () => stored };
+
+  it("takes provider, model and base URL from the stored config and the key from the prompt", async () => {
+    const apiKeyPrompt = vi.fn(async () => " typed-key ");
+
+    const creds = await resolveChatCredentials({ configRepo: storedConfigRepo, env: {}, apiKeyPrompt });
+
+    expect(apiKeyPrompt).toHaveBeenCalledWith("Anthropic");
+    expect(creds?.providerId).toBe("anthropic");
+    expect(creds?.model).toBe("claude-sonnet-4-6");
+    expect(creds?.baseUrl).toBe("http://proxy");
+    expect(creds?.apiKey?.reveal()).toBe("typed-key");
   });
 
-  it("falls back to a catalog-declared env var", async () => {
+  it("prefers the environment key and does not prompt", async () => {
+    const apiKeyPrompt = vi.fn(async () => "typed-key");
+
     const creds = await resolveChatCredentials({
       providerOverride: "openai",
       configRepo: emptyConfigRepo,
       env: { OPENAI_API_KEY: "env-key" },
+      apiKeyPrompt,
     });
+
+    expect(apiKeyPrompt).not.toHaveBeenCalled();
     expect(creds?.providerId).toBe("openai");
-    expect(creds?.apiKey).toBe("env-key");
+    expect(creds?.apiKey?.reveal()).toBe("env-key");
+  });
+
+  it("never serializes the resolved key", async () => {
+    const creds = await resolveChatCredentials({ configRepo: emptyConfigRepo, env: { OPENAI_API_KEY: "env-key" } });
+    expect(JSON.stringify(creds)).not.toContain("env-key");
   });
 
   it("auto-detects the provider from whichever env key is set", async () => {
-    const creds = await resolveChatCredentials({
-      configRepo: emptyConfigRepo,
-      env: { GROQ_API_KEY: "gk" },
-    });
+    const creds = await resolveChatCredentials({ configRepo: emptyConfigRepo, env: { GROQ_API_KEY: "gk" } });
     expect(creds?.providerId).toBe("groq");
-    expect(creds?.apiKey).toBe("gk");
+    expect(creds?.apiKey?.reveal()).toBe("gk");
   });
 
-  it("returns null when a keyed provider has no key", async () => {
+  it("accepts any catalog provider id as an override", async () => {
     const creds = await resolveChatCredentials({
-      providerOverride: "openai",
+      providerOverride: "mistral",
       configRepo: emptyConfigRepo,
-      env: {},
+      env: { MISTRAL_API_KEY: "mk" },
     });
+    expect(creds?.providerId).toBe("mistral");
+  });
+
+  it("returns null when the provider needs a key and there is neither an env var nor a terminal", async () => {
+    expect(await resolveChatCredentials({ configRepo: storedConfigRepo, env: {} })).toBeNull();
+  });
+
+  it("returns null when the prompt yields a blank key", async () => {
+    const creds = await resolveChatCredentials({ configRepo: emptyConfigRepo, env: {}, apiKeyPrompt: async () => "   " });
     expect(creds).toBeNull();
   });
 
-  it("allows keyless providers (ollama) without a key", async () => {
-    const creds = await resolveChatCredentials({
-      providerOverride: "ollama",
-      configRepo: emptyConfigRepo,
-      env: {},
-    });
-    expect(creds?.providerId).toBe("ollama");
-    expect(creds?.apiKey).toBeUndefined();
+  it("needs no key for a keyless provider and never prompts for one", async () => {
+    const apiKeyPrompt = vi.fn(async () => "unused");
+
+    const creds = await resolveChatCredentials({ providerOverride: "ollama", configRepo: emptyConfigRepo, env: {}, apiKeyPrompt });
+
+    expect(apiKeyPrompt).not.toHaveBeenCalled();
+    expect(creds).toEqual({ providerId: "ollama", model: "llama3", apiKey: undefined, baseUrl: undefined });
   });
 
-  it("honors model override over the provider default", async () => {
+  it("lets the model override win over the stored model", async () => {
     const creds = await resolveChatCredentials({
-      providerOverride: "openai",
-      modelOverride: "gpt-4o",
-      configRepo: emptyConfigRepo,
-      env: { OPENAI_API_KEY: "k" },
+      modelOverride: " claude-opus-4-8 ",
+      configRepo: storedConfigRepo,
+      env: { ANTHROPIC_API_KEY: "k" },
     });
-    expect(creds?.model).toBe("gpt-4o");
+    expect(creds?.model).toBe("claude-opus-4-8");
   });
 });

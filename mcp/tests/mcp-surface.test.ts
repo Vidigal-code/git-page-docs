@@ -7,7 +7,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { ALL_PROVIDER_IDS, PROVIDER_CATALOG } from "@gitpagedocs/tools";
 import { createServer, SERVER_INFO } from "../src/server";
-import { ServerContext, PROVIDER_ENV_KEYS } from "../src/context";
+import { ServerContext } from "../src/context";
 
 /**
  * Full tool/resource surface of the MCP server against a temp project, with
@@ -97,8 +97,8 @@ let dir: string;
 let session: Session;
 
 beforeAll(async () => {
-  for (const names of Object.values(PROVIDER_ENV_KEYS)) {
-    for (const name of names) {
+  for (const spec of Object.values(PROVIDER_CATALOG)) {
+    for (const name of spec.envVars) {
       savedEnv[name] = process.env[name];
       delete process.env[name];
     }
@@ -124,6 +124,7 @@ afterEach(() => {
 describe("discovery", () => {
   it("exposes every tool and resource under the server name", async () => {
     expect(SERVER_INFO.name).toBe("gitpagedocs-mcp");
+    expect(SERVER_INFO.version).toBe(JSON.parse(readFileSync(path.join(__dirname, "..", "package.json"), "utf8")).version);
     const tools = (await session.client.listTools()).tools.map((tool) => tool.name);
     expect(tools).toHaveLength(EXPECTED_TOOLS.length);
     for (const name of EXPECTED_TOOLS) expect(tools).toContain(name);

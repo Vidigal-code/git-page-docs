@@ -1,36 +1,20 @@
 import path from "node:path";
 import { readFile, writeFile } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { z } from "zod";
 import {
   FileService,
   GitPageDocsConfigLoader,
   CatalogModelRegistry,
   createDefaultFactory,
+  resolveApiKeyFromEnv,
   PROVIDER_CATALOG,
+  ALL_PROVIDER_IDS,
   ConfigurationError,
   ProviderError,
   type AiProviderId,
   type AIProvider,
   type ProviderConfig,
 } from "@gitpagedocs/tools";
-
-/** Environment variable names checked per provider (exported for tooling/tests). */
-export const PROVIDER_ENV_KEYS: Record<AiProviderId, string[]> = {
-  openai: ["OPENAI_API_KEY"],
-  anthropic: ["ANTHROPIC_API_KEY", "CLAUDE_API_KEY"],
-  gemini: ["GEMINI_API_KEY", "GOOGLE_API_KEY"],
-  openrouter: ["OPENROUTER_API_KEY"],
-  ollama: [],
-  "azure-openai": ["AZURE_OPENAI_API_KEY"],
-  mistral: ["MISTRAL_API_KEY"],
-  deepseek: ["DEEPSEEK_API_KEY"],
-  cohere: ["COHERE_API_KEY"],
-  groq: ["GROQ_API_KEY"],
-  xai: ["XAI_API_KEY"],
-  together: ["TOGETHER_API_KEY"],
-  fireworks: ["FIREWORKS_API_KEY"],
-  perplexity: ["PERPLEXITY_API_KEY"],
-};
 
 const SELECTION_FILE = ".gitpagedocs-mcp.json";
 
@@ -40,17 +24,39 @@ const BASE_URL_ENV_KEYS: Partial<Record<AiProviderId, string>> = {
   "azure-openai": "AZURE_OPENAI_BASE_URL",
 };
 
+const selectionSchema = z.object({
+  provider: z.enum(ALL_PROVIDER_IDS as [AiProviderId, ...AiProviderId[]]),
+  model: z.string().optional(),
+});
+
+type ProviderSelection = z.infer<typeof selectionSchema>;
+
+const DEFAULT_SELECTION: ProviderSelection = { provider: "openai" };
+
 function resolveBaseUrlFromEnv(providerId: AiProviderId): string | undefined {
   const name = BASE_URL_ENV_KEYS[providerId];
   return name ? process.env[name] : undefined;
 }
 
-interface ProviderSelection {
-  provider: AiProviderId;
-  model?: string;
+function isMissingFileError(error: unknown): boolean {
+  return error instanceof Error && (error as NodeJS.ErrnoException).code === "ENOENT";
 }
 
-/** Shared services for every MCP tool/resource. Holds no secrets. */
+/** The parsed selection file, or undefined when it is missing or not JSON. */
+async function readSelectionFile(filePath: string): Promise<unknown> {
+  try {
+    return JSON.parse(await readFile(filePath, "utf8"));
+  } catch (error) {
+    if (isMissingFileError(error) || error instanceof SyntaxError) return undefined;
+    throw error;
+  }
+}
+
+/**
+ * Shared services for every MCP tool/resource. Holds no secrets: an API key is
+ * read from the process environment at the moment a provider call is built and
+ * is never stored, written to the project or returned to the client.
+ */
 export class ServerContext {
   readonly files: FileService;
   readonly models = new CatalogModelRegistry();
@@ -61,28 +67,22 @@ export class ServerContext {
     this.files = new FileService(root);
   }
 
+  /**
+   * The saved provider/model. A missing file or one that is not JSON yields the
+   * default; readable JSON with an unknown provider or a wrong shape is an error.
+   */
   async loadSelection(): Promise<ProviderSelection> {
-    const file = path.join(this.root, SELECTION_FILE);
-    if (existsSync(file)) {
-      try {
-        return JSON.parse(await readFile(file, "utf8")) as ProviderSelection;
-      } catch {
-        /* fall through to default */
-      }
+    const raw = await readSelectionFile(this.selectionPath());
+    if (raw === undefined) return DEFAULT_SELECTION;
+    const stored = selectionSchema.safeParse(raw);
+    if (!stored.success) {
+      throw new ConfigurationError(`${SELECTION_FILE} does not name a supported AI provider. Run configure_ai_provider again.`);
     }
-    return { provider: "openai" };
+    return stored.data;
   }
 
   async saveSelection(selection: ProviderSelection): Promise<void> {
-    await writeFile(path.join(this.root, SELECTION_FILE), JSON.stringify(selection, null, 2), "utf8");
-  }
-
-  private resolveKey(providerId: AiProviderId): string | undefined {
-    for (const name of PROVIDER_ENV_KEYS[providerId]) {
-      const value = process.env[name];
-      if (value) return value;
-    }
-    return undefined;
+    await writeFile(this.selectionPath(), JSON.stringify(selectionSchema.parse(selection), null, 2), "utf8");
   }
 
   /** Build a provider + config, resolving the API key from the environment. */
@@ -92,13 +92,11 @@ export class ServerContext {
   ): Promise<{ provider: AIProvider; config: ProviderConfig }> {
     const selection = await this.loadSelection();
     const id = providerId ?? selection.provider;
-    if (!PROVIDER_CATALOG[id]) throw new ConfigurationError(`Unknown AI provider: ${id}`);
     const spec = PROVIDER_CATALOG[id];
-    const apiKey = this.resolveKey(id);
+    if (!spec) throw new ConfigurationError(`Unknown AI provider: ${id}`);
+    const apiKey = resolveApiKeyFromEnv(id);
     if (spec.auth !== "none" && !apiKey) {
-      throw new ProviderError(
-        `No API key for ${spec.label}. Set ${PROVIDER_ENV_KEYS[id].join(" or ")} in the environment.`,
-      );
+      throw new ProviderError(`No API key for ${spec.label}. Set ${spec.envVars.join(" or ")} in the environment.`);
     }
     return {
       provider: this.factory.create(id),
@@ -109,5 +107,9 @@ export class ServerContext {
         baseUrl: resolveBaseUrlFromEnv(id),
       },
     };
+  }
+
+  private selectionPath(): string {
+    return path.join(this.root, SELECTION_FILE);
   }
 }

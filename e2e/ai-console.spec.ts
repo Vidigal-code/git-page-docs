@@ -17,12 +17,14 @@ test.describe("AI console", () => {
     await page.getByTestId("apikey-input").fill("sk-ant-secret-key");
     await page.getByTestId("save-key").click();
 
-    // The plaintext key must not be present in the persisted vault.
-    const vault = await page.evaluate(() => window.localStorage.getItem("gitpagedocs:vault"));
+    // The vault is session-scoped and encrypted: the plaintext key is not in it
+    // and nothing is persisted in localStorage.
+    const vault = await page.evaluate(() => window.sessionStorage.getItem("gitpagedocs:vault"));
     expect(vault).toBeTruthy();
     expect(vault).not.toContain("sk-ant-secret-key");
+    expect(await page.evaluate(() => window.localStorage.getItem("gitpagedocs:vault"))).toBeNull();
 
-    // Reload → vault persists → gate requires the password again.
+    // Reload → the session vault survives in this tab → gate requires the password again.
     await page.reload();
     await expect(page.getByTestId("password-input")).toBeVisible();
     await page.getByTestId("password-input").fill("wrong");

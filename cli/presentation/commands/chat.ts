@@ -1,13 +1,12 @@
 import readline from "node:readline";
 import { createDefaultFactory } from "@gitpagedocs/tools/ai";
-import { PROVIDER_CATALOG } from "@gitpagedocs/tools";
-import type { AIProvider, ProviderConfig } from "@gitpagedocs/tools/ports";
+import { PROVIDER_CATALOG, redactSecrets, toErrorMessage, type SessionSecret } from "@gitpagedocs/tools";
+import type { AIProvider, AiProviderId, ProviderConfig } from "@gitpagedocs/tools/ports";
 import { ChatSession } from "../../ai/core/chat-session";
-import { createStoredKeyUnlocker } from "../../ai/application/ai-credentials";
+import { purgeStoredKeys } from "../../ai/application/purge-stored-keys";
 import { resolveChatCredentials, type ResolvedChatCredentials } from "../../ai/application/resolve-chat-credentials";
 import { AiConfigFileRepository } from "../../ai/infrastructure/ai-config-file";
-import { AiKeyVault } from "../../ai/infrastructure/ai-key-vault";
-import { clackVaultPasswordPrompt } from "../../ai/presentation/vault-prompts";
+import { clackApiKeyPrompt } from "../../ai/presentation/api-key-prompt";
 import {
   ElapsedSpinner,
   accent,
@@ -66,6 +65,19 @@ async function readPipedStdin(): Promise<string> {
   return Buffer.concat(chunks).toString("utf-8").trim();
 }
 
+/** Where a chat turn is sent: the provider, its settings and the key of this run. */
+interface ChatConnection {
+  readonly provider: AIProvider;
+  /** Settings without the key; the key is revealed only while a request is sent. */
+  readonly config: ProviderConfig;
+  readonly apiKey?: SessionSecret;
+}
+
+/** The error text for the terminal, with the session key removed if a provider echoed it. */
+function describeTurnError(error: unknown, apiKey: SessionSecret | undefined): string {
+  return redactSecrets(toErrorMessage(error), [apiKey?.reveal()]);
+}
+
 /**
  * Streams one assistant turn to stdout. Cancellation is a scoped concern: the
  * caller owns the AbortController and the stream stops the moment it aborts
@@ -73,12 +85,12 @@ async function readPipedStdin(): Promise<string> {
  * the turn completed (false = aborted or errored).
  */
 async function streamTurn(
-  provider: AIProvider,
-  config: ProviderConfig,
+  connection: ChatConnection,
   session: ChatSession,
   userText: string,
   signal: AbortSignal,
 ): Promise<boolean> {
+  const { provider, config, apiKey } = connection;
   session.addUser(userText);
   const spinner = new ElapsedSpinner("Thinking");
   spinner.start();
@@ -87,7 +99,7 @@ async function streamTurn(
   try {
     for await (const delta of provider.stream(
       { messages: session.buildRequestMessages(), system: session.system, signal },
-      config,
+      { ...config, apiKey: apiKey?.reveal() },
     )) {
       if (!started) {
         spinner.stop();
@@ -111,7 +123,7 @@ async function streamTurn(
       session.addAssistant(full);
       return false;
     }
-    writeChrome(danger(`Error: ${error instanceof Error ? error.message : String(error)}`));
+    writeChrome(danger(`Error: ${describeTurnError(error, apiKey)}`));
     return false;
   } finally {
     spinner.stop();
@@ -119,17 +131,12 @@ async function streamTurn(
 }
 
 /** One-shot mode: a single question in, the answer out, then exit. */
-async function runOneShot(
-  provider: AIProvider,
-  config: ProviderConfig,
-  session: ChatSession,
-  question: string,
-): Promise<void> {
+async function runOneShot(connection: ChatConnection, session: ChatSession, question: string): Promise<void> {
   const controller = new AbortController();
   const onSigint = () => controller.abort();
   process.on("SIGINT", onSigint);
   try {
-    const ok = await streamTurn(provider, config, session, question, controller.signal);
+    const ok = await streamTurn(connection, session, question, controller.signal);
     if (!ok) process.exitCode = 1;
   } finally {
     process.off("SIGINT", onSigint);
@@ -137,11 +144,8 @@ async function runOneShot(
 }
 
 /** Interactive REPL: requires a TTY on both ends. */
-async function runRepl(
-  provider: AIProvider,
-  config: ProviderConfig,
-  session: ChatSession,
-): Promise<void> {
+async function runRepl(connection: ChatConnection, session: ChatSession): Promise<void> {
+  const { config } = connection;
   const spec = PROVIDER_CATALOG[config.providerId];
   writeChrome(`Chat — ${spec.label} · ${config.model}`);
   writeChrome("Commands: /clear reset · /help · /exit (or Ctrl+C twice)");
@@ -198,7 +202,7 @@ async function runRepl(
       continue;
     }
     generating = new AbortController();
-    await streamTurn(provider, config, session, input, generating.signal);
+    await streamTurn(connection, session, input, generating.signal);
     generating = null;
     rl.prompt();
   }
@@ -208,56 +212,25 @@ async function runRepl(
 
 function printSetupHelp(providerHint: string): void {
   writeChrome(danger("No AI credentials found."));
-  writeChrome(`Set an API key via environment variable (e.g. ${providerHint}) or run: gitpagedocs ai`);
+  writeChrome(`Set the API key in an environment variable (e.g. ${providerHint}) or run the command in a terminal to type it.`);
+  writeChrome("The key is used for the run only and is never saved.");
   writeChrome("Then: gitpagedocs chat \"your question\"  ·  or just: gitpagedocs chat");
 }
 
-/**
- * `gitpagedocs chat [question]` — interactive AI chat in the terminal.
- * Flags: --provider <id>, --model <id>, --system <prompt>.
- * One-shot when a question is given or stdin is piped; a REPL on a TTY.
- */
-export async function runChat(ctx: CommandContext): Promise<void> {
-  const flags = parseChatArgs(ctx.args);
-  const configRepo = new AiConfigFileRepository();
-  const creds: ResolvedChatCredentials | null = await resolveChatCredentials({
-    providerOverride: flags.provider,
-    modelOverride: flags.model,
-    configRepo,
-    // The stored key is sealed in the vault: the password is asked on every run
-    // (or read from GITPAGEDOCS_VAULT_PASSWORD when there is no terminal).
-    unlockStoredKey: createStoredKeyUnlocker({
-      configRepo,
-      vault: new AiKeyVault(),
-      prompt: process.stdin.isTTY ? clackVaultPasswordPrompt : undefined,
-      onInfo: (message) => writeChrome(danger(message)),
-    }),
-  });
+/** The first environment variable of the hinted provider, for the setup message. */
+function setupEnvVarHint(providerFlag: string | undefined): string {
+  const fallback = PROVIDER_CATALOG.openai.envVars[0];
+  const spec = providerFlag && providerFlag in PROVIDER_CATALOG ? PROVIDER_CATALOG[providerFlag as AiProviderId] : undefined;
+  return spec?.envVars[0] ?? fallback;
+}
 
-  if (!creds) {
-    const hintProvider = flags.provider ?? "openai";
-    const hint = PROVIDER_CATALOG[
-      (hintProvider in PROVIDER_CATALOG ? hintProvider : "openai") as keyof typeof PROVIDER_CATALOG
-    ].envVars[0] ?? "OPENAI_API_KEY";
-    printSetupHelp(hint);
-    process.exitCode = 1;
-    return;
-  }
-
-  const provider = createDefaultFactory().create(creds.providerId);
-  const config: ProviderConfig = {
-    providerId: creds.providerId,
-    model: creds.model,
-    apiKey: creds.apiKey,
-    baseUrl: creds.baseUrl,
-  };
+async function runChatSession(connection: ChatConnection, flags: ChatFlags): Promise<void> {
   const session = new ChatSession(flags.system ?? DEFAULT_CHAT_SYSTEM_PROMPT);
-
   const piped = await readPipedStdin();
   const oneShot = [flags.question, piped].filter(Boolean).join("\n\n").trim();
 
   if (oneShot) {
-    await runOneShot(provider, config, session, oneShot);
+    await runOneShot(connection, session, oneShot);
     return;
   }
 
@@ -268,5 +241,43 @@ export async function runChat(ctx: CommandContext): Promise<void> {
     return;
   }
 
-  await runRepl(provider, config, session);
+  await runRepl(connection, session);
+}
+
+/**
+ * `gitpagedocs chat [question]` — interactive AI chat in the terminal.
+ * Flags: --provider <id>, --model <id>, --system <prompt>.
+ * One-shot when a question is given or stdin is piped; a REPL on a TTY.
+ * The API key comes from the provider's environment variable or a masked
+ * prompt, stays sealed in memory for the run and is never written to disk.
+ */
+export async function runChat(ctx: CommandContext): Promise<void> {
+  const flags = parseChatArgs(ctx.args);
+  const configRepo = new AiConfigFileRepository();
+  await purgeStoredKeys(configRepo, writeChrome);
+
+  const creds: ResolvedChatCredentials | null = await resolveChatCredentials({
+    providerOverride: flags.provider,
+    modelOverride: flags.model,
+    configRepo,
+    apiKeyPrompt: process.stdin.isTTY ? clackApiKeyPrompt : undefined,
+  });
+
+  if (!creds) {
+    printSetupHelp(setupEnvVarHint(flags.provider));
+    process.exitCode = 1;
+    return;
+  }
+
+  const connection: ChatConnection = {
+    provider: createDefaultFactory().create(creds.providerId),
+    config: { providerId: creds.providerId, model: creds.model, baseUrl: creds.baseUrl },
+    apiKey: creds.apiKey,
+  };
+
+  try {
+    await runChatSession(connection, flags);
+  } finally {
+    creds.apiKey?.destroy();
+  }
 }

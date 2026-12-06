@@ -98,7 +98,7 @@ The docs ship an AI assistant in two surfaces: an in-docs **chat drawer** (the A
 - **Encrypted at rest** — your API key is sealed with AES-256-GCM behind a **local password** and is never stored in plaintext or logged.
 - **Inactivity auto-lock** — the chat drawer locks itself after `site.AiChatAutoLockSeconds` idle seconds (default 30, `0` disables): a centered countdown modal in your language lets you cancel or lock now, and unlocking asks for the password again.
 - **Resilient providers** — transient provider errors are retried (3 attempts) and a final failure is a plain message ending with "Try again!".
-- **AI documentation generation** — `gitpagedocs ai` scans chosen paths and writes multilingual markdown (pt/en/es); reusable via `.gitpagedocsconfig`, whose API key lives sealed in the encrypted `.gitpagedocsvault` (the vault password is asked on every run). `gitpagedocs chat` brings the same assistant to the terminal.
+- **AI documentation generation** — `gitpagedocs ai` scans chosen paths and writes multilingual markdown (pt/en/es); reusable via `.gitpagedocsconfig`, which stores settings only: the API key comes from the provider's environment variable or a masked prompt, lives in memory for that run and is never saved. `gitpagedocs chat` brings the same assistant to the terminal.
 
 ## MCP server
 

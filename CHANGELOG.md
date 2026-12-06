@@ -3,6 +3,17 @@
 All notable changes to Git Page Docs are documented here. Versions follow semver and count from the
 0.0.1 baseline below.
 
+## 0.0.34 - 2026-12-06 - Session-only AI keys
+
+- The CLI no longer writes an API key to disk. `gitpagedocs ai` and `gitpagedocs chat` read it from the provider's environment variable or from a masked prompt, keep it sealed in memory (AES-256-GCM under a random one-time key) for that run and destroy it when the command ends.
+- `.gitpagedocsconfig` stores settings only. A plaintext `apiKey`, the `apiKeyEncrypted` flag and the `.gitpagedocsvault` file written by earlier versions are erased automatically on the next `ai` or `chat` run, keeping the other settings; `GITPAGEDOCS_VAULT_PASSWORD` is no longer read.
+- The site keeps its password-encrypted key vault in the tab's `sessionStorage`, erased when the tab or the browser closes; a vault persisted in `localStorage` by earlier versions is deleted on load.
+- Google Gemini receives the key in the `x-goog-api-key` request header instead of the URL.
+- A key echoed by a provider is removed from CLI error messages and from MCP error results.
+- The MCP server reads provider keys from the catalog's environment variables, validates `.gitpagedocs-mcp.json` and reports the package version to clients.
+- `gitpagedocs chat --provider` accepts every catalog provider id, and `CLAUDE_API_KEY` is accepted next to `ANTHROPIC_API_KEY` everywhere.
+- Update packages and documentation to 0.0.34 while preserving earlier documentation versions.
+
 ## 0.0.33 - 2026-11-29 - Unified layout configuration
 
 - Consolidate the official layout catalog, shared defaults, theme definitions and fallback IDs in `gitpagelayouts/config.json`.

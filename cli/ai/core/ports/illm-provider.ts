@@ -4,6 +4,8 @@
  * Isolates the AI logic from the specific LLM providers (OpenAI, Claude, Ollama, etc.).
  */
 
+import type { SessionSecret } from '@gitpagedocs/tools';
+
 export interface ChatMessage {
     role: 'user' | 'assistant' | 'system';
     content: string;
@@ -11,7 +13,8 @@ export interface ChatMessage {
 }
 
 export interface ILLMProviderConfig {
-    apiKey?: string;
+    /** Sealed in memory; revealed only while a request is being sent. */
+    apiKey?: SessionSecret;
     baseUrl?: string;
     model?: string;
 }

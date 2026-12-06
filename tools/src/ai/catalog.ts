@@ -11,7 +11,7 @@ export type ProviderFamily =
   | "ollama"
   | "cohere";
 
-export type AuthStyle = "bearer" | "x-api-key" | "query-key" | "api-key-header" | "none";
+export type AuthStyle = "bearer" | "x-api-key" | "x-goog-api-key" | "api-key-header" | "none";
 
 export interface ProviderSpec {
   readonly id: AiProviderId;
@@ -59,7 +59,7 @@ export const PROVIDER_CATALOG: Readonly<Record<AiProviderId, ProviderSpec>> = {
   },
   anthropic: {
     id: "anthropic",
-    envVars: ["ANTHROPIC_API_KEY"],
+    envVars: ["ANTHROPIC_API_KEY", "CLAUDE_API_KEY"],
     label: "Anthropic",
     family: "anthropic",
     // Latest Claude API model IDs.
@@ -80,7 +80,7 @@ export const PROVIDER_CATALOG: Readonly<Record<AiProviderId, ProviderSpec>> = {
     family: "gemini",
     defaultModel: "gemini-2.5-flash",
     baseUrl: "https://generativelanguage.googleapis.com/v1beta/models",
-    auth: "query-key",
+    auth: "x-goog-api-key",
     capabilities: VISION_AUDIO,
     models: models(["gemini-2.5-flash", "2.5 Flash"], ["gemini-2.5-pro", "2.5 Pro"], ["gemini-2.0-flash", "2.0 Flash"]),
   },

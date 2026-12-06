@@ -39,15 +39,16 @@ test.describe("AI chat drawer", () => {
     await page.getByTestId("drawer-apikey-input").fill("sk-openai-drawer-secret");
     await page.getByTestId("drawer-save-key").click();
 
-    // The plaintext key must never appear in the persisted vault, and the
-    // legacy plaintext slot must be empty.
-    const vault = await page.evaluate(() => window.localStorage.getItem("gitpagedocs:vault"));
+    // The vault is session-scoped and encrypted: nothing about the key is
+    // persisted in localStorage, and the legacy plaintext slot must be empty.
+    const vault = await page.evaluate(() => window.sessionStorage.getItem("gitpagedocs:vault"));
     expect(vault).toBeTruthy();
     expect(vault).not.toContain("sk-openai-drawer-secret");
+    expect(await page.evaluate(() => window.localStorage.getItem("gitpagedocs:vault"))).toBeNull();
     const legacy = await page.evaluate(() => window.localStorage.getItem("gitpagedocs_ai_key"));
     expect(legacy).toBeFalsy();
 
-    // Reload → vault persists → reopening the drawer requires the password.
+    // Reload → the session vault survives in this tab → reopening the drawer requires the password.
     await page.reload();
     await openAiChat(page);
     await expect(page.getByTestId("drawer-password-input")).toBeVisible();

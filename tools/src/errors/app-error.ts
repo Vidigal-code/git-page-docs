@@ -82,3 +82,14 @@ export class CacheError extends AppError {
 export function isAppError(value: unknown): value is AppError {
   return value instanceof AppError;
 }
+
+/**
+ * The message of anything that was thrown: an Error's own message, a string as
+ * is, otherwise its JSON form (or its type name when it has none).
+ */
+export function toErrorMessage(thrown: unknown): string {
+  if (thrown instanceof Error) return thrown.message;
+  if (typeof thrown === "string") return thrown;
+  const serialized: string | undefined = JSON.stringify(thrown);
+  return serialized ?? typeof thrown;
+}

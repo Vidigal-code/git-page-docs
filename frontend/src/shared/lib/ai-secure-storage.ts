@@ -1,9 +1,10 @@
 /**
  * @file ai-secure-storage.ts
- * @description Password-encrypted storage for AI API keys, backed by the shared
- * @gitpagedocs/tools vault (AES-256-GCM via Web Crypto). This is the secure
- * replacement for the plaintext ai-storage.ts: keys live encrypted in
- * localStorage and are only decryptable with the local password.
+ * @description Session-scoped, password-encrypted storage for AI API keys,
+ * backed by the shared @gitpagedocs/tools vault (AES-256-GCM via Web Crypto).
+ * The vault lives in sessionStorage: it is erased when the tab or the browser
+ * closes, so a key is never left on the computer, and while the tab is open it
+ * is only decryptable with the local password.
  *
  * The chat UI wires this behind a password prompt (one unlock per session).
  */
@@ -11,25 +12,31 @@ import { WebCryptoService } from '@gitpagedocs/tools/crypto/web';
 import { EncryptedCredentialVault, WebStorageVaultStorage } from '@gitpagedocs/tools/security/web';
 import type { WebStorageLike } from '@gitpagedocs/tools/cache/web';
 
-function resolveStorage(injected?: WebStorageLike): WebStorageLike | null {
+const VAULT_STORAGE_KEY = 'gitpagedocs:vault';
+
+/** Earlier versions persisted the vault in localStorage; it must not outlive the session. */
+function removePersistedVault(): void {
+    window.localStorage.removeItem(VAULT_STORAGE_KEY);
+}
+
+function resolveSessionStorage(injected?: WebStorageLike): WebStorageLike | null {
     if (injected) return injected;
-    if (typeof window !== 'undefined' && window.localStorage) {
-        return window.localStorage as unknown as WebStorageLike;
-    }
-    return null;
+    if (typeof window === 'undefined') return null;
+    removePersistedVault();
+    return window.sessionStorage as unknown as WebStorageLike;
 }
 
 export class AiSecureStorage {
     private readonly vault: EncryptedCredentialVault | null;
 
     constructor(storage?: WebStorageLike) {
-        const backing = resolveStorage(storage);
+        const backing = resolveSessionStorage(storage);
         this.vault = backing
-            ? new EncryptedCredentialVault(new WebStorageVaultStorage(backing), new WebCryptoService())
+            ? new EncryptedCredentialVault(new WebStorageVaultStorage(backing, VAULT_STORAGE_KEY), new WebCryptoService())
             : null;
     }
 
-    /** True when a vault exists in storage (a password has been set). */
+    /** True when a vault exists in this session (a password has been set). */
     async isInitialized(): Promise<boolean> {
         return this.vault ? this.vault.isInitialized() : false;
     }
@@ -52,7 +59,7 @@ export class AiSecureStorage {
         return this.vault ? this.vault.getCredential(password, provider) : undefined;
     }
 
-    /** Remove a single provider's stored key from the vault (used by "Clear Data"). */
+    /** Remove a single provider's key from the vault (used by "Clear Data"). */
     async removeKey(password: string, provider: string): Promise<void> {
         if (this.vault) await this.vault.removeCredential(password, provider);
     }

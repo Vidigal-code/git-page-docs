@@ -15,9 +15,9 @@ import path from "node:path";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import type { AIProvider, AiProviderId, ProviderConfig, SearchMatch } from "@gitpagedocs/tools";
+import { PROVIDER_CATALOG, type AIProvider, type AiProviderId, type ProviderConfig, type SearchMatch } from "@gitpagedocs/tools";
 import { createServer } from "../src/server";
-import { ServerContext, PROVIDER_ENV_KEYS } from "../src/context";
+import { ServerContext } from "../src/context";
 
 const FAKE_MARK = "FAKE-DOC";
 
@@ -66,8 +66,8 @@ class FakeProviderContext extends ServerContext {
 }
 
 function stripProviderKeysFromEnv(): void {
-  for (const names of Object.values(PROVIDER_ENV_KEYS)) {
-    for (const name of names) delete process.env[name];
+  for (const spec of Object.values(PROVIDER_CATALOG)) {
+    for (const name of spec.envVars) delete process.env[name];
   }
 }
 

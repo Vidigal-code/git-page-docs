@@ -6,7 +6,7 @@ Git Page Docs is a **pnpm + turborepo monorepo** that turns a repository's `gitp
 
 - **frontend/** — Next.js 15 (App Router, React 19) documentation viewer, static-exported for GitHub Pages.
 - **cli/** — the published `@gitpagedocs/cli` npm package (`npm install -g @gitpagedocs/cli`): scaffolds the docs contract, generates docs with AI, configures Pages, and runs the MCP server.
-- **tools/** — `@gitpagedocs/tools`, the shared business-logic core: the 14-provider AI system, the encrypted credential vault, the config loader, caches, and the logger.
+- **tools/** — `@gitpagedocs/tools`, the shared business-logic core: the 14-provider AI system, session-only secrets and the browser's encrypted session vault, the config loader, caches, and the logger.
 - **mcp/** — `@gitpagedocs/mcp`, a Model Context Protocol server (20 tools + 7 resources).
 - **gitpagedocs/** — the user contract: `config.json`, versioned docs, and layouts.
 
@@ -20,7 +20,7 @@ Git Page Docs is a **pnpm + turborepo monorepo** that turns a repository's `gitp
 
 - Multilingual (`en`, `pt`, `es`) and version-aware routing (`/v/:version`)
 - 14-provider AI system (OpenAI, Anthropic, Gemini, Ollama, Mistral, DeepSeek, Cohere, Groq, xAI, and more) with streaming
-- AI API keys stored **encrypted at rest** (AES-256-GCM) behind a local password gate — never plaintext
+- AI API keys kept **only for the session**, encrypted (AES-256-GCM) — never saved on the computer, never plaintext
 - In-docs **AI chat drawer** plus a dedicated **`/ai` console**
 - 174-theme layout system (dark and light variants); local and GitHub Pages execution modes
 
