@@ -7,6 +7,7 @@ import {
   findEdgeElements,
   findNodeElements,
 } from "@/widgets/docs-shell/model/mmd-highlight";
+import { centerScroll, followElements, unionBox } from "@/widgets/docs-shell/model/mmd-follow";
 import { MMD_LABEL_KEYS, resolveMmdLabels } from "@/widgets/docs-shell/model/mmd-labels";
 import { INITIAL_SCALE, MAX_SCALE, MIN_SCALE, actionForKey, scrollAfterZoom, zoomScale } from "@/widgets/docs-shell/model/mmd-pan-zoom";
 import {
@@ -131,6 +132,46 @@ describe("scenario highlight", () => {
     expect(applyScenarioHighlight(diagram(), [step({ selectors: ["[[nope"] })], 0)).toEqual([]);
     expect(warn).toHaveBeenCalledWith('Diagram scenario: "[[nope" is not a valid selector.');
     warn.mockRestore();
+  });
+});
+
+describe("following the step being shown", () => {
+  const box = (left: number, top: number, width: number, height: number) => ({ left, top, width, height });
+
+  it("surrounds every part of the step", () => {
+    expect(unionBox([])).toBeUndefined();
+    expect(unionBox([box(10, 20, 30, 40), box(100, 5, 50, 10)])).toEqual(box(10, 5, 140, 55));
+  });
+
+  it("centers the step in the viewport and never scrolls before the start", () => {
+    expect(centerScroll({ x: 0, y: 0 }, { width: 400, height: 200 }, box(900, 500, 100, 40))).toEqual({ x: 750, y: 420 });
+    expect(centerScroll({ x: 300, y: 100 }, { width: 400, height: 200 }, box(-250, -90, 100, 40))).toEqual({ x: 0, y: 0 });
+  });
+
+  function viewportAt(scrollLeft: number, scrollTop: number) {
+    const viewport = document.createElement("div");
+    Object.defineProperties(viewport, { clientWidth: { value: 400 }, clientHeight: { value: 200 }, scrollLeft: { value: scrollLeft }, scrollTop: { value: scrollTop } });
+    viewport.getBoundingClientRect = () => new DOMRect(50, 100, 400, 200);
+    viewport.scrollTo = vi.fn() as unknown as typeof viewport.scrollTo;
+    return viewport;
+  }
+
+  it("scrolls the viewport to the parts of the current step", () => {
+    const viewport = viewportAt(20, 10);
+    const node = document.createElement("div");
+    node.getBoundingClientRect = () => new DOMRect(950, 600, 100, 40);
+
+    followElements(viewport, [node]);
+
+    expect(viewport.scrollTo).toHaveBeenCalledWith({ left: 770, top: 430, behavior: "smooth" });
+  });
+
+  it("returns to the start when no step is shown", () => {
+    const viewport = viewportAt(300, 120);
+
+    followElements(viewport, []);
+
+    expect(viewport.scrollTo).toHaveBeenCalledWith({ left: 0, top: 0, behavior: "smooth" });
   });
 });
 

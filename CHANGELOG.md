@@ -3,6 +3,13 @@
 All notable changes to Git Page Docs are documented here. Versions follow semver and count from the
 0.0.1 baseline below.
 
+## 0.0.40 - 2026-12-07 - Diagram follows the scenario, plain toolbar and wheel scrolling over code blocks
+
+- Mermaid container: the viewport scrolls to the step of the scenario being shown, on every step and during playback, and returns to the start on restart; with reduced motion it moves at once.
+- Mermaid container: every toolbar button is in one group on one side, with nothing drawn around the row; links in the row keep the height of the buttons on touch screens.
+- Fix: the mouse wheel scrolls the page again with the pointer over a code block or a diagram in a Markdown page, and over a Mermaid viewport that cannot scroll further.
+- Update packages and documentation to 0.0.40 while preserving earlier documentation versions.
+
 ## 0.0.39 - 2026-12-07 - Scrollable diagrams, one row of controls and diagrams in Markdown
 
 - Mermaid container: the diagram is drawn at its own size inside a viewport that is always as wide as the container and scrolls in both directions, with scrollbars in the colors of the active theme. It no longer leaves the container or shrinks it. Zoom keeps the point under the pointer in place; drag, the arrow keys and touch scroll it.

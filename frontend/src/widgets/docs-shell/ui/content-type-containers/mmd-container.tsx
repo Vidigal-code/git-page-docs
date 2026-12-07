@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { FiCheck } from "@react-icons/all-files/fi/FiCheck";
 import { FiCode } from "@react-icons/all-files/fi/FiCode";
 import { FiCopy } from "@react-icons/all-files/fi/FiCopy";
@@ -72,6 +72,7 @@ function useCopyFeedback(): { state: "idle" | "copied" | "error"; copy: (text: s
 function MmdDiagram({ document, title, labels, isDarkMode, themeKey, frameActions }: Readonly<MmdDiagramProps>) {
   const diagram = useMmdDiagram(document.source, { isDarkMode, themeKey });
   const panZoom = usePanZoom();
+  const hintId = useId();
   const copyFeedback = useCopyFeedback();
   const [sourceVisible, setSourceVisible] = useState(false);
   const [scenarioId, setScenarioId] = useState(document.scenarios[0]?.id);
@@ -113,17 +114,17 @@ function MmdDiagram({ document, title, labels, isDarkMode, themeKey, frameAction
       scenario={scenario}
       playback={document.playback}
       svg={diagram.svg}
+      viewportRef={panZoom.viewportRef}
       labels={labels}
       onScenarioChange={setScenarioId}
     />}
     {/* The viewport is an application region: it scrolls in both directions and takes the pointer and keyboard to move and zoom the diagram. */}
-    {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
     <div
       ref={panZoom.viewportRef}
       className={styles.viewport}
       role="application"
       aria-label={title}
-      aria-description={labels.viewportHint}
+      aria-describedby={hintId}
       title={labels.viewportHint}
       tabIndex={0}
       data-testid="mmd-viewport"
@@ -131,6 +132,7 @@ function MmdDiagram({ document, title, labels, isDarkMode, themeKey, frameAction
       {...panZoom.handlers}
     >
       <div ref={diagram.canvasRef} className={styles.canvas} style={canvasSize} />
+      <span id={hintId} className={shellStyles.visuallyHidden}>{labels.viewportHint}</span>
       {diagram.status === "loading" && <output className={styles.status}>{labels.loading}</output>}
       {diagram.status === "error" && <p className={styles.status} role="alert">{labels.renderError}</p>}
     </div>

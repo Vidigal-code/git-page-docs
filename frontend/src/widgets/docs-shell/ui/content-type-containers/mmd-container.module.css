@@ -15,7 +15,7 @@
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb, var(--card-border)) var(--scrollbar-track, transparent);
   /* Buttons shrink with the row before it has to scroll. */
-  --mmd-action-size: clamp(28px, calc((100cqw - 7rem) / 9), 36px);
+  --mmd-action-size: clamp(28px, calc((100cqw - 6.5rem) / 9), 36px);
 }
 
 .group,
@@ -36,12 +36,21 @@
 .toolbar :is(button, a),
 .transport :is(button, a) {
   --document-action-size: var(--mmd-action-size);
+  width: var(--mmd-action-size);
+  height: var(--mmd-action-size);
 }
 
 /* Frame actions leave the corner of the card and line up with the other buttons. */
 .group .frameActions > * {
   position: static;
   flex: 0 0 auto;
+}
+
+/* Touch screens enlarge buttons; links in the row follow them so every action stays aligned. */
+@media (pointer: coarse) {
+  .toolbar :is(button, a) {
+    min-height: 44px;
+  }
 }
 
 .toolbar :is(button):disabled,
@@ -63,11 +72,16 @@
 }
 
 .toolbar {
-  justify-content: space-between;
-  padding: 0.5rem;
-  border: 1px solid var(--card-border);
-  border-radius: 0.5rem;
-  background: var(--background);
+  justify-content: flex-end;
+  /* Room for the focus ring of the buttons inside the scrolling row. */
+  padding: 3px;
+}
+
+/* When the row has to scroll, it starts from its first button. */
+@container (max-width: 22rem) {
+  .toolbar {
+    justify-content: flex-start;
+  }
 }
 
 .zoomLevel {
@@ -223,7 +237,6 @@
   min-height: 9rem;
   max-height: min(75vh, 48rem);
   overflow: auto;
-  overscroll-behavior: contain;
   /* Scrollbars in the colors of the active theme. */
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb, var(--card-border)) var(--scrollbar-track, transparent);
@@ -361,10 +374,6 @@
   .controls {
     gap: 0.25rem;
     --mmd-action-size: clamp(24px, calc((100cqw - 3rem) / 9), 36px);
-  }
-
-  .toolbar {
-    padding: 0.25rem;
   }
 
   .group,

@@ -32,7 +32,9 @@ test("a plain diagram renders, zooms, moves and shows its source", async ({ page
   const width = async () => (await canvas.boundingBox())?.width ?? 0;
   const natural = await width();
   await main.getByRole("button", { name: "Zoom in", exact: true }).click();
-  await expect(main.getByText("125%", { exact: true })).toBeVisible();
+  // The figure gives its place to the buttons on narrow screens; its value is still there.
+  const zoomLevel = main.getByTestId("mmd-toolbar").locator("output").first();
+  await expect(zoomLevel).toHaveText("125%");
   await expect.poll(width).toBeCloseTo(natural * 1.25, 0);
 
   // Larger than its viewport, the diagram scrolls inside it in both directions.
@@ -48,7 +50,7 @@ test("a plain diagram renders, zooms, moves and shows its source", async ({ page
   await expect.poll(async () => (await scrollable()).left).toBeGreaterThan(0);
   await expect.poll(async () => (await scrollable()).top).toBeGreaterThan(0);
   await page.keyboard.press("0");
-  await expect(main.getByText("100%", { exact: true })).toBeVisible();
+  await expect(zoomLevel).toHaveText("100%");
   await expect.poll(width).toBeCloseTo(natural, 0);
 
   await main.getByRole("button", { name: "Show source", exact: true }).click();
@@ -138,6 +140,31 @@ test("the diagram uses the colors of the active layout", async ({ page }) => {
   expect(nodeFill).toBe(expected);
 });
 
+test("the viewport follows the step of the scenario", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  const { main, viewport } = await openDiagram(page, 71);
+  const next = main.getByRole("region", { name: "Scenario" }).getByRole("button", { name: "Next step", exact: true });
+  /** How far the middle of the current step is from the middle of the viewport, as a share of its size. */
+  const offCenter = () => viewport.evaluate((element) => {
+    const frame = element.getBoundingClientRect();
+    const current = [...element.querySelectorAll("[data-mmd-current]")].map((part) => part.getBoundingClientRect());
+    if (current.length === 0) return null;
+    const left = Math.min(...current.map((rect) => rect.left));
+    const right = Math.max(...current.map((rect) => rect.right));
+    return Math.abs((left + right) / 2 - (frame.left + frame.width / 2)) / frame.width;
+  });
+  const scrollLeft = () => viewport.evaluate((element) => element.scrollLeft);
+
+  // The diagram is wider than a phone: later steps are outside the viewport until it follows them.
+  expect(await viewport.evaluate((element) => element.scrollWidth > element.clientWidth * 2)).toBe(true);
+  for (let step = 0; step < 6; step += 1) await next.click();
+  await expect.poll(scrollLeft).toBeGreaterThan(200);
+  await expect.poll(async () => (await offCenter()) ?? 1).toBeLessThan(0.35);
+
+  await main.getByRole("region", { name: "Scenario" }).getByRole("button", { name: "Restart", exact: true }).click();
+  await expect.poll(scrollLeft).toBe(0);
+});
+
 for (const routeId of [70, 71, 72, 73]) {
   test(`diagram ${routeId} stays inside its container, with every toolbar button on one row`, async ({ page }) => {
     const { main, viewport } = await openDiagram(page, routeId);
@@ -162,6 +189,9 @@ for (const routeId of [70, 71, 72, 73]) {
     expect(boxes).toHaveLength(9);
     for (const item of boxes) expect(Math.abs(item.top - boxes[0].top)).toBeLessThanOrEqual(1);
     for (let index = 1; index < boxes.length; index += 1) expect(boxes[index].left).toBeGreaterThanOrEqual(boxes[index - 1].right);
+    // One group on one side, with nothing drawn around the row.
+    for (let index = 1; index < boxes.length; index += 1) expect(boxes[index].left - boxes[index - 1].right).toBeLessThan(80);
+    expect(await toolbar.evaluate((element) => getComputedStyle(element).borderTopWidth)).toBe("0px");
     await expect(toolbar.getByTestId("standalone-link")).toHaveCount(1);
   });
 }
@@ -177,4 +207,17 @@ test("a diagram written in a Markdown page is drawn inside the page width", asyn
   });
   expect(fits).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
+
+test("the wheel scrolls the page once the diagram cannot scroll further", async ({ page, isMobile }) => {
+  test.skip(isMobile, "wheel scrolling is a pointer-device behavior");
+  await page.setViewportSize({ width: 1280, height: 600 });
+  const { viewport } = await openDiagram(page, 71);
+  await viewport.evaluate((element) => element.scrollIntoView({ block: "center" }));
+  const box = await viewport.boundingBox();
+  if (!box) throw new Error("the viewport must be laid out");
+  const before = await page.evaluate(() => window.scrollY);
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  for (let turn = 0; turn < 6; turn += 1) await page.mouse.wheel(0, 300);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before);
 });

@@ -133,6 +133,8 @@ export function useBuildDocsControlsConfig({
     [currentPage, site, language],
   );
 
+  const updateDate = resolveUpdateDate(data, language);
+
   return useMemo(
     () => ({
       fallbackProjectLink: trimToUndefined(data.activeVersion?.projectLink) || trimToUndefined(site.projectLink),
@@ -165,7 +167,7 @@ export function useBuildDocsControlsConfig({
       previewIconImgWidth: coerceIconSize(site.IconPreviewProjectLinkImgWidth),
       previewIconImgHeight: coerceIconSize(site.IconPreviewProjectLinkImgHeight),
       showInfoButton: Boolean(trimToUndefined(data.activeVersion?.updateDate)),
-      updateDate: resolveUpdateDate(data, language),
+      updateDate,
       lastUpdateLabel: getLabel(site, language, { key: "lastUpdateVersionLabel", fallback: "Last update version" }),
       useReactInfoIcon: Boolean(site.IconInfoHeaderMenuReactIcones),
       infoIconTag: site.IconInfoHeaderMenuReactIconesTag || DEFAULT_ICON_TAGS.info,
@@ -269,6 +271,7 @@ export function useBuildDocsControlsConfig({
       data.availableVersions,
       data.availableLanguages,
       data.layoutsConfig.layouts,
+      updateDate,
       site,
       language,
       mode,

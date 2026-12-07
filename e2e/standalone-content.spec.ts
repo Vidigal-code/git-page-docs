@@ -43,12 +43,13 @@ test("the fullscreen button stays beside the new link", async ({ page }) => {
   await page.goto("/?menu=en&id=5");
   const main = page.getByRole("main");
   await expect(main.getByTestId("standalone-link").first()).toBeVisible({ timeout: 30_000 });
-  const fullscreen = main.locator('[data-testid="standalone-link"] + button').first();
+  const fullscreen = main.locator("button[aria-controls]").first();
   await expect(fullscreen).toBeVisible();
   const [linkBox, buttonBox] = await Promise.all([main.getByTestId("standalone-link").first().boundingBox(), fullscreen.boundingBox()]);
+  if (!linkBox || !buttonBox) throw new Error("both actions must be laid out");
   // Side by side on the same row, without covering each other.
-  expect(Math.abs((linkBox?.y ?? 0) - (buttonBox?.y ?? -100))).toBeLessThan(2);
-  expect((linkBox?.x ?? 0) + (linkBox?.width ?? 0)).toBeLessThanOrEqual(buttonBox?.x ?? 0);
+  expect(Math.abs(linkBox.y - buttonBox.y)).toBeLessThan(2);
+  expect(linkBox.x + linkBox.width).toBeLessThanOrEqual(buttonBox.x);
 });
 
 test("a page without the requested content says so", async ({ page }) => {

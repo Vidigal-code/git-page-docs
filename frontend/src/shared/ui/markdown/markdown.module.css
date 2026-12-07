@@ -132,7 +132,8 @@
   color: var(--markdown-code-text, var(--text));
   font-size: 85%;
   line-height: 1.45;
-  overscroll-behavior: contain;
+  /* Sideways scrolling stays inside; the wheel still scrolls the page when the pointer is over this block. */
+  overscroll-behavior-x: contain;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
@@ -155,7 +156,8 @@
 .content [data-markdown-diagram-image] {
   max-width: 100%;
   overflow: auto;
-  overscroll-behavior: contain;
+  /* Sideways scrolling stays inside; the wheel still scrolls the page when the pointer is over this block. */
+  overscroll-behavior-x: contain;
 }
 
 .content [data-markdown-diagram-image]:empty {

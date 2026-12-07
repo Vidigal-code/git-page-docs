@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, type RefObject } from "react";
 import { FiPause } from "@react-icons/all-files/fi/FiPause";
 import { FiPlay } from "@react-icons/all-files/fi/FiPlay";
 import { FiRotateCcw } from "@react-icons/all-files/fi/FiRotateCcw";
@@ -8,6 +8,7 @@ import { FiSkipBack } from "@react-icons/all-files/fi/FiSkipBack";
 import { FiSkipForward } from "@react-icons/all-files/fi/FiSkipForward";
 import type { MermaidPlayback, MermaidScenario } from "@/entities/docs";
 import { NativeSelect } from "@/shared/ui/native-select/native-select";
+import { followElements } from "../../model/mmd-follow";
 import { applyScenarioHighlight, clearScenarioHighlight } from "../../model/mmd-highlight";
 import type { MmdLabels } from "../../model/mmd-labels";
 import { BEFORE_FIRST_STEP, useScenarioPlayer } from "../../model/mmd-scenario-player";
@@ -22,6 +23,8 @@ interface MmdScenarioControlsProps {
   scenario: MermaidScenario;
   playback: MermaidPlayback;
   svg: SVGSVGElement | null;
+  /** The scrolling viewport of the diagram: it follows the step being shown. */
+  viewportRef: RefObject<HTMLElement | null>;
   labels: MmdLabels;
   onScenarioChange: (scenarioId: string) => void;
 }
@@ -32,7 +35,7 @@ function outcomeLabel(scenario: MermaidScenario, labels: MmdLabels): string | un
 }
 
 /** Scenario picker and player: play, pause, step, restart and speed, with the text of the current step. */
-export function MmdScenarioControls({ scenarios, scenario, playback, svg, labels, onScenarioChange }: Readonly<MmdScenarioControlsProps>) {
+export function MmdScenarioControls({ scenarios, scenario, playback, svg, viewportRef, labels, onScenarioChange }: Readonly<MmdScenarioControlsProps>) {
   const { state, dispatch } = useScenarioPlayer(scenario, playback);
   const stepCount = scenario.steps.length;
   const started = state.stepIndex > BEFORE_FIRST_STEP;
@@ -41,13 +44,14 @@ export function MmdScenarioControls({ scenarios, scenario, playback, svg, labels
 
   useEffect(() => {
     if (!svg) return undefined;
-    applyScenarioHighlight(svg, scenario.steps, state.stepIndex);
+    const current = applyScenarioHighlight(svg, scenario.steps, state.stepIndex);
     svg.toggleAttribute(WALKING_ATTRIBUTE, state.stepIndex > BEFORE_FIRST_STEP);
+    if (viewportRef.current) followElements(viewportRef.current, current);
     return () => {
       clearScenarioHighlight(svg);
       svg.removeAttribute(WALKING_ATTRIBUTE);
     };
-  }, [svg, scenario, state.stepIndex]);
+  }, [svg, scenario, state.stepIndex, viewportRef]);
 
   const playLabel = state.playing ? labels.pause : labels.play;
   return (

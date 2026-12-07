@@ -43,3 +43,21 @@ test("diagrams remain available in focus and fullscreen while downloads keep the
   await expect(fullscreen.locator("svg").filter({ has: diagramTitle })).toBeVisible();
   await fullscreen.screenshot({ path: test.info().outputPath("mermaid-fullscreen.png") });
 });
+
+test("the wheel scrolls the page with the pointer over a code block or a diagram", async ({ page, isMobile }) => {
+  test.skip(isMobile, "wheel scrolling is a pointer-device behavior");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/?menu=en&id=45");
+  const main = page.getByRole("main");
+  for (const selector of ["pre", "[data-markdown-diagram-image]"]) {
+    const block = main.locator(selector).first();
+    await expect(block).toBeVisible({ timeout: 30_000 });
+    await block.evaluate((element) => element.scrollIntoView({ block: "center" }));
+    const box = await block.boundingBox();
+    if (!box) throw new Error(`${selector} must be laid out`);
+    const before = await page.evaluate(() => window.scrollY);
+    await page.mouse.move(box.x + box.width / 2, box.y + Math.min(box.height / 2, 60));
+    await page.mouse.wheel(0, 300);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before + 100);
+  }
+});
