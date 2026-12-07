@@ -153,6 +153,8 @@ export interface ContentTypeRouteConfig {
   /** routesAudio: AudioRouteConfig. routesMd/html/video: PageRouteAudioConfig (background music). Discriminate by "tracks" vs "pathAudio". */
   audio?: AudioRouteConfig | PageRouteAudioConfig;
   fullscreenEnabled?: boolean;
+  /** For routesMmd: when true, the reader can edit the diagram in the page, build a new one and download it. Nothing is saved to the site. */
+  editable?: boolean;
   /** CSS value (e.g. "16px", "1rem"). When empty, uses default. Controls container margin-top. */
   marginTop?: string;
   /** CSS value (e.g. "16px", "1rem"). When empty, uses default. Controls container margin-bottom. */

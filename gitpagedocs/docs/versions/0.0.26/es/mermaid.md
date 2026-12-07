@@ -121,6 +121,23 @@ Abre **Diagramas** en el menú:
 - `mermaid-config.js`: un pipeline de entrega escrito en la propia configuración, reproducido en bucle.
 - `mermaid-config.ts`: un flujo de acceso tipado con subgrafos, que usa `mermaid-login.mmd`.
 
+## Editar un diagrama en la página
+
+Define `editable` como `true` en una ruta de `routesMmd` para permitir que el lector edite el diagrama. El contenedor muestra entonces un botón de edición, que abre el editor encima del diagrama:
+
+```json
+{ "id": 70, "path": { "es": "docs/flujo.mmd" }, "editable": true }
+```
+
+- **Dirección**: de arriba abajo, de izquierda a derecha, de abajo arriba o de derecha a izquierda.
+- **Bloques**: añade, renombra y quita bloques y elige su forma: rectángulo, rectángulo redondeado, inicio o fin, decisión, círculo, base de datos, subproceso, preparación y entrada o salida.
+- **Conexiones**: une dos bloques con una flecha, una línea sin flecha, una flecha punteada o una flecha gruesa, con un texto opcional.
+- **Grupos**: crea grupos con nombre y coloca bloques en ellos.
+- **Código fuente**: el texto Mermaid siempre es editable, en cualquier tipo de diagrama. El editor visual cubre diagramas de flujo hechos de bloques, conexiones y grupos; para lo demás, edita el código fuente.
+- **Nuevo diagrama** empieza un diagrama de flujo con un bloque, y **Restaurar el original** vuelve al diagrama publicado.
+
+El diagrama se dibuja de nuevo con cada cambio, y los botones de copiar y descargar usan la versión editada: un diagrama creado en la página se guarda como un archivo `.mmd` listo para una ruta. Nada se escribe en el sitio: la edición vive en la página hasta que se recarga. Sin `editable`, el diagrama es de solo lectura.
+
 ## Teclado y puntero
 
 Arrastra para mover el diagrama. Amplía con los botones o con Ctrl + desplazamiento (⌘ en macOS). Con el diagrama enfocado, las flechas lo mueven, `+` y `-` amplían y reducen, y `0` restablece la vista.

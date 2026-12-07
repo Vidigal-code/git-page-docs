@@ -32,8 +32,7 @@ test("a plain diagram renders, zooms, moves and shows its source", async ({ page
   const width = async () => (await canvas.boundingBox())?.width ?? 0;
   const natural = await width();
   await main.getByRole("button", { name: "Zoom in", exact: true }).click();
-  // The figure gives its place to the buttons on narrow screens; its value is still there.
-  const zoomLevel = main.getByTestId("mmd-toolbar").locator("output").first();
+  const zoomLevel = main.getByTestId("mmd-zoom").locator("output");
   await expect(zoomLevel).toHaveText("125%");
   await expect.poll(width).toBeCloseTo(natural * 1.25, 0);
 
@@ -180,19 +179,34 @@ for (const routeId of [70, 71, 72, 73]) {
     expect(box.overflow).toBe("auto");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 
-    // Zoom, source, copy, downloads, open on its own and fullscreen: side by side, none over another.
+    // Edit, source, copy, downloads, open on its own and fullscreen: side by side, none over another.
     const toolbar = main.getByTestId("mmd-toolbar");
     const boxes = await toolbar.locator("button, a").evaluateAll((elements) => elements.map((element) => {
       const { top, left, right, height } = element.getBoundingClientRect();
       return { top, left, right, height };
     }));
-    expect(boxes).toHaveLength(9);
+    expect(boxes).toHaveLength(7);
     for (const item of boxes) expect(Math.abs(item.top - boxes[0].top)).toBeLessThanOrEqual(1);
     for (let index = 1; index < boxes.length; index += 1) expect(boxes[index].left).toBeGreaterThanOrEqual(boxes[index - 1].right);
     // One group on one side, with nothing drawn around the row.
     for (let index = 1; index < boxes.length; index += 1) expect(boxes[index].left - boxes[index - 1].right).toBeLessThan(80);
     expect(await toolbar.evaluate((element) => getComputedStyle(element).borderTopWidth)).toBe("0px");
     await expect(toolbar.getByTestId("standalone-link")).toHaveCount(1);
+
+    // Both magnifiers, the reset button and the percentage are inside the diagram area, on one row.
+    const zoom = main.getByTestId("mmd-zoom");
+    await expect(zoom.getByRole("button")).toHaveCount(3);
+    await expect(zoom.locator("output")).toHaveText("100%");
+    const inside = await zoom.evaluate((bar, area) => {
+      const frame = (area as Element).getBoundingClientRect();
+      const own = bar.getBoundingClientRect();
+      const tops = [...bar.children].map((child) => { const rect = child.getBoundingClientRect(); return rect.top + rect.height / 2; });
+      return {
+        contained: own.left >= frame.left && own.right <= frame.right && own.top >= frame.top && own.bottom <= frame.bottom,
+        aligned: Math.max(...tops) - Math.min(...tops) <= 1,
+      };
+    }, await viewport.elementHandle());
+    expect(inside).toEqual({ contained: true, aligned: true });
   });
 }
 
@@ -220,4 +234,62 @@ test("the wheel scrolls the page once the diagram cannot scroll further", async 
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   for (let turn = 0; turn < 6; turn += 1) await page.mouse.wheel(0, 300);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before);
+});
+
+test("an editable diagram is changed, rebuilt from nothing and downloaded", async ({ page }) => {
+  const { main, viewport } = await openDiagram(page, PLAIN_ROUTE);
+  await main.getByRole("button", { name: "Edit diagram", exact: true }).click();
+  const editor = main.getByTestId("mmd-editor");
+  await expect(editor.getByRole("textbox", { name: "Text: write", exact: true })).toHaveValue("Write Markdown, HTML and diagrams");
+
+  // The diagram is drawn again as its blocks change.
+  await editor.getByRole("textbox", { name: "Text: write", exact: true }).fill("Draft the pages");
+  await expect(viewport.locator("g.node").filter({ hasText: "Draft the pages" })).toBeVisible();
+
+  // A new diagram: three blocks, two connections, one decision and one group.
+  await editor.getByRole("button", { name: "New diagram", exact: true }).click();
+  await expect(viewport.locator("g.node")).toHaveCount(1);
+  await editor.getByRole("textbox", { name: "Text: step1", exact: true }).fill("Start");
+  await editor.getByRole("combobox", { name: "Shape: step1", exact: true }).selectOption("stadium");
+  await editor.getByRole("button", { name: "Add block", exact: true }).click();
+  await editor.getByRole("textbox", { name: "Text: step2", exact: true }).fill("Ready?");
+  await editor.getByRole("combobox", { name: "Shape: step2", exact: true }).selectOption("decision");
+  await editor.getByRole("button", { name: "Add connection", exact: true }).click();
+  await editor.getByRole("button", { name: "Add block", exact: true }).click();
+  await editor.getByRole("textbox", { name: "Text: step3", exact: true }).fill("Ship");
+  await editor.getByRole("button", { name: "Add connection", exact: true }).click();
+  await editor.getByRole("textbox", { name: "Text: 2", exact: true }).fill("yes");
+  await editor.getByRole("button", { name: "Add group", exact: true }).click();
+  await editor.getByRole("combobox", { name: "Group: step3", exact: true }).selectOption("group1");
+  await editor.getByRole("combobox", { name: "Direction", exact: true }).selectOption("LR");
+
+  await expect(viewport).toHaveAttribute("data-status", "ready");
+  await expect(viewport.locator("g.node")).toHaveCount(3);
+  await expect(viewport.locator("g.cluster")).toHaveCount(1);
+  await expect(viewport.locator("svg")).toContainText("yes");
+  await expect(main.getByRole("alert")).toHaveCount(0);
+
+  const downloadPromise = page.waitForEvent("download");
+  await main.getByRole("button", { name: "Download .mmd", exact: true }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("mermaid.mmd");
+  const stream = await download.createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(chunk as Buffer);
+  expect(Buffer.concat(chunks).toString("utf8")).toBe([
+    "flowchart LR",
+    '  subgraph group1["New group"]',
+    '    step3["Ship"]',
+    "  end",
+    '  step1(["Start"])',
+    '  step2{"Ready?"}',
+    "  step1 --> step2",
+    '  step2 -->|"yes"| step3',
+    "",
+  ].join("\n"));
+
+  // The editor never makes the page wider than the screen.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  await editor.getByRole("button", { name: "Restore the original", exact: true }).click();
+  await expect(viewport.locator("g.node")).toHaveCount(8);
 });

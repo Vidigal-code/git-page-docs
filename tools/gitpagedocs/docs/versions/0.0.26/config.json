@@ -2166,7 +2166,8 @@
       "fullscreenEnabled": true,
       "marginTop": "",
       "marginBottom": "",
-      "blockLink": true
+      "blockLink": true,
+      "editable": true
     },
     {
       "id": 71,
@@ -2196,7 +2197,8 @@
       "fullscreenEnabled": true,
       "marginTop": "",
       "marginBottom": "",
-      "blockLink": true
+      "blockLink": true,
+      "editable": true
     },
     {
       "id": 72,
@@ -2226,7 +2228,8 @@
       "fullscreenEnabled": true,
       "marginTop": "",
       "marginBottom": "",
-      "blockLink": true
+      "blockLink": true,
+      "editable": true
     },
     {
       "id": 73,
@@ -2256,7 +2259,8 @@
       "fullscreenEnabled": true,
       "marginTop": "",
       "marginBottom": "",
-      "blockLink": true
+      "blockLink": true,
+      "editable": true
     }
   ],
   "pages": [

@@ -203,7 +203,7 @@ function mermaidExamplePaths(versionId, file) {
 }
 
 function buildVersionMmdRoutes(versionId) {
-  return MERMAID_ROUTE_METAS.map((meta) => buildMmdRoute(meta, mermaidExamplePaths(versionId, meta.file)));
+  return MERMAID_ROUTE_METAS.map((meta) => buildMmdRoute(meta, mermaidExamplePaths(versionId, meta.file), { editable: true }));
 }
 
 function buildVersionMenus(versionId) {

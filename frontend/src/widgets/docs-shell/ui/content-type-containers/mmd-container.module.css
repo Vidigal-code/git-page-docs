@@ -15,7 +15,7 @@
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb, var(--card-border)) var(--scrollbar-track, transparent);
   /* Buttons shrink with the row before it has to scroll. */
-  --mmd-action-size: clamp(28px, calc((100cqw - 6.5rem) / 9), 36px);
+  --mmd-action-size: clamp(28px, calc((100cqw - 3rem) / 7), 36px);
 }
 
 .group,
@@ -34,7 +34,8 @@
 }
 
 .toolbar :is(button, a),
-.transport :is(button, a) {
+.transport :is(button, a),
+.zoomBar button {
   --document-action-size: var(--mmd-action-size);
   width: var(--mmd-action-size);
   height: var(--mmd-action-size);
@@ -51,6 +52,11 @@
   .toolbar :is(button, a) {
     min-height: 44px;
   }
+}
+
+.toolbar button[aria-pressed="true"] {
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .toolbar :is(button):disabled,
@@ -84,9 +90,41 @@
   }
 }
 
+/* Holds the viewport and the zoom controls drawn over its corner. */
+.stage {
+  position: relative;
+  min-width: 0;
+}
+
+.zoomBar {
+  position: absolute;
+  /* The top corner: in sight as soon as the diagram is, however tall it is. */
+  inset-inline-end: 0.75rem;
+  top: 0.75rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: calc(100% - 1.5rem);
+  padding: 0.25rem;
+  border: 1px solid var(--card-border);
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--card-background) 92%, transparent);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  --mmd-action-size: 32px;
+}
+
+/* Touch screens enlarge buttons; the bar keeps them square. */
+@media (pointer: coarse) {
+  .zoomBar button {
+    width: 44px;
+  }
+}
+
 .zoomLevel {
   min-width: 3rem;
   text-align: center;
+  font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
 }
@@ -234,15 +272,19 @@
   /* As wide as the container and no taller than fits on screen: a larger diagram scrolls in both directions. */
   width: 100%;
   min-width: 0;
-  min-height: 9rem;
+  /* Tall enough for the zoom controls to stay clear of a small diagram. */
+  min-height: 12rem;
   max-height: min(75vh, 48rem);
+  /* The diagram starts below the zoom controls, which never cover its first row. */
+  padding-top: 3.5rem;
   overflow: auto;
   /* Scrollbars in the colors of the active theme. */
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb, var(--card-border)) var(--scrollbar-track, transparent);
   border: 1px solid var(--card-border);
   border-radius: 0.5rem;
-  background: var(--card-background);
+  /* The page background of the active layout, like the scenario panel above it. */
+  background: var(--background);
   cursor: grab;
   user-select: none;
 }
@@ -373,7 +415,7 @@
   .toolbar,
   .controls {
     gap: 0.25rem;
-    --mmd-action-size: clamp(24px, calc((100cqw - 3rem) / 9), 36px);
+    --mmd-action-size: clamp(24px, calc((100cqw - 2rem) / 7), 36px);
   }
 
   .group,
@@ -382,18 +424,9 @@
     gap: 0.25rem;
   }
 
-  .zoomLevel {
-    display: none;
-  }
-
   .toolbar :is(button, a),
   .transport :is(button, a) {
     font-size: 1rem;
-  }
-
-  .field[data-grow] {
-    flex: 1 1 0;
-    min-width: 5rem;
   }
 
   /* The outcome keeps its color and its name for assistive technology; the word gives its place to the controls. */
@@ -405,9 +438,23 @@
     background: currentColor;
     text-indent: 2rem;
   }
+}
 
-  /* The speed keeps room for its figure beside the arrow. */
+/* Narrow rows: the scenario picker takes the first line; the player and the speed share the second. */
+@container (max-width: 32rem) {
+  .controls {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
+  .field[data-grow] {
+    flex: 1 1 0;
+    min-width: calc(100% - 2rem);
+    max-width: none;
+  }
+
   .field:not([data-grow]) {
-    flex: 0 0 4.5rem;
+    flex: 0 0 5.5rem;
+    margin-inline-start: auto;
   }
 }

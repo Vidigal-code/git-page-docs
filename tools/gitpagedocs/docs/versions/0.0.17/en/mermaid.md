@@ -121,6 +121,23 @@ Open **Diagrams** in the menu:
 - `mermaid-config.js`: a delivery pipeline written inline, played in a loop.
 - `mermaid-config.ts`: a typed sign-in flow with subgraphs, using `mermaid-login.mmd`.
 
+## Editing a diagram in the page
+
+Set `editable` to `true` in a route of `routesMmd` to let the reader edit its diagram. The container then shows an edit button that opens the editor above the diagram:
+
+```json
+{ "id": 70, "path": { "en": "docs/flow.mmd" }, "editable": true }
+```
+
+- **Direction**: top to bottom, left to right, bottom to top or right to left.
+- **Blocks**: add, rename and remove blocks, and choose their shape: rectangle, rounded rectangle, start or end, decision, circle, database, subprocess, preparation, and input or output.
+- **Connections**: connect two blocks with an arrow, a line without arrow, a dotted arrow or a thick arrow, with an optional text.
+- **Groups**: create named groups and place blocks in them.
+- **Source**: the Mermaid text is always editable, for every diagram type. The visual editor covers flowcharts made of blocks, connections and groups; for anything else, edit the source.
+- **New diagram** starts a flowchart from one block, and **Restore the original** returns to the published diagram.
+
+The diagram is drawn again as it changes, and the copy and download buttons use the edited version, so a diagram built in the page is saved as a `.mmd` file ready for a route. Nothing is written to the site: the edit lives in the page until it is reloaded. Without `editable`, the diagram is read-only.
+
 ## Keyboard and pointer
 
 Drag to move the diagram. Zoom with the buttons or with Ctrl + scroll (⌘ on macOS). With the diagram focused, the arrow keys move it, `+` and `-` zoom, and `0` resets the view.

@@ -119,7 +119,7 @@ export function buildPdfRoute(meta, pathPdf, options = {}) {
 
 /** A diagram route: `pathByLang` names a `.mmd` file or a scenario configuration per language. */
 export function buildMmdRoute(meta, pathByLang, options = {}) {
-  const { container, authorization, pagination } = options;
+  const { container, authorization, pagination, editable } = options;
   const route = {
     id: meta.id,
     title: meta.titles,
@@ -128,7 +128,7 @@ export function buildMmdRoute(meta, pathByLang, options = {}) {
     path: pathByLang,
     ...withDefaults(ROUTE_FRAME_DEFAULTS, options),
   };
-  return assignDefined(route, { container, authorization, pagination });
+  return assignDefined(route, { container, authorization, pagination, editable });
 }
 
 export function buildSourceViewerRoute(routeId, sourceViewerPath, titles, descriptions, options = {}) {

@@ -3,6 +3,14 @@
 All notable changes to Git Page Docs are documented here. Versions follow semver and count from the
 0.0.1 baseline below.
 
+## 0.0.41 - 2026-12-07 - Diagram editor, zoom inside the diagram area and responsive scenario controls
+
+- Mermaid container: with `editable: true` in a `routesMmd` route, an edit button opens an editor of the diagram. The reader changes the direction, adds, renames and removes blocks (nine shapes), connections (four line styles, with text) and groups, edits the Mermaid source of any diagram type, starts a new diagram or restores the original. The diagram is drawn again as it changes, and copy and download use the edited version, so a diagram built in the page is saved as a `.mmd` file. Nothing is written to the site.
+- Mermaid container: both magnifiers, the reset button and the percentage sit inside the diagram area, in its top corner, and the percentage is shown at every width.
+- Mermaid container: on narrow containers the scenario picker takes a line of its own, above the player and the speed, so its text is no longer cut.
+- The example diagram routes of the documentation are editable; the Mermaid guide (English, Portuguese and Spanish) and the README describe the editor.
+- Update packages and documentation to 0.0.41 while preserving earlier documentation versions.
+
 ## 0.0.40 - 2026-12-07 - Diagram follows the scenario, plain toolbar and wheel scrolling over code blocks
 
 - Mermaid container: the viewport scrolls to the step of the scenario being shown, on every step and during playback, and returns to the start on restart; with reduced motion it moves at once.

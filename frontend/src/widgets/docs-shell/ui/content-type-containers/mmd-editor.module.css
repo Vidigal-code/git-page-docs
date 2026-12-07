@@ -1,0 +1,262 @@
+/* Editor of a diagram: one column of sections that adapts to the width of the container, not of the screen. */
+.editor {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--card-border);
+  border-radius: 0.5rem;
+  background: var(--background);
+  /* Every control of the editor has the same height, so rows line up. */
+  --mmd-control-height: 2.75rem;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+
+.direction {
+  display: inline-flex;
+  flex: 1 1 14rem;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  max-width: 24rem;
+}
+
+.direction > span:first-child,
+.sourceField > span {
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.barActions {
+  display: inline-flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+}
+
+.sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.section {
+  min-width: 0;
+  margin: 0;
+  padding: 0.6rem 0.75rem 0.75rem;
+  border: 1px solid var(--card-border);
+  border-radius: 0.5rem;
+}
+
+.section > legend {
+  padding: 0 0.4rem;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* A long list scrolls inside its section, so the diagram stays close to what is being edited. */
+.rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  max-height: 17rem;
+  margin: 0;
+  /* Room for the focus ring of the controls inside the scrolling list. */
+  padding: 3px;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb, var(--card-border)) var(--scrollbar-track, transparent);
+}
+
+.rows:not(:empty) {
+  margin-bottom: 0.6rem;
+}
+
+.row {
+  display: grid;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.row[data-row="block"] {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1.2fr) auto;
+}
+
+.row[data-row="connection"] {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+}
+
+.row[data-row="group"] {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--mmd-control-height);
+}
+
+/* Selects keep their own height, which the other controls follow, and give more room to their text. */
+.row select,
+.direction select {
+  min-height: var(--mmd-control-height);
+  padding-inline-end: 2.25rem;
+}
+
+.input,
+.sourceInput {
+  padding-inline: 0.75rem;
+  border: 1px solid var(--card-border);
+  border-radius: 0.6rem;
+  background: var(--control-background, var(--background));
+  color: var(--text);
+  font: inherit;
+}
+
+.input::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.8;
+}
+
+.input:focus-visible,
+.sourceInput:focus-visible,
+.textButton:focus-visible,
+.iconButton:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.textButton,
+.iconButton {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  box-sizing: border-box;
+  height: var(--mmd-control-height);
+  padding: 0 0.85rem;
+  border: 1px solid var(--card-border);
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--card-background) 95%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.iconButton {
+  width: var(--mmd-control-height);
+  padding: 0;
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+}
+
+.textButton:hover:not(:disabled),
+.iconButton:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.textButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.notice {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-left: 3px solid var(--primary);
+  color: var(--text-secondary);
+}
+
+.sourceField {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.35rem;
+}
+
+.sourceInput {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 8rem;
+  padding-block: 0.6rem;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  white-space: pre;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb, var(--card-border)) var(--scrollbar-track, transparent);
+}
+
+/* Medium containers: the text of a row takes a line of its own above its options. */
+@container (max-width: 40rem) {
+  .row[data-row="block"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+
+  .row[data-row="block"] > .input {
+    grid-column: 1 / -1;
+  }
+
+  .row[data-row="connection"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+
+  /* From and to share the first line; the line and its text share the second, beside the remove button. */
+  .row[data-row="connection"] > :nth-child(2) {
+    grid-column: 2 / -1;
+  }
+
+  .row:is([data-row="block"], [data-row="connection"]) {
+    padding-bottom: 0.5rem;
+    border-bottom: 1px dashed var(--card-border);
+  }
+}
+
+/* Narrow containers: one control per line, with the remove button beside the last one; buttons of the bar share the row evenly. */
+@container (max-width: 26rem) {
+  .row:is([data-row="block"], [data-row="connection"]) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .row:is([data-row="block"], [data-row="connection"]) > :not(:nth-last-child(-n + 2)),
+  .row[data-row="connection"] > :nth-child(2) {
+    grid-column: 1 / -1;
+  }
+
+  .barActions {
+    flex: 1 1 100%;
+  }
+
+  .barActions > .textButton {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 0.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .direction {
+    max-width: none;
+  }
+}

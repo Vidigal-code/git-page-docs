@@ -178,3 +178,78 @@ it("lists the problems of the files and reports a diagram that is not available"
   renderContainer(undefined);
   expect(screen.getByText("The diagram is unavailable.")).toBeTruthy();
 });
+
+function renderEditable() {
+  return render(<MmdContainer {...FRAME} document={DOCUMENT} config={{ id: 71, editable: true }} />);
+}
+
+/** Source of the last diagram sent to be drawn. */
+function drawnSource(): string {
+  return renderer.render.mock.calls.at(-1)?.[0].source ?? "";
+}
+
+it("keeps the zoom controls inside the diagram area and offers no editor unless the route allows it", async () => {
+  renderContainer(DOCUMENT);
+  const viewport = await ready();
+
+  const zoom = screen.getByTestId("mmd-zoom");
+  expect(zoom.parentElement).toBe(viewport.parentElement);
+  expect(screen.getByTestId("mmd-toolbar").contains(screen.getByRole("button", { name: "Zoom in" }))).toBe(false);
+  expect(screen.queryByTestId("mmd-edit")).toBeNull();
+});
+
+it("edits the blocks and connections of the diagram and draws it again", async () => {
+  renderEditable();
+  await ready();
+
+  fireEvent.click(screen.getByRole("button", { name: "Edit diagram" }));
+  const editor = screen.getByTestId("mmd-editor");
+  expect(screen.getByRole("button", { name: "Close the editor" }).getAttribute("aria-pressed")).toBe("true");
+
+  fireEvent.change(screen.getByRole("textbox", { name: "Text: cart" }), { target: { value: "Shopping cart" } });
+  fireEvent.change(screen.getByRole("combobox", { name: "Shape: pay" }), { target: { value: "decision" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add block" }));
+  fireEvent.click(screen.getByRole("button", { name: "Add connection" }));
+  fireEvent.change(screen.getByRole("combobox", { name: "Line: 2" }), { target: { value: "dotted" } });
+  fireEvent.change(screen.getByRole("combobox", { name: "Direction" }), { target: { value: "TD" } });
+
+  const expected = 'flowchart TD\n  cart["Shopping cart"]\n  pay{"pay"}\n  step3["New block"]\n  cart --> pay\n  pay -.-> step3\n';
+  expect((editor.querySelector("textarea") as HTMLTextAreaElement).value).toBe(expected);
+  await waitFor(() => expect(drawnSource()).toBe(expected));
+
+  fireEvent.click(screen.getByRole("button", { name: "Remove: Shopping cart" }));
+  await waitFor(() => expect(drawnSource()).toBe('flowchart TD\n  pay{"pay"}\n  step3["New block"]\n  pay -.-> step3\n'));
+});
+
+it("starts a new diagram, downloads what was built and restores the original", async () => {
+  const blobs: Blob[] = [];
+  vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: (blob: Blob) => { blobs.push(blob); return "blob:test"; }, revokeObjectURL: () => undefined }));
+  renderEditable();
+  await ready();
+  fireEvent.click(screen.getByTestId("mmd-edit"));
+
+  fireEvent.click(screen.getByRole("button", { name: "New diagram" }));
+  fireEvent.click(screen.getByRole("button", { name: "Add group" }));
+  fireEvent.change(screen.getByRole("combobox", { name: "Group: step1" }), { target: { value: "group1" } });
+  const built = 'flowchart TD\n  subgraph group1["New group"]\n    step1["New block"]\n  end\n';
+  await waitFor(() => expect(drawnSource()).toBe(built));
+
+  fireEvent.click(screen.getByRole("button", { name: "Download .mmd" }));
+  expect(await blobs[0].text()).toBe(built);
+
+  fireEvent.click(screen.getByRole("button", { name: "Restore the original" }));
+  await waitFor(() => expect(drawnSource()).toBe(DOCUMENT.source));
+  vi.unstubAllGlobals();
+});
+
+it("leaves diagrams the visual editor does not cover to the source text", async () => {
+  render(<MmdContainer {...FRAME} document={{ ...DOCUMENT, source: "sequenceDiagram\n  A->>B: hi", scenarios: [] }} config={{ id: 71, editable: true }} />);
+  await ready();
+  fireEvent.click(screen.getByTestId("mmd-edit"));
+
+  expect(screen.getByText(/The visual editor covers flowcharts/)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Add block" })).toBeNull();
+  fireEvent.change(screen.getByRole("textbox", { name: "Source" }), { target: { value: "flowchart TD\n  a --> b" } });
+  expect(screen.getByRole("button", { name: "Add block" })).toBeTruthy();
+  await waitFor(() => expect(drawnSource()).toBe("flowchart TD\n  a --> b"));
+});

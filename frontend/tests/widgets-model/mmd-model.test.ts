@@ -219,7 +219,7 @@ describe("diagram theme", () => {
     expect(theme.theme).toBe("base");
     expect(theme.themeVariables).toMatchObject({
       darkMode: true, primaryColor: "#101820", primaryTextColor: "rgb(240, 240, 240)", primaryBorderColor: "#ff8800",
-      lineColor: "#aaaaaa", clusterBkg: "#000000", clusterBorder: "#333333",
+      lineColor: "#aaaaaa", clusterBkg: "#101820", edgeLabelBackground: "#000000", clusterBorder: "#333333",
     });
   });
 

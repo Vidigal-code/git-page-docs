@@ -53,8 +53,9 @@ export function resolveMermaidTheme(element: Element | null, isDarkMode: boolean
       lineColor: mutedText ?? text,
       textColor: text,
       titleColor: text,
-      edgeLabelBackground: surface,
-      clusterBkg: page ?? surface,
+      // Diagrams sit on the page background of the layout: groups are raised surfaces over it.
+      edgeLabelBackground: page ?? surface,
+      clusterBkg: surface,
       clusterBorder: border ?? accent,
       noteBkgColor: page ?? surface,
       noteTextColor: text,
