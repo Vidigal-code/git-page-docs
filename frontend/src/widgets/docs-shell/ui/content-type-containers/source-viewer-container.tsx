@@ -7,6 +7,7 @@ import { ContentContainerWrapper } from "./content-container-wrapper";
 import { ContentHeaderBlock } from "./content-header-block";
 import styles from "../../docs-shell.module.css";
 import type { StandaloneLink } from "../../model/standalone-view";
+import { StandaloneLinkButton } from "./standalone-link-button";
 
 interface SourceViewerContainerProps {
   config?: ContentTypeRouteConfig;
@@ -52,13 +53,13 @@ export function SourceViewerContainer({
       fullscreenExpandLabel=""
       marginTop={config?.marginTop}
       marginBottom={config?.marginBottom}
-      standaloneLink={standaloneLink}
     >
       <article className={styles.card}>
         <RepositorySourceBrowser
           initialRoute={resolveInitialRoute(sourceViewerPath)}
           labels={buildSourceViewerLabels(site.langmenu, language)}
           showSearchForm={false}
+          actions={standaloneLink && <StandaloneLinkButton link={standaloneLink} inline />}
           themeId={activeThemeId}
           themeMode={activeThemeMode ?? (isDarkMode ? "dark" : "light")}
         />

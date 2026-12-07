@@ -35,7 +35,8 @@ export function HighlightedMarkdown({ html, className, style, theme }: Readonly<
   useIsomorphicLayoutEffect(() => {
     const root = ref.current;
     if (root) return enhanceMarkdownDiagrams(root, mode);
-  }, [html, mode]);
+    // Drawn again when the layout changes: diagrams take its colors.
+  }, [html, mode, id]);
   useIsomorphicLayoutEffect(() => {
     const root = ref.current;
     if (!root?.querySelector("pre > code[class]")) return;

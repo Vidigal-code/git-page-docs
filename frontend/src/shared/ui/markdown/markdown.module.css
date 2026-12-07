@@ -164,6 +164,8 @@
 
 .content [data-markdown-diagram-image] > svg {
   display: block;
+  max-width: 100%;
+  height: auto;
   margin-inline: auto;
 }
 

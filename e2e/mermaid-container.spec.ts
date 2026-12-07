@@ -29,15 +29,27 @@ test("a plain diagram renders, zooms, moves and shows its source", async ({ page
   await expect(main.getByRole("region", { name: "Scenario" })).toHaveCount(0);
 
   const canvas = viewport.locator("> div").first();
+  const width = async () => (await canvas.boundingBox())?.width ?? 0;
+  const natural = await width();
   await main.getByRole("button", { name: "Zoom in", exact: true }).click();
   await expect(main.getByText("125%", { exact: true })).toBeVisible();
-  await expect(canvas).toHaveAttribute("style", /scale\(1\.25\)/);
+  await expect.poll(width).toBeCloseTo(natural * 1.25, 0);
 
+  // Larger than its viewport, the diagram scrolls inside it in both directions.
+  for (let step = 0; step < 6; step += 1) await main.getByRole("button", { name: "Zoom in", exact: true }).click();
+  const scrollable = () => viewport.evaluate((element) => ({
+    x: element.scrollWidth > element.clientWidth, y: element.scrollHeight > element.clientHeight, left: element.scrollLeft, top: element.scrollTop,
+  }));
+  expect(await scrollable()).toMatchObject({ x: true, y: true });
+  await viewport.evaluate((element) => element.scrollTo({ left: 0, top: 0 }));
   await viewport.focus();
   await page.keyboard.press("ArrowRight");
-  await expect(canvas).not.toHaveAttribute("style", /translate\(0px, 0px\)/);
+  await page.keyboard.press("ArrowDown");
+  await expect.poll(async () => (await scrollable()).left).toBeGreaterThan(0);
+  await expect.poll(async () => (await scrollable()).top).toBeGreaterThan(0);
   await page.keyboard.press("0");
-  await expect(canvas).toHaveAttribute("style", /translate\(0px, 0px\) scale\(1\)/);
+  await expect(main.getByText("100%", { exact: true })).toBeVisible();
+  await expect.poll(width).toBeCloseTo(natural, 0);
 
   await main.getByRole("button", { name: "Show source", exact: true }).click();
   await expect(main.locator("pre").filter({ hasText: "flowchart TD" })).toBeVisible();
@@ -124,4 +136,45 @@ test("the diagram uses the colors of the active layout", async ({ page }) => {
     return resolved;
   }, surface);
   expect(nodeFill).toBe(expected);
+});
+
+for (const routeId of [70, 71, 72, 73]) {
+  test(`diagram ${routeId} stays inside its container, with every toolbar button on one row`, async ({ page }) => {
+    const { main, viewport } = await openDiagram(page, routeId);
+    const box = await viewport.evaluate((element) => {
+      const parent = element.parentElement as HTMLElement;
+      const style = getComputedStyle(parent);
+      const available = parent.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight);
+      const own = element.getBoundingClientRect();
+      return { width: own.width, available, height: own.height, windowHeight: window.innerHeight, overflow: getComputedStyle(element).overflow };
+    });
+    expect(Math.abs(box.width - box.available)).toBeLessThanOrEqual(1);
+    expect(box.height).toBeLessThanOrEqual(box.windowHeight * 0.75 + 1);
+    expect(box.overflow).toBe("auto");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+
+    // Zoom, source, copy, downloads, open on its own and fullscreen: side by side, none over another.
+    const toolbar = main.getByTestId("mmd-toolbar");
+    const boxes = await toolbar.locator("button, a").evaluateAll((elements) => elements.map((element) => {
+      const { top, left, right, height } = element.getBoundingClientRect();
+      return { top, left, right, height };
+    }));
+    expect(boxes).toHaveLength(9);
+    for (const item of boxes) expect(Math.abs(item.top - boxes[0].top)).toBeLessThanOrEqual(1);
+    for (let index = 1; index < boxes.length; index += 1) expect(boxes[index].left).toBeGreaterThanOrEqual(boxes[index - 1].right);
+    await expect(toolbar.getByTestId("standalone-link")).toHaveCount(1);
+  });
+}
+
+test("a diagram written in a Markdown page is drawn inside the page width", async ({ page }) => {
+  await page.goto("/?menu=en&id=45");
+  const diagram = page.getByRole("main").locator("[data-markdown-diagram-image] svg").first();
+  await expect(diagram).toBeVisible({ timeout: 30_000 });
+  await expect(diagram).toContainText("Add a mermaid fence");
+  const fits = await diagram.evaluate((svg) => {
+    const holder = svg.parentElement as HTMLElement;
+    return svg.getBoundingClientRect().width <= holder.clientWidth + 1 && holder.scrollWidth <= holder.clientWidth + 1;
+  });
+  expect(fits).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });

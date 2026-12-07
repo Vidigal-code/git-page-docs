@@ -3,6 +3,16 @@
 All notable changes to Git Page Docs are documented here. Versions follow semver and count from the
 0.0.1 baseline below.
 
+## 0.0.39 - 2026-12-07 - Scrollable diagrams, one row of controls and diagrams in Markdown
+
+- Mermaid container: the diagram is drawn at its own size inside a viewport that is always as wide as the container and scrolls in both directions, with scrollbars in the colors of the active theme. It no longer leaves the container or shrinks it. Zoom keeps the point under the pointer in place; drag, the arrow keys and touch scroll it.
+- Mermaid container: zoom, source, copy, downloads, the content-only link and fullscreen are side by side on one row; the scenario picker, outcome, player and speed are on one row too. On narrow screens the buttons shrink, the zoom figure and field names give their place to the controls, and a row scrolls sideways before it would wrap.
+- Source viewer: the content-only link sits beside the GitHub link instead of over it.
+- Cards that keep their actions in the corner give them a row of their own on narrow screens, so they never cover the title.
+- Markdown: a fenced block marked `mmd` is drawn as a diagram like `mermaid`; diagrams in Markdown use the colors of the active layout, are drawn again when it changes and never exceed the page width.
+- Documentation: the Mermaid guide (English, Portuguese and Spanish) and the README show a diagram written in Markdown.
+- Update packages and documentation to 0.0.39 while preserving earlier documentation versions.
+
 ## 0.0.38 - 2026-12-06 - Mermaid container, content-only links, language files and project settings
 
 - Mermaid container: `routesMmd` and `menusHeaderMmd` show a diagram with zoom, pan, source view, copy and `.mmd` / SVG download, in the colors of the active theme. A scenario file (`.json`, `.js`, `.mjs` or `.ts`, read as data and never executed) adds play, pause, step, restart and speed, with success and failure paths. `hierarchyPage` and `hierarchyMenu` accept `mmd`. The generated documentation includes four examples in English, Portuguese and Spanish.

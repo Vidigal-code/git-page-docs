@@ -1,11 +1,53 @@
+/* Rows of controls: everything side by side on one line, which scrolls sideways when the container is too narrow. */
+.toolbarFrame,
+.scenario {
+  container-type: inline-size;
+}
+
 .toolbar,
-.controls,
-.transport,
-.progress {
+.controls {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 0.5rem;
+  overflow-x: auto;
+  /* Scrollbars in the colors of the active theme. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb, var(--card-border)) var(--scrollbar-track, transparent);
+  /* Buttons shrink with the row before it has to scroll. */
+  --mmd-action-size: clamp(28px, calc((100cqw - 7rem) / 9), 36px);
+}
+
+.group,
+.transport,
+.frameActions {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.group > *,
+.transport > * {
+  flex: 0 0 auto;
+}
+
+.toolbar :is(button, a),
+.transport :is(button, a) {
+  --document-action-size: var(--mmd-action-size);
+}
+
+/* Frame actions leave the corner of the card and line up with the other buttons. */
+.group .frameActions > * {
+  position: static;
+  flex: 0 0 auto;
+}
+
+.toolbar :is(button):disabled,
+.transport :is(button):disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 /* Status colors shared by the player and the diagram marks. */
@@ -16,16 +58,20 @@
   --mmd-warning: #d99a1c;
 }
 
-.toolbar {
+.toolbarFrame {
   margin-bottom: 0.75rem;
 }
 
-.toolbarSpacer {
-  flex: 1 1 auto;
+.toolbar {
+  justify-content: space-between;
+  padding: 0.5rem;
+  border: 1px solid var(--card-border);
+  border-radius: 0.5rem;
+  background: var(--background);
 }
 
 .zoomLevel {
-  min-width: 3.5rem;
+  min-width: 3rem;
   text-align: center;
   font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
@@ -33,6 +79,7 @@
 
 .scenario {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.6rem;
   margin-bottom: 0.75rem;
   padding: 0.75rem;
@@ -42,22 +89,62 @@
 }
 
 .controls {
-  gap: 0.75rem;
+  gap: 0.5rem 0.75rem;
 }
 
 .field {
   display: inline-flex;
+  flex: 0 1 auto;
   align-items: center;
   gap: 0.4rem;
+  min-width: 0;
+}
+
+/* The scenario picker gives way first: long titles are cut by the select, not by the row. */
+.field[data-grow] {
+  flex: 1 1 12rem;
+  min-width: 7rem;
+  max-width: 24rem;
+}
+
+/* Narrow rows keep the names of the fields for assistive technology only. */
+@container (max-width: 34rem) {
+  .fieldLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .field {
+    position: relative;
+  }
+}
+
+.field[data-grow] > :last-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.field select {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
 }
 
 .fieldLabel {
+  flex: 0 0 auto;
   color: var(--text-secondary);
   font-size: 0.85rem;
+  white-space: nowrap;
 }
 
 .outcome {
+  flex: 0 0 auto;
   padding: 0.15rem 0.6rem;
+  white-space: nowrap;
   border: 1px solid currentColor;
   border-radius: 999px;
   font-size: 0.8rem;
@@ -73,13 +160,22 @@
 }
 
 .progress {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   color: var(--text-secondary);
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
 }
 
+.progress > span {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
 .progress progress {
   flex: 1 1 8rem;
+  min-width: 0;
   height: 0.4rem;
   accent-color: var(--primary);
 }
@@ -120,16 +216,21 @@
 
 .viewport {
   position: relative;
-  overflow: hidden;
-  /* Shaped like the diagram, within what fits on screen. */
-  aspect-ratio: var(--mmd-aspect, 16 / 9);
-  min-height: 14rem;
+  box-sizing: border-box;
+  /* As wide as the container and no taller than fits on screen: a larger diagram scrolls in both directions. */
+  width: 100%;
+  min-width: 0;
+  min-height: 9rem;
   max-height: min(75vh, 48rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  /* Scrollbars in the colors of the active theme. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb, var(--card-border)) var(--scrollbar-track, transparent);
   border: 1px solid var(--card-border);
   border-radius: 0.5rem;
   background: var(--card-background);
   cursor: grab;
-  touch-action: none;
   user-select: none;
 }
 
@@ -142,10 +243,10 @@
   outline-offset: 2px;
 }
 
+/* Sized by the container to the diagram at the current zoom; centered while it is smaller than the viewport. */
 .canvas {
-  width: 100%;
-  height: 100%;
-  transform-origin: 0 0;
+  margin: 0 auto;
+  max-width: none;
 }
 
 .status {
@@ -230,5 +331,74 @@
   .canvas :is(path, line)[data-mmd-status],
   .canvas [data-mmd-status] :is(rect, circle, ellipse, polygon, path, line) {
     transition: none;
+  }
+}
+
+/* Engines without scrollbar-color. */
+@supports not (scrollbar-color: auto) {
+  :is(.viewport, .toolbar, .controls)::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  :is(.viewport, .toolbar, .controls)::-webkit-scrollbar-track {
+    background: var(--scrollbar-track, transparent);
+  }
+
+  :is(.viewport, .toolbar, .controls)::-webkit-scrollbar-thumb {
+    border-radius: 4px;
+    background: var(--scrollbar-thumb, var(--card-border));
+  }
+
+  :is(.viewport, .toolbar, .controls)::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover, var(--primary));
+  }
+}
+
+/* Narrow rows: tighter spacing and no zoom figure, so every button still fits side by side. */
+@container (max-width: 26rem) {
+  .toolbar,
+  .controls {
+    gap: 0.25rem;
+    --mmd-action-size: clamp(24px, calc((100cqw - 3rem) / 9), 36px);
+  }
+
+  .toolbar {
+    padding: 0.25rem;
+  }
+
+  .group,
+  .transport,
+  .frameActions {
+    gap: 0.25rem;
+  }
+
+  .zoomLevel {
+    display: none;
+  }
+
+  .toolbar :is(button, a),
+  .transport :is(button, a) {
+    font-size: 1rem;
+  }
+
+  .field[data-grow] {
+    flex: 1 1 0;
+    min-width: 5rem;
+  }
+
+  /* The outcome keeps its color and its name for assistive technology; the word gives its place to the controls. */
+  .outcome {
+    width: 0.75rem;
+    height: 0.75rem;
+    padding: 0;
+    overflow: hidden;
+    background: currentColor;
+    text-indent: 2rem;
+  }
+
+  /* The speed keeps room for its figure beside the arrow. */
+  .field:not([data-grow]) {
+    flex: 0 0 4.5rem;
   }
 }

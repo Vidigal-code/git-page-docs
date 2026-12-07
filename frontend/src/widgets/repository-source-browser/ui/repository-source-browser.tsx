@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useId, useMemo, useRef, useState, type ReactElement } from "react";
+import { memo, useEffect, useId, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
 import Link from "next/link";
 import { markdownToHtml } from "@/entities/docs";
 import { FiAlertCircle, FiArrowLeft, FiChevronDown, FiChevronRight, FiCode, FiExternalLink, FiFile, FiFolder, FiRefreshCw, FiX } from "@/shared/ui/fallback-icons";
@@ -64,6 +64,8 @@ interface RepositorySourceBrowserProps {
   onRouteChange?: (route: SourceViewerRoute, options?: { replace?: boolean }) => void;
   /** Standalone page only: a link back to the site, rendered beside the GitHub link. */
   backLink?: { href: string; label: string };
+  /** Extra actions of the host page, rendered after the GitHub link. */
+  actions?: ReactNode;
 }
 
 /** Sidebar placeholder line widths while the tree loads (mimics a file tree). */
@@ -401,6 +403,7 @@ export function RepositorySourceBrowser({
   themeMode = "dark",
   onRouteChange,
   backLink,
+  actions,
 }: Readonly<RepositorySourceBrowserProps>): ReactElement {
   const [route, setRoute] = useState(initialRoute);
   const [ownerInput, setOwnerInput] = useState(initialRoute.owner);
@@ -611,6 +614,7 @@ export function RepositorySourceBrowser({
             <a className={styles.externalLink} href={buildGithubTreeUrl({ ...route, path: activePath })} target="_blank" rel="noreferrer">
               <FiExternalLink aria-hidden /> GitHub
             </a>
+            {actions}
           </div>
         </div>
         {showSearchForm ? (

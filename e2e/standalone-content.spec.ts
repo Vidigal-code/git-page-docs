@@ -40,7 +40,7 @@ for (const { type, routeId } of CONTENT) {
 }
 
 test("the fullscreen button stays beside the new link", async ({ page }) => {
-  await page.goto("/?menu=en&id=71");
+  await page.goto("/?menu=en&id=5");
   const main = page.getByRole("main");
   await expect(main.getByTestId("standalone-link").first()).toBeVisible({ timeout: 30_000 });
   const fullscreen = main.locator('[data-testid="standalone-link"] + button').first();
@@ -62,4 +62,17 @@ test("an unknown content type opens the documentation as usual", async ({ page }
   await page.goto("/?menu=en&id=71&only=everything");
   await expect(page.getByRole("banner")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId("standalone-view")).toHaveCount(0);
+});
+
+test("the source viewer link does not cover the GitHub link", async ({ page }) => {
+  await page.goto("/?menu=en&id=7");
+  const main = page.getByRole("main");
+  const link = main.getByTestId("standalone-link").first();
+  await expect(link).toBeVisible({ timeout: 30_000 });
+  const github = main.getByRole("link", { name: "GitHub", exact: true }).first();
+  const [linkBox, githubBox] = await Promise.all([link.boundingBox(), github.boundingBox()]);
+  if (!linkBox || !githubBox) throw new Error("both links must be laid out");
+  const apart = linkBox.x >= githubBox.x + githubBox.width || githubBox.x >= linkBox.x + linkBox.width
+    || linkBox.y >= githubBox.y + githubBox.height || githubBox.y >= linkBox.y + linkBox.height;
+  expect(apart).toBe(true);
 });

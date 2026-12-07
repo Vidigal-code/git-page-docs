@@ -6,7 +6,7 @@ const MMD_LABEL_SOURCES = {
   zoomIn: ["mmdZoomIn", "Zoom in"],
   zoomOut: ["mmdZoomOut", "Zoom out"],
   resetView: ["mmdResetView", "Reset view"],
-  viewportHint: ["mmdViewportHint", "Drag to move. Use Ctrl + scroll or the buttons to zoom."],
+  viewportHint: ["mmdViewportHint", "Drag or scroll to move. Use Ctrl + scroll or the buttons to zoom."],
   showSource: ["mmdShowSource", "Show source"],
   hideSource: ["mmdHideSource", "Hide source"],
   copySource: ["mmdCopySource", "Copy source"],

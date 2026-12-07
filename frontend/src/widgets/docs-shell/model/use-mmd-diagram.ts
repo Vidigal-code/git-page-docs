@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { mountDiagramSvg, renderMermaid } from "@/shared/lib/mermaid/render-mermaid";
-import { resolveMermaidTheme } from "./mmd-theme";
+import { resolveMermaidTheme } from "@/shared/lib/mermaid/mermaid-theme";
 
 export type MmdDiagramStatus = "loading" | "ready" | "error";
 
@@ -17,44 +17,48 @@ export interface MmdDiagram {
   status: MmdDiagramStatus;
   /** The rendered diagram; a new element after every render. */
   svg: SVGSVGElement | null;
+  /** Size of the diagram at 100%, in CSS pixels; null until it is drawn. */
+  size: DiagramSize | null;
 }
 
-/** Custom property that gives the viewport the proportions of the diagram. */
-const ASPECT_PROPERTY = "--mmd-aspect";
+export interface DiagramSize {
+  width: number;
+  height: number;
+}
 
-/** The diagram fills its viewport, which takes its proportions; zoom and pan are applied by the container around it. */
-function fitToViewport(svg: SVGSVGElement, viewport: HTMLElement | null): void {
+const LOADING = { status: "loading", svg: null, size: null } as const;
+
+/** Makes the diagram fill its canvas, which the container sizes, and returns its size at 100%. */
+function fillCanvas(svg: SVGSVGElement): DiagramSize | null {
   const { width, height } = svg.viewBox.baseVal;
-  if (width > 0 && height > 0) viewport?.style.setProperty(ASPECT_PROPERTY, `${width} / ${height}`);
-  svg.removeAttribute("height");
   svg.setAttribute("width", "100%");
-  svg.style.maxWidth = "100%";
-  svg.style.height = "100%";
+  svg.setAttribute("height", "100%");
+  svg.style.maxWidth = "none";
+  return width > 0 && height > 0 ? { width, height } : null;
 }
 
 /** Renders `source` into the canvas with the colors of the active layout. */
 export function useMmdDiagram(source: string, theme: MmdDiagramTheme): MmdDiagram {
   const canvasRef = useRef<HTMLDivElement | null>(null);
-  const [rendered, setRendered] = useState<{ status: MmdDiagramStatus; svg: SVGSVGElement | null }>({ status: "loading", svg: null });
+  const [rendered, setRendered] = useState<Pick<MmdDiagram, "status" | "svg" | "size">>(LOADING);
   const { isDarkMode, themeKey } = theme;
 
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    setRendered({ status: "loading", svg: null });
+    setRendered(LOADING);
     renderMermaid({ source, theme: () => resolveMermaidTheme(canvasRef.current, isDarkMode), idPrefix: "mmd-diagram" }, signal)
       .then((markup) => {
         const canvas = canvasRef.current;
         if (markup === null || signal.aborted || !canvas) return;
         const svg = mountDiagramSvg(canvas, markup);
-        if (svg) fitToViewport(svg, canvas.parentElement);
-        setRendered({ status: svg ? "ready" : "error", svg });
+        setRendered({ status: svg ? "ready" : "error", svg, size: svg ? fillCanvas(svg) : null });
       })
       .catch((error: unknown) => {
         if (signal.aborted) return;
         canvasRef.current?.replaceChildren();
         console.warn("Unable to render the Mermaid diagram.", error);
-        setRendered({ status: "error", svg: null });
+        setRendered({ status: "error", svg: null, size: null });
       });
     return () => { controller.abort(); };
   }, [source, isDarkMode, themeKey]);

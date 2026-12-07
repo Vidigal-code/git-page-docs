@@ -96,6 +96,18 @@ export default config;
 
 Um arquivo de script é lido como dado e nunca é executado. O visualizador aceita o literal de objeto de `export default`, diretamente, por meio de uma constante ou dentro de uma chamada auxiliar, com textos, números, booleanos, `null`, listas e objetos. Tipos, importações e comentários são ignorados. Chamadas de função, variáveis e expressões de template (`${...}`) são informadas como problema.
 
+## Diagramas dentro de uma página Markdown
+
+Um bloco de código marcado como `mermaid` ou `mmd` em qualquer página Markdown é desenhado como diagrama, com as cores do layout ativo e sem ultrapassar a largura da página. O código-fonte continua disponível abaixo do diagrama. Use uma rota `routesMmd` quando o leitor precisar de zoom, movimento, downloads ou cenários.
+
+```mermaid
+flowchart LR
+  A[Escrever a página] --> B{Precisa de diagrama?}
+  B -- sim --> C[Adicionar um bloco mermaid]
+  B -- não --> D[Publicar]
+  C --> D
+```
+
 ## Problemas em um arquivo
 
 Um arquivo que não pode ser lido, uma configuração inválida e cada valor inválido são listados acima do diagrama, com o nome do arquivo e o motivo. As partes válidas continuam sendo exibidas. Quando o Mermaid não consegue desenhar o diagrama, o container exibe o código-fonte.

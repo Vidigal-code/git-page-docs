@@ -53,7 +53,7 @@ export function MmdScenarioControls({ scenarios, scenario, playback, svg, labels
   return (
     <section className={styles.scenario} aria-label={labels.scenario}>
       <div className={styles.controls}>
-        <label className={styles.field}>
+        <label className={styles.field} data-grow>
           <span className={styles.fieldLabel}>{labels.scenario}</span>
           <NativeSelect value={scenario.id} onChange={(event) => onScenarioChange(event.target.value)}>
             {scenarios.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}

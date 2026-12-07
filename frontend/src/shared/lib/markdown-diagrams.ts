@@ -1,11 +1,17 @@
+import { resolveMermaidTheme } from "./mermaid/mermaid-theme";
 import { MAX_DIAGRAM_CHARACTERS, mountDiagramSvg, renderMermaid } from "./mermaid/render-mermaid";
 
 type DiagramTheme = "light" | "dark";
 
 const diagrams = new WeakMap<HTMLElement, HTMLDivElement>();
 
-function renderDiagram(source: string, theme: DiagramTheme, signal: AbortSignal): Promise<string | null> {
-  return renderMermaid({ source, theme: () => ({ theme: theme === "dark" ? "dark" : "default" }), idPrefix: "markdown-mermaid" }, signal);
+/** Fences drawn as diagrams: `mermaid`, and `mmd` after the extension of diagram files. */
+const DIAGRAM_FENCES = ["mermaid", "mmd"] as const;
+const DIAGRAM_SELECTOR = DIAGRAM_FENCES.map((language) => `pre > code.language-${language}`).join(", ");
+
+/** Drawn with the colors of the layout around `root`, like the diagram container. */
+function renderDiagram(source: string, root: HTMLElement, theme: DiagramTheme, signal: AbortSignal): Promise<string | null> {
+  return renderMermaid({ source, theme: () => resolveMermaidTheme(root, theme === "dark"), idPrefix: "markdown-mermaid" }, signal);
 }
 
 function displayDiagram(pre: HTMLElement, svg: string): void {
@@ -38,11 +44,11 @@ function restoreSource(pre: HTMLElement): void {
 export function enhanceMarkdownDiagrams(root: HTMLElement, theme: DiagramTheme): () => void {
   const controller = new AbortController();
   const { signal } = controller;
-  for (const code of root.querySelectorAll<HTMLElement>("pre > code.language-mermaid")) {
+  for (const code of root.querySelectorAll<HTMLElement>(DIAGRAM_SELECTOR)) {
     const pre = code.parentElement;
     const source = code.textContent ?? "";
     if (!pre || !source.trim() || source.length > MAX_DIAGRAM_CHARACTERS) continue;
-    void renderDiagram(source, theme, signal).then((svg) => {
+    void renderDiagram(source, root, theme, signal).then((svg) => {
       if (svg !== null && !signal.aborted && root.contains(pre)) displayDiagram(pre, svg);
     }).catch(() => {
       if (signal.aborted) return;

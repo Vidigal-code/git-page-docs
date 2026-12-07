@@ -96,6 +96,18 @@ export default config;
 
 A script file is read as data and is never executed. The viewer accepts the object literal of `export default`, directly, through one constant or inside a helper call, with strings, numbers, booleans, `null`, arrays and objects. Types, imports and comments are ignored. Function calls, variables and template expressions (`${...}`) are reported as a problem.
 
+## Diagrams inside a Markdown page
+
+A fenced block marked `mermaid` or `mmd` in any Markdown page is drawn as a diagram, with the colors of the active layout and never wider than the page. Its source stays available under the diagram. Use a `routesMmd` route when the reader needs zoom, pan, downloads or scenarios.
+
+```mermaid
+flowchart LR
+  A[Write the page] --> B{Diagram needed?}
+  B -- yes --> C[Add a mermaid fence]
+  B -- no --> D[Publish]
+  C --> D
+```
+
 ## Problems in a file
 
 A file that cannot be read, a configuration that is not valid and every invalid value are listed above the diagram, each with the file name and the reason. Valid parts are still rendered. When Mermaid cannot draw the diagram, the container shows the source.

@@ -19,7 +19,7 @@
     "mmdZoomIn": "Ampliar",
     "mmdZoomOut": "Reduzir",
     "mmdResetView": "Restaurar a visualização",
-    "mmdViewportHint": "Arraste para mover. Use Ctrl + rolagem ou os botões para ampliar.",
+    "mmdViewportHint": "Arraste ou role para mover. Use Ctrl + rolagem ou os botões para ampliar.",
     "mmdShowSource": "Exibir o código-fonte",
     "mmdHideSource": "Ocultar o código-fonte",
     "mmdCopySource": "Copiar o código-fonte",

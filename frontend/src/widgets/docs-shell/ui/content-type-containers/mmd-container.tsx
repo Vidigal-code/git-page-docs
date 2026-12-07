@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FiCheck } from "@react-icons/all-files/fi/FiCheck";
 import { FiCode } from "@react-icons/all-files/fi/FiCode";
 import { FiCopy } from "@react-icons/all-files/fi/FiCopy";
@@ -40,6 +40,8 @@ interface MmdDiagramProps {
   labels: MmdLabels;
   isDarkMode: boolean;
   themeKey: string;
+  /** Actions of the frame (open on its own, fullscreen), placed at the end of the toolbar. */
+  frameActions?: ReactNode;
 }
 
 function IssueList({ issues, labels }: Readonly<{ issues: string[]; labels: MmdLabels }>) {
@@ -67,14 +69,15 @@ function useCopyFeedback(): { state: "idle" | "copied" | "error"; copy: (text: s
   return { state, copy };
 }
 
-function MmdDiagram({ document, title, labels, isDarkMode, themeKey }: Readonly<MmdDiagramProps>) {
+function MmdDiagram({ document, title, labels, isDarkMode, themeKey, frameActions }: Readonly<MmdDiagramProps>) {
   const diagram = useMmdDiagram(document.source, { isDarkMode, themeKey });
   const panZoom = usePanZoom();
   const copyFeedback = useCopyFeedback();
   const [sourceVisible, setSourceVisible] = useState(false);
   const [scenarioId, setScenarioId] = useState(document.scenarios[0]?.id);
   const scenario = document.scenarios.find((item) => item.id === scenarioId) ?? document.scenarios[0];
-  const { view } = panZoom;
+  const { scale } = panZoom;
+  const canvasSize = diagram.size ? { width: diagram.size.width * scale, height: diagram.size.height * scale } : undefined;
   const copyLabel = { idle: labels.copySource, copied: labels.copied, error: labels.copyError }[copyFeedback.state];
   const sourceLabel = sourceVisible ? labels.hideSource : labels.showSource;
   const svgFileName = document.fileName.replace(/\.[^.]+$/, "") + ".svg";
@@ -84,19 +87,25 @@ function MmdDiagram({ document, title, labels, isDarkMode, themeKey }: Readonly<
   };
 
   return <>
-    <div className={styles.toolbar}>
-      <button type="button" className={shellStyles.fullscreenButton} onClick={panZoom.zoomOut} aria-label={labels.zoomOut} title={labels.zoomOut}><FiZoomOut aria-hidden /></button>
-      <output className={styles.zoomLevel} aria-live="off">{Math.round(view.scale * 100)}%</output>
-      <button type="button" className={shellStyles.fullscreenButton} onClick={panZoom.zoomIn} aria-label={labels.zoomIn} title={labels.zoomIn}><FiZoomIn aria-hidden /></button>
-      <button type="button" className={shellStyles.fullscreenButton} onClick={panZoom.reset} aria-label={labels.resetView} title={labels.resetView}><FiMaximize aria-hidden /></button>
-      <span className={styles.toolbarSpacer} />
-      <button type="button" className={shellStyles.fullscreenButton} onClick={() => setSourceVisible((visible) => !visible)} aria-pressed={sourceVisible} aria-label={sourceLabel} title={sourceLabel}><FiCode aria-hidden /></button>
-      <button type="button" className={shellStyles.fullscreenButton} onClick={() => void copyFeedback.copy(document.source)} aria-label={copyLabel} title={copyLabel}>
-        {copyFeedback.state === "copied" ? <FiCheck aria-hidden /> : <FiCopy aria-hidden />}
-      </button>
-      <button type="button" className={shellStyles.fullscreenButton} onClick={() => downloadTextFile(document.source, { name: document.fileName, mimeType: SOURCE_MIME_TYPE })} aria-label={labels.downloadSource} title={labels.downloadSource}><FiDownload aria-hidden /></button>
-      <button type="button" className={shellStyles.fullscreenButton} onClick={downloadSvg} disabled={!diagram.svg} aria-label={labels.downloadSvg} title={labels.downloadSvg}><FiImage aria-hidden /></button>
+    <div className={styles.toolbarFrame}>
+    <div className={styles.toolbar} data-testid="mmd-toolbar">
+      <div className={styles.group}>
+        <button type="button" className={shellStyles.fullscreenButton} onClick={panZoom.zoomOut} aria-label={labels.zoomOut} title={labels.zoomOut}><FiZoomOut aria-hidden /></button>
+        <output className={styles.zoomLevel} aria-live="off">{Math.round(scale * 100)}%</output>
+        <button type="button" className={shellStyles.fullscreenButton} onClick={panZoom.zoomIn} aria-label={labels.zoomIn} title={labels.zoomIn}><FiZoomIn aria-hidden /></button>
+        <button type="button" className={shellStyles.fullscreenButton} onClick={panZoom.reset} aria-label={labels.resetView} title={labels.resetView}><FiMaximize aria-hidden /></button>
+      </div>
+      <div className={styles.group}>
+        <button type="button" className={shellStyles.fullscreenButton} onClick={() => setSourceVisible((visible) => !visible)} aria-pressed={sourceVisible} aria-label={sourceLabel} title={sourceLabel}><FiCode aria-hidden /></button>
+        <button type="button" className={shellStyles.fullscreenButton} onClick={() => void copyFeedback.copy(document.source)} aria-label={copyLabel} title={copyLabel}>
+          {copyFeedback.state === "copied" ? <FiCheck aria-hidden /> : <FiCopy aria-hidden />}
+        </button>
+        <button type="button" className={shellStyles.fullscreenButton} onClick={() => downloadTextFile(document.source, { name: document.fileName, mimeType: SOURCE_MIME_TYPE })} aria-label={labels.downloadSource} title={labels.downloadSource}><FiDownload aria-hidden /></button>
+        <button type="button" className={shellStyles.fullscreenButton} onClick={downloadSvg} disabled={!diagram.svg} aria-label={labels.downloadSvg} title={labels.downloadSvg}><FiImage aria-hidden /></button>
+        {frameActions && <span className={styles.frameActions}>{frameActions}</span>}
+      </div>
       <output className={shellStyles.visuallyHidden} aria-live="polite">{copyFeedback.state === "idle" ? "" : copyLabel}</output>
+    </div>
     </div>
     {scenario && <MmdScenarioControls
       key={scenario.id}
@@ -107,7 +116,7 @@ function MmdDiagram({ document, title, labels, isDarkMode, themeKey }: Readonly<
       labels={labels}
       onScenarioChange={setScenarioId}
     />}
-    {/* The viewport is an application region: it takes the pointer and keyboard to move and zoom the diagram. */}
+    {/* The viewport is an application region: it scrolls in both directions and takes the pointer and keyboard to move and zoom the diagram. */}
     {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
     <div
       ref={panZoom.viewportRef}
@@ -121,7 +130,7 @@ function MmdDiagram({ document, title, labels, isDarkMode, themeKey }: Readonly<
       data-status={diagram.status}
       {...panZoom.handlers}
     >
-      <div ref={diagram.canvasRef} className={styles.canvas} style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }} />
+      <div ref={diagram.canvasRef} className={styles.canvas} style={canvasSize} />
       {diagram.status === "loading" && <output className={styles.status}>{labels.loading}</output>}
       {diagram.status === "error" && <p className={styles.status} role="alert">{labels.renderError}</p>}
     </div>
@@ -146,9 +155,11 @@ export function MmdContainer(props: Readonly<MmdContainerProps>) {
   const issues = document?.issues ?? [];
   return (
     <MediaCard frame={props} header={header}>
+      {(frameActions) => <>
       <IssueList issues={issues} labels={labels} />
       {document?.source
         ? <MmdDiagram
+            frameActions={frameActions}
             key={document.source}
             document={document}
             title={header.title?.trim() || labels.title}
@@ -156,7 +167,8 @@ export function MmdContainer(props: Readonly<MmdContainerProps>) {
             isDarkMode={isDarkMode}
             themeKey={`${activeThemeId}:${isDarkMode ? "dark" : "light"}`}
           />
-        : <output>{labels.unavailable}</output>}
+        : <>{frameActions}<output>{labels.unavailable}</output></>}
+      </>}
     </MediaCard>
   );
 }

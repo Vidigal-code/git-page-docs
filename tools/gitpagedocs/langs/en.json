@@ -19,7 +19,7 @@
     "mmdZoomIn": "Zoom in",
     "mmdZoomOut": "Zoom out",
     "mmdResetView": "Reset view",
-    "mmdViewportHint": "Drag to move. Use Ctrl + scroll or the buttons to zoom.",
+    "mmdViewportHint": "Drag or scroll to move. Use Ctrl + scroll or the buttons to zoom.",
     "mmdShowSource": "Show source",
     "mmdHideSource": "Hide source",
     "mmdCopySource": "Copy source",

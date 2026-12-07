@@ -8,7 +8,7 @@ import {
   findNodeElements,
 } from "@/widgets/docs-shell/model/mmd-highlight";
 import { MMD_LABEL_KEYS, resolveMmdLabels } from "@/widgets/docs-shell/model/mmd-labels";
-import { INITIAL_VIEW, MAX_SCALE, MIN_SCALE, panView, viewForKey, zoomView } from "@/widgets/docs-shell/model/mmd-pan-zoom";
+import { INITIAL_SCALE, MAX_SCALE, MIN_SCALE, actionForKey, scrollAfterZoom, zoomScale } from "@/widgets/docs-shell/model/mmd-pan-zoom";
 import {
   BEFORE_FIRST_STEP,
   createScenarioPlayerState,
@@ -16,7 +16,7 @@ import {
   stepDelayMs,
   type ScenarioPlayerState,
 } from "@/widgets/docs-shell/model/mmd-scenario-player";
-import { resolveMermaidTheme } from "@/widgets/docs-shell/model/mmd-theme";
+import { resolveMermaidTheme } from "@/shared/lib/mermaid/mermaid-theme";
 // @ts-expect-error .mjs data module has no declaration file.
 import { defaultLangMenu } from "../../../cli/data/i18n-langmenu.mjs";
 
@@ -134,23 +134,30 @@ describe("scenario highlight", () => {
   });
 });
 
-describe("pan and zoom", () => {
-  it("zooms around the given point and stays within the limits", () => {
-    expect(zoomView(INITIAL_VIEW, 2, { x: 100, y: 50 })).toEqual({ scale: 2, x: -100, y: -50 });
-    expect(zoomView({ scale: 2, x: -100, y: -50 }, 0.5, { x: 100, y: 50 })).toEqual(INITIAL_VIEW);
-    expect(zoomView(INITIAL_VIEW, 1000, { x: 0, y: 0 }).scale).toBe(MAX_SCALE);
-    expect(zoomView(INITIAL_VIEW, 0.0001, { x: 0, y: 0 }).scale).toBe(MIN_SCALE);
+describe("scroll and zoom", () => {
+  it("zooms within the limits", () => {
+    expect(zoomScale(INITIAL_SCALE, 2)).toBe(2);
+    expect(zoomScale(2, 0.5)).toBe(INITIAL_SCALE);
+    expect(zoomScale(INITIAL_SCALE, 1000)).toBe(MAX_SCALE);
+    expect(zoomScale(INITIAL_SCALE, 0.0001)).toBe(MIN_SCALE);
   });
 
-  it("moves by a delta and maps keys to moves, zoom and reset", () => {
-    expect(panView(INITIAL_VIEW, { x: 10, y: -5 })).toEqual({ scale: 1, x: 10, y: -5 });
-    const center = { x: 0, y: 0 };
-    expect(viewForKey(INITIAL_VIEW, "ArrowRight", center)?.x).toBeLessThan(0);
-    expect(viewForKey(INITIAL_VIEW, "ArrowDown", center)?.y).toBeLessThan(0);
-    expect(viewForKey(INITIAL_VIEW, "+", center)?.scale).toBeGreaterThan(1);
-    expect(viewForKey(INITIAL_VIEW, "-", center)?.scale).toBeLessThan(1);
-    expect(viewForKey({ scale: 3, x: 9, y: 9 }, "0", center)).toEqual(INITIAL_VIEW);
-    expect(viewForKey(INITIAL_VIEW, "a", center)).toBeUndefined();
+  it("keeps the point under the origin in place when the diagram grows or shrinks", () => {
+    expect(scrollAfterZoom({ x: 0, y: 0 }, { x: 100, y: 50 }, 2)).toEqual({ x: 100, y: 50 });
+    expect(scrollAfterZoom({ x: 100, y: 50 }, { x: 100, y: 50 }, 0.5)).toEqual({ x: 0, y: 0 });
+    expect(scrollAfterZoom({ x: 40, y: 10 }, { x: 0, y: 0 }, 1)).toEqual({ x: 40, y: 10 });
+  });
+
+  it("maps keys to scrolling, zoom and reset", () => {
+    expect(actionForKey("ArrowRight")).toEqual({ type: "scroll", delta: { x: 48, y: 0 } });
+    expect(actionForKey("ArrowLeft")).toEqual({ type: "scroll", delta: { x: -48, y: 0 } });
+    expect(actionForKey("ArrowDown")).toEqual({ type: "scroll", delta: { x: 0, y: 48 } });
+    expect(actionForKey("ArrowUp")).toEqual({ type: "scroll", delta: { x: 0, y: -48 } });
+    expect(actionForKey("+")).toEqual(actionForKey("="));
+    expect(actionForKey("+")).toMatchObject({ type: "zoom" });
+    expect((actionForKey("-") as { factor: number }).factor).toBeLessThan(1);
+    expect(actionForKey("0")).toEqual({ type: "reset" });
+    expect(actionForKey("a")).toBeUndefined();
   });
 });
 

@@ -114,6 +114,18 @@ ${MODULE_EXAMPLE}
 
 A script file is read as data and is never executed. The viewer accepts the object literal of ${T}export default${T}, directly, through one constant or inside a helper call, with strings, numbers, booleans, ${T}null${T}, arrays and objects. Types, imports and comments are ignored. Function calls, variables and template expressions (${T}\${...}${T}) are reported as a problem.
 
+## Diagrams inside a Markdown page
+
+A fenced block marked ${T}mermaid${T} or ${T}mmd${T} in any Markdown page is drawn as a diagram, with the colors of the active layout and never wider than the page. Its source stays available under the diagram. Use a ${T}routesMmd${T} route when the reader needs zoom, pan, downloads or scenarios.
+
+${FENCE}mermaid
+flowchart LR
+  A[Write the page] --> B{Diagram needed?}
+  B -- yes --> C[Add a mermaid fence]
+  B -- no --> D[Publish]
+  C --> D
+${FENCE}
+
 ## Problems in a file
 
 A file that cannot be read, a configuration that is not valid and every invalid value are listed above the diagram, each with the file name and the reason. Valid parts are still rendered. When Mermaid cannot draw the diagram, the container shows the source.
@@ -180,6 +192,18 @@ ${MODULE_EXAMPLE}
 
 Um arquivo de script é lido como dado e nunca é executado. O visualizador aceita o literal de objeto de ${T}export default${T}, diretamente, por meio de uma constante ou dentro de uma chamada auxiliar, com textos, números, booleanos, ${T}null${T}, listas e objetos. Tipos, importações e comentários são ignorados. Chamadas de função, variáveis e expressões de template (${T}\${...}${T}) são informadas como problema.
 
+## Diagramas dentro de uma página Markdown
+
+Um bloco de código marcado como ${T}mermaid${T} ou ${T}mmd${T} em qualquer página Markdown é desenhado como diagrama, com as cores do layout ativo e sem ultrapassar a largura da página. O código-fonte continua disponível abaixo do diagrama. Use uma rota ${T}routesMmd${T} quando o leitor precisar de zoom, movimento, downloads ou cenários.
+
+${FENCE}mermaid
+flowchart LR
+  A[Escrever a página] --> B{Precisa de diagrama?}
+  B -- sim --> C[Adicionar um bloco mermaid]
+  B -- não --> D[Publicar]
+  C --> D
+${FENCE}
+
 ## Problemas em um arquivo
 
 Um arquivo que não pode ser lido, uma configuração inválida e cada valor inválido são listados acima do diagrama, com o nome do arquivo e o motivo. As partes válidas continuam sendo exibidas. Quando o Mermaid não consegue desenhar o diagrama, o container exibe o código-fonte.
@@ -245,6 +269,18 @@ Los pasos ya mostrados conservan su marca, de modo que el camino recorrido sigue
 ${MODULE_EXAMPLE}
 
 Un archivo de script se lee como dato y nunca se ejecuta. El visor acepta el literal de objeto de ${T}export default${T}, directamente, mediante una constante o dentro de una llamada auxiliar, con textos, números, booleanos, ${T}null${T}, listas y objetos. Los tipos, las importaciones y los comentarios se ignoran. Las llamadas a funciones, las variables y las expresiones de plantilla (${T}\${...}${T}) se informan como problema.
+
+## Diagramas dentro de una página Markdown
+
+Un bloque de código marcado como ${T}mermaid${T} o ${T}mmd${T} en cualquier página Markdown se dibuja como diagrama, con los colores del diseño activo y sin superar el ancho de la página. El código fuente sigue disponible debajo del diagrama. Use una ruta ${T}routesMmd${T} cuando el lector necesite zoom, desplazamiento, descargas o escenarios.
+
+${FENCE}mermaid
+flowchart LR
+  A[Escribir la página] --> B{¿Necesita un diagrama?}
+  B -- sí --> C[Agregar un bloque mermaid]
+  B -- no --> D[Publicar]
+  C --> D
+${FENCE}
 
 ## Problemas en un archivo
 

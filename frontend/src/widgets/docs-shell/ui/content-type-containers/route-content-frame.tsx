@@ -38,23 +38,26 @@ interface MediaCardProps {
   header: ContentHeaderText;
   fullscreenAlign?: FullscreenAlign;
   fullscreenContent?: "persistent";
-  /** The player (video, embed or audio controls). */
-  children: ReactNode;
+  /** The player (video, embed or audio controls), or a function that places the frame actions inside it. */
+  children: ReactNode | ((frameActions: ReactNode) => ReactNode);
 }
 
 /** A media route with independently positioned title and description around its content. */
 export function MediaCard({ frame, header, fullscreenAlign, fullscreenContent, children }: Readonly<MediaCardProps>) {
   const layout = resolveRouteMetadataLayout(frame.config?.layout, MEDIA_METADATA_LAYOUT);
   const metadata = (slot: MetadataSlot) => <RouteMetadata header={header} config={frame.config} layout={layout} slot={slot} />;
+  const card = (content: ReactNode) => (
+    <article className={styles.card}>
+      {metadata({ placement: "inside", position: "before" })}
+      {content}
+      {metadata({ placement: "inside", position: "after" })}
+    </article>
+  );
   return (
     <RouteContentFrame frame={frame} fullscreenAlign={fullscreenAlign} fullscreenContent={fullscreenContent}
       header={metadata({ placement: "outside", position: "before" })}
       footer={metadata({ placement: "outside", position: "after" })}>
-      <article className={styles.card}>
-        {metadata({ placement: "inside", position: "before" })}
-        {children}
-        {metadata({ placement: "inside", position: "after" })}
-      </article>
+      {typeof children === "function" ? (frameActions: ReactNode) => card(children(frameActions)) : card(children)}
     </RouteContentFrame>
   );
 }

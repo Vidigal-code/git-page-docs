@@ -1,4 +1,4 @@
-import type { MermaidTheme } from "@/shared/lib/mermaid/render-mermaid";
+import type { MermaidTheme } from "./render-mermaid";
 
 /** Layout tokens the diagram palette is built from. */
 const TOKENS = {

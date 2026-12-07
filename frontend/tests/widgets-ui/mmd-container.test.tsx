@@ -65,7 +65,9 @@ it("renders the diagram without its links and names it after the configuration",
   expect(viewport.getAttribute("aria-label")).toBe("Checkout");
   expect(viewport.querySelector("a")).toBeNull();
   expect(viewport.querySelector("text")?.textContent).toBe("link");
-  expect(viewport.style.getPropertyValue("--mmd-aspect")).toBe("400 / 200");
+  // Drawn at its own size; the viewport scrolls when that is larger than the container.
+  const canvas = viewport.firstElementChild as HTMLElement;
+  expect([canvas.style.width, canvas.style.height]).toEqual(["400px", "200px"]);
   expect(screen.getByText("Order flow")).toBeTruthy();
 });
 
@@ -133,10 +135,18 @@ it("zooms with the buttons and toggles the source", async () => {
   await ready();
 
   expect(screen.queryByRole("region", { name: "Scenario" })).toBeNull();
+  const viewport = screen.getByTestId("mmd-viewport");
+  const canvas = viewport.firstElementChild as HTMLElement;
+  // jsdom has no layout: scrolling is observed through the call.
+  const scrollTo = vi.fn();
+  viewport.scrollTo = scrollTo;
   fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
   expect(screen.getByText("125%")).toBeTruthy();
+  expect(canvas.style.width).toBe("500px");
   fireEvent.click(screen.getByRole("button", { name: "Reset view" }));
   expect(screen.getByText("100%")).toBeTruthy();
+  expect(canvas.style.width).toBe("400px");
+  expect(scrollTo).toHaveBeenLastCalledWith({ left: 0, top: 0 });
 
   fireEvent.click(screen.getByRole("button", { name: "Show source" }));
   expect(screen.getByText(/cart --> pay/)).toBeTruthy();
