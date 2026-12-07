@@ -112,6 +112,20 @@ async function writeVersionHtmlDocs(root, outputDir, versionConfig, docsHtml) {
   }
 }
 
+/** Writes the diagram examples of each language folder a diagram route points to. */
+async function writeVersionMermaidDocs(root, outputDir, versionConfig, docsMermaid) {
+  const folders = new Set();
+  for (const route of versionConfig.routesMmd ?? []) {
+    for (const docPath of Object.values(route.path ?? {})) folders.add(path.posix.dirname(docPath));
+  }
+  for (const folder of folders) {
+    const files = docsMermaid[path.posix.basename(folder)] ?? {};
+    for (const [fileName, content] of Object.entries(files)) {
+      await writeText(root, normalizeToOutputPath(outputDir, `${folder}/${fileName}`), content);
+    }
+  }
+}
+
 /** Ensure version folders always include an index file. */
 async function writeVersionFallbackIndexes(root, outputDir, versionId, docs) {
   for (const language of SUPPORTED_LANGUAGES) {
@@ -130,6 +144,7 @@ async function writeVersionedDocs(root, outputDir, artifacts) {
   for (const [versionId, versionConfig] of Object.entries(artifacts.versionConfigs)) {
     await writeVersionMarkdownDocs(root, outputDir, versionId, versionConfig, artifacts.docs);
     await writeVersionHtmlDocs(root, outputDir, versionConfig, docsHtml);
+    await writeVersionMermaidDocs(root, outputDir, versionConfig, artifacts.docsMermaid ?? {});
     await writeVersionFallbackIndexes(root, outputDir, versionId, artifacts.docs);
   }
 }

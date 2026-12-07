@@ -22,12 +22,14 @@ import {
   VIDEO_META_ID4,
   AUDIO_META_ID12,
   PDF_GUIDE_META,
+  MERMAID_ROUTE_METAS,
   HTML_DOOM_META,
   SOURCE_VIEWER_META,
   DEFAULT_HIERARCHY,
   VIDEO_FIRST_HIERARCHY,
 } from "../data/route-metas.mjs";
-import { buildAudioRoute, buildMdRoute, buildPdfRoute, buildSourceViewerRoute, buildVideoRoute } from "./route-builders.mjs";
+import { buildAudioRoute, buildMdRoute, buildMmdRoute, buildPdfRoute, buildSourceViewerRoute, buildVideoRoute } from "./route-builders.mjs";
+import { MERMAID_CONFIG_FILENAMES, MERMAID_DIAGRAM_FILENAME } from "../content/mermaid-examples.mjs";
 import { resolveSourceViewerPath } from "./project-links.mjs";
 import { MARKDOWN_MENU_SECTIONS } from "../data/menu-sections.mjs";
 import { SUPPORTED_LANGUAGES } from "../contracts/languages.mjs";
@@ -193,6 +195,17 @@ function buildVersionHtmlRoutes(versionId) {
   }];
 }
 
+function mermaidExamplePaths(versionId, file) {
+  const fileName = MERMAID_CONFIG_FILENAMES[file] ?? MERMAID_DIAGRAM_FILENAME;
+  return Object.fromEntries(SUPPORTED_LANGUAGES.map((language) => [
+    language, `gitpagedocs/docs/versions/${versionId}/${language}/${fileName}`,
+  ]));
+}
+
+function buildVersionMmdRoutes(versionId) {
+  return MERMAID_ROUTE_METAS.map((meta) => buildMmdRoute(meta, mermaidExamplePaths(versionId, meta.file)));
+}
+
 function buildVersionMenus(versionId) {
   const base = `gitpagedocs/docs/versions/${versionId}`;
   const menuMd = buildMarkdownMenus(MARKDOWN_MENU_SECTIONS, base);
@@ -227,6 +240,12 @@ function buildVersionMenus(versionId) {
     en: { title: PDF_GUIDE_META.titles.en, pathClick: `page:${PDF_GUIDE_META.id}` },
     es: { title: PDF_GUIDE_META.titles.es, pathClick: `page:${PDF_GUIDE_META.id}` },
   }];
+  const menuMmd = MERMAID_ROUTE_METAS.map((meta) => ({
+    id: meta.id,
+    ...Object.fromEntries(SUPPORTED_LANGUAGES.map((language) => [language, {
+      title: meta.titles[language], pathClick: `page:${meta.id}`,
+    }])),
+  }));
   const htmlPaths = htmlExamplePaths(versionId);
   const menuHtml = [{
     id: HTML_DOOM_META.id,
@@ -234,7 +253,7 @@ function buildVersionMenus(versionId) {
       title: HTML_DOOM_META.titles[language], pathClick: htmlPaths[language],
     }])),
   }];
-  return { md: menuMd, sourceViewer: menuSourceViewer, html: menuHtml, video: menuVideo, audio: menuAudio, pdf: menuPdf };
+  return { md: menuMd, sourceViewer: menuSourceViewer, html: menuHtml, video: menuVideo, audio: menuAudio, pdf: menuPdf, mmd: menuMmd };
 }
 
 /**
@@ -267,6 +286,7 @@ export function buildVersionConfig(versionId, options = {}) {
     routesVideo: [...buildVersionVideoRoutes(versionId, includeDemoAuthorization), ...paginated.routesVideo],
     routesAudio: [...buildVersionAudioRoutes(versionId), ...paginated.routesAudio],
     routesPdf: [buildPdfRoute(PDF_GUIDE_META, `gitpagedocs/docs/versions/${versionId}/en/${PDF_GUIDE_FILENAME}`), ...paginated.routesPdf],
+    routesMmd: buildVersionMmdRoutes(versionId),
     pages: structuredClone([...COMPOSED_PAGES, PAGINATED_PAGE]),
     menusHeaderMd: menus.md,
     menusHeaderSourceViewer: menus.sourceViewer,
@@ -274,6 +294,7 @@ export function buildVersionConfig(versionId, options = {}) {
     menusHeaderVideo: menus.video,
     menusHeaderAudio: menus.audio,
     menusHeaderPdf: menus.pdf,
+    menusHeaderMmd: menus.mmd,
     hierarchyPage: DEFAULT_HIERARCHY,
     hierarchyMenu: DEFAULT_HIERARCHY,
   };

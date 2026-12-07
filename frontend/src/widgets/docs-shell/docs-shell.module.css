@@ -558,12 +558,14 @@
 }
 
 .fullscreenButtonInside,
+.standaloneLinkInside,
 .fullscreenButton,
 .documentActionButton {
   --document-action-size: 36px;
 }
 
-.fullscreenButtonInside {
+.fullscreenButtonInside,
+.standaloneLinkInside {
   position: absolute;
   top: 8px;
   right: 8px;
@@ -581,6 +583,34 @@
   justify-content: center;
   font-size: 1.2rem;
   transition: border-color 0.2s, color 0.2s;
+}
+
+/* Sits beside the fullscreen button, or in its place when the container has none. */
+.standaloneLinkInside {
+  right: calc(16px + var(--document-action-size));
+  text-decoration: none;
+}
+
+.standaloneLinkInside[data-alone] {
+  right: 8px;
+}
+
+/* One content on its own: the whole viewport, with nothing of the documentation around it. */
+.standaloneView {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 16px;
+  box-sizing: border-box;
+  background: var(--background);
+  color: var(--text);
+}
+
+.standaloneNotice {
+  display: block;
+  margin: 20vh auto 0;
+  max-width: 40rem;
+  text-align: center;
+  color: var(--text-secondary);
 }
 
 .fullscreenButton,
@@ -602,6 +632,7 @@
 
 .fullscreenButton:hover,
 .documentActionButton:hover,
+.standaloneLinkInside:hover,
 .fullscreenButtonInside:hover {
   border-color: var(--secondary);
   color: var(--secondary);
@@ -1988,7 +2019,8 @@ dialog.versionLinksCard {
   min-width: 0;
 }
 
-.markdownActions > .fullscreenButtonInside {
+.markdownActions > .fullscreenButtonInside,
+.markdownActions > .standaloneLinkInside {
   position: static;
   flex-shrink: 0;
 }

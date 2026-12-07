@@ -48,11 +48,20 @@ export type {
   LoadedVideoContent,
   LoadedAudioContent,
   LoadedPdfContent,
+  LoadedMmdContent,
   LoadedPage,
   LoadedContentBlock,
   PathToPageEntry,
 } from "./types/content";
 export type { ConfigError, LoadedDocsData } from "./types/docs";
+export type {
+  MermaidDocument,
+  MermaidPlayback,
+  MermaidScenario,
+  MermaidScenarioOutcome,
+  MermaidScenarioStep,
+  MermaidStepStatus,
+} from "./types/mermaid";
 export type { MarkdownMarker, MarkdownMarkerText, MarkdownMarkerStyle, MarkdownMarkersConfig, MarkdownMarkersOptions } from "./types/markdown-markers";
 export type { ContainerPageAction, ContainerPageSelection, ContainerPaginationConfig, ContainerPaginationItem, ContainerPaginationOptions } from "./types/container-pagination";
 export type {

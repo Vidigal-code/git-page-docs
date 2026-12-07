@@ -24,6 +24,7 @@ import { runDocs } from "./docs";
 import { runPagesActions, runPagesDeploy } from "./pages";
 import { runPassword } from "./password";
 import { runChat } from "./chat";
+import { runInfo } from "./info";
 
 const REGISTRY: Record<string, CommandHandler> = {
   version: runVersion,
@@ -35,6 +36,7 @@ const REGISTRY: Record<string, CommandHandler> = {
   providers: runProvider,
   models: runModels,
   config: runConfig,
+  info: runInfo,
   mcp: runMcp,
   docs: runDocs,
   password: runPassword,

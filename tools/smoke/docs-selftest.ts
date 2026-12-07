@@ -77,8 +77,8 @@ function assertComposedPages(config: Record<string, unknown>, ids: Set<number>):
 
 function assertGeneratedMenuContract(): void {
   const config = readGeneratedVersionConfig();
-  const routeKeys = ["routesMd", "routesSourceViewer", "routesHtml", "routesVideo", "routesAudio", "routesPdf"];
-  const menuKeys = ["menusHeaderMd", "menusHeaderSourceViewer", "menusHeaderHtml", "menusHeaderVideo", "menusHeaderAudio", "menusHeaderPdf"];
+  const routeKeys = ["routesMd", "routesSourceViewer", "routesHtml", "routesVideo", "routesAudio", "routesPdf", "routesMmd"];
+  const menuKeys = ["menusHeaderMd", "menusHeaderSourceViewer", "menusHeaderHtml", "menusHeaderVideo", "menusHeaderAudio", "menusHeaderPdf", "menusHeaderMmd"];
   const ids = routeIds(config, routeKeys);
   assertComposedPages(config, ids);
 

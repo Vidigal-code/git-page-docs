@@ -6,8 +6,28 @@ function sanitizeDocsPath(docsPath) {
   return /^[A-Za-z0-9._-]+$/.test(segment) ? segment : "";
 }
 
-export async function ensureGitHubPagesWorkflow(getCurrentGitBranch, writeText, docsPath = "") {
+/** Folders the site build reads; the folders of a project are copied onto them. */
+const STANDARD_STRUCTURE = Object.freeze({ docsDir: "gitpagedocs", layoutsDir: "gitpagelayouts" });
+const FOLDER_SEGMENT = /^[A-Za-z0-9._-]+$/;
+
+/** A folder inside the repository, safe to write into a shell step; anything else falls back to the standard one. */
+function sanitizeFolder(folder, fallback) {
+  if (typeof folder !== "string") return fallback;
+  const segments = trimSlashes(folder).split("/");
+  const safe = segments.every((segment) => FOLDER_SEGMENT.test(segment) && segment !== "." && segment !== "..");
+  return safe ? segments.join("/") : fallback;
+}
+
+/**
+ * @param {() => string} getCurrentGitBranch
+ * @param {(relativePath: string, content: string) => Promise<void>} writeText
+ * @param {string} [docsPath] Path segment the site is published under.
+ * @param {{ docsDir?: string, layoutsDir?: string }} [structure] Folders of the project; the standard ones when omitted.
+ */
+export async function ensureGitHubPagesWorkflow(getCurrentGitBranch, writeText, docsPath = "", structure = STANDARD_STRUCTURE) {
   const pathSegment = sanitizeDocsPath(docsPath);
+  const docsDir = sanitizeFolder(structure.docsDir, STANDARD_STRUCTURE.docsDir);
+  const layoutsDir = sanitizeFolder(structure.layoutsDir, STANDARD_STRUCTURE.layoutsDir);
   const buildStepsBlock =
     pathSegment
       ? `      - name: Build static site with target repository path
@@ -78,19 +98,19 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/Vidigal-code/git-page-docs.git .gitpagedocs-runtime
           cp .gitpagedocs-runtime/gitpagedocs/icon.svg /tmp/default-icon.svg 2>/dev/null || true
-          if [ -d gitpagelayouts ]; then
+          if [ -d "${layoutsDir}" ]; then
             rm -rf .gitpagedocs-runtime/gitpagelayouts
-            cp -R gitpagelayouts .gitpagedocs-runtime/gitpagelayouts
+            cp -R "${layoutsDir}" .gitpagedocs-runtime/gitpagelayouts
           fi
-          if [ -d gitpagedocs ]; then
+          if [ -d "${docsDir}" ]; then
             rm -rf .gitpagedocs-runtime/gitpagedocs
-            cp -R gitpagedocs .gitpagedocs-runtime/gitpagedocs
+            cp -R "${docsDir}" .gitpagedocs-runtime/gitpagedocs
           fi
           mkdir -p .gitpagedocs-runtime/public
           if [ -f icon.svg ]; then
             cp icon.svg .gitpagedocs-runtime/public/icon.svg
-          elif [ -f gitpagedocs/icon.svg ]; then
-            cp gitpagedocs/icon.svg .gitpagedocs-runtime/public/icon.svg
+          elif [ -f "${docsDir}/icon.svg" ]; then
+            cp "${docsDir}/icon.svg" .gitpagedocs-runtime/public/icon.svg
           elif [ -f /tmp/default-icon.svg ]; then
             cp /tmp/default-icon.svg .gitpagedocs-runtime/public/icon.svg
           fi

@@ -261,7 +261,8 @@
         "sourceViewer": 2,
         "html": 3,
         "audio": 4,
-        "pdf": 5
+        "pdf": 5,
+        "mmd": 6
       }
     },
     {
@@ -1478,6 +1479,46 @@
       "routeGuideBrandContainerTop": false
     },
     {
+      "id": 45,
+      "title": {
+        "pt": "Diagramas Mermaid",
+        "en": "Mermaid diagrams",
+        "es": "Diagramas Mermaid"
+      },
+      "description": {
+        "pt": "Diagramas navegáveis e cenários reproduzíveis",
+        "en": "Navigable diagrams and playable scenarios",
+        "es": "Diagramas navegables y escenarios reproducibles"
+      },
+      "titleCss": "font-size: 1.85rem; font-weight: 700;",
+      "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titlePosition": "center",
+      "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+      "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionPosition": "center",
+      "path": {
+        "pt": "gitpagedocs/docs/versions/0.0.11/pt/mermaid.md",
+        "en": "gitpagedocs/docs/versions/0.0.11/en/mermaid.md",
+        "es": "gitpagedocs/docs/versions/0.0.11/es/mermaid.md"
+      },
+      "fullscreenEnabled": true,
+      "marginTop": "",
+      "marginBottom": "",
+      "blockLink": true,
+      "browseAll": false,
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
+        "h1",
+        "h2",
+        "h3"
+      ],
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
+    },
+    {
       "id": 51,
       "title": {
         "en": "Paginated Markdown",
@@ -2096,6 +2137,128 @@
       }
     }
   ],
+  "routesMmd": [
+    {
+      "id": 70,
+      "title": {
+        "pt": "Fluxo de publicação",
+        "en": "Publishing flow",
+        "es": "Flujo de publicación"
+      },
+      "description": {
+        "pt": "Um diagrama Mermaid simples em um arquivo .mmd",
+        "en": "A plain Mermaid diagram in a .mmd file",
+        "es": "Un diagrama Mermaid simple en un archivo .mmd"
+      },
+      "titleCss": "font-size: 1.85rem; font-weight: 700;",
+      "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titlePosition": "center",
+      "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+      "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionPosition": "center",
+      "path": {
+        "en": "gitpagedocs/docs/versions/0.0.11/en/mermaid.mmd",
+        "pt": "gitpagedocs/docs/versions/0.0.11/pt/mermaid.mmd",
+        "es": "gitpagedocs/docs/versions/0.0.11/es/mermaid.mmd"
+      },
+      "fullscreenEnabled": true,
+      "marginTop": "",
+      "marginBottom": "",
+      "blockLink": true
+    },
+    {
+      "id": 71,
+      "title": {
+        "pt": "Cenários de compra (JSON)",
+        "en": "Checkout scenarios (JSON)",
+        "es": "Escenarios de compra (JSON)"
+      },
+      "description": {
+        "pt": "Cenários de sucesso e de falha configurados em JSON",
+        "en": "Success and failure scenarios configured in JSON",
+        "es": "Escenarios de éxito y de fallo configurados en JSON"
+      },
+      "titleCss": "font-size: 1.85rem; font-weight: 700;",
+      "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titlePosition": "center",
+      "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+      "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionPosition": "center",
+      "path": {
+        "en": "gitpagedocs/docs/versions/0.0.11/en/mermaid-config.json",
+        "pt": "gitpagedocs/docs/versions/0.0.11/pt/mermaid-config.json",
+        "es": "gitpagedocs/docs/versions/0.0.11/es/mermaid-config.json"
+      },
+      "fullscreenEnabled": true,
+      "marginTop": "",
+      "marginBottom": "",
+      "blockLink": true
+    },
+    {
+      "id": 72,
+      "title": {
+        "pt": "Pipeline de entrega (JavaScript)",
+        "en": "Delivery pipeline (JavaScript)",
+        "es": "Pipeline de entrega (JavaScript)"
+      },
+      "description": {
+        "pt": "Diagrama e cenários no mesmo arquivo, em repetição",
+        "en": "Diagram and scenarios in one file, played in a loop",
+        "es": "Diagrama y escenarios en el mismo archivo, en bucle"
+      },
+      "titleCss": "font-size: 1.85rem; font-weight: 700;",
+      "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titlePosition": "center",
+      "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+      "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionPosition": "center",
+      "path": {
+        "en": "gitpagedocs/docs/versions/0.0.11/en/mermaid-config.js",
+        "pt": "gitpagedocs/docs/versions/0.0.11/pt/mermaid-config.js",
+        "es": "gitpagedocs/docs/versions/0.0.11/es/mermaid-config.js"
+      },
+      "fullscreenEnabled": true,
+      "marginTop": "",
+      "marginBottom": "",
+      "blockLink": true
+    },
+    {
+      "id": 73,
+      "title": {
+        "pt": "Fluxo de acesso (TypeScript)",
+        "en": "Sign-in flow (TypeScript)",
+        "es": "Flujo de acceso (TypeScript)"
+      },
+      "description": {
+        "pt": "Configuração tipada com subgrafos e conta bloqueada",
+        "en": "Typed configuration with subgraphs and a locked account",
+        "es": "Configuración tipada con subgrafos y cuenta bloqueada"
+      },
+      "titleCss": "font-size: 1.85rem; font-weight: 700;",
+      "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titlePosition": "center",
+      "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+      "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionPosition": "center",
+      "path": {
+        "en": "gitpagedocs/docs/versions/0.0.11/en/mermaid-config.ts",
+        "pt": "gitpagedocs/docs/versions/0.0.11/pt/mermaid-config.ts",
+        "es": "gitpagedocs/docs/versions/0.0.11/es/mermaid-config.ts"
+      },
+      "fullscreenEnabled": true,
+      "marginTop": "",
+      "marginBottom": "",
+      "blockLink": true
+    }
+  ],
   "pages": [
     {
       "id": 39,
@@ -2404,6 +2567,21 @@
               "es": {
                 "title": "Documentos PDF",
                 "pathClick": "gitpagedocs/docs/versions/0.0.11/es/pdf.md"
+              }
+            },
+            {
+              "id": 45,
+              "pt": {
+                "title": "Diagramas Mermaid",
+                "pathClick": "gitpagedocs/docs/versions/0.0.11/pt/mermaid.md"
+              },
+              "en": {
+                "title": "Mermaid diagrams",
+                "pathClick": "gitpagedocs/docs/versions/0.0.11/en/mermaid.md"
+              },
+              "es": {
+                "title": "Diagramas Mermaid",
+                "pathClick": "gitpagedocs/docs/versions/0.0.11/es/mermaid.md"
               }
             },
             {
@@ -2896,13 +3074,76 @@
       }
     }
   ],
+  "menusHeaderMmd": [
+    {
+      "id": 70,
+      "en": {
+        "title": "Publishing flow",
+        "pathClick": "page:70"
+      },
+      "pt": {
+        "title": "Fluxo de publicação",
+        "pathClick": "page:70"
+      },
+      "es": {
+        "title": "Flujo de publicación",
+        "pathClick": "page:70"
+      }
+    },
+    {
+      "id": 71,
+      "en": {
+        "title": "Checkout scenarios (JSON)",
+        "pathClick": "page:71"
+      },
+      "pt": {
+        "title": "Cenários de compra (JSON)",
+        "pathClick": "page:71"
+      },
+      "es": {
+        "title": "Escenarios de compra (JSON)",
+        "pathClick": "page:71"
+      }
+    },
+    {
+      "id": 72,
+      "en": {
+        "title": "Delivery pipeline (JavaScript)",
+        "pathClick": "page:72"
+      },
+      "pt": {
+        "title": "Pipeline de entrega (JavaScript)",
+        "pathClick": "page:72"
+      },
+      "es": {
+        "title": "Pipeline de entrega (JavaScript)",
+        "pathClick": "page:72"
+      }
+    },
+    {
+      "id": 73,
+      "en": {
+        "title": "Sign-in flow (TypeScript)",
+        "pathClick": "page:73"
+      },
+      "pt": {
+        "title": "Fluxo de acesso (TypeScript)",
+        "pathClick": "page:73"
+      },
+      "es": {
+        "title": "Flujo de acceso (TypeScript)",
+        "pathClick": "page:73"
+      }
+    }
+  ],
   "hierarchyPage": {
     "md": 0,
     "sourceViewer": 1,
     "html": 2,
     "video": 3,
     "audio": 4,
-    "pdf": 5
+    "pdf": 5,
+    "mmd": 6
   },
   "hierarchyMenu": {
     "md": 0,
@@ -2910,6 +3151,7 @@
     "html": 2,
     "video": 3,
     "audio": 4,
-    "pdf": 5
+    "pdf": 5,
+    "mmd": 6
   }
 }

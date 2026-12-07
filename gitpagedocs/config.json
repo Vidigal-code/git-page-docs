@@ -3,9 +3,18 @@
     "name": "Git Page Docs",
     "defaultLanguage": "en",
     "languages": {
-      "en": true,
-      "pt": true,
-      "es": true
+      "en": {
+        "enabled": true,
+        "path": "gitpagedocs/langs/en.json"
+      },
+      "pt": {
+        "enabled": true,
+        "path": "gitpagedocs/langs/pt.json"
+      },
+      "es": {
+        "enabled": true,
+        "path": "gitpagedocs/langs/es.json"
+      }
     },
     "hideThemeSelector": false,
     "defaultTheme": "aurora-dark",
@@ -35,34 +44,7 @@
         "next": "FiChevronRight",
         "last": "FiSkipForward"
       },
-      "iconSize": "20px",
-      "labels": {
-        "pages": {
-          "en": "Pages",
-          "pt": "Páginas",
-          "es": "Páginas"
-        },
-        "first": {
-          "en": "First page",
-          "pt": "Primeira página",
-          "es": "Primera página"
-        },
-        "previous": {
-          "en": "Previous page",
-          "pt": "Página anterior",
-          "es": "Página anterior"
-        },
-        "next": {
-          "en": "Next page",
-          "pt": "Próxima página",
-          "es": "Página siguiente"
-        },
-        "last": {
-          "en": "Last page",
-          "pt": "Última página",
-          "es": "Última página"
-        }
-      }
+      "iconSize": "20px"
     },
     "markdownMarkers": {
       "enabled": true,
@@ -321,20 +303,12 @@
       {
         "url": "https://www.youtube.com/watch?v=xAR6N9N8e6U",
         "type": "youtube",
-        "title": {
-          "pt": "Youtube",
-          "en": "Youtube",
-          "es": "Youtube"
-        }
+        "title": "Youtube"
       },
       {
         "url": "https://open.spotify.com/track/4iV5W9uYEdYUVa79Axb7Rh",
         "type": "spotify",
-        "title": {
-          "pt": "Spotify",
-          "en": "Spotify",
-          "es": "Spotify"
-        }
+        "title": "Spotify"
       }
     ],
     "tocScrollMaxHeightDesktop": "min(65vh, 400px)",
@@ -353,7 +327,24 @@
     }
   },
   "versionControl": {
+    "updateDateFormat": {
+      "pt": "dd/MM/yyyy",
+      "en": "MM/dd/yyyy",
+      "es": "dd/MM/yyyy"
+    },
     "versions": [
+      {
+        "id": "0.0.38",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
+        "path": "gitpagedocs/docs/versions/0.0.38/config.json",
+        "previewProject": "",
+        "updateDate": "",
+        "branch": "",
+        "release": "",
+        "commit": "",
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+      },
       {
         "id": "0.0.37",
         "projectLink": "https://github.com/Vidigal-code/git-page-docs",

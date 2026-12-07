@@ -14,6 +14,8 @@ import type {
 } from "../application/ports/cli-runtime-ports";
 // @ts-expect-error .mjs modules are runtime-only in this package.
 import { buildConfigArtifacts } from "../builders/config-orchestrator.mjs";
+import { createDefaultProjectSettings } from "../settings/project-settings";
+import { ProjectSettingsStore } from "../settings/project-settings-store";
 // @ts-expect-error .mjs modules are runtime-only in this package.
 import { createThemeTemplate } from "../builders/theme-template.mjs";
 // @ts-expect-error .mjs modules are runtime-only in this package.
@@ -49,10 +51,20 @@ const params: CliRuntimeParams = {
   layouts: LAYOUTS,
 };
 
+/** A project always carries its settings file: the first generation records the folders it used. */
+async function rememberStructure(options: { outputDir: string; layoutsDir: string }): Promise<void> {
+  const store = new ProjectSettingsStore();
+  if (await store.locate()) return;
+  const structure = { docsDir: options.outputDir, layoutsDir: options.layoutsDir };
+  const location = await store.write({ ...createDefaultProjectSettings(), structure }, "project");
+  console.log(`[gitpagedocs] Settings saved to ${path.basename(location.path)} (edit them with "gitpagedocs config").`);
+}
+
 async function main(): Promise<void> {
   // Commands that own stdout get no banner/credits: `mcp start` (the MCP stdio
   // channel) and `chat` (streamed model output must be the only thing on stdout).
-  const stdoutOwnedByCommand = process.argv[2] === "mcp" || process.argv[2] === "chat";
+  const jsonRequested = process.argv[2] === "info" && process.argv.includes("--json");
+  const stdoutOwnedByCommand = process.argv[2] === "mcp" || process.argv[2] === "chat" || jsonRequested;
   if (!stdoutOwnedByCommand) printBanner();
 
   // New informational/utility commands (version, doctor, provider, models,
@@ -80,6 +92,7 @@ async function main(): Promise<void> {
         },
         configOnlyRuntime,
       );
+      await rememberStructure(context.options);
     },
     runHome: async (context) => {
       await executeHome(context, homeRuntime);

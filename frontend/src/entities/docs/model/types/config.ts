@@ -3,10 +3,10 @@ import type { VersionControlConfig } from "./version";
 import type { MarkdownMarkersConfig } from "./markdown-markers";
 import type { ContainerPaginationConfig } from "./container-pagination";
 
-export type ContentType = "md" | "source-viewer" | "html" | "video" | "audio" | "pdf";
-export const CONTENT_TYPES: ContentType[] = ["md", "source-viewer", "html", "video", "audio", "pdf"];
+export type ContentType = "md" | "source-viewer" | "html" | "video" | "audio" | "pdf" | "mmd";
+export const CONTENT_TYPES: ContentType[] = ["md", "source-viewer", "html", "video", "audio", "pdf", "mmd"];
 
-export const PAGE_BLOCK_TYPES = ["md", "html", "video", "audio", "pdf"] as const;
+export const PAGE_BLOCK_TYPES = ["md", "html", "video", "audio", "pdf", "mmd"] as const;
 export type PageBlockType = (typeof PAGE_BLOCK_TYPES)[number];
 
 export interface PageContentBlockConfig {
@@ -69,6 +69,7 @@ export interface HierarchyConfig {
   video: number;
   audio?: number;
   pdf?: number;
+  mmd?: number;
 }
 
 export interface PdfRouteConfig {
@@ -217,12 +218,15 @@ export interface GitPageDocsConfig {
   routesVideo?: ContentTypeRouteConfig[];
   routesAudio?: ContentTypeRouteConfig[];
   routesPdf?: ContentTypeRouteConfig[];
+  /** Mermaid diagrams: `path` names a `.mmd` file or a `.json`, `.js` or `.ts` scenario configuration. */
+  routesMmd?: ContentTypeRouteConfig[];
   menusHeaderMd?: HeaderMenuItem[];
   menusHeaderSourceViewer?: HeaderMenuItem[];
   menusHeaderHtml?: HeaderMenuItem[];
   menusHeaderVideo?: HeaderMenuItem[];
   menusHeaderAudio?: HeaderMenuItem[];
   menusHeaderPdf?: HeaderMenuItem[];
+  menusHeaderMmd?: HeaderMenuItem[];
   hierarchyPage?: HierarchyConfig;
   hierarchyMenu?: HierarchyConfig;
   versionControl?: VersionControlConfig;

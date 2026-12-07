@@ -1,0 +1,202 @@
+{
+  "title": "Fluxo de compra",
+  "description": "Acompanhe um pedido do carrinho à confirmação, incluindo os caminhos que falham.",
+  "diagram": "mermaid-checkout.mmd",
+  "playback": {
+    "stepDurationMs": 1600,
+    "speeds": [
+      0.5,
+      1,
+      1.5,
+      2
+    ],
+    "defaultSpeed": 1,
+    "autoPlay": false,
+    "loop": false
+  },
+  "scenarios": [
+    {
+      "id": "success",
+      "title": "Pedido pago",
+      "description": "Estoque e pagamento corretos: o pedido é confirmado.",
+      "outcome": "success",
+      "steps": [
+        {
+          "title": "Revisão do carrinho",
+          "description": "O cliente confirma os itens.",
+          "nodes": [
+            "cart"
+          ],
+          "status": "active"
+        },
+        {
+          "title": "Verificação de estoque",
+          "description": "Todos os itens estão disponíveis.",
+          "nodes": [
+            "stock"
+          ],
+          "edges": [
+            "cart->stock"
+          ],
+          "status": "success"
+        },
+        {
+          "title": "Pagamento",
+          "description": "O cartão é enviado ao provedor de pagamento.",
+          "nodes": [
+            "payment"
+          ],
+          "edges": [
+            "stock->payment"
+          ],
+          "status": "active"
+        },
+        {
+          "title": "Aprovado",
+          "description": "O provedor autoriza a cobrança.",
+          "nodes": [
+            "approved"
+          ],
+          "edges": [
+            "payment->approved"
+          ],
+          "status": "success"
+        },
+        {
+          "title": "Pedido criado",
+          "description": "O pedido é gravado com seu número.",
+          "nodes": [
+            "order"
+          ],
+          "edges": [
+            "approved->order"
+          ],
+          "status": "success"
+        },
+        {
+          "title": "Confirmação",
+          "description": "O cliente recebe o comprovante.",
+          "nodes": [
+            "email"
+          ],
+          "edges": [
+            "order->email"
+          ],
+          "status": "success"
+        },
+        {
+          "title": "Concluído",
+          "description": "A compra termina com sucesso.",
+          "nodes": [
+            "done"
+          ],
+          "edges": [
+            "email->done"
+          ],
+          "status": "success",
+          "durationMs": 2400
+        }
+      ]
+    },
+    {
+      "id": "declined",
+      "title": "Pagamento recusado",
+      "description": "O cartão é recusado e nenhum pedido é criado.",
+      "outcome": "failure",
+      "steps": [
+        {
+          "title": "Revisão do carrinho",
+          "description": "O cliente confirma os itens.",
+          "nodes": [
+            "cart"
+          ],
+          "status": "active"
+        },
+        {
+          "title": "Verificação de estoque",
+          "description": "Todos os itens estão disponíveis.",
+          "nodes": [
+            "stock"
+          ],
+          "edges": [
+            "cart->stock"
+          ],
+          "status": "success"
+        },
+        {
+          "title": "Pagamento",
+          "description": "O cartão é enviado ao provedor de pagamento.",
+          "nodes": [
+            "payment"
+          ],
+          "edges": [
+            "stock->payment"
+          ],
+          "status": "active"
+        },
+        {
+          "title": "Recusado",
+          "description": "O provedor recusa o cartão.",
+          "nodes": [
+            "approved"
+          ],
+          "edges": [
+            "payment->approved"
+          ],
+          "status": "warning"
+        },
+        {
+          "title": "Recusa",
+          "description": "O cliente é convidado a usar outro cartão. Nada foi cobrado.",
+          "nodes": [
+            "declined"
+          ],
+          "edges": [
+            "approved->declined"
+          ],
+          "status": "failure",
+          "durationMs": 2400
+        }
+      ]
+    },
+    {
+      "id": "stock",
+      "title": "Sem estoque",
+      "description": "O item esgota antes de o pagamento começar.",
+      "outcome": "failure",
+      "steps": [
+        {
+          "title": "Revisão do carrinho",
+          "description": "O cliente confirma os itens.",
+          "nodes": [
+            "cart"
+          ],
+          "status": "active"
+        },
+        {
+          "title": "Verificação de estoque",
+          "description": "Um item não está mais disponível.",
+          "nodes": [
+            "stock"
+          ],
+          "edges": [
+            "cart->stock"
+          ],
+          "status": "warning"
+        },
+        {
+          "title": "Indisponível",
+          "description": "O cliente volta ao carrinho. Nada foi cobrado.",
+          "nodes": [
+            "unavailable"
+          ],
+          "edges": [
+            "stock->unavailable"
+          ],
+          "status": "failure",
+          "durationMs": 2400
+        }
+      ]
+    }
+  ]
+}

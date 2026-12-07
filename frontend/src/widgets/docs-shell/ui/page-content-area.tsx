@@ -19,7 +19,7 @@ import { canAccessPdfContent, resolvePdfBrowseState } from "../model/pdf-browse"
 import { evaluateRouteAccess } from "@/features/route-authorization";
 import { SourceBrowserSkeleton } from "@/widgets/repository-source-browser/ui/source-browser-skeleton";
 import { isBrowseAllEnabled, buildBrowseNavConfig } from "./page-content-browse-nav";
-import { HtmlContainer, MdContainer, VideoContainer, AudioContainer, PdfContainer } from "./content-type-containers";
+import { HtmlContainer, MdContainer, VideoContainer, AudioContainer, PdfContainer, MmdContainer } from "./content-type-containers";
 import { ContainerPagination } from "./content-type-containers/container-pagination";
 import type { ContainerPaginationSlot } from "./content-type-containers/container-wrapper-props";
 import { resolveContainerFullscreenRequest } from "../model/use-docs-shell-fullscreen.helpers";
@@ -169,6 +169,10 @@ function LegacyPageContentArea({
     ? resolveBrowseContent(currentPage, currentPage.pdf, { enabled: pdfBrowseAll, items: pdfBrowse.items, index: pdfBrowse.index })
     : undefined;
 
+  const canAccessMmd = navigation.canAccessContent
+    ?? ((config: ContentTypeRouteConfig) => evaluateRouteAccess(config.authorization, data.config.auth, ANONYMOUS_SESSION).allowed);
+  const currentMmd = currentPage?.mmd && canAccessMmd(currentPage.mmd.config) ? currentPage.mmd : undefined;
+
   const openFullscreen = useCallback((request: FullscreenParams) => {
     const key = instanceId ?? `page-${currentPage?.id}-${request.type}`;
     const container = navigation.pagination?.containers.find(item => item.key === key && item.type === request.type);
@@ -254,6 +258,12 @@ function LegacyPageContentArea({
     fullscreenCloseLabel: labels.menuCloseLabel,
   };
 
+  // The content-only link is not offered inside a view that already shows the content alone.
+  const frameLabelsFor = (type: ContentType) => ({
+    ...fullscreenLabels,
+    standaloneLink: isUrlFullscreen ? undefined : navigation.standaloneLink?.(type),
+  });
+
   // One block per content type; the page hierarchy decides which render, in
   // which order. Types whose content is missing render nothing.
   const containerFor = (type: ContentType) => {
@@ -281,7 +291,7 @@ function LegacyPageContentArea({
         activeThemeId={activeThemeId}
         activeThemeMode={activeThemeMode}
         fullscreenEnabled={resolveInlineFullscreen({ isUrlFullscreen, enabled: currentMd.fullscreenEnabled })}
-        {...fullscreenLabels}
+        {...frameLabelsFor("md")}
         useDefaultScrollBehavior={isUrlFullscreen}
         contentOnly={isUrlFullscreen}
         browseNav={mdBrowseNav}
@@ -308,6 +318,7 @@ function LegacyPageContentArea({
     "source-viewer": currentSourceViewer ? (
       <SourceViewerContainer
         key="source-viewer"
+        standaloneLink={frameLabelsFor("source-viewer").standaloneLink}
         config={currentSourceViewer.config}
         sourceViewerPath={currentSourceViewer.sourceViewerPath}
         site={data.config.site}
@@ -327,7 +338,7 @@ function LegacyPageContentArea({
         language={language}
         isDarkMode={isDarkMode}
         fullscreenEnabled={resolveInlineFullscreen({ isUrlFullscreen, enabled: currentHtml.fullscreenEnabled })}
-        {...fullscreenLabels}
+        {...frameLabelsFor("html")}
         browseNav={htmlBrowseNav}
         onFullscreenOpen={htmlFullscreenOpen}
         onFullscreenClose={onFullscreenClose}
@@ -345,7 +356,7 @@ function LegacyPageContentArea({
         isDarkMode={isDarkMode}
         mediaExclusivePlayback={data.config.site.mediaExclusivePlayback}
         fullscreenEnabled={resolveInlineFullscreen({ isUrlFullscreen, enabled: currentVideo.fullscreenEnabled })}
-        {...fullscreenLabels}
+        {...frameLabelsFor("video")}
         browseNav={videoBrowseNav}
         onFullscreenOpen={videoFullscreenOpen}
         onFullscreenClose={onFullscreenClose}
@@ -362,7 +373,7 @@ function LegacyPageContentArea({
         config={currentAudio.config}
         isDarkMode={isDarkMode}
         fullscreenEnabled={resolveInlineFullscreen({ isUrlFullscreen, enabled: currentAudio.fullscreenEnabled })}
-        {...fullscreenLabels}
+        {...frameLabelsFor("audio")}
         browseNav={audioBrowseNav}
         controlsConfig={navigation.audioRouteControlsConfig}
         onFullscreenOpen={audioFullscreenOpen}
@@ -381,8 +392,22 @@ function LegacyPageContentArea({
         siteIconSettings={data.config.site}
         langmenu={langmenu}
         fullscreenEnabled={resolveInlineFullscreen({ isUrlFullscreen, enabled: currentPdf.fullscreenEnabled })}
-        {...fullscreenLabels}
+        {...frameLabelsFor("pdf")}
         browseNav={pdfBrowseNav}
+      />
+    ) : null,
+    mmd: currentMmd ? (
+      <MmdContainer
+        key="mmd"
+        pagination={paginationFor("mmd")}
+        document={currentMmd.documentByLanguage[language] ?? currentMmd.documentByLanguage.en}
+        language={language}
+        config={currentMmd.config}
+        isDarkMode={isDarkMode}
+        activeThemeId={activeThemeId}
+        langmenu={langmenu}
+        fullscreenEnabled={resolveInlineFullscreen({ isUrlFullscreen, enabled: currentMmd.fullscreenEnabled })}
+        {...frameLabelsFor("mmd")}
       />
     ) : null,
   };

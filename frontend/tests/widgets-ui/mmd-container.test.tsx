@@ -1,0 +1,170 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { MermaidDocument } from "@/entities/docs";
+import { MmdContainer } from "@/widgets/docs-shell/ui/content-type-containers/mmd-container";
+
+const renderer = vi.hoisted(() => ({ render: vi.fn<(request: { source: string }) => Promise<string | null>>() }));
+vi.mock("@/shared/lib/mermaid/render-mermaid", async (original) => ({
+  ...(await original<typeof import("@/shared/lib/mermaid/render-mermaid")>()),
+  renderMermaid: renderer.render,
+}));
+
+const SVG = [
+  '<svg viewBox="0 0 400 200">',
+  '<g class="node" id="flowchart-cart-0"><rect></rect></g>',
+  '<g class="node" id="flowchart-pay-1"><rect></rect></g>',
+  '<path class="flowchart-link" id="L_cart_pay_0"></path>',
+  '<a href="https://example.com"><text>link</text></a>',
+  "</svg>",
+].join("");
+
+const DOCUMENT: MermaidDocument = {
+  source: "flowchart LR\n  cart --> pay",
+  fileName: "checkout.mmd",
+  title: "Checkout",
+  description: "Order flow",
+  playback: { stepDurationMs: 1000, speeds: [1, 2], defaultSpeed: 1, autoPlay: false, loop: false },
+  scenarios: [
+    {
+      id: "paid", title: "Order paid", description: "Everything works", outcome: "success",
+      steps: [
+        { title: "Cart", nodes: ["cart"], edges: [], selectors: [], status: "active" },
+        { title: "Paid", description: "Approved", nodes: ["pay"], edges: ["cart->pay"], selectors: [], status: "success" },
+      ],
+    },
+    { id: "refused", title: "Refused", outcome: "failure", steps: [{ title: "No", nodes: ["pay"], edges: [], selectors: [], status: "failure" }] },
+  ],
+  issues: [],
+};
+
+const FRAME = { language: "en", fullscreenCloseLabel: "Close", fullscreenExpandLabel: "Expand" } as const;
+
+function renderContainer(document: MermaidDocument | undefined) {
+  return render(<MmdContainer {...FRAME} document={document} config={{ id: 71, descriptionIsVisible: true }} />);
+}
+
+async function ready(): Promise<HTMLElement> {
+  const viewport = screen.getByTestId("mmd-viewport");
+  await waitFor(() => expect(viewport.getAttribute("data-status")).toBe("ready"));
+  return viewport;
+}
+
+beforeEach(() => {
+  renderer.render.mockReset();
+  renderer.render.mockResolvedValue(SVG);
+});
+
+afterEach(cleanup);
+
+it("renders the diagram without its links and names it after the configuration", async () => {
+  renderContainer(DOCUMENT);
+  const viewport = await ready();
+
+  expect(renderer.render.mock.calls[0][0].source).toBe(DOCUMENT.source);
+  expect(viewport.getAttribute("aria-label")).toBe("Checkout");
+  expect(viewport.querySelector("a")).toBeNull();
+  expect(viewport.querySelector("text")?.textContent).toBe("link");
+  expect(viewport.style.getPropertyValue("--mmd-aspect")).toBe("400 / 200");
+  expect(screen.getByText("Order flow")).toBeTruthy();
+});
+
+it("walks a scenario with the step buttons and clears the marks on restart", async () => {
+  renderContainer(DOCUMENT);
+  const viewport = await ready();
+  const cart = viewport.querySelector("#flowchart-cart-0");
+  const edge = viewport.querySelector("#L_cart_pay_0");
+
+  expect(screen.getByText("Step 0/2")).toBeTruthy();
+  expect(screen.getByText("Everything works")).toBeTruthy();
+  expect(screen.getByText("Success")).toBeTruthy();
+  expect((screen.getByRole("button", { name: "Previous step" }) as HTMLButtonElement).disabled).toBe(true);
+
+  fireEvent.click(screen.getByRole("button", { name: "Next step" }));
+  expect(cart?.getAttribute("data-mmd-status")).toBe("active");
+  expect(cart?.hasAttribute("data-mmd-current")).toBe(true);
+  expect(viewport.querySelector("svg")?.hasAttribute("data-mmd-walking")).toBe(true);
+
+  fireEvent.click(screen.getByRole("button", { name: "Next step" }));
+  expect(edge?.getAttribute("data-mmd-status")).toBe("success");
+  expect(cart?.hasAttribute("data-mmd-current")).toBe(false);
+  expect(screen.getByText("Approved")).toBeTruthy();
+  expect((screen.getByRole("button", { name: "Next step" }) as HTMLButtonElement).disabled).toBe(true);
+
+  fireEvent.click(screen.getByRole("button", { name: "Restart" }));
+  expect(viewport.querySelectorAll("[data-mmd-status]")).toHaveLength(0);
+  expect(viewport.querySelector("svg")?.hasAttribute("data-mmd-walking")).toBe(false);
+});
+
+it("starts the chosen scenario from the beginning", async () => {
+  renderContainer(DOCUMENT);
+  const viewport = await ready();
+  fireEvent.click(screen.getByRole("button", { name: "Next step" }));
+
+  fireEvent.change(screen.getAllByRole("combobox")[0], { target: { value: "refused" } });
+
+  expect(screen.getByText("Step 0/1")).toBeTruthy();
+  expect(screen.getByText("Failure")).toBeTruthy();
+  expect(viewport.querySelectorAll("[data-mmd-status]")).toHaveLength(0);
+});
+
+it("plays to the end at the chosen speed and stops", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    renderContainer(DOCUMENT);
+    await ready();
+    fireEvent.change(screen.getAllByRole("combobox")[1], { target: { value: "2" } });
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
+    expect(screen.getByText("Step 1/2")).toBeTruthy();
+
+    await act(() => vi.advanceTimersByTimeAsync(500));
+    expect(screen.getByText("Step 2/2")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Pause" })).toBeTruthy();
+
+    await act(() => vi.advanceTimersByTimeAsync(500));
+    expect(screen.getByRole("button", { name: "Play" })).toBeTruthy();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("zooms with the buttons and toggles the source", async () => {
+  renderContainer({ ...DOCUMENT, scenarios: [] });
+  await ready();
+
+  expect(screen.queryByRole("region", { name: "Scenario" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
+  expect(screen.getByText("125%")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Reset view" }));
+  expect(screen.getByText("100%")).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("button", { name: "Show source" }));
+  expect(screen.getByText(/cart --> pay/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Hide source" }));
+  expect(screen.queryByText(/cart --> pay/)).toBeNull();
+});
+
+it("shows the source and an error when the diagram cannot be drawn", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  renderer.render.mockRejectedValue(new Error("Parse error"));
+  renderContainer(DOCUMENT);
+
+  expect((await screen.findByRole("alert")).textContent).toBe("The diagram could not be rendered. Check its source.");
+  expect(screen.getByText(/cart --> pay/)).toBeTruthy();
+  expect((screen.getByRole("button", { name: "Download SVG" }) as HTMLButtonElement).disabled).toBe(true);
+  expect(warn).toHaveBeenCalled();
+  warn.mockRestore();
+});
+
+it("lists the problems of the files and reports a diagram that is not available", () => {
+  renderContainer({ ...DOCUMENT, source: "", scenarios: [], issues: ['the file "docs/en/flow.mmd" could not be read'] });
+
+  expect(screen.getByRole("alert").textContent).toContain('the file "docs/en/flow.mmd" could not be read');
+  expect(screen.getByText("The diagram is unavailable.")).toBeTruthy();
+  expect(screen.queryByTestId("mmd-viewport")).toBeNull();
+  expect(renderer.render).not.toHaveBeenCalled();
+
+  cleanup();
+  renderContainer(undefined);
+  expect(screen.getByText("The diagram is unavailable.")).toBeTruthy();
+});

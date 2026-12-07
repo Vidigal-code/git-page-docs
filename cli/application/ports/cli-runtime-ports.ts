@@ -21,6 +21,8 @@ export interface BuiltConfigArtifacts {
   layoutsConfig: unknown;
   docs?: Record<string, Record<string, string>>;
   docsHtml?: Record<string, Record<string, string>>;
+  /** Diagram example files per language: `{ en: { "mermaid.mmd": "..." } }`. */
+  docsMermaid?: Record<string, Record<string, string>>;
   versionConfigs: Record<string, Record<string, unknown>>;
 }
 
@@ -63,6 +65,7 @@ export interface ConfigOnlyRuntimePort {
     getCurrentGitBranch: () => string,
     writeText: (relativePath: string, content: string) => Promise<void>,
     docsPath?: string,
+    structure?: { docsDir?: string; layoutsDir?: string },
   ) => Promise<void>;
   getCurrentGitBranch: (root: string) => string;
   runGitPushForGeneratedArtifacts: (

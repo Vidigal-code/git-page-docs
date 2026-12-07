@@ -3,6 +3,16 @@
 All notable changes to Git Page Docs are documented here. Versions follow semver and count from the
 0.0.1 baseline below.
 
+## 0.0.38 - 2026-12-06 - Mermaid container, content-only links, language files and project settings
+
+- Mermaid container: `routesMmd` and `menusHeaderMmd` show a diagram with zoom, pan, source view, copy and `.mmd` / SVG download, in the colors of the active theme. A scenario file (`.json`, `.js`, `.mjs` or `.ts`, read as data and never executed) adds play, pause, step, restart and speed, with success and failure paths. `hierarchyPage` and `hierarchyMenu` accept `mmd`. The generated documentation includes four examples in English, Portuguese and Spanish.
+- Content-only links: every container (Markdown, source viewer, HTML, video, audio, PDF and Mermaid) has a link beside its fullscreen button that opens only that content in a new tab, at the page address plus `only=<type>`. Access rules still apply and fullscreen is unchanged.
+- Languages: `site.languages` registers each language under any name with `enabled` and the `path` of its file (any folder; `.json`, `.js`, `.mjs` or `.ts`). Translated texts moved out of `config.json` into those files, including the pagination labels; each file names every registered language. Plain `true`/`false` entries keep working.
+- `versionControl.updateDateFormat` (and the same key on one version) sets how `updateDate` is shown in each language.
+- CLI: `.gitpagedocsconfig` in the project holds the folder names and the AI options (never an API key) and is created on the first generation. `gitpagedocs config` edits everything step by step; `config show`, `path`, `keys`, `get`, `set`, `languages` and `language` do one thing each. `gitpagedocs info [topic] [--json]` describes every feature and how the project is set up. `config clear` and the AI commands use the project they are run for.
+- Custom folders: the Pages workflow copies the docs and layouts folders named in the settings onto the ones the site build reads. Paths written inside a configuration keep the standard `gitpagedocs/` root.
+- Update packages and documentation to 0.0.38 while preserving earlier documentation versions.
+
 ## 0.0.37 - 2026-12-06 - camelCase configuration keys
 
 - **Breaking:** every configuration key is camelCase and the names of earlier releases are no longer read. Generate the documentation again with this version, or rename the keys, before publishing.

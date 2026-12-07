@@ -26,6 +26,7 @@ export async function publishGeneratedArtifacts({ options, root }, runtime) {
     () => runtime.getCurrentGitBranch(root),
     (relativePath, content) => runtime.writeText(root, relativePath, content),
     options.docsPath || "",
+    { docsDir: options.outputDir, layoutsDir: options.layoutsDir },
   );
   runtime.runGitPushForGeneratedArtifacts(options, root, sanitizeSegment);
 }

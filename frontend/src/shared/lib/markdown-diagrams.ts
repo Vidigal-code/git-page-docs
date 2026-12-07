@@ -1,37 +1,11 @@
-import type { MermaidConfig } from "mermaid";
+import { MAX_DIAGRAM_CHARACTERS, mountDiagramSvg, renderMermaid } from "./mermaid/render-mermaid";
 
 type DiagramTheme = "light" | "dark";
 
-const MAX_DIAGRAM_CHARACTERS = 50_000;
-const MAX_DIAGRAM_EDGES = 500;
-const DIAGRAM_CONFIG: MermaidConfig = {
-  startOnLoad: false,
-  securityLevel: "strict",
-  htmlLabels: false,
-  suppressErrorRendering: true,
-  maxTextSize: MAX_DIAGRAM_CHARACTERS,
-  maxEdges: MAX_DIAGRAM_EDGES,
-  secure: [
-    "secure", "securityLevel", "startOnLoad", "maxTextSize", "maxEdges", "suppressErrorRendering",
-    "htmlLabels", "themeCSS", "dompurifyConfig", "theme", "themeVariables", "fontFamily", "altFontFamily",
-  ],
-};
-
-let nextDiagramId = 0;
-let renderQueue: Promise<void> = Promise.resolve();
 const diagrams = new WeakMap<HTMLElement, HTMLDivElement>();
 
 function renderDiagram(source: string, theme: DiagramTheme, signal: AbortSignal): Promise<string | null> {
-  const rendered = renderQueue.then(async () => {
-    if (signal.aborted) return null;
-    const mermaid = (await import("mermaid")).default;
-    if (signal.aborted) return null;
-    mermaid.initialize({ ...DIAGRAM_CONFIG, theme: theme === "dark" ? "dark" : "default" });
-    const { svg } = await mermaid.render(`markdown-mermaid-${++nextDiagramId}`, source);
-    return svg;
-  });
-  renderQueue = rendered.then(() => undefined, () => undefined);
-  return rendered;
+  return renderMermaid({ source, theme: () => ({ theme: theme === "dark" ? "dark" : "default" }), idPrefix: "markdown-mermaid" }, signal);
 }
 
 function displayDiagram(pre: HTMLElement, svg: string): void {
@@ -50,12 +24,7 @@ function displayDiagram(pre: HTMLElement, svg: string): void {
     wrapper.append(diagram, source);
     diagrams.set(pre, diagram);
   }
-  const template = document.createElement("template");
-  template.innerHTML = svg;
-  for (const anchor of template.content.querySelectorAll("a")) {
-    anchor.replaceWith(...anchor.childNodes);
-  }
-  diagram.replaceChildren(template.content);
+  mountDiagramSvg(diagram, svg);
 }
 
 function restoreSource(pre: HTMLElement): void {

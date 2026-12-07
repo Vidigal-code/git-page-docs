@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { ValidationError, resolveUserConfigDir } from "@gitpagedocs/tools";
@@ -7,6 +8,7 @@ import {
   type AiCliConfig,
 } from "../core/models/ai-cli-config";
 import { parseAiCliConfig } from "../core/models/parse-ai-cli-config";
+import { PROJECT_SETTINGS_FILENAME, parseProjectSettings } from "../../settings/project-settings";
 
 /** Owner-only directory/file permissions (no-op on Windows, enforced on POSIX). */
 const CONFIG_DIR_MODE = 0o700;
@@ -16,8 +18,15 @@ const CONFIG_FILE_MODE = 0o600;
 const STORED_KEY_FIELDS = ["apiKey", "apiKeyEncrypted"] as const;
 
 export interface AiConfigFileRepositoryOptions {
-  /** Destination directory; defaults to the per-user OS config directory. */
+  /** Destination directory; defaults to the project when it has a settings file, else the per-user OS config directory. */
   configDir?: string;
+  /** Project whose settings file is preferred; the current directory when omitted. */
+  projectDir?: string;
+}
+
+/** The project settings file wins, so the AI commands share the settings of the project they run in. */
+function resolveSettingsDir(projectDir: string = process.cwd()): string {
+  return existsSync(path.join(projectDir, PROJECT_SETTINGS_FILENAME)) ? projectDir : resolveUserConfigDir();
 }
 
 function isMissingFileError(error: unknown): boolean {
@@ -52,7 +61,7 @@ export class AiConfigFileRepository {
   private readonly configDir: string;
 
   constructor(options: AiConfigFileRepositoryOptions = {}) {
-    this.configDir = options.configDir ?? resolveUserConfigDir();
+    this.configDir = options.configDir ?? resolveSettingsDir(options.projectDir);
   }
 
   getConfigPath(): string {
@@ -79,7 +88,9 @@ export class AiConfigFileRepository {
     if (!settings) throw new ValidationError("Cannot save an AI configuration without a supported provider.");
     const configPath = this.getConfigPath();
     await fs.mkdir(path.dirname(configPath), { recursive: true, mode: CONFIG_DIR_MODE });
-    const data = `${JSON.stringify(settings, null, 2)}\n`;
+    // The folder structure kept in the same file is not an AI setting and stays as it is.
+    const structure = parseProjectSettings(await this.readRaw())?.structure;
+    const data = `${JSON.stringify(structure ? { version: settings.version, structure, ai: settings.ai } : settings, null, 2)}\n`;
     await fs.writeFile(configPath, data, { encoding: "utf-8", mode: CONFIG_FILE_MODE });
   }
 

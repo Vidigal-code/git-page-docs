@@ -1,9 +1,11 @@
 import { useMemo } from "react";
 import {
   buildVersionLinkOptions,
+  formatUpdateDate,
   getBackgroundAudioConfig,
   getLanguageLabelFromMenu,
   getLangMenuLabelFromMenu,
+  resolveUpdateDatePattern,
   type LoadedDocsData,
   type LoadedPage,
 } from "@/entities/docs";
@@ -39,6 +41,14 @@ interface LabelOptions {
 
 function getLabel(site: SiteConfig, language: string, { key, fallback }: LabelOptions): string {
   return getLangMenuLabelFromMenu(site.langmenu, language, key, fallback);
+}
+
+/** The active version's update date in the pattern configured for the language; empty when the version has none. */
+function resolveUpdateDate(data: LoadedDocsData, language: string): string {
+  const updateDate = trimToUndefined(data.activeVersion?.updateDate);
+  if (!updateDate) return "";
+  const format = data.activeVersion?.updateDateFormat ?? data.config.versionControl?.updateDateFormat;
+  return formatUpdateDate(updateDate, resolveUpdateDatePattern(format, language), language);
 }
 
 function trimToUndefined(value: string | null | undefined): string | undefined {
@@ -155,7 +165,7 @@ export function useBuildDocsControlsConfig({
       previewIconImgWidth: coerceIconSize(site.IconPreviewProjectLinkImgWidth),
       previewIconImgHeight: coerceIconSize(site.IconPreviewProjectLinkImgHeight),
       showInfoButton: Boolean(trimToUndefined(data.activeVersion?.updateDate)),
-      updateDate: trimToUndefined(data.activeVersion?.updateDate) ?? "",
+      updateDate: resolveUpdateDate(data, language),
       lastUpdateLabel: getLabel(site, language, { key: "lastUpdateVersionLabel", fallback: "Last update version" }),
       useReactInfoIcon: Boolean(site.IconInfoHeaderMenuReactIcones),
       infoIconTag: site.IconInfoHeaderMenuReactIconesTag || DEFAULT_ICON_TAGS.info,

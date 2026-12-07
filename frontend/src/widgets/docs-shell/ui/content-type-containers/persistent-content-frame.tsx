@@ -6,6 +6,7 @@ import { PageContentBrowseNav } from "../page-content-browse-nav";
 import { getFullscreenInnerClassName, type FullscreenAlign } from "./fullscreen-alignment";
 import type { ContainerWrapperFrameProps } from "./container-wrapper-props";
 import styles from "../../docs-shell.module.css";
+import { StandaloneLinkButton } from "./standalone-link-button";
 
 interface PersistentContentFrameProps extends ContainerWrapperFrameProps {
   header?: ReactNode;
@@ -98,6 +99,7 @@ export function PersistentContentFrame(props: Readonly<PersistentContentFramePro
           aria-label={label} title={label} aria-expanded={expanded} aria-controls={panelId}>
           {expanded ? <FiX aria-hidden /> : <MdFullscreen aria-hidden />}
         </button>}
+        {props.standaloneLink && !expanded && <StandaloneLinkButton link={props.standaloneLink} alone={!props.fullscreenEnabled} />}
         <div className={mode === "fullscreen" ? getFullscreenInnerClassName(fullscreenAlign) : undefined}>
           {paginationTop}
           {props.children}

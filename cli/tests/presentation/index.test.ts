@@ -16,6 +16,8 @@ const mocks = vi.hoisted(() => ({
   runAiCliCommand: vi.fn(),
   buildConfigArtifacts: vi.fn(),
   createThemeTemplate: vi.fn(),
+  locateSettings: vi.fn(),
+  writeSettings: vi.fn(),
 }));
 
 vi.mock("../../presentation/ui/banner", () => ({ printBanner: mocks.printBanner, printCredits: mocks.printCredits }));
@@ -28,6 +30,12 @@ vi.mock("../../data/layouts.mjs", () => ({ LAYOUTS: [{ file: "dark.json" }] }));
 vi.mock("../../application/config-only/handler.mjs", () => ({
   executeConfigOnly: mocks.executeConfigOnly,
   publishGeneratedArtifacts: mocks.publishGeneratedArtifacts,
+}));
+vi.mock("../../settings/project-settings-store", () => ({
+  ProjectSettingsStore: class {
+    locate = mocks.locateSettings;
+    write = mocks.writeSettings;
+  },
 }));
 vi.mock("../../application/home/handler.mjs", () => ({ executeHome: mocks.executeHome }));
 vi.mock("../../infrastructure/config-only/runtime.mjs", () => ({ createConfigOnlyRuntime: () => ({ kind: "config-only" }) }));
@@ -99,6 +107,7 @@ beforeEach(() => {
     errors.push(parts);
   });
   for (const mock of Object.values(mocks)) mock.mockReset();
+  mocks.locateSettings.mockResolvedValue({ scope: "project", path: ".gitpagedocsconfig" });
   mocks.runNewCommand.mockResolvedValue(false);
   mocks.resolveOptions.mockResolvedValue(options());
   mocks.dispatchMode.mockResolvedValue(undefined);
@@ -152,6 +161,23 @@ describe("cli entry point", () => {
       { kind: "config-only" },
     );
     expect(mocks.printCredits).toHaveBeenCalledTimes(1);
+  });
+
+  it("records the folders in a settings file on the first generation only", async () => {
+    dispatchToRunner();
+    await runEntry("--build");
+    expect(mocks.writeSettings).not.toHaveBeenCalled();
+
+    mocks.locateSettings.mockResolvedValue(null);
+    mocks.writeSettings.mockResolvedValue({ scope: "project", path: path.join("project", ".gitpagedocsconfig") });
+    mocks.printCredits.mockClear();
+    await runEntry("--build");
+
+    expect(mocks.writeSettings).toHaveBeenCalledWith(
+      { version: 1, structure: { docsDir: "gitpagedocs", layoutsDir: "gitpagelayouts" } },
+      "project",
+    );
+    expect(logged.join(" ")).toContain("Settings saved to .gitpagedocsconfig");
   });
 
   it("derives the prebuilt dir from pkgRoot when the context lacks one", async () => {

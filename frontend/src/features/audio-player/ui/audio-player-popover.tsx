@@ -9,7 +9,8 @@ import { renderAudioControlIcon } from "./audio-control-icon";
 import styles from "./audio-player-popover.module.css";
 
 function getTrackLabel(track: AudioTrackConfig, language: string): string {
-  const title = track.title as Record<string, string> | undefined;
+  const title = track.title as string | Record<string, string> | undefined;
+  if (typeof title === "string") return title || track.url;
   return title?.[language] ?? title?.en ?? track.url;
 }
 

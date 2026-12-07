@@ -341,8 +341,15 @@ describe("AiConfigFileRepository defaults", () => {
   it("resolves the user config directory when no options are given", () => {
     const configDir = path.join(makeRoot("gpd-cfg-default-"), "gitpagedocs");
     vi.stubEnv("GITPAGEDOCS_CONFIG_DIR", configDir);
-    const repo = new AiConfigFileRepository();
+    const repo = new AiConfigFileRepository({ projectDir: makeRoot("gpd-cfg-project-") });
     expect(repo.getConfigPath()).toBe(path.join(configDir, AI_CLI_CONFIG_FILENAME));
+  });
+
+  it("prefers the settings file of the given project", () => {
+    vi.stubEnv("GITPAGEDOCS_CONFIG_DIR", path.join(makeRoot("gpd-cfg-default-"), "gitpagedocs"));
+    const projectDir = makeRoot("gpd-cfg-project-");
+    writeFileSync(path.join(projectDir, AI_CLI_CONFIG_FILENAME), "{}", "utf-8");
+    expect(new AiConfigFileRepository({ projectDir }).getConfigPath()).toBe(path.join(projectDir, AI_CLI_CONFIG_FILENAME));
   });
 
 });

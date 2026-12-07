@@ -1,6 +1,7 @@
 import type { ContentTypeRouteConfig } from "@/entities/docs";
 import type { BrowseNavConfig } from "../page-content-browse-nav";
 import type { ReactNode } from "react";
+import type { StandaloneLink } from "../../model/standalone-view";
 
 export interface ContainerPaginationSlot {
   content: ReactNode;
@@ -15,6 +16,8 @@ export interface RouteContainerFrameProps {
   fullscreenCloseLabel: string;
   fullscreenExpandLabel: string;
   browseNav?: BrowseNavConfig;
+  /** Opens this content on its own, without the documentation around it. */
+  standaloneLink?: StandaloneLink;
   /** Called when fullscreen is about to open (for URL sync) */
   onFullscreenOpen?: () => void;
   /** Called when fullscreen is about to close (for URL sync) */
@@ -31,6 +34,7 @@ export interface ContainerWrapperFrameProps {
   marginTop?: string;
   marginBottom?: string;
   browseNav?: BrowseNavConfig;
+  standaloneLink?: StandaloneLink;
 }
 
 /** Maps a container's frame props onto `ContentContainerWrapper`. */
@@ -45,5 +49,6 @@ export function toContainerWrapperProps(props: RouteContainerFrameProps): Contai
     marginTop: props.config?.marginTop,
     marginBottom: props.config?.marginBottom,
     browseNav: props.browseNav,
+    standaloneLink: props.standaloneLink,
   };
 }

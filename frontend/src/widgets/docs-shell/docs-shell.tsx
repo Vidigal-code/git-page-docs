@@ -4,6 +4,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { BackgroundAnimationControl, useThemeBackgroundPlayback } from "@/features/theme-background";
 import { resolveControlIcon } from "@/shared/lib/icons/resolve-control-icon";
 import { useSearchParams } from "next/navigation";
+import { getBasePath, toFullPath } from "@/shared/lib/base-path";
+import { STANDALONE_PARAM, buildStandaloneHref, parseStandaloneType } from "./model/standalone-view";
+import { DocsShellStandaloneView } from "./ui/docs-shell-standalone-view";
 import {
   hasMarkdownDocument,
   getLangMenuLabelFromMenu,
@@ -28,7 +31,6 @@ import { useDocsShellVersionSync } from "./model/use-docs-shell-version-sync";
 import { useDocsShellLabels } from "./model/use-docs-shell-labels";
 import { useDocsShellUrlParams } from "./model/use-docs-shell-url-params";
 import { getCurrentPageBreadcrumbTrail, getUrlParamsForPathClick, getMenuDisplayNodes } from "./model/menu-tree";
-import { getBasePath } from "@/shared/lib/base-path";
 import { useDocumentThemeVars } from "@/shared/lib/use-document-theme-vars";
 import { resolveRouteGuideIconConfig } from "@/shared/lib/resolve-site-assets";
 import { useFocusMode } from "./model/use-focus-mode";
@@ -568,7 +570,17 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
     homeAncestorKeys,
     routeGuideIconConfig,
     audioRouteControlsConfig: buildAudioRouteControlsConfig(controlsProps),
+    standaloneLink: (type) => {
+      const standalone = parseStandaloneType(type);
+      if (!standalone || !currentPage) return undefined;
+      return {
+        href: buildStandaloneHref(toFullPath(pathnameValue), new URLSearchParams(searchParams.toString()), { type: standalone, pageId: currentPage.id, language }),
+        label: getLangMenuLabelFromMenu(data.config.site.langmenu, language, "openContentOnly", "Open only this content in a new tab"),
+      };
+    },
   };
+  const standaloneType = parseStandaloneType(searchParams.get(STANDALONE_PARAM));
+  const enabledAiChatIconConfig = isAiChatEnabledGlobal ? aiChatIconConfig : undefined;
 
   if (docsAccess.state === "loading") {
     return <div className={styles.wrapper} style={cssVars} />;
@@ -588,6 +600,30 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
           onUnlock={docsAccess.unlock}
         />
       </div>
+    );
+  }
+
+  if (standaloneType) {
+    return (
+      <DocsShellProvider value={contextValue}>
+        <AudioPlayerProvider config={controlsConfig.audioPlayerConfig} enabled={false} language={language}>
+          <div style={cssVars}>
+            <DocsShellStandaloneView
+              type={standaloneType}
+              currentPage={currentPage}
+              data={data}
+              language={language}
+              isDarkMode={activeLayout?.mode === "dark"}
+              activeThemeId={controlsProps.activeThemeId}
+              activeThemeMode={activeLayout?.mode as ThemeMode | undefined}
+              labels={labels}
+              browse={browse}
+              navigation={navigation}
+              unavailableLabel={getLangMenuLabelFromMenu(data.config.site.langmenu, language, "contentOnlyUnavailable", "This content is not available.")}
+            />
+          </div>
+        </AudioPlayerProvider>
+      </DocsShellProvider>
     );
   }
 
@@ -620,7 +656,7 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
           setBlockMenuOnNav={setBlockMenuOnNav}
           navMenuConfig={navMenuConfig}
           onOpenAiChat={openAiChat}
-          aiChatIconConfig={isAiChatEnabledGlobal ? aiChatIconConfig : undefined}
+          aiChatIconConfig={enabledAiChatIconConfig}
           docsLock={docsLockProps}
           backgroundControl={backgroundControl}
         />
@@ -742,7 +778,7 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
           navigation={navigation}
           closeUrlFullscreen={closeUrlFullscreen}
           onOpenAiChat={openAiChat}
-          aiChatIconConfig={isAiChatEnabledGlobal ? aiChatIconConfig : undefined}
+          aiChatIconConfig={enabledAiChatIconConfig}
         />
         {isAiChatEnabledGlobal && isAiChatMounted && (
           <AiChatDrawer

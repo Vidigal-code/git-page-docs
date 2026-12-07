@@ -88,7 +88,8 @@ function resolvePageRouteTarget(
   return (
     findById(config.routesVideo, routeId, { language, contentType: "video" }) ??
     findById(config.routesAudio, routeId, { language, contentType: "audio" }) ??
-    findById(config.routesPdf, routeId, { language, contentType: "pdf" })
+    findById(config.routesPdf, routeId, { language, contentType: "pdf" }) ??
+    findById(config.routesMmd, routeId, { language, contentType: "mmd" })
   );
 }
 

@@ -5,7 +5,8 @@ interface PaginatedRoute { id: number; pagination?: { items: { routeId: number }
 interface ComposedPage { id: number; blocks: { type: ContentType; routeId: number }[] }
 type VersionConfig = Record<(typeof ROUTE_LIST_KEY)[ContentType], PaginatedRoute[]> & { pages: ComposedPage[] };
 interface SiteConfig {
-  containerPagination: { labels: { next: Record<string, string> } };
+  containerPagination: { labels?: unknown };
+  audioTracks: { title: unknown }[];
   markdownMarkers: { enabled: boolean };
 }
 
@@ -20,7 +21,9 @@ it("scaffolds configurable pagination with four icon controls, a counter and bot
     enabled: true, alignment: "right", placement: "bottom", display: "icon", showCount: true,
     controls: { first: true, previous: true, next: true, last: true },
   });
-  expect(site.containerPagination.labels.next).toEqual({ en: "Next page", pt: "Próxima página", es: "Página siguiente" });
+  // Label text lives with the other UI strings of each language, not in the configuration.
+  expect(site.containerPagination.labels).toBeUndefined();
+  expect(Object.values(site.audioTracks).every((track) => typeof track.title === "string")).toBe(true);
   expect(site.markdownMarkers.enabled).toBe(true);
 });
 

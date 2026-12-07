@@ -21,6 +21,7 @@ function resolveBlock(block: PageContentBlockConfig, page: LoadedPage | undefine
     case "video": return page.video ? { id, type, content: page.video } : undefined;
     case "audio": return page.audio ? { id, type, content: page.audio } : undefined;
     case "pdf": return page.pdf ? { id, type, content: page.pdf } : undefined;
+    case "mmd": return page.mmd ? { id, type, content: page.mmd } : undefined;
   }
 }
 

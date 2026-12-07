@@ -22,6 +22,16 @@ Preserve a identidade do site, as opções de publicação e as entradas de `ver
 
 Copie somente as novas opções desejadas. O `routeDefaults` da versão fornece configurações comuns; um campo explícito na rota prevalece sobre esse padrão. Preserve Markdown, PDFs e os pacotes `gitpagedocs/langs/<idioma>.json` de cada idioma. A opção `site.languages` habilita idiomas na interface, mas não cria traduções dos documentos.
 
+Desde a versão 0.0.38, uma rota em `routesMmd` exibe um diagrama Mermaid em um container próprio; com um arquivo de cenários (`.json`, `.js`, `.mjs` ou `.ts`, lido como dados) ele oferece reproduzir, pausar, avançar, reiniciar e velocidade, com caminhos de sucesso e de falha. Adicione `mmd: 6` a `hierarchyPage` e `hierarchyMenu` e liste as entradas em `menusHeaderMmd`.
+
+Cada container (Markdown, visualizador de código, HTML, vídeo, áudio, PDF e Mermaid) tem, ao lado do botão de tela cheia, um link que abre somente aquele conteúdo em uma nova aba, sem cabeçalho, menu ou rodapé. O endereço é o da página acrescido de `only=<tipo>` (`md`, `source-viewer`, `html`, `video`, `audio`, `pdf`, `mmd`) e pode ser compartilhado; as regras de acesso continuam valendo.
+
+`site.languages` é o cadastro de idiomas: cada entrada tem um nome livre, `enabled` e o `path` do seu arquivo (qualquer pasta; `.json`, `.js`, `.mjs` ou `.ts`). Os textos traduzidos ficam nesses arquivos, e cada um nomeia todos os idiomas cadastrados; o `config.json` guarda apenas configurações globais. Uma entrada simples `true`/`false` continua lendo `gitpagedocs/langs/<idioma>.json`.
+
+`versionControl.updateDateFormat` define como `updateDate` (uma data ISO) é exibida em cada idioma, por exemplo `{ "pt": "dd/MM/yyyy", "en": "MM/dd/yyyy" }`; uma versão pode definir o seu próprio formato.
+
+`gitpagedocs config` edita as configurações do projeto (`.gitpagedocsconfig`: nomes das pastas e opções de IA, nunca uma chave de API) e os idiomas do site; `gitpagedocs info` descreve cada funcionalidade e como o projeto está configurado, também em JSON.
+
 Desde a versão 0.0.37, todas as chaves de configuração usam camelCase: `versionControl`, `routesMd`, `menusHeaderMd`, `pathClick`, `site.defaultTheme`, `site.focusMode.enabled`, `routeGuideBrand` e `site.icons.<controle>`. As chaves de versões anteriores (`VersionControl`, `routes-md`, `path-click`, `ThemeDefault`) não são mais lidas. Um site que ainda as utiliza exibe uma página de erro que informa o arquivo e cada chave desatualizada com o nome atual. Gere a documentação novamente com a CLI atual, ou renomeie as chaves, e publique-a.
 
 O formato compacto `site.icons.defaults` compartilha valores entre ícones, e cada entrada pode sobrescrevê-los. Campos planos `Icon*ReactIcones` de versões anteriores não são mais lidos; mova seus valores para as entradas compactas. Na versão 0.0.10, languageSelector, themeSelector, focusMode, quickNavigation, pdfDownload, pdfOpenInNewTab, documentPrevious e documentNext usam ícones por padrão; defina `reactIcon: false` na entrada para manter texto.

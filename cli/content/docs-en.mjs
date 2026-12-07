@@ -3,6 +3,7 @@ import { practicalEn } from "./practical-en.mjs";
 import { operationsEn } from "./operations-en.mjs";
 import { overviewsEn } from "./overviews-en.mjs";
 import { CONTENT_BLOCKS_DOCS } from "./content-blocks.mjs";
+import { MERMAID_DOCS } from "./mermaid-docs.mjs";
 import { PARENT_MENU_JSON } from "./configuration-examples.mjs";
 import { THEME_BACKGROUND_DOCS } from "./theme-backgrounds.mjs";
 import { PAGINATION_DOCS, PAGINATION_FIRST_DOCS } from "./container-pagination.mjs";
@@ -19,6 +20,7 @@ export const docsEn = {
     ...operationsEn,
     ...overviewsEn,
     contentBlocks: CONTENT_BLOCKS_DOCS.en,
+    mermaid: MERMAID_DOCS.en,
     pdf: `# PDF documents
 
 PDF is a first-class content type alongside Markdown, HTML, source code, video and audio. The viewer uses the browser's native PDF preview. Download and open-in-new-tab actions remain independently configurable.
@@ -52,7 +54,7 @@ PDF actions use icons by default. Configure \`site.icons.pdfDownload\` (\`LuDown
 
 ## Route and menu example
 
-In \`gitpagedocs/docs/versions/0.0.37/config.json\`, keep route and menu arrays at the top level:
+In \`gitpagedocs/docs/versions/0.0.38/config.json\`, keep route and menu arrays at the top level:
 
 \`\`\`json
 {
@@ -61,9 +63,9 @@ In \`gitpagedocs/docs/versions/0.0.37/config.json\`, keep route and menu arrays 
     "title": { "en": "Project guide (English)", "pt": "Guia do projeto (inglês)", "es": "Guía del proyecto (inglés)" },
     "pdf": {
       "pathPdf": {
-        "en": "gitpagedocs/docs/versions/0.0.37/en/gitpagedocs-project-guide.pdf",
-        "pt": "gitpagedocs/docs/versions/0.0.37/en/gitpagedocs-project-guide.pdf",
-        "es": "gitpagedocs/docs/versions/0.0.37/en/gitpagedocs-project-guide.pdf"
+        "en": "gitpagedocs/docs/versions/0.0.38/en/gitpagedocs-project-guide.pdf",
+        "pt": "gitpagedocs/docs/versions/0.0.38/en/gitpagedocs-project-guide.pdf",
+        "es": "gitpagedocs/docs/versions/0.0.38/en/gitpagedocs-project-guide.pdf"
       },
       "previewEnabled": true,
       "downloadEnabled": true,
@@ -646,8 +648,8 @@ Version configs support multiple content types:
 - \`routesPdf\`: PDF config with \`pdf.pathPdf\` per language; see PDF documents.
 - \`authorization\` (md/html/video): route guard by access key, roles, and external auth
 - \`menusHeaderMd\`, \`menusHeaderSourceViewer\`, \`menusHeaderHtml\`, \`menusHeaderVideo\`, \`menusHeaderAudio\`, \`menusHeaderPdf\`: menus per type
-- \`hierarchyPage\`: container order on page \`{ md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5 }\`
-- \`hierarchyMenu\`: menu section order \`{ md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5 }\`
+- \`hierarchyPage\`: container order on page \`{ md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5, mmd: 6 }\`
+- \`hierarchyMenu\`: menu section order \`{ md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5, mmd: 6 }\`
 
 Each route can include \`title\`, \`description\` (per language), \`titleCss\`, \`titlePosition: "center"\`, \`descriptionPosition: "center"\`, \`titleIsVisible\`, \`descriptionIsVisible\`.
 

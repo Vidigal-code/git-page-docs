@@ -1,5 +1,5 @@
 import type { ConfigError, GitPageDocsConfig } from "@/entities/docs/model/types";
-import { readRemoteJsonFromRepo } from "./io/remote-fetcher";
+import { readRemoteJsonFromRepo, readRemoteText } from "./io/remote-fetcher";
 import { parseOwnerRepoFromRenderingUrl } from "./utils/url-utils";
 import { DEFAULT_CONFIG_PATH } from "@/shared/config/constants";
 import { withConfigDefaults } from "../lib/with-config-defaults";
@@ -85,7 +85,10 @@ export async function resolveDocsSource(
   if (owner && repo) {
     const remoteConfig = await readRemoteJsonFromRepo<GitPageDocsConfig>(owner, repo, DEFAULT_CONFIG_PATH);
     if (remoteConfig) {
-      config = await localizeConfig(remoteConfig, (relativePath) => readRemoteJsonFromRepo(owner, repo, relativePath));
+      config = await localizeConfig(remoteConfig, {
+        readJson: (relativePath) => readRemoteJsonFromRepo(owner, repo, relativePath),
+        readText: (relativePath) => readRemoteText(owner, repo, relativePath),
+      });
     } else if (isRepositoryRouteRequest) {
       hasGitPageDocs = false;
       config = localConfig;

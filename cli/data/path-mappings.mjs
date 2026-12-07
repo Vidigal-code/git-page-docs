@@ -26,6 +26,7 @@ export const ROUTE_PATHS = {
   21: { pt: "accessibility.md", en: "accessibility.md", es: "accessibility.md" },
   22: { pt: "focus-mode.md", en: "focus-mode.md", es: "focus-mode.md" },
   24: { pt: "pdf.md", en: "pdf.md", es: "pdf.md" },
+  45: { pt: "mermaid.md", en: "mermaid.md", es: "mermaid.md" },
   25: { pt: "configuration-recipes.md", en: "configuration-recipes.md", es: "configuration-recipes.md" },
   26: { pt: "migration.md", en: "migration.md", es: "migration.md" },
   27: { pt: "troubleshooting.md", en: "troubleshooting.md", es: "troubleshooting.md" },

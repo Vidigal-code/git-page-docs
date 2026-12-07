@@ -7,6 +7,8 @@ import { PageContentBrowseNav, type BrowseNavConfig } from "../page-content-brow
 import { getFullscreenInnerClassName, type FullscreenAlign } from "./fullscreen-alignment";
 import styles from "../../docs-shell.module.css";
 import type { ContainerPaginationSlot } from "./container-wrapper-props";
+import type { StandaloneLink } from "../../model/standalone-view";
+import { StandaloneLinkButton } from "./standalone-link-button";
 
 const DEFAULT_CONTAINER_MARGIN = "0";
 
@@ -34,6 +36,8 @@ interface ContentContainerWrapperProps {
   marginTop?: string;
   marginBottom?: string;
   browseNav?: BrowseNavConfig;
+  /** Opens this content on its own, without the documentation around it. */
+  standaloneLink?: StandaloneLink;
   browseNavPosition?: "top" | "bottom" | "both";
   /** Vertical placement of the content inside the fullscreen dialog. */
   fullscreenAlign?: FullscreenAlign;
@@ -52,6 +56,7 @@ export function ContentContainerWrapper({
   marginTop,
   marginBottom,
   browseNav,
+  standaloneLink,
   browseNavPosition = "top",
   fullscreenAlign = "start",
 }: Readonly<ContentContainerWrapperProps>) {
@@ -74,13 +79,17 @@ export function ContentContainerWrapper({
       ? (children as (b: React.ReactNode, o?: ResolveChildrenOptions) => React.ReactNode)(btn, options)
       : children;
 
+  /** Places the container actions: handed to the content when it lays them out itself, else over its corner. */
+  const withActions = (actions: React.ReactNode | null) =>
+    typeof children === "function" ? resolveChildren(actions, { contentOnly: false }) : <>{actions}{children}</>;
+
   if (!fullscreenEnabled) {
     return (
       <div className={styles.contentContainerWrapper} style={wrapperStyle}>
         {header}
         {paginationTop}
         {showTopNav && browseNav && <PageContentBrowseNav browseNav={browseNav} />}
-        <div className={styles.contentContainerWithButton}>{resolveChildren(null)}</div>
+        <div className={styles.contentContainerWithButton}>{withActions(standaloneLink ? <StandaloneLinkButton link={standaloneLink} alone /> : null)}</div>
         {footer}
         {paginationBottom}
       </div>
@@ -102,15 +111,7 @@ export function ContentContainerWrapper({
     </button>
   );
 
-  const resolvedChildren =
-    typeof children === "function" ? (
-      resolveChildren(fullscreenButton, { contentOnly: false })
-    ) : (
-      <>
-        {fullscreenButton}
-        {children}
-      </>
-    );
+  const resolvedChildren = withActions(<>{standaloneLink && <StandaloneLinkButton link={standaloneLink} />}{fullscreenButton}</>);
 
   return (
     <div className={styles.contentContainerWrapper} style={wrapperStyle}>

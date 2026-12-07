@@ -62,10 +62,14 @@ describe("E2E: CLI bin in a temp project", () => {
     const res = runCli([], dir);
     expect(res.status).toBe(0);
     const cfg = JSON.parse(readFileSync(path.join(dir, "gitpagedocs", "config.json"), "utf8"));
-    expect(cfg.site.languages).toEqual({ en: true, pt: true, es: true });
+    expect(cfg.site.languages).toEqual({
+      en: { enabled: true, path: "gitpagedocs/langs/en.json" },
+      pt: { enabled: true, path: "gitpagedocs/langs/pt.json" },
+      es: { enabled: true, path: "gitpagedocs/langs/es.json" },
+    });
     expect(existsSync(path.join(dir, "gitpagedocs", "langs.json"))).toBe(false);
-    for (const language of Object.keys(cfg.site.languages)) {
-      const bundle = JSON.parse(readFileSync(path.join(dir, "gitpagedocs", "langs", `${language}.json`), "utf8"));
+    for (const { path: bundlePath } of Object.values<{ path: string }>(cfg.site.languages)) {
+      const bundle = JSON.parse(readFileSync(path.join(dir, bundlePath), "utf8"));
       expect(typeof bundle.langmenu.menuOpen).toBe("string");
       expect(typeof bundle.translations.navigation.next).toBe("string");
     }

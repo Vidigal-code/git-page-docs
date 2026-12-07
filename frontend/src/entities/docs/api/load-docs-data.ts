@@ -1,6 +1,6 @@
 import type { GitPageDocsConfig, LoadedDocsData } from "@/entities/docs/model/types";
 import { loadRootConfig } from "./io/config-loader";
-import { tryReadJsonFile } from "./io/file-reader";
+import { readLocalText, tryReadJsonFile } from "./io/file-reader";
 import { localizeConfig } from "./config/localize-config";
 import { getLanguages } from "./utils/route-utils";
 import { resolveActiveVersionId, loadVersionConfigResult } from "./version/resolve-version";
@@ -13,7 +13,7 @@ import { buildEffectiveConfig } from "./config/build-effective-config";
 import { dedupeVersionEntriesById } from "../lib/dedupe-version-entries";
 
 export async function loadDocsData(slug: string[] | undefined, selectedVersionId?: string): Promise<LoadedDocsData> {
-  const localConfig = await localizeConfig(await loadRootConfig<GitPageDocsConfig>(), tryReadJsonFile);
+  const localConfig = await localizeConfig(await loadRootConfig<GitPageDocsConfig>(), { readJson: tryReadJsonFile, readText: readLocalText });
   const {
     source,
     owner,
@@ -73,6 +73,7 @@ export async function loadDocsData(slug: string[] | undefined, selectedVersionId
     routesVideo: merged.routesVideo,
     routesAudio: merged.routesAudio,
     routesPdf: merged.routesPdf,
+    routesMmd: merged.routesMmd,
     languages,
     source,
     owner,

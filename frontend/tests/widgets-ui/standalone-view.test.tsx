@@ -1,0 +1,94 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { LoadedDocsData, LoadedPage } from "@/entities/docs";
+import type { BrowseNavigationProps, BrowseState, ContentLabels } from "@/widgets/docs-shell/model/content-browse-props";
+import { StandaloneLinkButton } from "@/widgets/docs-shell/ui/content-type-containers/standalone-link-button";
+import { DocsShellStandaloneView } from "@/widgets/docs-shell/ui/docs-shell-standalone-view";
+
+const contentArea = vi.hoisted(() => vi.fn());
+const hierarchy = vi.hoisted(() => vi.fn());
+
+vi.mock("@/widgets/docs-shell/ui/page-content-area", () => ({
+  PageContentArea: (props: Record<string, unknown>) => {
+    contentArea(props);
+    return <div data-testid="content-area" />;
+  },
+}));
+
+vi.mock("@/entities/docs", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/entities/docs")>()),
+  resolvePageHierarchy: hierarchy,
+}));
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
+
+const UNAVAILABLE = "This content is not available.";
+
+function renderView(type: "md" | "mmd" | "video", page: unknown) {
+  return render(
+    <DocsShellStandaloneView
+      type={type}
+      currentPage={page as LoadedPage | undefined}
+      data={{ config: {} } as LoadedDocsData}
+      language="en"
+      isDarkMode={false}
+      labels={{} as ContentLabels}
+      browse={{} as BrowseState}
+      navigation={{} as BrowseNavigationProps}
+      unavailableLabel={UNAVAILABLE}
+    />,
+  );
+}
+
+describe("DocsShellStandaloneView", () => {
+  it("renders only the requested content of the page, expanded", () => {
+    hierarchy.mockReturnValue(["mmd"]);
+    renderView("mmd", { id: 71 });
+
+    expect(screen.getByTestId("standalone-view").dataset.contentType).toBe("mmd");
+    expect(screen.getByTestId("content-area")).toBeTruthy();
+    expect(contentArea).toHaveBeenCalledWith(expect.objectContaining({ contentTypeFilter: "mmd", isUrlFullscreen: true }));
+    expect(screen.queryByTestId("standalone-unavailable")).toBeNull();
+  });
+
+  it("accepts the content of a page made of ordered blocks", () => {
+    renderView("video", { id: 39, blocks: [{ id: "a", type: "md", routeId: 1 }, { id: "b", type: "video", routeId: 5 }] });
+
+    expect(screen.getByTestId("content-area")).toBeTruthy();
+    expect(hierarchy).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["the page does not exist", undefined],
+    ["the page has no content of that type", { id: 71 }],
+    ["no block of the page has that type", { id: 39, blocks: [{ id: "a", type: "md", routeId: 1 }] }],
+  ])("says the content is not available when %s", (_reason, page) => {
+    hierarchy.mockReturnValue([]);
+    renderView("video", page);
+
+    expect(screen.getByRole("status").textContent).toBe(UNAVAILABLE);
+    expect(screen.queryByTestId("content-area")).toBeNull();
+  });
+});
+
+describe("StandaloneLinkButton", () => {
+  it("is a named link that opens the content in a new tab", () => {
+    render(<StandaloneLinkButton link={{ href: "/?menu=en&id=12&only=audio", label: "Open only this content in a new tab" }} />);
+
+    const link = screen.getByRole("link", { name: "Open only this content in a new tab" });
+    expect(link.getAttribute("href")).toBe("/?menu=en&id=12&only=audio");
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener");
+    expect(link.dataset.alone).toBeUndefined();
+  });
+
+  it("marks itself when it is the only action of the container", () => {
+    render(<StandaloneLinkButton alone link={{ href: "/?only=md", label: "Open" }} />);
+
+    expect(screen.getByRole("link").dataset.alone).toBe("true");
+  });
+});

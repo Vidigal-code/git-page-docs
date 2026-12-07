@@ -151,7 +151,7 @@ const { resolveProjectLink, resolveRenderingUrl, resolveLayoutsLinks, resolveSou
     DEFAULT_RENDERING_URL: string;
   };
 const { buildLanguageArtifacts } = languageBundlesBuilder as {
-  buildLanguageArtifacts(): { languageToggles: Record<string, boolean>; languageBundles: Record<string, LanguageBundle> };
+  buildLanguageArtifacts(langsDir?: string): { languageToggles: Record<string, { enabled: boolean; path: string }>; languageBundles: Record<string, LanguageBundle> };
 };
 const { LAYOUTS, FALLBACK_LAYOUTS, MODERN_LAYOUTS } = layoutsData as {
   LAYOUTS: Layout[];
@@ -260,7 +260,11 @@ describe("buildRootConfig", () => {
     expect(config.site.repositorySearchHome).toBe(true);
     expect(config.site.aiChatEnabled).toBe(true);
     expect(config.site.docsAccess).toEqual({ enabled: false, publicKey: "" });
-    expect(config.site.languages).toEqual({ en: true, pt: true, es: true });
+    expect(config.site.languages).toEqual({
+      en: { enabled: true, path: "gitpagedocs/langs/en.json" },
+      pt: { enabled: true, path: "gitpagedocs/langs/pt.json" },
+      es: { enabled: true, path: "gitpagedocs/langs/es.json" },
+    });
     expect(config.site.defaultLanguage).toBe("en");
   });
 
@@ -294,7 +298,7 @@ describe("buildVersionConfig", () => {
     const config = buildVersionConfig(versionId);
     const md = config.routesMd;
 
-    expect(md.map((route) => route.id)).toEqual([1, 2, 3, 4, 5, 6, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 51]);
+    expect(md.map((route) => route.id)).toEqual([1, 2, 3, 4, 5, 6, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 51]);
     for (const route of md) {
       for (const lang of LANGS) {
         const filename = route.id === 51 ? "pagination-first.md" : ROUTE_PATHS[route.id][lang];
@@ -570,11 +574,18 @@ describe("buildLanguageArtifacts", () => {
   it("enables every supported language and splits one UI bundle per language", () => {
     const { languageToggles, languageBundles } = buildLanguageArtifacts();
 
-    expect(languageToggles).toEqual({ en: true, pt: true, es: true });
+    expect(languageToggles).toEqual({
+      en: { enabled: true, path: "gitpagedocs/langs/en.json" },
+      pt: { enabled: true, path: "gitpagedocs/langs/pt.json" },
+      es: { enabled: true, path: "gitpagedocs/langs/es.json" },
+    });
+    expect(buildLanguageArtifacts("docs/i18n").languageToggles.pt).toEqual({ enabled: true, path: "docs/i18n/pt.json" });
     expect(Object.keys(languageBundles)).toEqual([...SUPPORTED_LANGUAGES]);
     for (const language of SUPPORTED_LANGUAGES) {
       const bundle = languageBundles[language];
       expect(typeof bundle.langmenu.footerLabel).toBe("string");
+      for (const named of SUPPORTED_LANGUAGES) expect(bundle.langmenu[named]).toEqual(expect.any(String));
+      expect(bundle.langmenu.paginationNext).toEqual(expect.any(String));
       expect(typeof bundle.translations.notFound.title).toBe("string");
       expect(typeof bundle.translations.navigation.next).toBe("string");
     }

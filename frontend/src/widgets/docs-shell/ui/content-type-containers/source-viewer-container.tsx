@@ -6,6 +6,7 @@ import { RepositorySourceBrowser, buildSourceViewerLabels } from "@/widgets/repo
 import { ContentContainerWrapper } from "./content-container-wrapper";
 import { ContentHeaderBlock } from "./content-header-block";
 import styles from "../../docs-shell.module.css";
+import type { StandaloneLink } from "../../model/standalone-view";
 
 interface SourceViewerContainerProps {
   config?: ContentTypeRouteConfig;
@@ -16,6 +17,8 @@ interface SourceViewerContainerProps {
   /** Active site layout id: picks the matching VS Code token palette. */
   activeThemeId?: string;
   activeThemeMode?: "light" | "dark";
+  /** Opens the viewer on its own, without the documentation around it. */
+  standaloneLink?: StandaloneLink;
 }
 
 function resolveInitialRoute(sourceViewerPath: string) {
@@ -37,6 +40,7 @@ export function SourceViewerContainer({
   isDarkMode = false,
   activeThemeId,
   activeThemeMode,
+  standaloneLink,
 }: Readonly<SourceViewerContainerProps>) {
   const header = <ContentHeaderBlock config={config} language={language} isDarkMode={isDarkMode} />;
 
@@ -48,6 +52,7 @@ export function SourceViewerContainer({
       fullscreenExpandLabel=""
       marginTop={config?.marginTop}
       marginBottom={config?.marginBottom}
+      standaloneLink={standaloneLink}
     >
       <article className={styles.card}>
         <RepositorySourceBrowser

@@ -1,0 +1,10 @@
+flowchart TD
+  write["Write Markdown, HTML and diagrams"] --> generate["Run gitpagedocs"]
+  generate --> config["config.json and version folders"]
+  config --> push["Push to GitHub"]
+  push --> action["GitHub Actions builds the site"]
+  action --> pages["GitHub Pages serves the documentation"]
+  pages --> reader["Readers browse, search and switch themes"]
+  reader --> changed{"Content changed?"}
+  changed -- yes --> write
+  changed -- no --> reader

@@ -37,6 +37,7 @@ export function getPageContentBlocks(page: LoadedPage): LoadedContentBlock[] {
   if (page.video) blocks.push({ id: "video", type: "video", content: page.video });
   if (page.audio) blocks.push({ id: "audio", type: "audio", content: page.audio });
   if (page.pdf) blocks.push({ id: "pdf", type: "pdf", content: page.pdf });
+  if (page.mmd) blocks.push({ id: "mmd", type: "mmd", content: page.mmd });
   return blocks;
 }
 

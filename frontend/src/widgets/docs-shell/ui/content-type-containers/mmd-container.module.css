@@ -1,0 +1,234 @@
+.toolbar,
+.controls,
+.transport,
+.progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Status colors shared by the player and the diagram marks. */
+.scenario,
+.viewport {
+  --mmd-success: #2f9e63;
+  --mmd-failure: #d9463e;
+  --mmd-warning: #d99a1c;
+}
+
+.toolbar {
+  margin-bottom: 0.75rem;
+}
+
+.toolbarSpacer {
+  flex: 1 1 auto;
+}
+
+.zoomLevel {
+  min-width: 3.5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.scenario {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--card-border);
+  border-radius: 0.5rem;
+  background: var(--background);
+}
+
+.controls {
+  gap: 0.75rem;
+}
+
+.field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.fieldLabel {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.outcome {
+  padding: 0.15rem 0.6rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.outcome[data-outcome="success"] {
+  color: var(--mmd-success);
+}
+
+.outcome[data-outcome="failure"] {
+  color: var(--mmd-failure);
+}
+
+.progress {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress progress {
+  flex: 1 1 8rem;
+  height: 0.4rem;
+  accent-color: var(--primary);
+}
+
+.stepText {
+  min-height: 3.2rem;
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--card-border);
+}
+
+.stepText[data-status="active"] {
+  border-left-color: var(--primary);
+}
+
+.stepText[data-status="success"] {
+  border-left-color: var(--mmd-success);
+}
+
+.stepText[data-status="failure"] {
+  border-left-color: var(--mmd-failure);
+}
+
+.stepText[data-status="warning"] {
+  border-left-color: var(--mmd-warning);
+}
+
+.stepText p {
+  margin: 0.15rem 0;
+}
+
+.stepTitle {
+  font-weight: 700;
+}
+
+.hint {
+  color: var(--text-secondary);
+}
+
+.viewport {
+  position: relative;
+  overflow: hidden;
+  /* Shaped like the diagram, within what fits on screen. */
+  aspect-ratio: var(--mmd-aspect, 16 / 9);
+  min-height: 14rem;
+  max-height: min(75vh, 48rem);
+  border: 1px solid var(--card-border);
+  border-radius: 0.5rem;
+  background: var(--card-background);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.viewport:active {
+  cursor: grabbing;
+}
+
+.viewport:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.canvas {
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 0;
+}
+
+.status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 1rem;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+/* The diagram ships its own id-scoped styles, so the scenario marks need priority over them. */
+.canvas svg[data-mmd-walking] :global(.node):not([data-mmd-status]),
+.canvas svg[data-mmd-walking] :global(.flowchart-link):not([data-mmd-status]),
+.canvas svg[data-mmd-walking] :global(.edgeLabel) {
+  opacity: 0.45;
+}
+
+.canvas :is(path, line)[data-mmd-status],
+.canvas [data-mmd-status] :is(rect, circle, ellipse, polygon, path, line) {
+  stroke-width: 2.5px !important;
+  transition: stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease;
+}
+
+.canvas :is(path, line)[data-mmd-status="active"],
+.canvas [data-mmd-status="active"] :is(rect, circle, ellipse, polygon, path, line) {
+  stroke: var(--primary) !important;
+}
+
+.canvas :is(path, line)[data-mmd-status="success"],
+.canvas [data-mmd-status="success"] :is(rect, circle, ellipse, polygon, path, line) {
+  stroke: var(--mmd-success) !important;
+}
+
+.canvas :is(path, line)[data-mmd-status="failure"],
+.canvas [data-mmd-status="failure"] :is(rect, circle, ellipse, polygon, path, line) {
+  stroke: var(--mmd-failure) !important;
+}
+
+.canvas :is(path, line)[data-mmd-status="warning"],
+.canvas [data-mmd-status="warning"] :is(rect, circle, ellipse, polygon, path, line) {
+  stroke: var(--mmd-warning) !important;
+}
+
+.canvas :is(path, line)[data-mmd-current],
+.canvas [data-mmd-current] :is(rect, circle, ellipse, polygon, path, line) {
+  stroke-width: 4px !important;
+}
+
+.source {
+  margin: 0.75rem 0 0;
+  padding: 0.75rem;
+  max-height: 24rem;
+  overflow: auto;
+  border: 1px solid var(--card-border);
+  border-radius: 0.5rem;
+  background: var(--background);
+  font-size: 0.85rem;
+  white-space: pre;
+}
+
+.issues {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid #d9463e;
+  border-radius: 0.5rem;
+}
+
+.issues p {
+  margin: 0 0 0.4rem;
+  font-weight: 700;
+}
+
+.issues ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas :is(path, line)[data-mmd-status],
+  .canvas [data-mmd-status] :is(rect, circle, ellipse, polygon, path, line) {
+    transition: none;
+  }
+}

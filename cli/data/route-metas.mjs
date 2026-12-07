@@ -1,8 +1,8 @@
 /** Route and video metadata for doc versions */
 
-export const DEFAULT_HIERARCHY = { md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5 };
+export const DEFAULT_HIERARCHY = { md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5, mmd: 6 };
 /** Page order that puts the video container above the markdown. */
-export const VIDEO_FIRST_HIERARCHY = { video: 0, md: 1, sourceViewer: 2, html: 3, audio: 4, pdf: 5 };
+export const VIDEO_FIRST_HIERARCHY = { video: 0, md: 1, sourceViewer: 2, html: 3, audio: 4, pdf: 5, mmd: 6 };
 
 export const ROUTE_META_ID1 = {
   titles: { pt: "Primeiros passos", en: "Getting Started", es: "Primeros pasos" },
@@ -99,6 +99,10 @@ export const REFERENCE_ROUTE_METAS = {
     titles: { pt: "Modo foco", en: "Focus mode", es: "Modo foco" },
     descriptions: { pt: "Leitura, cópia, download e navegação entre documentos", en: "Reading, copy, download and document navigation", es: "Lectura, copia, descarga y navegación entre documentos" },
   },
+  45: {
+    titles: { pt: "Diagramas Mermaid", en: "Mermaid diagrams", es: "Diagramas Mermaid" },
+    descriptions: { pt: "Diagramas navegáveis e cenários reproduzíveis", en: "Navigable diagrams and playable scenarios", es: "Diagramas navegables y escenarios reproducibles" },
+  },
   24: {
     titles: { pt: "Documentos PDF", en: "PDF documents", es: "Documentos PDF" },
     descriptions: { pt: "Rotas, prévia, download e publicação de anexos PDF", en: "Routes, previews, downloads and publishing PDF attachments", es: "Rutas, vista previa, descarga y publicación de anexos PDF" },
@@ -186,6 +190,34 @@ export const AUDIO_META_ID12 = {
     es: "Escucha una pista de ejemplo directamente en la documentación.",
   },
 };
+
+/** Diagram routes of the scenario examples: a plain diagram and one scenario file per supported format. */
+export const MERMAID_ROUTE_METAS = [
+  {
+    id: 70,
+    file: "diagram",
+    titles: { pt: "Fluxo de publicação", en: "Publishing flow", es: "Flujo de publicación" },
+    descriptions: { pt: "Um diagrama Mermaid simples em um arquivo .mmd", en: "A plain Mermaid diagram in a .mmd file", es: "Un diagrama Mermaid simple en un archivo .mmd" },
+  },
+  {
+    id: 71,
+    file: "json",
+    titles: { pt: "Cenários de compra (JSON)", en: "Checkout scenarios (JSON)", es: "Escenarios de compra (JSON)" },
+    descriptions: { pt: "Cenários de sucesso e de falha configurados em JSON", en: "Success and failure scenarios configured in JSON", es: "Escenarios de éxito y de fallo configurados en JSON" },
+  },
+  {
+    id: 72,
+    file: "js",
+    titles: { pt: "Pipeline de entrega (JavaScript)", en: "Delivery pipeline (JavaScript)", es: "Pipeline de entrega (JavaScript)" },
+    descriptions: { pt: "Diagrama e cenários no mesmo arquivo, em repetição", en: "Diagram and scenarios in one file, played in a loop", es: "Diagrama y escenarios en el mismo archivo, en bucle" },
+  },
+  {
+    id: 73,
+    file: "ts",
+    titles: { pt: "Fluxo de acesso (TypeScript)", en: "Sign-in flow (TypeScript)", es: "Flujo de acceso (TypeScript)" },
+    descriptions: { pt: "Configuração tipada com subgrafos e conta bloqueada", en: "Typed configuration with subgraphs and a locked account", es: "Configuración tipada con subgrafos y cuenta bloqueada" },
+  },
+];
 
 export const PDF_GUIDE_META = {
   id: 23,

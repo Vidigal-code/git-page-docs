@@ -42,6 +42,7 @@ export interface ContentLanguageRoutes {
   routesVideo?: ContentTypeRouteConfig[];
   routesAudio?: ContentTypeRouteConfig[];
   routesPdf?: ContentTypeRouteConfig[];
+  routesMmd?: ContentTypeRouteConfig[];
 }
 
 function getContentLanguages(config: GitPageDocsConfig, routes: ContentLanguageRoutes): LanguageCode[] {
@@ -57,6 +58,8 @@ function getContentLanguages(config: GitPageDocsConfig, routes: ContentLanguageR
   if (firstAudio && hasAudio(firstAudio)) return getLanguagesFromPathRecord(firstAudio.audio.pathAudio);
   const pdfLanguages = routes.routesPdf?.flatMap((route) => getLanguagesFromPathRecord(route.pdf?.pathPdf)) ?? [];
   if (pdfLanguages.length) return Array.from(new Set(pdfLanguages));
+  const mmdPath = routes.routesMmd?.find((route) => route.path)?.path;
+  if (mmdPath) return getLanguagesFromPathRecord(mmdPath);
   if (config.routes?.[0]?.path) return getLanguagesFromPathRecord(config.routes[0].path);
   return [config.site.defaultLanguage];
 }

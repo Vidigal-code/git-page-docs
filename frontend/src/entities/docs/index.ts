@@ -40,6 +40,7 @@ export {
 export { getEmbedUrl, isNativeAudio, isNativeVideo } from "./lib/video/embed-url";
 export { getBackgroundAudioConfig, type ResolvedBackgroundAudioConfig } from "./lib/audio";
 export { buildVersionLinkOptions, type VersionLinkOption } from "./lib/version-links";
+export { formatUpdateDate, resolveUpdateDatePattern } from "./lib/format-update-date";
 export { resolvePageHierarchy } from "./lib/hierarchy/resolve-page-hierarchy";
 
 export type * from "./model/types";

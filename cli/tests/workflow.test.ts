@@ -8,6 +8,7 @@ interface WorkflowRuntime {
     getCurrentGitBranch: () => string,
     writeText: (target: string, content: string) => Promise<void> | void,
     docsPath?: string,
+    structure?: { docsDir?: string; layoutsDir?: string },
   ): Promise<void>;
 }
 
@@ -25,6 +26,36 @@ async function renderWorkflow(docsPath?: string, branch = "main"): Promise<{ tar
   const [target, content] = writeText.mock.calls[0];
   return { target, content };
 }
+
+async function renderWithStructure(structure: { docsDir?: string; layoutsDir?: string }): Promise<string> {
+  const writeText = vi.fn<(target: string, content: string) => Promise<void>>().mockResolvedValue(undefined);
+  await ensureGitHubPagesWorkflow(() => "main", writeText, "", structure);
+  return writeText.mock.calls[0][1];
+}
+
+describe("project folders", () => {
+  it("copies the standard folders when none are given", async () => {
+    const { content } = await renderWorkflow();
+    expect(content).toContain('cp -R "gitpagedocs" .gitpagedocs-runtime/gitpagedocs');
+    expect(content).toContain('cp -R "gitpagelayouts" .gitpagedocs-runtime/gitpagelayouts');
+    expect(content).toContain('[ -f "gitpagedocs/icon.svg" ]');
+  });
+
+  it("copies the folders of the project onto the ones the site build reads", async () => {
+    const content = await renderWithStructure({ docsDir: "site/docs", layoutsDir: "themes" });
+    expect(content).toContain('cp -R "site/docs" .gitpagedocs-runtime/gitpagedocs');
+    expect(content).toContain('cp -R "themes" .gitpagedocs-runtime/gitpagelayouts');
+    expect(content).toContain('cp "site/docs/icon.svg" .gitpagedocs-runtime/public/icon.svg');
+    expect(content).not.toContain('cp -R "gitpagedocs"');
+  });
+
+  it.each(["../outside", "docs; rm -rf /", "$(whoami)", "a/./b", "", "docs dir"])("falls back to the standard folder for %j", async (docsDir) => {
+    const content = await renderWithStructure({ docsDir, layoutsDir: docsDir });
+    expect(content).toContain('cp -R "gitpagedocs" .gitpagedocs-runtime/gitpagedocs');
+    expect(content).toContain('cp -R "gitpagelayouts" .gitpagedocs-runtime/gitpagelayouts');
+    if (docsDir) expect(content).not.toContain(docsDir);
+  });
+});
 
 describe("ensureGitHubPagesWorkflow", () => {
   it("writes the workflow to the fixed GitHub Actions path", async () => {

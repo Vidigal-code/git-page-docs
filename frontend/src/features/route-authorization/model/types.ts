@@ -24,7 +24,7 @@ export interface RouteAuthSession {
 
 export interface RouteAuthorizationTarget {
   routeId: number;
-  contentType: "md" | "html" | "video" | "audio" | "pdf";
+  contentType: "md" | "html" | "video" | "audio" | "pdf" | "mmd";
   authorization?: RouteAuthorizationConfig;
   title?: string;
 }

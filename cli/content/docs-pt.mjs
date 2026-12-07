@@ -2,6 +2,7 @@ import { practicalPt } from "./practical-pt.mjs";
 import { operationsPt } from "./operations-pt.mjs";
 import { overviewsPt } from "./overviews-pt.mjs";
 import { CONTENT_BLOCKS_DOCS } from "./content-blocks.mjs";
+import { MERMAID_DOCS } from "./mermaid-docs.mjs";
 import { PARENT_MENU_JSON } from "./configuration-examples.mjs";
 import { THEME_BACKGROUND_DOCS } from "./theme-backgrounds.mjs";
 import { PAGINATION_DOCS, PAGINATION_FIRST_DOCS } from "./container-pagination.mjs";
@@ -18,6 +19,7 @@ export const docsPt = {
     ...operationsPt,
     ...overviewsPt,
     contentBlocks: CONTENT_BLOCKS_DOCS.pt,
+    mermaid: MERMAID_DOCS.pt,
     pdf: `# Documentos PDF
 
 PDF é um tipo de conteúdo próprio, junto com Markdown, HTML, código-fonte, vídeo e áudio. A prévia usa o visualizador nativo de PDF do navegador. As ações de baixar e abrir em nova aba são configuráveis de forma independente.
@@ -51,7 +53,7 @@ As ações PDF usam ícones por padrão. Configure \`site.icons.pdfDownload\` (\
 
 ## Exemplo de rota e menu
 
-Em \`gitpagedocs/docs/versions/0.0.37/config.json\`, mantenha as listas de rotas e menus no nível principal:
+Em \`gitpagedocs/docs/versions/0.0.38/config.json\`, mantenha as listas de rotas e menus no nível principal:
 
 \`\`\`json
 {
@@ -60,9 +62,9 @@ Em \`gitpagedocs/docs/versions/0.0.37/config.json\`, mantenha as listas de rotas
     "title": { "en": "Project guide (English)", "pt": "Guia do projeto (inglês)", "es": "Guía del proyecto (inglés)" },
     "pdf": {
       "pathPdf": {
-        "en": "gitpagedocs/docs/versions/0.0.37/en/gitpagedocs-project-guide.pdf",
-        "pt": "gitpagedocs/docs/versions/0.0.37/en/gitpagedocs-project-guide.pdf",
-        "es": "gitpagedocs/docs/versions/0.0.37/en/gitpagedocs-project-guide.pdf"
+        "en": "gitpagedocs/docs/versions/0.0.38/en/gitpagedocs-project-guide.pdf",
+        "pt": "gitpagedocs/docs/versions/0.0.38/en/gitpagedocs-project-guide.pdf",
+        "es": "gitpagedocs/docs/versions/0.0.38/en/gitpagedocs-project-guide.pdf"
       },
       "previewEnabled": true,
       "downloadEnabled": true,
@@ -526,8 +528,8 @@ Configs de versão suportam múltiplos tipos:
 - \`routesPdf\`: PDF com \`pdf.pathPdf\` por idioma; consulte Documentos PDF.
 - \`authorization\` (md/html/vídeo): guarda de acesso por chave, papeis e autenticação externa
 - \`menusHeaderMd\`, \`menusHeaderSourceViewer\`, \`menusHeaderHtml\`, \`menusHeaderVideo\`, \`menusHeaderAudio\`, \`menusHeaderPdf\`: menus por tipo
-- \`hierarchyPage\`: ordem dos containers na página \`{ md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5 }\`
-- \`hierarchyMenu\`: ordem das seções do menu \`{ md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5 }\`
+- \`hierarchyPage\`: ordem dos containers na página \`{ md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5, mmd: 6 }\`
+- \`hierarchyMenu\`: ordem das seções do menu \`{ md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5, mmd: 6 }\`
 
 Cada rota pode incluir \`title\`, \`description\` (por idioma), \`titleCss\`, \`titlePosition: "center"\`, \`descriptionPosition: "center"\`, \`titleIsVisible\`, \`descriptionIsVisible\`.
 

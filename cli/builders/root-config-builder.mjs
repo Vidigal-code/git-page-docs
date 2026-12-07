@@ -9,6 +9,9 @@ import {
 import { DOC_VERSIONS } from "../data/version-constants.mjs";
 import { getDefaultSiteConfig } from "../data/default-site-config.mjs";
 
+/** How each language shows a version's updateDate. Tokens: yyyy, yy, MMMM, MMM, MM, M, dd, d, HH, H, mm, ss; quoted text is copied. */
+export const UPDATE_DATE_FORMAT = { pt: "dd/MM/yyyy", en: "MM/dd/yyyy", es: "dd/MM/yyyy" };
+
 export function buildRootConfig(options = {}) {
   const useLocalLayoutConfig = Boolean(options.useLocalLayoutConfig);
   const useOfficialLayouts = !useLocalLayoutConfig;
@@ -20,6 +23,7 @@ export function buildRootConfig(options = {}) {
   const sourceViewerPath = resolveSourceViewerPath(githubOwner, githubRepo);
   const layoutsLinks = resolveLayoutsLinks(githubOwner, githubRepo, options.layoutsDir);
 
+  // Each version entry takes an ISO date in updateDate (for example "2026-12-06"); the site formats it per language.
   const versionEntries = DOC_VERSIONS.map((id) => ({
     id,
     projectLink,
@@ -49,6 +53,7 @@ export function buildRootConfig(options = {}) {
       docsAccess: { enabled: false, publicKey: "" },
     },
     versionControl: {
+      updateDateFormat: UPDATE_DATE_FORMAT,
       versions: versionEntries,
     },
   };

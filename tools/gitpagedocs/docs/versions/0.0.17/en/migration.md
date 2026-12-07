@@ -22,6 +22,16 @@ Preserve `gitpagedocs/config.json` site identity, deployment settings and `versi
 
 Copy only the new settings you want. Version `routeDefaults` supplies shared route settings; an explicit route field overrides its default. Keep per-language Markdown, PDFs and `gitpagedocs/langs/<language>.json` bundles. The root `site.languages` switches available languages; enabling a language does not create translated documents.
 
+Since 0.0.38 a `routesMmd` route shows a Mermaid diagram in its own container; with a scenario file (`.json`, `.js`, `.mjs` or `.ts`, read as data) it adds play, pause, step, restart and speed with success and failure paths. Add `mmd: 6` to `hierarchyPage` and `hierarchyMenu` and list the entries in `menusHeaderMmd`.
+
+Every container (Markdown, source viewer, HTML, video, audio, PDF and Mermaid) has a link beside its fullscreen button that opens only that content in a new tab, without header, menu or footer. The address is the page address plus `only=<type>` (`md`, `source-viewer`, `html`, `video`, `audio`, `pdf`, `mmd`) and can be shared; access rules still apply.
+
+`site.languages` is the registry of languages: each entry has any name, `enabled` and the `path` of its file (any folder; `.json`, `.js`, `.mjs` or `.ts`). Translated texts live in those files, each of which names every registered language; `config.json` keeps global settings only. A plain `true`/`false` entry still reads `gitpagedocs/langs/<language>.json`.
+
+`versionControl.updateDateFormat` sets how `updateDate` (an ISO date) is shown in each language, for example `{ "pt": "dd/MM/yyyy", "en": "MM/dd/yyyy" }`; a version entry can override it.
+
+`gitpagedocs config` edits the project settings (`.gitpagedocsconfig`: folder names and AI options, never an API key) and the languages of the site; `gitpagedocs info` describes every feature and how the project is set up, also as JSON.
+
 Since 0.0.37 every configuration key is camelCase: `versionControl`, `routesMd`, `menusHeaderMd`, `pathClick`, `site.defaultTheme`, `site.focusMode.enabled`, `routeGuideBrand` and `site.icons.<control>`. Keys of earlier releases (`VersionControl`, `routes-md`, `path-click`, `ThemeDefault`) are no longer read. A site that still carries them shows an error page that names the file and each outdated key with its current name. Generate the documentation again with the current CLI, or rename the keys, and publish it.
 
 Compact `site.icons.defaults` shares icon values, and each named entry can override them. Flat `Icon*ReactIcones` fields of earlier releases are no longer read; move their values into the compact entries. Version 0.0.10 defaults languageSelector, themeSelector, focusMode, quickNavigation, pdfDownload, pdfOpenInNewTab, documentPrevious and documentNext to icons; set an entry's `reactIcon: false` to retain text.

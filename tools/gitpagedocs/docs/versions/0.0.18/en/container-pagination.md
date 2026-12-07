@@ -27,34 +27,7 @@ Configure `site.containerPagination` in `gitpagedocs/config.json`. All four cont
         "next": "FiChevronRight",
         "last": "FiSkipForward"
       },
-      "iconSize": "20px",
-      "labels": {
-        "pages": {
-          "en": "Pages",
-          "pt": "Páginas",
-          "es": "Páginas"
-        },
-        "first": {
-          "en": "First page",
-          "pt": "Primeira página",
-          "es": "Primera página"
-        },
-        "previous": {
-          "en": "Previous page",
-          "pt": "Página anterior",
-          "es": "Página anterior"
-        },
-        "next": {
-          "en": "Next page",
-          "pt": "Próxima página",
-          "es": "Página siguiente"
-        },
-        "last": {
-          "en": "Last page",
-          "pt": "Última página",
-          "es": "Última página"
-        }
-      }
+      "iconSize": "20px"
     }
   }
 }

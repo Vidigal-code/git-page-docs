@@ -1,0 +1,266 @@
+/** Documentation page of the diagram container, per language. */
+
+const T = "`";
+const FENCE = "```";
+
+const CONFIG_EXAMPLE = [
+  `${FENCE}json`,
+  "{",
+  '  "routesMmd": [',
+  "    {",
+  '      "id": 70,',
+  '      "title": { "en": "Publishing flow" },',
+  '      "path": { "en": "gitpagedocs/docs/versions/<version>/en/mermaid.mmd" }',
+  "    },",
+  "    {",
+  '      "id": 71,',
+  '      "title": { "en": "Checkout scenarios" },',
+  '      "path": { "en": "gitpagedocs/docs/versions/<version>/en/mermaid-config.json" }',
+  "    }",
+  "  ],",
+  '  "menusHeaderMmd": [',
+  '    { "id": 70, "en": { "title": "Publishing flow", "pathClick": "page:70" } },',
+  '    { "id": 71, "en": { "title": "Checkout scenarios", "pathClick": "page:71" } }',
+  "  ],",
+  '  "hierarchyPage": { "md": 0, "sourceViewer": 1, "html": 2, "video": 3, "audio": 4, "pdf": 5, "mmd": 6 },',
+  '  "hierarchyMenu": { "md": 0, "sourceViewer": 1, "html": 2, "video": 3, "audio": 4, "pdf": 5, "mmd": 6 }',
+  "}",
+  FENCE,
+].join("\n");
+
+const SCENARIO_EXAMPLE = [
+  `${FENCE}json`,
+  "{",
+  '  "title": "Checkout flow",',
+  '  "diagram": "mermaid-checkout.mmd",',
+  '  "playback": { "stepDurationMs": 1600, "speeds": [0.5, 1, 1.5, 2], "defaultSpeed": 1, "autoPlay": false, "loop": false },',
+  '  "scenarios": [',
+  "    {",
+  '      "id": "declined",',
+  '      "title": "Payment declined",',
+  '      "outcome": "failure",',
+  '      "steps": [',
+  '        { "title": "Cart", "nodes": ["cart"], "status": "active" },',
+  '        { "title": "Payment", "nodes": ["payment"], "edges": ["stock->payment"], "status": "active" },',
+  '        { "title": "Declined", "nodes": ["declined"], "edges": ["approved->declined"], "status": "failure", "durationMs": 2400 }',
+  "      ]",
+  "    }",
+  "  ]",
+  "}",
+  FENCE,
+].join("\n");
+
+const MODULE_EXAMPLE = [
+  `${FENCE}ts`,
+  "const config = {",
+  '  source: `flowchart LR',
+  "    commit --> build --> test`,",
+  "  scenarios: [",
+  '    { id: "green", title: "Everything passes", outcome: "success", steps: [{ nodes: ["build"], edges: ["commit->build"], status: "success" }] },',
+  "  ],",
+  "};",
+  "",
+  "export default config;",
+  FENCE,
+].join("\n");
+
+export const MERMAID_DOCS = {
+  en: `# Mermaid diagrams
+
+Mermaid is a content type of its own, beside Markdown, HTML, source code, video, audio and PDF. A diagram route opens in a container where the reader moves and zooms the diagram, reads its source, copies it and downloads it as ${T}.mmd${T} or SVG. A route can also carry **scenarios**: named walks through the diagram, played step by step with play, pause, step, restart and speed controls.
+
+Diagrams follow the active layout: the surface, text, border and accent colors of the theme are applied to the diagram, and it is drawn again when the reader changes the theme or its light or dark mode.
+
+## Routes
+
+Add ${T}routesMmd${T}, ${T}menusHeaderMmd${T} and the ${T}mmd${T} position to a version configuration:
+
+${CONFIG_EXAMPLE}
+
+${T}path${T} holds one file per language and decides what the route shows:
+
+| File | Result |
+| --- | --- |
+| ${T}.mmd${T} or ${T}.mermaid${T} | The diagram alone, with every Mermaid diagram type. |
+| ${T}.json${T} | A scenario configuration. |
+| ${T}.js${T}, ${T}.mjs${T} or ${T}.ts${T} | The same configuration as the literal of ${T}export default${T}. |
+
+The menu opens a diagram route with ${T}page:<id>${T}. Title, description, margins, fullscreen, authorization and pagination work as in the other containers.
+
+## Scenario configuration
+
+${SCENARIO_EXAMPLE}
+
+| Key | Meaning |
+| --- | --- |
+| ${T}diagram${T} | A ${T}.mmd${T} file in the folder of the configuration, or in a subfolder of it. |
+| ${T}source${T} | The diagram text written in the configuration. Use it instead of ${T}diagram${T}. |
+| ${T}title${T}, ${T}description${T} | Shown when the route itself has no title or description. |
+| ${T}playback.stepDurationMs${T} | Time each step stays on screen at speed 1 (100 to 60000). Default 1600. |
+| ${T}playback.speeds${T}, ${T}playback.defaultSpeed${T} | Speeds offered to the reader (0.1 to 8) and the one selected first. |
+| ${T}playback.autoPlay${T}, ${T}playback.loop${T} | Start playing when the diagram opens; start again after the last step. |
+| ${T}scenarios[].outcome${T} | ${T}success${T}, ${T}failure${T} or ${T}neutral${T}. Success and failure show a badge. |
+| ${T}steps[].nodes${T} | Node ids as written in the diagram source. |
+| ${T}steps[].edges${T} | Connections written as ${T}from->to${T} with those ids. |
+| ${T}steps[].selectors${T} | CSS selectors inside the rendered diagram, for diagram types without node ids. |
+| ${T}steps[].status${T} | ${T}active${T}, ${T}success${T}, ${T}failure${T} or ${T}warning${T}: the color of the mark. Default ${T}active${T}. |
+| ${T}steps[].title${T}, ${T}steps[].description${T}, ${T}steps[].durationMs${T} | The text of the step and its own duration. |
+
+Steps already shown keep their mark, so the path walked stays visible. Node and edge matching is built for flowcharts; in a sequence diagram ${T}nodes${T} takes participant names, and any diagram type accepts ${T}selectors${T}.
+
+## JavaScript and TypeScript files
+
+${MODULE_EXAMPLE}
+
+A script file is read as data and is never executed. The viewer accepts the object literal of ${T}export default${T}, directly, through one constant or inside a helper call, with strings, numbers, booleans, ${T}null${T}, arrays and objects. Types, imports and comments are ignored. Function calls, variables and template expressions (${T}\${...}${T}) are reported as a problem.
+
+## Problems in a file
+
+A file that cannot be read, a configuration that is not valid and every invalid value are listed above the diagram, each with the file name and the reason. Valid parts are still rendered. When Mermaid cannot draw the diagram, the container shows the source.
+
+## Examples in this documentation
+
+Open **Diagrams** in the menu:
+
+- ${T}mermaid.mmd${T}: a plain flowchart.
+- ${T}mermaid-config.json${T}: a checkout flow with one successful and two failing scenarios, using ${T}mermaid-checkout.mmd${T}.
+- ${T}mermaid-config.js${T}: a delivery pipeline written inline, played in a loop.
+- ${T}mermaid-config.ts${T}: a typed sign-in flow with subgraphs, using ${T}mermaid-login.mmd${T}.
+
+## Keyboard and pointer
+
+Drag to move the diagram. Zoom with the buttons or with Ctrl + scroll (⌘ on macOS). With the diagram focused, the arrow keys move it, ${T}+${T} and ${T}-${T} zoom, and ${T}0${T} resets the view.
+`,
+  pt: `# Diagramas Mermaid
+
+Mermaid é um tipo de conteúdo próprio, ao lado de Markdown, HTML, código-fonte, vídeo, áudio e PDF. Uma rota de diagrama abre em um container no qual o leitor move e amplia o diagrama, lê o código-fonte, copia e baixa como ${T}.mmd${T} ou SVG. Uma rota também pode ter **cenários**: percursos nomeados pelo diagrama, reproduzidos passo a passo com controles de reproduzir, pausar, avançar, reiniciar e velocidade.
+
+Os diagramas acompanham o layout ativo: as cores de superfície, texto, borda e destaque do tema são aplicadas ao diagrama, que é desenhado novamente quando o leitor troca o tema ou o modo claro ou escuro.
+
+## Rotas
+
+Adicione ${T}routesMmd${T}, ${T}menusHeaderMmd${T} e a posição ${T}mmd${T} à configuração de uma versão:
+
+${CONFIG_EXAMPLE}
+
+${T}path${T} tem um arquivo por idioma e define o que a rota exibe:
+
+| Arquivo | Resultado |
+| --- | --- |
+| ${T}.mmd${T} ou ${T}.mermaid${T} | Apenas o diagrama, com qualquer tipo de diagrama Mermaid. |
+| ${T}.json${T} | Uma configuração de cenários. |
+| ${T}.js${T}, ${T}.mjs${T} ou ${T}.ts${T} | A mesma configuração como o literal de ${T}export default${T}. |
+
+O menu abre uma rota de diagrama com ${T}page:<id>${T}. Título, descrição, margens, tela cheia, autorização e paginação funcionam como nos demais containers.
+
+## Configuração de cenários
+
+${SCENARIO_EXAMPLE}
+
+| Chave | Significado |
+| --- | --- |
+| ${T}diagram${T} | Um arquivo ${T}.mmd${T} na pasta da configuração ou em uma subpasta dela. |
+| ${T}source${T} | O texto do diagrama escrito na configuração. Use no lugar de ${T}diagram${T}. |
+| ${T}title${T}, ${T}description${T} | Exibidos quando a rota não tem título ou descrição próprios. |
+| ${T}playback.stepDurationMs${T} | Tempo de cada passo na velocidade 1 (100 a 60000). Padrão 1600. |
+| ${T}playback.speeds${T}, ${T}playback.defaultSpeed${T} | Velocidades oferecidas ao leitor (0,1 a 8) e a selecionada inicialmente. |
+| ${T}playback.autoPlay${T}, ${T}playback.loop${T} | Iniciar a reprodução ao abrir o diagrama; recomeçar após o último passo. |
+| ${T}scenarios[].outcome${T} | ${T}success${T}, ${T}failure${T} ou ${T}neutral${T}. Sucesso e falha exibem um selo. |
+| ${T}steps[].nodes${T} | Ids dos nós como escritos no código do diagrama. |
+| ${T}steps[].edges${T} | Conexões escritas como ${T}origem->destino${T} com esses ids. |
+| ${T}steps[].selectors${T} | Seletores CSS dentro do diagrama desenhado, para tipos de diagrama sem ids de nó. |
+| ${T}steps[].status${T} | ${T}active${T}, ${T}success${T}, ${T}failure${T} ou ${T}warning${T}: a cor da marcação. Padrão ${T}active${T}. |
+| ${T}steps[].title${T}, ${T}steps[].description${T}, ${T}steps[].durationMs${T} | O texto do passo e a duração própria dele. |
+
+Os passos já exibidos mantêm a marcação, de modo que o caminho percorrido continua visível. A correspondência de nós e conexões foi feita para fluxogramas; em um diagrama de sequência, ${T}nodes${T} recebe os nomes dos participantes, e qualquer tipo de diagrama aceita ${T}selectors${T}.
+
+## Arquivos JavaScript e TypeScript
+
+${MODULE_EXAMPLE}
+
+Um arquivo de script é lido como dado e nunca é executado. O visualizador aceita o literal de objeto de ${T}export default${T}, diretamente, por meio de uma constante ou dentro de uma chamada auxiliar, com textos, números, booleanos, ${T}null${T}, listas e objetos. Tipos, importações e comentários são ignorados. Chamadas de função, variáveis e expressões de template (${T}\${...}${T}) são informadas como problema.
+
+## Problemas em um arquivo
+
+Um arquivo que não pode ser lido, uma configuração inválida e cada valor inválido são listados acima do diagrama, com o nome do arquivo e o motivo. As partes válidas continuam sendo exibidas. Quando o Mermaid não consegue desenhar o diagrama, o container exibe o código-fonte.
+
+## Exemplos nesta documentação
+
+Abra **Diagramas** no menu:
+
+- ${T}mermaid.mmd${T}: um fluxograma simples.
+- ${T}mermaid-config.json${T}: um fluxo de compra com um cenário de sucesso e dois de falha, usando ${T}mermaid-checkout.mmd${T}.
+- ${T}mermaid-config.js${T}: um pipeline de entrega escrito na própria configuração, reproduzido em repetição.
+- ${T}mermaid-config.ts${T}: um fluxo de acesso tipado com subgrafos, usando ${T}mermaid-login.mmd${T}.
+
+## Teclado e ponteiro
+
+Arraste para mover o diagrama. Amplie com os botões ou com Ctrl + rolagem (⌘ no macOS). Com o diagrama em foco, as setas movem, ${T}+${T} e ${T}-${T} ampliam e reduzem, e ${T}0${T} restaura a visualização.
+`,
+  es: `# Diagramas Mermaid
+
+Mermaid es un tipo de contenido propio, junto a Markdown, HTML, código fuente, vídeo, audio y PDF. Una ruta de diagrama se abre en un contenedor donde el lector mueve y amplía el diagrama, lee su código fuente, lo copia y lo descarga como ${T}.mmd${T} o SVG. Una ruta también puede tener **escenarios**: recorridos con nombre por el diagrama, reproducidos paso a paso con controles de reproducir, pausar, avanzar, reiniciar y velocidad.
+
+Los diagramas siguen el diseño activo: los colores de superficie, texto, borde y acento del tema se aplican al diagrama, que se dibuja de nuevo cuando el lector cambia el tema o el modo claro u oscuro.
+
+## Rutas
+
+Añade ${T}routesMmd${T}, ${T}menusHeaderMmd${T} y la posición ${T}mmd${T} a la configuración de una versión:
+
+${CONFIG_EXAMPLE}
+
+${T}path${T} tiene un archivo por idioma y define lo que muestra la ruta:
+
+| Archivo | Resultado |
+| --- | --- |
+| ${T}.mmd${T} o ${T}.mermaid${T} | Solo el diagrama, con cualquier tipo de diagrama Mermaid. |
+| ${T}.json${T} | Una configuración de escenarios. |
+| ${T}.js${T}, ${T}.mjs${T} o ${T}.ts${T} | La misma configuración como el literal de ${T}export default${T}. |
+
+El menú abre una ruta de diagrama con ${T}page:<id>${T}. Título, descripción, márgenes, pantalla completa, autorización y paginación funcionan como en los demás contenedores.
+
+## Configuración de escenarios
+
+${SCENARIO_EXAMPLE}
+
+| Clave | Significado |
+| --- | --- |
+| ${T}diagram${T} | Un archivo ${T}.mmd${T} en la carpeta de la configuración o en una subcarpeta de ella. |
+| ${T}source${T} | El texto del diagrama escrito en la configuración. Úsalo en lugar de ${T}diagram${T}. |
+| ${T}title${T}, ${T}description${T} | Se muestran cuando la ruta no tiene título o descripción propios. |
+| ${T}playback.stepDurationMs${T} | Tiempo de cada paso a velocidad 1 (100 a 60000). Valor por defecto 1600. |
+| ${T}playback.speeds${T}, ${T}playback.defaultSpeed${T} | Velocidades ofrecidas al lector (0,1 a 8) y la seleccionada al inicio. |
+| ${T}playback.autoPlay${T}, ${T}playback.loop${T} | Iniciar la reproducción al abrir el diagrama; volver a empezar tras el último paso. |
+| ${T}scenarios[].outcome${T} | ${T}success${T}, ${T}failure${T} o ${T}neutral${T}. Éxito y fallo muestran una insignia. |
+| ${T}steps[].nodes${T} | Ids de los nodos tal como están escritos en el código del diagrama. |
+| ${T}steps[].edges${T} | Conexiones escritas como ${T}origen->destino${T} con esos ids. |
+| ${T}steps[].selectors${T} | Selectores CSS dentro del diagrama dibujado, para tipos de diagrama sin ids de nodo. |
+| ${T}steps[].status${T} | ${T}active${T}, ${T}success${T}, ${T}failure${T} o ${T}warning${T}: el color de la marca. Valor por defecto ${T}active${T}. |
+| ${T}steps[].title${T}, ${T}steps[].description${T}, ${T}steps[].durationMs${T} | El texto del paso y su propia duración. |
+
+Los pasos ya mostrados conservan su marca, de modo que el camino recorrido sigue visible. La correspondencia de nodos y conexiones está hecha para diagramas de flujo; en un diagrama de secuencia, ${T}nodes${T} recibe los nombres de los participantes, y cualquier tipo de diagrama acepta ${T}selectors${T}.
+
+## Archivos JavaScript y TypeScript
+
+${MODULE_EXAMPLE}
+
+Un archivo de script se lee como dato y nunca se ejecuta. El visor acepta el literal de objeto de ${T}export default${T}, directamente, mediante una constante o dentro de una llamada auxiliar, con textos, números, booleanos, ${T}null${T}, listas y objetos. Los tipos, las importaciones y los comentarios se ignoran. Las llamadas a funciones, las variables y las expresiones de plantilla (${T}\${...}${T}) se informan como problema.
+
+## Problemas en un archivo
+
+Un archivo que no se puede leer, una configuración no válida y cada valor no válido se enumeran sobre el diagrama, con el nombre del archivo y el motivo. Las partes válidas se siguen mostrando. Cuando Mermaid no puede dibujar el diagrama, el contenedor muestra el código fuente.
+
+## Ejemplos en esta documentación
+
+Abre **Diagramas** en el menú:
+
+- ${T}mermaid.mmd${T}: un diagrama de flujo simple.
+- ${T}mermaid-config.json${T}: un flujo de compra con un escenario de éxito y dos de fallo, que usa ${T}mermaid-checkout.mmd${T}.
+- ${T}mermaid-config.js${T}: un pipeline de entrega escrito en la propia configuración, reproducido en bucle.
+- ${T}mermaid-config.ts${T}: un flujo de acceso tipado con subgrafos, que usa ${T}mermaid-login.mmd${T}.
+
+## Teclado y puntero
+
+Arrastra para mover el diagrama. Amplía con los botones o con Ctrl + desplazamiento (⌘ en macOS). Con el diagrama enfocado, las flechas lo mueven, ${T}+${T} y ${T}-${T} amplían y reducen, y ${T}0${T} restablece la vista.
+`,
+};

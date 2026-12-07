@@ -299,7 +299,7 @@ async function runChatSession(connection: ChatConnection, flags: ChatFlags, cwd:
  */
 export async function runChat(ctx: CommandContext): Promise<void> {
   const flags = parseChatArgs(ctx.args);
-  const configRepo = new AiConfigFileRepository();
+  const configRepo = new AiConfigFileRepository({ projectDir: ctx.cwd });
   await purgeStoredKeys(configRepo, writeChrome);
 
   const creds: ResolvedChatCredentials | null = await resolveChatCredentials({

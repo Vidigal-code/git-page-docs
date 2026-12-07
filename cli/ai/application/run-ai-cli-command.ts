@@ -172,7 +172,7 @@ export interface RunAiCliCommandResult {
 
 export async function runAiCliCommand(options: RunAiCliCommandOptions): Promise<RunAiCliCommandResult> {
   const logInfo = options.onInfo ?? (() => undefined);
-  const configRepo = new AiConfigFileRepository();
+  const configRepo = new AiConfigFileRepository({ projectDir: options.cwd });
   await purgeStoredKeys(configRepo, logInfo);
 
   const plan = await runAiInteractivePrompt(await configRepo.read(), options.detectRepository?.() ?? null);

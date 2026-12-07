@@ -2,10 +2,10 @@
  * Site chrome defaults. `languages` enables (true) / disables (false) each
  * language; the UI strings themselves live in langs/<lang>.json.
  */
-import { buildLanguageToggles } from "@gitpagedocs/tools/i18n";
+import { buildLanguageEntries } from "@gitpagedocs/tools/i18n";
 import { SUPPORTED_LANGUAGES } from "../contracts/languages.mjs";
 
-export function getDefaultSiteConfig(projectLink, languageToggles = buildLanguageToggles(SUPPORTED_LANGUAGES)) {
+export function getDefaultSiteConfig(projectLink, languageToggles = buildLanguageEntries(SUPPORTED_LANGUAGES)) {
     return {
         name: "Git Page Docs",
         defaultLanguage: "en",
@@ -27,13 +27,6 @@ export function getDefaultSiteConfig(projectLink, languageToggles = buildLanguag
             controls: { first: true, previous: true, next: true, last: true },
             icons: { first: "FiSkipBack", previous: "FiChevronLeft", next: "FiChevronRight", last: "FiSkipForward" },
             iconSize: "20px",
-            labels: {
-                pages: { en: "Pages", pt: "Páginas", es: "Páginas" },
-                first: { en: "First page", pt: "Primeira página", es: "Primera página" },
-                previous: { en: "Previous page", pt: "Página anterior", es: "Página anterior" },
-                next: { en: "Next page", pt: "Próxima página", es: "Página siguiente" },
-                last: { en: "Last page", pt: "Última página", es: "Última página" },
-            },
         },
         markdownMarkers: {
             enabled: true,
@@ -252,12 +245,12 @@ export function getDefaultSiteConfig(projectLink, languageToggles = buildLanguag
             {
                 url: "https://www.youtube.com/watch?v=xAR6N9N8e6U",
                 type: "youtube",
-                title: { pt: "Youtube", en: "Youtube", es: "Youtube" },
+                title: "Youtube",
             },
             {
                 url: "https://open.spotify.com/track/4iV5W9uYEdYUVa79Axb7Rh",
                 type: "spotify",
-                title: { pt: "Spotify", en: "Spotify", es: "Spotify" },
+                title: "Spotify",
             },
         ],
         IconAudioPlayReactIcones: true,

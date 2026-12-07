@@ -117,6 +117,20 @@ export function buildPdfRoute(meta, pathPdf, options = {}) {
   return assignDefined(route, { container, authorization, pagination });
 }
 
+/** A diagram route: `pathByLang` names a `.mmd` file or a scenario configuration per language. */
+export function buildMmdRoute(meta, pathByLang, options = {}) {
+  const { container, authorization, pagination } = options;
+  const route = {
+    id: meta.id,
+    title: meta.titles,
+    description: meta.descriptions,
+    ...withDefaults(ROUTE_TEXT_DEFAULTS, options),
+    path: pathByLang,
+    ...withDefaults(ROUTE_FRAME_DEFAULTS, options),
+  };
+  return assignDefined(route, { container, authorization, pagination });
+}
+
 export function buildSourceViewerRoute(routeId, sourceViewerPath, titles, descriptions, options = {}) {
   const base = buildMdRoute("", routeId, {}, titles, descriptions, {
     ...options,

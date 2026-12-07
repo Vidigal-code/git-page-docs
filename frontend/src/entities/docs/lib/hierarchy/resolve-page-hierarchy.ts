@@ -23,7 +23,7 @@ export function resolvePageHierarchy(
 ): ContentType[] {
     if (!currentPage) return [];
 
-    const localHierarchy = [currentPage.md, currentPage.sourceViewer, currentPage.html, currentPage.video, currentPage.audio, currentPage.pdf]
+    const localHierarchy = [currentPage.md, currentPage.sourceViewer, currentPage.html, currentPage.video, currentPage.audio, currentPage.pdf, currentPage.mmd]
         .map((content) => getRouteHierarchy(content?.config)).find((hierarchy) => hierarchy !== undefined);
 
     const effectiveHierarchy: HierarchyConfig =

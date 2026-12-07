@@ -9,11 +9,23 @@ import {
   interactivePromptsAvailable,
 } from "../ui/prompts";
 import { DEFAULTS } from "./schema";
+import { ProjectSettingsStore } from "../../settings/project-settings-store";
 // @ts-expect-error .mjs runtime module is type-less in this package.
 import { detectRepoFromGit } from "../../runtime/git-ops.mjs";
 
+/** Folders the command line leaves out come from the settings file of the project. */
+async function applyProjectStructure(parsed: CliOptions): Promise<CliOptions> {
+  if (parsed.mode === "home") return parsed;
+  const { structure } = await new ProjectSettingsStore().read();
+  return {
+    ...parsed,
+    outputDir: parsed.explicit.outputDir ? parsed.outputDir : structure.docsDir,
+    layoutsDir: parsed.explicit.layoutsDir ? parsed.layoutsDir : structure.layoutsDir,
+  };
+}
+
 export async function resolveOptions(argv: string[], env: NodeJS.ProcessEnv): Promise<CliOptions> {
-  const parsed = parseCliOptions(argv, env);
+  const parsed = await applyProjectStructure(parseCliOptions(argv, env));
 
   if (parsed.mode === "home") {
     parsed.repositorySearch = parsed.repositorySearch ?? DEFAULTS.home.repositorySearch;

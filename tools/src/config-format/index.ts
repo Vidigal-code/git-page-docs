@@ -21,3 +21,4 @@ export {
   ROUTE_LIST_KEY,
 } from "./content-keys";
 export type { ContentTypeId, HierarchyKey, MenuListKey, RouteListKey } from "./content-keys";
+export { ConfigModuleError, parseConfigModule } from "./parse-config-module";

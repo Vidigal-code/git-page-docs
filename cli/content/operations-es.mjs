@@ -23,6 +23,16 @@ Conserva la identidad del sitio, las opciones de despliegue y las entradas de \`
 
 Copia solamente las opciones nuevas que necesites. El \`routeDefaults\` de cada versión proporciona opciones comunes; un campo explícito de una ruta prevalece sobre ese valor. Conserva Markdown, PDF y los paquetes \`gitpagedocs/langs/<idioma>.json\` de cada idioma. La opción \`site.languages\` habilita idiomas en la interfaz, pero no traduce los documentos.
 
+Desde la versión 0.0.38, una ruta en \`routesMmd\` muestra un diagrama Mermaid en su propio contenedor; con un archivo de escenarios (\`.json\`, \`.js\`, \`.mjs\` o \`.ts\`, leído como datos) ofrece reproducir, pausar, avanzar, reiniciar y velocidad, con caminos de éxito y de fallo. Agregue \`mmd: 6\` a \`hierarchyPage\` y \`hierarchyMenu\` y liste las entradas en \`menusHeaderMmd\`.
+
+Cada contenedor (Markdown, visor de código, HTML, video, audio, PDF y Mermaid) tiene, junto al botón de pantalla completa, un enlace que abre solo ese contenido en una pestaña nueva, sin encabezado, menú ni pie de página. La dirección es la de la página más \`only=<tipo>\` (\`md\`, \`source-viewer\`, \`html\`, \`video\`, \`audio\`, \`pdf\`, \`mmd\`) y se puede compartir; las reglas de acceso siguen vigentes.
+
+\`site.languages\` es el registro de idiomas: cada entrada tiene un nombre libre, \`enabled\` y el \`path\` de su archivo (cualquier carpeta; \`.json\`, \`.js\`, \`.mjs\` o \`.ts\`). Los textos traducidos están en esos archivos, y cada uno nombra todos los idiomas registrados; \`config.json\` conserva solo la configuración global. Una entrada simple \`true\`/\`false\` sigue leyendo \`gitpagedocs/langs/<idioma>.json\`.
+
+\`versionControl.updateDateFormat\` define cómo se muestra \`updateDate\` (una fecha ISO) en cada idioma, por ejemplo \`{ "pt": "dd/MM/yyyy", "en": "MM/dd/yyyy" }\`; una versión puede definir su propio formato.
+
+\`gitpagedocs config\` edita la configuración del proyecto (\`.gitpagedocsconfig\`: nombres de carpetas y opciones de IA, nunca una clave de API) y los idiomas del sitio; \`gitpagedocs info\` describe cada funcionalidad y cómo está configurado el proyecto, también en JSON.
+
 Desde la versión 0.0.37, todas las claves de configuración usan camelCase: \`versionControl\`, \`routesMd\`, \`menusHeaderMd\`, \`pathClick\`, \`site.defaultTheme\`, \`site.focusMode.enabled\`, \`routeGuideBrand\` y \`site.icons.<control>\`. Las claves de versiones anteriores (\`VersionControl\`, \`routes-md\`, \`path-click\`, \`ThemeDefault\`) ya no se leen. Un sitio que aún las utiliza muestra una página de error que indica el archivo y cada clave desactualizada con su nombre actual. Genere de nuevo la documentación con la CLI actual, o cambie el nombre de las claves, y publíquela.
 
 El formato compacto \`site.icons.defaults\` comparte valores entre iconos, y cada entrada puede sobrescribirlos. Los campos planos \`Icon*ReactIcones\` de versiones anteriores ya no se leen; traslada sus valores a las entradas compactas. En 0.0.10, languageSelector, themeSelector, focusMode, quickNavigation, pdfDownload, pdfOpenInNewTab, documentPrevious y documentNext usan iconos por defecto; configura \`reactIcon: false\` en una entrada para conservar texto.

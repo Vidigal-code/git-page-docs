@@ -31,7 +31,11 @@ npx @gitpagedocs/cli
 | `gitpagedocs deploy` / `pages deploy` | Configure GitHub Pages via Actions, generate, commit and push |
 | `gitpagedocs pages actions` | Switch the repository's Pages source to GitHub Actions; no generation or push |
 | `gitpagedocs docs` | Refresh managed regions of README/CONTRIBUTING/SECURITY |
-| `gitpagedocs config clear` | Delete the stored `.gitpagedocsconfig` (and a `.gitpagedocsvault` left by an earlier version) |
+| `gitpagedocs config` | Edit every setting step by step in a terminal (folders, languages, AI options, where the file is saved); prints the settings when not interactive |
+| `gitpagedocs config show` · `path` · `keys` · `get <key>` · `set <key> <value>` | Read or change one project setting; `--user` saves to the user profile instead of the project |
+| `gitpagedocs config languages` · `config language <name> on|off|path|add|remove [file]` | List or change the languages registered in `site.languages` |
+| `gitpagedocs info [topic] [--json]` | Describe every feature, command and file, and how this project is set up |
+| `gitpagedocs config clear` | Delete the stored `.gitpagedocsconfig` of the project and of the user profile (and a `.gitpagedocsvault` left by an earlier version) |
 | `gitpagedocs doctor` · `version` · `update` | Diagnostics / version / registry update check |
 | `gitpagedocs mcp start` | Start the MCP server over stdio |
 
@@ -39,7 +43,7 @@ The AI-CLI implementation lives in `cli/ai/` (relocated from the frontend so the
 
 ## Generated documentation and themes
 
-Version 0.0.37 registers documentation versions 0.0.37, 0.0.36, 0.0.35, 0.0.34, 0.0.33, 0.0.32, 0.0.31, 0.0.30, 0.0.29, 0.0.28, 0.0.27, 0.0.26, 0.0.25, 0.0.24, 0.0.23, 0.0.22, 0.0.21, 0.0.20, 0.0.19, 0.0.18, 0.0.17, 0.0.16, 0.0.15, 0.0.14, 0.0.13, 0.0.12, 0.0.11, 0.0.10 and 0.0.9, newest first, with English, Portuguese and Spanish pages. Existing older folders are preserved. Source content lives in `content/`; defaults and UI labels live in `data/`; edit these sources before regeneration. The published package includes the English PDF guide and the local HTML integration for the externally hosted DOOM player.
+Version 0.0.38 registers documentation versions 0.0.38, 0.0.37, 0.0.36, 0.0.35, 0.0.34, 0.0.33, 0.0.32, 0.0.31, 0.0.30, 0.0.29, 0.0.28, 0.0.27, 0.0.26, 0.0.25, 0.0.24, 0.0.23, 0.0.22, 0.0.21, 0.0.20, 0.0.19, 0.0.18, 0.0.17, 0.0.16, 0.0.15, 0.0.14, 0.0.13, 0.0.12, 0.0.11, 0.0.10 and 0.0.9, newest first, with English, Portuguese and Spanish pages. Existing older folders are preserved. Source content lives in `content/`; defaults and UI labels live in `data/`; edit these sources before regeneration. The published package includes the English PDF guide and the local HTML integration for the externally hosted DOOM player.
 
 The scaffold includes independent file pagination for Markdown, HTML, video, audio and PDF in page 50, with two localized HTML samples, local WAV tracks and a PDF reference. Configure shared controls in `site.containerPagination` and each sequence in its route's `pagination.items`. The generated pagination and Markdown markers guides explain defaults, route overrides, focus/search integration and theme-aware highlights linked from the document index. `routeGuideSpecificBrand` keeps its existing heading-filter behavior.
 
@@ -202,8 +206,13 @@ documentation; `GITPAGEDOCS_AI_CONTEXT_CHARS` (4,000 to 2,000,000, default 120,0
 
 ### `.gitpagedocsconfig` (manual mode)
 
-The file lives in the per-user OS config directory (never inside the repository) and is
-written with owner-only permissions on POSIX systems. It holds settings only:
+The first generation creates the file in the project root with the standard folders:
+`{ "version": 1, "structure": { "docsDir": "gitpagedocs", "layoutsDir": "gitpagelayouts" } }`.
+`structure.docsDir` is the folder of `config.json`, `langs/` and the pages; `structure.layoutsDir`
+is the folder of the layouts. The Pages workflow copies both onto the folders the site build
+reads, so paths written inside a configuration keep the standard `gitpagedocs/` root. The `ai`
+section below is optional. A file in the project wins over the one in the per-user OS config
+directory, which is written with owner-only permissions on POSIX systems. Both hold settings only:
 
 - Windows: `%APPDATA%\gitpagedocs\.gitpagedocsconfig`
 - macOS: `~/Library/Application Support/gitpagedocs/.gitpagedocsconfig`

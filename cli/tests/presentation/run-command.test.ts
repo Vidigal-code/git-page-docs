@@ -122,6 +122,7 @@ describe("runNewCommand", () => {
       "providers",
       "models",
       "config",
+      "info",
       "mcp",
       "docs",
       "password",

@@ -9,13 +9,14 @@ import { HIERARCHY_KEY } from "@gitpagedocs/tools/config-format";
 import { CONTENT_TYPES } from "./types/config";
 
 /** Config sections whose routes resolve to a `page:<id>` path click. */
-type PageRoutesKey = "routesSourceViewer" | "routesVideo" | "routesAudio" | "routesPdf";
+type PageRoutesKey = "routesSourceViewer" | "routesVideo" | "routesAudio" | "routesPdf" | "routesMmd";
 
 const PAGE_ROUTES_KEY_BY_CONTENT_TYPE: Partial<Record<ContentType, PageRoutesKey>> = {
   "source-viewer": "routesSourceViewer",
   video: "routesVideo",
   audio: "routesAudio",
   pdf: "routesPdf",
+  mmd: "routesMmd",
 };
 
 export function getRouteIndexByPath(data: LoadedDocsData, language: LanguageCode, filePath: string): number {
@@ -82,6 +83,9 @@ function findPathClickByPageAndType(
   }
   if (contentType === "pdf" && page.pdf) {
     return `page:${page.pdf.routeId}`;
+  }
+  if (contentType === "mmd" && page.mmd) {
+    return `page:${page.mmd.routeId}`;
   }
 
   return undefined;
@@ -155,7 +159,8 @@ export function getPageIndexByPathClick(data: LoadedDocsData, pathClick: string)
       ...Object.values(page.pdf.pathPdfByLanguage),
       `page:${page.pdf.routeId}`,
     ] : [];
-    return [...mdPath, ...sourceViewerPath, ...htmlPath, ...htmlUrl, ...videoPath, ...audioPath, ...pdfPath].includes(normalizedPathClick);
+    const mmdPath = page.mmd ? [...Object.values(page.mmd.config.path ?? {}), `page:${page.mmd.routeId}`] : [];
+    return [...mdPath, ...sourceViewerPath, ...htmlPath, ...htmlUrl, ...videoPath, ...audioPath, ...pdfPath, ...mmdPath].includes(normalizedPathClick);
   }) ?? -1;
   if (pageIdx >= 0) return pageIdx;
 

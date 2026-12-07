@@ -8,6 +8,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { FiCheck, FiCopy, FiDownload } from "@/shared/ui/fallback-icons";
+import { copyText, downloadTextFile } from "@/shared/lib/text-file-actions";
 import styles from "../../docs-shell.module.css";
 
 export interface MdSourceActionLabels {
@@ -36,27 +37,6 @@ export function markdownFileName(path: string | undefined, title?: string): stri
   return `${slug || DEFAULT_FILE_BASENAME}.md`;
 }
 
-/** Clipboard API (secure contexts: HTTPS and localhost); false when it is unavailable or denied. */
-async function copyText(text: string): Promise<boolean> {
-  if (!navigator.clipboard?.writeText) return false;
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function downloadText(text: string, fileName: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: MARKDOWN_MIME_TYPE }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = fileName;
-  link.rel = "noopener";
-  link.click();
-  // Revoke after the click has been handed to the browser.
-  setTimeout(() => URL.revokeObjectURL(url), 0);
-}
 
 interface MdSourceActionsProps {
   source: string;
@@ -110,7 +90,7 @@ export function MdSourceActions({
         type="button"
         data-testid="md-download"
         className={styles.fullscreenButton}
-        onClick={() => downloadText(source, fileName)}
+        onClick={() => downloadTextFile(source, { name: fileName, mimeType: MARKDOWN_MIME_TYPE })}
         aria-label={labels.download}
         title={labels.download}
       >

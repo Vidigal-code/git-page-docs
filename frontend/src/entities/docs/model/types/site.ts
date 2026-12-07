@@ -1,3 +1,4 @@
+import type { LanguageEntries } from "@gitpagedocs/tools/i18n";
 import type { IconConfigFields } from "@/shared/lib/icons/icon-config-fields";
 import type { SiteBackgroundEffectsConfig } from "./theme-background";
 import type { MarkdownMarkersOptions } from "./markdown-markers";
@@ -53,10 +54,11 @@ export interface SiteConfig extends IconConfigFields<StandardIconName> {
   name: string;
   defaultLanguage: LanguageCode;
   /**
-   * Enable (true) / disable (false) each language, in menu order. A disabled
-   * language is hidden from the selector and its langs/<lang>.json is skipped.
+   * The languages of the site, in menu order: a flag, or `{ enabled, path }`
+   * with the file that holds the UI strings of the language. A disabled
+   * language is hidden from the selector and its file is not read.
    */
-  languages?: Record<LanguageCode, boolean>;
+  languages?: LanguageEntries;
   /** The languages whose gitpagedocs/langs/<lang>.json loaded; legacy configs may list it inline. */
   supportedLanguages?: LanguageCode[];
   hideThemeSelector: boolean;
@@ -121,7 +123,7 @@ export interface SiteConfig extends IconConfigFields<StandardIconName> {
   /** Background music: when true, advance to next track when current ends (native tracks only) */
   audioSequentialPlayback?: boolean;
   /** Background music: site-level tracks (used when no per-page audio) */
-  audioTracks?: { url: string; type: string; title?: Record<string, string> }[];
+  audioTracks?: { url: string; type: string; title?: string | Record<string, string> }[];
   /** Header play/pause buttons: react icon only (no image or dimension fields) */
   IconAudioPlayReactIcones?: boolean;
   IconAudioPlayReactIconesTag?: string;

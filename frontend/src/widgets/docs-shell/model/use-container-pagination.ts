@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { resolveContainerPages, type ContainerPageSelection, type LoadedDocsData, type RouteAuthorizationConfig, type ResolvedContainerPages } from "@/entities/docs";
+import { getLangMenuLabelFromMenu, resolveContainerPages, type ContainerPageSelection, type LoadedDocsData, type RouteAuthorizationConfig, type ResolvedContainerPages } from "@/entities/docs";
 
 export interface ContainerPaginationState extends ResolvedContainerPages {
   select: (selection: ContainerPageSelection) => void;
@@ -11,14 +11,29 @@ interface ContainerPaginationInput {
   canAccess: (authorization: RouteAuthorizationConfig | undefined) => boolean;
 }
 
+/** UI string of each pagination label; a label set in the configuration wins over it. */
+const LABEL_KEYS = { pages: "paginationPages", first: "paginationFirst", previous: "paginationPrevious", next: "paginationNext", last: "paginationLast" } as const;
+
+type SiteConfig = LoadedDocsData["config"]["site"];
+
+function resolvePaginationDefaults(site: SiteConfig, language: string): SiteConfig["containerPagination"] {
+  const translated = Object.fromEntries(
+    Object.entries(LABEL_KEYS)
+      .map(([action, key]) => [action, getLangMenuLabelFromMenu(site.langmenu, language, key, "")] as const)
+      .filter(([, label]) => label),
+  );
+  return { ...site.containerPagination, labels: { ...translated, ...site.containerPagination?.labels } };
+}
+
 export function useContainerPagination({ data, language, canAccess }: ContainerPaginationInput): ContainerPaginationState {
   const context = `${data.config.site.name}:${data.activeVersionId ?? ""}:${language}`;
   const [selection, setSelection] = useState<{ context: string; positions: Record<string, number> }>({ context, positions: {} });
   if (selection.context !== context) setSelection({ context, positions: {} });
+  const { site } = data.config;
+  const defaults = useMemo(() => resolvePaginationDefaults(site, language), [site, language]);
   const resolved = useMemo(() => resolveContainerPages({
-    pages: data.pages ?? [], positions: selection.context === context ? selection.positions : {},
-    defaults: data.config.site.containerPagination, canAccess,
-  }), [data.pages, data.config.site.containerPagination, selection, context, canAccess]);
+    pages: data.pages ?? [], positions: selection.context === context ? selection.positions : {}, defaults, canAccess,
+  }), [data.pages, defaults, selection, context, canAccess]);
   useEffect(() => {
     // eslint-disable-next-line no-console -- Report invalid public configuration to site authors.
     for (const issue of resolved.issues) console.warn(`[pagination] ${issue}`);

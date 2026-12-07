@@ -196,8 +196,8 @@ Los configs de versión soportan múltiples tipos:
 - `routesPdf`: PDF con `pdf.pathPdf` por idioma; consulta Documentos PDF.
 - `authorization` (md/html/vídeo): guardia de acceso por clave, roles y autenticación externa
 - `menusHeaderMd`, `menusHeaderSourceViewer`, `menusHeaderHtml`, `menusHeaderVideo`, `menusHeaderAudio`, `menusHeaderPdf`: menús por tipo
-- `hierarchyPage`: orden de contenedores en la página `{ md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5 }`
-- `hierarchyMenu`: orden de secciones del menú `{ md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5 }`
+- `hierarchyPage`: orden de contenedores en la página `{ md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5, mmd: 6 }`
+- `hierarchyMenu`: orden de secciones del menú `{ md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5, mmd: 6 }`
 
 Cada ruta puede incluir `title`, `description` (por idioma), `titleCss`, `titlePosition: "center"`, `descriptionPosition: "center"`, `titleIsVisible`, `descriptionIsVisible`.
 

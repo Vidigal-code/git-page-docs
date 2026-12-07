@@ -195,8 +195,8 @@ Version configs support multiple content types:
 - `routesPdf`: PDF config with `pdf.pathPdf` per language; see PDF documents.
 - `authorization` (md/html/video): route guard by access key, roles, and external auth
 - `menusHeaderMd`, `menusHeaderSourceViewer`, `menusHeaderHtml`, `menusHeaderVideo`, `menusHeaderAudio`, `menusHeaderPdf`: menus per type
-- `hierarchyPage`: container order on page `{ md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5 }`
-- `hierarchyMenu`: menu section order `{ md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5 }`
+- `hierarchyPage`: container order on page `{ md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5, mmd: 6 }`
+- `hierarchyMenu`: menu section order `{ md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5, mmd: 6 }`
 
 Each route can include `title`, `description` (per language), `titleCss`, `titlePosition: "center"`, `descriptionPosition: "center"`, `titleIsVisible`, `descriptionIsVisible`.
 

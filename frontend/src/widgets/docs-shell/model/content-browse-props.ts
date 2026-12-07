@@ -1,7 +1,9 @@
+import type { StandaloneLink } from "./standalone-view";
 import type { Dispatch, SetStateAction } from "react";
 import type {
   BreadcrumbItem,
   BrowseItem,
+  ContentType,
   ContentTypeRouteConfig,
   LoadedAudioContent,
   LoadedHtmlContent,
@@ -57,6 +59,8 @@ export interface BrowseNavigationProps {
   homeAncestorKeys: string[];
   routeGuideIconConfig: ResolvedRouteGuideIconConfig;
   audioRouteControlsConfig: AudioRouteControlsConfig;
+  /** Link that opens one content of the current page on its own; absent where that view is not offered. */
+  standaloneLink?: (type: ContentType) => StandaloneLink | undefined;
 }
 
 /** The shell labels the content blocks, their browse nav and the fullscreen controls render. */

@@ -8,6 +8,7 @@ import type {
 import { DEFAULT_HIERARCHY } from "@/shared/config/constants";
 import type { VersionRoutesConfig } from "../version/resolve-version";
 import { getPdfRoutes } from "../../lib/pdf/validate-pdf-route";
+import { getMmdRoutes } from "../../lib/mermaid/validate-mmd-route";
 
 export interface MergedRoutesConfig {
   auth: GitPageDocsConfig["auth"];
@@ -18,12 +19,14 @@ export interface MergedRoutesConfig {
   routesVideo: ContentTypeRouteConfig[];
   routesAudio: ContentTypeRouteConfig[];
   routesPdf: ContentTypeRouteConfig[];
+  routesMmd: ContentTypeRouteConfig[];
   menusHeaderMd: GitPageDocsConfig["menusHeader"];
   menusHeaderSourceViewer: GitPageDocsConfig["menusHeader"];
   menusHeaderHtml: GitPageDocsConfig["menusHeader"];
   menusHeaderVideo: GitPageDocsConfig["menusHeader"];
   menusHeaderAudio: GitPageDocsConfig["menusHeader"];
   menusHeaderPdf: GitPageDocsConfig["menusHeader"];
+  menusHeaderMmd: GitPageDocsConfig["menusHeader"];
   hierarchyPage: HierarchyConfig;
   hierarchyMenu: HierarchyConfig;
 }
@@ -40,12 +43,14 @@ function readBaseRoutesConfig(baseConfig: GitPageDocsConfig): MergedRoutesConfig
     routesVideo: baseConfig.routesVideo ?? [],
     routesAudio: baseConfig.routesAudio ?? [],
     routesPdf: getPdfRoutes(baseConfig.routesPdf),
+    routesMmd: getMmdRoutes(baseConfig.routesMmd),
     menusHeaderMd: baseConfig.menusHeaderMd ?? baseConfig.menusHeader ?? [],
     menusHeaderSourceViewer: baseConfig.menusHeaderSourceViewer ?? [],
     menusHeaderHtml: baseConfig.menusHeaderHtml ?? [],
     menusHeaderVideo: baseConfig.menusHeaderVideo ?? [],
     menusHeaderAudio: baseConfig.menusHeaderAudio ?? [],
     menusHeaderPdf: baseConfig.menusHeaderPdf ?? [],
+    menusHeaderMmd: baseConfig.menusHeaderMmd ?? [],
     hierarchyPage: baseConfig.hierarchyPage ?? defaultHierarchy,
     hierarchyMenu: baseConfig.hierarchyMenu ?? defaultHierarchy,
   };
@@ -67,12 +72,14 @@ function applyVersionOverrides(base: MergedRoutesConfig, versionConfig: VersionR
     routesVideo: pickNonEmpty(base.routesVideo, versionConfig.routesVideo),
     routesAudio: pickNonEmpty(base.routesAudio, versionConfig.routesAudio),
     routesPdf: getPdfRoutes(pickNonEmpty(base.routesPdf, versionConfig.routesPdf)),
+    routesMmd: getMmdRoutes(pickNonEmpty(base.routesMmd, versionConfig.routesMmd)),
     menusHeaderMd: pickNonEmpty(base.menusHeaderMd, versionConfig.menusHeaderMd, versionConfig.menusHeader),
     menusHeaderSourceViewer: pickNonEmpty(base.menusHeaderSourceViewer, versionConfig.menusHeaderSourceViewer),
     menusHeaderHtml: pickNonEmpty(base.menusHeaderHtml, versionConfig.menusHeaderHtml),
     menusHeaderVideo: pickNonEmpty(base.menusHeaderVideo, versionConfig.menusHeaderVideo),
     menusHeaderAudio: pickNonEmpty(base.menusHeaderAudio, versionConfig.menusHeaderAudio),
     menusHeaderPdf: pickNonEmpty(base.menusHeaderPdf, versionConfig.menusHeaderPdf),
+    menusHeaderMmd: pickNonEmpty(base.menusHeaderMmd, versionConfig.menusHeaderMmd),
     hierarchyPage: versionConfig.hierarchyPage ?? base.hierarchyPage,
     hierarchyMenu: versionConfig.hierarchyMenu ?? base.hierarchyMenu,
   };

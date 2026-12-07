@@ -17,9 +17,14 @@ function repoReader(files: Record<string, unknown>) {
   return vi.fn(async (relativePath: string) => files[relativePath] ?? null);
 }
 
+/** Readers of a repository that ships only JSON bundles. */
+function readers(readJson: ReturnType<typeof repoReader>) {
+  return { readJson, readText: async () => null };
+}
+
 describe("localizeConfig + withConfigDefaults", () => {
   it("backfills a legacy config without langs/ from the shipped baseline, adding no language toggles", async () => {
-    const config = withConfigDefaults(await localizeConfig(LEGACY_CONFIG, repoReader({})));
+    const config = withConfigDefaults(await localizeConfig(LEGACY_CONFIG, readers(repoReader({}))));
 
     expect(config.site.langmenu.en.menuOpen).toBe("Menu");
     expect(config.site.langmenu.pt.menuClose).toBe("Fechar");
@@ -41,7 +46,7 @@ describe("localizeConfig + withConfigDefaults", () => {
       "gitpagedocs/langs/pt.json": { langmenu: { menuOpen: "Bundle PT" } },
       "gitpagedocs/langs/es.json": { langmenu: { menuOpen: "Bundle ES" } },
     });
-    const config = await localizeConfig(withSite({ languages: { en: true, pt: true, es: false } }), readJson);
+    const config = await localizeConfig(withSite({ languages: { en: true, pt: true, es: false } }), readers(readJson));
 
     expect(config.site.langmenu.en.menuOpen).toBe("Bundle EN");
     expect(config.site.langmenu.pt.menuOpen).toBe("Bundle PT");
@@ -54,7 +59,7 @@ describe("localizeConfig + withConfigDefaults", () => {
 
   it("withConfigDefaults keeps a disabled language disabled", async () => {
     const config = withConfigDefaults(
-      await localizeConfig(withSite({ languages: { en: true, pt: true, es: false } }), repoReader({})),
+      await localizeConfig(withSite({ languages: { en: true, pt: true, es: false } }), readers(repoReader({}))),
     );
     expect(config.site.languages).toEqual({ en: true, pt: true, es: false });
     // The baseline still backfills the strings of a disabled language (harmless: it is hidden from the selector).
@@ -65,13 +70,13 @@ describe("localizeConfig + withConfigDefaults", () => {
     const config = withConfigDefaults(
       await localizeConfig(
         withSite({ languages: { en: true, fr: true }, langmenu: { en: { menuOpen: "Inline menu" } } }),
-        repoReader({
+        readers(repoReader({
           "gitpagedocs/langs/en.json": { langmenu: { menuOpen: "Bundle menu" } },
           "gitpagedocs/langs/fr.json": {
             langmenu: { menuOpen: "Menu FR" },
             translations: { navigation: { next: "Suivant" } },
           },
-        }),
+        })),
       ),
     );
 
@@ -86,11 +91,30 @@ describe("localizeConfig + withConfigDefaults", () => {
     const config = withConfigDefaults(
       await localizeConfig(
         withSite({ languages: { en: true }, langmenu: { en: { menuOpen: "Inline menu" } } }),
-        repoReader({}),
+        readers(repoReader({})),
       ),
     );
 
     expect(config.site.langmenu.en.menuOpen).toBe("Inline menu");
+  });
+
+  it("reads each language from the path the configuration gives it, script modules included", async () => {
+    const languages = {
+      en: { enabled: true, path: "content/i18n/english.json" },
+      Portuguese: { enabled: true, path: "content/traducao/pt.ts" },
+      es: { enabled: false, path: "content/i18n/es.json" },
+    };
+    const readJson = repoReader({ "content/i18n/english.json": { langmenu: { menuOpen: "Open", Portuguese: "Portuguese" } } });
+    const readText = vi.fn(async (path: string) =>
+      path === "content/traducao/pt.ts" ? 'export default { langmenu: { menuOpen: "Abrir", Portuguese: "Português" } };' : null);
+
+    const config = await localizeConfig(withSite({ languages }), { readJson, readText });
+
+    expect(config.site.supportedLanguages).toEqual(["en", "Portuguese"]);
+    expect(config.site.langmenu.Portuguese.menuOpen).toBe("Abrir");
+    expect(config.site.langmenu.en.Portuguese).toBe("Portuguese");
+    expect(applyLanguageToggles(config, ["en", "Portuguese", "es"])).toEqual(["en", "Portuguese"]);
+    expect(readJson).not.toHaveBeenCalledWith("content/i18n/es.json");
   });
 });
 
