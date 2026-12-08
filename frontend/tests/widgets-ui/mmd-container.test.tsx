@@ -177,6 +177,60 @@ it("plays to the end at the chosen speed and stops", async () => {
   }
 });
 
+function zoomField(): HTMLInputElement {
+  return screen.getByRole("textbox", { name: "Zoom, from 25% to 800%" }) as HTMLInputElement;
+}
+
+it("zooms to a typed percentage, kept between 25% and 800%", async () => {
+  renderContainer({ ...DOCUMENT, scenarios: [] });
+  const viewport = await ready();
+  const canvas = viewport.firstElementChild as HTMLElement;
+  viewport.scrollTo = vi.fn();
+  const type = (text: string, key?: string) => {
+    fireEvent.change(zoomField(), { target: { value: text } });
+    if (key) fireEvent.keyDown(zoomField(), { key });
+    else fireEvent.blur(zoomField());
+  };
+
+  type("250", "Enter");
+  expect(zoomField().value).toBe("250%");
+  expect(canvas.style.width).toBe("1000px");
+
+  type("62,5%");
+  expect(zoomField().value).toBe("63%");
+  expect(canvas.style.width).toBe("250px");
+
+  type("9999", "Enter");
+  expect(zoomField().value).toBe("800%");
+  expect((screen.getByRole("button", { name: "Zoom in" }) as HTMLButtonElement).disabled).toBe(true);
+
+  type("1", "Enter");
+  expect(zoomField().value).toBe("25%");
+  expect((screen.getByRole("button", { name: "Zoom out" }) as HTMLButtonElement).disabled).toBe(true);
+  expect((screen.getByRole("button", { name: "Zoom in" }) as HTMLButtonElement).disabled).toBe(false);
+
+  // What is no percentage, or is given up, leaves the zoom as it was.
+  type("abc", "Enter");
+  expect(zoomField().value).toBe("25%");
+  type("400", "Escape");
+  expect(zoomField().value).toBe("25%");
+  expect(canvas.style.width).toBe("100px");
+});
+
+it("moves the diagram one step with each of the four arrows", async () => {
+  renderContainer({ ...DOCUMENT, scenarios: [] });
+  const viewport = await ready();
+  const scrollBy = vi.fn();
+  viewport.scrollBy = scrollBy;
+
+  for (const name of ["Move up", "Move left", "Move right", "Move down"]) fireEvent.click(screen.getByRole("button", { name }));
+
+  expect(scrollBy.mock.calls.map(([step]) => step)).toEqual([
+    { left: 0, top: -96 }, { left: -96, top: 0 }, { left: 96, top: 0 }, { left: 0, top: 96 },
+  ]);
+  expect(screen.getByTestId("mmd-zoom").contains(screen.getByRole("button", { name: "Move up" }))).toBe(true);
+});
+
 it("zooms with the buttons and toggles the source", async () => {
   renderContainer({ ...DOCUMENT, scenarios: [] });
   await ready();
@@ -188,10 +242,10 @@ it("zooms with the buttons and toggles the source", async () => {
   const scrollTo = vi.fn();
   viewport.scrollTo = scrollTo;
   fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
-  expect(screen.getByText("125%")).toBeTruthy();
+  expect(zoomField().value).toBe("125%");
   expect(canvas.style.width).toBe("500px");
   fireEvent.click(screen.getByRole("button", { name: "Reset view" }));
-  expect(screen.getByText("100%")).toBeTruthy();
+  expect(zoomField().value).toBe("100%");
   expect(canvas.style.width).toBe("400px");
   expect(scrollTo).toHaveBeenLastCalledWith({ left: 0, top: 0 });
 

@@ -87,6 +87,8 @@
 .stage {
   position: relative;
   min-width: 0;
+  /* The controls over the diagram and the margin around it follow the width of the diagram area. */
+  container-type: inline-size;
 }
 
 .zoomBar {
@@ -95,9 +97,11 @@
   inset-inline-end: 0.75rem;
   top: 0.75rem;
   z-index: 2;
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem;
+  justify-content: flex-end;
+  gap: 0.25rem 0.5rem;
   max-width: calc(100% - 1.5rem);
   padding: 0.25rem;
   border: 1px solid var(--card-border);
@@ -114,12 +118,51 @@
   }
 }
 
+/* The arrows, and the zoom: each group stays whole on its row. */
+.zoomGroup {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.zoomBar button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* The percentage is typed over: as tall as the buttons beside it, with their outline and corners. */
 .zoomLevel {
-  min-width: 3rem;
-  text-align: center;
+  box-sizing: border-box;
+  width: 4rem;
+  height: var(--mmd-action-size);
+  padding: 0 0.25rem;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--card-background) 95%, transparent);
+  color: var(--text);
+  font: inherit;
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
-  color: var(--text-secondary);
+  text-align: center;
+}
+
+.zoomLevel:hover,
+.zoomLevel:focus-visible {
+  border-color: var(--primary);
+  outline: none;
+}
+
+.zoomLevel:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 35%, transparent);
+}
+
+@media (pointer: coarse) {
+  /* As tall as the enlarged buttons, in a size no phone zooms the page for. */
+  .zoomLevel {
+    height: 44px;
+    font-size: 1rem;
+  }
 }
 
 .scenario {
@@ -265,12 +308,16 @@
   /* As wide as the container and no taller than fits on screen: a larger diagram scrolls in both directions. */
   width: 100%;
   min-width: 0;
+  /* A small diagram sits in the middle of the area; a large one scrolls, with the same margin around it. */
+  display: flex;
   /* Tall enough for the zoom controls to stay clear of a small diagram. */
   min-height: 12rem;
   max-height: min(75vh, 48rem);
-  /* The diagram starts below the zoom controls, which never cover its first row. */
-  padding-top: 3.5rem;
   overflow: auto;
+  /* The margin kept around the diagram: above it clears the controls, which never cover a block as it opens. */
+  --mmd-margin-top: 3.75rem;
+  --mmd-margin-bottom: 3.75rem;
+  --mmd-margin-inline: 2rem;
   /* Scrollbars in the colors of the active theme. */
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb, var(--card-border)) var(--scrollbar-track, transparent);
@@ -291,10 +338,16 @@
   outline-offset: 2px;
 }
 
-/* Sized by the container to the diagram at the current zoom; centered while it is smaller than the viewport. */
+/*
+ * Sized by the container to the diagram at the current zoom, with the margin around it as padding, so the margin
+ * is scrolled with the diagram. Centered in both directions while it is smaller than the viewport.
+ */
 .canvas {
-  margin: 0 auto;
+  box-sizing: content-box;
+  flex: 0 0 auto;
+  margin: auto;
   max-width: none;
+  padding: var(--mmd-margin-top) var(--mmd-margin-inline) var(--mmd-margin-bottom);
 }
 
 .status {
@@ -481,7 +534,36 @@
  * Narrow rows: one column. Every control takes the whole row, with the same edges, height and corners as the
  * fields, and each button shows its name beside its icon.
  */
+/* Where the arrows and the zoom do not fit side by side, they take a row each, and the diagram starts below both. */
+@container (max-width: 28rem) {
+  .zoomBar {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+
+  /* Both rows end at the same edges: the arrows are spread over the width of the zoom. */
+  .zoomGroup {
+    justify-content: space-between;
+  }
+
+  .viewport {
+    --mmd-margin-top: 6rem;
+    --mmd-margin-bottom: 1.5rem;
+    --mmd-margin-inline: 1rem;
+  }
+}
+
+@media (pointer: coarse) {
+  @container (max-width: 28rem) {
+    .viewport {
+      --mmd-margin-top: 7.75rem;
+    }
+  }
+}
+
 @container (max-width: 32rem) {
+
   .toolbar,
   .controls {
     flex-wrap: wrap;

@@ -63,7 +63,7 @@ function Section({ title, addLabel, onAdd, children }: Readonly<{ title: string;
     <fieldset className={styles.section}>
       <legend>{title}</legend>
       <ul className={styles.rows}>{children}</ul>
-      <button type="button" className={styles.textButton} onClick={onAdd}><FiPlus aria-hidden />{addLabel}</button>
+      <button type="button" className={styles.textButton} onClick={onAdd}><FiPlus aria-hidden /><span>{addLabel}</span></button>
     </fieldset>
   );
 }
@@ -98,7 +98,7 @@ function ModeSwitch({ mode, labels, onModeChange }: Readonly<Pick<MmdEditorProps
       <legend className={styles.modesLegend}>{labels.editMode}</legend>
       {MMD_EDITOR_MODES.map((item) => {
         const Icon = MODE_ICONS[item];
-        return <button key={item} type="button" className={styles.textButton} aria-pressed={mode === item} onClick={() => onModeChange(item)}><Icon aria-hidden />{labels[MODE_LABELS[item]]}</button>;
+        return <button key={item} type="button" className={styles.textButton} aria-pressed={mode === item} onClick={() => onModeChange(item)}><Icon aria-hidden /><span>{labels[MODE_LABELS[item]]}</span></button>;
       })}
     </fieldset>
   );
@@ -127,10 +127,10 @@ export function MmdEditor({ history, original, labels, mode, onModeChange, drag 
             options={FLOW_DIRECTIONS.map((direction) => ({ id: direction, label: labels[DIRECTION_LABELS[direction]] }))} />
         </label>}
         <span className={styles.barActions}>
-          <button type="button" className={styles.textButton} onClick={history.undo} disabled={!history.canUndo}><FiCornerUpLeft aria-hidden />{labels.undo}</button>
-          <button type="button" className={styles.textButton} onClick={history.redo} disabled={!history.canRedo}><FiCornerUpRight aria-hidden />{labels.redo}</button>
-          <button type="button" className={styles.textButton} onClick={() => onChange(newDiagramSource(labels))}><FiFilePlus aria-hidden />{labels.newDiagram}</button>
-          <button type="button" className={styles.textButton} onClick={() => onChange(original)} disabled={source === original}><FiRotateCcw aria-hidden />{labels.restoreOriginal}</button>
+          <button type="button" className={styles.textButton} onClick={history.undo} disabled={!history.canUndo}><FiCornerUpLeft aria-hidden /><span>{labels.undo}</span></button>
+          <button type="button" className={styles.textButton} onClick={history.redo} disabled={!history.canRedo}><FiCornerUpRight aria-hidden /><span>{labels.redo}</span></button>
+          <button type="button" className={styles.textButton} onClick={() => onChange(newDiagramSource(labels))}><FiFilePlus aria-hidden /><span>{labels.newDiagram}</span></button>
+          <button type="button" className={styles.textButton} onClick={() => onChange(original)} disabled={source === original}><FiRotateCcw aria-hidden /><span>{labels.restoreOriginal}</span></button>
         </span>
       </div>
       {chart

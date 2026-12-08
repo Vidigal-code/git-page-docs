@@ -1,29 +1,12 @@
 import type { CliMode, CliOptions } from "../../domain/models/cli-options";
 import { DEFAULTS } from "./schema";
+import { FLAG_OPTIONS, VALUE_OPTIONS } from "./usage";
 import { normalizeLayoutsDir } from "../../contracts/layouts-paths.mjs";
 
-const KNOWN_FLAGS = new Set([
-  "--build",
-  "--serve",
-  "--layoutconfig",
-  "--full",
-  "--push",
-  "--home",
-  "--search",
-  "--path",
-  "--output",
-  "--layouts-dir",
-  "--interactive",
-  "-i",
-  "--no-interactive",
-  "--yes",
-  "-y",
-  "--ai",
-  "--pages-actions",
-]);
+const KNOWN_FLAGS = new Set([...FLAG_OPTIONS, ...VALUE_OPTIONS]);
 
 /** Options that carry a value; `--name=value` spellings must never be read as an owner/repo. */
-const VALUE_OPTION_PREFIXES = ["--owner", "--repo", "--path", "--home", "--output", "--layouts-dir", "--search"];
+const VALUE_OPTION_PREFIXES = [...VALUE_OPTIONS, "--home"];
 
 function readOptionValue(args: string[], optionName: string): string {
   const equalsArg = args.find((a) => a.startsWith(`${optionName}=`));

@@ -3,6 +3,20 @@
 All notable changes to Git Page Docs are documented here. Versions follow semver and count from the
 0.0.1 baseline below.
 
+## 0.0.43 - 2026-12-08 - A complete flowchart editor, diagrams that open whole and centered, and a command line that says what is wrong
+
+- Mermaid container: a diagram opens whole and centered, with a margin around it, and stays so as the window changes until it is zoomed. A diagram too wide for a phone opens at 50%, centered on its middle, so its text stays readable. The reset button and the `0` key return to that view.
+- Mermaid container: the zoom goes from 25% to 800% and its percentage is a field: type a value and press Enter. Four arrow buttons move the diagram, beside the magnifiers; on a narrow area the arrows and the zoom take a row each. Both magnifiers are disabled at the limits.
+- Diagram editor: three more shapes (double circle, trapezoid, manual operation), a line with an arrow at both ends, six block colors, duplicating a block, reversing a connection, and undo and redo for every change. With the diagram focused, Ctrl/⌘+Z undoes, Ctrl+Y or Ctrl+Shift+Z redoes, Ctrl+D duplicates the selected block, Delete removes the selection and Escape clears it. A connection is selected by clicking its line on the diagram.
+- Diagram editor: on wide containers every control of the bar has the same size and so has every shape; on narrow ones the toolbar, the scenario player and the editor stack into one column with the same edges, height and borders.
+- Diagrams follow the active layout also when its cards are not one solid color: the page color is used for the blocks instead of the built-in theme.
+- CLI: `gitpagedocs help`, `--help` and `-h` list every command and option and generate nothing. Before, they generated the documentation files.
+- CLI: an unknown command, an unknown option, an option without its value and a `--search` value other than `true` or `false` stop with a one-line message. Before, they were ignored and the documentation was generated with the defaults.
+- CLI: a folder given as a full path (at the "Layouts folder" prompt, in `--layouts-dir` or in `--output`) is taken as the folder it names inside the project; the project folder itself and a folder outside it are refused with a message, and the prompt asks again. Before, the full path was joined to the project folder and the command failed with `ENOENT`. `--home --output` accepts a full path.
+- CLI: `deploy`, `pages` and `--push` without an owner and a repository take them from the origin of the clone when nobody can be asked, or stop before generating anything.
+- CLI: the entry points are kept with LF line endings, so a Windows checkout cannot break their first line.
+- Update packages and documentation to 0.0.43 while preserving earlier documentation versions.
+
 ## 0.0.42 - 2026-12-07 - Drag and create in the diagram editor, scenario steps always in sight and one diagram background
 
 - Mermaid container: the editor of a flowchart has two modes. **Form** is the list of fields; **Drag and create** edits the diagram itself: a shape dragged onto the diagram adds a block, one block dragged onto another connects them, and dragged onto an empty area it gets a new connected block. A click selects a block or a group and shows its fields, a double click goes to its text and Delete removes it.

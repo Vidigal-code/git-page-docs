@@ -6,11 +6,12 @@ import { getEnvTemplate, getDockerfileTemplate, getReadmeTemplate } from "./temp
 
 /**
  * @param {string} root
- * @param {string} outputDir - e.g. gitpagedocshome or .
+ * @param {string} outputDir - e.g. gitpagedocshome, . or a full path
  * @param {{ repositorySearch?: boolean; basePath?: string }} opts
  */
 export async function writeHomeFiles(root, outputDir, opts = {}) {
-  const basePath = outputDir === "." || outputDir === "./" ? root : path.join(root, outputDir);
+  // Resolved against the root: "." is the root itself, and a full path is the folder it names.
+  const basePath = path.resolve(root, outputDir);
   await mkdir(basePath, { recursive: true });
 
   await writeFile(path.join(basePath, ".env"), getEnvTemplate(opts), "utf-8");

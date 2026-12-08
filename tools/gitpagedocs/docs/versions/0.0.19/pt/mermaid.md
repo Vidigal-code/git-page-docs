@@ -143,6 +143,6 @@ O diagrama é redesenhado a cada alteração, e os botões de copiar e baixar us
 
 ## Teclado e ponteiro
 
-Arraste para mover o diagrama. Amplie com os botões ou com Ctrl + rolagem (⌘ no macOS). Com o diagrama em foco, as setas movem, `+` e `-` ampliam e reduzem, e `0` restaura a visualização.
+O diagrama abre inteiro e centralizado, com uma margem em volta, e continua assim quando a janela muda, até você ampliar ou reduzir. Arraste para movê-lo, ou use os botões de seta sobre o diagrama. Amplie com os botões, com Ctrl + rolagem (⌘ no macOS) ou digitando uma porcentagem de 25% a 800% no campo de zoom. Com o diagrama em foco, as setas movem, `+` e `-` ampliam e reduzem, e `0` mostra o diagrama inteiro de novo.
 
 > Versão: 0.0.19

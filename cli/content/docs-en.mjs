@@ -54,7 +54,7 @@ PDF actions use icons by default. Configure \`site.icons.pdfDownload\` (\`LuDown
 
 ## Route and menu example
 
-In \`gitpagedocs/docs/versions/0.0.42/config.json\`, keep route and menu arrays at the top level:
+In \`gitpagedocs/docs/versions/0.0.43/config.json\`, keep route and menu arrays at the top level:
 
 \`\`\`json
 {
@@ -63,9 +63,9 @@ In \`gitpagedocs/docs/versions/0.0.42/config.json\`, keep route and menu arrays 
     "title": { "en": "Project guide (English)", "pt": "Guia do projeto (inglês)", "es": "Guía del proyecto (inglés)" },
     "pdf": {
       "pathPdf": {
-        "en": "gitpagedocs/docs/versions/0.0.42/en/gitpagedocs-project-guide.pdf",
-        "pt": "gitpagedocs/docs/versions/0.0.42/en/gitpagedocs-project-guide.pdf",
-        "es": "gitpagedocs/docs/versions/0.0.42/en/gitpagedocs-project-guide.pdf"
+        "en": "gitpagedocs/docs/versions/0.0.43/en/gitpagedocs-project-guide.pdf",
+        "pt": "gitpagedocs/docs/versions/0.0.43/en/gitpagedocs-project-guide.pdf",
+        "es": "gitpagedocs/docs/versions/0.0.43/en/gitpagedocs-project-guide.pdf"
       },
       "previewEnabled": true,
       "downloadEnabled": true,
@@ -983,6 +983,7 @@ The generation step sends selected project content to the configured provider.
 | \`gitpagedocs --push --owner X --repo Y\` | Setup workflow, commit, push |
 | \`gitpagedocs --interactive\` / \`-i\` | Interactive mode with prompts (the default in a terminal) |
 | \`gitpagedocs --no-interactive\` / \`--yes\` / \`-y\` | Never prompt; use flags and defaults |
+| \`gitpagedocs help\` / \`--help\` / \`-h\` | List every command and option; nothing is generated. An unknown command or option stops with a message instead of generating |
 | \`gitpagedocs ai\` | Interactive AI documentation generator |
 | \`gitpagedocs chat [question]\` | Streaming AI chat in the terminal (REPL on a TTY; one-shot with a question or piped stdin) |
 | \`gitpagedocs provider [id]\` / \`models [provider]\` | List AI providers / catalog models |

@@ -27,6 +27,7 @@ import { detectRepoFromGit } from "../runtime/git-ops.mjs";
 // @ts-expect-error .mjs modules are runtime-only in this package.
 import { resolveRenderingUrl } from "../builders/project-links.mjs";
 import { toErrorMessage } from "@gitpagedocs/tools";
+import { isUsageError } from "./options/usage-error";
 // @ts-expect-error .mjs modules are runtime-only in this package.
 import { executeHome } from "../application/home/handler.mjs";
 // @ts-expect-error .mjs modules are runtime-only in this package.
@@ -175,6 +176,8 @@ async function publishDocumentation(
 }
 
 main().catch((err: unknown) => {
-  console.error("Failed to create Git Page Docs scaffold.", err);
+  // What the user can put right is said in one line; anything else keeps its stack to be reported.
+  if (isUsageError(err)) console.error(`[gitpagedocs] ${err.message}`);
+  else console.error("Failed to create Git Page Docs scaffold.", err);
   process.exitCode = 1;
 });

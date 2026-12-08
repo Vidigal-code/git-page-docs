@@ -161,7 +161,7 @@ The diagram is drawn again as it changes, and the copy and download buttons use 
 
 ## Keyboard and pointer
 
-Drag to move the diagram. Zoom with the buttons or with Ctrl + scroll (⌘ on macOS). With the diagram focused, the arrow keys move it, ${T}+${T} and ${T}-${T} zoom, and ${T}0${T} resets the view.
+The diagram opens whole and centered, with a margin around it, and stays so as the window changes until you zoom. Drag to move it, or press the arrow buttons over the diagram. Zoom with the buttons, with Ctrl + scroll (⌘ on macOS) or by typing a percentage from 25% to 800% in the zoom field. With the diagram focused, the arrow keys move it, ${T}+${T} and ${T}-${T} zoom, and ${T}0${T} shows the whole diagram again.
 `,
   pt: `# Diagramas Mermaid
 
@@ -259,7 +259,7 @@ O diagrama é redesenhado a cada alteração, e os botões de copiar e baixar us
 
 ## Teclado e ponteiro
 
-Arraste para mover o diagrama. Amplie com os botões ou com Ctrl + rolagem (⌘ no macOS). Com o diagrama em foco, as setas movem, ${T}+${T} e ${T}-${T} ampliam e reduzem, e ${T}0${T} restaura a visualização.
+O diagrama abre inteiro e centralizado, com uma margem em volta, e continua assim quando a janela muda, até você ampliar ou reduzir. Arraste para movê-lo, ou use os botões de seta sobre o diagrama. Amplie com os botões, com Ctrl + rolagem (⌘ no macOS) ou digitando uma porcentagem de 25% a 800% no campo de zoom. Com o diagrama em foco, as setas movem, ${T}+${T} e ${T}-${T} ampliam e reduzem, e ${T}0${T} mostra o diagrama inteiro de novo.
 `,
   es: `# Diagramas Mermaid
 
@@ -357,6 +357,6 @@ El diagrama se dibuja de nuevo con cada cambio, y los botones de copiar y descar
 
 ## Teclado y puntero
 
-Arrastra para mover el diagrama. Amplía con los botones o con Ctrl + desplazamiento (⌘ en macOS). Con el diagrama enfocado, las flechas lo mueven, ${T}+${T} y ${T}-${T} amplían y reducen, y ${T}0${T} restablece la vista.
+El diagrama se abre entero y centrado, con un margen alrededor, y sigue así cuando la ventana cambia, hasta que amplías o reduces. Arrastra para moverlo, o usa los botones de flecha sobre el diagrama. Amplía con los botones, con Ctrl + desplazamiento (⌘ en macOS) o escribiendo un porcentaje del 25% al 800% en el campo de zoom. Con el diagrama enfocado, las flechas lo mueven, ${T}+${T} y ${T}-${T} amplían y reducen, y ${T}0${T} muestra de nuevo el diagrama entero.
 `,
 };

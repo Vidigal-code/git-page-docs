@@ -10,6 +10,7 @@
 | `npx @gitpagedocs/cli --push --owner X --repo Y` | Configura workflow, commit, push |
 | `npx @gitpagedocs/cli --interactive` / `-i` | Modo interativo com prompts (padrão em um terminal) |
 | `npx @gitpagedocs/cli --no-interactive` / `--yes` / `-y` | Nunca pergunta; usa flags e padrões |
+| `npx @gitpagedocs/cli help` / `--help` / `-h` | Lista todos os comandos e opções; nada é gerado. Um comando ou uma opção desconhecidos param com uma mensagem em vez de gerar |
 | `gitpagedocs ai` | Gerador interativo de documentação com IA |
 | `gitpagedocs chat [pergunta]` | Chat de IA com streaming no terminal (REPL em TTY; resposta única com pergunta ou stdin) |
 | `gitpagedocs provider [id]` / `models [provider]` | Lista provedores de IA / modelos do catálogo |

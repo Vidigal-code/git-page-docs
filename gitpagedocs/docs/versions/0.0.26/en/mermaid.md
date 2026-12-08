@@ -143,6 +143,6 @@ The diagram is drawn again as it changes, and the copy and download buttons use 
 
 ## Keyboard and pointer
 
-Drag to move the diagram. Zoom with the buttons or with Ctrl + scroll (⌘ on macOS). With the diagram focused, the arrow keys move it, `+` and `-` zoom, and `0` resets the view.
+The diagram opens whole and centered, with a margin around it, and stays so as the window changes until you zoom. Drag to move it, or press the arrow buttons over the diagram. Zoom with the buttons, with Ctrl + scroll (⌘ on macOS) or by typing a percentage from 25% to 800% in the zoom field. With the diagram focused, the arrow keys move it, `+` and `-` zoom, and `0` shows the whole diagram again.
 
 > Version: 0.0.26

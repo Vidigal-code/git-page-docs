@@ -33,12 +33,13 @@ This is a pnpm + turbo monorepo: `frontend/` (Next.js viewer), `cli/` (the publi
 - `gitpagedocs doctor` — diagnose the environment
 - `gitpagedocs mcp start` — start the MCP server over stdio
 - `gitpagedocs version` — print the CLI version
+- `gitpagedocs help` — list every command and option (also `--help` and `-h`); nothing is generated
 - `gitpagedocs update` — check the registry for a newer CLI and print the install command
 
 ### User references
 
 The generated documentation includes 37 Markdown pages per language: focused references plus complete configuration recipes, migration/compatibility, troubleshooting, contributing/testing, document-guide configuration, narrow/foldable layouts and HTML-container guides. All pages are available in English, Portuguese and Spanish; Markdown filenames stay in English while titles and content preserve UTF-8 accents and special characters.
-The scaffold registers documentation versions 0.0.42, 0.0.41, 0.0.40, 0.0.39, 0.0.38, 0.0.37, 0.0.36, 0.0.35, 0.0.34, 0.0.33, 0.0.32, 0.0.31, 0.0.30, 0.0.29, 0.0.28, 0.0.27, 0.0.26, 0.0.25, 0.0.24, 0.0.23, 0.0.22, 0.0.21, 0.0.20, 0.0.19, 0.0.18, 0.0.17, 0.0.16, 0.0.15, 0.0.14, 0.0.13, 0.0.12, 0.0.11, 0.0.10 and 0.0.9 in descending order with the current examples; the npm package version is 0.0.42. Paths and version badges match each generated documentation version. Existing older version folders are preserved.
+The scaffold registers documentation versions 0.0.43, 0.0.42, 0.0.41, 0.0.40, 0.0.39, 0.0.38, 0.0.37, 0.0.36, 0.0.35, 0.0.34, 0.0.33, 0.0.32, 0.0.31, 0.0.30, 0.0.29, 0.0.28, 0.0.27, 0.0.26, 0.0.25, 0.0.24, 0.0.23, 0.0.22, 0.0.21, 0.0.20, 0.0.19, 0.0.18, 0.0.17, 0.0.16, 0.0.15, 0.0.14, 0.0.13, 0.0.12, 0.0.11, 0.0.10 and 0.0.9 in descending order with the current examples; the npm package version is 0.0.43. Paths and version badges match each generated documentation version. Existing older version folders are preserved.
 
 The scaffold has real nested sections: Guides → Configure your site / Read and explore / Automate and integrate → documents, plus Operations and development and Git/GitHub groups. Getting Started and Project overview remain the first destinations. Every parent section has its own localized Markdown overview: click its title to read it, or use the separate arrow to expand children. Breadcrumb ancestors such as Guides → Configure your site remain navigable. Recursive `submenus` can extend the hierarchy without a fixed depth limit; `site.nestedMenusEnabled: false` keeps every destination in a flat presentation.
 With the navigation padlock unlocked, Previous and Next center the current destination inside the desktop sidebar or mobile drawer, within its scroll range. Opening, unlocking or resizing the menu also centers it. Manual scrolling is preserved between page changes; a locked menu preserves its position. Theme and language icon buttons fill mobile-menu rows with centered icons; desktop-header controls remain compact. The responsive-layout reference covers widths of 280, 320, 344, 390 and 768 CSS pixels and folding/orientation checks.
@@ -90,7 +91,7 @@ Read or download the [GitPageDocs project guide (PDF, English)](cli/content/asse
 Configure `site.pdf` with `enabled`, `previewEnabled`, `downloadEnabled` and `openInNewTabEnabled` (all default to `true`). The version config uses `routesPdf`, `pdf.pathPdf` per language and `menusHeaderPdf` with `page:23` for the bundled example. Route-level preview/download/new-tab options go inside `pdf`; `hierarchyPage.pdf` and `hierarchyMenu.pdf` order the content and menu sections.
 
 ```json
-{ "id": 23, "pdf": { "pathPdf": { "en": "gitpagedocs/docs/versions/0.0.42/en/gitpagedocs-project-guide.pdf", "pt": "gitpagedocs/docs/versions/0.0.42/en/gitpagedocs-project-guide.pdf", "es": "gitpagedocs/docs/versions/0.0.42/en/gitpagedocs-project-guide.pdf" }, "previewEnabled": true, "downloadEnabled": true, "openInNewTabEnabled": true } }
+{ "id": 23, "pdf": { "pathPdf": { "en": "gitpagedocs/docs/versions/0.0.43/en/gitpagedocs-project-guide.pdf", "pt": "gitpagedocs/docs/versions/0.0.43/en/gitpagedocs-project-guide.pdf", "es": "gitpagedocs/docs/versions/0.0.43/en/gitpagedocs-project-guide.pdf" }, "previewEnabled": true, "downloadEnabled": true, "openInNewTabEnabled": true } }
 ```
 
 The native browser viewer handles PDF previews and new tabs through validated `application/pdf` Blob URLs. Preview, download and new-tab actions all require CORS permission for external files. Opening a new tab does not navigate to the raw repository URL, so that server's Content-Type/Content-Disposition does not force a download. Browser PDF support and user preferences still apply. With preview disabled, the first download or new-tab action loads the PDF; cached bytes are reused. File/network errors and blocked pop-ups are reported without silently falling back to the raw URL.
@@ -129,13 +130,13 @@ Keep both `routesHtml` and `menusHeaderHtml` in the version configuration. Menu 
     "title": { "en": "DOOM: HTML example", "pt": "DOOM: exemplo HTML", "es": "DOOM: ejemplo HTML" },
     "description": { "en": "Load an interactive HTML demo", "pt": "Carregue uma demonstração HTML interativa", "es": "Carga una demostración HTML interactiva" },
     "titleIsVisible": true, "descriptionIsVisible": true, "container": "full",
-    "path": { "en": "gitpagedocs/docs/versions/0.0.42/en/doom.html", "pt": "gitpagedocs/docs/versions/0.0.42/pt/doom.html", "es": "gitpagedocs/docs/versions/0.0.42/es/doom.html" }
+    "path": { "en": "gitpagedocs/docs/versions/0.0.43/en/doom.html", "pt": "gitpagedocs/docs/versions/0.0.43/pt/doom.html", "es": "gitpagedocs/docs/versions/0.0.43/es/doom.html" }
   }],
   "menusHeaderHtml": [{
     "id": 29,
-    "en": { "title": "DOOM: HTML example", "pathClick": "gitpagedocs/docs/versions/0.0.42/en/doom.html" },
-    "pt": { "title": "DOOM: exemplo HTML", "pathClick": "gitpagedocs/docs/versions/0.0.42/pt/doom.html" },
-    "es": { "title": "DOOM: ejemplo HTML", "pathClick": "gitpagedocs/docs/versions/0.0.42/es/doom.html" }
+    "en": { "title": "DOOM: HTML example", "pathClick": "gitpagedocs/docs/versions/0.0.43/en/doom.html" },
+    "pt": { "title": "DOOM: exemplo HTML", "pathClick": "gitpagedocs/docs/versions/0.0.43/pt/doom.html" },
+    "es": { "title": "DOOM: ejemplo HTML", "pathClick": "gitpagedocs/docs/versions/0.0.43/es/doom.html" }
   }]
 }
 ```
@@ -144,15 +145,15 @@ Select the HTML menu entry: the SDK loads when the page opens, and the native Pl
 
 ### Mermaid diagrams and scenarios
 
-A `routesMmd` route shows a Mermaid diagram in its own container, with zoom, pan (drag, arrow keys, Ctrl/⌘ + wheel), source view, copy, and `.mmd` / SVG download. Its colors follow the active theme. Point `path` to a `.mmd` file for a plain diagram, or to a scenario file (`.json`, `.js`, `.mjs` or `.ts`) to add a player with play, pause, step, restart and speed, plus success and failure paths. Script files are read as data and never executed.
+A `routesMmd` route shows a Mermaid diagram in its own container, opened whole and centered with a margin around it, with zoom from 25% to 800% (buttons, a typed percentage, Ctrl/⌘ + wheel), pan (drag, arrow keys), source view, copy, and `.mmd` / SVG download. Its colors follow the active theme. Point `path` to a `.mmd` file for a plain diagram, or to a scenario file (`.json`, `.js`, `.mjs` or `.ts`) to add a player with play, pause, step, restart and speed, plus success and failure paths. Script files are read as data and never executed.
 
 ```json
 {
   "hierarchyPage": { "md": 0, "sourceViewer": 1, "html": 2, "video": 3, "audio": 4, "pdf": 5, "mmd": 6 },
   "hierarchyMenu": { "md": 0, "sourceViewer": 1, "html": 2, "video": 3, "audio": 4, "pdf": 5, "mmd": 6 },
   "routesMmd": [
-    { "id": 70, "path": { "en": "gitpagedocs/docs/versions/0.0.42/en/mermaid.mmd", "pt": "gitpagedocs/docs/versions/0.0.42/pt/mermaid.mmd", "es": "gitpagedocs/docs/versions/0.0.42/es/mermaid.mmd" } },
-    { "id": 71, "path": { "en": "gitpagedocs/docs/versions/0.0.42/en/mermaid-config.json", "pt": "gitpagedocs/docs/versions/0.0.42/pt/mermaid-config.json", "es": "gitpagedocs/docs/versions/0.0.42/es/mermaid-config.json" } }
+    { "id": 70, "path": { "en": "gitpagedocs/docs/versions/0.0.43/en/mermaid.mmd", "pt": "gitpagedocs/docs/versions/0.0.43/pt/mermaid.mmd", "es": "gitpagedocs/docs/versions/0.0.43/es/mermaid.mmd" } },
+    { "id": 71, "path": { "en": "gitpagedocs/docs/versions/0.0.43/en/mermaid-config.json", "pt": "gitpagedocs/docs/versions/0.0.43/pt/mermaid-config.json", "es": "gitpagedocs/docs/versions/0.0.43/es/mermaid-config.json" } }
   ],
   "menusHeaderMmd": [
     { "id": 70, "en": { "title": "Diagram", "pathClick": "page:70" }, "pt": { "title": "Diagrama", "pathClick": "page:70" }, "es": { "title": "Diagrama", "pathClick": "page:70" } }
@@ -198,11 +199,11 @@ flowchart LR
 
 | Example | Live | Source |
 | --- | --- | --- |
-| Plain diagram | [open](https://vidigal-code.github.io/git-page-docs/?menu=en&id=70) · [content only](https://vidigal-code.github.io/git-page-docs/?menu=en&id=70&only=mmd) | [mermaid.mmd](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.42/en/mermaid.mmd) |
-| Scenarios in JSON | [open](https://vidigal-code.github.io/git-page-docs/?menu=en&id=71) · [content only](https://vidigal-code.github.io/git-page-docs/?menu=en&id=71&only=mmd) | [mermaid-config.json](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.42/en/mermaid-config.json) · [mermaid-checkout.mmd](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.42/en/mermaid-checkout.mmd) |
-| Scenarios in JavaScript | [open](https://vidigal-code.github.io/git-page-docs/?menu=en&id=72) · [content only](https://vidigal-code.github.io/git-page-docs/?menu=en&id=72&only=mmd) | [mermaid-config.js](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.42/en/mermaid-config.js) |
-| Scenarios in TypeScript | [open](https://vidigal-code.github.io/git-page-docs/?menu=en&id=73) · [content only](https://vidigal-code.github.io/git-page-docs/?menu=en&id=73&only=mmd) | [mermaid-config.ts](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.42/en/mermaid-config.ts) · [mermaid-login.mmd](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.42/en/mermaid-login.mmd) |
-| Guide | [open](https://vidigal-code.github.io/git-page-docs/?menu=en&id=45) | [mermaid.md](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.42/en/mermaid.md) |
+| Plain diagram | [open](https://vidigal-code.github.io/git-page-docs/?menu=en&id=70) · [content only](https://vidigal-code.github.io/git-page-docs/?menu=en&id=70&only=mmd) | [mermaid.mmd](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.43/en/mermaid.mmd) |
+| Scenarios in JSON | [open](https://vidigal-code.github.io/git-page-docs/?menu=en&id=71) · [content only](https://vidigal-code.github.io/git-page-docs/?menu=en&id=71&only=mmd) | [mermaid-config.json](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.43/en/mermaid-config.json) · [mermaid-checkout.mmd](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.43/en/mermaid-checkout.mmd) |
+| Scenarios in JavaScript | [open](https://vidigal-code.github.io/git-page-docs/?menu=en&id=72) · [content only](https://vidigal-code.github.io/git-page-docs/?menu=en&id=72&only=mmd) | [mermaid-config.js](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.43/en/mermaid-config.js) |
+| Scenarios in TypeScript | [open](https://vidigal-code.github.io/git-page-docs/?menu=en&id=73) · [content only](https://vidigal-code.github.io/git-page-docs/?menu=en&id=73&only=mmd) | [mermaid-config.ts](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.43/en/mermaid-config.ts) · [mermaid-login.mmd](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.43/en/mermaid-login.mmd) |
+| Guide | [open](https://vidigal-code.github.io/git-page-docs/?menu=en&id=45) | [mermaid.md](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.43/en/mermaid.md) |
 
 ### Content-only links
 
@@ -251,7 +252,7 @@ Write `updateDate` of a version as an ISO date (`2026-12-06`, optionally `2026-1
 {
   "versionControl": {
     "updateDateFormat": { "pt": "dd/MM/yyyy", "en": "MMMM d, yyyy", "es": "d 'de' MMMM 'de' yyyy" },
-    "versions": [{ "id": "0.0.42", "path": "gitpagedocs/docs/versions/0.0.42/config.json", "updateDate": "2026-12-06" }]
+    "versions": [{ "id": "0.0.43", "path": "gitpagedocs/docs/versions/0.0.43/config.json", "updateDate": "2026-12-06" }]
   }
 }
 ```

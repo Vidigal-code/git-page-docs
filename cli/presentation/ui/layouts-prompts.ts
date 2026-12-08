@@ -1,6 +1,7 @@
 /** Layout-related prompts: where layouts come from and where they are written. */
 import { askSelect, askText } from "./clack";
 import { DEFAULT_LAYOUTS_DIR, normalizeLayoutsDir } from "../../contracts/layouts-paths.mjs";
+import { resolveProjectFolder } from "../../contracts/project-folder.mjs";
 
 type LayoutsSource = "official" | "local";
 
@@ -25,12 +26,21 @@ export async function askLayoutsSource(useLocal: boolean): Promise<boolean> {
   return choice === "local";
 }
 
-/** Ask which folder should hold the generated layouts. */
-export async function askLayoutsDir(current: string): Promise<string> {
+/**
+ * Ask which folder of the project should hold the generated layouts. A full
+ * path inside the project is taken as the folder it names there; the project
+ * folder itself and anything outside it are asked for again.
+ */
+export async function askLayoutsDir(current: string, projectRoot: string = process.cwd()): Promise<string> {
+  const defaultValue = normalizeLayoutsDir(current);
   const answer = await askText({
-    message: "Layouts folder:",
-    defaultValue: normalizeLayoutsDir(current),
-    validate: (value) => (value.trim() ? undefined : "A folder name is required."),
+    message: "Layouts folder (inside the project):",
+    defaultValue,
+    validate: (value) => {
+      const resolved = resolveProjectFolder(value, projectRoot);
+      return "problem" in resolved ? resolved.problem : undefined;
+    },
   });
-  return normalizeLayoutsDir(answer);
+  const resolved = resolveProjectFolder(answer, projectRoot);
+  return "folder" in resolved ? resolved.folder : defaultValue;
 }

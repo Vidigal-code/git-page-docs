@@ -328,4 +328,14 @@ describe("cli entry point", () => {
     expect(String(errors[0][1])).toContain("exploded");
     expect(mocks.printCredits).not.toHaveBeenCalled();
   });
+
+  it("reports what the user can put right in one line, without a stack", async () => {
+    const { UsageError } = await import("../../presentation/options/usage-error");
+    mocks.resolveOptions.mockRejectedValue(new UsageError('--output "../site": outside the project'));
+
+    await runEntry("--output", "../site");
+
+    expect(process.exitCode).toBe(1);
+    expect(errors).toEqual([['[gitpagedocs] --output "../site": outside the project']]);
+  });
 });

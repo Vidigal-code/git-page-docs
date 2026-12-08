@@ -83,6 +83,15 @@ describe("writeHomeFiles", () => {
     expect(readFileSync(path.join(root, "Dockerfile"), "utf8")).toBe(getDockerfileTemplate());
     expect(readFileSync(path.join(root, "README.md"), "utf8")).toBe(getReadmeTemplate());
   });
+
+  it("writes into the folder a full path names, instead of looking for it under the root", async () => {
+    const root = makeRoot();
+    const elsewhere = path.join(makeRoot(), "site");
+    await writeHomeFiles(root, elsewhere);
+
+    expect(readFileSync(path.join(elsewhere, ".env"), "utf8")).toBe(getEnvTemplate({}));
+    expect(readFileSync(path.join(elsewhere, "README.md"), "utf8")).toBe(getReadmeTemplate());
+  });
 });
 
 describe("home constants", () => {

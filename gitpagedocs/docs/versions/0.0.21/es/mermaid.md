@@ -143,6 +143,6 @@ El diagrama se dibuja de nuevo con cada cambio, y los botones de copiar y descar
 
 ## Teclado y puntero
 
-Arrastra para mover el diagrama. Amplía con los botones o con Ctrl + desplazamiento (⌘ en macOS). Con el diagrama enfocado, las flechas lo mueven, `+` y `-` amplían y reducen, y `0` restablece la vista.
+El diagrama se abre entero y centrado, con un margen alrededor, y sigue así cuando la ventana cambia, hasta que amplías o reduces. Arrastra para moverlo, o usa los botones de flecha sobre el diagrama. Amplía con los botones, con Ctrl + desplazamiento (⌘ en macOS) o escribiendo un porcentaje del 25% al 800% en el campo de zoom. Con el diagrama enfocado, las flechas lo mueven, `+` y `-` amplían y reducen, y `0` muestra de nuevo el diagrama entero.
 
 > Versión: 0.0.21

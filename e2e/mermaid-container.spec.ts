@@ -32,16 +32,22 @@ test("a plain diagram renders, zooms, moves and shows its source", async ({ page
   await expect(viewport.locator("g.node")).toHaveCount(8);
   await expect(main.getByRole("region", { name: "Scenario" })).toHaveCount(0);
 
-  const canvas = viewport.locator("> div").first();
-  const width = async () => (await canvas.boundingBox())?.width ?? 0;
+  const drawing = viewport.locator("svg").first();
+  const width = async () => (await drawing.boundingBox())?.width ?? 0;
+  const zoomLevel = main.getByTestId("mmd-zoom-level");
+  // The diagram opens whole: at its own size, or smaller when the area is.
+  const opening = await zoomLevel.inputValue();
+  expect(Number.parseInt(opening, 10)).toBeGreaterThanOrEqual(50);
+  expect(Number.parseInt(opening, 10)).toBeLessThanOrEqual(100);
   const natural = await width();
   await main.getByRole("button", { name: "Zoom in", exact: true }).click();
-  const zoomLevel = main.getByTestId("mmd-zoom").locator("output");
-  await expect(zoomLevel).toHaveText("125%");
+  await expect(zoomLevel).not.toHaveValue(opening);
   await expect.poll(width).toBeCloseTo(natural * 1.25, 0);
 
   // Larger than its viewport, the diagram scrolls inside it in both directions.
-  for (let step = 0; step < 6; step += 1) await main.getByRole("button", { name: "Zoom in", exact: true }).click();
+  await zoomLevel.fill("800");
+  await zoomLevel.press("Enter");
+  await expect(zoomLevel).toHaveValue("800%");
   const scrollable = () => viewport.evaluate((element) => ({
     x: element.scrollWidth > element.clientWidth, y: element.scrollHeight > element.clientHeight, left: element.scrollLeft, top: element.scrollTop,
   }));
@@ -53,7 +59,7 @@ test("a plain diagram renders, zooms, moves and shows its source", async ({ page
   await expect.poll(async () => (await scrollable()).left).toBeGreaterThan(0);
   await expect.poll(async () => (await scrollable()).top).toBeGreaterThan(0);
   await page.keyboard.press("0");
-  await expect(zoomLevel).toHaveText("100%");
+  await expect(zoomLevel).toHaveValue(opening);
   await expect.poll(width).toBeCloseTo(natural, 0);
 
   await main.getByRole("button", { name: "Show source", exact: true }).click();
@@ -247,20 +253,27 @@ for (const routeId of [70, 71, 72, 73]) {
     expect(await toolbar.evaluate((element) => getComputedStyle(element).borderTopWidth)).toBe("0px");
     await expect(toolbar.getByTestId("standalone-link")).toHaveCount(1);
 
-    // Both magnifiers, the reset button and the percentage are inside the diagram area, on one row.
+    // The four arrows, both magnifiers, the reset button and the percentage are inside the diagram area: the arrows
+    // and the zoom side by side, or a row each where the area is narrow, and no control over another.
     const zoom = main.getByTestId("mmd-zoom");
-    await expect(zoom.getByRole("button")).toHaveCount(3);
-    await expect(zoom.locator("output")).toHaveText("100%");
+    await expect(zoom.getByRole("button")).toHaveCount(7);
+    await expect(zoom.getByTestId("mmd-pan").getByRole("button")).toHaveCount(4);
+    await expect(zoom.getByRole("textbox")).toHaveValue(/^\d+%$/);
     const inside = await zoom.evaluate((bar, area) => {
       const frame = (area as Element).getBoundingClientRect();
       const own = bar.getBoundingClientRect();
-      const tops = [...bar.children].map((child) => { const rect = child.getBoundingClientRect(); return rect.top + rect.height / 2; });
+      const middles = (group: Element) => [...group.children].map((child) => { const rect = child.getBoundingClientRect(); return rect.top + rect.height / 2; });
+      const controls = [...bar.querySelectorAll("button, input")].map((control) => control.getBoundingClientRect());
+      const apart = controls.every((one, index) => controls.slice(index + 1)
+        .every((other) => one.right <= other.left || other.right <= one.left || one.bottom <= other.top || other.bottom <= one.top));
       return {
         contained: own.left >= frame.left && own.right <= frame.right && own.top >= frame.top && own.bottom <= frame.bottom,
-        aligned: Math.max(...tops) - Math.min(...tops) <= 1,
+        aligned: [...bar.children].every((group) => { const tops = middles(group); return Math.max(...tops) - Math.min(...tops) <= 1; }),
+        apart,
+        sizes: new Set([...bar.querySelectorAll("button")].map((button) => { const rect = button.getBoundingClientRect(); return `${Math.round(rect.width)}x${Math.round(rect.height)}`; })).size,
       };
     }, await viewport.elementHandle());
-    expect(inside).toEqual({ contained: true, aligned: true });
+    expect(inside).toEqual({ contained: true, aligned: true, apart: true, sizes: 1 });
   });
 }
 
@@ -393,6 +406,147 @@ test("a diagram written in a Markdown page is drawn inside the page width", asyn
     return svg.getBoundingClientRect().width <= holder.clientWidth + 1 && holder.scrollWidth <= holder.clientWidth + 1;
   });
   expect(fits).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
+
+/** The space left around the drawing on each side of its area, and whether the area scrolls. */
+function drawingMargins(viewport: Locator) {
+  return viewport.evaluate((area) => {
+    const frame = area.getBoundingClientRect();
+    const drawn = (area.querySelector("svg") as SVGSVGElement).getBoundingClientRect();
+    return {
+      left: drawn.left - frame.left - area.clientLeft,
+      right: frame.left + area.clientLeft + area.clientWidth - drawn.right,
+      top: drawn.top - frame.top - area.clientTop,
+      bottom: frame.top + area.clientTop + area.clientHeight - drawn.bottom,
+      scrolls: area.scrollWidth > area.clientWidth + 1 || area.scrollHeight > area.clientHeight + 1,
+    };
+  });
+}
+
+for (const width of [1366, 820]) {
+  test(`in a ${width}px page a diagram opens whole and centered, with room around it, and returns to that`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const route of [PLAIN_ROUTE, 72]) {
+      const { main, viewport } = await openDiagram(page, route);
+      const zoomLevel = main.getByTestId("mmd-zoom-level");
+      const opening = await zoomLevel.inputValue();
+
+      const centered = async () => {
+        const margins = await drawingMargins(viewport);
+        expect(margins.scrolls).toBe(false);
+        expect(Math.abs(margins.left - margins.right)).toBeLessThanOrEqual(2);
+        expect(Math.abs(margins.top - margins.bottom)).toBeLessThanOrEqual(2);
+        for (const side of [margins.left, margins.right, margins.top, margins.bottom]) expect(side).toBeGreaterThanOrEqual(16);
+      };
+      await centered();
+
+      // Zoomed and moved away, the diagram comes back whole and centered.
+      await zoomLevel.fill("400");
+      await zoomLevel.press("Enter");
+      await expect(zoomLevel).toHaveValue("400%");
+      expect((await drawingMargins(viewport)).scrolls).toBe(true);
+      await main.getByRole("button", { name: "Reset view", exact: true }).click();
+      await expect(zoomLevel).toHaveValue(opening);
+      await expect.poll(async () => (await drawingMargins(viewport)).scrolls).toBe(false);
+      await centered();
+    }
+  });
+}
+
+test("a diagram wider than a phone opens readable and centered on its middle, with the same room at both ends", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  const { main, viewport } = await openDiagram(page, 72);
+
+  await expect(main.getByTestId("mmd-zoom-level")).toHaveValue("50%");
+  const scroll = await viewport.evaluate((area) => ({ left: area.scrollLeft, most: area.scrollWidth - area.clientWidth }));
+  expect(scroll.most).toBeGreaterThan(0);
+  expect(Math.abs(scroll.left - scroll.most / 2)).toBeLessThanOrEqual(1);
+  // Scrolled to either end, the drawing keeps a margin from the edge of its area.
+  await viewport.evaluate((area) => area.scrollTo({ left: 0 }));
+  expect((await drawingMargins(viewport)).left).toBeGreaterThanOrEqual(12);
+  await viewport.evaluate((area) => area.scrollTo({ left: area.scrollWidth }));
+  expect((await drawingMargins(viewport)).right).toBeGreaterThanOrEqual(12);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
+
+test("the arrows move a diagram larger than its area, one step each way", async ({ page }) => {
+  const { main, viewport } = await openDiagram(page, PLAIN_ROUTE);
+  const zoomLevel = main.getByTestId("mmd-zoom-level");
+  await zoomLevel.fill("800");
+  await zoomLevel.press("Enter");
+  await expect(zoomLevel).toHaveValue("800%");
+  const scroll = () => viewport.evaluate((area) => ({ left: Math.round(area.scrollLeft), top: Math.round(area.scrollTop) }));
+  const press = (name: string) => main.getByRole("button", { name, exact: true }).click();
+  await expect.poll(async () => (await scroll()).left).toBeGreaterThan(200);
+  const start = await scroll();
+
+  await press("Move right");
+  await expect.poll(scroll).toEqual({ left: start.left + 96, top: start.top });
+  await press("Move down");
+  await expect.poll(scroll).toEqual({ left: start.left + 96, top: start.top + 96 });
+  await press("Move left");
+  await press("Move up");
+  await expect.poll(scroll).toEqual(start);
+});
+
+test("the zoom is typed as a percentage, kept between 25% and 800%", async ({ page }) => {
+  const { main, viewport } = await openDiagram(page, PLAIN_ROUTE);
+  const zoomLevel = main.getByTestId("mmd-zoom-level");
+  const drawing = viewport.locator("svg").first();
+  const width = async () => (await drawing.boundingBox())?.width ?? 0;
+  const type = async (text: string) => {
+    await zoomLevel.fill(text);
+    await zoomLevel.press("Enter");
+  };
+
+  await type("100");
+  await expect(zoomLevel).toHaveValue("100%");
+  const natural = await width();
+  await type("200%");
+  await expect(zoomLevel).toHaveValue("200%");
+  await expect.poll(width).toBeCloseTo(natural * 2, 0);
+
+  await type("5000");
+  await expect(zoomLevel).toHaveValue("800%");
+  await expect(main.getByRole("button", { name: "Zoom in", exact: true })).toBeDisabled();
+  await type("3");
+  await expect(zoomLevel).toHaveValue("25%");
+  await expect(main.getByRole("button", { name: "Zoom out", exact: true })).toBeDisabled();
+  await expect.poll(width).toBeCloseTo(natural / 4, 0);
+
+  // What is no percentage leaves the zoom as it was, and so does leaving the field with Escape.
+  await type("big");
+  await expect(zoomLevel).toHaveValue("25%");
+  await zoomLevel.fill("300");
+  await zoomLevel.press("Escape");
+  await expect(zoomLevel).toHaveValue("25%");
+  // Leaving the field applies what was typed.
+  await zoomLevel.fill("150");
+  await viewport.focus();
+  await expect(zoomLevel).toHaveValue("150%");
+});
+
+test("on a wide page the controls of the editor bar have one size, and so have the shapes, all of one height", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  const { main } = await openDiagram(page, PLAIN_ROUTE);
+  await main.getByRole("button", { name: "Edit diagram", exact: true }).click();
+  const editor = main.getByTestId("mmd-editor");
+  await editor.getByRole("button", { name: "Drag and create", exact: true }).click();
+  const sizes = (buttons: Locator) => buttons.evaluateAll((items) => items.map((item) => {
+    const box = item.getBoundingClientRect();
+    return `${Math.round(box.width)}x${Math.round(box.height)}`;
+  }));
+
+  const bar = await sizes(editor.getByRole("button", { name: /^(Form|Drag and create|Undo|Redo|New diagram|Restore the original)$/ }));
+  expect(bar).toHaveLength(6);
+  expect(new Set(bar).size).toBe(1);
+
+  const shapes = await sizes(editor.locator("[data-shape]"));
+  expect(shapes).toHaveLength(12);
+  expect(new Set(shapes).size).toBe(1);
+  // The shapes sit inside a frame of their own, so their cells are a little narrower: the height is the same everywhere.
+  expect(new Set([...shapes, ...bar].map((size) => size.split("x")[1])).size).toBe(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 

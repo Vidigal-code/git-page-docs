@@ -25,6 +25,10 @@ import { runPagesActions, runPagesDeploy } from "./pages";
 import { runPassword } from "./password";
 import { runChat } from "./chat";
 import { runInfo } from "./info";
+import { runHelp } from "./help";
+
+/** Asked for anywhere on the command line, help is what runs: nothing is generated or changed. */
+const HELP_ARGUMENTS: ReadonlySet<string> = new Set(["help", "--help", "-h"]);
 
 const REGISTRY: Record<string, CommandHandler> = {
   version: runVersion,
@@ -47,6 +51,11 @@ const REGISTRY: Record<string, CommandHandler> = {
 export async function runNewCommand(argv: string[], pkgRoot: string): Promise<boolean> {
   const args = argv.slice(2);
   const ctx: CommandContext = { argv, args, pkgRoot, cwd: process.cwd() };
+
+  if (HELP_ARGUMENTS.has(args[0] ?? "") || args.some((arg) => arg === "--help" || arg === "-h")) {
+    await runHelp(ctx);
+    return true;
+  }
 
   // Configure-only Pages→Actions: `--pages-actions` flag or `pages actions` verb.
   if (args.includes("--pages-actions") || (args[0] === "pages" && args[1] === "actions")) {

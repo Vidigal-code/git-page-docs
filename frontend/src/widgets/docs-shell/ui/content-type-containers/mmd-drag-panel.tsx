@@ -29,11 +29,11 @@ function Palette({ chart, labels, update, drag }: DragPanelProps) {
               onPointerDown={(event) => {
                 if (event.button === 0) drag.startShapeDrag(shape, name, { x: event.clientX, y: event.clientY });
               }}>
-              <FiPlus aria-hidden />{name}
+              <FiPlus aria-hidden /><span>{name}</span>
             </button>
           );
         })}
-        <button type="button" className={styles.textButton} onClick={createGroup}><FiPlus aria-hidden />{labels.addGroup}</button>
+        <button type="button" className={styles.textButton} onClick={createGroup}><FiPlus aria-hidden /><span>{labels.addGroup}</span></button>
       </div>
     </fieldset>
   );

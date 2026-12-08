@@ -26,14 +26,15 @@ function readPalette(element: Element): Palette {
 }
 
 /**
- * Diagram theme from the active layout's colors, read from `element`. Falls
- * back to the library's own light or dark theme when the layout does not give
- * solid colors for the surface, the text and the accent.
+ * Diagram theme from the active layout's colors, read from `element`. A layout
+ * whose cards are not one solid color lends the diagram its page color instead.
+ * Falls back to the library's own light or dark theme when the layout does not
+ * give solid colors for a surface, the text and the accent.
  */
 export function resolveMermaidTheme(element: Element | null, isDarkMode: boolean): MermaidTheme {
   const fallback: MermaidTheme = { theme: isDarkMode ? "dark" : "default" };
   if (!element) return fallback;
-  const { surface, page, text, mutedText, accent, border } = readPalette(element);
+  const { page, text, mutedText, accent, border, surface = page } = readPalette(element);
   if (!surface || !text || !accent) return fallback;
   return {
     theme: "base",

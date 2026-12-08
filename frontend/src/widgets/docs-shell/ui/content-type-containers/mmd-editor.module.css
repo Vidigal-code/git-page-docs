@@ -15,21 +15,30 @@
   --mmd-control-radius: var(--select-radius, 0.6rem);
 }
 
-.bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 0.75rem;
+/*
+ * One grid for every control of the bar: each takes a cell of the same width and height, and the rows fill with as
+ * many cells as the container has room for.
+ */
+.bar,
+.palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--mmd-cell-width), 1fr));
+  gap: 0.5rem;
+  --mmd-cell-width: 10.5rem;
 }
 
+/* The name of the field and its select share two cells. */
 .direction {
-  display: inline-flex;
-  flex: 1 1 14rem;
+  display: flex;
+  grid-column: span 2;
   align-items: center;
   gap: 0.5rem;
   min-width: 0;
-  max-width: 24rem;
+}
+
+.direction > :last-child {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .direction > span:first-child,
@@ -41,13 +50,8 @@
 
 /* The two ways of editing a flowchart, side by side; the one in use is marked. */
 .modes {
-  display: inline-flex;
-  flex: 0 1 auto;
-  gap: 0.5rem;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
+  /* Its buttons are cells of the bar. */
+  display: contents;
 }
 
 /* Read to assistive technology; the buttons say enough on screen. */
@@ -65,12 +69,7 @@
   color: var(--primary);
 }
 
-/* Shapes wrap onto as many lines as the container needs; each can be dragged onto the diagram, also by touch. */
-.palette {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
+/* Shapes fill as many equal cells as the container needs; each can be dragged onto the diagram, also by touch. */
 
 .palette > [data-shape] {
   cursor: grab;
@@ -78,11 +77,26 @@
 }
 
 .barActions {
-  display: inline-flex;
-  flex: 0 1 auto;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-inline-start: auto;
+  /* Its buttons are cells of the bar. */
+  display: contents;
+}
+
+/* A button in a cell takes it whole, with its icon and text from the same side; a long text is cut short. */
+:is(.bar, .palette) .textButton {
+  width: 100%;
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 0.6rem;
+}
+
+:is(.bar, .palette) .textButton > svg {
+  flex: 0 0 auto;
+}
+
+.textButton > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sections {
@@ -287,33 +301,20 @@
  * other, and every button starts with its icon from the same side as the text of the fields.
  */
 @container (max-width: 32rem) {
-  .bar,
-  .modes,
-  .barActions,
-  .palette {
-    display: flex;
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: stretch;
-    gap: 0.5rem;
-  }
-
-  .barActions {
-    margin-inline-start: 0;
+  .bar {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   /* Shapes cannot be swiped over, since they are dragged: two equal columns keep the list short and leave room to scroll beside it. */
   .palette {
-    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   /* The name of the field above its select, which is as wide as the buttons around it. */
   .direction {
-    flex: 0 0 auto;
+    grid-column: auto;
     flex-direction: column;
     align-items: stretch;
-    max-width: none;
   }
 
   .textButton {
@@ -321,8 +322,6 @@
     min-width: 0;
     justify-content: flex-start;
     gap: 0.6rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   .textButton > svg {

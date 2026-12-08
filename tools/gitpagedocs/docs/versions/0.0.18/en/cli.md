@@ -10,6 +10,7 @@
 | `gitpagedocs --push --owner X --repo Y` | Setup workflow, commit, push |
 | `gitpagedocs --interactive` / `-i` | Interactive mode with prompts (the default in a terminal) |
 | `gitpagedocs --no-interactive` / `--yes` / `-y` | Never prompt; use flags and defaults |
+| `gitpagedocs help` / `--help` / `-h` | List every command and option; nothing is generated. An unknown command or option stops with a message instead of generating |
 | `gitpagedocs ai` | Interactive AI documentation generator |
 | `gitpagedocs chat [question]` | Streaming AI chat in the terminal (REPL on a TTY; one-shot with a question or piped stdin) |
 | `gitpagedocs provider [id]` / `models [provider]` | List AI providers / catalog models |

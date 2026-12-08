@@ -7,9 +7,6 @@ import { FiCopy } from "@react-icons/all-files/fi/FiCopy";
 import { FiDownload } from "@react-icons/all-files/fi/FiDownload";
 import { FiEdit2 } from "@react-icons/all-files/fi/FiEdit2";
 import { FiImage } from "@react-icons/all-files/fi/FiImage";
-import { FiMaximize } from "@react-icons/all-files/fi/FiMaximize";
-import { FiZoomIn } from "@react-icons/all-files/fi/FiZoomIn";
-import { FiZoomOut } from "@react-icons/all-files/fi/FiZoomOut";
 import type { LanguageCode, MermaidDocument, SiteConfig } from "@/entities/docs";
 import { copyText, downloadTextFile } from "@/shared/lib/text-file-actions";
 import { editShortcutFor, type EditShortcut } from "../../model/mmd-edit-shortcuts";
@@ -22,6 +19,7 @@ import type { RouteContainerFrameProps } from "./container-wrapper-props";
 import { resolveContentHeaderText } from "./content-header-text";
 import { MmdEditor, type MmdEditorMode } from "./mmd-editor";
 import { MmdScenarioControls } from "./mmd-scenario-controls";
+import { MmdZoomBar } from "./mmd-zoom-bar";
 import { MediaCard } from "./route-content-frame";
 import styles from "./mmd-container.module.css";
 import shellStyles from "../../docs-shell.module.css";
@@ -95,7 +93,7 @@ function MmdDiagram({ document, title, labels, isDarkMode, themeKey, editable, f
   const [editing, setEditing] = useState(false);
   const [editorMode, setEditorMode] = useState<MmdEditorMode>("form");
   const diagram = useMmdDiagram(useSettledValue(source, DRAW_DELAY_MS), { isDarkMode, themeKey });
-  const panZoom = usePanZoom();
+  const panZoom = usePanZoom(diagram.size);
   const drag = useMmdDragEdit({
     active: editing && editorMode === "drag",
     source,
@@ -208,12 +206,7 @@ function MmdDiagram({ document, title, labels, isDarkMode, themeKey, editable, f
     <svg className={styles.connector} aria-hidden><line ref={drag.connectorRef} /></svg>
     <div ref={drag.ghostRef} className={styles.ghost} aria-hidden />
     {/* Zoom stays over the corner of the viewport, outside what scrolls. */}
-    <div className={styles.zoomBar} data-testid="mmd-zoom">
-      <button type="button" className={shellStyles.fullscreenButton} onClick={panZoom.zoomOut} aria-label={labels.zoomOut} title={labels.zoomOut}><FiZoomOut aria-hidden /></button>
-      <output className={styles.zoomLevel} aria-live="off">{Math.round(scale * 100)}%</output>
-      <button type="button" className={shellStyles.fullscreenButton} onClick={panZoom.zoomIn} aria-label={labels.zoomIn} title={labels.zoomIn}><FiZoomIn aria-hidden /></button>
-      <button type="button" className={shellStyles.fullscreenButton} onClick={panZoom.reset} aria-label={labels.resetView} title={labels.resetView}><FiMaximize aria-hidden /></button>
-    </div>
+    <MmdZoomBar panZoom={panZoom} labels={labels} />
     </div>
     {(sourceVisible || (diagram.status === "error" && !editing)) && <pre className={styles.source}><code>{source}</code></pre>}
   </>;

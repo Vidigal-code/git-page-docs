@@ -11,7 +11,7 @@ import {
 } from "@/widgets/docs-shell/model/mmd-highlight";
 import { centerScroll, followElements, followTarget, unionBox } from "@/widgets/docs-shell/model/mmd-follow";
 import { MMD_LABEL_KEYS, resolveMmdLabels } from "@/widgets/docs-shell/model/mmd-labels";
-import { INITIAL_SCALE, MAX_SCALE, MIN_SCALE, actionForKey, scrollAfterZoom, zoomScale } from "@/widgets/docs-shell/model/mmd-pan-zoom";
+import { INITIAL_SCALE, MAX_SCALE, MIN_SCALE, SMALLEST_WHOLE_SCALE, actionForKey, fitScale, percentOf, pointUnder, scaleFromPercent, scrollToPoint, zoomScale } from "@/widgets/docs-shell/model/mmd-pan-zoom";
 import {
   BEFORE_FIRST_STEP,
   createScenarioPlayerState,
@@ -237,9 +237,53 @@ describe("scroll and zoom", () => {
   });
 
   it("keeps the point under the origin in place when the diagram grows or shrinks", () => {
-    expect(scrollAfterZoom({ x: 0, y: 0 }, { x: 100, y: 50 }, 2)).toEqual({ x: 100, y: 50 });
-    expect(scrollAfterZoom({ x: 100, y: 50 }, { x: 100, y: 50 }, 0.5)).toEqual({ x: 0, y: 0 });
-    expect(scrollAfterZoom({ x: 40, y: 10 }, { x: 0, y: 0 }, 1)).toEqual({ x: 40, y: 10 });
+    const nowhere = { x: 0, y: 0 };
+    const origin = { x: 100, y: 50 };
+    const grown = pointUnder(nowhere, origin, nowhere, 1);
+    expect(scrollToPoint(grown, origin, nowhere, 2)).toEqual({ x: 100, y: 50 });
+    const shrunk = pointUnder({ x: 100, y: 50 }, origin, nowhere, 1);
+    expect(scrollToPoint(shrunk, origin, nowhere, 0.5)).toEqual({ x: 0, y: 0 });
+    expect(scrollToPoint(pointUnder({ x: 40, y: 10 }, nowhere, nowhere, 2), nowhere, nowhere, 2)).toEqual({ x: 40, y: 10 });
+  });
+
+  it("leaves the margin around the diagram out of what grows", () => {
+    const margin = { x: 20, y: 10 };
+    const origin = { x: 100, y: 50 };
+    expect(scrollToPoint(pointUnder({ x: 0, y: 0 }, origin, margin, 1), origin, margin, 2)).toEqual({ x: 80, y: 40 });
+  });
+
+  it("keeps the middle of a centered diagram in the middle once it is larger than its area", () => {
+    // A 200px diagram centered in a 1000px area starts 400px in; at 8 times its size it starts at the margin.
+    const middle = { x: 500, y: 0 };
+    const point = pointUnder({ x: 0, y: 0 }, middle, { x: 400, y: 0 }, 1);
+    expect(point.x).toBe(100);
+    const scroll = scrollToPoint(point, middle, { x: 32, y: 0 }, 8);
+    // The whole is 1600 + 64 wide: scrolled halfway through what does not fit.
+    expect(scroll.x).toBe((1664 - 1000) / 2);
+  });
+
+  it("reads a typed percentage, from 25% to 800%", () => {
+    expect(scaleFromPercent("150")).toBe(1.5);
+    expect(scaleFromPercent(" 62,5 % ")).toBe(0.625);
+    expect(scaleFromPercent("33.5%")).toBe(0.335);
+    expect(scaleFromPercent("5")).toBe(MIN_SCALE);
+    expect(scaleFromPercent("9000%")).toBe(MAX_SCALE);
+    for (const text of ["", "%", "abc", "0", "-50", "1e400", "12 34"]) expect(scaleFromPercent(text)).toBeNull();
+    expect([percentOf(MIN_SCALE), percentOf(0.625), percentOf(MAX_SCALE)]).toEqual(["25%", "63%", "800%"]);
+  });
+
+  it("fits a diagram whole in the room it is given, never above its own size nor too small to read", () => {
+    expect(fitScale({ width: 2000, height: 400 }, { width: 1000, height: 600 })).toBe(0.5);
+    expect(fitScale({ width: 400, height: 1200 }, { width: 1000, height: 600 })).toBe(0.5);
+    expect(fitScale({ width: 300, height: 200 }, { width: 1000, height: 600 })).toBe(INITIAL_SCALE);
+    expect(fitScale({ width: 1500, height: 200 }, { width: 1000, height: 600 })).toBeCloseTo(2 / 3);
+    expect(fitScale({ width: 90_000, height: 200 }, { width: 1000, height: 600 })).toBe(SMALLEST_WHOLE_SCALE);
+  });
+
+  it("keeps a diagram at its own size while there is no measured room", () => {
+    expect(fitScale({ width: 2000, height: 400 }, { width: 0, height: 0 })).toBe(INITIAL_SCALE);
+    expect(fitScale({ width: 0, height: 0 }, { width: 1000, height: 600 })).toBe(INITIAL_SCALE);
+    expect(fitScale({ width: 2000, height: 400 }, { width: -64, height: 600 })).toBe(INITIAL_SCALE);
   });
 
   it("maps keys to scrolling, zoom and reset", () => {
@@ -280,6 +324,15 @@ describe("diagram theme", () => {
     expect(resolveMermaidTheme(null, true)).toEqual({ theme: "dark" });
     expect(resolveMermaidTheme(themed({ "--card-background": "linear-gradient(#000, #111)", "--text": "#fff", "--primary": "#f80" }), false)).toEqual({ theme: "default" });
     expect(resolveMermaidTheme(themed({}), false)).toEqual({ theme: "default" });
+  });
+
+  it("takes the page color for the blocks of a layout whose cards are not one solid color", () => {
+    const theme = resolveMermaidTheme(themed({
+      "--card-background": "linear-gradient(#000, #111)", "--background": "#0b1020", "--text": "#fff", "--primary": "#f80",
+    }), true);
+
+    expect(theme.theme).toBe("base");
+    expect(theme.themeVariables).toMatchObject({ primaryColor: "#0b1020", mainBkg: "#0b1020", primaryBorderColor: "#f80", primaryTextColor: "#fff" });
   });
 
   it("uses the surface and the accent where the optional colors are missing", () => {

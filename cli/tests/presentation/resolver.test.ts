@@ -39,6 +39,27 @@ describe("resolveOptions", () => {
     expect(prompts.promptConfigOnlyOptions).not.toHaveBeenCalled();
   });
 
+  it("takes a full path inside the project, given for a folder, as the folder it names there", async () => {
+    const inside = `${process.cwd()}/temas/escuros`;
+    const options = await resolveOptions(argv("--layoutconfig", "--layouts-dir", inside, "--output", "./site/"), NO_ENV);
+    expect(options).toMatchObject({ layoutsDir: "temas/escuros", outputDir: "site" });
+  });
+
+  it("refuses the project folder itself and a folder outside it, naming the option", async () => {
+    await expect(resolveOptions(argv("--layouts-dir", process.cwd()), NO_ENV)).rejects.toThrow(/^--layouts-dir .*inside the project/);
+    await expect(resolveOptions(argv("--output", "../site"), NO_ENV)).rejects.toThrow(/^--output "\.\.\/site": .*outside the project/);
+    await expect(resolveOptions(argv("--output", "../site"), NO_ENV)).rejects.toMatchObject({ name: "UsageError" });
+  });
+
+  it("keeps a full path given for the home as the way to it from the current folder", async () => {
+    const inside = await resolveOptions(argv("--home", "--output", `${process.cwd()}/site/home`), NO_ENV);
+    expect(inside.outputDir).toBe("site/home");
+    const here = await resolveOptions(argv("--home", "--output", process.cwd()), NO_ENV);
+    expect(here.outputDir).toBe(".");
+    const relative = await resolveOptions(argv("--home", "--output", "gitpagedocshome"), NO_ENV);
+    expect(relative.outputDir).toBe("gitpagedocshome");
+  });
+
   it("fills the home defaults from the parsed path", async () => {
     const options = await resolveOptions(argv("--home", "--path", "/site/"), NO_ENV);
     expect(options.repositorySearch).toBe(DEFAULTS.home.repositorySearch);
@@ -80,10 +101,29 @@ describe("resolveOptions", () => {
     expect(options).toMatchObject({ githubOwner: "acme", githubRepo: "docs" });
   });
 
-  it("falls through to the legacy guards for a non-interactive deploy", async () => {
-    const options = await resolveOptions(argv("--push"), NO_ENV);
+  it("takes the repository of a non-interactive deploy from the origin of the clone", async () => {
+    gitOps.detectRepoFromGit.mockReturnValue({ owner: "detected", repo: "remote" });
+
+    const options = await resolveOptions(argv("deploy"), NO_ENV);
+
     expect(prompts.ensureGitRepoInteractive).not.toHaveBeenCalled();
-    expect(options).toMatchObject({ shouldPush: true, githubOwner: "" });
+    expect(options).toMatchObject({ shouldPush: true, githubOwner: "detected", githubRepo: "remote" });
+    const named = await resolveOptions(argv("--push", "--owner", "acme"), NO_ENV);
+    expect(named).toMatchObject({ githubOwner: "acme", githubRepo: "remote" });
+  });
+
+  it("stops a non-interactive deploy that has no repository before anything is generated", async () => {
+    gitOps.detectRepoFromGit.mockReturnValue(null);
+
+    await expect(resolveOptions(argv("--push"), NO_ENV)).rejects.toMatchObject({
+      name: "UsageError",
+      message: expect.stringContaining("--owner <owner> --repo <repo>"),
+    });
+  });
+
+  it("refuses a command or an option that does not exist", async () => {
+    await expect(resolveOptions(argv("foo"), NO_ENV)).rejects.toMatchObject({ name: "UsageError", message: expect.stringContaining('Unknown command "foo"') });
+    await expect(resolveOptions(argv("--hlep"), NO_ENV)).rejects.toThrow('Unknown option "--hlep"');
   });
 
   it("runs the home prompt for an interactive --home", async () => {
