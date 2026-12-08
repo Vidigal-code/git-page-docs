@@ -130,13 +130,14 @@ Define `editable` como `true` en una ruta de `routesMmd` para permitir que el le
 ```
 
 - **Dirección**: de arriba abajo, de izquierda a derecha, de abajo arriba o de derecha a izquierda.
-- **Bloques**: añade, renombra y quita bloques y elige su forma: rectángulo, rectángulo redondeado, inicio o fin, decisión, círculo, base de datos, subproceso, preparación y entrada o salida.
-- **Conexiones**: une dos bloques con una flecha, una línea sin flecha, una flecha punteada o una flecha gruesa, con un texto opcional.
+- **Bloques**: añade, renombra y quita bloques y elige su forma: rectángulo, rectángulo redondeado, inicio o fin, decisión, círculo, círculo doble, base de datos, subproceso, preparación, entrada o salida, trapecio y operación manual. Un bloque mantiene los colores del tema o toma uno de seis colores, y **Duplicar** añade una copia.
+- **Conexiones**: une dos bloques con una flecha, una línea sin flecha, una flecha punteada, una flecha gruesa o una flecha en ambos extremos, con un texto opcional; **Invertir la dirección** intercambia sus extremos.
 - **Grupos**: crea grupos con nombre y coloca bloques en ellos.
 - **Código fuente**: el texto Mermaid siempre es editable, en cualquier tipo de diagrama. El editor visual cubre diagramas de flujo hechos de bloques, conexiones y grupos; para lo demás, edita el código fuente.
 - **Nuevo diagrama** empieza un diagrama de flujo con un bloque, y **Restaurar el original** vuelve al diagrama publicado.
+- **Deshacer** y **Rehacer** retroceden y avanzan por los cambios; un texto escrito sin pausa es un solo paso.
 
-Un diagrama de flujo se edita en dos modos, que se eligen en la parte superior del editor. **Formulario** lista los bloques, las conexiones y los grupos en campos. **Arrastrar y crear** edita el propio diagrama: arrastra una forma al diagrama para añadir un bloque, arrastra un bloque sobre otro para conectarlos, o a un área vacía para crear un bloque conectado. Un clic selecciona un bloque o un grupo, cuyos campos aparecen en el editor, un doble clic va a su texto, y Supr lo quita. Los bloques los coloca el diseño del diagrama, por eso no se mueven a mano.
+Un diagrama de flujo se edita en dos modos, que se eligen en la parte superior del editor. **Formulario** lista los bloques, las conexiones y los grupos en campos. **Arrastrar y crear** edita el propio diagrama: arrastra una forma al diagrama para añadir un bloque, arrastra un bloque sobre otro para conectarlos, o a un área vacía para crear un bloque conectado. Un clic selecciona un bloque, un grupo o una conexión, cuyos campos aparecen en el editor, y un doble clic va a su texto. Con el diagrama enfocado, Supr quita la selección, Ctrl + D duplica el bloque seleccionado, Ctrl + Z deshace, Ctrl + Y rehace (⌘ en macOS) y Esc limpia la selección. Los bloques los coloca el diseño del diagrama, por eso no se mueven a mano.
 
 El diagrama se dibuja de nuevo con cada cambio, y los botones de copiar y descargar usan la versión editada: un diagrama creado en la página se guarda como un archivo `.mmd` listo para una ruta. Nada se escribe en el sitio: la edición vive en la página hasta que se recarga. Sin `editable`, el diagrama es de solo lectura.
 

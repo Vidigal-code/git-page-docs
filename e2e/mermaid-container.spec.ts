@@ -1,6 +1,8 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const PLAIN_ROUTE = 70;
+/** Mouse and wheel behavior: the mobile project leaves these tests out. */
+const POINTER_ONLY = { tag: "@pointer" };
 /** Width, in rem, up to which the container stacks its controls. */
 const NARROW_CONTAINER_REM = 32;
 const SCENARIO_ROUTES = [
@@ -108,11 +110,13 @@ test("play runs the scenario to its end at the chosen speed and pause stops it",
   await expect(scenario.getByRole("button", { name: "Play", exact: true })).toBeVisible({ timeout: 5_000 });
   expect(await nodeStatus(viewport, "done")).toBe("success");
 
+  // The page's clock is driven from here on, so the time a paused scenario stands still is passed at once.
+  await page.clock.install();
   await scenario.getByRole("button", { name: "Play", exact: true }).click();
   await expect(scenario.getByText("Step 1/7", { exact: true })).toBeVisible();
   await scenario.getByRole("button", { name: "Pause", exact: true }).click();
   const paused = await scenario.getByText(/^Step \d\/7$/).textContent();
-  await page.waitForTimeout(1_500);
+  await page.clock.fastForward(10_000);
   await expect(scenario.getByText(/^Step \d\/7$/)).toHaveText(paused ?? "");
 });
 
@@ -310,6 +314,75 @@ test("on a phone every button takes the row with its name and a select opens in 
   await expect(scenario.getByText("Failure", { exact: true })).toBeAttached();
 });
 
+interface ControlBox {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+  height: number;
+  radius: string;
+  start: string;
+}
+
+/** Edges, height, corners and where the content starts for every control of `group` matched by `selector`. */
+function controlBoxes(group: Locator, selector: string): Promise<ControlBox[]> {
+  return group.locator(selector).evaluateAll((elements) => elements.map((element) => {
+    const { left, right, top, bottom, height } = element.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    return { left, right, top, bottom, height, radius: style.borderTopLeftRadius, start: style.justifyContent };
+  }));
+}
+
+/** One column: the same edges, height and corners for every control, each below the one before it. */
+function expectOneColumn(boxes: ControlBox[], count: number): void {
+  expect(boxes.length).toBeGreaterThanOrEqual(count);
+  const [first] = boxes;
+  for (const box of boxes) {
+    expect(Math.abs(box.left - first.left)).toBeLessThanOrEqual(1);
+    expect(Math.abs(box.right - first.right)).toBeLessThanOrEqual(1);
+    expect(Math.abs(box.height - first.height)).toBeLessThanOrEqual(1);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.radius).toBe(first.radius);
+  }
+  for (let index = 1; index < boxes.length; index += 1) expect(boxes[index].top).toBeGreaterThanOrEqual(boxes[index - 1].bottom);
+}
+
+for (const width of [320, 390]) {
+  test(`in a ${width}px page the player and the editor line their controls up in one column`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const CONTROLS = "button:not([aria-hidden]), a, select";
+
+    // Player: scenario, transport and speed share their edges, their height and their corners.
+    const player = await openDiagram(page, 73);
+    const scenario = player.main.getByRole("region", { name: "Scenario" });
+    const playerBoxes = await controlBoxes(scenario, CONTROLS);
+    expectOneColumn(playerBoxes, 6);
+    // The names of the fields and the outcome of the scenario are written above them.
+    await expect(scenario.getByText("Scenario", { exact: true })).toBeVisible();
+    await expect(scenario.getByText("Speed", { exact: true })).toBeVisible();
+    await expect(scenario.getByText("Success", { exact: true })).toBeVisible();
+    // The toolbar above has the same edges as the panel of the player.
+    const toolbarBoxes = await controlBoxes(player.main.getByTestId("mmd-toolbar"), CONTROLS);
+    const panel = await scenario.boundingBox();
+    if (!panel) throw new Error("the player must be on screen");
+    expect(Math.abs(toolbarBoxes[0].left - panel.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(toolbarBoxes[0].right - (panel.x + panel.width))).toBeLessThanOrEqual(1);
+    expect(toolbarBoxes[0].radius).toBe(playerBoxes[0].radius);
+
+    // Editor: modes, direction and actions of the bar in one column, every button starting from the same side.
+    const { main } = await openDiagram(page, PLAIN_ROUTE);
+    await main.getByRole("button", { name: "Edit diagram", exact: true }).click();
+    const editor = main.getByTestId("mmd-editor");
+    const barBoxes = await controlBoxes(editor.locator("> div").first(), CONTROLS);
+    expectOneColumn(barBoxes, 5);
+    await expect(editor.getByText("Direction", { exact: true })).toBeVisible();
+    const buttons = await controlBoxes(editor, "button:not([aria-hidden]):not([aria-label])");
+    for (const button of buttons) expect(button.start).toBe("flex-start");
+    expect(barBoxes[0].radius).toBe(playerBoxes[0].radius);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+}
+
 test("a diagram written in a Markdown page is drawn inside the page width", async ({ page }) => {
   await page.goto("/?menu=en&id=45");
   const diagram = page.getByRole("main").locator("[data-markdown-diagram-image] svg").first();
@@ -323,8 +396,7 @@ test("a diagram written in a Markdown page is drawn inside the page width", asyn
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 
-test("the wheel scrolls the page once the diagram cannot scroll further", async ({ page, isMobile }) => {
-  test.skip(isMobile, "wheel scrolling is a pointer-device behavior");
+test("the wheel scrolls the page once the diagram cannot scroll further", POINTER_ONLY, async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 600 });
   const { viewport } = await openDiagram(page, 71);
   await viewport.evaluate((element) => element.scrollIntoView({ block: "center" }));
@@ -396,6 +468,83 @@ test("an editable diagram is changed, rebuilt from nothing and downloaded", asyn
   await expect(viewport.locator("g.node")).toHaveCount(8);
 });
 
+test("a flowchart takes colors, more shapes and a two-way arrow, and every step is undone and redone", async ({ page }) => {
+  const { main, viewport } = await openDiagram(page, PLAIN_ROUTE);
+  await main.getByRole("button", { name: "Edit diagram", exact: true }).click();
+  const editor = main.getByTestId("mmd-editor");
+  const source = editor.getByRole("textbox", { name: "Source", exact: true });
+  const nodes = viewport.locator("g.node");
+
+  await editor.getByRole("button", { name: "New diagram", exact: true }).click();
+  await editor.getByRole("combobox", { name: "Shape: step1", exact: true }).selectOption("manual");
+  await editor.getByRole("combobox", { name: "Color: step1", exact: true }).selectOption("yellow");
+  await editor.getByRole("button", { name: "Duplicate: New block", exact: true }).first().click();
+  await editor.getByRole("combobox", { name: "Shape: step2", exact: true }).selectOption("doubleCircle");
+  await editor.getByRole("button", { name: "Add connection", exact: true }).click();
+  await editor.getByRole("combobox", { name: "Line: 1", exact: true }).selectOption("both");
+  const built = [
+    "flowchart TD",
+    String.raw`  step1[\"New block"/]`,
+    '  step2((("New block")))',
+    "  step1 <--> step2",
+    "  style step1 fill:#FFF3B0,stroke:#B38F00,color:#1F1F1F",
+    "  style step2 fill:#FFF3B0,stroke:#B38F00,color:#1F1F1F",
+    "",
+  ].join("\n");
+  await expect(source).toHaveValue(built);
+
+  // The renderer draws what the editor wrote: two blocks in their color, joined by one line.
+  await expect(viewport).toHaveAttribute("data-status", "ready");
+  await expect(nodes).toHaveCount(2);
+  await expect(viewport.locator("path.flowchart-link")).toHaveCount(1);
+  await expect(main.getByRole("alert")).toHaveCount(0);
+  const yellow = await nodes.evaluateAll((drawn) => drawn.map((node) => [...node.querySelectorAll("polygon, rect, circle, path")]
+    .some((part) => getComputedStyle(part).fill === "rgb(255, 243, 176)")));
+  expect(yellow).toEqual([true, true]);
+
+  // The connection is reversed, and each step goes back and comes again.
+  await editor.getByRole("button", { name: "Reverse the direction: 1", exact: true }).click();
+  await expect(source).toHaveValue(built.replace("step1 <--> step2", "step2 <--> step1"));
+  await editor.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(source).toHaveValue(built);
+  await editor.getByRole("button", { name: "Redo", exact: true }).click();
+  await expect(source).toHaveValue(built.replace("step1 <--> step2", "step2 <--> step1"));
+  await expect(editor.getByRole("button", { name: "Redo", exact: true })).toBeDisabled();
+});
+
+test("a connection is picked on the diagram, removed with the keyboard and brought back", POINTER_ONLY, async ({ page }) => {
+  const { main, viewport } = await openDiagram(page, PLAIN_ROUTE);
+  await main.getByRole("button", { name: "Edit diagram", exact: true }).click();
+  const editor = main.getByTestId("mmd-editor");
+  await editor.getByRole("button", { name: "New diagram", exact: true }).click();
+  await editor.getByRole("button", { name: "Add block", exact: true }).click();
+  await editor.getByRole("button", { name: "Add connection", exact: true }).click();
+  await editor.getByRole("button", { name: "Drag and create", exact: true }).click();
+  await expect(viewport).toHaveAttribute("data-editing", "");
+  const link = viewport.locator("path.flowchart-link");
+  await expect(link).toHaveCount(1);
+
+  // A press a few pixels beside the thin line still picks it.
+  await viewport.scrollIntoViewIfNeeded();
+  const beside = await link.evaluate((path) => {
+    const line = path as SVGPathElement;
+    const middle = line.getPointAtLength(line.getTotalLength() / 2);
+    const matrix = line.getScreenCTM();
+    if (!matrix) throw new Error("the connection must be drawn");
+    const point = new DOMPoint(middle.x, middle.y).matrixTransform(matrix);
+    return { x: point.x + 4, y: point.y };
+  });
+  await page.mouse.click(beside.x, beside.y);
+  await expect(main.getByTestId("mmd-selection")).toContainText("Selected connection");
+  await expect(link).toHaveAttribute("data-mmd-selected", "");
+
+  await viewport.press("Delete");
+  await expect(link).toHaveCount(0);
+  await expect(viewport.locator("g.node")).toHaveCount(2);
+  await viewport.press("Control+z");
+  await expect(link).toHaveCount(1);
+});
+
 interface PagePoint {
   x: number;
   y: number;
@@ -418,8 +567,7 @@ async function dragTo(page: Page, from: Locator, to: () => Promise<PagePoint>): 
   await page.mouse.up();
 }
 
-test("a diagram is built by dragging on it", async ({ page, isMobile }) => {
-  test.skip(isMobile, "dragging with the mouse is a pointer-device behavior");
+test("a diagram is built by dragging on it", POINTER_ONLY, async ({ page }) => {
   // Tall enough to hold the shapes and the diagram at once: a drag goes from one to the other.
   await page.setViewportSize({ width: 1280, height: 1100 });
   const { main, viewport } = await openDiagram(page, PLAIN_ROUTE);

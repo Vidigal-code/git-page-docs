@@ -3,11 +3,17 @@
 export const FLOW_DIRECTIONS = ["TD", "LR", "BT", "RL"] as const;
 export type FlowDirection = (typeof FLOW_DIRECTIONS)[number];
 
-export const FLOW_SHAPES = ["rectangle", "rounded", "stadium", "decision", "circle", "database", "subroutine", "hexagon", "parallelogram"] as const;
+export const FLOW_SHAPES = [
+  "rectangle", "rounded", "stadium", "decision", "circle", "doubleCircle", "database", "subroutine", "hexagon", "parallelogram", "trapezoid", "manual",
+] as const;
 export type FlowShape = (typeof FLOW_SHAPES)[number];
 
-export const FLOW_LINES = ["arrow", "open", "dotted", "thick"] as const;
+export const FLOW_LINES = ["arrow", "open", "dotted", "thick", "both"] as const;
 export type FlowLine = (typeof FLOW_LINES)[number];
+
+/** Colors a block can take instead of the colors of the theme. */
+export const FLOW_COLORS = ["yellow", "green", "blue", "pink", "purple", "orange"] as const;
+export type FlowColor = (typeof FLOW_COLORS)[number];
 
 export interface FlowNode {
   id: string;
@@ -15,6 +21,8 @@ export interface FlowNode {
   shape: FlowShape;
   /** Id of the group that holds the node. */
   group?: string;
+  /** Color of its own; the colors of the theme when it has none. */
+  color?: FlowColor;
 }
 
 export interface FlowEdge {
@@ -39,20 +47,42 @@ export interface Flowchart {
   extras: string[];
 }
 
+const RECTANGLE_MARKS = ["rectangle", "[", "]"] as const;
+
 /** Opening and closing marks of every shape; longer openings come first so they are tried first. */
 const SHAPE_MARKS: ReadonlyArray<readonly [shape: FlowShape, open: string, close: string]> = [
+  ["doubleCircle", "(((", ")))"],
   ["stadium", "([", "])"],
   ["subroutine", "[[", "]]"],
   ["database", "[(", ")]"],
   ["circle", "((", "))"],
   ["hexagon", "{{", "}}"],
   ["parallelogram", "[/", "/]"],
-  ["rectangle", "[", "]"],
+  ["trapezoid", "[/", String.raw`\]`],
+  ["manual", "[\\", "/]"],
+  RECTANGLE_MARKS,
   ["rounded", "(", ")"],
   ["decision", "{", "}"],
 ];
 
-const LINE_MARKS: Readonly<Record<FlowLine, string>> = { arrow: "-->", open: "---", dotted: "-.->", thick: "==>" };
+const LINE_MARKS: Readonly<Record<FlowLine, string>> = { arrow: "-->", open: "---", dotted: "-.->", thick: "==>", both: "<-->" };
+
+/** Background and outline of every color; the text over them is always dark. */
+const COLOR_PAINTS: Readonly<Record<FlowColor, readonly [fill: string, stroke: string]>> = {
+  yellow: ["#FFF3B0", "#B38F00"],
+  green: ["#CDEAC0", "#3F8F3F"],
+  blue: ["#BFD7FF", "#2F5FB3"],
+  pink: ["#FFC8DD", "#B3476B"],
+  purple: ["#DCC8FF", "#6A3FB3"],
+  orange: ["#FFD6A5", "#B36B1F"],
+};
+const COLOR_TEXT = "#1F1F1F";
+
+/** The declarations that give a block its color. */
+function colorDeclarations(color: FlowColor): string {
+  const [fill, stroke] = COLOR_PAINTS[color];
+  return `fill:${fill},stroke:${stroke},color:${COLOR_TEXT}`;
+}
 
 /** Links written with their text in the middle, such as `-- yes -->`: what opens them and what closes them. */
 const LINKS_WITH_TEXT: ReadonlyArray<readonly [line: FlowLine, open: string, close: string]> = [
@@ -65,6 +95,7 @@ const LINKS_WITH_TEXT: ReadonlyArray<readonly [line: FlowLine, open: string, clo
 const LINK_CHARACTERS = "-=.";
 
 const PLAIN_LINKS: ReadonlyArray<readonly [line: FlowLine, pattern: RegExp]> = [
+  ["both", /^<-{2,}>/],
   ["dotted", /^-\.+->/],
   ["thick", /^={2,}>/],
   ["arrow", /^-{2,}>/],
@@ -77,6 +108,7 @@ const PIPE_TEXT = /^\|([^|]*)\|/;
 const SUBGRAPH = "subgraph ";
 const GROUP_DIRECTION = /^direction\s+(TD|TB|LR|RL|BT)$/;
 const EXTRA_STATEMENT = /^(?:classDef|class|style|linkStyle|click)\s/;
+const NODE_STYLE = /^style\s+(\w[\w-]*)\s+(\S.*)$/;
 const QUOTE_ENTITY = "#quot;";
 
 function toDirection(value: string | undefined): FlowDirection {
@@ -111,14 +143,17 @@ function readNodeRef(text: string): NodeRef | null {
   const id = NODE_ID.exec(text)?.[0];
   if (!id) return null;
   const after = text.slice(id.length);
-  for (const [shape, open, close] of SHAPE_MARKS) {
-    if (!after.startsWith(open)) continue;
-    const body = after.slice(open.length);
-    const end = shapeTextEnd(body, close);
-    if (end < 0) return null;
-    return { id, shape, label: unquote(body.slice(0, end)), rest: body.slice(end + close.length) };
+  const open = SHAPE_MARKS.find(([, mark]) => after.startsWith(mark))?.[1];
+  if (open === undefined) return { id, rest: after };
+  const body = after.slice(open.length);
+  // Shapes that open alike are told apart by how they close: the one that closes first is the one written.
+  let found: (NodeRef & { end: number }) | null = null;
+  for (const [shape, mark, close] of SHAPE_MARKS) {
+    const end = mark === open ? shapeTextEnd(body, close) : -1;
+    if (end < 0 || (found && found.end <= end)) continue;
+    found = { id, shape, label: unquote(body.slice(0, end)), rest: body.slice(end + close.length), end };
   }
-  return { id, rest: after };
+  return found;
 }
 
 interface Link {
@@ -181,6 +216,21 @@ class FlowchartReader {
 
   get open(): boolean {
     return this.group !== undefined;
+  }
+
+  /** Gives the blocks the colors written as styles of their own; every other style is kept as written. */
+  readColors(): void {
+    this.chart.extras = this.chart.extras.filter((statement) => !this.readColor(statement));
+  }
+
+  private readColor(statement: string): boolean {
+    const [, id, declarations] = NODE_STYLE.exec(statement) ?? [];
+    const node = id === undefined ? undefined : this.nodes.get(id);
+    const written = declarations?.replaceAll(/\s+/g, "").toLowerCase();
+    const color = FLOW_COLORS.find((item) => colorDeclarations(item).toLowerCase() === written);
+    if (!node || !color) return false;
+    node.color = color;
+    return true;
   }
 
   private openGroup(header: string): boolean {
@@ -248,11 +298,13 @@ export function parseFlowchart(source: string): Flowchart | null {
   for (const statement of statements.slice(1)) {
     if (!reader.read(statement)) return null;
   }
-  return reader.open ? null : reader.chart;
+  if (reader.open) return null;
+  reader.readColors();
+  return reader.chart;
 }
 
 function nodeSource(node: FlowNode): string {
-  const [, open, close] = SHAPE_MARKS.find(([shape]) => shape === node.shape) ?? SHAPE_MARKS[6];
+  const [, open, close] = SHAPE_MARKS.find(([shape]) => shape === node.shape) ?? RECTANGLE_MARKS;
   return `${node.id}${open}${quote(node.label)}${close}`;
 }
 
@@ -274,6 +326,9 @@ export function serializeFlowchart(chart: Flowchart): string {
   const groupIds = new Set(chart.groups.map((group) => group.id));
   for (const node of chart.nodes.filter((item) => !item.group || !groupIds.has(item.group))) lines.push(`  ${nodeSource(node)}`);
   for (const edge of chart.edges) lines.push(`  ${edgeSource(edge)}`);
+  for (const node of chart.nodes) {
+    if (node.color) lines.push(`  style ${node.id} ${colorDeclarations(node.color)}`);
+  }
   for (const extra of chart.extras) lines.push(`  ${extra}`);
   return `${lines.join("\n")}\n`;
 }
@@ -307,6 +362,13 @@ export function updateNode(chart: Flowchart, id: string, change: Partial<Omit<Fl
   return { ...chart, nodes: chart.nodes.map((node) => (node.id === id ? { ...node, ...change } : node)) };
 }
 
+/** Adds a copy of the node, with its text, shape, group and color; nothing when the node is not in the diagram. */
+export function duplicateNode(chart: Flowchart, id: string): Flowchart {
+  const original = chart.nodes.find((node) => node.id === id);
+  if (!original) return chart;
+  return { ...chart, nodes: [...chart.nodes, { ...original, id: nextId("step", chart.nodes) }] };
+}
+
 /** Removes the node and every connection that starts or ends in it. */
 export function removeNode(chart: Flowchart, id: string): Flowchart {
   return {
@@ -326,6 +388,12 @@ export function addEdge(chart: Flowchart): Flowchart {
 
 export function updateEdge(chart: Flowchart, index: number, change: Partial<FlowEdge>): Flowchart {
   return { ...chart, edges: chart.edges.map((edge, position) => (position === index ? { ...edge, ...change } : edge)) };
+}
+
+/** Swaps the ends of the connection at `index`. */
+export function reverseEdge(chart: Flowchart, index: number): Flowchart {
+  const edge = chart.edges[index];
+  return edge ? updateEdge(chart, index, { from: edge.to, to: edge.from }) : chart;
 }
 
 export function removeEdge(chart: Flowchart, index: number): Flowchart {

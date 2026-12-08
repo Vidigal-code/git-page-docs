@@ -9,8 +9,10 @@
   border: 1px solid var(--card-border);
   border-radius: 0.5rem;
   background: var(--background);
-  /* Every control of the editor has the same height, so rows line up. */
+  /* Every control of the editor has the same height, outline and corners as its selects, so rows line up. */
   --mmd-control-height: 2.75rem;
+  --mmd-control-border: var(--select-border, 1px solid var(--card-border));
+  --mmd-control-radius: var(--select-radius, 0.6rem);
 }
 
 .bar {
@@ -131,15 +133,28 @@
 }
 
 .row[data-row="block"] {
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1.2fr) auto;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 2fr);
 }
 
 .row[data-row="connection"] {
-  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.6fr);
 }
 
 .row[data-row="group"] {
   grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* The last field of a row and the buttons that act on the row: the field takes what the buttons leave. */
+.rowEnd {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.rowEnd > :first-child {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .input {
@@ -159,8 +174,8 @@
 .input,
 .sourceInput {
   padding-inline: 0.75rem;
-  border: 1px solid var(--card-border);
-  border-radius: 0.6rem;
+  border: var(--mmd-control-border);
+  border-radius: var(--mmd-control-radius);
   background: var(--control-background, var(--background));
   color: var(--text);
   font: inherit;
@@ -188,9 +203,9 @@
   gap: 0.4rem;
   box-sizing: border-box;
   height: var(--mmd-control-height);
-  padding: 0 0.85rem;
-  border: 1px solid var(--card-border);
-  border-radius: 0.6rem;
+  padding: 0 0.75rem;
+  border: var(--mmd-control-border);
+  border-radius: var(--mmd-control-radius);
   background: color-mix(in srgb, var(--card-background) 95%, transparent);
   color: var(--text);
   font: inherit;
@@ -246,23 +261,19 @@
   scrollbar-color: var(--scrollbar-thumb, var(--card-border)) var(--scrollbar-track, transparent);
 }
 
-/* Medium containers: the text of a row takes a line of its own above its options. */
+/* Medium containers: a row takes two lines of equal fields, the last with the buttons of the row. */
 @container (max-width: 40rem) {
   .row[data-row="block"] {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-  }
-
-  .row[data-row="block"] > .input {
-    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .row[data-row="connection"] {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  /* From and to share the first line; the line and its text share the second, beside the remove button. */
-  .row[data-row="connection"] > :nth-child(2) {
-    grid-column: 2 / -1;
+  .row[data-row="block"] > .input,
+  .row:is([data-row="block"], [data-row="connection"]) > .rowEnd {
+    grid-column: 1 / -1;
   }
 
   .row:is([data-row="block"], [data-row="connection"]) {
@@ -271,20 +282,10 @@
   }
 }
 
-/* Narrow containers: one control per line, with the remove button beside the last one. */
-@container (max-width: 26rem) {
-  .row:is([data-row="block"], [data-row="connection"]) {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .row:is([data-row="block"], [data-row="connection"]) > :not(:nth-last-child(-n + 2)),
-  .row[data-row="connection"] > :nth-child(2) {
-    grid-column: 1 / -1;
-  }
-
-}
-
-/* Narrow containers: the bar is a column, and every button takes the whole row, one below the other. */
+/*
+ * Narrow containers: one column. The bar, the shapes and the fields of a row take the whole width, one below the
+ * other, and every button starts with its icon from the same side as the text of the fields.
+ */
 @container (max-width: 32rem) {
   .bar,
   .modes,
@@ -294,21 +295,47 @@
     flex-direction: column;
     flex-wrap: nowrap;
     align-items: stretch;
+    gap: 0.5rem;
   }
 
   .barActions {
     margin-inline-start: 0;
   }
 
+  /* Shapes cannot be swiped over, since they are dragged: two equal columns keep the list short and leave room to scroll beside it. */
+  .palette {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* The name of the field above its select, which is as wide as the buttons around it. */
   .direction {
     flex: 0 0 auto;
+    flex-direction: column;
+    align-items: stretch;
     max-width: none;
   }
 
   .textButton {
     width: 100%;
     min-width: 0;
+    justify-content: flex-start;
+    gap: 0.6rem;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .textButton > svg {
+    flex: 0 0 auto;
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+  }
+
+  .textButton:is([aria-pressed="true"], :hover:not(:disabled)) > svg {
+    color: inherit;
+  }
+
+  .row:is([data-row="block"], [data-row="connection"]) {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

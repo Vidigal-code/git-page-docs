@@ -1,7 +1,12 @@
 "use client";
 
 import type { ReactNode } from "react";
+import type { IconType } from "@react-icons/all-files";
+import { FiCornerUpLeft } from "@react-icons/all-files/fi/FiCornerUpLeft";
+import { FiCornerUpRight } from "@react-icons/all-files/fi/FiCornerUpRight";
 import { FiFilePlus } from "@react-icons/all-files/fi/FiFilePlus";
+import { FiList } from "@react-icons/all-files/fi/FiList";
+import { FiMove } from "@react-icons/all-files/fi/FiMove";
 import { FiPlus } from "@react-icons/all-files/fi/FiPlus";
 import { FiRotateCcw } from "@react-icons/all-files/fi/FiRotateCcw";
 import { ModalSelect } from "@/shared/ui/modal-select";
@@ -17,6 +22,7 @@ import {
 } from "../../model/mmd-flowchart";
 import type { MmdLabels } from "../../model/mmd-labels";
 import type { MmdDragEdit } from "../../model/use-mmd-drag-edit";
+import { TYPED, type ChangeOptions, type MmdHistory } from "../../model/use-mmd-history";
 import { MmdDragPanel } from "./mmd-drag-panel";
 import { BlockFields, ConnectionFields, GroupFields, type FlowchartEditProps } from "./mmd-editor-fields";
 import styles from "./mmd-editor.module.css";
@@ -26,8 +32,8 @@ export const MMD_EDITOR_MODES = ["form", "drag"] as const;
 export type MmdEditorMode = (typeof MMD_EDITOR_MODES)[number];
 
 interface MmdEditorProps {
-  /** Mermaid source being edited. */
-  source: string;
+  /** Mermaid source being edited, with the steps it went through. */
+  history: MmdHistory;
   /** Source of the published diagram, to go back to. */
   original: string;
   labels: MmdLabels;
@@ -35,7 +41,6 @@ interface MmdEditorProps {
   onModeChange: (mode: MmdEditorMode) => void;
   /** Editing on the diagram: the flowchart read from the source and what is selected on it. */
   drag: MmdDragEdit;
-  onChange: (source: string) => void;
 }
 
 const DIRECTION_LABELS: Readonly<Record<FlowDirection, keyof MmdLabels>> = {
@@ -46,6 +51,7 @@ const DIRECTION_LABELS: Readonly<Record<FlowDirection, keyof MmdLabels>> = {
 };
 
 const MODE_LABELS: Readonly<Record<MmdEditorMode, keyof MmdLabels>> = { form: "modeForm", drag: "modeDrag" };
+const MODE_ICONS: Readonly<Record<MmdEditorMode, IconType>> = { form: FiList, drag: FiMove };
 
 /** The diagram a new flow starts from: one block, ready to be renamed and connected. */
 export function newDiagramSource(labels: MmdLabels): string {
@@ -72,9 +78,9 @@ function FormPanel({ chart, labels, update }: Readonly<FlowchartEditProps>) {
         ))}
       </Section>
       <Section title={labels.connections} addLabel={labels.addConnection} onAdd={() => update(addEdge(chart))}>
-        {chart.edges.map((_edge, index) => (
+        {Array.from(chart.edges.keys(), (place) => (
           // Connections have no id of their own: their place in the list names them.
-          <li key={index} className={styles.row} data-row="connection"><ConnectionFields chart={chart} labels={labels} update={update} index={index} /></li>
+          <li key={place} className={styles.row} data-row="connection"><ConnectionFields chart={chart} labels={labels} update={update} index={place} /></li>
         ))}
       </Section>
       <Section title={labels.groups} addLabel={labels.addGroup} onAdd={() => update(addGroup(chart, labels.newGroup))}>
@@ -90,9 +96,10 @@ function ModeSwitch({ mode, labels, onModeChange }: Readonly<Pick<MmdEditorProps
   return (
     <fieldset className={styles.modes}>
       <legend className={styles.modesLegend}>{labels.editMode}</legend>
-      {MMD_EDITOR_MODES.map((item) => (
-        <button key={item} type="button" className={styles.textButton} aria-pressed={mode === item} onClick={() => onModeChange(item)}>{labels[MODE_LABELS[item]]}</button>
-      ))}
+      {MMD_EDITOR_MODES.map((item) => {
+        const Icon = MODE_ICONS[item];
+        return <button key={item} type="button" className={styles.textButton} aria-pressed={mode === item} onClick={() => onModeChange(item)}><Icon aria-hidden />{labels[MODE_LABELS[item]]}</button>;
+      })}
     </fieldset>
   );
 }
@@ -102,9 +109,10 @@ function ModeSwitch({ mode, labels, onModeChange }: Readonly<Pick<MmdEditorProps
  * dragging on the diagram, over the Mermaid source, which stays editable as
  * text for everything else. Every change is published as source.
  */
-export function MmdEditor({ source, original, labels, mode, onModeChange, drag, onChange }: Readonly<MmdEditorProps>) {
+export function MmdEditor({ history, original, labels, mode, onModeChange, drag }: Readonly<MmdEditorProps>) {
   const { chart } = drag;
-  const update = (next: Flowchart) => onChange(serializeFlowchart(next));
+  const { source, change: onChange } = history;
+  const update = (next: Flowchart, options?: ChangeOptions) => onChange(serializeFlowchart(next), options);
   const panel = (flowchart: Flowchart) => (mode === "drag"
     ? <MmdDragPanel chart={flowchart} labels={labels} update={update} drag={drag} />
     : <FormPanel chart={flowchart} labels={labels} update={update} />);
@@ -119,6 +127,8 @@ export function MmdEditor({ source, original, labels, mode, onModeChange, drag, 
             options={FLOW_DIRECTIONS.map((direction) => ({ id: direction, label: labels[DIRECTION_LABELS[direction]] }))} />
         </label>}
         <span className={styles.barActions}>
+          <button type="button" className={styles.textButton} onClick={history.undo} disabled={!history.canUndo}><FiCornerUpLeft aria-hidden />{labels.undo}</button>
+          <button type="button" className={styles.textButton} onClick={history.redo} disabled={!history.canRedo}><FiCornerUpRight aria-hidden />{labels.redo}</button>
           <button type="button" className={styles.textButton} onClick={() => onChange(newDiagramSource(labels))}><FiFilePlus aria-hidden />{labels.newDiagram}</button>
           <button type="button" className={styles.textButton} onClick={() => onChange(original)} disabled={source === original}><FiRotateCcw aria-hidden />{labels.restoreOriginal}</button>
         </span>
@@ -129,7 +139,7 @@ export function MmdEditor({ source, original, labels, mode, onModeChange, drag, 
       {/* While the diagram itself is edited, the shapes stay right above it: the source is left to the form. */}
       {!(chart && mode === "drag") && <label className={styles.sourceField}>
         <span>{labels.editorSource}</span>
-        <textarea className={styles.sourceInput} value={source} spellCheck={false} rows={8} onChange={(event) => onChange(event.target.value)} />
+        <textarea className={styles.sourceInput} value={source} spellCheck={false} rows={8} onChange={(event) => onChange(event.target.value, TYPED)} />
       </label>}
     </section>
   );

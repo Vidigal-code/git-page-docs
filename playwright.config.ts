@@ -17,6 +17,9 @@ const GUIDE_SPEC = /(?:introduction-guide(?:-numerals)?|search-shell-mobile-cont
 const DOCS_FIXTURE_DIRECTORY = prepareRepositoryLinksFixture();
 const NEXT_COMMAND = `node "${path.resolve("node_modules/next/dist/bin/next")}" dev "${path.resolve("frontend")}"`;
 
+/** Tests of mouse and wheel behavior carry this tag: a touch device has neither. */
+const POINTER_ONLY = /@pointer/;
+
 const DESKTOP = devices["Desktop Chrome"];
 const MOBILE = devices["Pixel 5"];
 
@@ -54,7 +57,7 @@ export default defineConfig({
   },
   projects: [
     { name: "desktop", testIgnore: GUIDE_SPEC, use: { ...DESKTOP } },
-    { name: "mobile", testIgnore: GUIDE_SPEC, use: { ...MOBILE } },
+    { name: "mobile", testIgnore: GUIDE_SPEC, grepInvert: POINTER_ONLY, use: { ...MOBILE } },
     { name: "guide-desktop", testMatch: GUIDE_SPEC, use: { ...DESKTOP, baseURL: GUIDE_BASE_URL } },
     { name: "guide-mobile", testMatch: GUIDE_SPEC, use: { ...MOBILE, baseURL: GUIDE_BASE_URL } },
   ],

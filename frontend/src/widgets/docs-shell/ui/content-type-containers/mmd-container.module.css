@@ -1,4 +1,4 @@
-/* Rows of controls: everything side by side on one line, which scrolls sideways when the container is too narrow. */
+/* Rows of controls: everything side by side on one line; a narrow container stacks them in one column. */
 .toolbarFrame,
 .scenario {
   container-type: inline-size;
@@ -83,13 +83,6 @@
   padding: 3px;
 }
 
-/* When the row has to scroll, it starts from its first button. */
-@container (max-width: 22rem) {
-  .toolbar {
-    justify-content: flex-start;
-  }
-}
-
 /* Holds the viewport and the zoom controls drawn over its corner. */
 .stage {
   position: relative;
@@ -159,8 +152,8 @@
   max-width: 24rem;
 }
 
-/* Narrow rows keep the names of the fields for assistive technology only. */
-@container (max-width: 34rem) {
+/* Rows about to stack keep the names of the fields for assistive technology only. */
+@container (min-width: 32.01rem) and (max-width: 34rem) {
   .fieldLabel {
     position: absolute;
     width: 1px;
@@ -365,10 +358,13 @@
   touch-action: none;
 }
 
-.viewport[data-editing] .canvas :global(g.cluster) {
+.viewport[data-editing] .canvas :global(g.cluster),
+.viewport[data-editing] .canvas :global(path.flowchart-link),
+.viewport[data-editing] .canvas :global(g.edgeLabel) {
   cursor: pointer;
 }
 
+.canvas :is(path, line)[data-mmd-selected],
 .canvas [data-mmd-selected] :is(rect, circle, ellipse, polygon, path, line),
 .canvas [data-mmd-drop] :is(rect, circle, ellipse, polygon, path, line) {
   stroke: var(--primary) !important;
@@ -481,42 +477,21 @@
   }
 }
 
-/* Narrow rows: tighter spacing and no zoom figure, so every button still fits side by side. */
-@container (max-width: 26rem) {
-  .toolbar,
-  .controls {
-    gap: 0.25rem;
-    --mmd-action-size: clamp(24px, calc((100cqw - 2rem) / 7), 36px);
-  }
-
-  .group,
-  .transport,
-  .frameActions {
-    gap: 0.25rem;
-  }
-
-  .toolbar :is(button, a),
-  .transport :is(button, a) {
-    font-size: 1rem;
-  }
-
-  /* The outcome keeps its color and its name for assistive technology; the word gives its place to the controls. */
-  .outcome {
-    width: 0.75rem;
-    height: 0.75rem;
-    padding: 0;
-    overflow: hidden;
-    background: currentColor;
-    text-indent: 2rem;
-  }
-}
-
-/* Narrow rows: every control takes the whole row, one below the other, and each button shows its name beside its icon. */
+/*
+ * Narrow rows: one column. Every control takes the whole row, with the same edges, height and corners as the
+ * fields, and each button shows its name beside its icon.
+ */
 @container (max-width: 32rem) {
   .toolbar,
   .controls {
     flex-wrap: wrap;
+    gap: 0.5rem;
     overflow-x: visible;
+  }
+
+  /* No scrolling row to make room in: the buttons reach the edges of the panels below. */
+  .toolbar {
+    padding: 0;
   }
 
   .group,
@@ -525,7 +500,7 @@
     flex: 1 1 100%;
     flex-direction: column;
     align-items: stretch;
-    gap: 0.4rem;
+    gap: 0.5rem;
     min-width: 0;
   }
 
@@ -542,7 +517,9 @@
     min-height: 2.75rem;
     justify-content: flex-start;
     gap: 0.6rem;
-    padding: 0 0.85rem;
+    padding: 0 0.75rem;
+    border: var(--select-border, 1px solid var(--card-border));
+    border-radius: var(--select-radius, 0.6rem);
     font-size: 1.1rem;
   }
 
@@ -557,18 +534,33 @@
     white-space: nowrap;
   }
 
-  .field[data-grow] {
-    flex: 1 1 0;
-    min-width: calc(100% - 2rem);
-    max-width: none;
-  }
-
-  .field:not([data-grow]) {
+  /* A field is its name above its select. */
+  .field {
     flex: 1 1 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
   }
 
-  .field:not([data-grow]) > :last-child {
-    flex: 1 1 auto;
+  /* The scenario picker shares the line of its name with the outcome; its select takes the next line whole. */
+  .field[data-grow] {
+    display: contents;
+  }
+
+  .field[data-grow] > .fieldLabel {
+    flex: 1 1 0;
     min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .field[data-grow] > :last-child,
+  .field:not([data-grow]),
+  .transport {
+    order: 1;
+  }
+
+  .field[data-grow] > :last-child {
+    flex: 1 1 100%;
   }
 }

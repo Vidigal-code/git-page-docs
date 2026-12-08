@@ -39,7 +39,7 @@ function Palette({ chart, labels, update, drag }: DragPanelProps) {
   );
 }
 
-/** Fields of the block or group selected on the diagram; a block also lists the connections that leave it. */
+/** Fields of the block, group or connection selected on the diagram; a block also lists the connections that leave it. */
 function Selection({ chart, labels, update, drag }: DragPanelProps) {
   const { selection } = drag;
   const textRef = useRef<HTMLInputElement | null>(null);
@@ -59,13 +59,21 @@ function Selection({ chart, labels, update, drag }: DragPanelProps) {
       </fieldset>
     );
   }
+  if (selection?.kind === "edge") {
+    return (
+      <fieldset className={styles.section} data-testid="mmd-selection">
+        <legend>{labels.selectedConnection}</legend>
+        <div className={styles.row} data-row="connection"><ConnectionFields chart={chart} labels={labels} update={update} index={selection.index} /></div>
+      </fieldset>
+    );
+  }
   if (!node) return null;
   const outgoing = chart.edges.flatMap((edge, index) => (edge.from === node.id ? [index] : []));
   return (
     <fieldset className={styles.section} data-testid="mmd-selection">
       <legend>{labels.selectedBlock}</legend>
       <ul className={styles.rows}>
-        <li className={styles.row} data-row="block"><BlockFields chart={chart} labels={labels} update={update} node={node} textRef={textRef} /></li>
+        <li className={styles.row} data-row="block"><BlockFields chart={chart} labels={labels} update={update} node={node} textRef={textRef} onDuplicate={drag.duplicateSelection} /></li>
         {outgoing.map((index) => (
           <li key={index} className={styles.row} data-row="connection"><ConnectionFields chart={chart} labels={labels} update={update} index={index} /></li>
         ))}

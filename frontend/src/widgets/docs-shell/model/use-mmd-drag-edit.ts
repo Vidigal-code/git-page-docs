@@ -1,17 +1,30 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { DROP_ATTRIBUTE, SELECTED_ATTRIBUTE, applyDrop, findTargetElements, targetAt, type DiagramTarget, type DragOrigin } from "./mmd-drag-edit";
-import { parseFlowchart, removeGroup, removeNode, serializeFlowchart, type FlowShape, type Flowchart } from "./mmd-flowchart";
+import {
+  DROP_ATTRIBUTE,
+  SELECTED_ATTRIBUTE,
+  applyDrop,
+  blockAt,
+  findSelectionElements,
+  findTargetElements,
+  removeTarget,
+  targetAt,
+  type BlockTarget,
+  type DiagramTarget,
+  type DragOrigin,
+} from "./mmd-drag-edit";
+import { duplicateNode, parseFlowchart, serializeFlowchart, type FlowShape, type Flowchart } from "./mmd-flowchart";
+import { linkNear } from "./mmd-link-pick";
 import type { Point } from "./mmd-pan-zoom";
 
 /** How far the pointer travels before a press becomes a drag. */
 const DRAG_THRESHOLD_PX = 5;
+/** How far from a connection a press still picks it: connections are thin lines. */
+const LINK_REACH_PX = 8;
 
-export interface DiagramSelection extends DiagramTarget {
-  /** The text of the selection takes the focus: it was just created or double-clicked. */
-  rename?: boolean;
-}
+/** What is selected; `rename` gives the focus to its text, when it was just created or double-clicked. */
+export type DiagramSelection = DiagramTarget & { rename?: boolean };
 
 interface DragEditOptions {
   /** The diagram takes presses and drags to be edited. */
@@ -38,8 +51,10 @@ export interface MmdDragEdit {
   startShapeDrag: (shape: FlowShape, name: string, start: Point) => void;
   /** Adds a block of the shape outside any group; a click of the pointer that ends a drag adds nothing. */
   addShape: (shape: FlowShape, byPointer: boolean) => void;
-  /** Removes the selected block or group; false when nothing is selected. */
+  /** Removes what is selected; false when nothing is selected. */
   removeSelection: () => boolean;
+  /** Adds a copy of the selected block and selects it; false when no block is selected. */
+  duplicateSelection: () => boolean;
 }
 
 function distance(from: Point, to: Point): number {
@@ -60,14 +75,15 @@ function clearMarks(root: Element | null, attribute: string): void {
   for (const element of root?.querySelectorAll(`[${attribute}]`) ?? []) element.removeAttribute(attribute);
 }
 
-function mark(root: Element | null, target: DiagramTarget | null, attribute: string): void {
+/** Leaves `attribute` on `elements` and on nothing else of the drawing. */
+function mark(root: Element | null, elements: readonly Element[], attribute: string): void {
   clearMarks(root, attribute);
-  if (!root || !target) return;
-  for (const element of findTargetElements(root, target)) element.setAttribute(attribute, "");
+  for (const element of elements) element.setAttribute(attribute, "");
 }
 
 function selectionExists(chart: Flowchart | null, selection: DiagramSelection | null): boolean {
   if (!chart || !selection) return false;
+  if (selection.kind === "edge") return selection.index < chart.edges.length;
   const items = selection.kind === "node" ? chart.nodes : chart.groups;
   return items.some((item) => item.id === selection.id);
 }
@@ -76,7 +92,7 @@ function selectionExists(chart: Flowchart | null, selection: DiagramSelection | 
  * Editing of a flowchart on its own drawing. A block dragged onto another is
  * connected to it, and dragged anywhere else it gets a new connected block; a
  * shape dragged from the palette becomes a block where it is dropped. A press
- * selects the block or the group under it.
+ * selects the block, the group or the connection under it.
  */
 export function useMmdDragEdit(options: DragEditOptions): MmdDragEdit {
   const { active, source, svg, viewportRef } = options;
@@ -105,11 +121,16 @@ export function useMmdDragEdit(options: DragEditOptions): MmdDragEdit {
     dragged.current = false;
     let moved = false;
 
-    const targetUnder = (event: PointerEvent): { inside: boolean; target: DiagramTarget | null } => {
+    const targetUnder = (event: PointerEvent): { inside: boolean; target: BlockTarget | null } => {
       const current = latest.current;
       const element = elementUnder(event);
       const inside = Boolean(element && current.viewportRef.current?.contains(element));
-      return { inside, target: inside && current.svg && current.chart ? targetAt(current.svg, current.chart, element) : null };
+      return { inside, target: inside && current.svg && current.chart ? blockAt(current.svg, current.chart, element) : null };
+    };
+
+    const markDrop = (target: BlockTarget | null) => {
+      const { svg: drawing } = latest.current;
+      mark(drawing, drawing && target ? findTargetElements(drawing, target) : [], DROP_ATTRIBUTE);
     };
 
     const drawConnector = (event: PointerEvent) => {
@@ -122,7 +143,7 @@ export function useMmdDragEdit(options: DragEditOptions): MmdDragEdit {
       line.setAttribute("y1", String(box.top + box.height / 2 - frame.top));
       line.setAttribute("x2", String(event.clientX - frame.left));
       line.setAttribute("y2", String(event.clientY - frame.top));
-      line.setAttribute("data-active", "");
+      line.dataset.active = "";
     };
 
     const drawGhost = (event: PointerEvent) => {
@@ -141,17 +162,18 @@ export function useMmdDragEdit(options: DragEditOptions): MmdDragEdit {
       globalThis.removeEventListener("pointercancel", stop);
       globalThis.removeEventListener("keydown", onKey);
       cancelDrag.current = null;
-      connectorRef.current?.removeAttribute("data-active");
+      if (connectorRef.current) delete connectorRef.current.dataset.active;
       if (ghostRef.current) delete ghostRef.current.dataset.active;
       clearMarks(latest.current.svg, DROP_ATTRIBUTE);
     };
 
     const onMove = (event: PointerEvent) => {
-      // Not "below the threshold": a pointer without coordinates never starts a drag.
-      if (!moved && !(distance(start, pointOf(event)) >= DRAG_THRESHOLD_PX)) return;
+      // A pointer without coordinates has no distance, so it never starts a drag.
+      const farEnough = distance(start, pointOf(event)) >= DRAG_THRESHOLD_PX;
+      if (!moved && !farEnough) return;
       moved = true;
       dragged.current = true;
-      mark(latest.current.svg, targetUnder(event).target, DROP_ATTRIBUTE);
+      markDrop(targetUnder(event).target);
       drawConnector(event);
       drawGhost(event);
     };
@@ -188,15 +210,18 @@ export function useMmdDragEdit(options: DragEditOptions): MmdDragEdit {
     let pressedBlock = false;
 
     const targetOf = (event: MouseEvent): DiagramTarget | null => {
-      const current = latest.current;
-      return current.svg && current.chart ? targetAt(current.svg, current.chart, elementUnder(event)) : null;
+      const { svg: drawing, chart: flowchart } = latest.current;
+      if (!drawing || !flowchart) return null;
+      // What is under the pointer wins; beside a connection, the connection is picked.
+      return targetAt(drawing, flowchart, elementUnder(event)) ?? targetAt(drawing, flowchart, linkNear(drawing, pointOf(event), LINK_REACH_PX));
     };
 
     const onPointerDown = (event: PointerEvent) => {
       if (event.button !== 0) return;
       dragged.current = false;
       press = pointOf(event);
-      const target = targetOf(event);
+      const { svg: drawing, chart: flowchart } = latest.current;
+      const target = drawing && flowchart ? blockAt(drawing, flowchart, elementUnder(event)) : null;
       pressedBlock = target?.kind === "node";
       if (target?.kind !== "node") return;
       event.stopPropagation();
@@ -230,8 +255,8 @@ export function useMmdDragEdit(options: DragEditOptions): MmdDragEdit {
 
   // The selection is marked on every new drawing, and only while the diagram is being edited.
   useEffect(() => {
-    mark(svg, active ? selection : null, SELECTED_ATTRIBUTE);
-  }, [svg, active, selection]);
+    mark(svg, svg && chart && active && selection ? findSelectionElements(svg, chart, selection) : [], SELECTED_ATTRIBUTE);
+  }, [svg, chart, active, selection]);
 
   return {
     chart,
@@ -247,7 +272,18 @@ export function useMmdDragEdit(options: DragEditOptions): MmdDragEdit {
     },
     removeSelection: () => {
       if (!chart || !selection) return false;
-      publish(selection.kind === "node" ? removeNode(chart, selection.id) : removeGroup(chart, selection.id));
+      publish(removeTarget(chart, selection));
+      // A connection is selected by its place in the list, which the next one would take.
+      setPicked(null);
+      return true;
+    },
+    duplicateSelection: () => {
+      if (!chart || selection?.kind !== "node") return false;
+      const next = duplicateNode(chart, selection.id);
+      const copy = next.nodes.at(-1);
+      publish(next);
+      // The focus stays where it is, so a shortcut can act on the copy at once.
+      if (copy) setPicked({ kind: "node", id: copy.id });
       return true;
     },
   };

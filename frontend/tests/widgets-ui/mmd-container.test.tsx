@@ -47,6 +47,8 @@ function renderContainer(document: MermaidDocument | undefined) {
 async function ready(): Promise<HTMLElement> {
   const viewport = screen.getByTestId("mmd-viewport");
   await waitFor(() => expect(viewport.getAttribute("data-status")).toBe("ready"));
+  // The drawing is on the page before the effects that hand it to the editing handlers have run.
+  await act(async () => {});
   return viewport;
 }
 
@@ -421,5 +423,104 @@ it("adds a group from the shapes and edits the one selected", async () => {
   await waitFor(() => expect(drawnSource()).toBe('flowchart LR\n  subgraph group1["Checkout"]\n  end\n  cart["cart"]\n  pay["pay"]\n  cart --> pay\n'));
 
   fireEvent.click(screen.getByRole("button", { name: "Remove: Checkout" }));
+  expect(screen.queryByTestId("mmd-selection")).toBeNull();
+});
+
+it("undoes and redoes a change of the diagram from the editor", async () => {
+  renderEditable();
+  await ready();
+  fireEvent.click(screen.getByTestId("mmd-edit"));
+  const undo = screen.getByRole("button", { name: "Undo" }) as HTMLButtonElement;
+  const redo = screen.getByRole("button", { name: "Redo" }) as HTMLButtonElement;
+  expect([undo.disabled, redo.disabled]).toEqual([true, true]);
+
+  fireEvent.click(screen.getByRole("button", { name: "Add block" }));
+  const changed = 'flowchart LR\n  cart["cart"]\n  pay["pay"]\n  step3["New block"]\n  cart --> pay\n';
+  expect((screen.getByRole("textbox", { name: "Source" }) as HTMLTextAreaElement).value).toBe(changed);
+
+  fireEvent.click(undo);
+  expect((screen.getByRole("textbox", { name: "Source" }) as HTMLTextAreaElement).value).toBe(DOCUMENT.source);
+  expect([undo.disabled, redo.disabled]).toEqual([true, false]);
+
+  fireEvent.click(redo);
+  await waitFor(() => expect(drawnSource()).toBe(changed));
+  expect([undo.disabled, redo.disabled]).toEqual([false, true]);
+});
+
+it("colors and duplicates a block and reverses a connection in the form", async () => {
+  renderEditable();
+  await ready();
+  fireEvent.click(screen.getByTestId("mmd-edit"));
+
+  fireEvent.change(screen.getByRole("combobox", { name: "Color: cart" }), { target: { value: "blue" } });
+  fireEvent.click(screen.getByRole("button", { name: "Duplicate: cart" }));
+  fireEvent.click(screen.getByRole("button", { name: "Reverse the direction: 1" }));
+
+  await waitFor(() => expect(drawnSource()).toBe([
+    "flowchart LR",
+    '  cart["cart"]',
+    '  pay["pay"]',
+    '  step3["cart"]',
+    "  pay --> cart",
+    "  style cart fill:#BFD7FF,stroke:#2F5FB3,color:#1F1F1F",
+    "  style step3 fill:#BFD7FF,stroke:#2F5FB3,color:#1F1F1F",
+    "",
+  ].join("\n")));
+
+  fireEvent.change(screen.getByRole("combobox", { name: "Color: cart" }), { target: { value: "" } });
+  await waitFor(() => expect(drawnSource()).not.toContain("style cart"));
+});
+
+it("selects a connection on the diagram, removes it with the keyboard and brings it back", async () => {
+  const viewport = await openDragMode();
+  const line = viewport.querySelector("#L_cart_pay_0") as Element;
+
+  fireEvent.click(line);
+  expect(line.hasAttribute("data-mmd-selected")).toBe(true);
+  expect(screen.getByTestId("mmd-selection").textContent).toContain("Selected connection");
+  expect((screen.getByRole("combobox", { name: "Line: 1" }) as HTMLSelectElement).value).toBe("arrow");
+
+  // Escape drops the selection; a press on the line picks it again.
+  fireEvent.keyDown(viewport, { key: "Escape" });
+  expect(screen.queryByTestId("mmd-selection")).toBeNull();
+  fireEvent.click(line);
+
+  fireEvent.keyDown(viewport, { key: "Delete" });
+  await waitFor(() => expect(drawnSource()).toBe('flowchart LR\n  cart["cart"]\n  pay["pay"]\n'));
+  expect(screen.queryByTestId("mmd-selection")).toBeNull();
+
+  fireEvent.keyDown(viewport, { key: "z", ctrlKey: true });
+  await waitFor(() => expect(drawnSource()).toBe(DOCUMENT.source));
+  fireEvent.keyDown(viewport, { key: "y", ctrlKey: true });
+  await waitFor(() => expect(drawnSource()).toBe('flowchart LR\n  cart["cart"]\n  pay["pay"]\n'));
+});
+
+it("duplicates the selected block with the keyboard and selects the copy", async () => {
+  const viewport = await openDragMode();
+  const cart = node(viewport, "cart");
+  fireEvent.pointerDown(cart, { button: 0, clientX: 10, clientY: 10 });
+  fireEvent.pointerUp(cart, { clientX: 10, clientY: 10 });
+
+  fireEvent.keyDown(viewport, { key: "d", ctrlKey: true });
+
+  await waitFor(() => expect(drawnSource()).toBe('flowchart LR\n  cart["cart"]\n  pay["pay"]\n  step3["cart"]\n  cart --> pay\n'));
+  // The copy is selected and the diagram keeps the focus, so the next shortcut still reaches it.
+  expect(screen.getByRole("textbox", { name: "Text: step3" })).toBeTruthy();
+  expect(document.activeElement).not.toBe(screen.getByRole("textbox", { name: "Text: step3" }));
+});
+
+it("selects nothing after the selected connection is removed, even when another takes its place", async () => {
+  const viewport = await openDragMode();
+  dragBetween(node(viewport, "pay"), node(viewport, "cart"));
+  await waitFor(() => expect(drawnSource()).toContain("pay --> cart"));
+  await ready();
+
+  const line = viewport.querySelector("#L_cart_pay_0") as Element;
+  fireEvent.pointerDown(line, { button: 0, clientX: 10, clientY: 10 });
+  fireEvent.click(line, { clientX: 10, clientY: 10 });
+  expect(screen.getByTestId("mmd-selection").textContent).toContain("Selected connection");
+  fireEvent.keyDown(viewport, { key: "Delete" });
+
+  await waitFor(() => expect(drawnSource()).toBe('flowchart LR\n  cart["cart"]\n  pay["pay"]\n  pay --> cart\n'));
   expect(screen.queryByTestId("mmd-selection")).toBeNull();
 });

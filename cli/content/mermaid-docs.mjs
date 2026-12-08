@@ -148,13 +148,14 @@ ${T}${T}${T}json
 ${T}${T}${T}
 
 - **Direction**: top to bottom, left to right, bottom to top or right to left.
-- **Blocks**: add, rename and remove blocks, and choose their shape: rectangle, rounded rectangle, start or end, decision, circle, database, subprocess, preparation, and input or output.
-- **Connections**: connect two blocks with an arrow, a line without arrow, a dotted arrow or a thick arrow, with an optional text.
+- **Blocks**: add, rename and remove blocks, and choose their shape: rectangle, rounded rectangle, start or end, decision, circle, double circle, database, subprocess, preparation, input or output, trapezoid and manual operation. A block keeps the colors of the theme or takes one of six colors, and **Duplicate** adds a copy of it.
+- **Connections**: connect two blocks with an arrow, a line without arrow, a dotted arrow, a thick arrow or an arrow at both ends, with an optional text; **Reverse the direction** swaps its ends.
 - **Groups**: create named groups and place blocks in them.
 - **Source**: the Mermaid text is always editable, for every diagram type. The visual editor covers flowcharts made of blocks, connections and groups; for anything else, edit the source.
 - **New diagram** starts a flowchart from one block, and **Restore the original** returns to the published diagram.
+- **Undo** and **Redo** go back and forward through the changes; a text typed without a pause is one step.
 
-A flowchart is edited in two modes, chosen at the top of the editor. **Form** lists the blocks, connections and groups in fields. **Drag and create** edits the diagram itself: drag a shape onto the diagram to add a block, drag one block onto another to connect them, or onto an empty area to create a connected block. A click selects a block or a group, whose fields appear in the editor, a double click goes to its text, and Delete removes it. Blocks are placed by the diagram layout, so they are not moved by hand.
+A flowchart is edited in two modes, chosen at the top of the editor. **Form** lists the blocks, connections and groups in fields. **Drag and create** edits the diagram itself: drag a shape onto the diagram to add a block, drag one block onto another to connect them, or onto an empty area to create a connected block. A click selects a block, a group or a connection, whose fields appear in the editor, and a double click goes to its text. With the diagram focused, Delete removes the selection, Ctrl + D duplicates the selected block, Ctrl + Z undoes, Ctrl + Y redoes (⌘ on macOS) and Esc clears the selection. Blocks are placed by the diagram layout, so they are not moved by hand.
 
 The diagram is drawn again as it changes, and the copy and download buttons use the edited version, so a diagram built in the page is saved as a ${T}.mmd${T} file ready for a route. Nothing is written to the site: the edit lives in the page until it is reloaded. Without ${T}editable${T}, the diagram is read-only.
 
@@ -245,13 +246,14 @@ ${T}${T}${T}json
 ${T}${T}${T}
 
 - **Direção**: de cima para baixo, da esquerda para a direita, de baixo para cima ou da direita para a esquerda.
-- **Blocos**: adicione, renomeie e remova blocos e escolha a forma: retângulo, retângulo arredondado, início ou fim, decisão, círculo, banco de dados, subprocesso, preparação e entrada ou saída.
-- **Conexões**: ligue dois blocos com seta, linha sem seta, seta pontilhada ou seta grossa, com um texto opcional.
+- **Blocos**: adicione, renomeie e remova blocos e escolha a forma: retângulo, retângulo arredondado, início ou fim, decisão, círculo, círculo duplo, banco de dados, subprocesso, preparação, entrada ou saída, trapézio e operação manual. Um bloco mantém as cores do tema ou recebe uma de seis cores, e **Duplicar** adiciona uma cópia dele.
+- **Conexões**: ligue dois blocos com seta, linha sem seta, seta pontilhada, seta grossa ou seta nas duas pontas, com um texto opcional; **Inverter a direção** troca as pontas.
 - **Grupos**: crie grupos com nome e coloque blocos neles.
 - **Código-fonte**: o texto Mermaid é sempre editável, em qualquer tipo de diagrama. O editor visual cobre fluxogramas feitos de blocos, conexões e grupos; para o restante, edite o código-fonte.
 - **Novo diagrama** começa um fluxograma com um bloco, e **Restaurar o original** volta ao diagrama publicado.
+- **Desfazer** e **Refazer** voltam e avançam pelas alterações; um texto digitado sem pausa é um único passo.
 
-Um fluxograma é editado em dois modos, escolhidos no topo do editor. **Formulário** lista os blocos, as conexões e os grupos em campos. **Arrastar e criar** edita o próprio diagrama: arraste uma forma para o diagrama para adicionar um bloco, arraste um bloco sobre outro para conectá-los, ou para uma área vazia para criar um bloco conectado. Um clique seleciona um bloco ou um grupo, cujos campos aparecem no editor, um clique duplo vai para o texto dele, e Delete o remove. Os blocos são posicionados pelo layout do diagrama, por isso não são movidos à mão.
+Um fluxograma é editado em dois modos, escolhidos no topo do editor. **Formulário** lista os blocos, as conexões e os grupos em campos. **Arrastar e criar** edita o próprio diagrama: arraste uma forma para o diagrama para adicionar um bloco, arraste um bloco sobre outro para conectá-los, ou para uma área vazia para criar um bloco conectado. Um clique seleciona um bloco, um grupo ou uma conexão, cujos campos aparecem no editor, e um clique duplo vai para o texto. Com o diagrama em foco, Delete remove a seleção, Ctrl + D duplica o bloco selecionado, Ctrl + Z desfaz, Ctrl + Y refaz (⌘ no macOS) e Esc limpa a seleção. Os blocos são posicionados pelo layout do diagrama, por isso não são movidos à mão.
 
 O diagrama é redesenhado a cada alteração, e os botões de copiar e baixar usam a versão editada: um diagrama criado na página é salvo como um arquivo ${T}.mmd${T} pronto para uma rota. Nada é gravado no site: a edição existe na página até ela ser recarregada. Sem ${T}editable${T}, o diagrama é somente leitura.
 
@@ -342,13 +344,14 @@ ${T}${T}${T}json
 ${T}${T}${T}
 
 - **Dirección**: de arriba abajo, de izquierda a derecha, de abajo arriba o de derecha a izquierda.
-- **Bloques**: añade, renombra y quita bloques y elige su forma: rectángulo, rectángulo redondeado, inicio o fin, decisión, círculo, base de datos, subproceso, preparación y entrada o salida.
-- **Conexiones**: une dos bloques con una flecha, una línea sin flecha, una flecha punteada o una flecha gruesa, con un texto opcional.
+- **Bloques**: añade, renombra y quita bloques y elige su forma: rectángulo, rectángulo redondeado, inicio o fin, decisión, círculo, círculo doble, base de datos, subproceso, preparación, entrada o salida, trapecio y operación manual. Un bloque mantiene los colores del tema o toma uno de seis colores, y **Duplicar** añade una copia.
+- **Conexiones**: une dos bloques con una flecha, una línea sin flecha, una flecha punteada, una flecha gruesa o una flecha en ambos extremos, con un texto opcional; **Invertir la dirección** intercambia sus extremos.
 - **Grupos**: crea grupos con nombre y coloca bloques en ellos.
 - **Código fuente**: el texto Mermaid siempre es editable, en cualquier tipo de diagrama. El editor visual cubre diagramas de flujo hechos de bloques, conexiones y grupos; para lo demás, edita el código fuente.
 - **Nuevo diagrama** empieza un diagrama de flujo con un bloque, y **Restaurar el original** vuelve al diagrama publicado.
+- **Deshacer** y **Rehacer** retroceden y avanzan por los cambios; un texto escrito sin pausa es un solo paso.
 
-Un diagrama de flujo se edita en dos modos, que se eligen en la parte superior del editor. **Formulario** lista los bloques, las conexiones y los grupos en campos. **Arrastrar y crear** edita el propio diagrama: arrastra una forma al diagrama para añadir un bloque, arrastra un bloque sobre otro para conectarlos, o a un área vacía para crear un bloque conectado. Un clic selecciona un bloque o un grupo, cuyos campos aparecen en el editor, un doble clic va a su texto, y Supr lo quita. Los bloques los coloca el diseño del diagrama, por eso no se mueven a mano.
+Un diagrama de flujo se edita en dos modos, que se eligen en la parte superior del editor. **Formulario** lista los bloques, las conexiones y los grupos en campos. **Arrastrar y crear** edita el propio diagrama: arrastra una forma al diagrama para añadir un bloque, arrastra un bloque sobre otro para conectarlos, o a un área vacía para crear un bloque conectado. Un clic selecciona un bloque, un grupo o una conexión, cuyos campos aparecen en el editor, y un doble clic va a su texto. Con el diagrama enfocado, Supr quita la selección, Ctrl + D duplica el bloque seleccionado, Ctrl + Z deshace, Ctrl + Y rehace (⌘ en macOS) y Esc limpia la selección. Los bloques los coloca el diseño del diagrama, por eso no se mueven a mano.
 
 El diagrama se dibuja de nuevo con cada cambio, y los botones de copiar y descargar usan la versión editada: un diagrama creado en la página se guarda como un archivo ${T}.mmd${T} listo para una ruta. Nada se escribe en el sitio: la edición vive en la página hasta que se recarga. Sin ${T}editable${T}, el diagrama es de solo lectura.
 

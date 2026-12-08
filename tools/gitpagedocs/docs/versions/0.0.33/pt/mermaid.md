@@ -130,13 +130,14 @@ Defina `editable` como `true` em uma rota de `routesMmd` para permitir que o lei
 ```
 
 - **Direção**: de cima para baixo, da esquerda para a direita, de baixo para cima ou da direita para a esquerda.
-- **Blocos**: adicione, renomeie e remova blocos e escolha a forma: retângulo, retângulo arredondado, início ou fim, decisão, círculo, banco de dados, subprocesso, preparação e entrada ou saída.
-- **Conexões**: ligue dois blocos com seta, linha sem seta, seta pontilhada ou seta grossa, com um texto opcional.
+- **Blocos**: adicione, renomeie e remova blocos e escolha a forma: retângulo, retângulo arredondado, início ou fim, decisão, círculo, círculo duplo, banco de dados, subprocesso, preparação, entrada ou saída, trapézio e operação manual. Um bloco mantém as cores do tema ou recebe uma de seis cores, e **Duplicar** adiciona uma cópia dele.
+- **Conexões**: ligue dois blocos com seta, linha sem seta, seta pontilhada, seta grossa ou seta nas duas pontas, com um texto opcional; **Inverter a direção** troca as pontas.
 - **Grupos**: crie grupos com nome e coloque blocos neles.
 - **Código-fonte**: o texto Mermaid é sempre editável, em qualquer tipo de diagrama. O editor visual cobre fluxogramas feitos de blocos, conexões e grupos; para o restante, edite o código-fonte.
 - **Novo diagrama** começa um fluxograma com um bloco, e **Restaurar o original** volta ao diagrama publicado.
+- **Desfazer** e **Refazer** voltam e avançam pelas alterações; um texto digitado sem pausa é um único passo.
 
-Um fluxograma é editado em dois modos, escolhidos no topo do editor. **Formulário** lista os blocos, as conexões e os grupos em campos. **Arrastar e criar** edita o próprio diagrama: arraste uma forma para o diagrama para adicionar um bloco, arraste um bloco sobre outro para conectá-los, ou para uma área vazia para criar um bloco conectado. Um clique seleciona um bloco ou um grupo, cujos campos aparecem no editor, um clique duplo vai para o texto dele, e Delete o remove. Os blocos são posicionados pelo layout do diagrama, por isso não são movidos à mão.
+Um fluxograma é editado em dois modos, escolhidos no topo do editor. **Formulário** lista os blocos, as conexões e os grupos em campos. **Arrastar e criar** edita o próprio diagrama: arraste uma forma para o diagrama para adicionar um bloco, arraste um bloco sobre outro para conectá-los, ou para uma área vazia para criar um bloco conectado. Um clique seleciona um bloco, um grupo ou uma conexão, cujos campos aparecem no editor, e um clique duplo vai para o texto. Com o diagrama em foco, Delete remove a seleção, Ctrl + D duplica o bloco selecionado, Ctrl + Z desfaz, Ctrl + Y refaz (⌘ no macOS) e Esc limpa a seleção. Os blocos são posicionados pelo layout do diagrama, por isso não são movidos à mão.
 
 O diagrama é redesenhado a cada alteração, e os botões de copiar e baixar usam a versão editada: um diagrama criado na página é salvo como um arquivo `.mmd` pronto para uma rota. Nada é gravado no site: a edição existe na página até ela ser recarregada. Sem `editable`, o diagrama é somente leitura.
 

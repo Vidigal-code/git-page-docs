@@ -1,16 +1,25 @@
-import { addNode, connectNodes, type FlowShape, type Flowchart } from "./mmd-flowchart";
-import { findNodeElements } from "./mmd-highlight";
+import { addNode, connectNodes, removeEdge, removeGroup, removeNode, type FlowShape, type Flowchart } from "./mmd-flowchart";
+import { EDGE_SEPARATOR, drawnDataId, findEdgeElements, findEdgeLabelElements, findNodeElements } from "./mmd-highlight";
 
-/** A part of the drawn flowchart the reader can pick: a block or a group. */
-export interface DiagramTarget {
+/** A block or a group of the drawn flowchart: what a drag can be dropped on. */
+export interface BlockTarget {
   kind: "node" | "group";
   id: string;
 }
 
+/** A connection of the drawn flowchart, by its place in the list of connections. */
+export interface EdgeTarget {
+  kind: "edge";
+  index: number;
+}
+
+/** A part of the drawn flowchart the reader can pick. */
+export type DiagramTarget = BlockTarget | EdgeTarget;
+
 /** What is being dragged: a block of the diagram or a shape of the palette. */
 export type DragOrigin = { kind: "node"; id: string } | { kind: "shape"; shape: FlowShape };
 
-/** Attribute marking the drawn elements of the selected block or group. */
+/** Attribute marking the drawn elements of what is selected. */
 export const SELECTED_ATTRIBUTE = "data-mmd-selected";
 /** Attribute marking the block or group a drag would be dropped on. */
 export const DROP_ATTRIBUTE = "data-mmd-drop";
@@ -19,17 +28,38 @@ export const DROP_ATTRIBUTE = "data-mmd-drop";
 const GROUP_SELECTOR = "g.cluster, g.node";
 
 function isGroupElement(element: Element, id: string): boolean {
-  return element.id === id || element.id.endsWith(`-${id}`) || element.getAttribute("data-id") === id;
+  return element.id === id || element.id.endsWith(`-${id}`) || drawnDataId(element) === id;
 }
 
 /** The drawn elements of a block or of a group. */
-export function findTargetElements(root: Element, target: DiagramTarget): Element[] {
+export function findTargetElements(root: Element, target: BlockTarget): Element[] {
   if (target.kind === "node") return findNodeElements(root, target.id);
   return Array.from(root.querySelectorAll(GROUP_SELECTOR)).filter((element) => isGroupElement(element, target.id));
 }
 
+/** The number the renderer gives to a connection that comes after `earlier` others between the same two blocks: 0, then 2, 3 and so on. */
+function linkNumber(earlier: number): number {
+  return earlier === 0 ? 0 : earlier + 1;
+}
+
+/** The drawn line and text of the connection at `index`; the renderer numbers the connections between the same two blocks. */
+function findEdgeTargetElements(root: Element, chart: Flowchart, index: number): Element[] {
+  const edge = chart.edges[index];
+  if (!edge) return [];
+  const earlier = chart.edges.slice(0, index).filter((item) => item.from === edge.from && item.to === edge.to).length;
+  const numbered = new RegExp(`[_-]${linkNumber(earlier)}$`);
+  const name = `${edge.from}${EDGE_SEPARATOR}${edge.to}`;
+  return [...findEdgeElements(root, name), ...findEdgeLabelElements(root, name)]
+    .filter((element) => numbered.test(element.id || drawnDataId(element)));
+}
+
+/** The drawn elements of a block, of a group or of a connection. */
+export function findSelectionElements(root: Element, chart: Flowchart, target: DiagramTarget): Element[] {
+  return target.kind === "edge" ? findEdgeTargetElements(root, chart, target.index) : findTargetElements(root, target);
+}
+
 /** The block or group of `chart` that `element` belongs to in the drawn diagram; blocks win over the group around them. */
-export function targetAt(root: Element, chart: Flowchart, element: Element | null): DiagramTarget | null {
+export function blockAt(root: Element, chart: Flowchart, element: Element | null): BlockTarget | null {
   if (!element || !root.contains(element)) return null;
   const node = chart.nodes.find((item) => findNodeElements(root, item.id).some((drawn) => drawn.contains(element)));
   if (node) return { kind: "node", id: node.id };
@@ -38,11 +68,25 @@ export function targetAt(root: Element, chart: Flowchart, element: Element | nul
   return group ? { kind: "group", id: group.id } : null;
 }
 
+/** What `element` belongs to in the drawn diagram: a block, a group or, outside both, a connection. */
+export function targetAt(root: Element, chart: Flowchart, element: Element | null): DiagramTarget | null {
+  const block = blockAt(root, chart, element);
+  if (block || !element || !root.contains(element)) return block;
+  const index = chart.edges.findIndex((_edge, position) => findEdgeTargetElements(root, chart, position).some((drawn) => drawn.contains(element)));
+  return index < 0 ? null : { kind: "edge", index };
+}
+
+/** The flowchart without the block, the group or the connection. */
+export function removeTarget(chart: Flowchart, target: DiagramTarget): Flowchart {
+  if (target.kind === "edge") return removeEdge(chart, target.index);
+  return target.kind === "node" ? removeNode(chart, target.id) : removeGroup(chart, target.id);
+}
+
 /** A drag that ended on the diagram. */
 export interface Drop {
   origin: DragOrigin;
   /** What it was dropped on; null for the empty area. */
-  target: DiagramTarget | null;
+  target: BlockTarget | null;
   /** Text of the block the drop may create. */
   label: string;
 }

@@ -10,7 +10,8 @@ export const LABEL_ATTRIBUTE = "data-mmd-label";
 
 /** Prefixes the renderer gives to the element ids of each diagram family. */
 const NODE_ID_PREFIXES = ["flowchart", "state", "classId", "entity"];
-const EDGE_SEPARATOR = "->";
+/** Between the two ends of a connection written as `from->to`. */
+export const EDGE_SEPARATOR = "->";
 
 function escapeRegExp(text: string): string {
   return text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
@@ -41,11 +42,16 @@ export function findEdgeElements(root: Element, edge: string): Element[] {
   return pattern ? elementsWithId(root, pattern) : [];
 }
 
+/** The name the renderer writes in `data-id`, on the drawn elements that carry one. */
+export function drawnDataId(element: Element): string {
+  return element instanceof HTMLElement || element instanceof SVGElement ? element.dataset.id ?? "" : "";
+}
+
 /** The rendered text of the connection written as `from->to`, which names its connection in `data-id`. */
 export function findEdgeLabelElements(root: Element, edge: string): Element[] {
   const pattern = edgeIdPattern(edge);
   if (!pattern) return [];
-  return Array.from(root.querySelectorAll("[data-id]")).filter((element) => !element.id && pattern.test(element.getAttribute("data-id") ?? ""));
+  return Array.from(root.querySelectorAll("[data-id]")).filter((element) => !element.id && pattern.test(drawnDataId(element)));
 }
 
 /** The blocks a step names: where the walk is once the step is shown. */

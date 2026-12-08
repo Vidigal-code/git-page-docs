@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { applyDrop, findTargetElements, targetAt } from "@/widgets/docs-shell/model/mmd-drag-edit";
+import { applyDrop, blockAt, findSelectionElements, findTargetElements, removeTarget, targetAt } from "@/widgets/docs-shell/model/mmd-drag-edit";
 import { parseFlowchart, serializeFlowchart, type Flowchart } from "@/widgets/docs-shell/model/mmd-flowchart";
 
 const SOURCE = 'flowchart LR\n  subgraph api["API"]\n    check["Check"]\n  end\n  form["Form"]\n  form --> check\n';
@@ -41,10 +41,32 @@ describe("targetAt", () => {
     expect(findTargetElements(svg, { kind: "group", id: "empty" }).map((element) => element.id)).toEqual(["mmd-diagram-1-empty"]);
   });
 
-  it("finds nothing on a connection, on the empty area or outside the diagram", () => {
+  it("names the connection under its line or under its text, which is not a block", () => {
+    const svg = diagram();
+    svg.insertAdjacentHTML("beforeend", '<g class="edgeLabel"><g class="label" data-id="L_form_check_0"><text>go</text></g></g>');
+
+    expect(targetAt(svg, chart(), svg.querySelector("path"))).toEqual({ kind: "edge", index: 0 });
+    expect(targetAt(svg, chart(), svg.querySelector(".edgeLabel text"))).toEqual({ kind: "edge", index: 0 });
+    expect(blockAt(svg, chart(), svg.querySelector("path"))).toBeNull();
+  });
+
+  it("tells apart the connections drawn between the same two blocks, numbered 0, 2, 3 by the renderer", () => {
+    const svg = diagram();
+    svg.insertAdjacentHTML("beforeend", '<path class="flowchart-link" id="L_form_check_2"></path><path class="flowchart-link" id="L_form_check_3"></path>');
+    const again = { from: "form", to: "check", line: "dotted" as const };
+    const twice = { ...chart(), edges: [...chart().edges, again, again] };
+
+    expect(targetAt(svg, twice, svg.querySelector("#L_form_check_0"))).toEqual({ kind: "edge", index: 0 });
+    expect(targetAt(svg, twice, svg.querySelector("#L_form_check_2"))).toEqual({ kind: "edge", index: 1 });
+    expect(targetAt(svg, twice, svg.querySelector("#L_form_check_3"))).toEqual({ kind: "edge", index: 2 });
+    expect(findSelectionElements(svg, twice, { kind: "edge", index: 1 }).map((element) => element.id)).toEqual(["L_form_check_2"]);
+    expect(findSelectionElements(svg, twice, { kind: "edge", index: 5 })).toEqual([]);
+    expect(findSelectionElements(svg, twice, { kind: "node", id: "form" }).map((element) => element.id)).toEqual(["mmd-diagram-1-flowchart-form-1"]);
+  });
+
+  it("finds nothing on the empty area or outside the diagram", () => {
     const svg = diagram();
 
-    expect(targetAt(svg, chart(), svg.querySelector("path"))).toBeNull();
     expect(targetAt(svg, chart(), svg)).toBeNull();
     expect(targetAt(svg, chart(), document.body)).toBeNull();
     expect(targetAt(svg, chart(), null)).toBeNull();
@@ -104,5 +126,15 @@ describe("applyDrop", () => {
 
     expect(drop?.chart.nodes.at(-1)).toEqual({ id: "step3", label: "New block", shape: "stadium", group: "api" });
     expect(drop?.chart.edges.at(-1)).toEqual({ from: "check", to: "step3", line: "arrow" });
+  });
+});
+
+describe("removeTarget", () => {
+  it("removes the selected block, group or connection", () => {
+    expect(removeTarget(chart(), { kind: "node", id: "check" }).nodes.map((node) => node.id)).toEqual(["form"]);
+    expect(removeTarget(chart(), { kind: "group", id: "api" }).groups).toEqual([]);
+    const unconnected = removeTarget(chart(), { kind: "edge", index: 0 });
+    expect(unconnected.edges).toEqual([]);
+    expect(unconnected.nodes).toHaveLength(2);
   });
 });

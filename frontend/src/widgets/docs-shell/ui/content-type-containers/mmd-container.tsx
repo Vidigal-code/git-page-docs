@@ -12,10 +12,12 @@ import { FiZoomIn } from "@react-icons/all-files/fi/FiZoomIn";
 import { FiZoomOut } from "@react-icons/all-files/fi/FiZoomOut";
 import type { LanguageCode, MermaidDocument, SiteConfig } from "@/entities/docs";
 import { copyText, downloadTextFile } from "@/shared/lib/text-file-actions";
+import { editShortcutFor, type EditShortcut } from "../../model/mmd-edit-shortcuts";
 import { resolveMmdLabels, type MmdLabels } from "../../model/mmd-labels";
 import { usePanZoom } from "../../model/mmd-pan-zoom";
 import { useMmdDiagram } from "../../model/use-mmd-diagram";
 import { useMmdDragEdit } from "../../model/use-mmd-drag-edit";
+import { useMmdHistory } from "../../model/use-mmd-history";
 import type { RouteContainerFrameProps } from "./container-wrapper-props";
 import { resolveContentHeaderText } from "./content-header-text";
 import { MmdEditor, type MmdEditorMode } from "./mmd-editor";
@@ -29,8 +31,6 @@ const COPY_FEEDBACK_MS = 2000;
 const DRAW_DELAY_MS = 300;
 const SOURCE_MIME_TYPE = "text/vnd.mermaid;charset=utf-8";
 const SVG_MIME_TYPE = "image/svg+xml;charset=utf-8";
-/** Keys that remove what is selected on the diagram while it is being edited. */
-const REMOVE_KEYS: ReadonlySet<string> = new Set(["Delete", "Backspace"]);
 
 interface MmdContainerProps extends RouteContainerFrameProps {
   document: MermaidDocument | undefined;
@@ -90,7 +90,8 @@ function useSettledValue<T>(value: T, delayMs: number): T {
 
 function MmdDiagram({ document, title, labels, isDarkMode, themeKey, editable, frameActions }: Readonly<MmdDiagramProps>) {
   /** What the reader sees and downloads: the published diagram until it is edited. */
-  const [source, setSource] = useState(document.source);
+  const history = useMmdHistory(document.source);
+  const { source, change: setSource } = history;
   const [editing, setEditing] = useState(false);
   const [editorMode, setEditorMode] = useState<MmdEditorMode>("form");
   const diagram = useMmdDiagram(useSettledValue(source, DRAW_DELAY_MS), { isDarkMode, themeKey });
@@ -122,8 +123,33 @@ function MmdDiagram({ document, title, labels, isDarkMode, themeKey, editable, f
     if (diagram.svg) downloadTextFile(new XMLSerializer().serializeToString(diagram.svg), { name: svgFileName, mimeType: SVG_MIME_TYPE });
   };
 
+  const clearSelection = () => {
+    if (!drag.selection) return false;
+    drag.select(null);
+    return true;
+  };
+  /** What each shortcut does; true when the key was used, so it is kept from the viewport and from the page. */
+  const shortcuts: Readonly<Record<EditShortcut, () => boolean>> = {
+    undo: () => {
+      history.undo();
+      return true;
+    },
+    redo: () => {
+      history.redo();
+      return true;
+    },
+    // Kept from the browser, which has a command of its own on these keys, even with nothing to duplicate.
+    duplicate: () => {
+      if (dragEditing) drag.duplicateSelection();
+      return true;
+    },
+    remove: () => dragEditing && drag.removeSelection(),
+    deselect: () => dragEditing && clearSelection(),
+  };
+
   const onViewportKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (dragEditing && REMOVE_KEYS.has(event.key) && drag.removeSelection()) {
+    const shortcut = editing ? editShortcutFor(event) : undefined;
+    if (shortcut && shortcuts[shortcut]()) {
       event.preventDefault();
       return;
     }
@@ -146,7 +172,7 @@ function MmdDiagram({ document, title, labels, isDarkMode, themeKey, editable, f
       <output className={shellStyles.visuallyHidden} aria-live="polite">{copyFeedback.state === "idle" ? "" : copyLabel}</output>
     </div>
     </div>
-    {editing && <MmdEditor source={source} original={document.source} labels={labels} mode={editorMode} onModeChange={setEditorMode} drag={drag} onChange={setSource} />}
+    {editing && <MmdEditor history={history} original={document.source} labels={labels} mode={editorMode} onModeChange={setEditorMode} drag={drag} />}
     {scenario && <MmdScenarioControls
       key={scenario.id}
       scenarios={document.scenarios}
