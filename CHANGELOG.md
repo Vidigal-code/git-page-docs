@@ -3,6 +3,11 @@
 All notable changes to Git Page Docs are documented here. Versions follow semver and count from the
 0.0.1 baseline below.
 
+## 0.0.45 - 2026-12-08 - Full paths for the layouts folder on Linux and macOS
+
+- CLI: a full path given in `--layouts-dir` on Linux and macOS is read as the folder it names inside the project, and the project folder itself or a folder outside it is refused, as on Windows. Before, the path lost its first slash and a folder with the whole path was created inside the project.
+- Update packages and documentation to 0.0.45 while preserving earlier documentation versions.
+
 ## 0.0.44 - 2026-12-08 - The published command line starts again
 
 - CLI: the published package includes its `settings` folder. Since 0.0.38 it was left out, so the installed command stopped at start with `Cannot find module '../../settings/project-settings-store'`; running from the source repository was not affected. A test now checks that every file the package's sources import is among the published files.

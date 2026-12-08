@@ -334,6 +334,18 @@
     },
     "versions": [
       {
+        "id": "0.0.45",
+        "projectLink": "https://github.com/Vidigal-code/git-page-docs",
+        "path": "gitpagedocs/docs/versions/0.0.45/config.json",
+        "previewProject": "",
+        "updateDate": "",
+        "branch": "",
+        "release": "",
+        "commit": "",
+        "sourceViewer": true,
+        "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main"
+      },
+      {
         "id": "0.0.44",
         "projectLink": "https://github.com/Vidigal-code/git-page-docs",
         "path": "gitpagedocs/docs/versions/0.0.44/config.json",
