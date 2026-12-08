@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { FiFilePlus } from "@react-icons/all-files/fi/FiFilePlus";
 import { FiPlus } from "@react-icons/all-files/fi/FiPlus";
 import { FiRotateCcw } from "@react-icons/all-files/fi/FiRotateCcw";
-import { NativeSelect } from "@/shared/ui/native-select/native-select";
+import { ModalSelect } from "@/shared/ui/modal-select";
 import {
   FLOW_DIRECTIONS,
   addEdge,
@@ -115,9 +115,8 @@ export function MmdEditor({ source, original, labels, mode, onModeChange, drag, 
         {chart && <ModeSwitch mode={mode} labels={labels} onModeChange={onModeChange} />}
         {chart && <label className={styles.direction}>
           <span>{labels.direction}</span>
-          <NativeSelect value={chart.direction} onChange={(event) => update({ ...chart, direction: event.target.value as FlowDirection })}>
-            {FLOW_DIRECTIONS.map((direction) => <option key={direction} value={direction}>{labels[DIRECTION_LABELS[direction]]}</option>)}
-          </NativeSelect>
+          <ModalSelect label={labels.direction} closeLabel={labels.close} value={chart.direction} onValueChange={(direction) => update({ ...chart, direction: direction as FlowDirection })}
+            options={FLOW_DIRECTIONS.map((direction) => ({ id: direction, label: labels[DIRECTION_LABELS[direction]] }))} />
         </label>}
         <span className={styles.barActions}>
           <button type="button" className={styles.textButton} onClick={() => onChange(newDiagramSource(labels))}><FiFilePlus aria-hidden />{labels.newDiagram}</button>

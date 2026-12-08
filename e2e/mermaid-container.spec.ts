@@ -1,6 +1,8 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const PLAIN_ROUTE = 70;
+/** Width, in rem, up to which the container stacks its controls. */
+const NARROW_CONTAINER_REM = 32;
 const SCENARIO_ROUTES = [
   { id: 71, format: "JSON", scenarios: ["Order paid", "Payment declined", "Out of stock"] },
   { id: 72, format: "JavaScript", scenarios: ["Everything passes", "Tests fail", "Health check fails"] },
@@ -203,7 +205,7 @@ for (const width of [390, 1280]) {
 }
 
 for (const routeId of [70, 71, 72, 73]) {
-  test(`diagram ${routeId} stays inside its container, with every toolbar button on one row`, async ({ page }) => {
+  test(`diagram ${routeId} stays inside its container, with its toolbar on one row or stacked in a narrow one`, async ({ page }) => {
     const { main, viewport } = await openDiagram(page, routeId);
     const box = await viewport.evaluate((element) => {
       const parent = element.parentElement as HTMLElement;
@@ -217,17 +219,27 @@ for (const routeId of [70, 71, 72, 73]) {
     expect(box.overflow).toBe("auto");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 
-    // Edit, source, copy, downloads, open on its own and fullscreen: side by side, none over another.
+    // Edit, source, copy, downloads, open on its own and fullscreen: none over another.
     const toolbar = main.getByTestId("mmd-toolbar");
     const boxes = await toolbar.locator("button, a").evaluateAll((elements) => elements.map((element) => {
-      const { top, left, right, height } = element.getBoundingClientRect();
-      return { top, left, right, height };
+      const { top, bottom, left, right, width } = element.getBoundingClientRect();
+      return { top, bottom, left, right, width };
     }));
     expect(boxes).toHaveLength(7);
-    for (const item of boxes) expect(Math.abs(item.top - boxes[0].top)).toBeLessThanOrEqual(1);
-    for (let index = 1; index < boxes.length; index += 1) expect(boxes[index].left).toBeGreaterThanOrEqual(boxes[index - 1].right);
-    // One group on one side, with nothing drawn around the row.
-    for (let index = 1; index < boxes.length; index += 1) expect(boxes[index].left - boxes[index - 1].right).toBeLessThan(80);
+    const row = await toolbar.evaluate((element, narrowRem) => {
+      const { width } = element.getBoundingClientRect();
+      return { width, narrow: width <= narrowRem * Number.parseFloat(getComputedStyle(document.documentElement).fontSize) };
+    }, NARROW_CONTAINER_REM);
+    if (row.narrow) {
+      // A narrow container: every button as wide as the row, one below the other.
+      for (const item of boxes) expect(item.width).toBeGreaterThan(row.width - 12);
+      for (let index = 1; index < boxes.length; index += 1) expect(boxes[index].top).toBeGreaterThanOrEqual(boxes[index - 1].bottom);
+    } else {
+      // Side by side: one group on one side, with nothing drawn around the row.
+      for (const item of boxes) expect(Math.abs(item.top - boxes[0].top)).toBeLessThanOrEqual(1);
+      for (let index = 1; index < boxes.length; index += 1) expect(boxes[index].left).toBeGreaterThanOrEqual(boxes[index - 1].right);
+      for (let index = 1; index < boxes.length; index += 1) expect(boxes[index].left - boxes[index - 1].right).toBeLessThan(80);
+    }
     expect(await toolbar.evaluate((element) => getComputedStyle(element).borderTopWidth)).toBe("0px");
     await expect(toolbar.getByTestId("standalone-link")).toHaveCount(1);
 
@@ -247,6 +259,56 @@ for (const routeId of [70, 71, 72, 73]) {
     expect(inside).toEqual({ contained: true, aligned: true });
   });
 }
+
+test("on a phone every button takes the row with its name and a select opens in a dialog at the center", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  const { main } = await openDiagram(page, 73);
+  const scenario = main.getByRole("region", { name: "Scenario" });
+
+  // Toolbar and player: one button below the other, as wide as its row, with its name written on it.
+  for (const group of [main.getByTestId("mmd-toolbar"), scenario]) {
+    const buttons = await group.locator("button:not([aria-hidden]), a").evaluateAll((elements) => elements.map((element) => {
+      const { top, bottom, width } = element.getBoundingClientRect();
+      const name = getComputedStyle(element, "::after").content;
+      return { top, bottom, width, named: name === JSON.stringify(element.getAttribute("aria-label")), row: (element.parentElement as HTMLElement).getBoundingClientRect().width };
+    }));
+    expect(buttons.length).toBeGreaterThanOrEqual(4);
+    for (const button of buttons) {
+      expect(button.named).toBe(true);
+      expect(button.width).toBeGreaterThan(button.row - 12);
+    }
+    for (let index = 1; index < buttons.length; index += 1) expect(buttons[index].top).toBeGreaterThanOrEqual(buttons[index - 1].bottom);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+
+  // A press on a select opens its options in a dialog at the center of the screen.
+  const picker = scenario.getByRole("combobox").first();
+  const box = await picker.boundingBox();
+  if (!box) throw new Error("the scenario picker must be on screen");
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  const dialog = page.getByRole("dialog", { name: "Scenario", exact: true });
+  await expect(dialog).toBeVisible();
+  const offCenter = await dialog.evaluate((element) => {
+    const { left, right, top, bottom } = element.getBoundingClientRect();
+    return { x: Math.abs((left + right) / 2 - window.innerWidth / 2), y: Math.abs((top + bottom) / 2 - window.innerHeight / 2) };
+  });
+  expect(offCenter.x).toBeLessThanOrEqual(2);
+  expect(offCenter.y).toBeLessThanOrEqual(2);
+  // Drawn in the colors of the active layout.
+  const surfaces = await dialog.evaluate((element) => {
+    const probe = document.createElement("span");
+    probe.style.backgroundColor = "var(--card-background)";
+    (document.querySelector('[data-testid="mmd-toolbar"]') as Element).append(probe);
+    const themed = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return { dialog: getComputedStyle(element).backgroundColor, themed };
+  });
+  expect(surfaces.dialog).toBe(surfaces.themed);
+  await dialog.getByRole("button", { name: "Wrong password", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(scenario.getByRole("combobox").first()).toHaveValue(/.+/);
+  await expect(scenario.getByText("Failure", { exact: true })).toBeAttached();
+});
 
 test("a diagram written in a Markdown page is drawn inside the page width", async ({ page }) => {
   await page.goto("/?menu=en&id=45");
@@ -415,6 +477,11 @@ test("a diagram is built by dragging on it", async ({ page, isMobile }) => {
   await editor.getByRole("button", { name: "Add group", exact: true }).click();
   await expect(main.getByTestId("mmd-selection")).toContainText("Selected group");
   await expect(viewport.locator("svg")).toContainText("New group");
+  // A group without blocks is picked on the diagram too.
+  await nodes.filter({ hasText: "Review" }).click();
+  await expect(main.getByTestId("mmd-selection")).toContainText("Selected block");
+  await viewport.locator("svg").getByText("New group", { exact: true }).click();
+  await expect(main.getByTestId("mmd-selection")).toContainText("Selected group");
   await nodes.filter({ hasText: "Review" }).click();
   await editor.getByRole("combobox", { name: "Group: step2", exact: true }).selectOption("group1");
   const cluster = viewport.locator("g.cluster");

@@ -15,7 +15,8 @@ export const SELECTED_ATTRIBUTE = "data-mmd-selected";
 /** Attribute marking the block or group a drag would be dropped on. */
 export const DROP_ATTRIBUTE = "data-mmd-drop";
 
-const CLUSTER_SELECTOR = "g.cluster";
+/** How a group is drawn: as a frame around its blocks, or as a block of its own while it has none. */
+const GROUP_SELECTOR = "g.cluster, g.node";
 
 function isGroupElement(element: Element, id: string): boolean {
   return element.id === id || element.id.endsWith(`-${id}`) || element.getAttribute("data-id") === id;
@@ -24,7 +25,7 @@ function isGroupElement(element: Element, id: string): boolean {
 /** The drawn elements of a block or of a group. */
 export function findTargetElements(root: Element, target: DiagramTarget): Element[] {
   if (target.kind === "node") return findNodeElements(root, target.id);
-  return Array.from(root.querySelectorAll(CLUSTER_SELECTOR)).filter((element) => isGroupElement(element, target.id));
+  return Array.from(root.querySelectorAll(GROUP_SELECTOR)).filter((element) => isGroupElement(element, target.id));
 }
 
 /** The block or group of `chart` that `element` belongs to in the drawn diagram; blocks win over the group around them. */
@@ -32,8 +33,8 @@ export function targetAt(root: Element, chart: Flowchart, element: Element | nul
   if (!element || !root.contains(element)) return null;
   const node = chart.nodes.find((item) => findNodeElements(root, item.id).some((drawn) => drawn.contains(element)));
   if (node) return { kind: "node", id: node.id };
-  const cluster = element.closest(CLUSTER_SELECTOR);
-  const group = cluster && chart.groups.find((item) => isGroupElement(cluster, item.id));
+  const drawn = element.closest(GROUP_SELECTOR);
+  const group = drawn && chart.groups.find((item) => isGroupElement(drawn, item.id));
   return group ? { kind: "group", id: group.id } : null;
 }
 
@@ -60,7 +61,8 @@ export interface DropResult {
  */
 export function applyDrop(chart: Flowchart, { origin, target, label }: Drop): DropResult | null {
   if (origin.kind === "node" && target?.kind === "node") {
-    return origin.id === target.id ? null : { chart: connectNodes(chart, origin.id, target.id) };
+    const connected = origin.id === target.id ? chart : connectNodes(chart, origin.id, target.id);
+    return connected === chart ? null : { chart: connected };
   }
   const anchor = origin.kind === "node" ? origin.id : undefined;
   const from = anchor ?? (target?.kind === "node" ? target.id : undefined);

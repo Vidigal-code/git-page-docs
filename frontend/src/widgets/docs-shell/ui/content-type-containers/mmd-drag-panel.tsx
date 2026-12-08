@@ -25,7 +25,7 @@ function Palette({ chart, labels, update, drag }: DragPanelProps) {
           const name = labels[SHAPE_LABELS[shape]];
           return (
             <button key={shape} type="button" className={styles.textButton} data-shape={shape}
-              onClick={() => drag.addShape(shape)}
+              onClick={(event) => drag.addShape(shape, event.detail > 0)}
               onPointerDown={(event) => {
                 if (event.button === 0) drag.startShapeDrag(shape, name, { x: event.clientX, y: event.clientY });
               }}>

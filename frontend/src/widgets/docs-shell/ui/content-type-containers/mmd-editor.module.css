@@ -271,7 +271,7 @@
   }
 }
 
-/* Narrow containers: one control per line, with the remove button beside the last one; buttons of the bar share the row evenly. */
+/* Narrow containers: one control per line, with the remove button beside the last one. */
 @container (max-width: 26rem) {
   .row:is([data-row="block"], [data-row="connection"]) {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -282,19 +282,33 @@
     grid-column: 1 / -1;
   }
 
-  .barActions {
-    flex: 1 1 100%;
+}
+
+/* Narrow containers: the bar is a column, and every button takes the whole row, one below the other. */
+@container (max-width: 32rem) {
+  .bar,
+  .modes,
+  .barActions,
+  .palette {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
   }
 
-  .barActions > .textButton {
-    flex: 1 1 0;
-    min-width: 0;
-    padding: 0 0.5rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .barActions {
+    margin-inline-start: 0;
   }
 
   .direction {
+    flex: 0 0 auto;
     max-width: none;
+  }
+
+  .textButton {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }

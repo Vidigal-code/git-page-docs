@@ -32,6 +32,15 @@ describe("targetAt", () => {
     expect(targetAt(svg, chart(), svg.querySelector("#api rect"))).toEqual({ kind: "group", id: "api" });
   });
 
+  it("names a group without blocks, which is drawn as a block", () => {
+    const svg = diagram();
+    svg.insertAdjacentHTML("beforeend", '<g class="node" id="mmd-diagram-1-empty"><rect></rect><text>Empty</text></g>');
+    const withEmpty = { ...chart(), groups: [...chart().groups, { id: "empty", title: "Empty" }] };
+
+    expect(targetAt(svg, withEmpty, svg.querySelector("#mmd-diagram-1-empty rect"))).toEqual({ kind: "group", id: "empty" });
+    expect(findTargetElements(svg, { kind: "group", id: "empty" }).map((element) => element.id)).toEqual(["mmd-diagram-1-empty"]);
+  });
+
   it("finds nothing on a connection, on the empty area or outside the diagram", () => {
     const svg = diagram();
 
@@ -58,6 +67,10 @@ describe("applyDrop", () => {
 
     expect(drop?.created).toBeUndefined();
     expect(serializeFlowchart(drop?.chart as Flowchart)).toBe(`${SOURCE}  check --> form\n`);
+  });
+
+  it("does nothing when a block is dropped on one it is already connected to", () => {
+    expect(applyDrop(chart(), { origin: { kind: "node", id: "form" }, target: { kind: "node", id: "check" }, label: "New block" })).toBeNull();
   });
 
   it("does nothing when a block is dropped on itself", () => {

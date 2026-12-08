@@ -19,7 +19,6 @@ interface DragEditOptions {
   source: string;
   /** The drawn diagram. */
   svg: SVGSVGElement | null;
-  canvasRef: RefObject<HTMLDivElement | null>;
   viewportRef: RefObject<HTMLDivElement | null>;
   /** Text of a block created by a drop. */
   newBlockLabel: string;
@@ -37,8 +36,8 @@ export interface MmdDragEdit {
   ghostRef: RefObject<HTMLDivElement | null>;
   /** Starts dragging a shape of the palette towards the diagram. */
   startShapeDrag: (shape: FlowShape, name: string, start: Point) => void;
-  /** Adds a block of the shape outside any group. */
-  addShape: (shape: FlowShape) => void;
+  /** Adds a block of the shape outside any group; a click of the pointer that ends a drag adds nothing. */
+  addShape: (shape: FlowShape, byPointer: boolean) => void;
   /** Removes the selected block or group; false when nothing is selected. */
   removeSelection: () => boolean;
 }
@@ -80,7 +79,7 @@ function selectionExists(chart: Flowchart | null, selection: DiagramSelection | 
  * selects the block or the group under it.
  */
 export function useMmdDragEdit(options: DragEditOptions): MmdDragEdit {
-  const { active, source, svg, canvasRef, viewportRef } = options;
+  const { active, source, svg, viewportRef } = options;
   const chart = useMemo(() => parseFlowchart(source), [source]);
   const [picked, setPicked] = useState<DiagramSelection | null>(null);
   const selection = selectionExists(chart, picked) ? picked : null;
@@ -88,8 +87,8 @@ export function useMmdDragEdit(options: DragEditOptions): MmdDragEdit {
   const ghostRef = useRef<HTMLDivElement | null>(null);
   /** Ends the drag in progress without dropping. */
   const cancelDrag = useRef<(() => void) | null>(null);
-  /** A drag has just ended: the click that follows it selects nothing. */
-  const dragEnded = useRef(false);
+  /** The last press became a drag: the click that follows it selects and adds nothing. */
+  const dragged = useRef(false);
   /** What the handlers read: always the values of the last render. */
   const latest = useRef({ ...options, chart });
   useEffect(() => {
@@ -103,6 +102,7 @@ export function useMmdDragEdit(options: DragEditOptions): MmdDragEdit {
 
   const beginDrag = useCallback((origin: DragOrigin, start: Point, ghostText?: string) => {
     cancelDrag.current?.();
+    dragged.current = false;
     let moved = false;
 
     const targetUnder = (event: PointerEvent): { inside: boolean; target: DiagramTarget | null } => {
@@ -150,6 +150,7 @@ export function useMmdDragEdit(options: DragEditOptions): MmdDragEdit {
       // Not "below the threshold": a pointer without coordinates never starts a drag.
       if (!moved && !(distance(start, pointOf(event)) >= DRAG_THRESHOLD_PX)) return;
       moved = true;
+      dragged.current = true;
       mark(latest.current.svg, targetUnder(event).target, DROP_ATTRIBUTE);
       drawConnector(event);
       drawGhost(event);
@@ -161,7 +162,6 @@ export function useMmdDragEdit(options: DragEditOptions): MmdDragEdit {
         if (origin.kind === "node") setPicked({ kind: "node", id: origin.id });
         return;
       }
-      dragEnded.current = true;
       const { inside, target } = targetUnder(event);
       const current = latest.current;
       const drop = inside && current.chart ? applyDrop(current.chart, { origin, target, label: current.newBlockLabel }) : null;
@@ -181,9 +181,8 @@ export function useMmdDragEdit(options: DragEditOptions): MmdDragEdit {
 
   // Presses on the drawing: a block starts a drag before the viewport would pan; anything else is left to the viewport.
   useEffect(() => {
-    const canvas = canvasRef.current;
     const viewport = viewportRef.current;
-    if (!active || !canvas || !viewport) return undefined;
+    if (!active || !viewport) return undefined;
     let press: Point | null = null;
     /** The press began on a block: its drag selects or drops, and the click that follows adds nothing. */
     let pressedBlock = false;
@@ -195,7 +194,7 @@ export function useMmdDragEdit(options: DragEditOptions): MmdDragEdit {
 
     const onPointerDown = (event: PointerEvent) => {
       if (event.button !== 0) return;
-      dragEnded.current = false;
+      dragged.current = false;
       press = pointOf(event);
       const target = targetOf(event);
       pressedBlock = target?.kind === "node";
@@ -208,7 +207,7 @@ export function useMmdDragEdit(options: DragEditOptions): MmdDragEdit {
 
     const onClick = (event: MouseEvent) => {
       const panned = press !== null && distance(press, pointOf(event)) >= DRAG_THRESHOLD_PX;
-      if (pressedBlock || dragEnded.current || panned) return;
+      if (pressedBlock || dragged.current || panned) return;
       setPicked(targetOf(event));
     };
 
@@ -218,16 +217,16 @@ export function useMmdDragEdit(options: DragEditOptions): MmdDragEdit {
     };
 
     // The viewport captures the pointer to pan, so the clicks that follow are sent to it, not to the drawing.
-    canvas.addEventListener("pointerdown", onPointerDown);
+    viewport.addEventListener("pointerdown", onPointerDown);
     viewport.addEventListener("click", onClick);
     viewport.addEventListener("dblclick", onDoubleClick);
     return () => {
-      canvas.removeEventListener("pointerdown", onPointerDown);
+      viewport.removeEventListener("pointerdown", onPointerDown);
       viewport.removeEventListener("click", onClick);
       viewport.removeEventListener("dblclick", onDoubleClick);
       cancelDrag.current?.();
     };
-  }, [active, canvasRef, viewportRef, beginDrag]);
+  }, [active, viewportRef, beginDrag]);
 
   // The selection is marked on every new drawing, and only while the diagram is being edited.
   useEffect(() => {
@@ -241,7 +240,8 @@ export function useMmdDragEdit(options: DragEditOptions): MmdDragEdit {
     connectorRef,
     ghostRef,
     startShapeDrag: (shape, name, start) => beginDrag({ kind: "shape", shape }, start, name),
-    addShape: (shape) => {
+    addShape: (shape, byPointer) => {
+      if (byPointer && dragged.current) return;
       const drop = chart && applyDrop(chart, { origin: { kind: "shape", shape }, target: null, label: options.newBlockLabel });
       if (drop) publish(drop.chart, drop.created);
     },

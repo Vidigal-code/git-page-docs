@@ -2,7 +2,7 @@
 
 import type { Ref } from "react";
 import { FiTrash2 } from "@react-icons/all-files/fi/FiTrash2";
-import { NativeSelect } from "@/shared/ui/native-select/native-select";
+import { ModalSelect } from "@/shared/ui/modal-select";
 import {
   FLOW_LINES,
   FLOW_SHAPES,
@@ -57,15 +57,12 @@ export function BlockFields({ chart, labels, update, node, textRef }: Readonly<F
   return <>
     <input ref={textRef} className={styles.input} type="text" value={node.label} aria-label={`${labels.text}: ${node.id}`}
       onChange={(event) => update(updateNode(chart, node.id, { label: event.target.value }))} />
-    <NativeSelect value={node.shape} aria-label={`${labels.shape}: ${node.id}`}
-      onChange={(event) => update(updateNode(chart, node.id, { shape: event.target.value as FlowShape }))}>
-      {FLOW_SHAPES.map((shape) => <option key={shape} value={shape}>{labels[SHAPE_LABELS[shape]]}</option>)}
-    </NativeSelect>
-    <NativeSelect value={node.group ?? ""} aria-label={`${labels.group}: ${node.id}`} disabled={chart.groups.length === 0}
-      onChange={(event) => update(updateNode(chart, node.id, { group: event.target.value || undefined }))}>
-      <option value="">{labels.noGroup}</option>
-      {chart.groups.map((group) => <option key={group.id} value={group.id}>{group.title}</option>)}
-    </NativeSelect>
+    <ModalSelect label={`${labels.shape}: ${node.id}`} closeLabel={labels.close} value={node.shape}
+      onValueChange={(shape) => update(updateNode(chart, node.id, { shape: shape as FlowShape }))}
+      options={FLOW_SHAPES.map((shape) => ({ id: shape, label: labels[SHAPE_LABELS[shape]] }))} />
+    <ModalSelect label={`${labels.group}: ${node.id}`} closeLabel={labels.close} value={node.group ?? ""} disabled={chart.groups.length === 0}
+      onValueChange={(group) => update(updateNode(chart, node.id, { group: group || undefined }))}
+      options={[{ id: "", label: labels.noGroup }, ...chart.groups.map((group) => ({ id: group.id, label: group.title }))]} />
     <RemoveButton label={`${labels.remove}: ${node.label || node.id}`} onClick={() => update(removeNode(chart, node.id))} />
   </>;
 }
@@ -75,13 +72,12 @@ export function ConnectionFields({ chart, labels, update, index }: Readonly<Flow
   const edge = chart.edges[index];
   // Connections have no id of their own: their place in the list names them.
   const name = `${index + 1}`;
-  const nodeOptions = chart.nodes.map((node) => <option key={node.id} value={node.id}>{node.label || node.id}</option>);
+  const nodeOptions = chart.nodes.map((node) => ({ id: node.id, label: node.label || node.id }));
   return <>
-    <NativeSelect value={edge.from} aria-label={`${labels.from}: ${name}`} onChange={(event) => update(updateEdge(chart, index, { from: event.target.value }))}>{nodeOptions}</NativeSelect>
-    <NativeSelect value={edge.to} aria-label={`${labels.to}: ${name}`} onChange={(event) => update(updateEdge(chart, index, { to: event.target.value }))}>{nodeOptions}</NativeSelect>
-    <NativeSelect value={edge.line} aria-label={`${labels.line}: ${name}`} onChange={(event) => update(updateEdge(chart, index, { line: event.target.value as FlowLine }))}>
-      {FLOW_LINES.map((line) => <option key={line} value={line}>{labels[LINE_LABELS[line]]}</option>)}
-    </NativeSelect>
+    <ModalSelect label={`${labels.from}: ${name}`} closeLabel={labels.close} value={edge.from} options={nodeOptions} onValueChange={(from) => update(updateEdge(chart, index, { from }))} />
+    <ModalSelect label={`${labels.to}: ${name}`} closeLabel={labels.close} value={edge.to} options={nodeOptions} onValueChange={(to) => update(updateEdge(chart, index, { to }))} />
+    <ModalSelect label={`${labels.line}: ${name}`} closeLabel={labels.close} value={edge.line} onValueChange={(line) => update(updateEdge(chart, index, { line: line as FlowLine }))}
+      options={FLOW_LINES.map((line) => ({ id: line, label: labels[LINE_LABELS[line]] }))} />
     <input className={styles.input} type="text" value={edge.label ?? ""} placeholder={labels.text} aria-label={`${labels.text}: ${name}`}
       onChange={(event) => update(updateEdge(chart, index, { label: event.target.value }))} />
     <RemoveButton label={`${labels.remove}: ${name}`} onClick={() => update(removeEdge(chart, index))} />

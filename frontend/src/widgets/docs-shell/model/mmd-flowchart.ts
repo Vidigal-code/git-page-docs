@@ -299,6 +299,7 @@ export function addNode(chart: Flowchart, label: string, options: Readonly<{ sha
 
 /** Adds an arrow from one node to another. */
 export function connectNodes(chart: Flowchart, from: string, to: string): Flowchart {
+  if (chart.edges.some((edge) => edge.from === from && edge.to === to)) return chart;
   return { ...chart, edges: [...chart.edges, { from, to, line: "arrow" }] };
 }
 

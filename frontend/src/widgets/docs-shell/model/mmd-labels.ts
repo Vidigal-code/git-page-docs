@@ -76,6 +76,7 @@ const MMD_LABEL_SOURCES = {
   shapes: ["mmdShapes", "Shapes"],
   selectedBlock: ["mmdSelectedBlock", "Selected block"],
   selectedGroup: ["mmdSelectedGroup", "Selected group"],
+  close: ["menuClose", "Close"],
   visualUnavailable: ["mmdVisualUnavailable", "The visual editor covers flowcharts made of blocks, connections and groups. Edit the source below or start a new diagram."],
 } as const satisfies Record<string, readonly [key: string, fallback: string]>;
 

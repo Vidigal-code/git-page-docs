@@ -50,9 +50,14 @@ async function ready(): Promise<HTMLElement> {
   return viewport;
 }
 
+/** What the page answers to the small-screen media query. */
+let smallScreen = false;
+
 beforeEach(() => {
   renderer.render.mockReset();
   renderer.render.mockResolvedValue(SVG);
+  smallScreen = false;
+  vi.stubGlobal("matchMedia", () => ({ matches: smallScreen, addEventListener: () => undefined, removeEventListener: () => undefined }));
 });
 
 afterEach(cleanup);
@@ -108,6 +113,46 @@ it("starts the chosen scenario from the beginning", async () => {
   expect(screen.getByText("Step 0/1")).toBeTruthy();
   expect(screen.getByText("Failure")).toBeTruthy();
   expect(viewport.querySelectorAll("[data-mmd-status]")).toHaveLength(0);
+});
+
+it("opens the options of a select in a dialog on a small screen", async () => {
+  smallScreen = true;
+  // The page under test has no layout: the dialog asks for its current option to be scrolled to.
+  Element.prototype.scrollIntoView = vi.fn();
+  const { container } = renderContainer(DOCUMENT);
+  await ready();
+  const picker = screen.getAllByRole("combobox")[0];
+  expect(picker.getAttribute("aria-haspopup")).toBe("dialog");
+  expect(screen.queryByRole("dialog")).toBeNull();
+
+  // A press on the field opens the dialog, named after the field, with the current option marked.
+  fireEvent.click(picker.closest("label")?.querySelector('button[aria-hidden="true"]') as Element);
+  const dialog = screen.getByRole("dialog", { name: "Scenario" });
+  expect(dialog.querySelector("[aria-current]")?.textContent).toBe("Order paid");
+  expect(container.contains(dialog)).toBe(false);
+
+  fireEvent.click(screen.getByRole("button", { name: "Refused" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getByText("Step 0/1")).toBeTruthy();
+
+  // The keyboard opens it from the field, and closing it changes nothing.
+  fireEvent.keyDown(screen.getAllByRole("combobox")[1], { key: "Enter" });
+  expect(screen.getByRole("dialog", { name: "Speed" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect((screen.getAllByRole("combobox")[1] as HTMLSelectElement).value).toBe("1");
+  expect(document.activeElement).toBe(screen.getAllByRole("combobox")[1]);
+});
+
+it("keeps the list of the field itself on a large screen", async () => {
+  renderContainer(DOCUMENT);
+  await ready();
+  const picker = screen.getAllByRole("combobox")[0];
+
+  expect(picker.hasAttribute("aria-haspopup")).toBe(false);
+  expect(picker.closest("label")?.querySelector("button")).toBeNull();
+  fireEvent.keyDown(picker, { key: "Enter" });
+  expect(screen.queryByRole("dialog")).toBeNull();
 });
 
 it("plays to the end at the chosen speed and stops", async () => {
@@ -335,6 +380,20 @@ it("leaves the diagram as it is when a drag ends outside it or is cancelled", as
   expect(screen.queryByRole("textbox", { name: "Source" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Form" }));
   expect((screen.getByRole("textbox", { name: "Source" }) as HTMLTextAreaElement).value).toBe(DOCUMENT.source);
+});
+
+it("adds no block when a shape is dragged and released back on its own button", async () => {
+  await openDragMode();
+  const calls = renderer.render.mock.calls.length;
+  const shape = screen.getByRole("button", { name: "Decision" });
+
+  fireEvent.pointerDown(shape, { button: 0, clientX: 10, clientY: 10 });
+  fireEvent.pointerMove(shape, { clientX: 80, clientY: 60 });
+  fireEvent.pointerUp(shape, { clientX: 12, clientY: 10 });
+  fireEvent.click(shape, { detail: 1 });
+
+  expect(screen.queryByTestId("mmd-selection")).toBeNull();
+  expect(renderer.render.mock.calls).toHaveLength(calls);
 });
 
 it("adds blocks from the shapes, by a click or dropped on a block, and removes the selection with the keyboard", async () => {

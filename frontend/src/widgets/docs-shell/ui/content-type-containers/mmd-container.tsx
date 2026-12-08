@@ -99,7 +99,6 @@ function MmdDiagram({ document, title, labels, isDarkMode, themeKey, editable, f
     active: editing && editorMode === "drag",
     source,
     svg: diagram.svg,
-    canvasRef: diagram.canvasRef,
     viewportRef: panZoom.viewportRef,
     newBlockLabel: labels.newBlock,
     onChange: setSource,

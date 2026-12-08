@@ -7,7 +7,7 @@ import { FiRotateCcw } from "@react-icons/all-files/fi/FiRotateCcw";
 import { FiSkipBack } from "@react-icons/all-files/fi/FiSkipBack";
 import { FiSkipForward } from "@react-icons/all-files/fi/FiSkipForward";
 import type { MermaidPlayback, MermaidScenario } from "@/entities/docs";
-import { NativeSelect } from "@/shared/ui/native-select/native-select";
+import { ModalSelect } from "@/shared/ui/modal-select";
 import { followElements } from "../../model/mmd-follow";
 import { applyScenarioHighlight, clearScenarioHighlight, findStepNodeElements } from "../../model/mmd-highlight";
 import type { MmdLabels } from "../../model/mmd-labels";
@@ -62,9 +62,8 @@ export function MmdScenarioControls({ scenarios, scenario, playback, svg, viewpo
       <div className={styles.controls}>
         <label className={styles.field} data-grow>
           <span className={styles.fieldLabel}>{labels.scenario}</span>
-          <NativeSelect value={scenario.id} onChange={(event) => onScenarioChange(event.target.value)}>
-            {scenarios.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
-          </NativeSelect>
+          <ModalSelect label={labels.scenario} closeLabel={labels.close} value={scenario.id} onValueChange={onScenarioChange}
+            options={scenarios.map((item) => ({ id: item.id, label: item.title }))} />
         </label>
         {outcome && <span className={styles.outcome} data-outcome={scenario.outcome}>{outcome}</span>}
         <div className={styles.transport}>
@@ -83,9 +82,8 @@ export function MmdScenarioControls({ scenarios, scenario, playback, svg, viewpo
         </div>
         <label className={styles.field}>
           <span className={styles.fieldLabel}>{labels.speed}</span>
-          <NativeSelect value={String(state.speed)} onChange={(event) => dispatch({ type: "speed", speed: Number(event.target.value) })}>
-            {playback.speeds.map((speed) => <option key={speed} value={String(speed)}>{speed}×</option>)}
-          </NativeSelect>
+          <ModalSelect label={labels.speed} closeLabel={labels.close} value={String(state.speed)} onValueChange={(speed) => dispatch({ type: "speed", speed: Number(speed) })}
+            options={playback.speeds.map((speed) => ({ id: String(speed), label: `${speed}×` }))} />
         </label>
       </div>
       <div className={styles.progress}>
