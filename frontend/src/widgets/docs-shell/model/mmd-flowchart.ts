@@ -290,8 +290,16 @@ function nextId(prefix: string, used: ReadonlyArray<{ id: string }>): string {
   return `${prefix}${index}`;
 }
 
-export function addNode(chart: Flowchart, label: string): Flowchart {
-  return { ...chart, nodes: [...chart.nodes, { id: nextId("step", chart.nodes), label, shape: "rectangle" }] };
+/** Adds a node at the end; a rectangle outside any group unless `options` say otherwise. */
+export function addNode(chart: Flowchart, label: string, options: Readonly<{ shape?: FlowShape; group?: string }> = {}): Flowchart {
+  const { shape = "rectangle", group } = options;
+  const node: FlowNode = { id: nextId("step", chart.nodes), label, shape, ...(group ? { group } : {}) };
+  return { ...chart, nodes: [...chart.nodes, node] };
+}
+
+/** Adds an arrow from one node to another. */
+export function connectNodes(chart: Flowchart, from: string, to: string): Flowchart {
+  return { ...chart, edges: [...chart.edges, { from, to, line: "arrow" }] };
 }
 
 export function updateNode(chart: Flowchart, id: string, change: Partial<Omit<FlowNode, "id">>): Flowchart {

@@ -69,6 +69,13 @@ const MMD_LABEL_SOURCES = {
   lineThick: ["mmdLineThick", "Thick arrow"],
   remove: ["mmdRemove", "Remove"],
   editorSource: ["mmdEditorSource", "Source"],
+  editMode: ["mmdEditMode", "Editing mode"],
+  modeForm: ["mmdModeForm", "Form"],
+  modeDrag: ["mmdModeDrag", "Drag and create"],
+  dragHint: ["mmdDragHint", "Drag a shape onto the diagram to add a block. Drag one block onto another to connect them, or onto an empty area to create a connected block. Click a block or a group to edit it."],
+  shapes: ["mmdShapes", "Shapes"],
+  selectedBlock: ["mmdSelectedBlock", "Selected block"],
+  selectedGroup: ["mmdSelectedGroup", "Selected group"],
   visualUnavailable: ["mmdVisualUnavailable", "The visual editor covers flowcharts made of blocks, connections and groups. Edit the source below or start a new diagram."],
 } as const satisfies Record<string, readonly [key: string, fallback: string]>;
 

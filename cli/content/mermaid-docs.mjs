@@ -154,6 +154,8 @@ ${T}${T}${T}
 - **Source**: the Mermaid text is always editable, for every diagram type. The visual editor covers flowcharts made of blocks, connections and groups; for anything else, edit the source.
 - **New diagram** starts a flowchart from one block, and **Restore the original** returns to the published diagram.
 
+A flowchart is edited in two modes, chosen at the top of the editor. **Form** lists the blocks, connections and groups in fields. **Drag and create** edits the diagram itself: drag a shape onto the diagram to add a block, drag one block onto another to connect them, or onto an empty area to create a connected block. A click selects a block or a group, whose fields appear in the editor, a double click goes to its text, and Delete removes it. Blocks are placed by the diagram layout, so they are not moved by hand.
+
 The diagram is drawn again as it changes, and the copy and download buttons use the edited version, so a diagram built in the page is saved as a ${T}.mmd${T} file ready for a route. Nothing is written to the site: the edit lives in the page until it is reloaded. Without ${T}editable${T}, the diagram is read-only.
 
 ## Keyboard and pointer
@@ -249,6 +251,8 @@ ${T}${T}${T}
 - **Código-fonte**: o texto Mermaid é sempre editável, em qualquer tipo de diagrama. O editor visual cobre fluxogramas feitos de blocos, conexões e grupos; para o restante, edite o código-fonte.
 - **Novo diagrama** começa um fluxograma com um bloco, e **Restaurar o original** volta ao diagrama publicado.
 
+Um fluxograma é editado em dois modos, escolhidos no topo do editor. **Formulário** lista os blocos, as conexões e os grupos em campos. **Arrastar e criar** edita o próprio diagrama: arraste uma forma para o diagrama para adicionar um bloco, arraste um bloco sobre outro para conectá-los, ou para uma área vazia para criar um bloco conectado. Um clique seleciona um bloco ou um grupo, cujos campos aparecem no editor, um clique duplo vai para o texto dele, e Delete o remove. Os blocos são posicionados pelo layout do diagrama, por isso não são movidos à mão.
+
 O diagrama é redesenhado a cada alteração, e os botões de copiar e baixar usam a versão editada: um diagrama criado na página é salvo como um arquivo ${T}.mmd${T} pronto para uma rota. Nada é gravado no site: a edição existe na página até ela ser recarregada. Sem ${T}editable${T}, o diagrama é somente leitura.
 
 ## Teclado e ponteiro
@@ -343,6 +347,8 @@ ${T}${T}${T}
 - **Grupos**: crea grupos con nombre y coloca bloques en ellos.
 - **Código fuente**: el texto Mermaid siempre es editable, en cualquier tipo de diagrama. El editor visual cubre diagramas de flujo hechos de bloques, conexiones y grupos; para lo demás, edita el código fuente.
 - **Nuevo diagrama** empieza un diagrama de flujo con un bloque, y **Restaurar el original** vuelve al diagrama publicado.
+
+Un diagrama de flujo se edita en dos modos, que se eligen en la parte superior del editor. **Formulario** lista los bloques, las conexiones y los grupos en campos. **Arrastrar y crear** edita el propio diagrama: arrastra una forma al diagrama para añadir un bloque, arrastra un bloque sobre otro para conectarlos, o a un área vacía para crear un bloque conectado. Un clic selecciona un bloque o un grupo, cuyos campos aparecen en el editor, un doble clic va a su texto, y Supr lo quita. Los bloques los coloca el diseño del diagrama, por eso no se mueven a mano.
 
 El diagrama se dibuja de nuevo con cada cambio, y los botones de copiar y descargar usan la versión editada: un diagrama creado en la página se guarda como un archivo ${T}.mmd${T} listo para una ruta. Nada se escribe en el sitio: la edición vive en la página hasta que se recarga. Sin ${T}editable${T}, el diagrama es de solo lectura.
 

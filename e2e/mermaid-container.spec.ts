@@ -164,6 +164,44 @@ test("the viewport follows the step of the scenario", async ({ page }) => {
   await expect.poll(scrollLeft).toBe(0);
 });
 
+for (const width of [390, 1280]) {
+  test(`playing a scenario shows every step whole in a ${width}px page`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const { main, viewport } = await openDiagram(page, 73);
+    const scenario = main.getByRole("region", { name: "Scenario" });
+    const stepText = scenario.getByText(/^Step \d+\/\d+$/);
+    /** Whether every block of the step being shown lies inside the viewport, once it has stopped scrolling. */
+    const stepInSight = () => viewport.evaluate(async (element) => {
+      const position = () => `${element.scrollLeft},${element.scrollTop}`;
+      let last = "";
+      while (last !== position()) {
+        last = position();
+        await new Promise((resolve) => setTimeout(resolve, 120));
+      }
+      const frame = element.getBoundingClientRect();
+      const blocks = [...element.querySelectorAll("g.node[data-mmd-current]")].map((part) => part.getBoundingClientRect());
+      return blocks.length > 0 && blocks.every((rect) => rect.left >= frame.left - 1 && rect.right <= frame.right + 1 && rect.top >= frame.top - 1 && rect.bottom <= frame.bottom + 1);
+    });
+
+    const total = Number((await stepText.textContent())?.split("/")[1]);
+    expect(total).toBeGreaterThan(2);
+    for (let step = 1; step <= total; step += 1) {
+      await scenario.getByRole("button", { name: "Next step", exact: true }).click();
+      await expect(stepText).toHaveText(`Step ${step}/${total}`);
+      expect(await stepInSight(), `step ${step}`).toBe(true);
+    }
+    // The text of a walked connection is lit with it.
+    await expect(viewport.locator("[data-mmd-label]")).not.toHaveCount(0);
+
+    // Played from the start, the scenario ends on its last step, in sight.
+    await scenario.getByRole("button", { name: "Restart", exact: true }).click();
+    await scenario.getByRole("combobox").nth(1).selectOption({ index: (await scenario.getByRole("combobox").nth(1).locator("option").count()) - 1 });
+    await scenario.getByRole("button", { name: "Play", exact: true }).click();
+    await expect(stepText).toHaveText(`Step ${total}/${total}`, { timeout: 30_000 });
+    expect(await stepInSight()).toBe(true);
+  });
+}
+
 for (const routeId of [70, 71, 72, 73]) {
   test(`diagram ${routeId} stays inside its container, with every toolbar button on one row`, async ({ page }) => {
     const { main, viewport } = await openDiagram(page, routeId);
@@ -266,6 +304,8 @@ test("an editable diagram is changed, rebuilt from nothing and downloaded", asyn
   await expect(viewport).toHaveAttribute("data-status", "ready");
   await expect(viewport.locator("g.node")).toHaveCount(3);
   await expect(viewport.locator("g.cluster")).toHaveCount(1);
+  // One background color for the whole diagram: the group is outlined, never filled.
+  await expect(viewport.locator("g.cluster rect").first()).toHaveCSS("fill", "rgba(0, 0, 0, 0)");
   await expect(viewport.locator("svg")).toContainText("yes");
   await expect(main.getByRole("alert")).toHaveCount(0);
 
@@ -292,4 +332,97 @@ test("an editable diagram is changed, rebuilt from nothing and downloaded", asyn
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   await editor.getByRole("button", { name: "Restore the original", exact: true }).click();
   await expect(viewport.locator("g.node")).toHaveCount(8);
+});
+
+interface PagePoint {
+  x: number;
+  y: number;
+}
+
+async function middleOf(locator: Locator): Promise<PagePoint> {
+  const box = await locator.boundingBox();
+  if (!box) throw new Error("the element must be laid out");
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+/** Drags with the mouse from the middle of `from` to the point `to` gives once `from` is on screen. */
+async function dragTo(page: Page, from: Locator, to: () => Promise<PagePoint>): Promise<void> {
+  await from.scrollIntoViewIfNeeded();
+  const start = await middleOf(from);
+  const end = await to();
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(end.x, end.y, { steps: 8 });
+  await page.mouse.up();
+}
+
+test("a diagram is built by dragging on it", async ({ page, isMobile }) => {
+  test.skip(isMobile, "dragging with the mouse is a pointer-device behavior");
+  // Tall enough to hold the shapes and the diagram at once: a drag goes from one to the other.
+  await page.setViewportSize({ width: 1280, height: 1100 });
+  const { main, viewport } = await openDiagram(page, PLAIN_ROUTE);
+  await main.getByRole("button", { name: "Edit diagram", exact: true }).click();
+  const editor = main.getByTestId("mmd-editor");
+  await editor.getByRole("button", { name: "New diagram", exact: true }).click();
+  await editor.getByRole("button", { name: "Drag and create", exact: true }).click();
+  await expect(viewport).toHaveAttribute("data-editing", "");
+  const nodes = viewport.locator("g.node");
+  const links = viewport.locator("path.flowchart-link");
+  await expect(nodes).toHaveCount(1);
+
+  // A block dragged onto the empty area gets a connected block, whose text is typed at once.
+  const emptyCorner = async (): Promise<PagePoint> => {
+    const frame = await viewport.boundingBox();
+    if (!frame) throw new Error("the viewport must be laid out");
+    return { x: frame.x + 40, y: frame.y + frame.height - 30 };
+  };
+  await dragTo(page, nodes.first(), emptyCorner);
+  await expect(nodes).toHaveCount(2);
+  await expect(links).toHaveCount(1);
+  await expect(editor.getByRole("textbox", { name: "Text: step2", exact: true })).toBeFocused();
+  await page.keyboard.type("Review");
+  await expect(nodes.filter({ hasText: "Review" })).toBeVisible();
+
+  // A shape dropped on a block becomes a block connected to it.
+  await dragTo(page, editor.getByRole("button", { name: "Decision", exact: true }), () => middleOf(nodes.filter({ hasText: "Review" })));
+  await expect(nodes).toHaveCount(3);
+  await expect(links).toHaveCount(2);
+  await expect(editor.getByRole("combobox", { name: "Shape: step3", exact: true })).toHaveValue("decision");
+  await page.keyboard.type("Approved?");
+  await expect(nodes.filter({ hasText: "Approved?" })).toBeVisible();
+
+  // One block dragged onto another connects them.
+  await dragTo(page, nodes.filter({ hasText: "Approved?" }), () => middleOf(nodes.filter({ hasText: "New block" })));
+  await expect(links).toHaveCount(3);
+  // The source is edited in the form, which shows what was built by dragging.
+  await expect(editor.getByRole("textbox", { name: "Source", exact: true })).toHaveCount(0);
+  await editor.getByRole("button", { name: "Form", exact: true }).click();
+  await expect(editor.getByRole("textbox", { name: "Source", exact: true })).toHaveValue([
+    "flowchart TD",
+    '  step1["New block"]',
+    '  step2["Review"]',
+    '  step3{"Approved?"}',
+    "  step1 --> step2",
+    "  step2 --> step3",
+    "  step3 --> step1",
+    "",
+  ].join("\n"));
+  await editor.getByRole("button", { name: "Drag and create", exact: true }).click();
+
+  // A pressed block is selected; in a group, the group is selected by its frame and removed with the keyboard.
+  await nodes.filter({ hasText: "Review" }).click();
+  await expect(nodes.filter({ hasText: "Review" })).toHaveAttribute("data-mmd-selected", "");
+  await editor.getByRole("button", { name: "Add group", exact: true }).click();
+  await expect(main.getByTestId("mmd-selection")).toContainText("Selected group");
+  await expect(viewport.locator("svg")).toContainText("New group");
+  await nodes.filter({ hasText: "Review" }).click();
+  await editor.getByRole("combobox", { name: "Group: step2", exact: true }).selectOption("group1");
+  const cluster = viewport.locator("g.cluster");
+  await expect(cluster).toHaveCount(1);
+  await cluster.click({ position: { x: 4, y: 4 } });
+  await expect(main.getByTestId("mmd-selection")).toContainText("Selected group");
+  await viewport.press("Delete");
+  await expect(cluster).toHaveCount(0);
+  await expect(nodes).toHaveCount(3);
+  await expect(main.getByRole("alert")).toHaveCount(0);
 });

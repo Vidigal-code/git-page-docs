@@ -136,6 +136,8 @@ Set `editable` to `true` in a route of `routesMmd` to let the reader edit its di
 - **Source**: the Mermaid text is always editable, for every diagram type. The visual editor covers flowcharts made of blocks, connections and groups; for anything else, edit the source.
 - **New diagram** starts a flowchart from one block, and **Restore the original** returns to the published diagram.
 
+A flowchart is edited in two modes, chosen at the top of the editor. **Form** lists the blocks, connections and groups in fields. **Drag and create** edits the diagram itself: drag a shape onto the diagram to add a block, drag one block onto another to connect them, or onto an empty area to create a connected block. A click selects a block or a group, whose fields appear in the editor, a double click goes to its text, and Delete removes it. Blocks are placed by the diagram layout, so they are not moved by hand.
+
 The diagram is drawn again as it changes, and the copy and download buttons use the edited version, so a diagram built in the page is saved as a `.mmd` file ready for a route. Nothing is written to the site: the edit lives in the page until it is reloaded. Without `editable`, the diagram is read-only.
 
 ## Keyboard and pointer

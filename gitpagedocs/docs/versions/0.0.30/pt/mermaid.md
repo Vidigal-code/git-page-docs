@@ -136,6 +136,8 @@ Defina `editable` como `true` em uma rota de `routesMmd` para permitir que o lei
 - **Código-fonte**: o texto Mermaid é sempre editável, em qualquer tipo de diagrama. O editor visual cobre fluxogramas feitos de blocos, conexões e grupos; para o restante, edite o código-fonte.
 - **Novo diagrama** começa um fluxograma com um bloco, e **Restaurar o original** volta ao diagrama publicado.
 
+Um fluxograma é editado em dois modos, escolhidos no topo do editor. **Formulário** lista os blocos, as conexões e os grupos em campos. **Arrastar e criar** edita o próprio diagrama: arraste uma forma para o diagrama para adicionar um bloco, arraste um bloco sobre outro para conectá-los, ou para uma área vazia para criar um bloco conectado. Um clique seleciona um bloco ou um grupo, cujos campos aparecem no editor, um clique duplo vai para o texto dele, e Delete o remove. Os blocos são posicionados pelo layout do diagrama, por isso não são movidos à mão.
+
 O diagrama é redesenhado a cada alteração, e os botões de copiar e baixar usam a versão editada: um diagrama criado na página é salvo como um arquivo `.mmd` pronto para uma rota. Nada é gravado no site: a edição existe na página até ela ser recarregada. Sem `editable`, o diagrama é somente leitura.
 
 ## Teclado e ponteiro

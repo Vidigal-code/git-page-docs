@@ -253,3 +253,114 @@ it("leaves diagrams the visual editor does not cover to the source text", async 
   expect(screen.getByRole("button", { name: "Add block" })).toBeTruthy();
   await waitFor(() => expect(drawnSource()).toBe("flowchart TD\n  a --> b"));
 });
+
+/** Opens the editor in the mode where the diagram itself is edited. */
+async function openDragMode(): Promise<HTMLElement> {
+  renderEditable();
+  const viewport = await ready();
+  fireEvent.click(screen.getByTestId("mmd-edit"));
+  fireEvent.click(screen.getByRole("button", { name: "Drag and create" }));
+  return viewport;
+}
+
+/** Presses on `from`, moves far enough to drag and releases on `to`. */
+function dragBetween(from: Element, to: Element) {
+  fireEvent.pointerDown(from, { button: 0, clientX: 10, clientY: 10 });
+  fireEvent.pointerMove(to, { clientX: 80, clientY: 60 });
+  fireEvent.pointerUp(to, { clientX: 80, clientY: 60 });
+}
+
+function node(viewport: HTMLElement, id: string): Element {
+  const element = viewport.querySelector(`[id^="flowchart-${id}-"]`);
+  if (!element) throw new Error(`the block "${id}" must be drawn`);
+  return element;
+}
+
+it("switches between the form and editing on the diagram", async () => {
+  const viewport = await openDragMode();
+
+  expect(screen.getByRole("button", { name: "Drag and create" }).getAttribute("aria-pressed")).toBe("true");
+  expect(viewport.hasAttribute("data-editing")).toBe(true);
+  expect(screen.queryByRole("button", { name: "Add block" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Decision" })).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("button", { name: "Form" }));
+  expect(viewport.hasAttribute("data-editing")).toBe(false);
+  expect(screen.getByRole("button", { name: "Add block" })).toBeTruthy();
+});
+
+it("selects the block pressed on the diagram and edits it beside the diagram", async () => {
+  const viewport = await openDragMode();
+  const cart = node(viewport, "cart");
+
+  fireEvent.pointerDown(cart, { button: 0, clientX: 10, clientY: 10 });
+  fireEvent.pointerUp(cart, { clientX: 10, clientY: 10 });
+
+  expect(cart.hasAttribute("data-mmd-selected")).toBe(true);
+  expect(screen.getByTestId("mmd-selection").textContent).toContain("Selected block");
+  // The connection that leaves the block is edited with it.
+  expect(screen.getByRole("combobox", { name: "Line: 1" })).toBeTruthy();
+  fireEvent.change(screen.getByRole("textbox", { name: "Text: cart" }), { target: { value: "Cart" } });
+  await waitFor(() => expect(drawnSource()).toBe('flowchart LR\n  cart["Cart"]\n  pay["pay"]\n  cart --> pay\n'));
+});
+
+it("connects a block dragged onto another and creates a connected block on the empty area", async () => {
+  const viewport = await openDragMode();
+
+  dragBetween(node(viewport, "pay"), node(viewport, "cart"));
+  await waitFor(() => expect(drawnSource()).toBe('flowchart LR\n  cart["cart"]\n  pay["pay"]\n  cart --> pay\n  pay --> cart\n'));
+
+  await ready();
+  dragBetween(node(viewport, "pay"), viewport.querySelector("svg") as Element);
+  const created = 'flowchart LR\n  cart["cart"]\n  pay["pay"]\n  step3["New block"]\n  cart --> pay\n  pay --> cart\n  pay --> step3\n';
+  await waitFor(() => expect(drawnSource()).toBe(created));
+  // The new block is selected with its text ready to be typed over.
+  expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Text: step3" }));
+});
+
+it("leaves the diagram as it is when a drag ends outside it or is cancelled", async () => {
+  const viewport = await openDragMode();
+  const calls = renderer.render.mock.calls.length;
+
+  dragBetween(node(viewport, "cart"), screen.getByTestId("mmd-toolbar"));
+  fireEvent.pointerDown(node(viewport, "cart"), { button: 0, clientX: 10, clientY: 10 });
+  fireEvent.pointerMove(node(viewport, "pay"), { clientX: 80, clientY: 60 });
+  expect(node(viewport, "pay").hasAttribute("data-mmd-drop")).toBe(true);
+  fireEvent.keyDown(document.body, { key: "Escape" });
+  expect(node(viewport, "pay").hasAttribute("data-mmd-drop")).toBe(false);
+  fireEvent.pointerUp(node(viewport, "pay"), { clientX: 80, clientY: 60 });
+
+  expect(renderer.render.mock.calls).toHaveLength(calls);
+  // The source is edited in the form, where it is still the published one.
+  expect(screen.queryByRole("textbox", { name: "Source" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Form" }));
+  expect((screen.getByRole("textbox", { name: "Source" }) as HTMLTextAreaElement).value).toBe(DOCUMENT.source);
+});
+
+it("adds blocks from the shapes, by a click or dropped on a block, and removes the selection with the keyboard", async () => {
+  const viewport = await openDragMode();
+
+  fireEvent.click(screen.getByRole("button", { name: "Decision" }));
+  const added = 'flowchart LR\n  cart["cart"]\n  pay["pay"]\n  step3{"New block"}\n  cart --> pay\n';
+  await waitFor(() => expect(drawnSource()).toBe(added));
+
+  fireEvent.keyDown(viewport, { key: "Delete" });
+  const original = 'flowchart LR\n  cart["cart"]\n  pay["pay"]\n  cart --> pay\n';
+  await waitFor(() => expect(drawnSource()).toBe(original));
+
+  await ready();
+  dragBetween(screen.getByRole("button", { name: "Database" }), node(viewport, "pay"));
+  await waitFor(() => expect(drawnSource()).toBe('flowchart LR\n  cart["cart"]\n  pay["pay"]\n  step3[("New block")]\n  cart --> pay\n  pay --> step3\n'));
+});
+
+it("adds a group from the shapes and edits the one selected", async () => {
+  await openDragMode();
+
+  fireEvent.click(screen.getByRole("button", { name: "Add group" }));
+  expect(screen.getByTestId("mmd-selection").textContent).toContain("Selected group");
+  fireEvent.change(screen.getByRole("textbox", { name: "Text: group1" }), { target: { value: "Checkout" } });
+  await waitFor(() => expect(drawnSource()).toBe('flowchart LR\n  subgraph group1["Checkout"]\n  end\n  cart["cart"]\n  pay["pay"]\n  cart --> pay\n'));
+
+  fireEvent.click(screen.getByRole("button", { name: "Remove: Checkout" }));
+  expect(screen.queryByTestId("mmd-selection")).toBeNull();
+});

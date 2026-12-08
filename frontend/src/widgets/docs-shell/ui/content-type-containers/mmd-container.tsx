@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { FiCheck } from "@react-icons/all-files/fi/FiCheck";
 import { FiCode } from "@react-icons/all-files/fi/FiCode";
 import { FiCopy } from "@react-icons/all-files/fi/FiCopy";
@@ -15,9 +15,10 @@ import { copyText, downloadTextFile } from "@/shared/lib/text-file-actions";
 import { resolveMmdLabels, type MmdLabels } from "../../model/mmd-labels";
 import { usePanZoom } from "../../model/mmd-pan-zoom";
 import { useMmdDiagram } from "../../model/use-mmd-diagram";
+import { useMmdDragEdit } from "../../model/use-mmd-drag-edit";
 import type { RouteContainerFrameProps } from "./container-wrapper-props";
 import { resolveContentHeaderText } from "./content-header-text";
-import { MmdEditor } from "./mmd-editor";
+import { MmdEditor, type MmdEditorMode } from "./mmd-editor";
 import { MmdScenarioControls } from "./mmd-scenario-controls";
 import { MediaCard } from "./route-content-frame";
 import styles from "./mmd-container.module.css";
@@ -28,6 +29,8 @@ const COPY_FEEDBACK_MS = 2000;
 const DRAW_DELAY_MS = 300;
 const SOURCE_MIME_TYPE = "text/vnd.mermaid;charset=utf-8";
 const SVG_MIME_TYPE = "image/svg+xml;charset=utf-8";
+/** Keys that remove what is selected on the diagram while it is being edited. */
+const REMOVE_KEYS: ReadonlySet<string> = new Set(["Delete", "Backspace"]);
 
 interface MmdContainerProps extends RouteContainerFrameProps {
   document: MermaidDocument | undefined;
@@ -89,8 +92,21 @@ function MmdDiagram({ document, title, labels, isDarkMode, themeKey, editable, f
   /** What the reader sees and downloads: the published diagram until it is edited. */
   const [source, setSource] = useState(document.source);
   const [editing, setEditing] = useState(false);
+  const [editorMode, setEditorMode] = useState<MmdEditorMode>("form");
   const diagram = useMmdDiagram(useSettledValue(source, DRAW_DELAY_MS), { isDarkMode, themeKey });
   const panZoom = usePanZoom();
+  const drag = useMmdDragEdit({
+    active: editing && editorMode === "drag",
+    source,
+    svg: diagram.svg,
+    canvasRef: diagram.canvasRef,
+    viewportRef: panZoom.viewportRef,
+    newBlockLabel: labels.newBlock,
+    onChange: setSource,
+  });
+  /** The diagram itself is being edited: presses and drags on it change the flowchart. */
+  const dragEditing = editing && editorMode === "drag" && drag.chart !== null;
+  const viewportHint = dragEditing ? labels.dragHint : labels.viewportHint;
   const hintId = useId();
   const copyFeedback = useCopyFeedback();
   const [sourceVisible, setSourceVisible] = useState(false);
@@ -105,6 +121,14 @@ function MmdDiagram({ document, title, labels, isDarkMode, themeKey, editable, f
 
   const downloadSvg = () => {
     if (diagram.svg) downloadTextFile(new XMLSerializer().serializeToString(diagram.svg), { name: svgFileName, mimeType: SVG_MIME_TYPE });
+  };
+
+  const onViewportKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (dragEditing && REMOVE_KEYS.has(event.key) && drag.removeSelection()) {
+      event.preventDefault();
+      return;
+    }
+    panZoom.handlers.onKeyDown(event);
   };
 
   return <>
@@ -123,7 +147,7 @@ function MmdDiagram({ document, title, labels, isDarkMode, themeKey, editable, f
       <output className={shellStyles.visuallyHidden} aria-live="polite">{copyFeedback.state === "idle" ? "" : copyLabel}</output>
     </div>
     </div>
-    {editing && <MmdEditor source={source} original={document.source} labels={labels} onChange={setSource} />}
+    {editing && <MmdEditor source={source} original={document.source} labels={labels} mode={editorMode} onModeChange={setEditorMode} drag={drag} onChange={setSource} />}
     {scenario && <MmdScenarioControls
       key={scenario.id}
       scenarios={document.scenarios}
@@ -142,17 +166,22 @@ function MmdDiagram({ document, title, labels, isDarkMode, themeKey, editable, f
       role="application"
       aria-label={title}
       aria-describedby={hintId}
-      title={labels.viewportHint}
+      title={viewportHint}
       tabIndex={0}
       data-testid="mmd-viewport"
       data-status={diagram.status}
+      data-editing={dragEditing ? "" : undefined}
       {...panZoom.handlers}
+      onKeyDown={onViewportKeyDown}
     >
       <div ref={diagram.canvasRef} className={styles.canvas} style={canvasSize} />
-      <span id={hintId} className={shellStyles.visuallyHidden}>{labels.viewportHint}</span>
+      <span id={hintId} className={shellStyles.visuallyHidden}>{viewportHint}</span>
       {diagram.status === "loading" && <output className={styles.status}>{labels.loading}</output>}
       {diagram.status === "error" && <p className={styles.status} role="alert">{labels.renderError}</p>}
     </div>
+    {/* What a drag shows over the diagram: the line from a block to the pointer, and the name of a shape being brought in. */}
+    <svg className={styles.connector} aria-hidden><line ref={drag.connectorRef} /></svg>
+    <div ref={drag.ghostRef} className={styles.ghost} aria-hidden />
     {/* Zoom stays over the corner of the viewport, outside what scrolls. */}
     <div className={styles.zoomBar} data-testid="mmd-zoom">
       <button type="button" className={shellStyles.fullscreenButton} onClick={panZoom.zoomOut} aria-label={labels.zoomOut} title={labels.zoomOut}><FiZoomOut aria-hidden /></button>

@@ -5,6 +5,9 @@ export const STATUS_ATTRIBUTE = "data-mmd-status";
 /** Attribute marking the elements of the step being shown. */
 export const CURRENT_ATTRIBUTE = "data-mmd-current";
 
+/** Attribute marking the text of a connection the scenario has walked. */
+export const LABEL_ATTRIBUTE = "data-mmd-label";
+
 /** Prefixes the renderer gives to the element ids of each diagram family. */
 const NODE_ID_PREFIXES = ["flowchart", "state", "classId", "entity"];
 const EDGE_SEPARATOR = "->";
@@ -26,11 +29,28 @@ export function findNodeElements(root: Element, id: string): Element[] {
   return Array.from(root.querySelectorAll(`[data-id="${quoted}"], [name="${quoted}"]`));
 }
 
+/** Matches the id the renderer gives to the connection written as `from->to`; undefined when an end is missing. */
+function edgeIdPattern(edge: string): RegExp | undefined {
+  const [from, to] = edge.split(EDGE_SEPARATOR).map((part) => escapeRegExp(part.trim()));
+  return from && to ? new RegExp(String.raw`(?:^|-)L[_-]${from}[_-]${to}[_-]\d+$`) : undefined;
+}
+
 /** The rendered connection written as `from->to`. */
 export function findEdgeElements(root: Element, edge: string): Element[] {
-  const [from, to] = edge.split(EDGE_SEPARATOR).map((part) => escapeRegExp(part.trim()));
-  if (!from || !to) return [];
-  return elementsWithId(root, new RegExp(String.raw`(?:^|-)L[_-]${from}[_-]${to}[_-]\d+$`));
+  const pattern = edgeIdPattern(edge);
+  return pattern ? elementsWithId(root, pattern) : [];
+}
+
+/** The rendered text of the connection written as `from->to`, which names its connection in `data-id`. */
+export function findEdgeLabelElements(root: Element, edge: string): Element[] {
+  const pattern = edgeIdPattern(edge);
+  if (!pattern) return [];
+  return Array.from(root.querySelectorAll("[data-id]")).filter((element) => !element.id && pattern.test(element.getAttribute("data-id") ?? ""));
+}
+
+/** The blocks a step names: where the walk is once the step is shown. */
+export function findStepNodeElements(root: Element, step: MermaidScenarioStep | undefined): Element[] {
+  return step?.nodes.flatMap((node) => findNodeElements(root, node)) ?? [];
 }
 
 function findSelectorElements(root: Element, selector: string): Element[] {
@@ -55,11 +75,13 @@ export function clearScenarioHighlight(root: Element): void {
     element.removeAttribute(STATUS_ATTRIBUTE);
     element.removeAttribute(CURRENT_ATTRIBUTE);
   }
+  for (const element of root.querySelectorAll(`[${LABEL_ATTRIBUTE}]`)) element.removeAttribute(LABEL_ATTRIBUTE);
 }
 
 /**
  * Marks every step up to `stepIndex`: each keeps the status it ended with, so
- * the path already walked stays visible, and the current step is flagged.
+ * the path already walked stays visible with the texts of its connections,
+ * and the current step is flagged.
  * Returns the elements of the current step.
  */
 export function applyScenarioHighlight(root: Element, steps: readonly MermaidScenarioStep[], stepIndex: number): Element[] {
@@ -71,6 +93,7 @@ export function applyScenarioHighlight(root: Element, steps: readonly MermaidSce
       element.setAttribute(STATUS_ATTRIBUTE, step.status);
       element.removeAttribute(CURRENT_ATTRIBUTE);
     }
+    for (const label of step.edges.flatMap((edge) => findEdgeLabelElements(root, edge))) label.setAttribute(LABEL_ATTRIBUTE, "");
     if (index === stepIndex) current = elements;
   });
   for (const element of current) element.setAttribute(CURRENT_ATTRIBUTE, "");

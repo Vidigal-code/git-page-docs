@@ -1,34 +1,29 @@
 "use client";
 
-import { useMemo, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { FiFilePlus } from "@react-icons/all-files/fi/FiFilePlus";
 import { FiPlus } from "@react-icons/all-files/fi/FiPlus";
 import { FiRotateCcw } from "@react-icons/all-files/fi/FiRotateCcw";
-import { FiTrash2 } from "@react-icons/all-files/fi/FiTrash2";
 import { NativeSelect } from "@/shared/ui/native-select/native-select";
 import {
   FLOW_DIRECTIONS,
-  FLOW_LINES,
-  FLOW_SHAPES,
   addEdge,
   addGroup,
   addNode,
   emptyFlowchart,
-  parseFlowchart,
-  removeEdge,
-  removeGroup,
-  removeNode,
   serializeFlowchart,
-  updateEdge,
-  updateGroup,
-  updateNode,
   type FlowDirection,
-  type FlowLine,
-  type FlowShape,
   type Flowchart,
 } from "../../model/mmd-flowchart";
 import type { MmdLabels } from "../../model/mmd-labels";
+import type { MmdDragEdit } from "../../model/use-mmd-drag-edit";
+import { MmdDragPanel } from "./mmd-drag-panel";
+import { BlockFields, ConnectionFields, GroupFields, type FlowchartEditProps } from "./mmd-editor-fields";
 import styles from "./mmd-editor.module.css";
+
+/** How a flowchart is edited: in lists of fields, or by dragging on the diagram itself. */
+export const MMD_EDITOR_MODES = ["form", "drag"] as const;
+export type MmdEditorMode = (typeof MMD_EDITOR_MODES)[number];
 
 interface MmdEditorProps {
   /** Mermaid source being edited. */
@@ -36,14 +31,11 @@ interface MmdEditorProps {
   /** Source of the published diagram, to go back to. */
   original: string;
   labels: MmdLabels;
+  mode: MmdEditorMode;
+  onModeChange: (mode: MmdEditorMode) => void;
+  /** Editing on the diagram: the flowchart read from the source and what is selected on it. */
+  drag: MmdDragEdit;
   onChange: (source: string) => void;
-}
-
-interface SectionProps {
-  chart: Flowchart;
-  labels: MmdLabels;
-  /** Publishes the changed flowchart. */
-  update: (chart: Flowchart) => void;
 }
 
 const DIRECTION_LABELS: Readonly<Record<FlowDirection, keyof MmdLabels>> = {
@@ -53,24 +45,7 @@ const DIRECTION_LABELS: Readonly<Record<FlowDirection, keyof MmdLabels>> = {
   RL: "directionRL",
 };
 
-const SHAPE_LABELS: Readonly<Record<FlowShape, keyof MmdLabels>> = {
-  rectangle: "shapeRectangle",
-  rounded: "shapeRounded",
-  stadium: "shapeStadium",
-  decision: "shapeDecision",
-  circle: "shapeCircle",
-  database: "shapeDatabase",
-  subroutine: "shapeSubroutine",
-  hexagon: "shapeHexagon",
-  parallelogram: "shapeParallelogram",
-};
-
-const LINE_LABELS: Readonly<Record<FlowLine, keyof MmdLabels>> = {
-  arrow: "lineArrow",
-  open: "lineOpen",
-  dotted: "lineDotted",
-  thick: "lineThick",
-};
+const MODE_LABELS: Readonly<Record<MmdEditorMode, keyof MmdLabels>> = { form: "modeForm", drag: "modeDrag" };
 
 /** The diagram a new flow starts from: one block, ready to be renamed and connected. */
 export function newDiagramSource(labels: MmdLabels): string {
@@ -87,83 +62,57 @@ function Section({ title, addLabel, onAdd, children }: Readonly<{ title: string;
   );
 }
 
-function RemoveButton({ label, onClick }: Readonly<{ label: string; onClick: () => void }>) {
-  return <button type="button" className={styles.iconButton} onClick={onClick} aria-label={label} title={label}><FiTrash2 aria-hidden /></button>;
-}
-
-function BlockRows({ chart, labels, update }: Readonly<SectionProps>) {
+/** The flowchart as lists of blocks, connections and groups. */
+function FormPanel({ chart, labels, update }: Readonly<FlowchartEditProps>) {
   return (
-    <Section title={labels.blocks} addLabel={labels.addBlock} onAdd={() => update(addNode(chart, labels.newBlock))}>
-      {chart.nodes.map((node) => (
-        <li key={node.id} className={styles.row} data-row="block">
-          <input className={styles.input} type="text" value={node.label} aria-label={`${labels.text}: ${node.id}`}
-            onChange={(event) => update(updateNode(chart, node.id, { label: event.target.value }))} />
-          <NativeSelect value={node.shape} aria-label={`${labels.shape}: ${node.id}`}
-            onChange={(event) => update(updateNode(chart, node.id, { shape: event.target.value as FlowShape }))}>
-            {FLOW_SHAPES.map((shape) => <option key={shape} value={shape}>{labels[SHAPE_LABELS[shape]]}</option>)}
-          </NativeSelect>
-          <NativeSelect value={node.group ?? ""} aria-label={`${labels.group}: ${node.id}`} disabled={chart.groups.length === 0}
-            onChange={(event) => update(updateNode(chart, node.id, { group: event.target.value || undefined }))}>
-            <option value="">{labels.noGroup}</option>
-            {chart.groups.map((group) => <option key={group.id} value={group.id}>{group.title}</option>)}
-          </NativeSelect>
-          <RemoveButton label={`${labels.remove}: ${node.label || node.id}`} onClick={() => update(removeNode(chart, node.id))} />
-        </li>
-      ))}
-    </Section>
-  );
-}
-
-function ConnectionRows({ chart, labels, update }: Readonly<SectionProps>) {
-  const nodeOptions = chart.nodes.map((node) => <option key={node.id} value={node.id}>{node.label || node.id}</option>);
-  return (
-    <Section title={labels.connections} addLabel={labels.addConnection} onAdd={() => update(addEdge(chart))}>
-      {chart.edges.map((edge, index) => {
-        const name = `${index + 1}`;
-        return (
+    <div className={styles.sections}>
+      <Section title={labels.blocks} addLabel={labels.addBlock} onAdd={() => update(addNode(chart, labels.newBlock))}>
+        {chart.nodes.map((node) => (
+          <li key={node.id} className={styles.row} data-row="block"><BlockFields chart={chart} labels={labels} update={update} node={node} /></li>
+        ))}
+      </Section>
+      <Section title={labels.connections} addLabel={labels.addConnection} onAdd={() => update(addEdge(chart))}>
+        {chart.edges.map((_edge, index) => (
           // Connections have no id of their own: their place in the list names them.
-          <li key={index} className={styles.row} data-row="connection">
-            <NativeSelect value={edge.from} aria-label={`${labels.from}: ${name}`} onChange={(event) => update(updateEdge(chart, index, { from: event.target.value }))}>{nodeOptions}</NativeSelect>
-            <NativeSelect value={edge.to} aria-label={`${labels.to}: ${name}`} onChange={(event) => update(updateEdge(chart, index, { to: event.target.value }))}>{nodeOptions}</NativeSelect>
-            <NativeSelect value={edge.line} aria-label={`${labels.line}: ${name}`} onChange={(event) => update(updateEdge(chart, index, { line: event.target.value as FlowLine }))}>
-              {FLOW_LINES.map((line) => <option key={line} value={line}>{labels[LINE_LABELS[line]]}</option>)}
-            </NativeSelect>
-            <input className={styles.input} type="text" value={edge.label ?? ""} placeholder={labels.text} aria-label={`${labels.text}: ${name}`}
-              onChange={(event) => update(updateEdge(chart, index, { label: event.target.value }))} />
-            <RemoveButton label={`${labels.remove}: ${name}`} onClick={() => update(removeEdge(chart, index))} />
-          </li>
-        );
-      })}
-    </Section>
+          <li key={index} className={styles.row} data-row="connection"><ConnectionFields chart={chart} labels={labels} update={update} index={index} /></li>
+        ))}
+      </Section>
+      <Section title={labels.groups} addLabel={labels.addGroup} onAdd={() => update(addGroup(chart, labels.newGroup))}>
+        {chart.groups.map((group) => (
+          <li key={group.id} className={styles.row} data-row="group"><GroupFields chart={chart} labels={labels} update={update} group={group} /></li>
+        ))}
+      </Section>
+    </div>
   );
 }
 
-function GroupRows({ chart, labels, update }: Readonly<SectionProps>) {
+function ModeSwitch({ mode, labels, onModeChange }: Readonly<Pick<MmdEditorProps, "mode" | "labels" | "onModeChange">>) {
   return (
-    <Section title={labels.groups} addLabel={labels.addGroup} onAdd={() => update(addGroup(chart, labels.newGroup))}>
-      {chart.groups.map((group) => (
-        <li key={group.id} className={styles.row} data-row="group">
-          <input className={styles.input} type="text" value={group.title} aria-label={`${labels.text}: ${group.id}`}
-            onChange={(event) => update(updateGroup(chart, group.id, event.target.value))} />
-          <RemoveButton label={`${labels.remove}: ${group.title || group.id}`} onClick={() => update(removeGroup(chart, group.id))} />
-        </li>
+    <fieldset className={styles.modes}>
+      <legend className={styles.modesLegend}>{labels.editMode}</legend>
+      {MMD_EDITOR_MODES.map((item) => (
+        <button key={item} type="button" className={styles.textButton} aria-pressed={mode === item} onClick={() => onModeChange(item)}>{labels[MODE_LABELS[item]]}</button>
       ))}
-    </Section>
+    </fieldset>
   );
 }
 
 /**
- * Editor of a diagram: a visual one for flowcharts (direction, blocks,
- * connections and groups) over the Mermaid source, which stays editable as
+ * Editor of a diagram: a visual one for flowcharts, in lists of fields or by
+ * dragging on the diagram, over the Mermaid source, which stays editable as
  * text for everything else. Every change is published as source.
  */
-export function MmdEditor({ source, original, labels, onChange }: Readonly<MmdEditorProps>) {
-  const chart = useMemo(() => parseFlowchart(source), [source]);
+export function MmdEditor({ source, original, labels, mode, onModeChange, drag, onChange }: Readonly<MmdEditorProps>) {
+  const { chart } = drag;
   const update = (next: Flowchart) => onChange(serializeFlowchart(next));
+  const panel = (flowchart: Flowchart) => (mode === "drag"
+    ? <MmdDragPanel chart={flowchart} labels={labels} update={update} drag={drag} />
+    : <FormPanel chart={flowchart} labels={labels} update={update} />);
 
   return (
     <section className={styles.editor} aria-label={labels.editor} data-testid="mmd-editor">
       <div className={styles.bar}>
+        {chart && <ModeSwitch mode={mode} labels={labels} onModeChange={onModeChange} />}
         {chart && <label className={styles.direction}>
           <span>{labels.direction}</span>
           <NativeSelect value={chart.direction} onChange={(event) => update({ ...chart, direction: event.target.value as FlowDirection })}>
@@ -176,16 +125,13 @@ export function MmdEditor({ source, original, labels, onChange }: Readonly<MmdEd
         </span>
       </div>
       {chart
-        ? <div className={styles.sections}>
-            <BlockRows chart={chart} labels={labels} update={update} />
-            <ConnectionRows chart={chart} labels={labels} update={update} />
-            <GroupRows chart={chart} labels={labels} update={update} />
-          </div>
+        ? panel(chart)
         : <p className={styles.notice}>{labels.visualUnavailable}</p>}
-      <label className={styles.sourceField}>
+      {/* While the diagram itself is edited, the shapes stay right above it: the source is left to the form. */}
+      {!(chart && mode === "drag") && <label className={styles.sourceField}>
         <span>{labels.editorSource}</span>
         <textarea className={styles.sourceInput} value={source} spellCheck={false} rows={8} onChange={(event) => onChange(event.target.value)} />
-      </label>
+      </label>}
     </section>
   );
 }

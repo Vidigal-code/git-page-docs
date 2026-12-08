@@ -5,9 +5,11 @@ import {
   applyScenarioHighlight,
   clearScenarioHighlight,
   findEdgeElements,
+  findEdgeLabelElements,
   findNodeElements,
+  findStepNodeElements,
 } from "@/widgets/docs-shell/model/mmd-highlight";
-import { centerScroll, followElements, unionBox } from "@/widgets/docs-shell/model/mmd-follow";
+import { centerScroll, followElements, followTarget, unionBox } from "@/widgets/docs-shell/model/mmd-follow";
 import { MMD_LABEL_KEYS, resolveMmdLabels } from "@/widgets/docs-shell/model/mmd-labels";
 import { INITIAL_SCALE, MAX_SCALE, MIN_SCALE, actionForKey, scrollAfterZoom, zoomScale } from "@/widgets/docs-shell/model/mmd-pan-zoom";
 import {
@@ -77,6 +79,7 @@ describe("scenario highlight", () => {
       '<g class="node" id="flowchart-cartoon-4"><rect></rect></g>',
       '<path id="L_cart_pay.now_0"></path>',
       '<path id="mmd-diagram-1-L-cart-cartoon-1"></path>',
+      '<g class="edgeLabel"><g class="label" data-id="L_cart_pay.now_0"><text>pay</text></g></g>',
       '<rect class="actor" name="Alice"></rect>',
       '<g data-id="state one"></g>',
       '<text class="messageText">hello</text>',
@@ -100,6 +103,30 @@ describe("scenario highlight", () => {
     expect(ids(findEdgeElements(root, "cart->cartoon"))).toEqual(["mmd-diagram-1-L-cart-cartoon-1"]);
     expect(findEdgeElements(root, "cart->")).toEqual([]);
     expect(findEdgeElements(root, "pay.now->cart")).toEqual([]);
+  });
+
+  it("finds the text of a connection and the blocks a step arrives at", () => {
+    const root = diagram();
+    expect(findEdgeLabelElements(root, "cart->pay.now").map((element) => element.textContent)).toEqual(["pay"]);
+    expect(findEdgeLabelElements(root, "cart->cartoon")).toEqual([]);
+    expect(findEdgeLabelElements(root, "cart->")).toEqual([]);
+    expect(ids(findStepNodeElements(root, step({ nodes: ["cart", "cartoon"], edges: ["cart->cartoon"] })))).toEqual(["mmd-diagram-1-flowchart-cart-0", "flowchart-cartoon-4"]);
+    expect(findStepNodeElements(root, undefined)).toEqual([]);
+  });
+
+  it("marks the text of every connection walked so far and clears it", () => {
+    const root = diagram();
+    const steps = [step({ nodes: ["cart"] }), step({ nodes: ["pay.now"], edges: ["cart->pay.now"] })];
+    const label = root.querySelector(".edgeLabel .label");
+
+    applyScenarioHighlight(root, steps, 0);
+    expect(label?.hasAttribute("data-mmd-label")).toBe(false);
+    applyScenarioHighlight(root, steps, 1);
+    expect(label?.hasAttribute("data-mmd-label")).toBe(true);
+    // The text is lit, not outlined like a block.
+    expect(label?.hasAttribute("data-mmd-status")).toBe(false);
+    clearScenarioHighlight(root);
+    expect(root.querySelectorAll("[data-mmd-label]")).toHaveLength(0);
   });
 
   it("keeps the marks of earlier steps, flags the current one and clears everything", () => {
@@ -148,6 +175,20 @@ describe("following the step being shown", () => {
     expect(centerScroll({ x: 300, y: 100 }, { width: 400, height: 200 }, box(-250, -90, 100, 40))).toEqual({ x: 0, y: 0 });
   });
 
+  it("aims at the whole step when it fits, else at its blocks, else at the block it arrives at", () => {
+    const viewport = { width: 400, height: 200 };
+    const from = box(0, 0, 100, 40);
+    const to = box(900, 50, 100, 40);
+    const near = box(250, 100, 100, 40);
+
+    expect(followTarget(viewport, [from, near], [near])).toEqual(box(0, 0, 350, 140));
+    // A long connection does not pull the block it reaches out of sight.
+    expect(followTarget(viewport, [from, to, box(100, 20, 800, 60)], [to])).toEqual(to);
+    expect(followTarget(viewport, [from, to], [from, to])).toEqual(to);
+    expect(followTarget(viewport, [from, to], [])).toEqual(box(0, 0, 1000, 90));
+    expect(followTarget(viewport, [], [])).toBeUndefined();
+  });
+
   function viewportAt(scrollLeft: number, scrollTop: number) {
     const viewport = document.createElement("div");
     Object.defineProperties(viewport, { clientWidth: { value: 400 }, clientHeight: { value: 200 }, scrollLeft: { value: scrollLeft }, scrollTop: { value: scrollTop } });
@@ -164,6 +205,18 @@ describe("following the step being shown", () => {
     followElements(viewport, [node]);
 
     expect(viewport.scrollTo).toHaveBeenCalledWith({ left: 770, top: 430, behavior: "smooth" });
+  });
+
+  it("keeps the block the step arrives at in sight when the step is larger than the viewport", () => {
+    const viewport = viewportAt(0, 0);
+    const edge = document.createElement("div");
+    edge.getBoundingClientRect = () => new DOMRect(60, 110, 900, 30);
+    const node = document.createElement("div");
+    node.getBoundingClientRect = () => new DOMRect(950, 120, 100, 40);
+
+    followElements(viewport, [edge, node], [node]);
+
+    expect(viewport.scrollTo).toHaveBeenCalledWith({ left: 750, top: 0, behavior: "smooth" });
   });
 
   it("returns to the start when no step is shown", () => {
@@ -219,7 +272,7 @@ describe("diagram theme", () => {
     expect(theme.theme).toBe("base");
     expect(theme.themeVariables).toMatchObject({
       darkMode: true, primaryColor: "#101820", primaryTextColor: "rgb(240, 240, 240)", primaryBorderColor: "#ff8800",
-      lineColor: "#aaaaaa", clusterBkg: "#101820", edgeLabelBackground: "#000000", clusterBorder: "#333333",
+      lineColor: "#aaaaaa", clusterBkg: "transparent", edgeLabelBackground: "#000000", clusterBorder: "#333333",
     });
   });
 

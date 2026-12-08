@@ -33,19 +33,36 @@ export function centerScroll(scroll: Point, viewport: Size, target: Box): Point 
   };
 }
 
+/**
+ * What the viewport centers on so a step is seen whole: everything the step
+ * marks when that fits in the viewport, otherwise the blocks it arrives at,
+ * and when not even those fit together, the last of them.
+ */
+export function followTarget(viewport: Size, parts: readonly Box[], arrival: readonly Box[]): Box | undefined {
+  const fits = (box: Box | undefined): box is Box => box !== undefined && box.width <= viewport.width && box.height <= viewport.height;
+  const whole = unionBox(parts);
+  if (fits(whole)) return whole;
+  const blocks = unionBox(arrival);
+  return fits(blocks) ? blocks : arrival.at(-1) ?? whole;
+}
+
 function prefersReducedMotion(): boolean {
   return typeof globalThis.matchMedia === "function" && globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-/** Scrolls the viewport so the given parts of the diagram are in its middle; back to the start when there are none. */
-export function followElements(viewport: HTMLElement, elements: readonly Element[]): void {
+/**
+ * Scrolls the viewport so the given parts of the diagram are in its middle;
+ * back to the start when there are none. `arrival` names the blocks among
+ * them that must stay in sight when the parts do not all fit.
+ */
+export function followElements(viewport: HTMLElement, elements: readonly Element[], arrival: readonly Element[] = []): void {
   const frame = viewport.getBoundingClientRect();
-  const target = unionBox(elements.map((element) => {
+  const boxOf = (element: Element): Box => {
     const { left, top, width, height } = element.getBoundingClientRect();
     return { left: left - frame.left, top: top - frame.top, width, height };
-  }));
-  const next = target
-    ? centerScroll({ x: viewport.scrollLeft, y: viewport.scrollTop }, { width: viewport.clientWidth, height: viewport.clientHeight }, target)
-    : { x: 0, y: 0 };
+  };
+  const size = { width: viewport.clientWidth, height: viewport.clientHeight };
+  const target = followTarget(size, elements.map(boxOf), arrival.map(boxOf));
+  const next = target ? centerScroll({ x: viewport.scrollLeft, y: viewport.scrollTop }, size, target) : { x: 0, y: 0 };
   viewport.scrollTo?.({ left: next.x, top: next.y, behavior: prefersReducedMotion() ? "auto" : "smooth" });
 }

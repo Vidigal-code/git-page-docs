@@ -3,6 +3,13 @@
 All notable changes to Git Page Docs are documented here. Versions follow semver and count from the
 0.0.1 baseline below.
 
+## 0.0.42 - 2026-12-07 - Drag and create in the diagram editor, scenario steps always in sight and one diagram background
+
+- Mermaid container: the editor of a flowchart has two modes. **Form** is the list of fields; **Drag and create** edits the diagram itself: a shape dragged onto the diagram adds a block, one block dragged onto another connects them, and dragged onto an empty area it gets a new connected block. A click selects a block or a group and shows its fields, a double click goes to its text and Delete removes it.
+- Mermaid container: a scenario shows every step whole. The viewport centers on everything the step marks when it fits, otherwise on the blocks the step arrives at, so a long connection no longer pulls them out of sight; a step that marks nothing leaves the viewport where it is. The text and the arrowhead of a walked connection are lit with it.
+- Diagrams have one background color, from the active layout: groups are outlined instead of filled.
+- Update packages and documentation to 0.0.42 while preserving earlier documentation versions.
+
 ## 0.0.41 - 2026-12-07 - Diagram editor, zoom inside the diagram area and responsive scenario controls
 
 - Mermaid container: with `editable: true` in a `routesMmd` route, an edit button opens an editor of the diagram. The reader changes the direction, adds, renames and removes blocks (nine shapes), connections (four line styles, with text) and groups, edits the Mermaid source of any diagram type, starts a new diagram or restores the original. The diagram is drawn again as it changes, and copy and download use the edited version, so a diagram built in the page is saved as a `.mmd` file. Nothing is written to the site.

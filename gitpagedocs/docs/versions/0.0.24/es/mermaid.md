@@ -136,6 +136,8 @@ Define `editable` como `true` en una ruta de `routesMmd` para permitir que el le
 - **Código fuente**: el texto Mermaid siempre es editable, en cualquier tipo de diagrama. El editor visual cubre diagramas de flujo hechos de bloques, conexiones y grupos; para lo demás, edita el código fuente.
 - **Nuevo diagrama** empieza un diagrama de flujo con un bloque, y **Restaurar el original** vuelve al diagrama publicado.
 
+Un diagrama de flujo se edita en dos modos, que se eligen en la parte superior del editor. **Formulario** lista los bloques, las conexiones y los grupos en campos. **Arrastrar y crear** edita el propio diagrama: arrastra una forma al diagrama para añadir un bloque, arrastra un bloque sobre otro para conectarlos, o a un área vacía para crear un bloque conectado. Un clic selecciona un bloque o un grupo, cuyos campos aparecen en el editor, un doble clic va a su texto, y Supr lo quita. Los bloques los coloca el diseño del diagrama, por eso no se mueven a mano.
+
 El diagrama se dibuja de nuevo con cada cambio, y los botones de copiar y descargar usan la versión editada: un diagrama creado en la página se guarda como un archivo `.mmd` listo para una ruta. Nada se escribe en el sitio: la edición vive en la página hasta que se recarga. Sin `editable`, el diagrama es de solo lectura.
 
 ## Teclado y puntero

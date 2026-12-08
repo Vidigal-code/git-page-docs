@@ -318,8 +318,14 @@
 /* The diagram ships its own id-scoped styles, so the scenario marks need priority over them. */
 .canvas svg[data-mmd-walking] :global(.node):not([data-mmd-status]),
 .canvas svg[data-mmd-walking] :global(.flowchart-link):not([data-mmd-status]),
-.canvas svg[data-mmd-walking] :global(.edgeLabel) {
+.canvas svg[data-mmd-walking] :global(.edgeLabel):not(:has([data-mmd-label])) {
   opacity: 0.45;
+}
+
+/* Arrowheads take the color of their connection, so a walked connection is marked to its tip. */
+.canvas svg[data-mmd-walking] :global(marker) :is(path, circle) {
+  fill: context-stroke !important;
+  stroke: context-stroke !important;
 }
 
 .canvas :is(path, line)[data-mmd-status],
@@ -351,6 +357,71 @@
 .canvas :is(path, line)[data-mmd-current],
 .canvas [data-mmd-current] :is(rect, circle, ellipse, polygon, path, line) {
   stroke-width: 4px !important;
+}
+
+/* Editing on the diagram: blocks are pressed and dragged instead of the viewport, also by touch. */
+.viewport[data-editing] .canvas :global(g.node) {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.viewport[data-editing] .canvas :global(g.cluster) {
+  cursor: pointer;
+}
+
+.canvas [data-mmd-selected] :is(rect, circle, ellipse, polygon, path, line),
+.canvas [data-mmd-drop] :is(rect, circle, ellipse, polygon, path, line) {
+  stroke: var(--primary) !important;
+  stroke-width: 3px !important;
+}
+
+.canvas [data-mmd-drop] :is(rect, circle, ellipse, polygon, path, line) {
+  stroke-dasharray: 6 4 !important;
+}
+
+/* Drawn over the stage while a block is dragged; never in the way of the pointer. */
+.connector {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.connector line {
+  display: none;
+  stroke: var(--primary);
+  stroke-width: 2px;
+  stroke-dasharray: 6 4;
+  stroke-linecap: round;
+}
+
+.connector line[data-active] {
+  display: inline;
+}
+
+/* Name of the shape being dragged from the palette, beside the pointer. */
+.ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  display: none;
+  margin: 0.75rem 0 0 0.75rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px dashed var(--primary);
+  border-radius: 0.5rem;
+  background: var(--card-background);
+  color: var(--text);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.ghost[data-active] {
+  display: block;
 }
 
 .source {

@@ -1,0 +1,299 @@
+# Temas y layouts
+
+La búsqueda de repositorios lleva el tema y el modo claro/oscuro seleccionados a la documentación de destino. Si el tema existe en el catálogo de destino, permanece seleccionado. En caso contrario, el visor usa el tema y el modo predeterminados configurados en esa documentación.
+
+Los temas son templates JSON mapeados por `gitpagelayouts/config.json`.
+
+## Archivos
+
+- `gitpagelayouts/config.json`
+- `gitpagelayouts/templates/*.json`
+
+## Modelo de template
+
+Cada template normalmente incluye:
+
+- `id`, `name`, `author`, `version`
+- `mode` y metadatos de par dark/light
+- `colors`
+- `typography`
+- tokens de `components`
+- `animations`
+
+## Comportamiento en runtime
+
+- tema activo viene de config/selección de usuario
+- toggle light/dark resuelve tema pareado por referencia
+- variables CSS se generan desde tokens del template
+
+## Buenas prácticas
+
+- mantener contraste accesible
+- mantener escala consistente de espacios y bordes
+- ofrecer variantes dark y light cuando sea posible
+
+## Elegir y personalizar
+
+Elige un tema mediante el selector o configura `site.defaultTheme` con su ID exacto. `defaultThemeMode` define el modo inicial claro/oscuro.
+
+Con `hideThemeSelector: true`, `defaultTheme` fija la familia del tema y el selector permanece oculto. Otro tema de la URL, del almacenamiento o de otra pestaña no puede sustituir esa familia. El botón claro/oscuro sigue disponible cuando el catálogo contiene un par compatible. `defaultThemeMode` es el valor inicial; un modo válido de la URL, del almacenamiento o elegido mediante el botón puede seleccionar una variante compatible. La elección del modo persiste al navegar y recargar. Con `false` o la opción omitida, el lector también puede elegir otra familia de tema.
+
+Usa un ID de tema instalado y un par claro/oscuro compatible. Un valor predeterminado ausente o inválido sigue usando el primer tema disponible; un tema sin par compatible conserva su modo disponible.
+
+En tu repositorio, ejecuta la CLI con `--layoutconfig`, edita la plantilla generada y conserva el ID coherente con `gitpagelayouts/config.json`. El contenido de ruta y `site.icons` son independientes del catálogo de temas. Usa `currentColor` para iconos que heredan el color de texto o configura colores claros/oscuros con contraste suficiente.
+
+Al contribuir en Git Page Docs, la fuente es `gitpagelayouts/config.json`: `base` define valores compartidos, `layouts` reúne metadatos, colores y overrides, y `fallbackLayoutIds` identifica los temas de respaldo. Ejecuta `pnpm layouts:sync` para generar plantillas y documentación. La sincronización puede sobrescribir las ediciones directas de plantillas generadas.
+
+## Fondos animados y 45 familias con paralaje en dos modos
+
+El catálogo contiene 174 temas: 64 originales, 20 presets animados independientes y 45 familias emparejadas con versiones oscura y clara (90 entradas). Los temas anteriores conservan sus paletas y componentes. Matrix Dark y Matrix Light no cambian; elige **Matrix Rain** para caracteres que caen. Los 110 presets animados usan Web Animations nativo para las partículas y Motion para el paralaje de las capas, sin otra dependencia en tiempo de ejecución.
+
+| ID | Nombre | Modo | Capas |
+| --- | --- | --- | --- |
+| `alpine-meadow-dark` | Alpine Meadow Dark | `dark` | `stars` + `waves` + `orbs` |
+| `alpine-meadow-light` | Alpine Meadow Light | `light` | `stars` + `waves` + `orbs` |
+| `astral-drift-dark` | Astral Drift | `dark` | `stars` + `streaks` + `orbs` |
+| `aurora-borealis-dark` | Aurora Borealis Dark | `dark` | `orbs` + `waves` + `stars` |
+| `aurora-borealis-light` | Aurora Borealis Light | `light` | `orbs` + `waves` + `stars` |
+| `autumn-embers-dark` | Autumn Embers Dark | `dark` | `streaks` + `stars` + `orbs` |
+| `autumn-embers-light` | Autumn Embers Light | `light` | `streaks` + `stars` + `orbs` |
+| `bamboo-dawn-dark` | Bamboo Dawn Dark | `dark` | `streaks` + `orbs` + `stars` |
+| `bamboo-dawn-light` | Bamboo Dawn Light | `light` | `streaks` + `orbs` + `stars` |
+| `canyon-strata-dark` | Canyon Strata Dark | `dark` | `waves` + `streaks` + `orbs` |
+| `canyon-strata-light` | Canyon Strata Light | `light` | `waves` + `streaks` + `orbs` |
+| `celestial-ice-light` | Celestial Ice | `light` | `stars` + `waves` |
+| `ceramic-wave-dark` | Ceramic Wave Dark | `dark` | `waves` + `orbs` + `stars` |
+| `ceramic-wave-light` | Ceramic Wave Light | `light` | `waves` + `orbs` + `stars` |
+| `chrome-ripple-dark` | Chrome Ripple Dark | `dark` | `waves` + `streaks` + `orbs` |
+| `chrome-ripple-light` | Chrome Ripple Light | `light` | `waves` + `streaks` + `orbs` |
+| `cloud-harbor-dark` | Cloud Harbor Dark | `dark` | `orbs` + `waves` |
+| `cloud-harbor-light` | Cloud Harbor Light | `light` | `orbs` + `waves` |
+| `comet-trail-dark` | Comet Trail | `dark` | `streaks` + `stars` + `grid` |
+| `contour-mesh-dark` | Contour Mesh Dark | `dark` | `grid` + `waves` + `orbs` |
+| `contour-mesh-light` | Contour Mesh Light | `light` | `grid` + `waves` + `orbs` |
+| `copper-rain-dark` | Copper Rain Dark | `dark` | `streaks` + `stars` + `orbs` |
+| `copper-rain-light` | Copper Rain Light | `light` | `streaks` + `stars` + `orbs` |
+| `coral-lagoon-dark` | Coral Lagoon Dark | `dark` | `orbs` + `waves` + `streaks` |
+| `coral-lagoon-light` | Coral Lagoon Light | `light` | `orbs` + `waves` + `streaks` |
+| `cosmic-tide-dark` | Cosmic Tide Dark | `dark` | `waves` + `stars` + `orbs` |
+| `cosmic-tide-light` | Cosmic Tide Light | `light` | `waves` + `stars` + `orbs` |
+| `crystal-cavern-dark` | Crystal Cavern Dark | `dark` | `grid` + `streaks` + `stars` |
+| `crystal-cavern-light` | Crystal Cavern Light | `light` | `grid` + `streaks` + `stars` |
+| `desert-mirage-dark` | Desert Mirage Dark | `dark` | `waves` + `orbs` + `stars` |
+| `desert-mirage-light` | Desert Mirage Light | `light` | `waves` + `orbs` + `stars` |
+| `dune-parallax-light` | Dune Parallax | `light` | `waves` + `grid` + `orbs` |
+| `firefly-grove-dark` | Firefly Grove Dark | `dark` | `stars` + `orbs` + `waves` |
+| `firefly-grove-light` | Firefly Grove Light | `light` | `stars` + `orbs` + `waves` |
+| `folded-light-dark` | Folded Light Dark | `dark` | `waves` + `streaks` + `orbs` |
+| `folded-light-light` | Folded Light Light | `light` | `waves` + `streaks` + `orbs` |
+| `forest-canopy-dark` | Forest Canopy Dark | `dark` | `orbs` + `stars` + `waves` |
+| `forest-canopy-light` | Forest Canopy Light | `light` | `orbs` + `stars` + `waves` |
+| `glacier-fjord-dark` | Glacier Fjord Dark | `dark` | `waves` + `grid` + `stars` |
+| `glacier-fjord-light` | Glacier Fjord Light | `light` | `waves` + `grid` + `stars` |
+| `glass-canopy-dark` | Glass Canopy Dark | `dark` | `waves` + `grid` + `orbs` |
+| `glass-canopy-light` | Glass Canopy Light | `light` | `waves` + `grid` + `orbs` |
+| `golden-savanna-dark` | Golden Savanna Dark | `dark` | `streaks` + `stars` + `orbs` |
+| `golden-savanna-light` | Golden Savanna Light | `light` | `streaks` + `stars` + `orbs` |
+| `hologram-bloom-dark` | Hologram Bloom Dark | `dark` | `orbs` + `grid` + `stars` |
+| `hologram-bloom-light` | Hologram Bloom Light | `light` | `orbs` + `grid` + `stars` |
+| `honeycomb-glow-dark` | Honeycomb Glow Dark | `dark` | `grid` + `orbs` + `stars` |
+| `honeycomb-glow-light` | Honeycomb Glow Light | `light` | `grid` + `orbs` + `stars` |
+| `iridescent-drift-dark` | Iridescent Drift Dark | `dark` | `orbs` + `waves` + `stars` |
+| `iridescent-drift-light` | Iridescent Drift Light | `light` | `orbs` + `waves` + `stars` |
+| `kelp-drift-dark` | Kelp Drift Dark | `dark` | `waves` + `orbs` + `streaks` |
+| `kelp-drift-light` | Kelp Drift Light | `light` | `waves` + `orbs` + `streaks` |
+| `kinetic-ink-dark` | Kinetic Ink Dark | `dark` | `streaks` + `waves` + `orbs` |
+| `kinetic-ink-light` | Kinetic Ink Light | `light` | `streaks` + `waves` + `orbs` |
+| `lavender-mist-dark` | Lavender Mist Dark | `dark` | `orbs` + `waves` + `stars` |
+| `lavender-mist-light` | Lavender Mist Light | `light` | `orbs` + `waves` + `stars` |
+| `lotus-pond-dark` | Lotus Pond Dark | `dark` | `waves` + `orbs` + `stars` |
+| `lotus-pond-light` | Lotus Pond Light | `light` | `waves` + `orbs` + `stars` |
+| `lunar-dust-light` | Lunar Dust | `light` | `stars` + `orbs` |
+| `matrix-amber-dark` | Matrix Amber | `dark` | `matrix` + `orbs` |
+| `matrix-cyan-dark` | Matrix Cyan | `dark` | `matrix` + `grid` + `stars` |
+| `matrix-mint-light` | Matrix Mint | `light` | `matrix` + `waves` |
+| `matrix-paper-light` | Matrix Paper | `light` | `matrix` + `grid` |
+| `matrix-rain-dark` | Matrix Rain | `dark` | `matrix` + `grid` |
+| `matrix-violet-dark` | Matrix Violet | `dark` | `matrix` + `orbs` |
+| `meteor-copper-dark` | Meteor Copper | `dark` | `streaks` + `stars` |
+| `moire-gradient-dark` | Moire Gradient Dark | `dark` | `grid` + `waves` + `orbs` |
+| `moire-gradient-light` | Moire Gradient Light | `light` | `grid` + `waves` + `orbs` |
+| `mycelium-threads-dark` | Mycelium Threads Dark | `dark` | `grid` + `streaks` + `orbs` |
+| `mycelium-threads-light` | Mycelium Threads Light | `light` | `grid` + `streaks` + `orbs` |
+| `nebula-violet-dark` | Nebula Violet | `dark` | `orbs` + `stars` + `waves` |
+| `ocean-depths-dark` | Ocean Depths Dark | `dark` | `waves` + `orbs` + `streaks` |
+| `ocean-depths-light` | Ocean Depths Light | `light` | `waves` + `orbs` + `streaks` |
+| `opaline-fog-dark` | Opaline Fog Dark | `dark` | `orbs` + `waves` + `stars` |
+| `opaline-fog-light` | Opaline Fog Light | `light` | `orbs` + `waves` + `stars` |
+| `orbit-mist-dark` | Orbit Mist Dark | `dark` | `orbs` + `stars` + `waves` |
+| `orbit-mist-light` | Orbit Mist Light | `light` | `orbs` + `stars` + `waves` |
+| `paper-lanterns-dark` | Paper Lanterns Dark | `dark` | `orbs` + `streaks` + `waves` |
+| `paper-lanterns-light` | Paper Lanterns Light | `light` | `orbs` + `streaks` + `waves` |
+| `petal-parallax-light` | Petal Parallax | `light` | `orbs` + `waves` + `stars` |
+| `polaris-parallax-dark` | Polaris Parallax | `dark` | `waves` + `stars` + `orbs` |
+| `pollen-field-dark` | Pollen Field Dark | `dark` | `stars` + `orbs` + `streaks` |
+| `pollen-field-light` | Pollen Field Light | `light` | `stars` + `orbs` + `streaks` |
+| `prism-depth-dark` | Prism Depth | `dark` | `orbs` + `grid` + `waves` |
+| `quantum-filament-dark` | Quantum Filament Dark | `dark` | `streaks` + `grid` + `stars` |
+| `quantum-filament-light` | Quantum Filament Light | `light` | `streaks` + `grid` + `stars` |
+| `reef-parallax-dark` | Reef Parallax | `dark` | `waves` + `orbs` |
+| `saffron-hour-dark` | Saffron Hour Dark | `dark` | `orbs` + `waves` + `stars` |
+| `saffron-hour-light` | Saffron Hour Light | `light` | `orbs` + `waves` + `stars` |
+| `sakura-breeze-dark` | Sakura Breeze Dark | `dark` | `orbs` + `stars` + `waves` |
+| `sakura-breeze-light` | Sakura Breeze Light | `light` | `orbs` + `stars` + `waves` |
+| `satellite-echo-dark` | Satellite Echo Dark | `dark` | `orbs` + `stars` + `stars` |
+| `satellite-echo-light` | Satellite Echo Light | `light` | `orbs` + `stars` + `stars` |
+| `silver-rain-dark` | Silver Rain Dark | `dark` | `streaks` + `waves` + `orbs` |
+| `silver-rain-light` | Silver Rain Light | `light` | `streaks` + `waves` + `orbs` |
+| `solar-sparks-dark` | Solar Sparks | `dark` | `streaks` + `orbs` + `stars` |
+| `starfall-cobalt-dark` | Starfall Cobalt | `dark` | `stars` + `streaks` |
+| `sunrise-parallax-light` | Sunrise Parallax | `light` | `waves` + `orbs` |
+| `synaptic-pulse-dark` | Synaptic Pulse Dark | `dark` | `orbs` + `grid` + `stars` |
+| `synaptic-pulse-light` | Synaptic Pulse Light | `light` | `orbs` + `grid` + `stars` |
+| `terracotta-current-dark` | Terracotta Current Dark | `dark` | `waves` + `orbs` + `stars` |
+| `terracotta-current-light` | Terracotta Current Light | `light` | `waves` + `orbs` + `stars` |
+| `thunder-horizon-dark` | Thunder Horizon Dark | `dark` | `orbs` + `streaks` + `waves` |
+| `thunder-horizon-light` | Thunder Horizon Light | `light` | `orbs` + `streaks` + `waves` |
+| `ultraviolet-silk-dark` | Ultraviolet Silk Dark | `dark` | `waves` + `streaks` + `orbs` |
+| `ultraviolet-silk-light` | Ultraviolet Silk Light | `light` | `waves` + `streaks` + `orbs` |
+| `velvet-spectrum-dark` | Velvet Spectrum Dark | `dark` | `waves` + `stars` + `orbs` |
+| `velvet-spectrum-light` | Velvet Spectrum Light | `light` | `waves` + `stars` + `orbs` |
+| `warm-clay-dark` | Warm Clay Dark | `dark` | `orbs` + `waves` + `stars` |
+| `warm-clay-light` | Warm Clay Light | `light` | `orbs` + `waves` + `stars` |
+
+### Alternar una familia entre oscuro y claro
+
+Elige un tema emparejado, como `aurora-borealis-dark`, y utiliza el control existente de modo claro/oscuro para cambiar a `aurora-borealis-light`. Las 20 familias anteriores incluyen auroras, luciérnagas, corrientes marinas, bosques, lluvia, nubes, cerezos, brasas, glaciares, dunas, niebla, lagunas, bambú, tormentas en el horizonte, cristales, estanques, sabanas, praderas, mareas cósmicas y faroles. Cada pareja comparte composición y semilla determinista, con paletas legibles propias y efectos más suaves en modo claro. Ambos modos habilitan el paralaje del puntero y del desplazamiento por defecto.
+
+Las 25 familias nuevas inspiradas en 2027 exploran niebla opalina, reflejos cromados, flores holográficas, filamentos de micelio, mallas de contorno, arcilla cálida y espectros de terciopelo. La tabla anterior enumera los IDs y las capas de todos los temas animados.
+
+El emparejamiento se declara en el catálogo: ambas entradas utilizan `supportsLightAndDarkModes: true` y la misma `supportsLightAndDarkModesReference` (por ejemplo, `aurora-borealis`), con valores de `mode` diferentes. Los IDs terminan en `-dark` o `-light`; los presets independientes anteriores no se emparejan ni se reemplazan automáticamente. Un ajuste por tema apunta a un ID exacto: configura ambos IDs si la familia necesita el mismo ajuste personalizado.
+
+### Personalizar todo mediante JSON
+
+No necesitas editar JavaScript. Selecciona un preset mediante `site.defaultTheme` o el selector. El campo opcional `backgroundEffects`, en la raíz de la plantilla, define su fondo. En `gitpagedocs/config.json`, `site.backgroundEffects` controla todos los fondos y permite ajustes individuales:
+
+```json
+{
+  "site": {
+    "defaultTheme": "matrix-rain-dark",
+    "backgroundEffects": {
+      "enabled": true,
+      "overrides": {
+        "animation": {
+          "speed": 0.6
+        },
+        "parallax": {
+          "enabled": false
+        },
+        "accessibility": {
+          "showPauseButton": true
+        }
+      },
+      "themes": {
+        "matrix-rain-dark": {
+          "layers": [
+            {
+              "id": "code",
+              "kind": "matrix",
+              "count": 12,
+              "colors": [
+                "#4ADE80",
+                "#BEF264"
+              ],
+              "opacity": 0.22,
+              "size": {
+                "min": 13,
+                "max": 17
+              },
+              "duration": {
+                "min": 20,
+                "max": 36
+              },
+              "travel": {
+                "x": 0,
+                "y": 115
+              },
+              "characters": "0123456789ABCDEF",
+              "rows": 16,
+              "seed": 1049
+            }
+          ]
+        }
+      }
+    },
+    "icons": {
+      "backgroundAnimationPause": {
+        "reactIcon": true,
+        "tag": "FiPause",
+        "size": "22px",
+        "colorDark": "currentColor",
+        "colorLight": "currentColor"
+      },
+      "backgroundAnimationResume": {
+        "reactIcon": true,
+        "tag": "FiPlay",
+        "size": "22px",
+        "colorDark": "currentColor",
+        "colorLight": "currentColor"
+      }
+    }
+  }
+}
+```
+
+La precedencia es plantilla → `site.backgroundEffects.overrides` → `site.backgroundEffects.themes[themeId]`. Los objetos internos se combinan; `layers` sustituye el array completo, por lo que debes incluir todas las capas que quieras conservar. El ejemplo sustituye la cuadrícula y las letras originales de Matrix Rain por una capa de caracteres personalizada. Los demás temas conservan sus capas y solo reciben los ajustes globales de velocidad y paralaje.
+
+- Usa `site.backgroundEffects.enabled: false` para desactivar todos los fondos. Un `enabled: true` individual no anula este interruptor principal.
+- Usa `themes[themeId].enabled: false` para desactivar el fondo de un tema.
+- Usa `animation.enabled: false` y `parallax.enabled: false` para un fondo estático. `animation.speed` multiplica la velocidad; los valores menores producen movimientos más lentos.
+- Cambia `count`, `colors`, `size`, `duration` y `opacity` por capa para ajustar densidad, paleta, tamaño, tiempo y visibilidad. Una cantidad de cero elimina la capa.
+- Los temas sin `backgroundEffects` permanecen estáticos, salvo que añadas explícitamente un fondo habilitado con capas válidas mediante estas opciones.
+
+### Controla la densidad en pantallas estrechas
+
+`backgroundEffects.performance.mode` acepta `auto` o `full`, con la misma precedencia plantilla → ajustes globales → ajustes por tema. Los presets usan `auto` por defecto: todo el fondo comparte un límite de 8 partículas a partir de 768 píxeles CSS de ancho, o 4 por debajo de 768. Cada capa no vacía conserva al menos una partícula; un fondo personalizado con más capas que el límite mantiene ese mínimo. El resto se distribuye de forma determinista según la cantidad de cada capa. `full` muestra todas las partículas configuradas. Los colores, formas, trayectorias, desenfoque/brillo, velocidad y semillas deterministas no cambian.
+
+Por ejemplo, añade `"performance": { "mode": "full" }` dentro de `site.backgroundEffects.overrides` para conservar toda la densidad en todos los temas, o dentro de `site.backgroundEffects.themes[themeId]` para un tema. Un ajuste explícito de `layers` sin modo de rendimiento conserva sus cantidades con `full`; elige `auto` explícitamente para reducir también capas personalizadas. La capa Matrix de 12 caracteres del ejemplo conserva así su cantidad completa.
+
+Las partículas omitidas por `auto` permanecen montadas, pero ocultas. Su animación nativa se crea solo cuando aparecen por primera vez; las animaciones ya inicializadas se pausan y conservan su fase al redimensionar. Esto reduce el trabajo inicial y la densidad visible sin cambiar la velocidad del movimiento. Los eventos de puntero, desplazamiento y redimensionamiento comparten como máximo una actualización pendiente por cuadro de animación para el paralaje; sin eventos no hay un ciclo continuo de consulta. Pausa, movimiento reducido y pestaña oculta siguen funcionando en ambos modos. Prueba animación y desplazamiento con el viewport previsto; la opción no promete una tasa de fotogramas específica en todos los dispositivos.
+
+### Pausar desde el menú de navegación
+
+El control de pausa/reanudación aparece junto al candado de navegación en el menú de documentación, incluida la barra lateral contraída y el menú móvil. Las páginas de búsqueda lo muestran en su cabecera. La pausa manual se conserva al abrir o cerrar menús y al cambiar de tema; utiliza Reanudar para continuar. Las protecciones de movimiento reducido y pestaña oculta siguen teniendo prioridad.
+
+`site.backgroundEffects.overrides.accessibility.showPauseButton` tiene el valor explícito `true` por defecto. Define `false` para ocultar solo el control; esto no detiene la animación. Desactiva todos los fondos con el interruptor general `site.backgroundEffects.enabled: false`. Personaliza `site.icons.backgroundAnimationPause` (`FiPause`) y `BackgroundAnimationResume` (`FiPlay`) de forma independiente mediante `reactIcon`, `tag`, `size`, `colorDark` y `colorLight`. Los valores predeterminados son iconos, 22px y `currentColor`; `reactIcon: false` muestra el texto localizado de la acción y conserva su nombre accesible.
+
+### Campos del fondo y las capas
+
+| Campo | Significado e intervalo aceptado |
+| --- | --- |
+| `enabled`, `surface`, `opacity` | Habilita el fondo, define su color/degradado CSS y la opacidad total de 0 a 1 |
+| `animation.enabled`, `animation.speed` | Movimiento automático; multiplicador de velocidad entre 0,05 y 4 |
+| `performance.mode` | `auto` adapta la densidad visible al viewport; `full` conserva todas las partículas configuradas |
+| `parallax.enabled` | Profundidad con el puntero/desplazamiento, independiente del movimiento automático |
+| `parallax.pointer`, `parallax.scroll` | Desplazamiento del puntero de 0 a 80 px; proporción de desplazamiento de 0 a 0,3 |
+| `accessibility.reducedMotion` | `static` mantiene una composición inmóvil; `hide` la oculta cuando se solicita movimiento reducido |
+| `accessibility.showPauseButton` | Muestra el control de pausa/reanudación; habilitado en los 110 presets animados |
+| `layers[].id`, `kind` | ID único y tipo `stars`, `streaks`, `matrix`, `orbs`, `grid` o `waves` |
+| `count`, `colors`, `opacity` | 0–80 elementos, hasta 8 colores CSS y opacidad de capa de 0 a 1 |
+| `size.min/max`, `duration.min/max` | Tamaño en px (0,5–800) y duración en segundos (2–120) |
+| `travel.x/y`, `position.x/y` | Recorrido en vw/vh (−200–200); posición inicial porcentual (−100–100) |
+| `blur`, `glow`, `rotation`, `depth` | Desenfoque/brillo de 0–80 px, rotación de −360–360 grados y profundidad de 0–2 |
+| `length` | Longitud de los rastros entre 1 y 500 px |
+| `characters`, `rows` | Alfabeto Matrix y 1–48 caracteres por columna |
+| `seed` | Entero entre 0 y 2147483647 para una distribución repetible de partículas |
+
+Se utilizan hasta 8 capas y 200 elementos configurados. Se omiten tipos/IDs inválidos e IDs duplicados; los números finitos fuera del intervalo se limitan y los valores numéricos inválidos usan los predeterminados. Para dispositivos modestos, reduce cantidades y desenfoque y utiliza movimientos lentos. Conserva la legibilidad de textos y controles y mantén el botón de pausa en fondos continuos. La preferencia de movimiento reducido se aplica aunque la animación esté habilitada en JSON.
+
+Los colores aceptan valores CSS como hexadecimal, `rgb(...)` o `var(--primary)`. Una lista ausente/vacía utiliza `var(--primary)` y `var(--secondary)`, siguiendo la paleta activa. Los textos pierden espacios en los extremos y se limitan a 2048 caracteres; los intervalos min/max invertidos se ordenan automáticamente. Cantidades, filas y semillas se convierten en enteros. Un fondo habilitado necesita al menos una capa válida; la animación automática y el paralaje se habilitan cuando se omiten sus opciones en ese fondo.
+
+### Creación de temas y compatibilidad
+
+En este repositorio, añade el preset al array `layouts` de `gitpagelayouts/config.json`, incluyendo sus metadatos, colores y `overrides.backgroundEffects`. `pnpm run layouts:sync` expande la plantilla, documenta el tema y compila el mismo fondo/paleta en los datos incluidos en la CLI. No edites `cli/data/animated-layouts.mjs` directamente. La plantilla generada usa `backgroundEffects` en su raíz, separado de `animations`.
+
+El catálogo oficial y `npx @gitpagedocs/cli --layoutconfig` ofrecen los mismos 174 temas, incluidos los 110 presets animados. Las configuraciones antiguas y los 124 temas ya publicados siguen funcionando. Los visores antiguos sin soporte para fondos siguen utilizando los colores y componentes normales de la plantilla.
+
+Para previsualizar cambios aún no publicados en este checkout, define `GITPAGEDOCS_LAYOUTS_SOURCE=local` antes de iniciar el servidor de desarrollo. Solo `NODE_ENV=development` acepta esta opción: lee el catálogo local `gitpagelayouts/` sin modificar la configuración guardada. Producción y valores ausentes/desconocidos siguen respetando el JSON. Para utilizar plantillas locales en producción, configura `site.layoutsConfigPathOfficial: false` y las rutas locales/personalizadas correspondientes.
+
+> Versión: 0.0.42

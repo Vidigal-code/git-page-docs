@@ -9,7 +9,7 @@ import { FiSkipForward } from "@react-icons/all-files/fi/FiSkipForward";
 import type { MermaidPlayback, MermaidScenario } from "@/entities/docs";
 import { NativeSelect } from "@/shared/ui/native-select/native-select";
 import { followElements } from "../../model/mmd-follow";
-import { applyScenarioHighlight, clearScenarioHighlight } from "../../model/mmd-highlight";
+import { applyScenarioHighlight, clearScenarioHighlight, findStepNodeElements } from "../../model/mmd-highlight";
 import type { MmdLabels } from "../../model/mmd-labels";
 import { BEFORE_FIRST_STEP, useScenarioPlayer } from "../../model/mmd-scenario-player";
 import styles from "./mmd-container.module.css";
@@ -46,7 +46,10 @@ export function MmdScenarioControls({ scenarios, scenario, playback, svg, viewpo
     if (!svg) return undefined;
     const current = applyScenarioHighlight(svg, scenario.steps, state.stepIndex);
     svg.toggleAttribute(WALKING_ATTRIBUTE, state.stepIndex > BEFORE_FIRST_STEP);
-    if (viewportRef.current) followElements(viewportRef.current, current);
+    // A step that marks nothing leaves the viewport where it is; only the start of the scenario returns it to the start.
+    const viewport = viewportRef.current;
+    const beforeFirstStep = state.stepIndex === BEFORE_FIRST_STEP;
+    if (viewport && (current.length > 0 || beforeFirstStep)) followElements(viewport, current, findStepNodeElements(svg, scenario.steps[state.stepIndex]));
     return () => {
       clearScenarioHighlight(svg);
       svg.removeAttribute(WALKING_ATTRIBUTE);
