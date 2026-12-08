@@ -45,6 +45,19 @@ describe("resolveOptions", () => {
     expect(options).toMatchObject({ layoutsDir: "temas/escuros", outputDir: "site" });
   });
 
+  it("reads a full path the same way where paths start with a slash", async () => {
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue("/home/dev/site");
+    try {
+      const options = await resolveOptions(argv("--layouts-dir", "/home/dev/site/temas/", "--output", "/home/dev/site/docs"), NO_ENV);
+      expect(options).toMatchObject({ layoutsDir: "temas", outputDir: "docs" });
+      await expect(resolveOptions(argv("--layouts-dir", "/home/dev/site"), NO_ENV)).rejects.toThrow(/inside the project/);
+      // A name written with a slash in front is still a folder of the project.
+      expect((await resolveOptions(argv("--layouts-dir", "/temas/"), NO_ENV)).layoutsDir).toBe("temas");
+    } finally {
+      cwd.mockRestore();
+    }
+  });
+
   it("refuses the project folder itself and a folder outside it, naming the option", async () => {
     await expect(resolveOptions(argv("--layouts-dir", process.cwd()), NO_ENV)).rejects.toThrow(/^--layouts-dir .*inside the project/);
     await expect(resolveOptions(argv("--output", "../site"), NO_ENV)).rejects.toThrow(/^--output "\.\.\/site": .*outside the project/);

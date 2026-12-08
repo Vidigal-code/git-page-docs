@@ -27,8 +27,8 @@ describe("parseCliOptions layouts folder", () => {
     expect(parseCliOptions(argv("--layouts-dir=meus-temas"), NO_ENV).layoutsDir).toBe("meus-temas");
   });
 
-  it("normalizes a supplied folder", () => {
-    expect(parseCliOptions(argv("--layouts-dir", "/temas/"), NO_ENV).layoutsDir).toBe("temas");
+  it("keeps a supplied folder as it was written, for the project folder to settle", () => {
+    expect(parseCliOptions(argv("--layouts-dir", "/temas/"), NO_ENV).layoutsDir).toBe("/temas/");
   });
 
   it("never mistakes the layouts folder for an owner or repo", () => {

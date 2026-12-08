@@ -1,7 +1,6 @@
 import type { CliMode, CliOptions } from "../../domain/models/cli-options";
 import { DEFAULTS } from "./schema";
 import { FLAG_OPTIONS, VALUE_OPTIONS } from "./usage";
-import { normalizeLayoutsDir } from "../../contracts/layouts-paths.mjs";
 
 const KNOWN_FLAGS = new Set([...FLAG_OPTIONS, ...VALUE_OPTIONS]);
 
@@ -82,7 +81,8 @@ export function parseCliOptions(argv: string[], env: NodeJS.ProcessEnv): CliOpti
     mode,
     aiCommand,
     outputDir: outputDir || defaultOutputDir,
-    layoutsDir: normalizeLayoutsDir(layoutsDir || DEFAULTS.layoutsDir),
+    // Kept as written: whether a full path names a folder of the project is settled with the project folder at hand.
+    layoutsDir: layoutsDir || DEFAULTS.layoutsDir,
     useLocalLayoutConfig,
     shouldPush,
     githubOwner,
