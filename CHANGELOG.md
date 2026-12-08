@@ -3,6 +3,11 @@
 All notable changes to Git Page Docs are documented here. Versions follow semver and count from the
 0.0.1 baseline below.
 
+## 0.0.44 - 2026-12-08 - The published command line starts again
+
+- CLI: the published package includes its `settings` folder. Since 0.0.38 it was left out, so the installed command stopped at start with `Cannot find module '../../settings/project-settings-store'`; running from the source repository was not affected. A test now checks that every file the package's sources import is among the published files.
+- Update packages and documentation to 0.0.44 while preserving earlier documentation versions.
+
 ## 0.0.43 - 2026-12-08 - A complete flowchart editor, diagrams that open whole and centered, and a command line that says what is wrong
 
 - Mermaid container: a diagram opens whole and centered, with a margin around it, and stays so as the window changes until it is zoomed. A diagram too wide for a phone opens at 50%, centered on its middle, so its text stays readable. The reset button and the `0` key return to that view.
