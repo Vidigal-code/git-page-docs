@@ -262,7 +262,8 @@
         "html": 3,
         "audio": 4,
         "pdf": 5,
-        "mmd": 6
+        "mmd": 6,
+        "code": 7
       }
     },
     {
@@ -1519,6 +1520,46 @@
       "routeGuideBrandContainerTop": false
     },
     {
+      "id": 46,
+      "title": {
+        "pt": "Contêiner de código",
+        "en": "Code container",
+        "es": "Contenedor de código"
+      },
+      "description": {
+        "pt": "Programas com entrada, saída, execução e depuração passo a passo",
+        "en": "Programs with input, output, running and step by step debugging",
+        "es": "Programas con entrada, salida, ejecución y depuración paso a paso"
+      },
+      "titleCss": "font-size: 1.85rem; font-weight: 700;",
+      "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titlePosition": "center",
+      "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+      "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionPosition": "center",
+      "path": {
+        "pt": "gitpagedocs/docs/versions/0.0.13/pt/code.md",
+        "en": "gitpagedocs/docs/versions/0.0.13/en/code.md",
+        "es": "gitpagedocs/docs/versions/0.0.13/es/code.md"
+      },
+      "fullscreenEnabled": true,
+      "marginTop": "",
+      "marginBottom": "",
+      "blockLink": true,
+      "browseAll": false,
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
+        "h1",
+        "h2",
+        "h3"
+      ],
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
+    },
+    {
       "id": 51,
       "title": {
         "en": "Paginated Markdown",
@@ -2263,6 +2304,287 @@
       "editable": true
     }
   ],
+  "routesCode": [
+    {
+      "id": 80,
+      "title": {
+        "pt": "Soma de 1 a n em Java",
+        "en": "Sum from 1 to n in Java",
+        "es": "Suma de 1 a n en Java"
+      },
+      "description": {
+        "pt": "Lê um número e soma todos os números de 1 até ele. Execute, altere ou acompanhe linha por linha.",
+        "en": "Reads a number and adds every number from 1 up to it. Run it, change it, or follow it line by line.",
+        "es": "Lee un número y suma todos los números desde 1 hasta él. Ejecútalo, cámbialo o síguelo línea por línea."
+      },
+      "titleCss": "font-size: 1.85rem; font-weight: 700;",
+      "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titlePosition": "center",
+      "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+      "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionPosition": "center",
+      "path": {
+        "en": "gitpagedocs/docs/versions/0.0.13/en/code-sum-java.xml",
+        "pt": "gitpagedocs/docs/versions/0.0.13/pt/code-sum-java.xml",
+        "es": "gitpagedocs/docs/versions/0.0.13/es/code-sum-java.xml"
+      },
+      "fullscreenEnabled": true,
+      "marginTop": "",
+      "marginBottom": "",
+      "blockLink": true,
+      "editable": true
+    },
+    {
+      "id": 81,
+      "title": {
+        "pt": "Soma de 1 a n em Rust",
+        "en": "Sum from 1 to n in Rust",
+        "es": "Suma de 1 a n en Rust"
+      },
+      "description": {
+        "pt": "Lê um número e soma todos os números de 1 até ele. Execute, altere ou acompanhe linha por linha.",
+        "en": "Reads a number and adds every number from 1 up to it. Run it, change it, or follow it line by line.",
+        "es": "Lee un número y suma todos los números desde 1 hasta él. Ejecútalo, cámbialo o síguelo línea por línea."
+      },
+      "titleCss": "font-size: 1.85rem; font-weight: 700;",
+      "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titlePosition": "center",
+      "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+      "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionPosition": "center",
+      "path": {
+        "en": "gitpagedocs/docs/versions/0.0.13/en/code-sum-rust.json",
+        "pt": "gitpagedocs/docs/versions/0.0.13/pt/code-sum-rust.json",
+        "es": "gitpagedocs/docs/versions/0.0.13/es/code-sum-rust.json"
+      },
+      "fullscreenEnabled": true,
+      "marginTop": "",
+      "marginBottom": "",
+      "blockLink": true,
+      "editable": true
+    },
+    {
+      "id": 82,
+      "title": {
+        "pt": "Soma de 1 a n em Python",
+        "en": "Sum from 1 to n in Python",
+        "es": "Suma de 1 a n en Python"
+      },
+      "description": {
+        "pt": "Lê um número e soma todos os números de 1 até ele. Execute, altere ou acompanhe linha por linha.",
+        "en": "Reads a number and adds every number from 1 up to it. Run it, change it, or follow it line by line.",
+        "es": "Lee un número y suma todos los números desde 1 hasta él. Ejecútalo, cámbialo o síguelo línea por línea."
+      },
+      "titleCss": "font-size: 1.85rem; font-weight: 700;",
+      "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titlePosition": "center",
+      "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+      "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionPosition": "center",
+      "path": {
+        "en": "gitpagedocs/docs/versions/0.0.13/en/code-sum-python.json",
+        "pt": "gitpagedocs/docs/versions/0.0.13/pt/code-sum-python.json",
+        "es": "gitpagedocs/docs/versions/0.0.13/es/code-sum-python.json"
+      },
+      "fullscreenEnabled": true,
+      "marginTop": "",
+      "marginBottom": "",
+      "blockLink": true,
+      "editable": true
+    },
+    {
+      "id": 83,
+      "title": {
+        "pt": "Soma de 1 a n em C#",
+        "en": "Sum from 1 to n in C#",
+        "es": "Suma de 1 a n en C#"
+      },
+      "description": {
+        "pt": "Lê um número e soma todos os números de 1 até ele. Execute, altere ou acompanhe linha por linha.",
+        "en": "Reads a number and adds every number from 1 up to it. Run it, change it, or follow it line by line.",
+        "es": "Lee un número y suma todos los números desde 1 hasta él. Ejecútalo, cámbialo o síguelo línea por línea."
+      },
+      "titleCss": "font-size: 1.85rem; font-weight: 700;",
+      "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titlePosition": "center",
+      "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+      "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionPosition": "center",
+      "path": {
+        "en": "gitpagedocs/docs/versions/0.0.13/en/code-sum-csharp.json",
+        "pt": "gitpagedocs/docs/versions/0.0.13/pt/code-sum-csharp.json",
+        "es": "gitpagedocs/docs/versions/0.0.13/es/code-sum-csharp.json"
+      },
+      "fullscreenEnabled": true,
+      "marginTop": "",
+      "marginBottom": "",
+      "blockLink": true,
+      "editable": true
+    },
+    {
+      "id": 84,
+      "title": {
+        "pt": "Soma de 1 a n em C++",
+        "en": "Sum from 1 to n in C++",
+        "es": "Suma de 1 a n en C++"
+      },
+      "description": {
+        "pt": "Lê um número e soma todos os números de 1 até ele. Execute, altere ou acompanhe linha por linha.",
+        "en": "Reads a number and adds every number from 1 up to it. Run it, change it, or follow it line by line.",
+        "es": "Lee un número y suma todos los números desde 1 hasta él. Ejecútalo, cámbialo o síguelo línea por línea."
+      },
+      "titleCss": "font-size: 1.85rem; font-weight: 700;",
+      "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titlePosition": "center",
+      "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+      "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionPosition": "center",
+      "path": {
+        "en": "gitpagedocs/docs/versions/0.0.13/en/code-sum-cpp.json",
+        "pt": "gitpagedocs/docs/versions/0.0.13/pt/code-sum-cpp.json",
+        "es": "gitpagedocs/docs/versions/0.0.13/es/code-sum-cpp.json"
+      },
+      "fullscreenEnabled": true,
+      "marginTop": "",
+      "marginBottom": "",
+      "blockLink": true,
+      "editable": true
+    },
+    {
+      "id": 85,
+      "title": {
+        "pt": "Soma de 1 a n em TypeScript",
+        "en": "Sum from 1 to n in TypeScript",
+        "es": "Suma de 1 a n en TypeScript"
+      },
+      "description": {
+        "pt": "Lê um número e soma todos os números de 1 até ele. Execute, altere ou acompanhe linha por linha.",
+        "en": "Reads a number and adds every number from 1 up to it. Run it, change it, or follow it line by line.",
+        "es": "Lee un número y suma todos los números desde 1 hasta él. Ejecútalo, cámbialo o síguelo línea por línea."
+      },
+      "titleCss": "font-size: 1.85rem; font-weight: 700;",
+      "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titlePosition": "center",
+      "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+      "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionPosition": "center",
+      "path": {
+        "en": "gitpagedocs/docs/versions/0.0.13/en/code-sum-typescript.config.ts",
+        "pt": "gitpagedocs/docs/versions/0.0.13/pt/code-sum-typescript.config.ts",
+        "es": "gitpagedocs/docs/versions/0.0.13/es/code-sum-typescript.config.ts"
+      },
+      "fullscreenEnabled": true,
+      "marginTop": "",
+      "marginBottom": "",
+      "blockLink": true,
+      "editable": true
+    },
+    {
+      "id": 86,
+      "title": {
+        "pt": "Soma de 1 a n em JavaScript",
+        "en": "Sum from 1 to n in JavaScript",
+        "es": "Suma de 1 a n en JavaScript"
+      },
+      "description": {
+        "pt": "Lê um número e soma todos os números de 1 até ele. Execute, altere ou acompanhe linha por linha.",
+        "en": "Reads a number and adds every number from 1 up to it. Run it, change it, or follow it line by line.",
+        "es": "Lee un número y suma todos los números desde 1 hasta él. Ejecútalo, cámbialo o síguelo línea por línea."
+      },
+      "titleCss": "font-size: 1.85rem; font-weight: 700;",
+      "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titlePosition": "center",
+      "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+      "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionPosition": "center",
+      "path": {
+        "en": "gitpagedocs/docs/versions/0.0.13/en/code-sum-javascript.config.js",
+        "pt": "gitpagedocs/docs/versions/0.0.13/pt/code-sum-javascript.config.js",
+        "es": "gitpagedocs/docs/versions/0.0.13/es/code-sum-javascript.config.js"
+      },
+      "fullscreenEnabled": true,
+      "marginTop": "",
+      "marginBottom": "",
+      "blockLink": true,
+      "editable": true
+    },
+    {
+      "id": 87,
+      "title": {
+        "pt": "Soma de 1 a n em Go",
+        "en": "Sum from 1 to n in Go",
+        "es": "Suma de 1 a n en Go"
+      },
+      "description": {
+        "pt": "Lê um número e soma todos os números de 1 até ele. Execute, altere ou acompanhe linha por linha.",
+        "en": "Reads a number and adds every number from 1 up to it. Run it, change it, or follow it line by line.",
+        "es": "Lee un número y suma todos los números desde 1 hasta él. Ejecútalo, cámbialo o síguelo línea por línea."
+      },
+      "titleCss": "font-size: 1.85rem; font-weight: 700;",
+      "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titlePosition": "center",
+      "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+      "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionPosition": "center",
+      "path": {
+        "en": "gitpagedocs/docs/versions/0.0.13/en/code-sum-go.json",
+        "pt": "gitpagedocs/docs/versions/0.0.13/pt/code-sum-go.json",
+        "es": "gitpagedocs/docs/versions/0.0.13/es/code-sum-go.json"
+      },
+      "fullscreenEnabled": true,
+      "marginTop": "",
+      "marginBottom": "",
+      "blockLink": true,
+      "editable": true
+    },
+    {
+      "id": 88,
+      "title": {
+        "pt": "Soma de 1 a n em C",
+        "en": "Sum from 1 to n in C",
+        "es": "Suma de 1 a n en C"
+      },
+      "description": {
+        "pt": "Lê um número e soma todos os números de 1 até ele. Execute, altere ou acompanhe linha por linha.",
+        "en": "Reads a number and adds every number from 1 up to it. Run it, change it, or follow it line by line.",
+        "es": "Lee un número y suma todos los números desde 1 hasta él. Ejecútalo, cámbialo o síguelo línea por línea."
+      },
+      "titleCss": "font-size: 1.85rem; font-weight: 700;",
+      "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titlePosition": "center",
+      "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+      "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionPosition": "center",
+      "path": {
+        "en": "gitpagedocs/docs/versions/0.0.13/en/code-sum-c.json",
+        "pt": "gitpagedocs/docs/versions/0.0.13/pt/code-sum-c.json",
+        "es": "gitpagedocs/docs/versions/0.0.13/es/code-sum-c.json"
+      },
+      "fullscreenEnabled": true,
+      "marginTop": "",
+      "marginBottom": "",
+      "blockLink": true,
+      "editable": true
+    }
+  ],
   "pages": [
     {
       "id": 39,
@@ -2586,6 +2908,21 @@
               "es": {
                 "title": "Diagramas Mermaid",
                 "pathClick": "gitpagedocs/docs/versions/0.0.13/es/mermaid.md"
+              }
+            },
+            {
+              "id": 46,
+              "pt": {
+                "title": "Contêiner de código",
+                "pathClick": "gitpagedocs/docs/versions/0.0.13/pt/code.md"
+              },
+              "en": {
+                "title": "Code container",
+                "pathClick": "gitpagedocs/docs/versions/0.0.13/en/code.md"
+              },
+              "es": {
+                "title": "Contenedor de código",
+                "pathClick": "gitpagedocs/docs/versions/0.0.13/es/code.md"
               }
             },
             {
@@ -3140,6 +3477,143 @@
       }
     }
   ],
+  "menusHeaderCode": [
+    {
+      "id": 80,
+      "en": {
+        "title": "Sum from 1 to n in Java",
+        "pathClick": "page:80"
+      },
+      "pt": {
+        "title": "Soma de 1 a n em Java",
+        "pathClick": "page:80"
+      },
+      "es": {
+        "title": "Suma de 1 a n en Java",
+        "pathClick": "page:80"
+      }
+    },
+    {
+      "id": 81,
+      "en": {
+        "title": "Sum from 1 to n in Rust",
+        "pathClick": "page:81"
+      },
+      "pt": {
+        "title": "Soma de 1 a n em Rust",
+        "pathClick": "page:81"
+      },
+      "es": {
+        "title": "Suma de 1 a n en Rust",
+        "pathClick": "page:81"
+      }
+    },
+    {
+      "id": 82,
+      "en": {
+        "title": "Sum from 1 to n in Python",
+        "pathClick": "page:82"
+      },
+      "pt": {
+        "title": "Soma de 1 a n em Python",
+        "pathClick": "page:82"
+      },
+      "es": {
+        "title": "Suma de 1 a n en Python",
+        "pathClick": "page:82"
+      }
+    },
+    {
+      "id": 83,
+      "en": {
+        "title": "Sum from 1 to n in C#",
+        "pathClick": "page:83"
+      },
+      "pt": {
+        "title": "Soma de 1 a n em C#",
+        "pathClick": "page:83"
+      },
+      "es": {
+        "title": "Suma de 1 a n en C#",
+        "pathClick": "page:83"
+      }
+    },
+    {
+      "id": 84,
+      "en": {
+        "title": "Sum from 1 to n in C++",
+        "pathClick": "page:84"
+      },
+      "pt": {
+        "title": "Soma de 1 a n em C++",
+        "pathClick": "page:84"
+      },
+      "es": {
+        "title": "Suma de 1 a n en C++",
+        "pathClick": "page:84"
+      }
+    },
+    {
+      "id": 85,
+      "en": {
+        "title": "Sum from 1 to n in TypeScript",
+        "pathClick": "page:85"
+      },
+      "pt": {
+        "title": "Soma de 1 a n em TypeScript",
+        "pathClick": "page:85"
+      },
+      "es": {
+        "title": "Suma de 1 a n en TypeScript",
+        "pathClick": "page:85"
+      }
+    },
+    {
+      "id": 86,
+      "en": {
+        "title": "Sum from 1 to n in JavaScript",
+        "pathClick": "page:86"
+      },
+      "pt": {
+        "title": "Soma de 1 a n em JavaScript",
+        "pathClick": "page:86"
+      },
+      "es": {
+        "title": "Suma de 1 a n en JavaScript",
+        "pathClick": "page:86"
+      }
+    },
+    {
+      "id": 87,
+      "en": {
+        "title": "Sum from 1 to n in Go",
+        "pathClick": "page:87"
+      },
+      "pt": {
+        "title": "Soma de 1 a n em Go",
+        "pathClick": "page:87"
+      },
+      "es": {
+        "title": "Suma de 1 a n en Go",
+        "pathClick": "page:87"
+      }
+    },
+    {
+      "id": 88,
+      "en": {
+        "title": "Sum from 1 to n in C",
+        "pathClick": "page:88"
+      },
+      "pt": {
+        "title": "Soma de 1 a n em C",
+        "pathClick": "page:88"
+      },
+      "es": {
+        "title": "Suma de 1 a n en C",
+        "pathClick": "page:88"
+      }
+    }
+  ],
   "hierarchyPage": {
     "md": 0,
     "sourceViewer": 1,
@@ -3147,7 +3621,8 @@
     "video": 3,
     "audio": 4,
     "pdf": 5,
-    "mmd": 6
+    "mmd": 6,
+    "code": 7
   },
   "hierarchyMenu": {
     "md": 0,
@@ -3156,6 +3631,7 @@
     "video": 3,
     "audio": 4,
     "pdf": 5,
-    "mmd": 6
+    "mmd": 6,
+    "code": 7
   }
 }

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { enhanceMarkdownDiagrams } from "@/shared/lib/markdown-diagrams";
+import { DEFAULT_DIAGRAM_CONTROL_LABELS } from "@/shared/lib/mermaid/diagram-controls";
 
 const renderMermaid = vi.hoisted(() => vi.fn());
 
@@ -80,6 +81,68 @@ describe("enhanceMarkdownDiagrams", () => {
 
     const [{ theme }] = renderMermaid.mock.calls[0] as [{ theme: () => { theme: string } }];
     expect(theme()).toEqual({ theme: "default" });
+  });
+
+  it("adds zoom, pan and reset controls that move the drawing", async () => {
+    renderMermaid.mockResolvedValue(SVG);
+    const root = documentWith(["mermaid", "flowchart LR\n  A --> B"]);
+
+    enhanceMarkdownDiagrams(root, "light", { ...DEFAULT_DIAGRAM_CONTROL_LABELS, controls: "Vista do diagrama", zoomIn: "Ampliar" });
+    await settle();
+
+    const controls = root.querySelector<HTMLElement>("[data-markdown-diagram-controls]");
+    const canvas = root.querySelector<HTMLElement>("[data-markdown-diagram-canvas]");
+    const press = (name: string) => controls?.querySelector<HTMLButtonElement>(`[data-markdown-diagram-control="${name}"]`)?.click();
+    expect(controls?.getAttribute("role")).toBe("group");
+    expect(controls?.getAttribute("aria-label")).toBe("Vista do diagrama");
+    expect([...(controls?.querySelectorAll("button") ?? [])].map((button) => button.getAttribute("aria-label"))).toEqual([
+      "Ampliar", "Zoom out", "Reset view", "Pan up", "Pan down", "Pan left", "Pan right",
+    ]);
+
+    press("zoomIn");
+    press("right");
+    press("down");
+    expect(canvas?.style.transform).toBe("translate(-48px, -48px) scale(1.25)");
+    press("reset");
+    expect(canvas?.style.transform).toBe("translate(0px, 0px) scale(1)");
+  });
+
+  it("drags the drawing with a mouse and leaves a finger to scroll the page", async () => {
+    renderMermaid.mockResolvedValue(SVG);
+    const root = documentWith(["mermaid", "flowchart LR\n  A --> B"]);
+    enhanceMarkdownDiagrams(root, "light");
+    await settle();
+    const viewport = root.querySelector<HTMLElement>("[data-markdown-diagram-image]");
+    const canvas = root.querySelector<HTMLElement>("[data-markdown-diagram-canvas]");
+    const pointer = (type: string, pointerType: string, clientX: number, clientY: number) => {
+      const event = new MouseEvent(type, { bubbles: true, button: 0, clientX, clientY });
+      Object.defineProperties(event, { pointerType: { value: pointerType }, pointerId: { value: 1 } });
+      viewport?.dispatchEvent(event);
+    };
+
+    pointer("pointerdown", "touch", 0, 0);
+    pointer("pointermove", "touch", 30, 30);
+    expect(canvas?.style.transform).toBe("");
+
+    pointer("pointerdown", "mouse", 10, 10);
+    pointer("pointermove", "mouse", 25, 4);
+    pointer("pointerup", "mouse", 25, 4);
+    pointer("pointermove", "mouse", 90, 90);
+    expect(canvas?.style.transform).toBe("translate(15px, -6px) scale(1)");
+  });
+
+  it("offers full screen where the browser has it", async () => {
+    renderMermaid.mockResolvedValue(SVG);
+    const requestFullscreen = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(HTMLElement.prototype, "requestFullscreen", { configurable: true, value: requestFullscreen });
+    const root = documentWith(["mermaid", "flowchart LR\n  A --> B"]);
+
+    enhanceMarkdownDiagrams(root, "light");
+    await settle();
+    root.querySelector<HTMLButtonElement>('[data-markdown-diagram-control="fullscreen"]')?.click();
+
+    expect(requestFullscreen).toHaveBeenCalledTimes(1);
+    Reflect.deleteProperty(HTMLElement.prototype, "requestFullscreen");
   });
 
   it("shows the source when the diagram cannot be drawn", async () => {

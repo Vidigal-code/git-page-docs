@@ -44,17 +44,18 @@ function settle(relative) {
 /**
  * @param {unknown} input What the user wrote: a folder name, a relative path or a full path.
  * @param {string} root The project folder, as a full path.
- * @returns {{ folder: string } | { problem: string }} The folder relative to the project, or why it cannot be used.
+ * @returns {{ folder: string } | { problem: string, usesDefault?: true }} The folder relative to the project, or why it
+ *   cannot be used. `usesDefault` marks an answer that names no folder of its own: nothing, or the project folder itself.
  */
 export function resolveProjectFolder(input, root) {
   const raw = typeof input === "string" ? input.trim() : "";
-  if (!raw) return { problem: REQUIRED };
+  if (!raw) return { problem: REQUIRED, usesDefault: true };
   const given = toPosix(raw);
   const within = insideRoot(given, toPosix(root));
   if (within === null && namesAPlace(raw)) return { problem: OUTSIDE };
   const segments = settle(trimSlashes(within ?? given));
   if (segments === null) return { problem: OUTSIDE };
-  if (segments.length === 0) return { problem: PROJECT_ITSELF };
+  if (segments.length === 0) return { problem: PROJECT_ITSELF, usesDefault: true };
   const unusable = segments.find((segment) => !SEGMENT.test(segment));
   if (unusable !== undefined) return { problem: `"${unusable}" cannot be used as a folder name: use letters, numbers, ".", "_" and "-".` };
   return { folder: segments.join("/") };

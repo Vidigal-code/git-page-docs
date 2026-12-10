@@ -69,6 +69,8 @@ const AiChatDrawer = dynamic(
   { ssr: false },
 );
 import { resolveAiChatOpenIconConfig, resolveAiChatCloseIconConfig, resolveAiChatSettingsIconConfig, resolveAiChatSendIconConfig, resolveAiChatCancelIconConfig, resolveAiChatTrashIconConfig, resolveAiChatClearChatIconConfig, resolveAiChatClearDataIconConfig, resolveAiChatExpandIconConfig, resolveAiChatCollapseIconConfig, resolveAiChatLockIconConfig } from "@/shared/lib/icons/ai-chat/resolve-ai-chat-icon";
+import { MarkdownViewLabelsProvider } from "@/features/source-code-highlight";
+import { resolveMarkdownViewLabels } from "./model/markdown-view-labels";
 import styles from "./docs-shell.module.css";
 
 function getCurrentPagePath(page: LoadedPage | undefined, language: string): string {
@@ -407,6 +409,7 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
   // on the active palette across live theme switches.
   useDocumentThemeVars(cssVars);
   const labels = useDocsShellLabels(data, language);
+  const markdownViewLabels = useMemo(() => resolveMarkdownViewLabels(data.config.site.langmenu, language), [data.config.site.langmenu, language]);
   const focusFileName = getFocusFileName(currentPage, language);
   const focusContainer = activeContainers.find((container) => container.type === "md");
   const focusMetadata: ContentTypeRouteConfig | undefined = focusContainer?.items[focusContainer.index]?.block.content.config;
@@ -606,6 +609,7 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
   if (standaloneType) {
     return (
       <DocsShellProvider value={contextValue}>
+      <MarkdownViewLabelsProvider value={markdownViewLabels}>
         <AudioPlayerProvider config={controlsConfig.audioPlayerConfig} enabled={false} language={language}>
           <div style={cssVars}>
             <DocsShellStandaloneView
@@ -623,12 +627,14 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
             />
           </div>
         </AudioPlayerProvider>
-      </DocsShellProvider>
+      </MarkdownViewLabelsProvider>
+    </DocsShellProvider>
     );
   }
 
   return (
     <DocsShellProvider value={contextValue}>
+      <MarkdownViewLabelsProvider value={markdownViewLabels}>
       <AudioPlayerProvider
         config={controlsConfig.audioPlayerConfig}
         enabled={controlsConfig.showAudioPlayer}
@@ -793,6 +799,7 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
         <DocsShellAudioSurface {...controlsProps} />
       </div>
       </AudioPlayerProvider>
+    </MarkdownViewLabelsProvider>
     </DocsShellProvider>
   );
 }

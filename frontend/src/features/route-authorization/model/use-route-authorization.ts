@@ -258,6 +258,7 @@ export function useRouteAuthorization(data: LoadedDocsData, language: LanguageCo
         page.video ? `page:${page.video.routeId}` : undefined,
         page.pdf ? page.pdf.config.pdf?.pathPdf[language] ?? `page:${page.pdf.routeId}` : undefined,
         page.mmd ? `page:${page.mmd.routeId}` : undefined,
+        page.code ? `page:${page.code.routeId}` : undefined,
       ].filter((candidate): candidate is string => Boolean(candidate));
 
       if (!candidates.length) return true;

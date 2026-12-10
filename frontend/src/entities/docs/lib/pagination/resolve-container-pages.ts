@@ -38,6 +38,7 @@ export function getPageContentBlocks(page: LoadedPage): LoadedContentBlock[] {
   if (page.audio) blocks.push({ id: "audio", type: "audio", content: page.audio });
   if (page.pdf) blocks.push({ id: "pdf", type: "pdf", content: page.pdf });
   if (page.mmd) blocks.push({ id: "mmd", type: "mmd", content: page.mmd });
+  if (page.code) blocks.push({ id: "code", type: "code", content: page.code });
   return blocks;
 }
 

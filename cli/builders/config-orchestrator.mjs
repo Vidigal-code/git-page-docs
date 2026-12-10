@@ -5,6 +5,7 @@ import { DOCS } from "../content/docs.mjs";
 import { HTML_DOOM } from "../content/html-doom.mjs";
 import { PAGINATION_HTML } from "../content/pagination-html.mjs";
 import { MERMAID_EXAMPLES } from "../content/mermaid-examples.mjs";
+import { CODE_EXAMPLES } from "../content/code-examples.mjs";
 import { DOC_VERSIONS } from "../data/version-constants.mjs";
 import { buildRootConfig } from "./root-config-builder.mjs";
 import { buildVersionConfig } from "./version-config-builder.mjs";
@@ -13,7 +14,7 @@ import { buildLanguageArtifacts } from "./language-bundles-builder.mjs";
 /**
  * Build all config artifacts (root, languages, layouts, versions, docs).
  * @param {object} options - { useLocalLayoutConfig, githubOwner, githubRepo, layoutsDir }
- * @returns {object} { rootConfig, languageBundles, layoutsConfig, docs, docsHtml, docsMermaid, versionConfigs }
+ * @returns {object} { rootConfig, languageBundles, layoutsConfig, docs, docsHtml, docsMermaid, docsCode, versionConfigs }
  */
 export function buildConfigArtifacts(options = {}) {
   const { languageToggles, languageBundles } = buildLanguageArtifacts();
@@ -32,6 +33,7 @@ export function buildConfigArtifacts(options = {}) {
     docs: DOCS,
     docsHtml: { doom: HTML_DOOM, ...PAGINATION_HTML },
     docsMermaid: MERMAID_EXAMPLES,
+    docsCode: CODE_EXAMPLES,
     versionConfigs,
   };
 }

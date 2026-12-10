@@ -102,7 +102,12 @@ export async function resolveOptions(argv: string[], env: NodeJS.ProcessEnv): Pr
   if (!shouldRunInteractive(argv)) return parsed;
 
   if (parsed.mode === "home") return settleProjectFolders(await promptHomeOptions(parsed));
-  if (parsed.mode === "config-only") return promptConfigOnlyOptions(parsed);
+  if (parsed.mode === "config-only") {
+    const answered = await promptConfigOnlyOptions(parsed);
+    // Publishing was chosen at the prompts: it needs a git repository, as the push option does.
+    if (answered.shouldPush) await ensureGitRepoInteractive(process.cwd());
+    return answered;
+  }
 
   return parsed;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import { FiCheck } from "@react-icons/all-files/fi/FiCheck";
 import { FiCode } from "@react-icons/all-files/fi/FiCode";
 import { FiCopy } from "@react-icons/all-files/fi/FiCopy";
@@ -8,10 +8,11 @@ import { FiDownload } from "@react-icons/all-files/fi/FiDownload";
 import { FiEdit2 } from "@react-icons/all-files/fi/FiEdit2";
 import { FiImage } from "@react-icons/all-files/fi/FiImage";
 import type { LanguageCode, MermaidDocument, SiteConfig } from "@/entities/docs";
-import { copyText, downloadTextFile } from "@/shared/lib/text-file-actions";
+import { downloadTextFile } from "@/shared/lib/text-file-actions";
 import { editShortcutFor, type EditShortcut } from "../../model/mmd-edit-shortcuts";
 import { resolveMmdLabels, type MmdLabels } from "../../model/mmd-labels";
 import { usePanZoom } from "../../model/mmd-pan-zoom";
+import { useCopyFeedback } from "../../model/use-copy-feedback";
 import { useMmdDiagram } from "../../model/use-mmd-diagram";
 import { useMmdDragEdit } from "../../model/use-mmd-drag-edit";
 import { useMmdHistory } from "../../model/use-mmd-history";
@@ -24,7 +25,6 @@ import { MediaCard } from "./route-content-frame";
 import styles from "./mmd-container.module.css";
 import shellStyles from "../../docs-shell.module.css";
 
-const COPY_FEEDBACK_MS = 2000;
 /** Pause in typing after which the edited diagram is drawn again. */
 const DRAW_DELAY_MS = 300;
 const SOURCE_MIME_TYPE = "text/vnd.mermaid;charset=utf-8";
@@ -59,21 +59,6 @@ function IssueList({ issues, labels }: Readonly<{ issues: string[]; labels: MmdL
       <ul>{issues.map((issue) => <li key={issue}>{issue}</li>)}</ul>
     </div>
   );
-}
-
-/** Copy state that returns to idle shortly after the feedback is shown. */
-function useCopyFeedback(): { state: "idle" | "copied" | "error"; copy: (text: string) => Promise<void> } {
-  const [state, setState] = useState<"idle" | "copied" | "error">("idle");
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current);
-  }, []);
-  const copy = async (text: string) => {
-    setState(await copyText(text) ? "copied" : "error");
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => setState("idle"), COPY_FEEDBACK_MS);
-  };
-  return { state, copy };
 }
 
 /** `value`, once it has stopped changing for `delayMs`. */

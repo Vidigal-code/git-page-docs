@@ -219,6 +219,41 @@ describe("promptConfigOnlyOptions", () => {
     });
   });
 
+  it("with the repository known, offers to publish and takes the path of the site", async () => {
+    layouts.askLayoutsSource.mockResolvedValue(false);
+    clack.askText.mockResolvedValueOnce("Vidigal-code").mockResolvedValueOnce("energy-bill-ai-parser").mockResolvedValueOnce("git-docs");
+    // No to writing with AI, yes to publishing and to the address.
+    clack.askConfirm.mockResolvedValueOnce(false).mockResolvedValue(true);
+
+    const result = await promptConfigOnlyOptions(parsed());
+
+    expect(result).toMatchObject({ shouldPush: true, docsPath: "git-docs", basePath: "git-docs", githubOwner: "Vidigal-code", githubRepo: "energy-bill-ai-parser" });
+    expect(clack.note).toHaveBeenCalledWith("https://vidigal-code.github.io/energy-bill-ai-parser/git-docs/", "Site address");
+  });
+
+  it("does not offer to publish without the owner and the repository, and publishes nothing when declined", async () => {
+    layouts.askLayoutsSource.mockResolvedValue(false);
+    clack.askText.mockResolvedValueOnce("acme").mockResolvedValueOnce("");
+    expect(await promptConfigOnlyOptions(parsed())).toMatchObject({ shouldPush: false });
+    expect(clack.askConfirm).toHaveBeenCalledTimes(1);
+
+    clack.askText.mockResolvedValueOnce("acme").mockResolvedValueOnce("docs");
+    clack.askConfirm.mockResolvedValue(false);
+    expect(await promptConfigOnlyOptions(parsed())).toMatchObject({ shouldPush: false, docsPath: "" });
+  });
+
+  it("offers to write the documentation with AI, whose flow asks the rest, with the repository already answered", async () => {
+    layouts.askLayoutsSource.mockResolvedValue(false);
+    clack.askText.mockResolvedValueOnce("acme").mockResolvedValueOnce("docs");
+    clack.askConfirm.mockResolvedValueOnce(true);
+
+    const result = await promptConfigOnlyOptions(parsed());
+
+    expect(clack.askConfirm).toHaveBeenCalledTimes(1);
+    expect(clack.askConfirm.mock.calls[0][0]).toContain("Write documentation with AI?");
+    expect(result).toMatchObject({ mode: "ai", githubOwner: "acme", githubRepo: "docs", shouldPush: false });
+  });
+
   it("never re-asks explicit flags", async () => {
     const result = await promptConfigOnlyOptions(
       parsed({

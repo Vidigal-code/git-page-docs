@@ -93,10 +93,10 @@ importers:
         specifier: ^1.5.1
         version: 1.5.1
       '@gitpagedocs/mcp':
-        specifier: ^0.0.45
+        specifier: ^0.0.46
         version: link:../mcp
       '@gitpagedocs/tools':
-        specifier: ^0.0.45
+        specifier: ^0.0.46
         version: link:../tools
       tsx:
         specifier: ^4.21.0
@@ -128,6 +128,9 @@ importers:
       marked:
         specifier: ^15.0.7
         version: 15.0.12
+      marked-footnote:
+        specifier: ^1.4.0
+        version: 1.4.0(marked@15.0.12)
       mermaid:
         specifier: 11.17.2
         version: 11.17.2
@@ -150,6 +153,9 @@ importers:
         specifier: ^4.4.3
         version: 4.4.3
     devDependencies:
+      '@types/hast':
+        specifier: ^3.0.5
+        version: 3.0.5
       '@types/react':
         specifier: ^19.0.8
         version: 19.2.14
@@ -163,7 +169,7 @@ importers:
   mcp:
     dependencies:
       '@gitpagedocs/tools':
-        specifier: ^0.0.45
+        specifier: ^0.0.46
         version: link:../tools
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.2
@@ -2669,6 +2675,11 @@ packages:
   make-dir@4.0.0:
     resolution: {integrity: sha512-hXdUTZYIVOt1Ex//jAQi+wTZZpUpwBj/0QsOzqegb3rGMMeJiSEu5xLHnYfBrRV4RH2+OCSOO95Is/7x1WJ4bw==}
     engines: {node: '>=10'}
+
+  marked-footnote@1.4.0:
+    resolution: {integrity: sha512-fZTxAhI1TcLEs5UOjCfYfTHpyKGaWQevbxaGTEA68B51l7i87SctPFtHETYqPkEN0ka5opvy4Dy1l/yXVC+hmg==}
+    peerDependencies:
+      marked: '>=7.0.0'
 
   marked@15.0.12:
     resolution: {integrity: sha512-8dD6FusOQSrpv9Z1rdNMdlSgQOIP880DHqnohobOmYLElGEqAL/JvxvuxZO16r4HtjTlfPRDC1hbvxC9dPN2nA==}
@@ -6140,6 +6151,10 @@ snapshots:
   make-dir@4.0.0:
     dependencies:
       semver: 7.8.6
+
+  marked-footnote@1.4.0(marked@15.0.12):
+    dependencies:
+      marked: 15.0.12
 
   marked@15.0.12: {}
 

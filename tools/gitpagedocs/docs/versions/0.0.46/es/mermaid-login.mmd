@@ -1,0 +1,28 @@
+flowchart TD
+  subgraph browser["Navegador"]
+    form["Formulario de acceso"]
+    home(["Abrir la página de inicio"])
+    error["Mostrar el error"]
+    notice["Explicar cómo desbloquear"]
+  end
+  subgraph service["Servicio de autenticación"]
+    validate["Comprobar las credenciales"]
+    valid{"¿Válidas?"}
+    locked{"¿Cuenta bloqueada?"}
+    session["Crear la sesión"]
+    attempts["Contar el intento fallido"]
+    limit{"¿Límite alcanzado?"}
+    lock["Bloquear la cuenta"]
+  end
+  form --> validate
+  validate --> valid
+  valid -- sí --> locked
+  valid -- no --> attempts
+  locked -- no --> session
+  locked -- sí --> notice
+  session --> home
+  attempts --> limit
+  limit -- no --> error
+  limit -- sí --> lock
+  lock --> notice
+  error --> form

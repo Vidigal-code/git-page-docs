@@ -5,9 +5,9 @@ const CAMEL_CASE = /^[a-z][a-zA-Z0-9]*$/;
 
 describe("content type configuration keys", () => {
   it("names the route and menu list of every content type in camelCase", () => {
-    expect(ROUTE_LIST_KEYS).toEqual(["routesMd", "routesSourceViewer", "routesHtml", "routesVideo", "routesAudio", "routesPdf", "routesMmd"]);
+    expect(ROUTE_LIST_KEYS).toEqual(["routesMd", "routesSourceViewer", "routesHtml", "routesVideo", "routesAudio", "routesPdf", "routesMmd", "routesCode"]);
     expect(MENU_LIST_KEYS).toEqual([
-      "menusHeaderMd", "menusHeaderSourceViewer", "menusHeaderHtml", "menusHeaderVideo", "menusHeaderAudio", "menusHeaderPdf", "menusHeaderMmd",
+      "menusHeaderMd", "menusHeaderSourceViewer", "menusHeaderHtml", "menusHeaderVideo", "menusHeaderAudio", "menusHeaderPdf", "menusHeaderMmd", "menusHeaderCode",
     ]);
   });
 

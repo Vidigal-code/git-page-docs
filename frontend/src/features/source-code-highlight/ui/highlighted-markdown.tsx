@@ -3,6 +3,8 @@
 import { useMemo, useRef, type CSSProperties, type ReactElement } from "react";
 import { useIsomorphicLayoutEffect } from "@/shared/lib/use-isomorphic-layout-effect";
 import { enhanceMarkdownDiagrams } from "@/shared/lib/markdown-diagrams";
+import { enhanceMarkdownCodeBlocks } from "@/shared/lib/markdown-enhancements";
+import { useMarkdownViewLabels } from "../model/markdown-view-labels";
 import { highlightMarkdownCode } from "../lib/highlight-markdown-code";
 import type { HighlightThemeMode } from "../lib/resolve-shiki-theme";
 
@@ -32,11 +34,16 @@ export function HighlightedMarkdown({ html, className, style, theme }: Readonly<
   const ref = useRef<HTMLDivElement>(null);
   const markup = useMemo(() => ({ __html: html }), [html]);
   const { id, mode } = theme;
+  const labels = useMarkdownViewLabels();
   useIsomorphicLayoutEffect(() => {
     const root = ref.current;
-    if (root) return enhanceMarkdownDiagrams(root, mode);
+    if (root) return enhanceMarkdownDiagrams(root, mode, labels.diagram);
     // Drawn again when the layout changes: diagrams take its colors.
-  }, [html, mode, id]);
+  }, [html, mode, id, labels]);
+  useIsomorphicLayoutEffect(() => {
+    const root = ref.current;
+    if (root) enhanceMarkdownCodeBlocks(root, labels);
+  }, [html, labels]);
   useIsomorphicLayoutEffect(() => {
     const root = ref.current;
     if (!root?.querySelector("pre > code[class]")) return;

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<code>
+  <title>Soma de 1 a n em Java</title>
+  <description>Lê um número e soma todos os números de 1 até ele. Execute, altere ou acompanhe linha por linha.</description>
+  <file>code-sum.java</file>
+  <input>3&#10;</input>
+  <output>6&#10;</output>
+  <debug>
+    <breakpoint line="11"/>
+    <step line="6">
+      <frame>main</frame>
+      <note>O programa lê o número n da entrada.</note>
+    </step>
+    <step line="7">
+      <variable name="n">3</variable>
+      <frame>main</frame>
+      <note>O total começa em zero.</note>
+    </step>
+    <step line="8">
+      <variable name="n">3</variable>
+      <variable name="total">0</variable>
+      <variable name="i">1</variable>
+      <frame>main</frame>
+      <note>O laço assume i = 1.</note>
+    </step>
+    <step line="9">
+      <variable name="n">3</variable>
+      <variable name="total">1</variable>
+      <variable name="i">1</variable>
+      <frame>main</frame>
+      <note>1 é somado: o total agora é 1.</note>
+    </step>
+    <step line="8">
+      <variable name="n">3</variable>
+      <variable name="total">1</variable>
+      <variable name="i">2</variable>
+      <frame>main</frame>
+      <note>O laço assume i = 2.</note>
+    </step>
+    <step line="9">
+      <variable name="n">3</variable>
+      <variable name="total">3</variable>
+      <variable name="i">2</variable>
+      <frame>main</frame>
+      <note>2 é somado: o total agora é 3.</note>
+    </step>
+    <step line="8">
+      <variable name="n">3</variable>
+      <variable name="total">3</variable>
+      <variable name="i">3</variable>
+      <frame>main</frame>
+      <note>O laço assume i = 3.</note>
+    </step>
+    <step line="9">
+      <variable name="n">3</variable>
+      <variable name="total">6</variable>
+      <variable name="i">3</variable>
+      <frame>main</frame>
+      <note>3 é somado: o total agora é 6.</note>
+    </step>
+    <step line="11">
+      <variable name="n">3</variable>
+      <variable name="total">6</variable>
+      <frame>main</frame>
+      <output>6&#10;</output>
+      <note>O laço terminou. O total é impresso.</note>
+    </step>
+  </debug>
+</code>

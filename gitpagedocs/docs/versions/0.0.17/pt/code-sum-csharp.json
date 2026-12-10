@@ -1,0 +1,116 @@
+{
+  "title": "Soma de 1 a n em C#",
+  "description": "Lê um número e soma todos os números de 1 até ele. Execute, altere ou acompanhe linha por linha.",
+  "file": "code-sum.cs",
+  "input": "3\n",
+  "output": "6\n",
+  "debug": {
+    "breakpoints": [
+      13
+    ],
+    "steps": [
+      {
+        "line": 7,
+        "variables": {},
+        "stack": [
+          "Main"
+        ],
+        "note": "O programa lê o número n da entrada."
+      },
+      {
+        "line": 8,
+        "variables": {
+          "n": 3
+        },
+        "stack": [
+          "Main"
+        ],
+        "note": "O total começa em zero."
+      },
+      {
+        "line": 9,
+        "variables": {
+          "n": 3,
+          "total": 0,
+          "i": 1
+        },
+        "stack": [
+          "Main"
+        ],
+        "note": "O laço assume i = 1."
+      },
+      {
+        "line": 11,
+        "variables": {
+          "n": 3,
+          "total": 1,
+          "i": 1
+        },
+        "stack": [
+          "Main"
+        ],
+        "note": "1 é somado: o total agora é 1."
+      },
+      {
+        "line": 9,
+        "variables": {
+          "n": 3,
+          "total": 1,
+          "i": 2
+        },
+        "stack": [
+          "Main"
+        ],
+        "note": "O laço assume i = 2."
+      },
+      {
+        "line": 11,
+        "variables": {
+          "n": 3,
+          "total": 3,
+          "i": 2
+        },
+        "stack": [
+          "Main"
+        ],
+        "note": "2 é somado: o total agora é 3."
+      },
+      {
+        "line": 9,
+        "variables": {
+          "n": 3,
+          "total": 3,
+          "i": 3
+        },
+        "stack": [
+          "Main"
+        ],
+        "note": "O laço assume i = 3."
+      },
+      {
+        "line": 11,
+        "variables": {
+          "n": 3,
+          "total": 6,
+          "i": 3
+        },
+        "stack": [
+          "Main"
+        ],
+        "note": "3 é somado: o total agora é 6."
+      },
+      {
+        "line": 13,
+        "variables": {
+          "n": 3,
+          "total": 6
+        },
+        "stack": [
+          "Main"
+        ],
+        "note": "O laço terminou. O total é impresso.",
+        "output": "6\n"
+      }
+    ]
+  }
+}

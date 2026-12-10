@@ -100,3 +100,45 @@ it("does not let malformed raw-text elements reintroduce active markup", () => {
   element.innerHTML = markdownToHtml('<textarea></textarea/><img src=x onerror=alert(1)><xmp></xmp/><script>alert(1)</script>');
   expect(element.querySelector("textarea, xmp, script, [onerror]")).toBeNull();
 });
+
+function render(markdown: string): HTMLDivElement {
+  const element = document.createElement("div");
+  element.innerHTML = markdownToHtml(markdown);
+  return element;
+}
+
+it.each([
+  ["NOTE", "note", "Note"], ["TIP", "tip", "Tip"], ["IMPORTANT", "important", "Important"], ["WARNING", "warning", "Warning"], ["CAUTION", "caution", "Caution"],
+])("renders a quote that starts with [!%s] as an alert", (marker, kind, title) => {
+  const element = render(`> [!${marker}]\n> Read **this** first.\n>\n> And this.\n`);
+
+  const alert = element.querySelector(`div[data-markdown-alert="${kind}"]`);
+  expect(element.querySelector("blockquote")).toBeNull();
+  expect(alert?.querySelector("[data-markdown-alert-title]")?.textContent).toBe(title);
+  expect([...(alert?.querySelectorAll("p:not([data-markdown-alert-title])") ?? [])].map((p) => p.textContent)).toEqual(["Read this first.", "And this."]);
+  expect(alert?.textContent).not.toContain("[!");
+});
+
+it("keeps an ordinary quote, and a marker that is not on the first line, as a quote", () => {
+  const element = render("> Plain quote.\n\n> Text first\n> [!NOTE]\n\n> [!UNKNOWN]\n> Text.\n");
+
+  expect(element.querySelectorAll("blockquote")).toHaveLength(3);
+  expect(element.querySelector("[data-markdown-alert]")).toBeNull();
+});
+
+it("never takes the alert attributes from the document", () => {
+  const element = render('<div data-markdown-alert="note">Typed</div>\n\n<p data-markdown-alert-title>Typed</p>\n');
+
+  expect(element.querySelector("[data-markdown-alert], [data-markdown-alert-title]")).toBeNull();
+});
+
+it("links footnotes to their references and back", () => {
+  const element = render("Text[^1] and more[^note].\n\n[^1]: First.\n[^note]: Second **bold**.\n");
+
+  const references = [...element.querySelectorAll<HTMLAnchorElement>("sup > a[data-footnote-ref]")];
+  expect(references.map((a) => [a.id, a.getAttribute("href"), a.textContent])).toEqual([["footnote-ref-1", "#footnote-1", "1"], ["footnote-ref-note", "#footnote-note", "2"]]);
+  const notes = [...element.querySelectorAll("section[data-footnotes] ol > li")];
+  expect(notes.map((li) => li.id)).toEqual(["footnote-1", "footnote-note"]);
+  expect(notes[1].querySelector("strong")?.textContent).toBe("bold");
+  expect(notes[0].querySelector("a[data-footnote-backref]")?.getAttribute("href")).toBe("#footnote-ref-1");
+});

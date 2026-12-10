@@ -3,10 +3,10 @@ import type { VersionControlConfig } from "./version";
 import type { MarkdownMarkersConfig } from "./markdown-markers";
 import type { ContainerPaginationConfig } from "./container-pagination";
 
-export type ContentType = "md" | "source-viewer" | "html" | "video" | "audio" | "pdf" | "mmd";
-export const CONTENT_TYPES: ContentType[] = ["md", "source-viewer", "html", "video", "audio", "pdf", "mmd"];
+export type ContentType = "md" | "source-viewer" | "html" | "video" | "audio" | "pdf" | "mmd" | "code";
+export const CONTENT_TYPES: ContentType[] = ["md", "source-viewer", "html", "video", "audio", "pdf", "mmd", "code"];
 
-export const PAGE_BLOCK_TYPES = ["md", "html", "video", "audio", "pdf", "mmd"] as const;
+export const PAGE_BLOCK_TYPES = ["md", "html", "video", "audio", "pdf", "mmd", "code"] as const;
 export type PageBlockType = (typeof PAGE_BLOCK_TYPES)[number];
 
 export interface PageContentBlockConfig {
@@ -62,6 +62,14 @@ export interface RouteAuthorizationConfig {
   allowedProviders?: ExternalAuthProviderType[];
 }
 
+/** Where the code container sends a program to be run. */
+export interface CodeRunnerConfig {
+  /** Address of a service that runs programs: it receives the language, the program and its input, and answers with what was printed. */
+  url?: string;
+  /** Longest time one run may take, in milliseconds. */
+  timeoutMs?: number;
+}
+
 export interface HierarchyConfig {
   md: number;
   sourceViewer?: number;
@@ -70,6 +78,7 @@ export interface HierarchyConfig {
   audio?: number;
   pdf?: number;
   mmd?: number;
+  code?: number;
 }
 
 export interface PdfRouteConfig {
@@ -153,8 +162,10 @@ export interface ContentTypeRouteConfig {
   /** routesAudio: AudioRouteConfig. routesMd/html/video: PageRouteAudioConfig (background music). Discriminate by "tracks" vs "pathAudio". */
   audio?: AudioRouteConfig | PageRouteAudioConfig;
   fullscreenEnabled?: boolean;
-  /** For routesMmd: when true, the reader can edit the diagram in the page, build a new one and download it. Nothing is saved to the site. */
+  /** For routesMmd and routesCode: when true, the reader can edit the diagram or the program in the page and download it. Nothing is saved to the site. */
   editable?: boolean;
+  /** For routesCode: how the program is run. Without it, only JavaScript runs, in the browser of the reader. */
+  runner?: CodeRunnerConfig;
   /** CSS value (e.g. "16px", "1rem"). When empty, uses default. Controls container margin-top. */
   marginTop?: string;
   /** CSS value (e.g. "16px", "1rem"). When empty, uses default. Controls container margin-bottom. */
@@ -222,6 +233,8 @@ export interface GitPageDocsConfig {
   routesPdf?: ContentTypeRouteConfig[];
   /** Mermaid diagrams: `path` names a `.mmd` file or a `.json`, `.js` or `.ts` scenario configuration. */
   routesMmd?: ContentTypeRouteConfig[];
+  /** Programs in the code container: `path` names a source file or a configuration (`.json`, `.xml`, `.config.js`, `.config.ts`) with the program, its input, its output and its steps. */
+  routesCode?: ContentTypeRouteConfig[];
   menusHeaderMd?: HeaderMenuItem[];
   menusHeaderSourceViewer?: HeaderMenuItem[];
   menusHeaderHtml?: HeaderMenuItem[];
@@ -229,6 +242,7 @@ export interface GitPageDocsConfig {
   menusHeaderAudio?: HeaderMenuItem[];
   menusHeaderPdf?: HeaderMenuItem[];
   menusHeaderMmd?: HeaderMenuItem[];
+  menusHeaderCode?: HeaderMenuItem[];
   hierarchyPage?: HierarchyConfig;
   hierarchyMenu?: HierarchyConfig;
   versionControl?: VersionControlConfig;

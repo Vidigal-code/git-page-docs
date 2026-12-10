@@ -160,6 +160,16 @@ describe("resolveOptions", () => {
     expect(prompts.promptHomeOptions).not.toHaveBeenCalled();
   });
 
+  it("makes sure there is a git repository when publishing was chosen at the prompts", async () => {
+    prompts.shouldRunInteractive.mockReturnValue(true);
+    prompts.promptConfigOnlyOptions.mockImplementation(async (parsed) => ({ ...parsed, githubOwner: "acme", githubRepo: "docs", shouldPush: true, docsPath: "git-docs" }));
+
+    const options = await resolveOptions(argv(), NO_ENV);
+
+    expect(prompts.ensureGitRepoInteractive).toHaveBeenCalledWith(process.cwd());
+    expect(options).toMatchObject({ shouldPush: true, docsPath: "git-docs" });
+  });
+
   it("leaves other interactive modes to their own flows", async () => {
     prompts.shouldRunInteractive.mockReturnValue(true);
 

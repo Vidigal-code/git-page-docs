@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<code>
+  <title>Sum from 1 to n in Java</title>
+  <description>Reads a number and adds every number from 1 up to it. Run it, change it, or follow it line by line.</description>
+  <file>code-sum.java</file>
+  <input>3&#10;</input>
+  <output>6&#10;</output>
+  <debug>
+    <breakpoint line="11"/>
+    <step line="6">
+      <frame>main</frame>
+      <note>The program reads the number n from its input.</note>
+    </step>
+    <step line="7">
+      <variable name="n">3</variable>
+      <frame>main</frame>
+      <note>The total starts at zero.</note>
+    </step>
+    <step line="8">
+      <variable name="n">3</variable>
+      <variable name="total">0</variable>
+      <variable name="i">1</variable>
+      <frame>main</frame>
+      <note>The loop takes i = 1.</note>
+    </step>
+    <step line="9">
+      <variable name="n">3</variable>
+      <variable name="total">1</variable>
+      <variable name="i">1</variable>
+      <frame>main</frame>
+      <note>1 is added: the total is now 1.</note>
+    </step>
+    <step line="8">
+      <variable name="n">3</variable>
+      <variable name="total">1</variable>
+      <variable name="i">2</variable>
+      <frame>main</frame>
+      <note>The loop takes i = 2.</note>
+    </step>
+    <step line="9">
+      <variable name="n">3</variable>
+      <variable name="total">3</variable>
+      <variable name="i">2</variable>
+      <frame>main</frame>
+      <note>2 is added: the total is now 3.</note>
+    </step>
+    <step line="8">
+      <variable name="n">3</variable>
+      <variable name="total">3</variable>
+      <variable name="i">3</variable>
+      <frame>main</frame>
+      <note>The loop takes i = 3.</note>
+    </step>
+    <step line="9">
+      <variable name="n">3</variable>
+      <variable name="total">6</variable>
+      <variable name="i">3</variable>
+      <frame>main</frame>
+      <note>3 is added: the total is now 6.</note>
+    </step>
+    <step line="11">
+      <variable name="n">3</variable>
+      <variable name="total">6</variable>
+      <frame>main</frame>
+      <output>6&#10;</output>
+      <note>The loop is over. The total is printed.</note>
+    </step>
+  </debug>
+</code>

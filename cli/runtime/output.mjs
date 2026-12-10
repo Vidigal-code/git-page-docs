@@ -112,14 +112,14 @@ async function writeVersionHtmlDocs(root, outputDir, versionConfig, docsHtml) {
   }
 }
 
-/** Writes the diagram examples of each language folder a diagram route points to. */
-async function writeVersionMermaidDocs(root, outputDir, versionConfig, docsMermaid) {
+/** Writes the example files of each language folder that the routes of one kind (diagrams, programs) point to. */
+async function writeVersionExampleFiles(root, outputDir, routes, filesByLanguage) {
   const folders = new Set();
-  for (const route of versionConfig.routesMmd ?? []) {
+  for (const route of routes ?? []) {
     for (const docPath of Object.values(route.path ?? {})) folders.add(path.posix.dirname(docPath));
   }
   for (const folder of folders) {
-    const files = docsMermaid[path.posix.basename(folder)] ?? {};
+    const files = filesByLanguage[path.posix.basename(folder)] ?? {};
     for (const [fileName, content] of Object.entries(files)) {
       await writeText(root, normalizeToOutputPath(outputDir, `${folder}/${fileName}`), content);
     }
@@ -144,7 +144,8 @@ async function writeVersionedDocs(root, outputDir, artifacts) {
   for (const [versionId, versionConfig] of Object.entries(artifacts.versionConfigs)) {
     await writeVersionMarkdownDocs(root, outputDir, versionId, versionConfig, artifacts.docs);
     await writeVersionHtmlDocs(root, outputDir, versionConfig, docsHtml);
-    await writeVersionMermaidDocs(root, outputDir, versionConfig, artifacts.docsMermaid ?? {});
+    await writeVersionExampleFiles(root, outputDir, versionConfig.routesMmd, artifacts.docsMermaid ?? {});
+    await writeVersionExampleFiles(root, outputDir, versionConfig.routesCode, artifacts.docsCode ?? {});
     await writeVersionFallbackIndexes(root, outputDir, versionId, artifacts.docs);
   }
 }

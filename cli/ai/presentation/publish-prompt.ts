@@ -1,4 +1,5 @@
-import { askConfirm, askText } from '../../presentation/ui/clack';
+import { askConfirm, askText, note } from '../../presentation/ui/clack';
+import { askSitePath, pagesSiteUrl } from '../../presentation/ui/publish-prompts';
 import type { PublishTarget } from '../core/models/ai-cli-config';
 
 const OWNER_PATTERN = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/;
@@ -17,8 +18,9 @@ function validateRepo(value: string): string | undefined {
 
 /**
  * Asks whether the generated documentation is published and to which GitHub
- * repository. The repository of the git remote, when known, is the suggestion.
- * Undefined means the user keeps the files local.
+ * repository and path of its site. The repository already known, from the
+ * answers given before or from the git remote, is the suggestion. Undefined
+ * means the user keeps the files local.
  */
 export async function askPublishTarget(detected: PublishTarget | null): Promise<PublishTarget | undefined> {
     const publish = await askConfirm(
@@ -37,5 +39,8 @@ export async function askPublishTarget(detected: PublishTarget | null): Promise<
         defaultValue: detected?.repo ?? '',
         validate: validateRepo,
     });
-    return { owner: owner.trim(), repo: repo.trim() };
+    const target = { owner: owner.trim(), repo: repo.trim() };
+    const path = await askSitePath(target.owner, target.repo);
+    note(pagesSiteUrl(target.owner, target.repo, path), 'Site address');
+    return path ? { ...target, path } : target;
 }

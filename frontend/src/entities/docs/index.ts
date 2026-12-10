@@ -47,3 +47,4 @@ export type * from "./model/types";
 export { type MenuNode, type MenuEntry, type BreadcrumbItem, getBreadcrumbTrail } from "./model/menu";
 export { getRouteIndexByPath, getPageIndexByPathClick, getPathClickByRouteId, getUrlParamsForPathClick } from "./model/menu-utils";
 export type { BrowseItem } from "./model/navigation";
+export { CODE_LANGUAGES } from "./model/types/code";

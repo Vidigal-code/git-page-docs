@@ -1,1 +1,1 @@
-export { ConfigModuleError, parseConfigModule } from "@gitpagedocs/tools/config-format";
+export { ConfigModuleError, parseConfigModule, parseConfigXml } from "@gitpagedocs/tools/config-format";

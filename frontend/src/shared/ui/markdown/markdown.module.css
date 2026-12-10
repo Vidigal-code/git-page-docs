@@ -216,3 +216,216 @@
 .content summary {
   cursor: pointer;
 }
+
+.content tr:nth-child(2n) {
+  background: color-mix(in srgb, var(--card-border) 22%, transparent);
+}
+
+.content th {
+  font-weight: 600;
+}
+
+/* Alerts: quotes that start with [!NOTE], [!TIP], [!IMPORTANT], [!WARNING] or [!CAUTION]. */
+.content [data-markdown-alert] {
+  --markdown-alert-color: light-dark(#0969da, #4493f8);
+  margin-bottom: 16px;
+  padding: 8px 16px;
+  border-left: 0.25em solid var(--markdown-alert-color);
+}
+
+.content [data-markdown-alert="tip"] { --markdown-alert-color: light-dark(#1a7f37, #3fb950); }
+.content [data-markdown-alert="important"] { --markdown-alert-color: light-dark(#8250df, #ab7df8); }
+.content [data-markdown-alert="warning"] { --markdown-alert-color: light-dark(#9a6700, #d29922); }
+.content [data-markdown-alert="caution"] { --markdown-alert-color: light-dark(#cf222e, #f85149); }
+
+.content [data-markdown-alert] > :last-child {
+  margin-bottom: 0;
+}
+
+.content [data-markdown-alert-title] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  color: var(--markdown-alert-color);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.content [data-markdown-alert-title]::before {
+  content: "";
+  flex: none;
+  width: 0.7em;
+  height: 0.7em;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+/* Footnotes */
+.content section[data-footnotes] {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--card-border);
+  color: var(--markdown-muted, var(--text-secondary));
+  font-size: 0.75em;
+}
+
+.content section[data-footnotes] > h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.content section[data-footnotes] li:target {
+  outline: 2px solid var(--markdown-link, currentColor);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.content a[data-footnote-ref]::before { content: "["; }
+.content a[data-footnote-ref]::after { content: "]"; }
+
+.content sup:has(> a[data-footnote-ref]) {
+  line-height: 0;
+}
+
+
+/* Code blocks with their copy button */
+.content [data-markdown-code] {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.content [data-markdown-code] > pre {
+  margin-bottom: 0;
+}
+
+.content :is([data-markdown-copy], [data-markdown-diagram-control]) {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+  background: var(--markdown-background, var(--card-background));
+  color: var(--markdown-text, var(--text));
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.content :is([data-markdown-copy], [data-markdown-diagram-control]):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.content [data-markdown-copy] {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  opacity: 0;
+}
+
+.content [data-markdown-copy]::before { content: "⧉"; }
+.content [data-markdown-copy][data-state="copied"]::before { content: "✓"; }
+.content [data-markdown-copy][data-state="failed"]::before { content: "!"; }
+
+.content [data-markdown-code]:hover > [data-markdown-copy],
+.content [data-markdown-copy]:is(:focus-visible, [data-state]) {
+  opacity: 1;
+}
+
+/* Diagram frame: the drawing moves inside it; the controls sit in its corner. */
+.content [data-markdown-diagram-frame] {
+  position: relative;
+  min-width: 0;
+  background: var(--markdown-background, var(--card-background));
+}
+
+.content [data-markdown-diagram-frame][hidden] {
+  display: none;
+}
+
+.content [data-markdown-diagram-frame]:fullscreen {
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.content [data-markdown-diagram-frame] > [data-markdown-diagram-image] {
+  overflow: hidden;
+  min-height: 12rem;
+  cursor: grab;
+}
+
+.content [data-markdown-diagram-frame]:fullscreen > [data-markdown-diagram-image] {
+  width: 100%;
+  height: 100%;
+}
+
+.content [data-markdown-diagram-image][data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.content [data-markdown-diagram-canvas] {
+  transform-origin: center;
+}
+
+.content [data-markdown-diagram-canvas] > svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+
+.content [data-markdown-diagram-controls] {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  grid-template-columns: repeat(3, 2rem);
+  grid-template-areas:
+    "fullscreen up zoomIn"
+    "left reset right"
+    ". down zoomOut";
+  gap: 4px;
+}
+
+.content [data-markdown-diagram-control="zoomIn"] { grid-area: zoomIn; }
+.content [data-markdown-diagram-control="zoomOut"] { grid-area: zoomOut; }
+.content [data-markdown-diagram-control="reset"] { grid-area: reset; }
+.content [data-markdown-diagram-control="up"] { grid-area: up; }
+.content [data-markdown-diagram-control="down"] { grid-area: down; }
+.content [data-markdown-diagram-control="left"] { grid-area: left; }
+.content [data-markdown-diagram-control="right"] { grid-area: right; }
+.content [data-markdown-diagram-control="fullscreen"] { grid-area: fullscreen; }
+
+@media (pointer: coarse) {
+  .content [data-markdown-copy] {
+    opacity: 1;
+  }
+
+  .content [data-markdown-diagram-controls] {
+    grid-template-columns: repeat(3, 2.5rem);
+  }
+
+  .content :is([data-markdown-copy], [data-markdown-diagram-control]) {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .content [data-markdown-diagram-canvas] {
+    transition: transform 120ms ease-out;
+  }
+
+  .content [data-markdown-diagram-image][data-dragging] > [data-markdown-diagram-canvas] {
+    transition: none;
+  }
+}

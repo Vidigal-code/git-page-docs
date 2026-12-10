@@ -1,5 +1,6 @@
 import type { ContentType, ContentTypeRouteConfig, RouteAuthorizationConfig, RouteConfig } from "./config";
 import type { LanguageCode } from "./site";
+import type { CodeDocument } from "./code";
 import type { MermaidDocument } from "./mermaid";
 
 export type VideoType =
@@ -71,6 +72,7 @@ export interface LoadedPage {
   audio?: LoadedAudioContent;
   pdf?: LoadedPdfContent;
   mmd?: LoadedMmdContent;
+  code?: LoadedCodeContent;
 }
 
 export type LoadedContentBlock =
@@ -79,12 +81,20 @@ export type LoadedContentBlock =
   | { id: string; type: "video"; content: LoadedVideoContent }
   | { id: string; type: "audio"; content: LoadedAudioContent }
   | { id: string; type: "pdf"; content: LoadedPdfContent }
-  | { id: string; type: "mmd"; content: LoadedMmdContent };
+  | { id: string; type: "mmd"; content: LoadedMmdContent }
+  | { id: string; type: "code"; content: LoadedCodeContent };
 
 export interface LoadedPdfContent {
   routeId: number;
   config: ContentTypeRouteConfig;
   pathPdfByLanguage: Record<LanguageCode, string>;
+  fullscreenEnabled?: boolean;
+}
+
+export interface LoadedCodeContent {
+  routeId: number;
+  config: ContentTypeRouteConfig;
+  documentByLanguage: Record<LanguageCode, CodeDocument>;
   fullscreenEnabled?: boolean;
 }
 

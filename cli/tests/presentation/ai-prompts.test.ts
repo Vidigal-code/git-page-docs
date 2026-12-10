@@ -20,6 +20,7 @@ const clack = vi.hoisted(() => ({
   askSelect: vi.fn<(message: string, options: unknown[], initial?: string) => Promise<string>>(),
   askMultiSelect: vi.fn<(message: string, options: unknown[], initial?: string[]) => Promise<string[]>>(),
   intro: vi.fn<(message: string) => void>(),
+  note: vi.fn<(message: string, title?: string) => void>(),
 }));
 vi.mock("../../presentation/ui/clack", () => clack);
 

@@ -1,9 +1,11 @@
 import matter from "gray-matter";
 import { Marked } from "marked";
+import markedFootnote from "marked-footnote";
 import { fromHtml } from "hast-util-from-html";
 import { defaultSchema, sanitize, type Schema } from "hast-util-sanitize";
 import { toHtml } from "hast-util-to-html";
 import { createHeadingSlug, getHeadingText } from "../../lib/markdown/heading-content";
+import { applyMarkdownAlerts } from "../../lib/markdown/markdown-alerts";
 
 const markdownSchema: Schema = {
   ...defaultSchema,
@@ -26,7 +28,7 @@ const markdownParser = new Marked({
       return `<h${depth} id="${id}">${content}</h${depth}>\n`;
     },
   },
-});
+}).use(markedFootnote());
 
 /** Adds id attributes to h1-h6 that lack them, for TOC anchor links */
 function addHeadingIds(html: string): string {
@@ -50,5 +52,8 @@ export function markdownToHtml(markdown: string): string {
   const parsed = matter(markdown.replace(/^\uFEFF/, ""));
   const html = markdownParser.parse(parsed.content, { async: false });
   const tree = fromHtml(addHeadingIds(html), { fragment: true });
-  return toHtml(sanitize(tree, markdownSchema), { characterReferences: { useNamedReferences: true } });
+  // Alerts are marked after sanitizing: their attributes are written here, never taken from the document.
+  const safe = sanitize(tree, markdownSchema);
+  if (safe.type === "root") applyMarkdownAlerts(safe);
+  return toHtml(safe, { characterReferences: { useNamedReferences: true } });
 }

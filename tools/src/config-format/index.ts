@@ -22,3 +22,5 @@ export {
 } from "./content-keys";
 export type { ContentTypeId, HierarchyKey, MenuListKey, RouteListKey } from "./content-keys";
 export { ConfigModuleError, parseConfigModule } from "./parse-config-module";
+export { parseConfigXml } from "./parse-config-xml";
+export type { XmlElement } from "./parse-config-xml";

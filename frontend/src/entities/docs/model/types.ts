@@ -27,6 +27,7 @@ export type {
   ExternalAuthProviderConfig,
   AuthConfig,
   RouteAuthorizationConfig,
+  CodeRunnerConfig,
   HierarchyConfig,
   VideoRouteConfig,
   PdfRouteConfig,
@@ -48,6 +49,7 @@ export type {
   LoadedVideoContent,
   LoadedAudioContent,
   LoadedPdfContent,
+  LoadedCodeContent,
   LoadedMmdContent,
   LoadedPage,
   LoadedContentBlock,
@@ -62,6 +64,8 @@ export type {
   MermaidScenarioStep,
   MermaidStepStatus,
 } from "./types/mermaid";
+export { CODE_LANGUAGES } from "./types/code";
+export type { CodeDebugStep, CodeDocument, CodeLanguage, CodePlayback, CodeVariable } from "./types/code";
 export type { MarkdownMarker, MarkdownMarkerText, MarkdownMarkerStyle, MarkdownMarkersConfig, MarkdownMarkersOptions } from "./types/markdown-markers";
 export type { ContainerPageAction, ContainerPageSelection, ContainerPaginationConfig, ContainerPaginationItem, ContainerPaginationOptions } from "./types/container-pagination";
 export type {

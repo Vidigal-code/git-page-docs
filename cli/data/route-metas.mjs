@@ -1,8 +1,10 @@
+import { CODE_EXAMPLE_LANGUAGES, codeExampleText } from "../content/code-examples.mjs";
+
 /** Route and video metadata for doc versions */
 
-export const DEFAULT_HIERARCHY = { md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5, mmd: 6 };
+export const DEFAULT_HIERARCHY = { md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5, mmd: 6, code: 7 };
 /** Page order that puts the video container above the markdown. */
-export const VIDEO_FIRST_HIERARCHY = { video: 0, md: 1, sourceViewer: 2, html: 3, audio: 4, pdf: 5, mmd: 6 };
+export const VIDEO_FIRST_HIERARCHY = { video: 0, md: 1, sourceViewer: 2, html: 3, audio: 4, pdf: 5, mmd: 6, code: 7 };
 
 export const ROUTE_META_ID1 = {
   titles: { pt: "Primeiros passos", en: "Getting Started", es: "Primeros pasos" },
@@ -103,6 +105,10 @@ export const REFERENCE_ROUTE_METAS = {
     titles: { pt: "Diagramas Mermaid", en: "Mermaid diagrams", es: "Diagramas Mermaid" },
     descriptions: { pt: "Diagramas navegáveis e cenários reproduzíveis", en: "Navigable diagrams and playable scenarios", es: "Diagramas navegables y escenarios reproducibles" },
   },
+  46: {
+    titles: { pt: "Contêiner de código", en: "Code container", es: "Contenedor de código" },
+    descriptions: { pt: "Programas com entrada, saída, execução e depuração passo a passo", en: "Programs with input, output, running and step by step debugging", es: "Programas con entrada, salida, ejecución y depuración paso a paso" },
+  },
   24: {
     titles: { pt: "Documentos PDF", en: "PDF documents", es: "Documentos PDF" },
     descriptions: { pt: "Rotas, prévia, download e publicação de anexos PDF", en: "Routes, previews, downloads and publishing PDF attachments", es: "Rutas, vista previa, descarga y publicación de anexos PDF" },
@@ -190,6 +196,16 @@ export const AUDIO_META_ID12 = {
     es: "Escucha una pista de ejemplo directamente en la documentación.",
   },
 };
+
+/** First route id of the code examples; the others follow it, one per programming language. */
+const CODE_ROUTE_ID_START = 80;
+const SITE_LANGUAGES = ["pt", "en", "es"];
+
+/** Code routes of the example programs: the same program in each programming language. */
+export const CODE_ROUTE_METAS = CODE_EXAMPLE_LANGUAGES.map((language, index) => {
+  const text = (field) => Object.fromEntries(SITE_LANGUAGES.map((siteLanguage) => [siteLanguage, codeExampleText(language, siteLanguage)[field]]));
+  return { id: CODE_ROUTE_ID_START + index, language, titles: text("title"), descriptions: text("description") };
+});
 
 /** Diagram routes of the scenario examples: a plain diagram and one scenario file per supported format. */
 export const MERMAID_ROUTE_METAS = [

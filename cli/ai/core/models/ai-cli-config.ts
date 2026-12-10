@@ -25,6 +25,8 @@ export interface AiCliConfig {
 export interface PublishTarget {
   owner: string;
   repo: string;
+  /** Folder of the site the documentation is served from; absent or empty for its root. */
+  path?: string;
 }
 
 export interface AiCliRunPlan {

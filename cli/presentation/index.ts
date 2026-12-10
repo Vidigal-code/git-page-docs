@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import type { PublishTarget } from "../ai/core/models/ai-cli-config";
+import { pagesSiteUrl } from "./ui/publish-prompts";
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,8 +26,6 @@ import { LAYOUTS } from "../data/layouts.mjs";
 import { executeConfigOnly, publishGeneratedArtifacts } from "../application/config-only/handler.mjs";
 // @ts-expect-error .mjs modules are runtime-only in this package.
 import { detectRepoFromGit } from "../runtime/git-ops.mjs";
-// @ts-expect-error .mjs modules are runtime-only in this package.
-import { resolveRenderingUrl } from "../builders/project-links.mjs";
 import { toErrorMessage } from "@gitpagedocs/tools";
 import { isUsageError } from "./options/usage-error";
 // @ts-expect-error .mjs modules are runtime-only in this package.
@@ -110,7 +110,7 @@ async function main(): Promise<void> {
         cwd: process.cwd(),
         onInfo: (message: string) => console.log(message),
         // Scaffold the base gitpagedocs/ structure before AI pages are wired in.
-        detectRepository: () => detectRepoFromGit(process.cwd()),
+        detectRepository: () => knownRepository(context.options),
         onScaffold: async (target?: PublishTarget) => {
           await executeConfigOnly({ ...context, options: publishOptions(context.options, target), prebuiltDir: safePrebuiltDir }, configOnlyRuntime);
         },
@@ -144,14 +144,17 @@ async function main(): Promise<void> {
   printCredits();
 }
 
-interface PublishTarget {
-  owner: string;
-  repo: string;
+/** The run options pointed at the repository, and the path of its site, the user chose to publish to. */
+function publishOptions<T extends { githubOwner: string; githubRepo: string; docsPath: string; basePath: string }>(options: T, target?: PublishTarget): T {
+  if (!target) return options;
+  const sitePath = target.path ?? options.docsPath;
+  return { ...options, githubOwner: target.owner, githubRepo: target.repo, docsPath: sitePath, basePath: sitePath };
 }
 
-/** The run options pointed at the repository the user chose to publish to. */
-function publishOptions<T extends { githubOwner: string; githubRepo: string }>(options: T, target?: PublishTarget): T {
-  return target ? { ...options, githubOwner: target.owner, githubRepo: target.repo } : options;
+/** The repository answered at the prompts of this run, or the one of the git remote. */
+function knownRepository(options: { githubOwner: string; githubRepo: string }): PublishTarget | null {
+  if (options.githubOwner && options.githubRepo) return { owner: options.githubOwner, repo: options.githubRepo };
+  return detectRepoFromGit(process.cwd());
 }
 
 /**
@@ -172,7 +175,7 @@ async function publishDocumentation(
     process.exitCode = 1;
     return;
   }
-  console.log(`[gitpagedocs:ai] Published. The site will be available at ${resolveRenderingUrl(target.owner, target.repo)} once the Pages workflow finishes.`);
+  console.log(`[gitpagedocs:ai] Published. The site will be available at ${pagesSiteUrl(target.owner, target.repo, target.path ?? context.options.docsPath ?? "")} once the Pages workflow finishes.`);
 }
 
 main().catch((err: unknown) => {

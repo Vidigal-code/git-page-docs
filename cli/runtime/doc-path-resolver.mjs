@@ -28,6 +28,7 @@ const DOC_FILE_KEYS = new Map([
   ["focus-mode.md", "focusMode"],
   ["pdf.md", "pdf"],
   ["mermaid.md", "mermaid"],
+  ["code.md", "code"],
   ["configuration-recipes.md", "configurationRecipes"],
   ["migration.md", "migration"],
   ["troubleshooting.md", "troubleshooting"],

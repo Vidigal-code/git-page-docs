@@ -46,8 +46,10 @@ import { markdownToHtml } from "./utils/markdown";
 import { resolveDocumentUrl } from "../lib/media/resolve-document-url";
 import { resolveMediaPaths } from "../lib/media/resolve-media-paths";
 import { getPdfRoutes, isPdfRoute } from "../lib/pdf/validate-pdf-route";
+import { loadCodeDocument } from "../lib/code/load-code-document";
+import { getCodeRoutes, isCodeRoute } from "../lib/code/validate-code-route";
 import { loadMermaidDocument } from "../lib/mermaid/load-mermaid-document";
-import { getMmdRoutes, isMmdRoute } from "../lib/mermaid/validate-mmd-route";
+import { getMmdRoutes, isMmdRoute, type MmdContentRoute } from "../lib/mermaid/validate-mmd-route";
 import { composePages } from "../model/compose-pages";
 
 type VersionConfig = {
@@ -62,6 +64,7 @@ type VersionConfig = {
   routesAudio?: ContentTypeRouteConfig[];
   routesPdf?: ContentTypeRouteConfig[];
   routesMmd?: ContentTypeRouteConfig[];
+  routesCode?: ContentTypeRouteConfig[];
   menusHeaderMd?: HeaderMenuItem[];
   menusHeaderSourceViewer?: HeaderMenuItem[];
   menusHeaderHtml?: HeaderMenuItem[];
@@ -69,6 +72,7 @@ type VersionConfig = {
   menusHeaderAudio?: HeaderMenuItem[];
   menusHeaderPdf?: HeaderMenuItem[];
   menusHeaderMmd?: HeaderMenuItem[];
+  menusHeaderCode?: HeaderMenuItem[];
   hierarchyPage?: HierarchyConfig;
   hierarchyMenu?: HierarchyConfig;
 };
@@ -177,7 +181,7 @@ function getAvailableLanguagesFromContent(
   sections: ContentSections,
   fallbackLanguage: LanguageCode,
 ): LanguageCode[] {
-  const { routesMd, routesSourceViewer, routesHtml, routesVideo, routesAudio, routesPdf, routesMmd } = sections;
+  const { routesMd, routesSourceViewer, routesHtml, routesVideo, routesAudio, routesPdf, routesMmd, routesCode } = sections;
   const mdPath = routesMd.find((route) => route.path && Object.keys(route.path).length > 0)?.path;
   if (mdPath) return getLanguagesFromRecord(mdPath);
 
@@ -204,6 +208,8 @@ function getAvailableLanguagesFromContent(
 
   const mmdPath = routesMmd.find((route) => route.path)?.path;
   if (mmdPath) return getLanguagesFromRecord(mmdPath);
+  const codePath = routesCode.find((route) => route.path)?.path;
+  if (codePath) return getLanguagesFromRecord(codePath);
 
   return [fallbackLanguage];
 }
@@ -485,6 +491,7 @@ type ContentSections = {
   routesAudio: ContentTypeRouteConfig[];
   routesPdf: ContentTypeRouteConfig[];
   routesMmd: ContentTypeRouteConfig[];
+  routesCode: ContentTypeRouteConfig[];
   menusHeaderMd: HeaderMenuItem[];
   menusHeaderSourceViewer: HeaderMenuItem[];
   menusHeaderHtml: HeaderMenuItem[];
@@ -492,6 +499,7 @@ type ContentSections = {
   menusHeaderAudio: HeaderMenuItem[];
   menusHeaderPdf: HeaderMenuItem[];
   menusHeaderMmd: HeaderMenuItem[];
+  menusHeaderCode: HeaderMenuItem[];
   hierarchyPage: HierarchyConfig;
   hierarchyMenu: HierarchyConfig;
 };
@@ -535,6 +543,7 @@ function resolveContentSections(config: GitPageDocsConfig, versionConfig: Versio
     routesAudio: pickSection([version.routesAudio], [config.routesAudio]),
     routesPdf: getPdfRoutes(pickSection([version.routesPdf], [config.routesPdf])),
     routesMmd: getMmdRoutes(pickSection([version.routesMmd], [config.routesMmd])),
+    routesCode: getCodeRoutes(pickSection([version.routesCode], [config.routesCode])),
     menusHeaderMd: pickSection([version.menusHeaderMd, version.menusHeader], [config.menusHeaderMd, config.menusHeader]),
     menusHeaderSourceViewer: pickSection([version.menusHeaderSourceViewer], [config.menusHeaderSourceViewer]),
     menusHeaderHtml: pickSection([version.menusHeaderHtml], [config.menusHeaderHtml]),
@@ -542,6 +551,7 @@ function resolveContentSections(config: GitPageDocsConfig, versionConfig: Versio
     menusHeaderAudio: pickSection([version.menusHeaderAudio], [config.menusHeaderAudio]),
     menusHeaderPdf: pickSection([version.menusHeaderPdf], [config.menusHeaderPdf]),
     menusHeaderMmd: pickSection([version.menusHeaderMmd], [config.menusHeaderMmd]),
+    menusHeaderCode: pickSection([version.menusHeaderCode], [config.menusHeaderCode]),
     hierarchyPage: overrideWhenSet(version.hierarchyPage, config.hierarchyPage ?? defaultHierarchy),
     hierarchyMenu: overrideWhenSet(version.hierarchyMenu, config.hierarchyMenu ?? defaultHierarchy),
   };
@@ -580,6 +590,7 @@ function buildEffectiveConfig(config: GitPageDocsConfig, sections: ContentSectio
     routesAudio: sections.routesAudio,
     routesPdf: sections.routesPdf,
     routesMmd: sections.routesMmd,
+    routesCode: sections.routesCode,
     menusHeaderMd: sections.menusHeaderMd,
     menusHeaderSourceViewer: sections.menusHeaderSourceViewer,
     menusHeaderHtml: sections.menusHeaderHtml,
@@ -587,6 +598,7 @@ function buildEffectiveConfig(config: GitPageDocsConfig, sections: ContentSectio
     menusHeaderAudio: sections.menusHeaderAudio,
     menusHeaderPdf: sections.menusHeaderPdf,
     menusHeaderMmd: sections.menusHeaderMmd,
+    menusHeaderCode: sections.menusHeaderCode,
     hierarchyPage: sections.hierarchyPage,
     hierarchyMenu: sections.hierarchyMenu,
   };
@@ -601,6 +613,7 @@ function collectSortedRouteIds(sections: ContentSections): number[] {
     sections.routesAudio,
     sections.routesPdf,
     sections.routesMmd,
+    sections.routesCode,
   ];
   const allIds = new Set<number>();
   routeLists.forEach((routes) => routes.forEach((route) => allIds.add(route.id)));
@@ -817,16 +830,29 @@ function resolvePdfSection(ctx: PageBuildContext, route: ContentTypeRouteConfig 
   return { routeId: route.id, config: route, pathPdfByLanguage, fullscreenEnabled: route.fullscreenEnabled ?? false };
 }
 
-async function loadMmdSection(ctx: PageBuildContext, route: ContentTypeRouteConfig | undefined, pageIndex: number): Promise<LoadedPage["mmd"]> {
-  if (!isMmdRoute(route)) return undefined;
+interface FileSection<T> {
+  contentType: "mmd" | "code";
+  load: (path: string, readText: (path: string) => Promise<string | null>) => Promise<T>;
+}
+
+/** The section of a one-file-per-language route: its document in every language, and its paths registered. */
+async function loadFileSection<T>(ctx: PageBuildContext, route: MmdContentRoute, pageIndex: number, section: FileSection<T>) {
   const readText = (path: string) => fetchRepoText(ctx.owner, ctx.repo, path);
   const documents = await Promise.all(ctx.availableLanguages.map(async (language) => {
     const languagePath = route.path[language] ?? route.path.en ?? Object.values(route.path)[0];
-    return [language, await loadMermaidDocument(languagePath, readText)] as const;
+    return [language, await section.load(languagePath, readText)] as const;
   }));
-  ctx.pathToPageMap[`page:${route.id}`] = { pageIndex, contentType: "mmd" };
-  registerLanguagePaths(ctx, route.path, pageIndex, "mmd");
+  ctx.pathToPageMap[`page:${route.id}`] = { pageIndex, contentType: section.contentType };
+  registerLanguagePaths(ctx, route.path, pageIndex, section.contentType);
   return { routeId: route.id, config: route, documentByLanguage: Object.fromEntries(documents), fullscreenEnabled: route.fullscreenEnabled ?? true };
+}
+
+async function loadMmdSection(ctx: PageBuildContext, route: ContentTypeRouteConfig | undefined, pageIndex: number): Promise<LoadedPage["mmd"]> {
+  return isMmdRoute(route) ? loadFileSection(ctx, route, pageIndex, { contentType: "mmd", load: loadMermaidDocument }) : undefined;
+}
+
+async function loadCodeSection(ctx: PageBuildContext, route: ContentTypeRouteConfig | undefined, pageIndex: number): Promise<LoadedPage["code"]> {
+  return isCodeRoute(route) ? loadFileSection(ctx, route, pageIndex, { contentType: "code", load: loadCodeDocument }) : undefined;
 }
 
 /** One page per route id: each content type contributes its section and registers its paths. */
@@ -847,6 +873,8 @@ async function buildPage(ctx: PageBuildContext, sections: ContentSections, selec
   if (pdf) page.pdf = pdf;
   const mmd = await loadMmdSection(ctx, sections.routesMmd.find((route) => route.id === id), pageIndex);
   if (mmd) page.mmd = mmd;
+  const code = await loadCodeSection(ctx, sections.routesCode.find((route) => route.id === id), pageIndex);
+  if (code) page.code = code;
   return page;
 }
 

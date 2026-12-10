@@ -23,6 +23,8 @@ export interface BuiltConfigArtifacts {
   docsHtml?: Record<string, Record<string, string>>;
   /** Diagram example files per language: `{ en: { "mermaid.mmd": "..." } }`. */
   docsMermaid?: Record<string, Record<string, string>>;
+  /** Example programs per language: `{ en: { "code-sum.py": "...", "code-sum-python.json": "..." } }`. */
+  docsCode?: Record<string, Record<string, string>>;
   versionConfigs: Record<string, Record<string, unknown>>;
 }
 

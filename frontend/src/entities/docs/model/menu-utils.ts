@@ -9,7 +9,7 @@ import { HIERARCHY_KEY } from "@gitpagedocs/tools/config-format";
 import { CONTENT_TYPES } from "./types/config";
 
 /** Config sections whose routes resolve to a `page:<id>` path click. */
-type PageRoutesKey = "routesSourceViewer" | "routesVideo" | "routesAudio" | "routesPdf" | "routesMmd";
+type PageRoutesKey = "routesSourceViewer" | "routesVideo" | "routesAudio" | "routesPdf" | "routesMmd" | "routesCode";
 
 const PAGE_ROUTES_KEY_BY_CONTENT_TYPE: Partial<Record<ContentType, PageRoutesKey>> = {
   "source-viewer": "routesSourceViewer",
@@ -17,6 +17,7 @@ const PAGE_ROUTES_KEY_BY_CONTENT_TYPE: Partial<Record<ContentType, PageRoutesKey
   audio: "routesAudio",
   pdf: "routesPdf",
   mmd: "routesMmd",
+  code: "routesCode",
 };
 
 export function getRouteIndexByPath(data: LoadedDocsData, language: LanguageCode, filePath: string): number {
@@ -57,6 +58,16 @@ function findPathInRoutes(
   return route ? getRoutePath(route, language) : undefined;
 }
 
+/** Field of a page that holds the content of each type opened by its route id. */
+const ROUTE_ID_CONTENT_FIELDS: Partial<Record<ContentType, "sourceViewer" | "video" | "audio" | "pdf" | "mmd" | "code">> = {
+  "source-viewer": "sourceViewer",
+  video: "video",
+  audio: "audio",
+  pdf: "pdf",
+  mmd: "mmd",
+  code: "code",
+};
+
 function findPathClickByPageAndType(
   data: LoadedDocsData,
   pageIndex: number,
@@ -72,23 +83,9 @@ function findPathClickByPageAndType(
   if (contentType === "html" && page.html) {
     return getHtmlPathClick(page.html.config, language);
   }
-  if (contentType === "source-viewer" && page.sourceViewer) {
-    return `page:${page.sourceViewer.routeId}`;
-  }
-  if (contentType === "video" && page.video) {
-    return `page:${page.video.routeId}`;
-  }
-  if (contentType === "audio" && page.audio) {
-    return `page:${page.audio.routeId}`;
-  }
-  if (contentType === "pdf" && page.pdf) {
-    return `page:${page.pdf.routeId}`;
-  }
-  if (contentType === "mmd" && page.mmd) {
-    return `page:${page.mmd.routeId}`;
-  }
-
-  return undefined;
+  const field = ROUTE_ID_CONTENT_FIELDS[contentType];
+  const content = field && page[field];
+  return content ? `page:${content.routeId}` : undefined;
 }
 
 /** Path click for a route id straight from the config sections, when no loaded page carries it. */
@@ -160,7 +157,8 @@ export function getPageIndexByPathClick(data: LoadedDocsData, pathClick: string)
       `page:${page.pdf.routeId}`,
     ] : [];
     const mmdPath = page.mmd ? [...Object.values(page.mmd.config.path ?? {}), `page:${page.mmd.routeId}`] : [];
-    return [...mdPath, ...sourceViewerPath, ...htmlPath, ...htmlUrl, ...videoPath, ...audioPath, ...pdfPath, ...mmdPath].includes(normalizedPathClick);
+    const codePath = page.code ? [...Object.values(page.code.config.path ?? {}), `page:${page.code.routeId}`] : [];
+    return [...mdPath, ...sourceViewerPath, ...htmlPath, ...htmlUrl, ...videoPath, ...audioPath, ...pdfPath, ...mmdPath, ...codePath].includes(normalizedPathClick);
   }) ?? -1;
   if (pageIdx >= 0) return pageIdx;
 

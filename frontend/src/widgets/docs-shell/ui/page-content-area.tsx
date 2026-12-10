@@ -19,7 +19,7 @@ import { canAccessPdfContent, resolvePdfBrowseState } from "../model/pdf-browse"
 import { evaluateRouteAccess } from "@/features/route-authorization";
 import { SourceBrowserSkeleton } from "@/widgets/repository-source-browser/ui/source-browser-skeleton";
 import { isBrowseAllEnabled, buildBrowseNavConfig } from "./page-content-browse-nav";
-import { HtmlContainer, MdContainer, VideoContainer, AudioContainer, PdfContainer, MmdContainer } from "./content-type-containers";
+import { HtmlContainer, MdContainer, VideoContainer, AudioContainer, PdfContainer, MmdContainer, CodeContainer } from "./content-type-containers";
 import { ContainerPagination } from "./content-type-containers/container-pagination";
 import type { ContainerPaginationSlot } from "./content-type-containers/container-wrapper-props";
 import { resolveContainerFullscreenRequest } from "../model/use-docs-shell-fullscreen.helpers";
@@ -118,6 +118,11 @@ export function PageContentArea(props: Readonly<PageContentAreaProps>) {
   ))}</div>;
 }
 
+/** The content of a route, when the reader may open it. */
+function accessibleContent<T extends { config: ContentTypeRouteConfig }>(content: T | undefined, canAccess: (config: ContentTypeRouteConfig) => boolean): T | undefined {
+  return content && canAccess(content.config) ? content : undefined;
+}
+
 function LegacyPageContentArea({
   documentActions,
   instanceId,
@@ -169,9 +174,10 @@ function LegacyPageContentArea({
     ? resolveBrowseContent(currentPage, currentPage.pdf, { enabled: pdfBrowseAll, items: pdfBrowse.items, index: pdfBrowse.index })
     : undefined;
 
-  const canAccessMmd = navigation.canAccessContent
+  const canAccessFile = navigation.canAccessContent
     ?? ((config: ContentTypeRouteConfig) => evaluateRouteAccess(config.authorization, data.config.auth, ANONYMOUS_SESSION).allowed);
-  const currentMmd = currentPage?.mmd && canAccessMmd(currentPage.mmd.config) ? currentPage.mmd : undefined;
+  const currentMmd = accessibleContent(currentPage?.mmd, canAccessFile);
+  const currentCode = accessibleContent(currentPage?.code, canAccessFile);
 
   const openFullscreen = useCallback((request: FullscreenParams) => {
     const key = instanceId ?? `page-${currentPage?.id}-${request.type}`;
@@ -408,6 +414,20 @@ function LegacyPageContentArea({
         langmenu={langmenu}
         fullscreenEnabled={resolveInlineFullscreen({ isUrlFullscreen, enabled: currentMmd.fullscreenEnabled })}
         {...frameLabelsFor("mmd")}
+      />
+    ) : null,
+    code: currentCode ? (
+      <CodeContainer
+        key="code"
+        pagination={paginationFor("code")}
+        document={currentCode.documentByLanguage[language] ?? currentCode.documentByLanguage.en}
+        language={language}
+        config={currentCode.config}
+        isDarkMode={isDarkMode}
+        activeThemeId={activeThemeId}
+        langmenu={langmenu}
+        fullscreenEnabled={resolveInlineFullscreen({ isUrlFullscreen, enabled: currentCode.fullscreenEnabled })}
+        {...frameLabelsFor("code")}
       />
     ) : null,
   };

@@ -7,6 +7,7 @@ import type {
   LoadedHtmlContent,
   LoadedMdContent,
   LoadedMmdContent,
+  LoadedCodeContent,
   LoadedPage,
   LoadedPdfContent,
   LoadedSourceViewerContent,
@@ -23,6 +24,8 @@ import { hasPath, hasVideo, hasAudio } from "../utils/route-utils";
 import { resolveDocumentUrl } from "../../lib/media/resolve-document-url";
 import { resolveMediaPaths } from "../../lib/media/resolve-media-paths";
 import { isPdfRoute } from "../../lib/pdf/validate-pdf-route";
+import { loadCodeDocument } from "../../lib/code/load-code-document";
+import { isCodeRoute, type CodeContentRoute } from "../../lib/code/validate-code-route";
 import { loadMermaidDocument } from "../../lib/mermaid/load-mermaid-document";
 import { isMmdRoute, type MmdContentRoute } from "../../lib/mermaid/validate-mmd-route";
 import { composePages } from "../../model/compose-pages";
@@ -208,14 +211,45 @@ function buildPdfContent(route: ContentTypeRouteConfig, context: PageLoadContext
   return { routeId: route.id, config: route, pathPdfByLanguage, fullscreenEnabled: route.fullscreenEnabled ?? false };
 }
 
-async function loadMmdContent(route: MmdContentRoute, context: PageLoadContext, index: PageIndex): Promise<LoadedMmdContent> {
-  const readText = async (path: string) => (await readLocalizedRaw(context, path)).text;
+type TextReader = (path: string) => Promise<string | null>;
+
+/** The document of a one-file-per-language route in every language of the site; a language without its own file gets the English one. */
+async function loadDocumentsByLanguage<T>(
+  route: MmdContentRoute,
+  context: PageLoadContext,
+  load: (path: string, readText: TextReader) => Promise<T>,
+): Promise<Record<LanguageCode, T>> {
+  const readText: TextReader = async (path) => (await readLocalizedRaw(context, path)).text;
   const documents = await Promise.all(context.languages.map(async (language) => {
     const languagePath = route.path[language] ?? route.path.en ?? Object.values(route.path)[0];
-    return [language, await loadMermaidDocument(languagePath, readText)] as const;
+    return [language, await load(languagePath, readText)] as const;
   }));
+  return Object.fromEntries(documents);
+}
+
+async function loadMmdContent(route: MmdContentRoute, context: PageLoadContext, index: PageIndex): Promise<LoadedMmdContent> {
+  const documentByLanguage = await loadDocumentsByLanguage(route, context, loadMermaidDocument);
   registerPaths(index, "mmd", [`page:${route.id}`, ...Object.values(route.path)]);
-  return { routeId: route.id, config: route, documentByLanguage: Object.fromEntries(documents), fullscreenEnabled: route.fullscreenEnabled ?? true };
+  return { routeId: route.id, config: route, documentByLanguage, fullscreenEnabled: route.fullscreenEnabled ?? true };
+}
+
+async function loadCodeContent(route: CodeContentRoute, context: PageLoadContext, index: PageIndex): Promise<LoadedCodeContent> {
+  const documentByLanguage = await loadDocumentsByLanguage(route, context, loadCodeDocument);
+  registerPaths(index, "code", [`page:${route.id}`, ...Object.values(route.path)]);
+  return { routeId: route.id, config: route, documentByLanguage, fullscreenEnabled: route.fullscreenEnabled ?? true };
+}
+
+/** Loads the contents of a page that are one file per language: its diagram and its program. */
+async function loadFileContents(
+  page: LoadedPage,
+  routes: { routesMmd?: ContentTypeRouteConfig[]; routesCode?: ContentTypeRouteConfig[] },
+  context: PageLoadContext,
+  index: PageIndex,
+): Promise<void> {
+  const mmdRoute = routes.routesMmd?.find((route): route is MmdContentRoute => isMmdRoute(route) && route.id === page.id);
+  if (mmdRoute) page.mmd = await loadMmdContent(mmdRoute, context, index);
+  const codeRoute = routes.routesCode?.find((route): route is CodeContentRoute => isCodeRoute(route) && route.id === page.id);
+  if (codeRoute) page.code = await loadCodeContent(codeRoute, context, index);
 }
 
 export async function loadPages(options: {
@@ -228,6 +262,7 @@ export async function loadPages(options: {
   routesAudio: ContentTypeRouteConfig[];
   routesPdf?: ContentTypeRouteConfig[];
   routesMmd?: ContentTypeRouteConfig[];
+  routesCode?: ContentTypeRouteConfig[];
   languages: LanguageCode[];
   source: "local" | "remote";
   owner?: string;
@@ -261,8 +296,7 @@ export async function loadPages(options: {
     const pdfRoute = options.routesPdf?.find((route) => isPdfRoute(route) && route.id === id);
     if (pdfRoute) page.pdf = buildPdfContent(pdfRoute, context, index);
 
-    const mmdRoute = options.routesMmd?.find((route): route is MmdContentRoute => isMmdRoute(route) && route.id === id);
-    if (mmdRoute) page.mmd = await loadMmdContent(mmdRoute, context, index);
+    await loadFileContents(page, options, context, index);
 
     pages.push(page);
   }

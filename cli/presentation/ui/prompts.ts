@@ -7,6 +7,7 @@ import { DEFAULTS } from "../options/schema";
 import { askText, askConfirm, note } from "./clack";
 import { interactivePromptsAvailable, promptingEnabled } from "./tty";
 import { askLayoutsSource, askLayoutsDir } from "./layouts-prompts";
+import { askPublishToPages } from "./publish-prompts";
 
 export { interactivePromptsAvailable };
 
@@ -113,6 +114,8 @@ export async function ensureGitRepoInteractive(root: string): Promise<void> {
  * Ask only for what the command line did not already answer, so an explicit
  * flag is never second-guessed by a prompt.
  */
+const AI_QUESTION = "Write documentation with AI? (you choose the provider, the model, what it reads and your instructions)";
+
 export async function promptConfigOnlyOptions(parsed: CliOptions): Promise<CliOptions> {
   const useLocalLayoutConfig = parsed.explicit.useLocalLayoutConfig
     ? parsed.useLocalLayoutConfig
@@ -137,11 +140,13 @@ export async function promptConfigOnlyOptions(parsed: CliOptions): Promise<CliOp
         defaultValue: parsed.githubRepo ?? "",
       });
 
-  return {
-    ...parsed,
-    useLocalLayoutConfig,
-    layoutsDir,
-    githubOwner: githubOwner?.trim() ?? "",
-    githubRepo: githubRepo?.trim() ?? "",
-  };
+  const owner = githubOwner?.trim() ?? "";
+  const repo = githubRepo?.trim() ?? "";
+  const answered = { ...parsed, useLocalLayoutConfig, layoutsDir, githubOwner: owner, githubRepo: repo };
+  // Writing with AI has its own questions, the publishing one among them: that flow takes over from here.
+  if (await askConfirm(AI_QUESTION, false)) return { ...answered, mode: "ai" };
+  // Publishing is offered only once the repository is known.
+  if (!owner || !repo) return answered;
+  const { publish, path: sitePath } = await askPublishToPages({ owner, repo, path: parsed.docsPath ?? "" });
+  return publish ? { ...answered, shouldPush: true, docsPath: sitePath, basePath: sitePath } : answered;
 }

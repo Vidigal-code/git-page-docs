@@ -1,0 +1,497 @@
+/* Every part follows the width of the container, not of the window. */
+.workbench {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  min-width: 0;
+  --code-success: #2f9e63;
+  --code-failure: #d9463e;
+  --code-current: color-mix(in srgb, var(--primary) 18%, transparent);
+  --code-font: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --code-action-size: 36px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  min-width: 0;
+}
+
+.file {
+  display: inline-flex;
+  flex: 1 1 8rem;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+}
+
+.fileName {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--code-font);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.language {
+  flex: 0 0 auto;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.actions,
+.transport,
+.frameActions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.actions {
+  flex: 0 1 auto;
+  justify-content: flex-end;
+}
+
+.actions :is(button, a),
+.transport button {
+  --document-action-size: var(--code-action-size);
+  flex: 0 0 auto;
+}
+
+/* Frame actions leave the corner of the card and line up with the other buttons. */
+.actions .frameActions > * {
+  position: static;
+  flex: 0 0 auto;
+}
+
+.actions button[aria-pressed="true"] {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.transport button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.runButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: var(--code-action-size);
+  padding: 0 0.9rem;
+  border: 1px solid var(--primary);
+  border-radius: 8px;
+  background: var(--primary);
+  color: var(--background);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.runButton[data-running] {
+  background: transparent;
+  color: var(--primary);
+}
+
+.debugBar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--card-border);
+  border-radius: 0.5rem;
+  background: var(--background);
+}
+
+.speed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.speedLabel {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress > span {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.progress progress {
+  flex: 1 1 8rem;
+  min-width: 0;
+  height: 0.4rem;
+  accent-color: var(--primary);
+}
+
+.hint {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+/* The note of a step keeps its room, so the program does not move as the steps go by. */
+.debugBar .hint {
+  min-height: 2.6em;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.editor,
+.panel {
+  min-width: 0;
+  border: 1px solid var(--card-border);
+  border-radius: 0.5rem;
+  background: var(--background);
+}
+
+.editor {
+  overflow: hidden;
+}
+
+.listing,
+.source {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 12rem;
+  max-height: min(70vh, 36rem);
+  margin: 0;
+  font-family: var(--code-font);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  tab-size: 2;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb, var(--card-border)) var(--scrollbar-track, transparent);
+}
+
+.listing {
+  position: relative;
+  /* A long line scrolls the listing; the page keeps its width. */
+  overflow: auto;
+  padding: 0.5rem 0;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  align-items: stretch;
+  /* As wide as the longest line, so the mark of the current line reaches the end of it. */
+  min-width: max-content;
+}
+
+.line[aria-current] {
+  background: var(--code-current);
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
+.gutter {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  flex: 0 0 3.25rem;
+  padding: 0 0.6rem 0 0;
+  border: 0;
+  background: var(--background);
+  color: var(--text-secondary);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  user-select: none;
+}
+
+.line[aria-current] .gutter {
+  /* The same tint as the line, over the page color so the code does not show through. */
+  background: linear-gradient(var(--code-current), var(--code-current)), var(--background);
+  color: var(--text-primary, inherit);
+}
+
+button.gutter {
+  cursor: pointer;
+}
+
+/* A breakpoint is a dot before the number of its line. */
+button.gutter::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0.45rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  transform: translateY(-50%);
+}
+
+button.gutter:is(:hover, :focus-visible)::before {
+  background: color-mix(in srgb, var(--code-failure) 40%, transparent);
+}
+
+button.gutter[aria-pressed="true"]::before {
+  background: var(--code-failure);
+}
+
+.code {
+  flex: 1 0 auto;
+  padding: 0 0.75rem 0 0.25rem;
+  background: none;
+  font: inherit;
+  white-space: pre;
+}
+
+.source {
+  display: block;
+  min-height: 16rem;
+  padding: 0.75rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  resize: vertical;
+  white-space: pre;
+  overflow: auto;
+}
+
+.side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 0.75rem;
+}
+
+.panelTitle,
+.panelSubtitle {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.field,
+.output {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--card-border);
+  border-radius: 0.4rem;
+  background: var(--card-background);
+  color: inherit;
+  font-family: var(--code-font);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.field {
+  resize: vertical;
+}
+
+.field:read-only {
+  color: var(--text-secondary);
+}
+
+.output {
+  max-height: 14rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.output[data-stream="stderr"] {
+  border-color: var(--code-failure);
+}
+
+.status,
+.verdict {
+  display: block;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.status {
+  color: var(--text-secondary);
+}
+
+.verdict {
+  font-weight: 600;
+}
+
+.verdict[data-matches="true"] {
+  color: var(--code-success);
+}
+
+.verdict[data-matches="false"] {
+  color: var(--code-failure);
+}
+
+.variables {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--code-font);
+  font-size: 0.85rem;
+  table-layout: fixed;
+}
+
+.variables :is(th, td) {
+  padding: 0.25rem 0.4rem;
+  border-bottom: 1px solid var(--card-border);
+  text-align: left;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+
+.variables thead th {
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.variables tbody th {
+  font-weight: 600;
+}
+
+/* A value that has just changed. */
+.variables tr[data-changed] td {
+  background: var(--code-current);
+}
+
+.stack {
+  margin: 0;
+  padding-left: 1.4rem;
+  font-family: var(--code-font);
+  font-size: 0.85rem;
+}
+
+.stack li:first-child {
+  font-weight: 600;
+}
+
+.issues {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid #d9463e;
+  border-radius: 0.5rem;
+}
+
+.issues p {
+  margin: 0 0 0.4rem;
+  font-weight: 700;
+}
+
+.issues ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+/* A narrow container stacks the program over its panels. */
+@container (max-width: 46rem) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .listing,
+  .source {
+    max-height: min(60vh, 28rem);
+  }
+}
+
+/* On a phone the buttons fill their rows and the speed goes under them. */
+@container (max-width: 26rem) {
+  .actions {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+
+  .transport {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .transport button {
+    width: 100%;
+  }
+
+  .speed {
+    grid-column: 1 / -1;
+    margin-left: 0;
+  }
+
+  .gutter {
+    flex-basis: 2.75rem;
+  }
+
+  .listing,
+  .source {
+    font-size: 0.8125rem;
+  }
+}
+
+/* Touch screens get targets a finger can hit. */
+@media (pointer: coarse) {
+  .workbench {
+    --code-action-size: 44px;
+  }
+
+  .line {
+    min-height: 1.9rem;
+  }
+
+  .field,
+  .source {
+    /* Below 16px a phone zooms the page when the field takes the focus. */
+    font-size: 1rem;
+  }
+}
+
+@supports not (scrollbar-color: auto) {
+  :is(.listing, .source, .output)::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  :is(.listing, .source, .output)::-webkit-scrollbar-thumb {
+    border-radius: 4px;
+    background: var(--scrollbar-thumb, var(--card-border));
+  }
+}

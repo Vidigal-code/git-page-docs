@@ -170,6 +170,17 @@ export interface RunAiCliCommandResult {
   publish?: PublishTarget;
 }
 
+/**
+ * Folders corrected while running replace the ones first typed in the saved
+ * configuration, so the next run starts from folders that exist.
+ */
+async function rememberScannedPaths(repository: AiConfigFileRepository, config: AiCliRunPlan["config"], scanned: string[]): Promise<void> {
+  const typed = config.ai.paths;
+  const unchanged = scanned.length === typed.length && scanned.every((folder, index) => folder === typed[index]);
+  if (unchanged || scanned.length === 0) return;
+  await repository.write({ ...config, ai: { ...config.ai, paths: scanned } });
+}
+
 export async function runAiCliCommand(options: RunAiCliCommandOptions): Promise<RunAiCliCommandResult> {
   const logInfo = options.onInfo ?? (() => undefined);
   const configRepo = new AiConfigFileRepository({ projectDir: options.cwd });
@@ -190,6 +201,7 @@ export async function runAiCliCommand(options: RunAiCliCommandOptions): Promise<
     }
 
     const summary = await executeAiRunPlan(plan, options.cwd);
+    if (plan.saveConfig) await rememberScannedPaths(configRepo, plan.config, summary.scannedDirectories);
     return { summary, runConfigScaffold: plan.runConfigScaffold, publish: plan.publish };
   } finally {
     plan.apiKey?.destroy();

@@ -117,9 +117,9 @@ export function buildPdfRoute(meta, pathPdf, options = {}) {
   return assignDefined(route, { container, authorization, pagination });
 }
 
-/** A diagram route: `pathByLang` names a `.mmd` file or a scenario configuration per language. */
-export function buildMmdRoute(meta, pathByLang, options = {}) {
-  const { container, authorization, pagination, editable } = options;
+/** A route whose content is one file per language, with the options its container takes. */
+function buildFileRoute(meta, pathByLang, options, extras) {
+  const { container, authorization, pagination } = options;
   const route = {
     id: meta.id,
     title: meta.titles,
@@ -128,7 +128,20 @@ export function buildMmdRoute(meta, pathByLang, options = {}) {
     path: pathByLang,
     ...withDefaults(ROUTE_FRAME_DEFAULTS, options),
   };
-  return assignDefined(route, { container, authorization, pagination, editable });
+  return assignDefined(route, { container, authorization, pagination, ...extras });
+}
+
+/** A diagram route: `pathByLang` names a `.mmd` file or a scenario configuration per language. */
+export function buildMmdRoute(meta, pathByLang, options = {}) {
+  return buildFileRoute(meta, pathByLang, options, { editable: options.editable });
+}
+
+/**
+ * A code route: `pathByLang` names a source file or a `.json` configuration per
+ * language. `runner` says where the program is run: `{ url, timeoutMs }`.
+ */
+export function buildCodeRoute(meta, pathByLang, options = {}) {
+  return buildFileRoute(meta, pathByLang, options, { editable: options.editable, runner: options.runner });
 }
 
 export function buildSourceViewerRoute(routeId, sourceViewerPath, titles, descriptions, options = {}) {

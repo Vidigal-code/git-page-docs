@@ -65,6 +65,7 @@ export function buildInfoTopics(context: InfoContext): InfoTopic[] {
         "md: Markdown pages with Mermaid blocks, source view, focus mode, copy and download.",
         "html: a static page shown inside the documentation, with its own shareable link.",
         "mmd: a Mermaid diagram with zoom and pan; a scenario file (.json, .js, .ts) adds play, pause, speed and success or failure paths.",
+        "code: a program (Java, Rust, Python, C#, C++, TypeScript, JavaScript, Go, C) with its input and output; a configuration (.json, .xml, .config.js, .config.ts) adds the expected output and the steps of a debugger with breakpoints, variables and call stack.",
         "video, audio, pdf and sourceViewer: media players, a PDF viewer and a repository file browser.",
         "hierarchyPage and hierarchyMenu order the types on a page and in the menu.",
       ],

@@ -1,6 +1,6 @@
 {
   "name": "@gitpagedocs/frontend",
-  "version": "0.0.45",
+  "version": "0.0.46",
   "private": true,
   "engines": {
     "node": ">=20.9.0"
@@ -19,6 +19,7 @@
     "hast-util-sanitize": "5.0.2",
     "hast-util-to-html": "9.0.6",
     "marked": "^15.0.7",
+    "marked-footnote": "^1.4.0",
     "mermaid": "11.17.2",
     "motion": "^13.4.4",
     "next": "^15.5.29",
@@ -28,6 +29,7 @@
     "shiki": "^4.4.3"
   },
   "devDependencies": {
+    "@types/hast": "^3.0.5",
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.3",
     "typescript": "5.9.3"

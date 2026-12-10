@@ -20,9 +20,9 @@ describe("resolveProjectFolder", () => {
 
   it("refuses the project folder itself, which the full path typed at the prompt names", () => {
     for (const input of [WINDOWS_ROOT, WINDOWS_ROOT + String.raw`\ `.trim(), "d:/github repository/teste", "."]) {
-      expect(resolveProjectFolder(input, WINDOWS_ROOT)).toEqual({ problem: expect.stringContaining("inside the project") });
+      expect(resolveProjectFolder(input, WINDOWS_ROOT)).toEqual({ problem: expect.stringContaining("inside the project"), usesDefault: true });
     }
-    expect(resolveProjectFolder(POSIX_ROOT, POSIX_ROOT)).toEqual({ problem: expect.stringContaining("inside the project") });
+    expect(resolveProjectFolder(POSIX_ROOT, POSIX_ROOT)).toEqual({ problem: expect.stringContaining("inside the project"), usesDefault: true });
   });
 
   it("refuses a folder outside the project", () => {
@@ -33,7 +33,7 @@ describe("resolveProjectFolder", () => {
 
   it("asks for a name when there is none", () => {
     for (const input of ["", "   ", undefined, null]) {
-      expect(resolveProjectFolder(input, POSIX_ROOT)).toEqual({ problem: "A folder name is required." });
+      expect(resolveProjectFolder(input, POSIX_ROOT)).toEqual({ problem: "A folder name is required.", usesDefault: true });
     }
   });
 

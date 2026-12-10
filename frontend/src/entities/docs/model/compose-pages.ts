@@ -13,16 +13,9 @@ interface ComposedPages {
 }
 
 function resolveBlock(block: PageContentBlockConfig, page: LoadedPage | undefined): LoadedContentBlock | undefined {
-  if (!page) return undefined;
-  const { id, type } = block;
-  switch (type) {
-    case "md": return page.md ? { id, type, content: page.md } : undefined;
-    case "html": return page.html ? { id, type, content: page.html } : undefined;
-    case "video": return page.video ? { id, type, content: page.video } : undefined;
-    case "audio": return page.audio ? { id, type, content: page.audio } : undefined;
-    case "pdf": return page.pdf ? { id, type, content: page.pdf } : undefined;
-    case "mmd": return page.mmd ? { id, type, content: page.mmd } : undefined;
-  }
+  // A block type names the field of the page that holds its content.
+  const content = page?.[block.type];
+  return content ? ({ id: block.id, type: block.type, content } as LoadedContentBlock) : undefined;
 }
 
 export function composePages(input: PageCompositionInput): ComposedPages {

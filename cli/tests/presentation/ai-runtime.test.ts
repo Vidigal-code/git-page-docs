@@ -126,6 +126,22 @@ describe("runAiCliCommand", () => {
     expect(llm.generate).not.toHaveBeenCalled();
   });
 
+  it("saves the folders corrected during the run instead of the ones that do not exist", async () => {
+    const cwd = makeRoot("gpd-ai-cmd-");
+    mkdirSync(path.join(cwd, "src"));
+    const configDir = path.join(makeRoot("gpd-ai-cmd-cfg-"), "gitpagedocs");
+    vi.stubEnv("GITPAGEDOCS_CONFIG_DIR", configDir);
+    aiPrompts.runAiInteractivePrompt.mockResolvedValue({ config: CONFIG, saveConfig: true, runConfigScaffold: false });
+    aiPrompts.promptMissingDirectories.mockResolvedValue({ replacementPaths: ["src"], abort: false });
+
+    const result = await runAiCliCommand({ cwd });
+
+    expect(result.summary.scannedDirectories).toEqual(["src"]);
+    const saved = JSON.parse(readFileSync(path.join(configDir, AI_CLI_CONFIG_FILENAME), "utf-8")) as AiCliConfig;
+    expect(saved.ai.paths).toEqual(["src"]);
+    expect(saved.ai.model).toBe(CONFIG.ai.model);
+  });
+
   it("neither saves nor scaffolds when the plan says not to, and works without callbacks", async () => {
     const cwd = makeRoot("gpd-ai-cmd-");
     const configDir = path.join(makeRoot("gpd-ai-cmd-cfg-"), "gitpagedocs");

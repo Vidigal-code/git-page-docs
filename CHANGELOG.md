@@ -3,6 +3,19 @@
 All notable changes to Git Page Docs are documented here. Versions follow semver and count from the
 0.0.1 baseline below.
 
+## 0.0.46 - 2026-12-10 - A code container with input, output and a debugger, Markdown closer to GitHub and a guided command line
+
+- Code container: a new content type, `code`, with `routesCode`, `menusHeaderCode`, its place in `hierarchyPage` and `hierarchyMenu`, and `?only=code`. A route opens a program with colors and line numbers, its input, its output, a Run button and a debugger: restart, step back, play or pause, step, continue to the next breakpoint, stop and speed, with the current line marked, the variables (the one that just changed is highlighted), the call stack, the output so far and a note per step. A click on a line number sets a breakpoint. Java, Rust, Python, C#, C++, TypeScript, JavaScript, Go and C are known.
+- Code container: `path` names a source file or a configuration with the program, its input, its expected output and its steps, written with the same camelCase keys in `.json`, `.xml`, `.config.js` or `.config.ts`. Script configurations are read as data and never executed; every problem of a file is shown above the container and what is valid is kept.
+- Code container: JavaScript runs in the reader's browser, in a worker that is ended after `runner.timeoutMs`. The other languages run on the service named by `runner.url`, which takes the request of the Piston execution engine; without one, the program, its expected output and its steps are still shown. After a run the container tells whether the output matches the expected one. `editable` lets the reader change the program; the steps wait until the original is restored.
+- Code container: follows the active layout and its light or dark mode. On a wide page the program sits beside its panels; on a narrow one and on a phone everything stacks in one column and the buttons take the size of a finger.
+- Generated documentation: nine code examples (the same program in each language, in the four configuration formats), a "Code container" guide page and every text of the container in English, Portuguese and Spanish.
+- Markdown: a quote that starts with `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]` is shown as an alert, footnotes (`[^1]`) are linked to their references and back, tables get alternating rows and every code block gets a copy button.
+- Markdown: a Mermaid diagram inside a page gets zoom in, zoom out, reset, four arrows to move it and full screen; a mouse or a pen also drags it. The controls are named in the language of the reader.
+- CLI: the guided flow asks, after the owner and the repository, whether to write the documentation with AI and whether to publish to GitHub Pages; it then asks the path of the site (empty for the root of the repository's site), shows the address the site will have and asks to confirm it before anything is pushed. The AI flow asks the same path.
+- CLI: the "Layouts folder" question takes a name, created in the folder the command runs in; an empty answer uses the default name.
+- Update packages and documentation to 0.0.46 while preserving earlier documentation versions.
+
 ## 0.0.45 - 2026-12-08 - Full paths for the layouts folder on Linux and macOS
 
 - CLI: a full path given in `--layouts-dir` on Linux and macOS is read as the folder it names inside the project, and the project folder itself or a folder outside it is refused, as on Windows. Before, the path lost its first slash and a folder with the whole path was created inside the project.

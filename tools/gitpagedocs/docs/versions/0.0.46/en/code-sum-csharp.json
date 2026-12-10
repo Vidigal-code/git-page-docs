@@ -1,0 +1,116 @@
+{
+  "title": "Sum from 1 to n in C#",
+  "description": "Reads a number and adds every number from 1 up to it. Run it, change it, or follow it line by line.",
+  "file": "code-sum.cs",
+  "input": "3\n",
+  "output": "6\n",
+  "debug": {
+    "breakpoints": [
+      13
+    ],
+    "steps": [
+      {
+        "line": 7,
+        "variables": {},
+        "stack": [
+          "Main"
+        ],
+        "note": "The program reads the number n from its input."
+      },
+      {
+        "line": 8,
+        "variables": {
+          "n": 3
+        },
+        "stack": [
+          "Main"
+        ],
+        "note": "The total starts at zero."
+      },
+      {
+        "line": 9,
+        "variables": {
+          "n": 3,
+          "total": 0,
+          "i": 1
+        },
+        "stack": [
+          "Main"
+        ],
+        "note": "The loop takes i = 1."
+      },
+      {
+        "line": 11,
+        "variables": {
+          "n": 3,
+          "total": 1,
+          "i": 1
+        },
+        "stack": [
+          "Main"
+        ],
+        "note": "1 is added: the total is now 1."
+      },
+      {
+        "line": 9,
+        "variables": {
+          "n": 3,
+          "total": 1,
+          "i": 2
+        },
+        "stack": [
+          "Main"
+        ],
+        "note": "The loop takes i = 2."
+      },
+      {
+        "line": 11,
+        "variables": {
+          "n": 3,
+          "total": 3,
+          "i": 2
+        },
+        "stack": [
+          "Main"
+        ],
+        "note": "2 is added: the total is now 3."
+      },
+      {
+        "line": 9,
+        "variables": {
+          "n": 3,
+          "total": 3,
+          "i": 3
+        },
+        "stack": [
+          "Main"
+        ],
+        "note": "The loop takes i = 3."
+      },
+      {
+        "line": 11,
+        "variables": {
+          "n": 3,
+          "total": 6,
+          "i": 3
+        },
+        "stack": [
+          "Main"
+        ],
+        "note": "3 is added: the total is now 6."
+      },
+      {
+        "line": 13,
+        "variables": {
+          "n": 3,
+          "total": 6
+        },
+        "stack": [
+          "Main"
+        ],
+        "note": "The loop is over. The total is printed.",
+        "output": "6\n"
+      }
+    ]
+  }
+}
