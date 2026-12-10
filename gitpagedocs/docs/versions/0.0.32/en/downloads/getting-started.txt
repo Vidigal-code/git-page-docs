@@ -1,0 +1,6 @@
+First steps
+===========
+
+1. npx @gitpagedocs/cli       creates the gitpagedocs folder
+2. Edit gitpagedocs/config.json  name the site and its languages
+3. Publish the repository      the site reads the files from it

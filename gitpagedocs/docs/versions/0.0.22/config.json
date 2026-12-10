@@ -263,7 +263,8 @@
         "audio": 4,
         "pdf": 5,
         "mmd": 6,
-        "code": 7
+        "code": 7,
+        "downloads": 8
       }
     },
     {
@@ -1560,6 +1561,46 @@
       "routeGuideBrandContainerTop": false
     },
     {
+      "id": 47,
+      "title": {
+        "pt": "Contêiner de downloads",
+        "en": "Downloads container",
+        "es": "Contenedor de descargas"
+      },
+      "description": {
+        "pt": "Arquivos de qualquer formato para baixar, com título, descrição e botão configurável",
+        "en": "Files of any format to download, with a title, a description and a configurable button",
+        "es": "Archivos de cualquier formato para descargar, con título, descripción y botón configurable"
+      },
+      "titleCss": "font-size: 1.85rem; font-weight: 700;",
+      "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titlePosition": "center",
+      "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+      "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionPosition": "center",
+      "path": {
+        "en": "gitpagedocs/docs/versions/0.0.22/en/md/downloads.md",
+        "pt": "gitpagedocs/docs/versions/0.0.22/pt/md/downloads.md",
+        "es": "gitpagedocs/docs/versions/0.0.22/es/md/downloads.md"
+      },
+      "fullscreenEnabled": true,
+      "marginTop": "",
+      "marginBottom": "",
+      "blockLink": true,
+      "browseAll": false,
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
+        "h1",
+        "h2",
+        "h3"
+      ],
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
+    },
+    {
       "id": 51,
       "title": {
         "en": "Paginated Markdown",
@@ -2585,6 +2626,128 @@
       "editable": true
     }
   ],
+  "routesDownloads": [
+    {
+      "id": 90,
+      "title": {
+        "pt": "Arquivos para baixar (.json)",
+        "en": "Files to download (.json)",
+        "es": "Archivos para descargar (.json)"
+      },
+      "description": {
+        "pt": "Quatro arquivos de formatos diferentes. Cada botão salva o seu arquivo com o nome mostrado acima dele.",
+        "en": "Four files of different formats. Each button saves its file with the name shown above it.",
+        "es": "Cuatro archivos de formatos diferentes. Cada botón guarda su archivo con el nombre que aparece encima."
+      },
+      "titleCss": "font-size: 1.85rem; font-weight: 700;",
+      "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titlePosition": "center",
+      "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+      "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionPosition": "center",
+      "path": {
+        "en": "gitpagedocs/docs/versions/0.0.22/en/downloads/downloads.json",
+        "pt": "gitpagedocs/docs/versions/0.0.22/pt/downloads/downloads.json",
+        "es": "gitpagedocs/docs/versions/0.0.22/es/downloads/downloads.json"
+      },
+      "fullscreenEnabled": true,
+      "marginTop": "",
+      "marginBottom": "",
+      "blockLink": true
+    },
+    {
+      "id": 91,
+      "title": {
+        "pt": "Arquivos para baixar (.config.js)",
+        "en": "Files to download (.config.js)",
+        "es": "Archivos para descargar (.config.js)"
+      },
+      "description": {
+        "pt": "Quatro arquivos de formatos diferentes. Cada botão salva o seu arquivo com o nome mostrado acima dele.",
+        "en": "Four files of different formats. Each button saves its file with the name shown above it.",
+        "es": "Cuatro archivos de formatos diferentes. Cada botón guarda su archivo con el nombre que aparece encima."
+      },
+      "titleCss": "font-size: 1.85rem; font-weight: 700;",
+      "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titlePosition": "center",
+      "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+      "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionPosition": "center",
+      "path": {
+        "en": "gitpagedocs/docs/versions/0.0.22/en/downloads/downloads.config.js",
+        "pt": "gitpagedocs/docs/versions/0.0.22/pt/downloads/downloads.config.js",
+        "es": "gitpagedocs/docs/versions/0.0.22/es/downloads/downloads.config.js"
+      },
+      "fullscreenEnabled": true,
+      "marginTop": "",
+      "marginBottom": "",
+      "blockLink": true
+    },
+    {
+      "id": 92,
+      "title": {
+        "pt": "Arquivos para baixar (.config.ts)",
+        "en": "Files to download (.config.ts)",
+        "es": "Archivos para descargar (.config.ts)"
+      },
+      "description": {
+        "pt": "Quatro arquivos de formatos diferentes. Cada botão salva o seu arquivo com o nome mostrado acima dele.",
+        "en": "Four files of different formats. Each button saves its file with the name shown above it.",
+        "es": "Cuatro archivos de formatos diferentes. Cada botón guarda su archivo con el nombre que aparece encima."
+      },
+      "titleCss": "font-size: 1.85rem; font-weight: 700;",
+      "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titlePosition": "center",
+      "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+      "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionPosition": "center",
+      "path": {
+        "en": "gitpagedocs/docs/versions/0.0.22/en/downloads/downloads.config.ts",
+        "pt": "gitpagedocs/docs/versions/0.0.22/pt/downloads/downloads.config.ts",
+        "es": "gitpagedocs/docs/versions/0.0.22/es/downloads/downloads.config.ts"
+      },
+      "fullscreenEnabled": true,
+      "marginTop": "",
+      "marginBottom": "",
+      "blockLink": true
+    },
+    {
+      "id": 93,
+      "title": {
+        "pt": "Arquivos para baixar (.xml)",
+        "en": "Files to download (.xml)",
+        "es": "Archivos para descargar (.xml)"
+      },
+      "description": {
+        "pt": "Quatro arquivos de formatos diferentes. Cada botão salva o seu arquivo com o nome mostrado acima dele.",
+        "en": "Four files of different formats. Each button saves its file with the name shown above it.",
+        "es": "Cuatro archivos de formatos diferentes. Cada botón guarda su archivo con el nombre que aparece encima."
+      },
+      "titleCss": "font-size: 1.85rem; font-weight: 700;",
+      "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titlePosition": "center",
+      "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+      "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionPosition": "center",
+      "path": {
+        "en": "gitpagedocs/docs/versions/0.0.22/en/downloads/downloads.xml",
+        "pt": "gitpagedocs/docs/versions/0.0.22/pt/downloads/downloads.xml",
+        "es": "gitpagedocs/docs/versions/0.0.22/es/downloads/downloads.xml"
+      },
+      "fullscreenEnabled": true,
+      "marginTop": "",
+      "marginBottom": "",
+      "blockLink": true
+    }
+  ],
   "pages": [
     {
       "id": 39,
@@ -2923,6 +3086,21 @@
               "es": {
                 "title": "Contenedor de código",
                 "pathClick": "gitpagedocs/docs/versions/0.0.22/es/md/code.md"
+              }
+            },
+            {
+              "id": 47,
+              "pt": {
+                "title": "Contêiner de downloads",
+                "pathClick": "gitpagedocs/docs/versions/0.0.22/pt/md/downloads.md"
+              },
+              "en": {
+                "title": "Downloads container",
+                "pathClick": "gitpagedocs/docs/versions/0.0.22/en/md/downloads.md"
+              },
+              "es": {
+                "title": "Contenedor de descargas",
+                "pathClick": "gitpagedocs/docs/versions/0.0.22/es/md/downloads.md"
               }
             },
             {
@@ -3614,6 +3792,68 @@
       }
     }
   ],
+  "menusHeaderDownloads": [
+    {
+      "id": 90,
+      "en": {
+        "title": "Files to download (.json)",
+        "pathClick": "page:90"
+      },
+      "pt": {
+        "title": "Arquivos para baixar (.json)",
+        "pathClick": "page:90"
+      },
+      "es": {
+        "title": "Archivos para descargar (.json)",
+        "pathClick": "page:90"
+      }
+    },
+    {
+      "id": 91,
+      "en": {
+        "title": "Files to download (.config.js)",
+        "pathClick": "page:91"
+      },
+      "pt": {
+        "title": "Arquivos para baixar (.config.js)",
+        "pathClick": "page:91"
+      },
+      "es": {
+        "title": "Archivos para descargar (.config.js)",
+        "pathClick": "page:91"
+      }
+    },
+    {
+      "id": 92,
+      "en": {
+        "title": "Files to download (.config.ts)",
+        "pathClick": "page:92"
+      },
+      "pt": {
+        "title": "Arquivos para baixar (.config.ts)",
+        "pathClick": "page:92"
+      },
+      "es": {
+        "title": "Archivos para descargar (.config.ts)",
+        "pathClick": "page:92"
+      }
+    },
+    {
+      "id": 93,
+      "en": {
+        "title": "Files to download (.xml)",
+        "pathClick": "page:93"
+      },
+      "pt": {
+        "title": "Arquivos para baixar (.xml)",
+        "pathClick": "page:93"
+      },
+      "es": {
+        "title": "Archivos para descargar (.xml)",
+        "pathClick": "page:93"
+      }
+    }
+  ],
   "hierarchyPage": {
     "md": 0,
     "sourceViewer": 1,
@@ -3622,7 +3862,8 @@
     "audio": 4,
     "pdf": 5,
     "mmd": 6,
-    "code": 7
+    "code": 7,
+    "downloads": 8
   },
   "hierarchyMenu": {
     "md": 0,
@@ -3632,6 +3873,7 @@
     "audio": 4,
     "pdf": 5,
     "mmd": 6,
-    "code": 7
+    "code": 7,
+    "downloads": 8
   }
 }

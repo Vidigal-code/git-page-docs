@@ -79,7 +79,7 @@ describe("contracts index", () => {
 
   it("publishes the current docs while retaining every version from 0.0.9 onward", () => {
     expect(PACKAGE_VERSION).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(DOC_VERSIONS).toEqual([PACKAGE_VERSION, "0.0.49", "0.0.48", "0.0.47", "0.0.46", "0.0.45", "0.0.44", "0.0.43", "0.0.42", "0.0.41", "0.0.40", "0.0.39", "0.0.38", "0.0.37", "0.0.36", "0.0.35", "0.0.34", "0.0.33", "0.0.32", "0.0.31", "0.0.30", "0.0.29", "0.0.28", "0.0.27", "0.0.26", "0.0.25", "0.0.24", "0.0.23", "0.0.22", "0.0.21", "0.0.20", "0.0.19", "0.0.18", "0.0.17", "0.0.16", "0.0.15", "0.0.14", "0.0.13", "0.0.12", "0.0.11", "0.0.10", "0.0.9"]);
+    expect(DOC_VERSIONS).toEqual([PACKAGE_VERSION, "0.0.50", "0.0.49", "0.0.48", "0.0.47", "0.0.46", "0.0.45", "0.0.44", "0.0.43", "0.0.42", "0.0.41", "0.0.40", "0.0.39", "0.0.38", "0.0.37", "0.0.36", "0.0.35", "0.0.34", "0.0.33", "0.0.32", "0.0.31", "0.0.30", "0.0.29", "0.0.28", "0.0.27", "0.0.26", "0.0.25", "0.0.24", "0.0.23", "0.0.22", "0.0.21", "0.0.20", "0.0.19", "0.0.18", "0.0.17", "0.0.16", "0.0.15", "0.0.14", "0.0.13", "0.0.12", "0.0.11", "0.0.10", "0.0.9"]);
     expect(versionConstants.DOC_VERSIONS).toBe(DOC_VERSIONS);
   });
 
@@ -91,7 +91,7 @@ describe("contracts index", () => {
 
 describe("route data", () => {
   it("maps every markdown route to a file per language", () => {
-    expect(Object.keys(ROUTE_PATHS).map(Number)).toEqual([1, 2, 3, 4, 5, 6, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46]);
+    expect(Object.keys(ROUTE_PATHS).map(Number)).toEqual([1, 2, 3, 4, 5, 6, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47]);
     for (const paths of Object.values(ROUTE_PATHS)) {
       for (const language of ["pt", "en", "es"] as const) {
         expect(paths[language]).toMatch(/\.md$/);
@@ -118,7 +118,7 @@ describe("route data", () => {
     }
     expect(metas.SOURCE_VIEWER_META.id).toBe(7);
     expect(metas.AUDIO_META_ID12.id).toBe(12);
-    expect(metas.DEFAULT_HIERARCHY).toEqual({ md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5, mmd: 6, code: 7 });
+    expect(metas.DEFAULT_HIERARCHY).toEqual({ md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5, mmd: 6, code: 7, downloads: 8 });
   });
 
   it("points the official layout URLs at the standalone layouts home", () => {

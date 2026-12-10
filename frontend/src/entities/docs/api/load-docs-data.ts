@@ -75,6 +75,7 @@ export async function loadDocsData(slug: string[] | undefined, selectedVersionId
     routesPdf: merged.routesPdf,
     routesMmd: merged.routesMmd,
     routesCode: merged.routesCode,
+    routesDownloads: merged.routesDownloads,
     languages,
     source,
     owner,

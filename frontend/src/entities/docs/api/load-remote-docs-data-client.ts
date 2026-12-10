@@ -48,6 +48,8 @@ import { resolveMediaPaths } from "../lib/media/resolve-media-paths";
 import { getPdfRoutes, isPdfRoute } from "../lib/pdf/validate-pdf-route";
 import { loadCodeDocument } from "../lib/code/load-code-document";
 import { getCodeRoutes, isCodeRoute } from "../lib/code/validate-code-route";
+import { loadDownloadsDocument } from "../lib/downloads/load-downloads-document";
+import { getDownloadsRoutes, isDownloadsRoute } from "../lib/downloads/validate-downloads-route";
 import { loadMermaidDocument } from "../lib/mermaid/load-mermaid-document";
 import { getMmdRoutes, isMmdRoute, type MmdContentRoute } from "../lib/mermaid/validate-mmd-route";
 import { composePages } from "../model/compose-pages";
@@ -65,6 +67,7 @@ type VersionConfig = {
   routesPdf?: ContentTypeRouteConfig[];
   routesMmd?: ContentTypeRouteConfig[];
   routesCode?: ContentTypeRouteConfig[];
+  routesDownloads?: ContentTypeRouteConfig[];
   menusHeaderMd?: HeaderMenuItem[];
   menusHeaderSourceViewer?: HeaderMenuItem[];
   menusHeaderHtml?: HeaderMenuItem[];
@@ -73,6 +76,7 @@ type VersionConfig = {
   menusHeaderPdf?: HeaderMenuItem[];
   menusHeaderMmd?: HeaderMenuItem[];
   menusHeaderCode?: HeaderMenuItem[];
+  menusHeaderDownloads?: HeaderMenuItem[];
   hierarchyPage?: HierarchyConfig;
   hierarchyMenu?: HierarchyConfig;
 };
@@ -181,7 +185,7 @@ function getAvailableLanguagesFromContent(
   sections: ContentSections,
   fallbackLanguage: LanguageCode,
 ): LanguageCode[] {
-  const { routesMd, routesSourceViewer, routesHtml, routesVideo, routesAudio, routesPdf, routesMmd, routesCode } = sections;
+  const { routesMd, routesSourceViewer, routesHtml, routesVideo, routesAudio, routesPdf, routesMmd, routesCode, routesDownloads } = sections;
   const mdPath = routesMd.find((route) => route.path && Object.keys(route.path).length > 0)?.path;
   if (mdPath) return getLanguagesFromRecord(mdPath);
 
@@ -210,6 +214,8 @@ function getAvailableLanguagesFromContent(
   if (mmdPath) return getLanguagesFromRecord(mmdPath);
   const codePath = routesCode.find((route) => route.path)?.path;
   if (codePath) return getLanguagesFromRecord(codePath);
+  const downloadsPath = routesDownloads.find((route) => route.path)?.path;
+  if (downloadsPath) return getLanguagesFromRecord(downloadsPath);
 
   return [fallbackLanguage];
 }
@@ -492,6 +498,7 @@ type ContentSections = {
   routesPdf: ContentTypeRouteConfig[];
   routesMmd: ContentTypeRouteConfig[];
   routesCode: ContentTypeRouteConfig[];
+  routesDownloads: ContentTypeRouteConfig[];
   menusHeaderMd: HeaderMenuItem[];
   menusHeaderSourceViewer: HeaderMenuItem[];
   menusHeaderHtml: HeaderMenuItem[];
@@ -500,6 +507,7 @@ type ContentSections = {
   menusHeaderPdf: HeaderMenuItem[];
   menusHeaderMmd: HeaderMenuItem[];
   menusHeaderCode: HeaderMenuItem[];
+  menusHeaderDownloads: HeaderMenuItem[];
   hierarchyPage: HierarchyConfig;
   hierarchyMenu: HierarchyConfig;
 };
@@ -544,6 +552,7 @@ function resolveContentSections(config: GitPageDocsConfig, versionConfig: Versio
     routesPdf: getPdfRoutes(pickSection([version.routesPdf], [config.routesPdf])),
     routesMmd: getMmdRoutes(pickSection([version.routesMmd], [config.routesMmd])),
     routesCode: getCodeRoutes(pickSection([version.routesCode], [config.routesCode])),
+    routesDownloads: getDownloadsRoutes(pickSection([version.routesDownloads], [config.routesDownloads])),
     menusHeaderMd: pickSection([version.menusHeaderMd, version.menusHeader], [config.menusHeaderMd, config.menusHeader]),
     menusHeaderSourceViewer: pickSection([version.menusHeaderSourceViewer], [config.menusHeaderSourceViewer]),
     menusHeaderHtml: pickSection([version.menusHeaderHtml], [config.menusHeaderHtml]),
@@ -552,6 +561,7 @@ function resolveContentSections(config: GitPageDocsConfig, versionConfig: Versio
     menusHeaderPdf: pickSection([version.menusHeaderPdf], [config.menusHeaderPdf]),
     menusHeaderMmd: pickSection([version.menusHeaderMmd], [config.menusHeaderMmd]),
     menusHeaderCode: pickSection([version.menusHeaderCode], [config.menusHeaderCode]),
+    menusHeaderDownloads: pickSection([version.menusHeaderDownloads], [config.menusHeaderDownloads]),
     hierarchyPage: overrideWhenSet(version.hierarchyPage, config.hierarchyPage ?? defaultHierarchy),
     hierarchyMenu: overrideWhenSet(version.hierarchyMenu, config.hierarchyMenu ?? defaultHierarchy),
   };
@@ -591,6 +601,7 @@ function buildEffectiveConfig(config: GitPageDocsConfig, sections: ContentSectio
     routesPdf: sections.routesPdf,
     routesMmd: sections.routesMmd,
     routesCode: sections.routesCode,
+    routesDownloads: sections.routesDownloads,
     menusHeaderMd: sections.menusHeaderMd,
     menusHeaderSourceViewer: sections.menusHeaderSourceViewer,
     menusHeaderHtml: sections.menusHeaderHtml,
@@ -599,6 +610,7 @@ function buildEffectiveConfig(config: GitPageDocsConfig, sections: ContentSectio
     menusHeaderPdf: sections.menusHeaderPdf,
     menusHeaderMmd: sections.menusHeaderMmd,
     menusHeaderCode: sections.menusHeaderCode,
+    menusHeaderDownloads: sections.menusHeaderDownloads,
     hierarchyPage: sections.hierarchyPage,
     hierarchyMenu: sections.hierarchyMenu,
   };
@@ -614,6 +626,7 @@ function collectSortedRouteIds(sections: ContentSections): number[] {
     sections.routesPdf,
     sections.routesMmd,
     sections.routesCode,
+    sections.routesDownloads,
   ];
   const allIds = new Set<number>();
   routeLists.forEach((routes) => routes.forEach((route) => allIds.add(route.id)));
@@ -831,7 +844,7 @@ function resolvePdfSection(ctx: PageBuildContext, route: ContentTypeRouteConfig 
 }
 
 interface FileSection<T> {
-  contentType: "mmd" | "code";
+  contentType: "mmd" | "code" | "downloads";
   load: (path: string, readText: (path: string) => Promise<string | null>) => Promise<T>;
 }
 
@@ -855,6 +868,12 @@ async function loadCodeSection(ctx: PageBuildContext, route: ContentTypeRouteCon
   return isCodeRoute(route) ? loadFileSection(ctx, route, pageIndex, { contentType: "code", load: loadCodeDocument }) : undefined;
 }
 
+async function loadDownloadsSection(ctx: PageBuildContext, route: ContentTypeRouteConfig | undefined, pageIndex: number): Promise<LoadedPage["downloads"]> {
+  if (!isDownloadsRoute(route)) return undefined;
+  const resolveUrl = (file: string) => resolveDocumentUrl(file, { source: "remote", owner: ctx.owner, repo: ctx.repo });
+  return loadFileSection(ctx, route, pageIndex, { contentType: "downloads", load: (path, readText) => loadDownloadsDocument(path, readText, resolveUrl) });
+}
+
 /** One page per route id: each content type contributes its section and registers its paths. */
 async function buildPage(ctx: PageBuildContext, sections: ContentSections, selection: { id: number; pageIndex: number }): Promise<LoadedPage> {
   const { id, pageIndex } = selection;
@@ -875,6 +894,8 @@ async function buildPage(ctx: PageBuildContext, sections: ContentSections, selec
   if (mmd) page.mmd = mmd;
   const code = await loadCodeSection(ctx, sections.routesCode.find((route) => route.id === id), pageIndex);
   if (code) page.code = code;
+  const downloads = await loadDownloadsSection(ctx, sections.routesDownloads.find((route) => route.id === id), pageIndex);
+  if (downloads) page.downloads = downloads;
   return page;
 }
 

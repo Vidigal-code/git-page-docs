@@ -25,14 +25,16 @@ import {
   PDF_GUIDE_META,
   MERMAID_ROUTE_METAS,
   CODE_ROUTE_METAS,
+  DOWNLOADS_ROUTE_METAS,
   HTML_DOOM_META,
   SOURCE_VIEWER_META,
   DEFAULT_HIERARCHY,
   VIDEO_FIRST_HIERARCHY,
 } from "../data/route-metas.mjs";
-import { buildAudioRoute, buildCodeRoute, buildMdRoute, buildMmdRoute, buildPdfRoute, buildSourceViewerRoute, buildVideoRoute } from "./route-builders.mjs";
+import { buildAudioRoute, buildCodeRoute, buildDownloadsRoute, buildMdRoute, buildMmdRoute, buildPdfRoute, buildSourceViewerRoute, buildVideoRoute } from "./route-builders.mjs";
 import { MERMAID_CONFIG_FILENAMES, MERMAID_DIAGRAM_FILENAME } from "../content/mermaid-examples.mjs";
 import { codeConfigFileName } from "../content/code-examples.mjs";
+import { downloadsConfigFileName } from "../content/downloads-examples.mjs";
 import { resolveSourceViewerPath } from "./project-links.mjs";
 import { MARKDOWN_MENU_SECTIONS } from "../data/menu-sections.mjs";
 import { SUPPORTED_LANGUAGES } from "../contracts/languages.mjs";
@@ -217,6 +219,16 @@ function buildVersionCodeRoutes(versionId) {
   });
 }
 
+/** One downloads route per format a configuration can be written in: the same files in each. */
+function buildVersionDownloadsRoutes(versionId) {
+  return DOWNLOADS_ROUTE_METAS.map((meta) => {
+    const paths = Object.fromEntries(SUPPORTED_LANGUAGES.map((language) => [
+      language, versionDocPath(versionId, language, "downloads", downloadsConfigFileName(meta.format)),
+    ]));
+    return buildDownloadsRoute(meta, paths);
+  });
+}
+
 /** Menu entries that open the page of each route. */
 function pageMenus(metas) {
   return metas.map((meta) => ({
@@ -262,6 +274,7 @@ function buildVersionMenus(versionId) {
   }];
   const menuMmd = pageMenus(MERMAID_ROUTE_METAS);
   const menuCode = pageMenus(CODE_ROUTE_METAS);
+  const menuDownloads = pageMenus(DOWNLOADS_ROUTE_METAS);
   const htmlPaths = htmlExamplePaths(versionId);
   const menuHtml = [{
     id: HTML_DOOM_META.id,
@@ -269,7 +282,7 @@ function buildVersionMenus(versionId) {
       title: HTML_DOOM_META.titles[language], pathClick: htmlPaths[language],
     }])),
   }];
-  return { md: menuMd, sourceViewer: menuSourceViewer, html: menuHtml, video: menuVideo, audio: menuAudio, pdf: menuPdf, mmd: menuMmd, code: menuCode };
+  return { md: menuMd, sourceViewer: menuSourceViewer, html: menuHtml, video: menuVideo, audio: menuAudio, pdf: menuPdf, mmd: menuMmd, code: menuCode, downloads: menuDownloads };
 }
 
 /**
@@ -304,6 +317,7 @@ export function buildVersionConfig(versionId, options = {}) {
     routesPdf: [buildPdfRoute(PDF_GUIDE_META, versionDocPath(versionId, "en", "pdf", PDF_GUIDE_FILENAME)), ...paginated.routesPdf],
     routesMmd: buildVersionMmdRoutes(versionId),
     routesCode: buildVersionCodeRoutes(versionId),
+    routesDownloads: buildVersionDownloadsRoutes(versionId),
     pages: structuredClone([...COMPOSED_PAGES, PAGINATED_PAGE]),
     menusHeaderMd: menus.md,
     menusHeaderSourceViewer: menus.sourceViewer,
@@ -313,6 +327,7 @@ export function buildVersionConfig(versionId, options = {}) {
     menusHeaderPdf: menus.pdf,
     menusHeaderMmd: menus.mmd,
     menusHeaderCode: menus.code,
+    menusHeaderDownloads: menus.downloads,
     hierarchyPage: DEFAULT_HIERARCHY,
     hierarchyMenu: DEFAULT_HIERARCHY,
   };

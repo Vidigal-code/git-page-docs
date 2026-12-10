@@ -50,6 +50,7 @@ export type {
   LoadedAudioContent,
   LoadedPdfContent,
   LoadedCodeContent,
+  LoadedDownloadsContent,
   LoadedMmdContent,
   LoadedPage,
   LoadedContentBlock,
@@ -66,6 +67,8 @@ export type {
   MermaidStepStatus,
 } from "./types/mermaid";
 export { CODE_LANGUAGES } from "./types/code";
+export { DOWNLOAD_BUTTON_WIDTHS } from "./types/downloads";
+export type { DownloadButton, DownloadButtonWidth, DownloadItem, DownloadsDocument } from "./types/downloads";
 export type { CodeDebugStep, CodeDocument, CodeLanguage, CodePlayback, CodeVariable } from "./types/code";
 export type { MarkdownMarker, MarkdownMarkerText, MarkdownMarkerStyle, MarkdownMarkersConfig, MarkdownMarkersOptions } from "./types/markdown-markers";
 export type { ContainerPageAction, ContainerPageSelection, ContainerPaginationConfig, ContainerPaginationItem, ContainerPaginationOptions } from "./types/container-pagination";

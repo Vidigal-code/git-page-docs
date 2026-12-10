@@ -67,3 +67,35 @@ it.each(["file", "directory"])("removes a staged PDF when the source %s is withd
   expect(prepareDocumentAssets(root)).toBe(0);
   expect(existsSync(path.join(root, "frontend/public/gitpagedocs/guide.pdf"))).toBe(false);
 });
+
+it("stages every file of a downloads folder, whatever its format, subfolders included", () => {
+  const root = projectDirectory();
+  const folder = path.join(root, "gitpagedocs/docs/versions/0.0.9/en/downloads");
+  mkdirSync(path.join(folder, "files"), { recursive: true });
+  writeFileSync(path.join(folder, "notes.txt"), "notes");
+  writeFileSync(path.join(folder, "downloads.json"), "{}");
+  writeFileSync(path.join(folder, "files/kit.zip"), Buffer.from([0x50, 0x4b, 0x03, 0x04]));
+  writeFileSync(path.join(folder, "no-extension"), "x");
+  // A text file outside a downloads folder is still not a document asset.
+  writeFileSync(path.join(root, "gitpagedocs/docs/versions/0.0.9/en/notes.txt"), "notes");
+
+  expect(prepareDocumentAssets(root)).toBe(4);
+
+  const staged = path.join(root, "frontend/public/gitpagedocs/docs/versions/0.0.9/en");
+  expect(readFileSync(path.join(staged, "downloads/notes.txt"), "utf-8")).toBe("notes");
+  expect([...readFileSync(path.join(staged, "downloads/files/kit.zip"))]).toEqual([0x50, 0x4b, 0x03, 0x04]);
+  expect(existsSync(path.join(staged, "downloads/no-extension"))).toBe(true);
+  expect(existsSync(path.join(staged, "notes.txt"))).toBe(false);
+});
+
+it("removes a staged download when its source file is withdrawn", () => {
+  const root = projectDirectory();
+  const source = path.join(root, "gitpagedocs/docs/en/downloads/kit.zip");
+  mkdirSync(path.dirname(source), { recursive: true });
+  writeFileSync(source, "zip");
+  prepareDocumentAssets(root);
+  rmSync(source);
+
+  expect(prepareDocumentAssets(root)).toBe(0);
+  expect(existsSync(path.join(root, "frontend/public/gitpagedocs/docs/en/downloads/kit.zip"))).toBe(false);
+});

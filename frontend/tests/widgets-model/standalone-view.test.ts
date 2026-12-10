@@ -3,7 +3,7 @@ import { STANDALONE_TYPES, buildStandaloneHref, parseStandaloneType } from "@/wi
 
 describe("parseStandaloneType", () => {
   it("accepts the content types that open on their own and nothing else", () => {
-    expect(STANDALONE_TYPES).toEqual(["md", "source-viewer", "html", "video", "audio", "pdf", "mmd", "code"]);
+    expect(STANDALONE_TYPES).toEqual(["md", "source-viewer", "html", "video", "audio", "pdf", "mmd", "code", "downloads"]);
     for (const type of STANDALONE_TYPES) expect(parseStandaloneType(type)).toBe(type);
     for (const value of ["sourceViewer", "MD", "", "true", null, undefined, "html<script>"]) expect(parseStandaloneType(value)).toBeNull();
   });

@@ -22,6 +22,7 @@ export const ROUTE_LIST_KEYS = [
   "routesPdf",
   "routesMmd",
   "routesCode",
+  "routesDownloads",
   "routes",
 ] as const;
 

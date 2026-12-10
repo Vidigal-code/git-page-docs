@@ -1,0 +1,125 @@
+# Contêiner de downloads
+
+Downloads é um tipo de conteúdo próprio, ao lado de Markdown, HTML, código-fonte, vídeo, áudio, PDF, Mermaid e código. Uma rota de downloads mostra um título, uma descrição e um cartão para cada arquivo: o que é o arquivo, o nome, o tamanho e um botão que o salva. Uma rota pode listar um arquivo ou vários.
+
+O arquivo pode ter qualquer formato: `.txt`, `.zip`, `.rar`, `.png`, `.pdf`, `.csv`, um instalador, tudo o que um navegador consegue salvar. O contêiner segue o layout ativo e o modo claro ou escuro. Em uma página larga os cartões ficam lado a lado; em uma tela menor ou no celular ficam um embaixo do outro, centralizados, cada um com um botão da largura do cartão.
+
+## Rotas
+
+Uma rota lista uma configuração por idioma do site em `routesDownloads`, e `menusHeaderDownloads` a coloca no menu. `downloads` tem o seu lugar em `hierarchyPage` e `hierarchyMenu`, e `?only=downloads` abre o contêiner sozinho. Os arquivos de uma versão ficam na pasta `downloads` de cada idioma: `docs/versions/<versão>/<idioma>/downloads/`.
+
+```json
+{
+  "hierarchyPage": { "md": 0, "sourceViewer": 1, "html": 2, "video": 3, "audio": 4, "pdf": 5, "mmd": 6, "code": 7, "downloads": 8 },
+  "routesDownloads": [
+    {
+      "id": 90,
+      "path": { "en": "docs/en/downloads/downloads.json", "pt": "docs/pt/downloads/downloads.json" },
+      "title": { "en": "Files to download", "pt": "Arquivos para baixar" },
+      "titleIsVisible": true
+    }
+  ],
+  "menusHeaderDownloads": [
+    { "id": 90, "en": { "title": "Downloads", "pathClick": "page:90" }, "pt": { "title": "Downloads", "pathClick": "page:90" } }
+  ]
+}
+```
+
+As chaves de título, descrição, estilo do contêiner, autorização, paginação e tela cheia das outras rotas também funcionam aqui. Quando a rota não tem título ou descrição, são usados os do arquivo de configuração.
+
+## O arquivo de configuração
+
+O `path` de uma rota aponta para uma configuração: `.json`, `.xml`, `.config.js` ou `.config.ts`. Os quatro dizem as mesmas coisas.
+
+```json
+{
+  "title": "Files to download",
+  "description": "Everything you need to start.",
+  "columns": 2,
+  "button": { "label": "Download", "icon": "FiDownload", "iconVisible": true, "width": "full" },
+  "items": [
+    { "title": "First steps", "description": "A short text.", "size": "1 KB", "file": "getting-started.txt" },
+    { "title": "Starter kit", "file": "files/starter-kit.zip", "fileName": "my-kit.zip",
+      "button": { "label": "Download the kit", "icon": "FiPackage", "lightCss": "background: #0f766e;", "darkCss": "background: #14b8a6;" } },
+    { "title": "Picture", "file": "logo.png" },
+    { "title": "From another site", "url": "https://example.com/files/manual.rar" }
+  ]
+}
+```
+
+| Chave | O que faz |
+| --- | --- |
+| `title`, `description` | Texto acima dos cartões, usado quando a rota não define o seu |
+| `columns` | Máximo de cartões em uma linha em tela larga, de 1 a 4 (padrão 2) |
+| `button` | O botão de todos os arquivos; cada arquivo muda o que precisa |
+| `items` | Os arquivos, na ordem em que aparecem (até 100) |
+
+Cada arquivo de `items`:
+
+| Chave | O que faz |
+| --- | --- |
+| `title`, `description` | O que se diz sobre o arquivo |
+| `file` | Caminho do arquivo, relativo à pasta da configuração; subpastas são permitidas |
+| `url` | Endereço de um arquivo guardado em outro lugar (`http` ou `https`); usado no lugar de `file` |
+| `fileName` | Nome com que o arquivo é salvo; o nome do arquivo quando ausente |
+| `size` | Tamanho mostrado ao lado do nome, como você escrever (`2 MB`) |
+| `button` | O botão deste arquivo |
+
+Um arquivo tem `file` ou `url`, um dos dois. Um caminho que sai da pasta da configuração (`../`), um caminho absoluto e um endereço que não é `http` nem `https` são recusados, e o contêiner diz qual arquivo teve o problema.
+
+## O botão
+
+| Chave | O que faz |
+| --- | --- |
+| `label` | Texto do botão; o texto do menu de idiomas quando ausente |
+| `icon` | Tag de um ícone React (`FiDownload`, `FiPackage`) |
+| `iconVisible` | `false` esconde o ícone |
+| `width` | `full` (da largura do cartão, o padrão) ou `auto` (da largura do texto) |
+| `css` | Declarações CSS aplicadas ao botão |
+| `lightCss`, `darkCss` | Declarações CSS para o modo claro e o escuro, no lugar de `css` |
+
+## XML
+
+Cada chave de texto é um elemento filho ou um atributo, `<button>` guarda o botão de todos os arquivos ou de um, e cada `<item>` é um arquivo.
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<downloads columns="2">
+  <title>Files to download</title>
+  <description>Everything you need to start.</description>
+  <button label="Download" icon="FiDownload" iconVisible="true" width="full"/>
+  <item file="getting-started.txt" size="1 KB">
+    <title>First steps</title>
+    <description>A short text.</description>
+  </item>
+  <item file="files/starter-kit.zip" fileName="my-kit.zip">
+    <title>Starter kit</title>
+    <button label="Download the kit" icon="FiPackage"/>
+  </item>
+</downloads>
+```
+
+## JavaScript e TypeScript
+
+Um arquivo `.config.js` ou `.config.ts` exporta o mesmo objeto. O arquivo é lido como dado: ele não é executado.
+
+```ts
+const config = {
+  title: "Files to download",
+  columns: 2,
+  items: [
+    { title: "First steps", file: "getting-started.txt" },
+    { title: "Starter kit", file: "files/starter-kit.zip" },
+  ],
+};
+
+export default config;
+```
+
+## Como um arquivo é salvo
+
+O botão busca o arquivo e o entrega ao navegador com o seu nome, de modo que um texto ou uma imagem é salvo em vez de ser aberto. Quando o arquivo está em outro site que não permite isso, ele é aberto em uma nova aba e o contêiner avisa.
+
+Os textos do contêiner (`downloadsDownload`, `downloadsDownloading`, `downloadsFailed`, `downloadsEmpty`, `downloadsIssues`) ficam no menu de idiomas, como todos os outros textos do site.
+
+> Versão: 0.0.44

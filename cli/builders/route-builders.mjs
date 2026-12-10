@@ -144,6 +144,11 @@ export function buildCodeRoute(meta, pathByLang, options = {}) {
   return buildFileRoute(meta, pathByLang, options, { editable: options.editable, runner: options.runner });
 }
 
+/** A downloads route: `pathByLang` names the configuration that lists the files, one per language. */
+export function buildDownloadsRoute(meta, pathByLang, options = {}) {
+  return buildFileRoute(meta, pathByLang, options, {});
+}
+
 export function buildSourceViewerRoute(routeId, sourceViewerPath, titles, descriptions, options = {}) {
   const base = buildMdRoute("", routeId, {}, titles, descriptions, {
     ...options,

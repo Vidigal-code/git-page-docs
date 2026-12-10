@@ -8,7 +8,7 @@ const LANGUAGE_PARAM = "menu";
 const PAGE_PARAM = "id";
 
 /** Content types that can be opened on their own. */
-export const STANDALONE_TYPES = ["md", "source-viewer", "html", "video", "audio", "pdf", "mmd", "code"] as const satisfies readonly ContentType[];
+export const STANDALONE_TYPES = ["md", "source-viewer", "html", "video", "audio", "pdf", "mmd", "code", "downloads"] as const satisfies readonly ContentType[];
 export type StandaloneType = (typeof STANDALONE_TYPES)[number];
 
 export interface StandaloneLink {

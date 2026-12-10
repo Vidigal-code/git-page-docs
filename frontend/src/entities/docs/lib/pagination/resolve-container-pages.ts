@@ -39,6 +39,7 @@ export function getPageContentBlocks(page: LoadedPage): LoadedContentBlock[] {
   if (page.pdf) blocks.push({ id: "pdf", type: "pdf", content: page.pdf });
   if (page.mmd) blocks.push({ id: "mmd", type: "mmd", content: page.mmd });
   if (page.code) blocks.push({ id: "code", type: "code", content: page.code });
+  if (page.downloads) blocks.push({ id: "downloads", type: "downloads", content: page.downloads });
   return blocks;
 }
 

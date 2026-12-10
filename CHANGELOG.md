@@ -3,6 +3,16 @@
 All notable changes to Git Page Docs are documented here. Versions follow semver and count from the
 0.0.1 baseline below.
 
+## 0.0.51 - 2026-12-10 - A downloads container: files of any format with a title, a description and a configurable button
+
+- Viewer: downloads is a content type of its own. A `routesDownloads` route shows a title, a description and one card for each file: what the file is, its name, its size and a button that saves it. A route lists one file or many, of any format (`.txt`, `.zip`, `.rar`, `.png`, an installer). `menusHeaderDownloads` puts the route in the menu, `downloads` takes its place in `hierarchyPage` and `hierarchyMenu`, and `?only=downloads` opens the container on its own.
+- Viewer: the route points to a configuration written in `.json`, `.xml`, `.config.js` or `.config.ts`, with `title`, `description`, `columns` (1 to 4), `button` and `items`. Each item has `title`, `description`, `size`, `fileName` and its file as `file` (a path inside the folder of the configuration) or `url` (an `http` or `https` address). A path that leaves the folder, an absolute path and any other kind of address are refused, and the container tells which file had the problem.
+- Viewer: the button is configurable for all files and for each one: `label`, `icon` (a React icon tag), `iconVisible`, `width` (`full` or `auto`), `css`, `lightCss` and `darkCss`. Its default text comes from the language menu (`downloadsDownload`).
+- Viewer: the button fetches the file and saves it with its name, so a text or a picture is saved instead of opened. A file on a site that does not allow that is opened in a new tab, and the container says so.
+- Viewer: on a wide page the cards sit side by side with the same height and their buttons on one line; on a narrow screen they stand one under the other, centered, each with a button as wide as the card.
+- Viewer: a local build serves every file of a `downloads` folder, whatever its format.
+- Command line: the files of a version gain the `downloads` folder in each language. The generated documentation has four example routes, one per configuration format, with the same four files (a text, a JSON file, a picture and a compressed folder), and a guide page of the container in English, Portuguese and Spanish.
+
 ## 0.0.50 - 2026-12-10 - Narrow screens: cleaner chapter numerals, more room between the parts of a page and the radio playlist in the middle
 
 - Introduction guide: on narrow screens the numeral of a chapter is smaller and filled with a soft tone of the accent. As an outline, a small numeral showed the lines where the strokes of a digit cross (6, 8, 9).

@@ -19,7 +19,7 @@ import { canAccessPdfContent, resolvePdfBrowseState } from "../model/pdf-browse"
 import { evaluateRouteAccess } from "@/features/route-authorization";
 import { SourceBrowserSkeleton } from "@/widgets/repository-source-browser/ui/source-browser-skeleton";
 import { isBrowseAllEnabled, buildBrowseNavConfig } from "./page-content-browse-nav";
-import { HtmlContainer, MdContainer, VideoContainer, AudioContainer, PdfContainer, MmdContainer, CodeContainer } from "./content-type-containers";
+import { HtmlContainer, MdContainer, VideoContainer, AudioContainer, PdfContainer, MmdContainer, CodeContainer, DownloadsContainer } from "./content-type-containers";
 import { ContainerPagination } from "./content-type-containers/container-pagination";
 import type { ContainerPaginationSlot } from "./content-type-containers/container-wrapper-props";
 import { resolveContainerFullscreenRequest } from "../model/use-docs-shell-fullscreen.helpers";
@@ -178,6 +178,7 @@ function LegacyPageContentArea({
     ?? ((config: ContentTypeRouteConfig) => evaluateRouteAccess(config.authorization, data.config.auth, ANONYMOUS_SESSION).allowed);
   const currentMmd = accessibleContent(currentPage?.mmd, canAccessFile);
   const currentCode = accessibleContent(currentPage?.code, canAccessFile);
+  const currentDownloads = accessibleContent(currentPage?.downloads, canAccessFile);
 
   const openFullscreen = useCallback((request: FullscreenParams) => {
     const key = instanceId ?? `page-${currentPage?.id}-${request.type}`;
@@ -428,6 +429,19 @@ function LegacyPageContentArea({
         langmenu={langmenu}
         fullscreenEnabled={resolveInlineFullscreen({ isUrlFullscreen, enabled: currentCode.fullscreenEnabled })}
         {...frameLabelsFor("code")}
+      />
+    ) : null,
+    downloads: currentDownloads ? (
+      <DownloadsContainer
+        key="downloads"
+        pagination={paginationFor("downloads")}
+        document={currentDownloads.documentByLanguage[language] ?? currentDownloads.documentByLanguage.en}
+        language={language}
+        config={currentDownloads.config}
+        isDarkMode={isDarkMode}
+        langmenu={langmenu}
+        fullscreenEnabled={resolveInlineFullscreen({ isUrlFullscreen, enabled: currentDownloads.fullscreenEnabled })}
+        {...frameLabelsFor("downloads")}
       />
     ) : null,
   };

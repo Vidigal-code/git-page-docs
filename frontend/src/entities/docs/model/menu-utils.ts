@@ -9,7 +9,7 @@ import { HIERARCHY_KEY } from "@gitpagedocs/tools/config-format";
 import { CONTENT_TYPES } from "./types/config";
 
 /** Config sections whose routes resolve to a `page:<id>` path click. */
-type PageRoutesKey = "routesSourceViewer" | "routesVideo" | "routesAudio" | "routesPdf" | "routesMmd" | "routesCode";
+type PageRoutesKey = "routesSourceViewer" | "routesVideo" | "routesAudio" | "routesPdf" | "routesMmd" | "routesCode" | "routesDownloads";
 
 const PAGE_ROUTES_KEY_BY_CONTENT_TYPE: Partial<Record<ContentType, PageRoutesKey>> = {
   "source-viewer": "routesSourceViewer",
@@ -18,6 +18,7 @@ const PAGE_ROUTES_KEY_BY_CONTENT_TYPE: Partial<Record<ContentType, PageRoutesKey
   pdf: "routesPdf",
   mmd: "routesMmd",
   code: "routesCode",
+  downloads: "routesDownloads",
 };
 
 export function getRouteIndexByPath(data: LoadedDocsData, language: LanguageCode, filePath: string): number {
@@ -59,13 +60,14 @@ function findPathInRoutes(
 }
 
 /** Field of a page that holds the content of each type opened by its route id. */
-const ROUTE_ID_CONTENT_FIELDS: Partial<Record<ContentType, "sourceViewer" | "video" | "audio" | "pdf" | "mmd" | "code">> = {
+const ROUTE_ID_CONTENT_FIELDS: Partial<Record<ContentType, "sourceViewer" | "video" | "audio" | "pdf" | "mmd" | "code" | "downloads">> = {
   "source-viewer": "sourceViewer",
   video: "video",
   audio: "audio",
   pdf: "pdf",
   mmd: "mmd",
   code: "code",
+  downloads: "downloads",
 };
 
 function findPathClickByPageAndType(
@@ -158,7 +160,8 @@ export function getPageIndexByPathClick(data: LoadedDocsData, pathClick: string)
     ] : [];
     const mmdPath = page.mmd ? [...Object.values(page.mmd.config.path ?? {}), `page:${page.mmd.routeId}`] : [];
     const codePath = page.code ? [...Object.values(page.code.config.path ?? {}), `page:${page.code.routeId}`] : [];
-    return [...mdPath, ...sourceViewerPath, ...htmlPath, ...htmlUrl, ...videoPath, ...audioPath, ...pdfPath, ...mmdPath, ...codePath].includes(normalizedPathClick);
+    const downloadsPath = page.downloads ? [...Object.values(page.downloads.config.path ?? {}), `page:${page.downloads.routeId}`] : [];
+    return [...mdPath, ...sourceViewerPath, ...htmlPath, ...htmlUrl, ...videoPath, ...audioPath, ...pdfPath, ...mmdPath, ...codePath, ...downloadsPath].includes(normalizedPathClick);
   }) ?? -1;
   if (pageIdx >= 0) return pageIdx;
 
