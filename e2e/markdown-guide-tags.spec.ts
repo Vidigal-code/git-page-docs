@@ -4,7 +4,7 @@ import { MARKDOWN_GUIDE_ROUTE_ID } from "./fixtures/markdown-site-config";
 const VIEWPORT_HEIGHT = 860;
 const MAX_OVERFLOW_PX = 1;
 const DESKTOP_BREADCRUMB_SPACING = "28px";
-const MOBILE_BREADCRUMB_SPACING = "8px";
+const MOBILE_BREADCRUMB_SPACING = "16px";
 const COMPACT_VIEWPORT_MAX_WIDTH = 1024;
 
 for (const width of [280, 320, 344, 390, 768, 1280]) {

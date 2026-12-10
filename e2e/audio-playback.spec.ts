@@ -56,3 +56,23 @@ test.describe("audio playback", () => {
     await expect(page.locator(backgroundMedia)).toHaveCount(0);
   });
 });
+
+for (const viewport of [{ width: 360, height: 760 }, { width: 600, height: 900 }]) {
+  test(`the radio playlist opens in the middle of a ${viewport.width}px screen`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/?menu=en&id=1", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("main")).toBeVisible();
+    const toggle = page.locator('[data-testid="audio-player-toggle"]:visible').first();
+    // On a narrow screen the radio button is inside the menu.
+    if (!(await toggle.isVisible().catch(() => false))) await page.getByRole("button", { name: /menu/i }).first().click();
+    await page.locator('[data-testid="audio-player-toggle"]:visible').first().click();
+    const playlist = page.locator("dialog[open]").filter({ has: page.getByTestId("audio-track-option") });
+    await expect(playlist).toBeVisible();
+
+    const box = await playlist.boundingBox();
+    expect(box).not.toBeNull();
+    expect(Math.abs(box!.y + box!.height / 2 - viewport.height / 2)).toBeLessThanOrEqual(CENTER_TOLERANCE_PX);
+    expect(Math.abs(box!.x + box!.width / 2 - viewport.width / 2)).toBeLessThanOrEqual(CENTER_TOLERANCE_PX);
+    expect(box!.y).toBeGreaterThanOrEqual(0);
+  });
+}

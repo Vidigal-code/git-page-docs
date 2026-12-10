@@ -3,6 +3,12 @@
 All notable changes to Git Page Docs are documented here. Versions follow semver and count from the
 0.0.1 baseline below.
 
+## 0.0.50 - 2026-12-10 - Narrow screens: cleaner chapter numerals, more room between the parts of a page and the radio playlist in the middle
+
+- Introduction guide: on narrow screens the numeral of a chapter is smaller and filled with a soft tone of the accent. As an outline, a small numeral showed the lines where the strokes of a digit cross (6, 8, 9).
+- Viewer: on narrow screens there is more room between the parts of a page: between containers (16px to 32px), between the title, the description and the content, around the breadcrumb of the route guide, between the route guide and the container after it, and around the pagination buttons.
+- Viewer: on narrow screens the radio playlist opens in the middle of the screen, and at the top only when it is taller than the screen.
+
 ## 0.0.49 - 2026-12-10 - A code studio to write an example from nothing and the files of a version kept in one folder per kind
 
 - Viewer: the public viewer has a new page, `/code-studio`, beside `/introduction-guide`. The user chooses one of the nine languages, writes the program, its input and its expected output, and adds the steps of the debugger (line, variables, call stack, what was printed and a note). The code container beside the form shows the result while it is written, with the play button, the debugger and, for JavaScript, a real run in the browser. A step whose line is not a number is told as a problem instead of being dropped.

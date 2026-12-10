@@ -27,3 +27,10 @@
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
+
+/* Narrow screens: the buttons stand clear of the container they belong to and of the next one. */
+@media (max-width: 1024px) {
+  .pagination {
+    margin-block: 1.25rem;
+  }
+}

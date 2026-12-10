@@ -1656,10 +1656,14 @@ dialog.versionLinksCard {
   }
 
   .contentBlocksStack {
-    gap: 16px;
+    gap: 32px;
   }
 
   .contentHeaderAboveCard {
+    margin-bottom: 20px;
+  }
+
+  .contentTitle {
     margin-bottom: 12px;
   }
 
@@ -2083,5 +2087,12 @@ dialog.versionLinksCard {
 @media (max-width: 480px) {
   .contentContainerWithButton:has(> :is(.fullscreenButtonInside, .standaloneLinkInside)) > .card {
     padding-top: calc(16px + var(--document-action-size, 36px));
+  }
+}
+
+/* The playlist is short: on a narrow screen it stays in the middle, and at the top only when it is taller than the screen. */
+@media (max-width: 640px) {
+  .focusModeOverlay.audioPlayerPopoverOverlay {
+    align-items: safe center;
   }
 }

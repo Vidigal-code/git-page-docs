@@ -6,6 +6,8 @@ const GEOMETRY_TOLERANCE = 1;
 const MAXIMUM_TOC_INSET = 20;
 const MINIMUM_MOBILE_GAP = 8;
 const MAXIMUM_MOBILE_GAP = 16;
+/** The guide stands further from the content than the other parts do from each other. */
+const MAXIMUM_GUIDE_GAP = 24;
 const MINIMUM_TOUCH_TARGET = 44;
 
 async function bounds(locator: Locator) {
@@ -34,7 +36,7 @@ test(`mobile documents keep a full-width centered guide and compact unobstructed
   expect(guideBounds.x - asideBounds.x).toBeLessThanOrEqual(MAXIMUM_TOC_INSET);
   const guideContentGap = articleBounds.y - asideBounds.y - asideBounds.height;
   expect(guideContentGap).toBeGreaterThanOrEqual(MINIMUM_MOBILE_GAP);
-  expect(guideContentGap).toBeLessThanOrEqual(MAXIMUM_MOBILE_GAP);
+  expect(guideContentGap).toBeLessThanOrEqual(MAXIMUM_GUIDE_GAP);
   const firstLink = guide.getByRole('link').first();
   const linkBounds = await bounds(firstLink);
   if (await page.evaluate(() => matchMedia('(pointer: coarse)').matches)) {

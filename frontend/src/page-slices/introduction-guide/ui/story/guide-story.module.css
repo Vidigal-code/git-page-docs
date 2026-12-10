@@ -332,8 +332,13 @@
     padding-left: 0;
   }
 
+  /* A small outlined numeral shows where the strokes of a digit cross (6, 8, 9):
+     here it is smaller and filled with a soft tone of the accent instead. */
   .numeral {
-    font-size: clamp(3.75rem, min(24vw, 18svh), 8rem);
+    font-size: clamp(3rem, min(18vw, 12svh), 6rem);
+    line-height: 1;
+    color: color-mix(in srgb, var(--story-accent) 26%, transparent);
+    -webkit-text-stroke: 0;
   }
 
   .title {

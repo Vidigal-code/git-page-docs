@@ -119,7 +119,7 @@ export function DocsShellAudioSurface({
         restartIcon={audioPopoverRestartIcon}
         loopOnIcon={audioPopoverLoopOnIcon}
         loopOffIcon={audioPopoverLoopOffIcon}
-        overlayClassName={styles.focusModeOverlay}
+        overlayClassName={`${styles.focusModeOverlay} ${styles.audioPlayerPopoverOverlay}`}
         cardClassName={styles.focusModeCard}
         headerClassName={styles.focusModeHeader}
         bodyClassName={styles.focusModeBody}
