@@ -40,7 +40,7 @@ export async function askPublishTarget(detected: PublishTarget | null): Promise<
         validate: validateRepo,
     });
     const target = { owner: owner.trim(), repo: repo.trim() };
-    const path = await askSitePath(target.owner, target.repo);
+    const path = await askSitePath();
     note(pagesSiteUrl(target.owner, target.repo, path), 'Site address');
     return path ? { ...target, path } : target;
 }

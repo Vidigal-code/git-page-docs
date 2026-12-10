@@ -5,7 +5,7 @@ import { FileSystemAdapter, type FilePayload } from "../infrastructure/file-syst
 import {
   AiConfigFileRepository,
 } from "../infrastructure/ai-config-file";
-import type { AiCliRunPlan, AiCliRunSummary, PublishTarget } from "../core/models/ai-cli-config";
+import type { AiCliRunPlan, AiCliRunSummary, AiGuidedAnswers, PublishTarget } from "../core/models/ai-cli-config";
 import { promptMissingDirectories, runAiInteractivePrompt } from "../presentation/ai-prompts";
 import { retrieveContext } from "@gitpagedocs/tools";
 import { DOCUMENTATION_RETRIEVAL_FOCUS, GITPAGEDOCS_DOC_SYSTEM_PROMPT, resolveAiContextChars } from "../config";
@@ -161,6 +161,8 @@ export interface RunAiCliCommandOptions {
   onScaffold?: (publish?: PublishTarget) => Promise<void>;
   /** The GitHub repository of the working directory, suggested when asking where to publish. */
   detectRepository?: () => PublishTarget | null;
+  /** What the guided flow already asked: the instructions and where to publish. */
+  answered?: AiGuidedAnswers;
 }
 
 export interface RunAiCliCommandResult {
@@ -186,7 +188,7 @@ export async function runAiCliCommand(options: RunAiCliCommandOptions): Promise<
   const configRepo = new AiConfigFileRepository({ projectDir: options.cwd });
   await purgeStoredKeys(configRepo, logInfo);
 
-  const plan = await runAiInteractivePrompt(await configRepo.read(), options.detectRepository?.() ?? null);
+  const plan = await runAiInteractivePrompt(await configRepo.read(), options.detectRepository?.() ?? null, options.answered);
   try {
     if (plan.saveConfig) {
       await configRepo.write(plan.config);

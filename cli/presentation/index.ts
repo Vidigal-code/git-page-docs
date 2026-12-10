@@ -111,6 +111,7 @@ async function main(): Promise<void> {
         onInfo: (message: string) => console.log(message),
         // Scaffold the base gitpagedocs/ structure before AI pages are wired in.
         detectRepository: () => knownRepository(context.options),
+        answered: context.options.aiAnswers,
         onScaffold: async (target?: PublishTarget) => {
           await executeConfigOnly({ ...context, options: publishOptions(context.options, target), prebuiltDir: safePrebuiltDir }, configOnlyRuntime);
         },

@@ -14,7 +14,8 @@ import { changedVariables, outputUntil } from "../../model/code-debugger";
 import { CODE_LANGUAGE_NAMES, resolveCodeLabels, type CodeLabels } from "../../model/code-labels";
 import { createRunner, resolveRunnerPlan, type CodeRunner, type RunnerPlan } from "../../model/code-runner";
 import { useCodeDebugger } from "../../model/use-code-debugger";
-import { useCodeRun } from "../../model/use-code-run";
+import { useCodeExample, type CodeExample } from "../../model/use-code-example";
+import { useCodeRun, type CodeRunState } from "../../model/use-code-run";
 import { useCopyFeedback } from "../../model/use-copy-feedback";
 import { CodeDebugBar } from "./code-debug-bar";
 import { CodeListing } from "./code-listing";
@@ -74,6 +75,10 @@ interface CodeToolbarProps {
   /** Starts or stops the program; absent when it cannot be run here. */
   onRunToggle?: () => void;
   isRunning: boolean;
+  /** Takes the steps of the program to their end; present when it cannot be run here. */
+  onRunToEnd?: () => void;
+  /** The steps can be followed: the program has them and is the original one. */
+  canRunToEnd: boolean;
   /** Opens or closes the editor; absent when the route does not allow changes. */
   onEditToggle?: () => void;
   editing: boolean;
@@ -83,7 +88,7 @@ interface CodeToolbarProps {
 }
 
 /** File name, language and the actions on the program. */
-function CodeToolbar({ document, labels, source, onRunToggle, isRunning, onEditToggle, editing, onRestore, frameActions }: Readonly<CodeToolbarProps>) {
+function CodeToolbar({ document, labels, source, onRunToggle, isRunning, onRunToEnd, canRunToEnd, onEditToggle, editing, onRestore, frameActions }: Readonly<CodeToolbarProps>) {
   const copyFeedback = useCopyFeedback();
   const copyLabel = { idle: labels.copy, copied: labels.copied, error: labels.copyError }[copyFeedback.state];
   const editLabel = editing ? labels.closeEditor : labels.edit;
@@ -97,6 +102,9 @@ function CodeToolbar({ document, labels, source, onRunToggle, isRunning, onEditT
       <div className={styles.actions}>
         {onRunToggle && <button type="button" className={styles.runButton} onClick={onRunToggle} aria-label={runLabel} title={runLabel} data-running={isRunning ? "" : undefined} data-testid="code-run">
           {isRunning ? <FiSquare aria-hidden /> : <FiPlay aria-hidden />}
+        </button>}
+        {onRunToEnd && <button type="button" className={styles.runButton} onClick={onRunToEnd} disabled={!canRunToEnd} aria-label={labels.runToEnd} title={labels.runToEnd} data-testid="code-run-to-end">
+          <FiPlay aria-hidden />
         </button>}
         {onEditToggle && <button type="button" className={shellStyles.fullscreenButton} onClick={onEditToggle} aria-pressed={editing} aria-label={editLabel} title={editLabel} data-testid="code-edit"><FiEdit2 aria-hidden /></button>}
         {onRestore && <button type="button" className={shellStyles.fullscreenButton} onClick={onRestore} aria-label={labels.restore} title={labels.restore} data-testid="code-restore"><FiRotateCcw aria-hidden /></button>}
@@ -137,27 +145,56 @@ function CodeProgram({ document, source, labels, theme, debug, stepping }: Reado
   );
 }
 
+interface CodeSideProps {
+  document: CodeDocument;
+  labels: CodeLabels;
+  example: CodeExample;
+  debug: ReturnType<typeof useCodeDebugger>;
+  run: CodeRunState;
+  /** The steps of the program can be followed. */
+  stepping: boolean;
+  /** The example is open for writing: its input and its expected output too. */
+  editing: boolean;
+  /** The program can be run in this page. */
+  canRun: boolean;
+  idleHint: string;
+}
+
+/** Beside the program: its input, and what it printed, at the current step or after a run. */
+function CodeSide({ document, labels, example, debug, run, stepping, editing, canRun, idleHint }: Readonly<CodeSideProps>) {
+  const { stepIndex } = debug.state;
+  const step = stepping ? document.steps[stepIndex] : undefined;
+  const onExpectedChange = editing ? example.setExpected : undefined;
+  // A changed program or input has no steps, and nothing here can run it.
+  const blocked = !canRun && example.programChanged ? labels.cannotRunChanged : undefined;
+  return (
+    <div className={styles.side}>
+      <CodeInputPanel value={example.input} labels={labels} readOnly={!canRun && !editing} onChange={example.setInput} />
+      {step
+        ? <CodeDebugPanels step={step} output={outputUntil(document.steps, stepIndex)} changed={changedVariables(document.steps, stepIndex)} labels={labels}
+          finished={stepIndex === document.steps.length - 1} expected={example.expected} onExpectedChange={onExpectedChange} />
+        : <CodeOutputPanel run={run} labels={labels} expected={example.expected} onExpectedChange={onExpectedChange} idleHint={idleHint} blocked={blocked} />}
+    </div>
+  );
+}
+
 /** The program with its tools: run, follow step by step, change, copy and download. */
 function CodeWorkbench({ document, labels, theme, editable, runnerConfig, runnerFactory, frameActions }: Readonly<CodeWorkbenchProps>) {
-  const [source, setSource] = useState(document.source);
-  const [input, setInput] = useState(document.input);
+  const example = useCodeExample(document);
+  const { source, input } = example;
   const [editing, setEditing] = useState(false);
   const debug = useCodeDebugger(document);
   const plan = useMemo(() => resolveRunnerPlan(document.language, runnerConfig), [document.language, runnerConfig]);
   const runner = useMemo(() => runnerFactory(plan), [runnerFactory, plan]);
   const run = useCodeRun(runner);
 
-  const edited = source !== document.source;
   const hasSteps = document.steps.length > 0;
-  // The steps follow the program as it was written: a changed one is not stepped through.
-  const stepping = hasSteps && !edited;
-  const step = stepping ? document.steps[debug.state.stepIndex] : undefined;
-  // The expected output belongs to the original program and input.
-  const expected = !edited && input === document.input ? document.output : undefined;
+  // The steps were written for the original program and input: changed ones are not stepped through.
+  const stepping = hasSteps && !example.programChanged;
   const isRunning = run.state.status === "running";
 
   const restore = () => {
-    setSource(document.source);
+    example.restore();
     setEditing(false);
   };
   const startRun = () => {
@@ -165,6 +202,8 @@ function CodeWorkbench({ document, labels, theme, editable, runnerConfig, runner
     run.run({ language: document.language, source, input, fileName: document.fileName });
   };
   const runToggle = isRunning ? run.stop : startRun;
+  // Without a way to run it here, the play button shows how the program ends: the last of its steps.
+  const runToEnd = () => debug.dispatch({ type: "end" });
 
   return (
     <div className={styles.workbench} data-testid="code-workbench" data-language={document.language}>
@@ -174,24 +213,21 @@ function CodeWorkbench({ document, labels, theme, editable, runnerConfig, runner
         source={source}
         onRunToggle={runner ? runToggle : undefined}
         isRunning={isRunning}
+        onRunToEnd={runner ? undefined : runToEnd}
+        canRunToEnd={stepping}
         onEditToggle={editable ? () => setEditing((open) => !open) : undefined}
         editing={editing}
-        onRestore={edited ? restore : undefined}
+        onRestore={example.edited ? restore : undefined}
         frameActions={frameActions}
       />
-      {hasSteps && <CodeDebugBar document={document} debug={debug} labels={labels} edited={edited} />}
+      {hasSteps && <CodeDebugBar document={document} debug={debug} labels={labels} edited={example.programChanged} />}
       <div className={styles.body}>
         <div className={styles.editor}>
           {editing
-            ? <textarea className={styles.source} value={source} onChange={(event) => setSource(event.target.value)} aria-label={labels.program} spellCheck={false} autoCapitalize="off" autoCorrect="off" data-testid="code-source" />
+            ? <textarea className={styles.source} value={source} onChange={(event) => example.setSource(event.target.value)} aria-label={labels.program} spellCheck={false} autoCapitalize="off" autoCorrect="off" data-testid="code-source" />
             : <CodeProgram document={document} source={source} labels={labels} theme={theme} debug={debug} stepping={stepping} />}
         </div>
-        <div className={styles.side}>
-          <CodeInputPanel value={input} labels={labels} readOnly={!runner} onChange={setInput} />
-          {step
-            ? <CodeDebugPanels step={step} output={outputUntil(document.steps, debug.state.stepIndex)} changed={changedVariables(document.steps, debug.state.stepIndex)} labels={labels} />
-            : <CodeOutputPanel run={run.state} labels={labels} expected={expected} idleHint={idleHintOf(plan, labels)} />}
-        </div>
+        <CodeSide document={document} labels={labels} example={example} debug={debug} run={run.state} stepping={stepping} editing={editing} canRun={Boolean(runner)} idleHint={idleHintOf(plan, labels)} />
       </div>
     </div>
   );

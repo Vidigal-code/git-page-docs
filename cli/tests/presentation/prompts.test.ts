@@ -222,36 +222,61 @@ describe("promptConfigOnlyOptions", () => {
   it("with the repository known, offers to publish and takes the path of the site", async () => {
     layouts.askLayoutsSource.mockResolvedValue(false);
     clack.askText.mockResolvedValueOnce("Vidigal-code").mockResolvedValueOnce("energy-bill-ai-parser").mockResolvedValueOnce("git-docs");
-    // No to writing with AI, yes to publishing and to the address.
+    // No to writing with AI, yes to publishing.
     clack.askConfirm.mockResolvedValueOnce(false).mockResolvedValue(true);
 
     const result = await promptConfigOnlyOptions(parsed());
 
     expect(result).toMatchObject({ shouldPush: true, docsPath: "git-docs", basePath: "git-docs", githubOwner: "Vidigal-code", githubRepo: "energy-bill-ai-parser" });
     expect(clack.note).toHaveBeenCalledWith("https://vidigal-code.github.io/energy-bill-ai-parser/git-docs/", "Site address");
+    // The questions, in the order they are asked.
+    expect(clack.askText.mock.calls.map(([question]) => question.message)).toEqual(["GitHub owner (optional):", "GitHub repo (optional):", "GitHub public path (optional):"]);
+    expect(clack.askConfirm.mock.calls.map(([message]) => message)).toEqual(["GitHub config I.A (optional):", "GitHub public (optional):"]);
+    expect(result.mode).not.toBe("ai");
+    expect(result.aiAnswers).toBeUndefined();
   });
 
-  it("does not offer to publish without the owner and the repository, and publishes nothing when declined", async () => {
+  it("asks about AI and publishing only with the owner and the repository, and does neither when both are skipped", async () => {
     layouts.askLayoutsSource.mockResolvedValue(false);
     clack.askText.mockResolvedValueOnce("acme").mockResolvedValueOnce("");
     expect(await promptConfigOnlyOptions(parsed())).toMatchObject({ shouldPush: false });
-    expect(clack.askConfirm).toHaveBeenCalledTimes(1);
+    expect(clack.askConfirm).not.toHaveBeenCalled();
+    expect(clack.askText).toHaveBeenCalledTimes(2);
 
     clack.askText.mockResolvedValueOnce("acme").mockResolvedValueOnce("docs");
     clack.askConfirm.mockResolvedValue(false);
     expect(await promptConfigOnlyOptions(parsed())).toMatchObject({ shouldPush: false, docsPath: "" });
   });
 
-  it("offers to write the documentation with AI, whose flow asks the rest, with the repository already answered", async () => {
+  it("with AI chosen, takes the prompt, the publishing and its path, and hands them to the AI questions", async () => {
     layouts.askLayoutsSource.mockResolvedValue(false);
-    clack.askText.mockResolvedValueOnce("acme").mockResolvedValueOnce("docs");
-    clack.askConfirm.mockResolvedValueOnce(true);
+    clack.askText.mockResolvedValueOnce("acme").mockResolvedValueOnce("docs").mockResolvedValueOnce(" Explain the billing module ").mockResolvedValueOnce("docs");
+    clack.askConfirm.mockResolvedValue(true);
 
     const result = await promptConfigOnlyOptions(parsed());
 
-    expect(clack.askConfirm).toHaveBeenCalledTimes(1);
-    expect(clack.askConfirm.mock.calls[0][0]).toContain("Write documentation with AI?");
-    expect(result).toMatchObject({ mode: "ai", githubOwner: "acme", githubRepo: "docs", shouldPush: false });
+    expect(clack.askText.mock.calls.map(([question]) => question.message)).toEqual([
+      "GitHub owner (optional):", "GitHub repo (optional):", "GitHub Generate Documentation (optional):", "GitHub public path (optional):",
+    ]);
+    expect(askTextCall(2)).toMatchObject({ placeholder: "Place your prompt here" });
+    expect(clack.askConfirm.mock.calls.map(([message]) => message)).toEqual(["GitHub config I.A (optional):", "GitHub public (optional):"]);
+    expect(result).toMatchObject({
+      mode: "ai", githubOwner: "acme", githubRepo: "docs", docsPath: "docs", basePath: "docs",
+      aiAnswers: { prompt: "Explain the billing module", publish: { owner: "acme", repo: "docs", path: "docs" } },
+    });
+    // The AI questions publish when their work is done: nothing is pushed before it.
+    expect(result.shouldPush).toBe(false);
+  });
+
+  it("with AI chosen and the rest skipped, keeps the files local and the default instructions", async () => {
+    layouts.askLayoutsSource.mockResolvedValue(false);
+    clack.askText.mockResolvedValueOnce("acme").mockResolvedValueOnce("docs").mockResolvedValueOnce("");
+    clack.askConfirm.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+
+    const result = await promptConfigOnlyOptions(parsed());
+
+    expect(result).toMatchObject({ mode: "ai", aiAnswers: { prompt: "" }, docsPath: "" });
+    expect(result.aiAnswers?.publish).toBeUndefined();
   });
 
   it("never re-asks explicit flags", async () => {

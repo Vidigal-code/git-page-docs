@@ -133,7 +133,9 @@ The other languages need a compiler, so they run on a service you choose with `r
 { "run": { "stdout": "6\n", "stderr": "", "code": 0 }, "compile": { "stdout": "", "stderr": "", "code": 0 } }
 ```
 
-This is the request and the answer of the Piston execution engine, which you can host yourself. Without a service, those languages still show the program, its expected output and its steps: only the Run button is absent.
+This is the request and the answer of the Piston execution engine, which you can host yourself. Without a service, those languages still show the program, its expected output and its steps. The play button beside Edit then takes the steps straight to the last one, so the reader sees how the program ends: its final output and variables. A program without steps, or one the reader changed, has that button turned off, and a changed one tells that it needs a service to run.
+
+With `editable`, the edit button opens the program, its input and its expected output for writing, in every language. After a run, or at the last step, what was printed is compared with the expected output and a difference is told as an error. Restore brings the three back as the author wrote them.
 
 ## Debugging
 

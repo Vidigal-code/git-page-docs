@@ -19,7 +19,7 @@ function Panel({ title, children, testId }: Readonly<{ title: string; children: 
 interface InputPanelProps {
   value: string;
   labels: CodeLabels;
-  /** Without a way to run the program, its input is only shown. */
+  /** Without a way to run the program, its input is only shown until the reader edits the example. */
   readOnly: boolean;
   onChange: (value: string) => void;
 }
@@ -38,57 +38,81 @@ export function sameOutput(actual: string, expected: string): boolean {
   return lines(actual) === lines(expected);
 }
 
-interface OutputPanelProps {
-  run: CodeRunState;
+interface ExpectedOutputProps {
   labels: CodeLabels;
-  /** What the author says the program prints, shown and compared while the program and its input are the original ones. */
+  /** What the program should print; absent when nothing is expected of it. */
   expected?: string;
+  /** Lets the reader write what the program should print; absent while the example is not being edited. */
+  onExpectedChange?: (value: string) => void;
+}
+
+/** What the program should print: a field while the example is edited, the text otherwise. */
+function ExpectedOutput({ labels, expected, onExpectedChange }: Readonly<ExpectedOutputProps>) {
+  if (!onExpectedChange && expected === undefined) return null;
+  return <>
+    <h4 className={styles.panelSubtitle}>{labels.expectedOutput}</h4>
+    {onExpectedChange
+      ? <textarea className={styles.field} value={expected ?? ""} onChange={(event) => onExpectedChange(event.target.value)} aria-label={labels.expectedOutput} spellCheck={false} rows={3} data-testid="code-expected-field" />
+      : <pre className={styles.output} data-testid="code-expected">{expected}</pre>}
+  </>;
+}
+
+/** Tells whether what was printed is what was expected; a difference is an error the reader is told about. */
+function Verdict({ actual, expected, labels }: Readonly<{ actual: string; expected: string; labels: CodeLabels }>) {
+  const matches = sameOutput(actual, expected);
+  return <output className={styles.verdict} data-matches={matches} data-testid="code-verdict">{matches ? labels.matches : labels.differs}</output>;
+}
+
+interface OutputPanelProps extends ExpectedOutputProps {
+  run: CodeRunState;
   /** What to tell before the first run. */
   idleHint: string;
+  /** Why the program as it stands cannot be run here; shown as an error. */
+  blocked?: string;
 }
 
 function RunResult({ run, labels, expected }: Readonly<Pick<OutputPanelProps, "run" | "labels" | "expected">>) {
   if (run.status !== "done") return null;
   const { stdout, stderr, exitCode, timedOut } = run.result;
   const compared = expected !== undefined && !timedOut && exitCode === 0;
-  const matches = compared && sameOutput(stdout, expected);
   return <>
     {stdout ? <pre className={styles.output} data-testid="code-stdout">{stdout}</pre> : !stderr && <p className={styles.hint}>{labels.noOutput}</p>}
     {stderr && <pre className={styles.output} data-stream="stderr" aria-label={labels.errors} data-testid="code-stderr">{stderr}</pre>}
     <output className={styles.status}>
       {timedOut ? labels.timedOut : exitCode !== null && `${labels.exitCode}: ${exitCode}`}
     </output>
-    {compared && <output className={styles.verdict} data-matches={matches} data-testid="code-verdict">{matches ? labels.matches : labels.differs}</output>}
+    {compared && <Verdict actual={stdout} expected={expected} labels={labels} />}
   </>;
 }
 
-export function CodeOutputPanel({ run, labels, expected, idleHint }: Readonly<OutputPanelProps>) {
+export function CodeOutputPanel({ run, labels, expected, onExpectedChange, idleHint, blocked }: Readonly<OutputPanelProps>) {
   return (
     <Panel title={labels.output} testId="code-output-panel">
-      {run.status === "idle" && expected === undefined && <p className={styles.hint}>{idleHint}</p>}
+      {blocked && <p className={styles.status} role="alert" data-testid="code-blocked">{blocked}</p>}
+      {!blocked && run.status === "idle" && expected === undefined && <p className={styles.hint}>{idleHint}</p>}
       {run.status === "running" && <output className={styles.hint}>{labels.running}</output>}
       {run.status === "failed" && <p className={styles.status} role="alert">{labels.runFailed}</p>}
       <RunResult run={run} labels={labels} expected={expected} />
-      {expected !== undefined && <>
-        <h4 className={styles.panelSubtitle}>{labels.expectedOutput}</h4>
-        <pre className={styles.output} data-testid="code-expected">{expected}</pre>
-      </>}
+      <ExpectedOutput labels={labels} expected={expected} onExpectedChange={onExpectedChange} />
     </Panel>
   );
 }
 
-interface DebugPanelsProps {
+interface DebugPanelsProps extends ExpectedOutputProps {
   step: CodeDebugStep;
   output: string;
   changed: ReadonlySet<string>;
-  labels: CodeLabels;
+  /** The program reached its last step: what it printed is compared with what was expected. */
+  finished: boolean;
 }
 
 /** What the debugger shows at one step: what was printed so far, the variables and the functions being run. */
-export function CodeDebugPanels({ step, output, changed, labels }: Readonly<DebugPanelsProps>) {
+export function CodeDebugPanels({ step, output, changed, labels, finished, expected, onExpectedChange }: Readonly<DebugPanelsProps>) {
   return <>
     <Panel title={labels.outputSoFar} testId="code-output-panel">
       {output ? <pre className={styles.output} data-testid="code-stdout">{output}</pre> : <p className={styles.hint}>{labels.noOutput}</p>}
+      {finished && expected !== undefined && <Verdict actual={output} expected={expected} labels={labels} />}
+      <ExpectedOutput labels={labels} expected={expected} onExpectedChange={onExpectedChange} />
     </Panel>
     <Panel title={labels.variables} testId="code-variables">
       {step.variables.length === 0

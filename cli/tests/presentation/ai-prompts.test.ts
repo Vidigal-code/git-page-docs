@@ -155,6 +155,62 @@ describe("promptUseExistingConfig", () => {
   });
 });
 
+describe("the answers of the guided flow", () => {
+  const publish = { owner: "acme", repo: "docs", path: "docs" };
+
+  it("replace the saved instructions and the publishing question of a stored configuration", async () => {
+    vi.stubEnv("ANTHROPIC_API_KEY", "env-key");
+    clack.askConfirm.mockResolvedValue(true);
+
+    const plan = await promptUseExistingConfig(EXISTING, null, { prompt: "Explain the billing module", publish });
+
+    expect(plan?.config.ai.contextPrompt).toBe("Explain the billing module");
+    expect(plan?.publish).toEqual(publish);
+    // Use the configuration and scaffold: nothing about publishing is asked again.
+    expect(clack.askConfirm).toHaveBeenCalledTimes(2);
+    expect(clack.askText).not.toHaveBeenCalled();
+  });
+
+  it("keep the saved instructions and the files local when both were skipped", async () => {
+    vi.stubEnv("ANTHROPIC_API_KEY", "env-key");
+    clack.askConfirm.mockResolvedValue(true);
+
+    const plan = await promptUseExistingConfig(EXISTING, { owner: "acme", repo: "docs" }, { prompt: "" });
+
+    expect(plan?.config).toEqual(EXISTING);
+    expect(plan?.publish).toBeUndefined();
+  });
+
+  it("are not asked again in the full questionnaire, which falls back to its default instructions", async () => {
+    clack.askConfirm.mockResolvedValue(false);
+    clack.askSelect.mockResolvedValueOnce("ollama");
+    clack.askText
+      .mockResolvedValueOnce("http://ollama.local:11434")
+      .mockResolvedValueOnce("llama3.1")
+      .mockResolvedValueOnce("src")
+      .mockResolvedValueOnce("out")
+      .mockResolvedValueOnce("p");
+    clack.askMultiSelect.mockResolvedValue(["en"]);
+
+    const typed = await runAiInteractivePrompt(undefined, null, { prompt: "Be brief.", publish });
+    expect(typed.config.ai.contextPrompt).toBe("Be brief.");
+    expect(typed.publish).toEqual(publish);
+    expect(clack.askText).toHaveBeenCalledTimes(5);
+    expect(clack.askText.mock.calls.map(([question]) => question.message)).not.toContain("Extra instructions for AI (optional):");
+
+    clack.askSelect.mockResolvedValueOnce("ollama");
+    clack.askText
+      .mockResolvedValueOnce("http://ollama.local:11434")
+      .mockResolvedValueOnce("llama3.1")
+      .mockResolvedValueOnce("src")
+      .mockResolvedValueOnce("out")
+      .mockResolvedValueOnce("p");
+    const skipped = await runAiInteractivePrompt(undefined, null, { prompt: "" });
+    expect(skipped.config.ai.contextPrompt).toContain("senior technical writer");
+    expect(skipped.publish).toBeUndefined();
+  });
+});
+
 describe("runAiInteractivePrompt", () => {
   it("short-circuits to the stored config when accepted", async () => {
     clack.askConfirm.mockResolvedValueOnce(true).mockResolvedValueOnce(true);

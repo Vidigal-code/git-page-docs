@@ -89,13 +89,40 @@ it("runs the program with the input of the reader and tells whether the output i
   await finish({ stdout: "6\n" });
   expect(screen.getByTestId("code-verdict").getAttribute("data-matches")).toBe("false");
 
-  // Another input is another question: the expected output of the author no longer applies.
+  // Another input prints something else: the difference from the expected output is told as an error.
   fireEvent.change(screen.getByTestId("code-input"), { target: { value: "4 4" } });
   click("code-run");
   expect(runs.at(-1)?.request.input).toBe("4 4");
   await finish({ stdout: "8\n" });
+  expect(screen.getByTestId("code-verdict").getAttribute("data-matches")).toBe("false");
+  expect(screen.getByTestId("code-expected").textContent).toBe("5\n");
+});
+
+it("lets the reader write the input and the expected output, compares the run with them and restores the example", async () => {
+  show();
+  click("code-edit");
+  fireEvent.change(screen.getByTestId("code-source"), { target: { value: "print(40 + 2)" } });
+  fireEvent.change(screen.getByTestId("code-input"), { target: { value: "" } });
+  fireEvent.change(screen.getByTestId("code-expected-field"), { target: { value: "42" } });
+
+  click("code-run");
+  expect(runs[0].request).toMatchObject({ source: "print(40 + 2)", input: "" });
+  await finish({ stdout: "42\n" });
+  expect(screen.getByTestId("code-verdict").textContent).toBe("The output matches the expected one.");
+
+  // What the program prints is no longer what was written as expected: an error.
+  fireEvent.change(screen.getByTestId("code-expected-field"), { target: { value: "41" } });
+  expect(screen.getByTestId("code-verdict").textContent).toBe("The output differs from the expected one.");
+
+  // Nothing expected, nothing compared.
+  fireEvent.change(screen.getByTestId("code-expected-field"), { target: { value: "" } });
   expect(screen.queryByTestId("code-verdict")).toBeNull();
-  expect(screen.queryByTestId("code-expected")).toBeNull();
+
+  click("code-restore");
+  expect(screen.getByTestId("code-listing").textContent).toContain("total = a + b");
+  expect((screen.getByTestId("code-input") as HTMLTextAreaElement).value).toBe("2 3");
+  expect(screen.getByTestId("code-expected").textContent).toBe("5\n");
+  expect(screen.queryByTestId("code-restore")).toBeNull();
 });
 
 it("shows errors, a run that took too long and a run that failed", async () => {
@@ -191,13 +218,13 @@ it("lets the reader change the program, runs what was written and brings the ori
   show();
   click("code-edit");
   fireEvent.change(screen.getByTestId("code-source"), { target: { value: "print(1)" } });
-  expect(screen.getByText("The steps follow the original program. Restore it to debug.")).toBeTruthy();
+  expect(screen.getByText("The steps follow the original program and input. Restore them to debug.")).toBeTruthy();
   expect(screen.queryByTestId("code-debug-next")).toBeNull();
 
   click("code-run");
   expect(runs[0].request.source).toBe("print(1)");
   await finish({ stdout: "1\n" });
-  expect(screen.queryByTestId("code-verdict")).toBeNull();
+  expect(screen.getByTestId("code-verdict").getAttribute("data-matches")).toBe("false");
 
   click("code-edit");
   expect(screen.getByTestId("code-listing").textContent).toContain("print(1)");
@@ -209,9 +236,60 @@ it("lets the reader change the program, runs what was written and brings the ori
   expect(screen.queryByTestId("code-restore")).toBeNull();
 });
 
+it("takes a program that cannot be run here to the end of its steps with the play button", () => {
+  show(DOCUMENT, { id: 80, editable: true });
+  // No run service: the button beside Edit follows the steps to the last one instead of running.
+  expect(screen.queryByTestId("code-run")).toBeNull();
+  const play = screen.getByTestId("code-run-to-end");
+  expect(play.getAttribute("aria-label")).toBe("Run to the end");
+  expect(play.nextElementSibling).toBe(screen.getByTestId("code-edit"));
+
+  fireEvent.click(play);
+  expect(stepText()).toBe("Step 4/4");
+  expect(currentLine()).toContain("print");
+  expect(screen.getByTestId("code-stdout").textContent).toBe("5\n");
+  expect(screen.getByTestId("code-variables").textContent).toContain("total");
+
+  // At the end, what the steps printed is compared with the expected output.
+  expect(screen.getByTestId("code-verdict").getAttribute("data-matches")).toBe("true");
+  click("code-edit");
+  fireEvent.change(screen.getByTestId("code-expected-field"), { target: { value: "7" } });
+  expect(screen.getByTestId("code-verdict").textContent).toBe("The output differs from the expected one.");
+  expect(stepText()).toBe("Step 4/4");
+});
+
+it("tells that a changed program cannot be run without a service and brings the example back", () => {
+  show(DOCUMENT, { id: 80, editable: true });
+  expect((screen.getByTestId("code-input") as HTMLTextAreaElement).readOnly).toBe(true);
+  click("code-edit");
+  // While the example is edited its input can be written too.
+  expect((screen.getByTestId("code-input") as HTMLTextAreaElement).readOnly).toBe(false);
+  expect(screen.queryByTestId("code-blocked")).toBeNull();
+
+  fireEvent.change(screen.getByTestId("code-input"), { target: { value: "9 9" } });
+  expect(screen.getByRole("alert").textContent).toBe("The changed program cannot be run in this page: that needs a run service. Restore the original to see its result.");
+  expect((screen.getByTestId("code-run-to-end") as HTMLButtonElement).disabled).toBe(true);
+  expect(screen.queryByTestId("code-debug-next")).toBeNull();
+
+  click("code-restore");
+  expect(screen.queryByTestId("code-blocked")).toBeNull();
+  expect((screen.getByTestId("code-input") as HTMLTextAreaElement).value).toBe("2 3");
+  expect((screen.getByTestId("code-run-to-end") as HTMLButtonElement).disabled).toBe(false);
+  click("code-run-to-end");
+  expect(stepText()).toBe("Step 4/4");
+});
+
+it("keeps one play button: the real run where the program can be run", () => {
+  show();
+  expect(screen.getByTestId("code-run")).toBeTruthy();
+  expect(screen.queryByTestId("code-run-to-end")).toBeNull();
+});
+
 it("offers only what the route and the program allow", () => {
   show({ ...DOCUMENT, steps: [], breakpoints: [], output: undefined }, { id: 80 });
   expect(screen.queryByTestId("code-run")).toBeNull();
+  // Nothing to run and no steps to follow: the play button is there, turned off.
+  expect((screen.getByTestId("code-run-to-end") as HTMLButtonElement).disabled).toBe(true);
   expect(screen.queryByTestId("code-edit")).toBeNull();
   expect(screen.queryByTestId("code-debug-bar")).toBeNull();
   expect(screen.queryByRole("button", { name: /Breakpoint on line/ })).toBeNull();

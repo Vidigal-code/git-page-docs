@@ -7,7 +7,7 @@ import type { SessionSecret } from '@gitpagedocs/tools';
 import { PROVIDER_CATALOG, legacyProviderToCatalogId } from '@gitpagedocs/tools/ai';
 import { resolveSessionApiKey } from '../application/session-api-key';
 import { clackApiKeyPrompt } from './api-key-prompt';
-import type { AiCliConfig, AiCliRunPlan, PublishTarget } from '../core/models/ai-cli-config';
+import type { AiCliConfig, AiCliRunPlan, AiGuidedAnswers, PublishTarget } from '../core/models/ai-cli-config';
 import { askPublishTarget } from './publish-prompt';
 import {
     askText,
@@ -153,9 +153,29 @@ export async function promptMissingDirectories(
     };
 }
 
+const DEFAULT_CONTEXT_PROMPT =
+    'You are a senior technical writer. Generate professional, clear documentation with architectural insight following FSD, SOLID, and Clean Code principles.';
+
+/** Where to publish: what the guided flow already answered, or the question itself. */
+function resolvePublish(detectedRepository: PublishTarget | null, answered?: AiGuidedAnswers): Promise<PublishTarget | undefined> {
+    return answered ? Promise.resolve(answered.publish) : askPublishTarget(detectedRepository);
+}
+
+/** The instructions for the documentation: the ones of the guided flow, or the question itself. */
+async function resolveContextPrompt(answered?: AiGuidedAnswers): Promise<string> {
+    if (answered) return answered.prompt || DEFAULT_CONTEXT_PROMPT;
+    return askText({ message: 'Extra instructions for AI (optional):', defaultValue: DEFAULT_CONTEXT_PROMPT });
+}
+
+/** The saved configuration, with the instructions written in the guided flow in place of the saved ones. */
+function withGuidedPrompt(config: AiCliConfig, answered?: AiGuidedAnswers): AiCliConfig {
+    return answered?.prompt ? { ...config, ai: { ...config.ai, contextPrompt: answered.prompt } } : config;
+}
+
 export async function promptUseExistingConfig(
     existingConfig: AiCliConfig,
     detectedRepository: PublishTarget | null = null,
+    answered?: AiGuidedAnswers,
 ): Promise<AiCliRunPlan | null> {
     const useExistingConfig = await askConfirm(
         'Found .gitpagedocsconfig. Do you want to use this configuration?',
@@ -170,22 +190,23 @@ export async function promptUseExistingConfig(
     );
 
     return {
-        config: existingConfig,
+        config: withGuidedPrompt(existingConfig, answered),
         apiKey: await askSessionApiKey(existingConfig.ai.provider),
         saveConfig: false,
         runConfigScaffold,
-        publish: await askPublishTarget(detectedRepository),
+        publish: await resolvePublish(detectedRepository, answered),
     };
 }
 
 export async function runAiInteractivePrompt(
     existingConfig?: AiCliConfig | null,
     detectedRepository: PublishTarget | null = null,
+    answered?: AiGuidedAnswers,
 ): Promise<AiCliRunPlan> {
     intro('GitPageDocs AI CLI - interactive mode');
 
     if (existingConfig) {
-        const existingPlan = await promptUseExistingConfig(existingConfig, detectedRepository);
+        const existingPlan = await promptUseExistingConfig(existingConfig, detectedRepository, answered);
         if (existingPlan) return existingPlan;
     }
 
@@ -234,11 +255,7 @@ export async function runAiInteractivePrompt(
         validate: (value) => (value.trim() ? undefined : 'Provide a prefix'),
     });
 
-    const contextPrompt = await askText({
-        message: 'Extra instructions for AI (optional):',
-        defaultValue:
-            'You are a senior technical writer. Generate professional, clear documentation with architectural insight following FSD, SOLID, and Clean Code principles.',
-    });
+    const contextPrompt = await resolveContextPrompt(answered);
 
     const saveConfig = await askConfirm(
         'Save this configuration to .gitpagedocsconfig for future runs? (the API key is never saved)',
@@ -250,7 +267,7 @@ export async function runAiInteractivePrompt(
         true,
     );
 
-    const publish = await askPublishTarget(detectedRepository);
+    const publish = await resolvePublish(detectedRepository, answered);
 
     return toPlan({
         provider,

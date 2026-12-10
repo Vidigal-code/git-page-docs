@@ -3,6 +3,13 @@
 All notable changes to Git Page Docs are documented here. Versions follow semver and count from the
 0.0.1 baseline below.
 
+## 0.0.48 - 2026-12-10 - A play button for every program, an example the reader can rewrite and a guided command line in one pattern
+
+- Code container: a program that cannot be run in the page (a language without a run service) gets a play button beside Edit. It takes the steps straight to the last one, past every breakpoint, so the reader sees how the program ends: the last line, the final output and the final variables. Where the program can be run, the same place holds the Run button. A program without steps, or one the reader changed, has that button turned off, and a changed one tells that it needs a run service.
+- Code container: with `editable`, the edit button opens the program, its input and its expected output for writing, in every language. After a run, or at the last step, what was printed is compared with the expected output, also when the program or the input was changed, and a difference is told as an error. Restore brings the program, the input and the expected output back as the author wrote them.
+- Command line: the guided flow asks, in this order, the layout source, `GitHub owner (optional)`, `GitHub repo (optional)`, `GitHub config I.A (optional)` (yes or no), `GitHub Generate Documentation (optional)` (the prompt for the documentation), `GitHub public (optional)` (yes or no) and `GitHub public path (optional)`. The questions about AI and publishing come only when the owner and the repository were answered, and each can be skipped: no AI, the default instructions, no publishing, the root of the site. The address the site will have is shown before anything is pushed. With AI chosen, its own questions (provider, model, what to read) follow and do not ask for the prompt or the publishing again.
+- Generated documentation: the "Code container" guide page describes the button in English, Portuguese and Spanish, and its name is a new text of the language menu.
+
 ## 0.0.47 - 2026-12-10 - Information on the nodes of a diagram and code buttons in one column on a phone
 
 - Mermaid container: a diagram configuration takes `details`, an object of node ids. Each value is a text, or a `title` with its `text`. A node named there gets a question mark on its corner; a click, a touch or Enter opens a panel at the side of the window with the title and the text of that node. The X, Escape or a click outside closes it and the focus returns to the mark. The marks are hidden while the diagram is edited and are left out of the downloaded SVG.

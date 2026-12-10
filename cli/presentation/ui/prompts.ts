@@ -114,7 +114,9 @@ export async function ensureGitRepoInteractive(root: string): Promise<void> {
  * Ask only for what the command line did not already answer, so an explicit
  * flag is never second-guessed by a prompt.
  */
-const AI_QUESTION = "Write documentation with AI? (you choose the provider, the model, what it reads and your instructions)";
+const AI_QUESTION = "GitHub config I.A (optional):";
+const AI_PROMPT_QUESTION = "GitHub Generate Documentation (optional):";
+const AI_PROMPT_PLACEHOLDER = "Place your prompt here";
 
 export async function promptConfigOnlyOptions(parsed: CliOptions): Promise<CliOptions> {
   const useLocalLayoutConfig = parsed.explicit.useLocalLayoutConfig
@@ -143,10 +145,16 @@ export async function promptConfigOnlyOptions(parsed: CliOptions): Promise<CliOp
   const owner = githubOwner?.trim() ?? "";
   const repo = githubRepo?.trim() ?? "";
   const answered = { ...parsed, useLocalLayoutConfig, layoutsDir, githubOwner: owner, githubRepo: repo };
-  // Writing with AI has its own questions, the publishing one among them: that flow takes over from here.
-  if (await askConfirm(AI_QUESTION, false)) return { ...answered, mode: "ai" };
-  // Publishing is offered only once the repository is known.
+  // Writing with AI and publishing are offered only once the repository is known; every answer can be skipped.
   if (!owner || !repo) return answered;
+  const useAi = await askConfirm(AI_QUESTION, false);
+  const prompt = useAi ? await askText({ message: AI_PROMPT_QUESTION, placeholder: AI_PROMPT_PLACEHOLDER }) : "";
   const { publish, path: sitePath } = await askPublishToPages({ owner, repo, path: parsed.docsPath ?? "" });
-  return publish ? { ...answered, shouldPush: true, docsPath: sitePath, basePath: sitePath } : answered;
+  const published = publish ? { ...answered, docsPath: sitePath, basePath: sitePath } : answered;
+  // The AI questions (provider, model, what to read) come next; they publish when their work is done.
+  if (useAi) {
+    const target = sitePath ? { owner, repo, path: sitePath } : { owner, repo };
+    return { ...published, mode: "ai", aiAnswers: { prompt: prompt?.trim() ?? "", publish: publish ? target : undefined } };
+  }
+  return { ...published, shouldPush: publish };
 }

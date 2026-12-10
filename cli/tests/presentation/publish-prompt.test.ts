@@ -44,7 +44,7 @@ describe("askPublishTarget", () => {
     clack.askText.mockResolvedValueOnce("someone").mockResolvedValueOnce("site.docs").mockResolvedValueOnce("/git-docs/");
 
     await expect(askPublishTarget(null)).resolves.toEqual({ owner: "someone", repo: "site.docs", path: "git-docs" });
-    expect(clack.askText.mock.calls[2][0].message).toBe("Path of the site (leave empty for https://someone.github.io/site.docs/):");
+    expect(clack.askText.mock.calls[2][0].message).toBe("GitHub public path (optional):");
     expect(clack.note).toHaveBeenCalledWith("https://someone.github.io/site.docs/git-docs/", "Site address");
 
     expect(clack.askConfirm.mock.calls[0][1]).toBe(false);

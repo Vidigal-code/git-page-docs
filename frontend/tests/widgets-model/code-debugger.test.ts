@@ -8,7 +8,7 @@ const step = (line: number, variables: Record<string, string> = {}, output = "")
 const STEPS = [step(1, { a: "1" }), step(2, { a: "1", b: "2" }, "one\n"), step(3, { a: "5", b: "2" }), step(2, { a: "5", b: "2" }, "two\n"), step(5)];
 const context = { steps: STEPS };
 const start = (breakpoints: number[] = []): DebuggerState => createDebuggerState({ breakpoints, defaultSpeed: 1 });
-const run = (state: DebuggerState, ...types: ("next" | "previous" | "continue" | "restart" | "stop" | "play" | "pause" | "tick")[]) =>
+const run = (state: DebuggerState, ...types: ("next" | "previous" | "continue" | "restart" | "stop" | "end" | "play" | "pause" | "tick")[]) =>
   types.reduce((current, type) => reduceDebugger(current, { type }, context), state);
 
 describe("the debugger of a program followed step by step", () => {
@@ -29,6 +29,12 @@ describe("the debugger of a program followed step by step", () => {
     expect(run(atFirst, "continue").stepIndex).toBe(3);
     expect(run(atFirst, "continue", "continue").stepIndex).toBe(4);
     expect(run(start(), "continue").stepIndex).toBe(4);
+  });
+
+  it("goes straight to the last step, past the breakpoints, and stops playing", () => {
+    expect(run(start([2, 3]), "end")).toMatchObject({ stepIndex: 4, playing: false });
+    expect(run(start([2]), "play", "end")).toMatchObject({ stepIndex: 4, playing: false });
+    expect(reduceDebugger(start(), { type: "end" }, { steps: [] }).stepIndex).toBe(BEFORE_FIRST_STEP);
   });
 
   it("restarts at the first step and stops before it", () => {

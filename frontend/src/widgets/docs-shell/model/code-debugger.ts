@@ -13,7 +13,7 @@ export interface DebuggerState {
 }
 
 export type DebuggerAction =
-  | { type: "next" | "previous" | "continue" | "restart" | "stop" | "play" | "pause" | "tick" }
+  | { type: "next" | "previous" | "continue" | "restart" | "stop" | "end" | "play" | "pause" | "tick" }
   | { type: "speed"; speed: number }
   | { type: "toggleBreakpoint"; line: number };
 
@@ -53,6 +53,9 @@ export function reduceDebugger(state: DebuggerState, action: DebuggerAction, { s
       return { ...state, playing: false, stepIndex: 0 };
     case "stop":
       return { ...state, playing: false, stepIndex: BEFORE_FIRST_STEP };
+    // Straight to the last step, past every breakpoint: the program as it ends.
+    case "end":
+      return { ...state, playing: false, stepIndex: lastStep };
     case "play": {
       const startOver = state.stepIndex === BEFORE_FIRST_STEP || state.stepIndex >= lastStep;
       return { ...state, playing: true, stepIndex: startOver ? 0 : state.stepIndex };

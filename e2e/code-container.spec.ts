@@ -40,9 +40,55 @@ test("JavaScript runs in the browser with the input typed and is compared with t
   await workbench.getByTestId("code-input").fill("4\n");
   await workbench.getByTestId("code-run").click();
   await expect(workbench.getByTestId("code-stdout")).toHaveText("10");
-  // The expected output belongs to the original input: with another one nothing is compared.
-  await expect(workbench.getByTestId("code-verdict")).toHaveCount(0);
+  // Another input prints something else: the difference from the expected output is told as an error.
+  await expect(workbench.getByTestId("code-verdict")).toHaveAttribute("data-matches", "false");
 });
+
+test("the reader writes a program, its input and its expected output, and gets the example back", async ({ page }) => {
+  const workbench = await openProgram(page, "javascript");
+
+  await workbench.getByTestId("code-edit").click();
+  await workbench.getByTestId("code-source").fill('console.log("hello " + readLine());\n');
+  await workbench.getByTestId("code-input").fill("world\n");
+  await workbench.getByTestId("code-expected-field").fill("hello world");
+  await workbench.getByTestId("code-run").click();
+  await expect(workbench.getByTestId("code-stdout")).toHaveText("hello world");
+  await expect(workbench.getByTestId("code-verdict")).toHaveText("The output matches the expected one.");
+
+  await workbench.getByTestId("code-expected-field").fill("goodbye");
+  await expect(workbench.getByTestId("code-verdict")).toHaveText("The output differs from the expected one.");
+
+  await workbench.getByTestId("code-restore").click();
+  await expect(workbench.getByTestId("code-input")).toHaveValue("3\n");
+  await expect(workbench.getByTestId("code-expected")).toHaveText("6");
+  await expect(workbench.getByTestId("code-listing")).toContainText("total");
+  await expect(workbench.getByTestId("code-restore")).toHaveCount(0);
+});
+
+for (const language of ["java", "typescript"] as const) {
+  test(`a changed ${language} example tells that it cannot be run without a service and comes back on restore`, async ({ page }) => {
+    const workbench = await openProgram(page, language);
+    const play = workbench.getByTestId("code-run-to-end");
+    await expect(workbench.getByTestId("code-input")).not.toBeEditable();
+
+    // The expected output can be changed alone: the steps still end, and the difference is an error.
+    await workbench.getByTestId("code-edit").click();
+    await workbench.getByTestId("code-expected-field").fill("7");
+    await play.click();
+    await expect(workbench.getByTestId("code-verdict")).toHaveText("The output differs from the expected one.");
+
+    // A changed program or input has no steps, and this page has nothing to run it with.
+    await workbench.getByTestId("code-input").fill("5\n");
+    await expect(workbench.getByTestId("code-blocked")).toContainText("cannot be run in this page");
+    await expect(play).toBeDisabled();
+
+    await workbench.getByTestId("code-restore").click();
+    await expect(workbench.getByTestId("code-blocked")).toHaveCount(0);
+    await expect(workbench.getByTestId("code-input")).toHaveValue("3\n");
+    await play.click();
+    await expect(workbench.getByTestId("code-verdict")).toHaveText("The output matches the expected one.");
+  });
+}
 
 test("a changed program runs with its changes and the original comes back on restore", async ({ page }) => {
   const workbench = await openProgram(page, "javascript");
@@ -58,6 +104,24 @@ test("a changed program runs with its changes and the original comes back on res
 
   await workbench.getByTestId("code-restore").click();
   await expect(workbench.getByTestId("code-debug-next")).toBeEnabled();
+});
+
+test("a language without a run service is taken to the end of its steps by the play button beside Edit", async ({ page }) => {
+  const workbench = await openProgram(page, "java");
+  await expect(workbench.getByTestId("code-run")).toHaveCount(0);
+  const play = workbench.getByTestId("code-run-to-end");
+  await expect(play).toHaveAccessibleName("Run to the end");
+  // Beside the edit button, with the same size.
+  const [playBox, editBox] = await Promise.all([play.boundingBox(), workbench.getByTestId("code-edit").boundingBox()]);
+  if (!playBox || !editBox) throw new Error("the play and edit buttons must be on screen");
+  expect(Math.abs(playBox.height - editBox.height)).toBeLessThanOrEqual(1);
+  expect(Math.abs(playBox.width - editBox.width)).toBeLessThanOrEqual(1);
+
+  await play.click();
+  await expect(workbench.getByTestId("code-debug-step")).toHaveText(`Step ${LAST_STEP}/${LAST_STEP}`);
+  await expect(workbench.getByTestId("code-stdout")).toHaveText("6");
+  await expect(workbench.getByTestId("code-variables").getByRole("row", { name: "total 6" })).toBeVisible();
+  await expect(workbench.getByTestId("code-listing").locator('li[aria-current="step"]')).toHaveCount(1);
 });
 
 test("a language without a run service has no Run button and is still followed step by step", async ({ page }) => {

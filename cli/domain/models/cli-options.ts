@@ -1,3 +1,5 @@
+import type { AiGuidedAnswers } from "../../ai/core/models/ai-cli-config";
+
 export type CliMode = "home" | "full" | "config-only" | "ai";
 
 /**
@@ -17,6 +19,8 @@ export interface CliOptions {
   isServe: boolean;
   mode: CliMode;
   aiCommand?: string;
+  /** Answers of the guided flow about writing with AI; absent when the AI questions ask everything themselves. */
+  aiAnswers?: AiGuidedAnswers;
   outputDir: string;
   /** Standalone layouts home (repo-relative); local layouts are generated here. */
   layoutsDir: string;

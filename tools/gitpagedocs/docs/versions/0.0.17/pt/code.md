@@ -133,7 +133,9 @@ As outras linguagens precisam de compilador, então rodam em um serviço que voc
 { "run": { "stdout": "6\n", "stderr": "", "code": 0 }, "compile": { "stdout": "", "stderr": "", "code": 0 } }
 ```
 
-Esse é o pedido e a resposta do motor de execução Piston, que você pode hospedar. Sem um serviço, essas linguagens ainda mostram o programa, a saída esperada e os passos: só o botão Executar não aparece.
+Esse é o pedido e a resposta do motor de execução Piston, que você pode hospedar. Sem um serviço, essas linguagens ainda mostram o programa, a saída esperada e os passos. O botão de play ao lado de Editar leva então os passos direto ao último, para o leitor ver como o programa termina: a saída e as variáveis finais. Um programa sem passos, ou alterado pelo leitor, fica com esse botão desligado, e o alterado avisa que precisa de um serviço para executar.
+
+Com `editable`, o botão de editar abre o programa, a entrada e a saída esperada para escrita, em qualquer linguagem. Depois de uma execução, ou no último passo, o que foi impresso é comparado com a saída esperada e uma diferença é mostrada como erro. Restaurar traz os três de volta como o autor escreveu.
 
 ## Depurar
 

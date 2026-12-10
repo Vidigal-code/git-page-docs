@@ -537,3 +537,9 @@ button.gutter[aria-pressed="true"]::before {
     background: var(--scrollbar-thumb, var(--card-border));
   }
 }
+
+/* Nothing to run and no steps to follow: the play button stays in its place, turned off. */
+.runButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

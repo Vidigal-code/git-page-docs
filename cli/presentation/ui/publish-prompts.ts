@@ -22,11 +22,15 @@ export interface PublishAnswer {
   path: string;
 }
 
+export const PUBLISH_QUESTION = "GitHub public (optional):";
+export const PUBLISH_PATH_QUESTION = "GitHub public path (optional):";
+const PUBLISH_PATH_PLACEHOLDER = "docs";
+
 /** Asks at which path of the site the documentation is served; nothing is its root. */
-export async function askSitePath(owner: string, repo: string): Promise<string> {
+export async function askSitePath(): Promise<string> {
   const answer = await askText({
-    message: `Path of the site (leave empty for ${pagesSiteUrl(owner, repo, "")}):`,
-    placeholder: "docs",
+    message: PUBLISH_PATH_QUESTION,
+    placeholder: PUBLISH_PATH_PLACEHOLDER,
     validate: (value) => {
       const read = readSitePath(value);
       return "problem" in read ? read.problem : undefined;
@@ -37,15 +41,15 @@ export async function askSitePath(owner: string, repo: string): Promise<string> 
 }
 
 /**
- * With the repository known, offers to publish right away: whether to, at which
- * path of the site, and a last look at the address before anything is pushed.
- * A path given on the command line is kept and not asked for.
+ * With the repository known, offers to publish to GitHub Pages: whether to and
+ * at which path of the site, then shows the address the site will have. Both
+ * questions can be skipped: no publishing, and the root of the site. A path
+ * given on the command line is kept and not asked for.
  */
 export async function askPublishToPages(target: { owner: string; repo: string; path: string }): Promise<PublishAnswer> {
   const { owner, repo } = target;
-  const declined: PublishAnswer = { publish: false, path: target.path };
-  if (!(await askConfirm(`Publish to GitHub Pages now? (commits and pushes to ${owner}/${repo})`, false))) return declined;
-  const path = target.path || (await askSitePath(owner, repo));
+  if (!(await askConfirm(PUBLISH_QUESTION, false))) return { publish: false, path: target.path };
+  const path = target.path || (await askSitePath());
   note(pagesSiteUrl(owner, repo, path), "Site address");
-  return (await askConfirm("Publish to this address?", true)) ? { publish: true, path } : declined;
+  return { publish: true, path };
 }

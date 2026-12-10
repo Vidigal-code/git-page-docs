@@ -40,18 +40,17 @@ describe("askPublishToPages", () => {
   const repository = { owner: "Vidigal-code", repo: "git-page-docs" };
 
   it("asks whether to publish, then where, and shows the address of the site", async () => {
-    clack.askConfirm.mockResolvedValueOnce(true).mockResolvedValueOnce(true);
+    clack.askConfirm.mockResolvedValueOnce(true);
     clack.askText.mockResolvedValue("/docs/");
 
     await expect(askPublishToPages({ ...repository, path: "" })).resolves.toEqual({ publish: true, path: "docs" });
 
-    expect(clack.askConfirm.mock.calls[0]).toEqual(["Publish to GitHub Pages now? (commits and pushes to Vidigal-code/git-page-docs)", false]);
+    expect(clack.askConfirm.mock.calls).toEqual([["GitHub public (optional):", false]]);
     const question = clack.askText.mock.calls[0][0];
-    expect(question.message).toBe("Path of the site (leave empty for https://vidigal-code.github.io/git-page-docs/):");
+    expect(question).toMatchObject({ message: "GitHub public path (optional):", placeholder: "docs" });
     expect(question.validate?.("my docs")).toContain("letters, numbers");
     expect(question.validate?.("")).toBeUndefined();
     expect(clack.note).toHaveBeenCalledWith("https://vidigal-code.github.io/git-page-docs/docs/", "Site address");
-    expect(clack.askConfirm.mock.calls[1]).toEqual(["Publish to this address?", true]);
   });
 
   it("keeps a path given on the command line and does not ask for it", async () => {
@@ -61,13 +60,15 @@ describe("askPublishToPages", () => {
     expect(clack.note).toHaveBeenCalledWith("https://vidigal-code.github.io/git-page-docs/git-docs/", "Site address");
   });
 
-  it("publishes nothing when the answer is no, at the first question or at the address", async () => {
+  it("publishes nothing when the question is skipped, and at the root of the site when the path is", async () => {
     clack.askConfirm.mockResolvedValueOnce(false);
     await expect(askPublishToPages({ ...repository, path: "" })).resolves.toEqual({ publish: false, path: "" });
     expect(clack.askText).not.toHaveBeenCalled();
+    expect(clack.note).not.toHaveBeenCalled();
 
-    clack.askConfirm.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    clack.askConfirm.mockResolvedValueOnce(true);
     clack.askText.mockResolvedValue("");
-    await expect(askPublishToPages({ ...repository, path: "" })).resolves.toEqual({ publish: false, path: "" });
+    await expect(askPublishToPages({ ...repository, path: "" })).resolves.toEqual({ publish: true, path: "" });
+    expect(clack.note).toHaveBeenCalledWith("https://vidigal-code.github.io/git-page-docs/", "Site address");
   });
 });

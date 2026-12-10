@@ -29,6 +29,14 @@ export interface PublishTarget {
   path?: string;
 }
 
+/** What the guided flow already asked before handing over to the AI questions, which do not ask it again. */
+export interface AiGuidedAnswers {
+  /** Instructions for the documentation; empty keeps the ones saved or the default ones. */
+  prompt: string;
+  /** Where to publish; absent keeps the files local. */
+  publish?: PublishTarget;
+}
+
 export interface AiCliRunPlan {
   config: AiCliConfig;
   /** Key for this run only, sealed in memory. */

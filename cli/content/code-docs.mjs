@@ -161,7 +161,9 @@ The other languages need a compiler, so they run on a service you choose with \`
 
 ${SERVICE_EXAMPLE}
 
-This is the request and the answer of the Piston execution engine, which you can host yourself. Without a service, those languages still show the program, its expected output and its steps: only the Run button is absent.
+This is the request and the answer of the Piston execution engine, which you can host yourself. Without a service, those languages still show the program, its expected output and its steps. The play button beside Edit then takes the steps straight to the last one, so the reader sees how the program ends: its final output and variables. A program without steps, or one the reader changed, has that button turned off, and a changed one tells that it needs a service to run.
+
+With \`editable\`, the edit button opens the program, its input and its expected output for writing, in every language. After a run, or at the last step, what was printed is compared with the expected output and a difference is told as an error. Restore brings the three back as the author wrote them.
 
 ## Debugging
 
@@ -233,7 +235,9 @@ As outras linguagens precisam de compilador, então rodam em um serviço que voc
 
 ${SERVICE_EXAMPLE}
 
-Esse é o pedido e a resposta do motor de execução Piston, que você pode hospedar. Sem um serviço, essas linguagens ainda mostram o programa, a saída esperada e os passos: só o botão Executar não aparece.
+Esse é o pedido e a resposta do motor de execução Piston, que você pode hospedar. Sem um serviço, essas linguagens ainda mostram o programa, a saída esperada e os passos. O botão de play ao lado de Editar leva então os passos direto ao último, para o leitor ver como o programa termina: a saída e as variáveis finais. Um programa sem passos, ou alterado pelo leitor, fica com esse botão desligado, e o alterado avisa que precisa de um serviço para executar.
+
+Com \`editable\`, o botão de editar abre o programa, a entrada e a saída esperada para escrita, em qualquer linguagem. Depois de uma execução, ou no último passo, o que foi impresso é comparado com a saída esperada e uma diferença é mostrada como erro. Restaurar traz os três de volta como o autor escreveu.
 
 ## Depurar
 
@@ -305,7 +309,9 @@ Los otros lenguajes necesitan compilador, así que corren en un servicio que eli
 
 ${SERVICE_EXAMPLE}
 
-Ese es el pedido y la respuesta del motor de ejecución Piston, que puedes alojar tú. Sin un servicio, esos lenguajes igual muestran el programa, la salida esperada y los pasos: solo falta el botón Ejecutar.
+Ese es el pedido y la respuesta del motor de ejecución Piston, que puedes alojar tú. Sin un servicio, esos lenguajes igual muestran el programa, la salida esperada y los pasos. El botón de reproducir junto a Editar lleva entonces los pasos directamente al último, para que el lector vea cómo termina el programa: la salida y las variables finales. Un programa sin pasos, o cambiado por el lector, tiene ese botón apagado, y el cambiado avisa que necesita un servicio para ejecutarse.
+
+Con \`editable\`, el botón de editar abre el programa, su entrada y su salida esperada para escribir, en cualquier lenguaje. Tras una ejecución, o en el último paso, lo impreso se compara con la salida esperada y una diferencia se muestra como error. Restaurar devuelve los tres como los escribió el autor.
 
 ## Depurar
 
