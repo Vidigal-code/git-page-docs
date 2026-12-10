@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import { FiCheck } from "@react-icons/all-files/fi/FiCheck";
 import { FiCode } from "@react-icons/all-files/fi/FiCode";
 import { FiCopy } from "@react-icons/all-files/fi/FiCopy";
@@ -9,6 +9,7 @@ import { FiEdit2 } from "@react-icons/all-files/fi/FiEdit2";
 import { FiImage } from "@react-icons/all-files/fi/FiImage";
 import type { LanguageCode, MermaidDocument, SiteConfig } from "@/entities/docs";
 import { downloadTextFile } from "@/shared/lib/text-file-actions";
+import { mountNodeDetailMarks, serializeDiagram, type OpenNodeDetail } from "../../model/mmd-details";
 import { editShortcutFor, type EditShortcut } from "../../model/mmd-edit-shortcuts";
 import { resolveMmdLabels, type MmdLabels } from "../../model/mmd-labels";
 import { usePanZoom } from "../../model/mmd-pan-zoom";
@@ -18,6 +19,7 @@ import { useMmdDragEdit } from "../../model/use-mmd-drag-edit";
 import { useMmdHistory } from "../../model/use-mmd-history";
 import type { RouteContainerFrameProps } from "./container-wrapper-props";
 import { resolveContentHeaderText } from "./content-header-text";
+import { MmdDetailPanel } from "./mmd-detail-panel";
 import { MmdEditor, type MmdEditorMode } from "./mmd-editor";
 import { MmdScenarioControls } from "./mmd-scenario-controls";
 import { MmdZoomBar } from "./mmd-zoom-bar";
@@ -101,9 +103,20 @@ function MmdDiagram({ document, title, labels, isDarkMode, themeKey, editable, f
   const sourceLabel = sourceVisible ? labels.hideSource : labels.showSource;
   const editLabel = editing ? labels.closeEditor : labels.edit;
   const svgFileName = document.fileName.replace(/\.[^.]+$/, "") + ".svg";
+  const [openDetail, setOpenDetail] = useState<OpenNodeDetail | null>(null);
+  const closeDetail = useCallback(() => setOpenDetail(null), []);
+  const { svg } = diagram;
+  const { details } = document;
+  const openLabel = labels.detailOpen;
+
+  // The marks are for reading: while the diagram is edited its blocks are pressed and dragged instead.
+  useEffect(() => {
+    if (!svg || editing) return;
+    return mountNodeDetailMarks(svg, details, { openLabel, onOpen: setOpenDetail });
+  }, [svg, details, editing, openLabel]);
 
   const downloadSvg = () => {
-    if (diagram.svg) downloadTextFile(new XMLSerializer().serializeToString(diagram.svg), { name: svgFileName, mimeType: SVG_MIME_TYPE });
+    if (diagram.svg) downloadTextFile(serializeDiagram(diagram.svg), { name: svgFileName, mimeType: SVG_MIME_TYPE });
   };
 
   const clearSelection = () => {
@@ -194,6 +207,7 @@ function MmdDiagram({ document, title, labels, isDarkMode, themeKey, editable, f
     <MmdZoomBar panZoom={panZoom} labels={labels} />
     </div>
     {(sourceVisible || (diagram.status === "error" && !editing)) && <pre className={styles.source}><code>{source}</code></pre>}
+    {openDetail && <MmdDetailPanel key={openDetail.node} detail={openDetail} closeLabel={labels.close} onClose={closeDetail} />}
   </>;
 }
 

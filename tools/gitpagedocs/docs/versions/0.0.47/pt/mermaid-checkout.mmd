@@ -1,0 +1,9 @@
+flowchart LR
+  cart["Carrinho"] --> stock{"Há estoque?"}
+  stock -- sim --> payment["Cobrar o cartão"]
+  stock -- não --> unavailable["Exibir a mensagem de indisponibilidade"]
+  payment --> approved{"Pagamento aprovado?"}
+  approved -- sim --> order["Criar o pedido"]
+  approved -- não --> declined["Exibir a mensagem de recusa"]
+  order --> email["Enviar a confirmação"]
+  email --> done(["Pedido confirmado"])

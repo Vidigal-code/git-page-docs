@@ -99,6 +99,7 @@ const MMD_LABEL_SOURCES = {
   colorPurple: ["mmdColorPurple", "Purple"],
   colorOrange: ["mmdColorOrange", "Orange"],
   close: ["menuClose", "Close"],
+  detailOpen: ["mmdDetailOpen", "More about"],
   visualUnavailable: ["mmdVisualUnavailable", "The visual editor covers flowcharts made of blocks, connections and groups. Edit the source below or start a new diagram."],
 } as const satisfies Record<string, readonly [key: string, fallback: string]>;
 

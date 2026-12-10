@@ -111,11 +111,31 @@ describe("parseMermaidConfig", () => {
   });
 
   it("uses defaults for a diagram without scenarios and prefers an inline source", () => {
-    expect(parseMermaidConfig({ diagram: "a.mmd" })).toEqual({ diagram: "a.mmd", playback: DEFAULT_MERMAID_PLAYBACK, scenarios: [], issues: [] });
+    expect(parseMermaidConfig({ diagram: "a.mmd" })).toEqual({ diagram: "a.mmd", playback: DEFAULT_MERMAID_PLAYBACK, scenarios: [], details: [], issues: [] });
     const both = parseMermaidConfig({ diagram: "a.mmd", source: "flowchart LR\n A-->B" });
     expect(both.source).toBe("flowchart LR\n A-->B");
     expect(both.diagram).toBeUndefined();
     expect(both.issues).toEqual(['"diagram" and "source" are both set; "source" is used']);
+  });
+
+  it("reads the information of the nodes as a text or as a title with its text", () => {
+    const parsed = parseMermaidConfig({
+      diagram: "a.mmd",
+      details: { stock: "Checked against the warehouse.", pay: { title: " Payment ", text: " Sent to the provider.\n\nNothing is stored. " } },
+    });
+    expect(parsed.issues).toEqual([]);
+    expect(parsed.details).toEqual([
+      { node: "stock", text: "Checked against the warehouse." },
+      { node: "pay", title: "Payment", text: "Sent to the provider.\n\nNothing is stored." },
+    ]);
+  });
+
+  it("reports the information that cannot be used and keeps the rest", () => {
+    const parsed = parseMermaidConfig({ diagram: "a.mmd", details: { empty: " ", untitled: { title: "No text" }, long: "x".repeat(5001), kept: "Fine" } });
+    expect(parsed.details.map((detail) => detail.node)).toEqual(["long", "kept"]);
+    expect(parsed.details[0].text).toHaveLength(5000);
+    expect(parsed.issues).toEqual(['details.empty needs a "text"', 'details.untitled needs a "text"', "details.long.text keeps its first 5000 characters"]);
+    expect(parseMermaidConfig({ diagram: "a.mmd", details: ["stock"] })).toMatchObject({ details: [], issues: ["details must be an object of node ids"] });
   });
 
   it("adds the default speed to the list of speeds", () => {
@@ -189,7 +209,7 @@ describe("mermaid file paths", () => {
 describe("loadMermaidDocument", () => {
   it("loads a plain diagram", async () => {
     const document = await loadMermaidDocument("docs/en/flow.mmd", reader({ "docs/en/flow.mmd": "flowchart LR\n A-->B" }));
-    expect(document).toEqual({ source: "flowchart LR\n A-->B", fileName: "flow.mmd", playback: DEFAULT_MERMAID_PLAYBACK, scenarios: [], issues: [] });
+    expect(document).toEqual({ source: "flowchart LR\n A-->B", fileName: "flow.mmd", playback: DEFAULT_MERMAID_PLAYBACK, scenarios: [], details: [], issues: [] });
   });
 
   it("loads a configuration and the diagram it names", async () => {

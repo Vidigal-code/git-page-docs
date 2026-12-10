@@ -29,6 +29,8 @@ interface MermaidScenarioConfig {
   source?: string;
   playback?: { stepDurationMs?: number; speeds?: number[]; defaultSpeed?: number; autoPlay?: boolean; loop?: boolean };
   scenarios?: Scenario[];
+  /** Information of a node, by its id: its mark in the diagram opens a panel with it. */
+  details?: Record<string, string | { title?: string; text: string }>;
 }
 
 const config: MermaidScenarioConfig = {

@@ -14,6 +14,17 @@
     "autoPlay": false,
     "loop": false
   },
+  "details": {
+    "stock": {
+      "title": "Verificação de estoque",
+      "text": "Cada item do carrinho fica reservado por dez minutos.\n\nQuando um deles acaba, o cliente volta ao carrinho e nada é cobrado."
+    },
+    "payment": "O cartão é enviado ao provedor de pagamento. O número nunca é guardado pela loja.",
+    "approved": {
+      "title": "Resposta do provedor",
+      "text": "Aprovado: o pedido é criado.\nRecusado: o cliente é convidado a usar outro cartão."
+    }
+  },
   "scenarios": [
     {
       "id": "success",

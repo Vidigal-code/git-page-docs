@@ -20,6 +20,11 @@ const TEXT = {
       cart: "Cart", stock: "Stock available?", payment: "Charge the card", approved: "Payment approved?",
       order: "Create the order", email: "Send the confirmation", done: "Order confirmed",
       declined: "Show the declined message", unavailable: "Show the unavailable message", yes: "yes", no: "no",
+      details: {
+        stock: { title: "Stock check", text: "Every item of the cart is reserved for ten minutes.\n\nWhen one of them is gone, the customer returns to the cart and nothing is charged." },
+        payment: "The card goes to the payment provider. Its number is never stored by the shop.",
+        approved: { title: "Answer of the provider", text: "Approved: the order is created.\nRefused: the customer is asked for another card." },
+      },
       scenarios: {
         success: { title: "Order paid", description: "Stock and payment are fine: the order is confirmed." },
         declined: { title: "Payment declined", description: "The card is refused and no order is created." },
@@ -100,6 +105,11 @@ const TEXT = {
       cart: "Carrinho", stock: "Há estoque?", payment: "Cobrar o cartão", approved: "Pagamento aprovado?",
       order: "Criar o pedido", email: "Enviar a confirmação", done: "Pedido confirmado",
       declined: "Exibir a mensagem de recusa", unavailable: "Exibir a mensagem de indisponibilidade", yes: "sim", no: "não",
+      details: {
+        stock: { title: "Verificação de estoque", text: "Cada item do carrinho fica reservado por dez minutos.\n\nQuando um deles acaba, o cliente volta ao carrinho e nada é cobrado." },
+        payment: "O cartão é enviado ao provedor de pagamento. O número nunca é guardado pela loja.",
+        approved: { title: "Resposta do provedor", text: "Aprovado: o pedido é criado.\nRecusado: o cliente é convidado a usar outro cartão." },
+      },
       scenarios: {
         success: { title: "Pedido pago", description: "Estoque e pagamento corretos: o pedido é confirmado." },
         declined: { title: "Pagamento recusado", description: "O cartão é recusado e nenhum pedido é criado." },
@@ -180,6 +190,11 @@ const TEXT = {
       cart: "Carrito", stock: "¿Hay existencias?", payment: "Cobrar la tarjeta", approved: "¿Pago aprobado?",
       order: "Crear el pedido", email: "Enviar la confirmación", done: "Pedido confirmado",
       declined: "Mostrar el mensaje de rechazo", unavailable: "Mostrar el mensaje de no disponible", yes: "sí", no: "no",
+      details: {
+        stock: { title: "Comprobación de existencias", text: "Cada artículo del carrito queda reservado durante diez minutos.\n\nCuando uno se agota, el cliente vuelve al carrito y no se cobra nada." },
+        payment: "La tarjeta se envía al proveedor de pagos. La tienda nunca guarda su número.",
+        approved: { title: "Respuesta del proveedor", text: "Aprobado: se crea el pedido.\nRechazado: se pide otra tarjeta al cliente." },
+      },
       scenarios: {
         success: { title: "Pedido pagado", description: "Existencias y pago correctos: el pedido se confirma." },
         declined: { title: "Pago rechazado", description: "La tarjeta es rechazada y no se crea ningún pedido." },
@@ -302,6 +317,7 @@ function checkoutConfig(t) {
     description: t.description,
     diagram: CHECKOUT_DIAGRAM_FILENAME,
     playback: { stepDurationMs: 1600, speeds: [0.5, 1, 1.5, 2], defaultSpeed: 1, autoPlay: false, loop: false },
+    details: t.details,
     scenarios: [
       {
         id: "success", ...t.scenarios.success, outcome: "success",
@@ -518,6 +534,8 @@ function typescriptModule(config) {
     "  source?: string;",
     "  playback?: { stepDurationMs?: number; speeds?: number[]; defaultSpeed?: number; autoPlay?: boolean; loop?: boolean };",
     "  scenarios?: Scenario[];",
+    "  /** Information of a node, by its id: its mark in the diagram opens a panel with it. */",
+    "  details?: Record<string, string | { title?: string; text: string }>;",
     "}",
     "",
     `const config: MermaidScenarioConfig = ${json(config)};`,

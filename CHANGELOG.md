@@ -3,6 +3,13 @@
 All notable changes to Git Page Docs are documented here. Versions follow semver and count from the
 0.0.1 baseline below.
 
+## 0.0.47 - 2026-12-10 - Information on the nodes of a diagram and code buttons in one column on a phone
+
+- Mermaid container: a diagram configuration takes `details`, an object of node ids. Each value is a text, or a `title` with its `text`. A node named there gets a question mark on its corner; a click, a touch or Enter opens a panel at the side of the window with the title and the text of that node. The X, Escape or a click outside closes it and the focus returns to the mark. The marks are hidden while the diagram is edited and are left out of the downloaded SVG.
+- Mermaid container: the checkout example of the generated documentation brings information on three of its nodes, and the Mermaid guide page describes `details` in English, Portuguese and Spanish.
+- Code container: on a narrow page and on a phone the actions of the program and the buttons of the debugger go one below the other, with the same width, height, gap and corners; the speed takes a row of its own.
+- Code container: Run is an icon button like the others; its name stays as a tooltip and for screen readers.
+
 ## 0.0.46 - 2026-12-10 - A code container with input, output and a debugger, Markdown closer to GitHub and a guided command line
 
 - Code container: a new content type, `code`, with `routesCode`, `menusHeaderCode`, its place in `hierarchyPage` and `hierarchyMenu`, and `?only=code`. A route opens a program with colors and line numbers, its input, its output, a Run button and a debugger: restart, step back, play or pause, step, continue to the next breakpoint, stop and speed, with the current line marked, the variables (the one that just changed is highlighted), the call stack, the output so far and a note per step. A click on a line number sets a breakpoint. Java, Rust, Python, C#, C++, TypeScript, JavaScript, Go and C are known.

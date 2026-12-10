@@ -795,3 +795,66 @@ test("a diagram is built by dragging on it", POINTER_ONLY, async ({ page }) => {
   await expect(nodes).toHaveCount(3);
   await expect(main.getByRole("alert")).toHaveCount(0);
 });
+
+test("a node with information has a question mark that opens a panel at the side, closed by its X or by Escape", async ({ page }) => {
+  const { viewport } = await openDiagram(page, 71);
+  const marks = viewport.locator("[data-mmd-detail]");
+  await expect(marks).toHaveCount(3);
+  const mark = viewport.locator('[data-mmd-detail="stock"]');
+  await expect(mark).toHaveAccessibleName("More about: Stock check");
+  await expect(mark.locator("text")).toHaveText("?");
+
+  await mark.click();
+  const panel = page.getByRole("dialog", { name: "Stock check", exact: true });
+  await expect(panel).toBeVisible();
+  await expect(panel.getByRole("paragraph")).toContainText("reserved for ten minutes");
+  await expect(panel.getByRole("paragraph")).toContainText("nothing is charged");
+  // At the right side of the window, as tall as it and never wider.
+  await expect.poll(() => panel.evaluate((element) => {
+    const { right, top, bottom, width } = element.getBoundingClientRect();
+    return Math.abs(right - innerWidth) <= 1 && top <= 1 && Math.abs(bottom - innerHeight) <= 1 && width <= innerWidth && width <= 420;
+  })).toBe(true);
+  // In the colors of the active layout.
+  const surfaces = await panel.evaluate((element) => {
+    const probe = document.createElement("span");
+    probe.style.backgroundColor = "var(--card-background)";
+    (document.querySelector('[data-testid="mmd-toolbar"]') as Element).append(probe);
+    const themed = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return { panel: getComputedStyle(element).backgroundColor, themed };
+  });
+  expect(surfaces.panel).toBe(surfaces.themed);
+
+  await panel.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(panel).toHaveCount(0);
+
+  // The keyboard opens the mark, Escape closes the panel and the focus returns to the mark.
+  await viewport.locator('[data-mmd-detail="payment"]').focus();
+  await page.keyboard.press("Enter");
+  const payment = page.getByRole("dialog");
+  await expect(payment).toContainText("payment provider");
+  await page.keyboard.press("Escape");
+  await expect(payment).toHaveCount(0);
+  await expect(viewport.locator('[data-mmd-detail="payment"]')).toBeFocused();
+});
+
+test("the marks stay on their nodes while a scenario is walked and are left out of the diagram saved as a file", async ({ page }) => {
+  const { main, viewport } = await openDiagram(page, 71);
+  await main.getByRole("button", { name: "Next step", exact: true }).click();
+  const onNode = await viewport.locator('[data-mmd-detail="stock"]').evaluate((mark) => {
+    const node = (mark.parentElement as Element).getBoundingClientRect();
+    const box = mark.getBoundingClientRect();
+    const center = { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 };
+    return center.x >= node.left && center.x <= node.right && center.y >= node.top && center.y <= node.bottom;
+  });
+  expect(onNode).toBe(true);
+
+  const download = page.waitForEvent("download");
+  await main.getByRole("button", { name: "Download SVG", exact: true }).click();
+  const stream = await (await download).createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(chunk as Buffer);
+  const saved = Buffer.concat(chunks).toString("utf8");
+  expect(saved).toContain("<svg");
+  expect(saved).not.toContain("data-mmd-detail");
+});

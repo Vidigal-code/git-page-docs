@@ -59,7 +59,11 @@ The menu opens a diagram route with `page:<id>`. Title, description, margins, fu
         { "title": "Declined", "nodes": ["declined"], "edges": ["approved->declined"], "status": "failure", "durationMs": 2400 }
       ]
     }
-  ]
+  ],
+  "details": {
+    "payment": "The card goes to the payment provider.",
+    "stock": { "title": "Stock check", "text": "Every item is reserved for ten minutes." }
+  }
 }
 ```
 
@@ -77,8 +81,16 @@ The menu opens a diagram route with `page:<id>`. Title, description, margins, fu
 | `steps[].selectors` | CSS selectors inside the rendered diagram, for diagram types without node ids. |
 | `steps[].status` | `active`, `success`, `failure` or `warning`: the color of the mark. Default `active`. |
 | `steps[].title`, `steps[].description`, `steps[].durationMs` | The text of the step and its own duration. |
+| `details.<node id>` | Information of a node: a text, or `title` and `text`. The node gets a question mark that opens it. |
 
 Steps already shown keep their mark, so the path walked stays visible. Node and edge matching is built for flowcharts; in a sequence diagram `nodes` takes participant names, and any diagram type accepts `selectors`.
+
+## Information of a node
+
+A node named in `details` gets a question mark on its corner. A click, a touch or Enter on the mark opens a panel at the side of the
+window with the title and the text of that node; the X, Escape or a click outside closes it. Without a `title` the panel uses the text
+drawn in the node. A line break in `text` is kept, up to 5000 characters per node. The marks are hidden while the diagram is edited and
+are left out of the downloaded SVG.
 
 ## JavaScript and TypeScript files
 

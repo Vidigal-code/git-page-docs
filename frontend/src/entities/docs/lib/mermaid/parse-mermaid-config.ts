@@ -1,6 +1,7 @@
 import {
   MERMAID_SCENARIO_OUTCOMES,
   MERMAID_STEP_STATUSES,
+  type MermaidNodeDetail,
   type MermaidPlayback,
   type MermaidScenario,
   type MermaidScenarioOutcome,
@@ -23,6 +24,8 @@ const MAX_STEP_DURATION_MS = 60_000;
 const MAX_SCENARIOS = 50;
 const MAX_STEPS = 500;
 const MAX_TARGETS = 200;
+const MAX_DETAILS = 200;
+const MAX_DETAIL_CHARACTERS = 5000;
 const EDGE = /^\s*[^\s>-][^>]*->\s*\S.*$/;
 
 export interface ParsedMermaidConfig {
@@ -34,6 +37,7 @@ export interface ParsedMermaidConfig {
   description?: string;
   playback: MermaidPlayback;
   scenarios: MermaidScenario[];
+  details: MermaidNodeDetail[];
   issues: string[];
 }
 
@@ -207,11 +211,39 @@ function parseScenarios(value: unknown, log: IssueLog): MermaidScenario[] {
   });
 }
 
+function parseDetail(node: string, value: unknown, log: IssueLog): MermaidNodeDetail | undefined {
+  const label = `details.${node}`;
+  // The text alone is enough: "stock": "Checked against the warehouse."
+  const record = typeof value === "string" ? { text: value } : value;
+  const text = isRecord(record) ? optionalText(record.text) : undefined;
+  if (!isRecord(record) || !text) {
+    log.add(`${label} needs a "text"`);
+    return undefined;
+  }
+  if (text.length > MAX_DETAIL_CHARACTERS) log.add(`${label}.text keeps its first ${MAX_DETAIL_CHARACTERS} characters`);
+  const detail: MermaidNodeDetail = { node, text: text.slice(0, MAX_DETAIL_CHARACTERS).trim() };
+  const title = optionalText(record.title);
+  if (title) detail.title = title.trim();
+  return detail;
+}
+
+/** The information of the nodes: an object of node ids, each with a `text` and an optional `title`. */
+function parseDetails(value: unknown, log: IssueLog): MermaidNodeDetail[] {
+  if (value === undefined) return [];
+  if (!isRecord(value)) {
+    log.add("details must be an object of node ids");
+    return [];
+  }
+  const entries = Object.entries(value);
+  if (entries.length > MAX_DETAILS) log.add(`only the first ${MAX_DETAILS} details are kept`);
+  return entries.slice(0, MAX_DETAILS).flatMap(([node, detail]) => parseDetail(node, detail, log) ?? []);
+}
+
 /** Validates a diagram configuration; whatever is invalid is reported in `issues` and left out. */
 export function parseMermaidConfig(raw: unknown): ParsedMermaidConfig {
   const log = new IssueLog();
   if (!isRecord(raw)) {
-    return { playback: DEFAULT_MERMAID_PLAYBACK, scenarios: [], issues: ["the configuration must be an object"] };
+    return { playback: DEFAULT_MERMAID_PLAYBACK, scenarios: [], details: [], issues: ["the configuration must be an object"] };
   }
   const diagram = optionalText(raw.diagram);
   const source = optionalText(raw.source);
@@ -220,6 +252,7 @@ export function parseMermaidConfig(raw: unknown): ParsedMermaidConfig {
   const parsed: ParsedMermaidConfig = {
     playback: parsePlayback(raw.playback, log),
     scenarios: parseScenarios(raw.scenarios, log),
+    details: parseDetails(raw.details, log),
     issues: log.issues,
   };
   if (source) parsed.source = source;

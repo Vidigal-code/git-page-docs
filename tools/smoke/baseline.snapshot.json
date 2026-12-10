@@ -1,10 +1,11 @@
 {
-  "generatedAt": "2026-12-10T06:22:14.527Z",
+  "generatedAt": "2026-12-10T13:30:40.417Z",
   "targets": [
     "gitpagedocs/config.json",
     "gitpagedocs/langs/en.json",
     "gitpagedocs/langs/pt.json",
     "gitpagedocs/langs/es.json",
+    "gitpagedocs/docs/versions/0.0.47/config.json",
     "gitpagedocs/docs/versions/0.0.46/config.json",
     "gitpagedocs/docs/versions/0.0.45/config.json",
     "gitpagedocs/docs/versions/0.0.44/config.json",
@@ -45,10 +46,11 @@
     "gitpagedocs/docs/versions/0.0.9/config.json"
   ],
   "hashes": {
-    "gitpagedocs/config.json": "7725be66b76b3f79bd106a6b974985655377ba514f15ff091b97175a949b8719",
-    "gitpagedocs/langs/en.json": "25503ef2d0736ca1c9cd4e472c5ec7c9b34063429d182b8b0a4a72edb072c9d8",
-    "gitpagedocs/langs/pt.json": "d3fbe4a539ff9f0b6f965694e3a9481170141377fa8251fc60d9928e4a5e9383",
-    "gitpagedocs/langs/es.json": "7f1c73e4f532af15878bc409ed40086a2cd70094c20b6d42e90e274eaa7fd853",
+    "gitpagedocs/config.json": "89fb95dcc1068224217fbec00851f2c00988818d3c3b684c6b65d1b5c9b21518",
+    "gitpagedocs/langs/en.json": "c6c506ac417d9d86a80755134386635555cf516f8f1916592b7c0d290b584d8b",
+    "gitpagedocs/langs/pt.json": "f2461bf32f2005697062467c0cf810aacc8541bcc62b01a3b00398dd5d3f9444",
+    "gitpagedocs/langs/es.json": "a58116c9c72c49aeca5179fd483e24ecb8da66f939362fe1fb1916b44f51f3b0",
+    "gitpagedocs/docs/versions/0.0.47/config.json": "befe3370aa3c02c8454a343bb8d20bc1a6ac61cff7b15eb6cb85145e370ada86",
     "gitpagedocs/docs/versions/0.0.46/config.json": "e8d907b1a2815ac4914060bdb70778dafca95289b3cdafc267fb3b6ab07244ad",
     "gitpagedocs/docs/versions/0.0.45/config.json": "e996c643e99a53deef784eb1717c20d3ff50c07ebd3a54a96d73b9bcac84fa5b",
     "gitpagedocs/docs/versions/0.0.44/config.json": "4b53ddc0564c9ff4882de65f35758bef1038f7bd8e2f8f918e346637b0648302",

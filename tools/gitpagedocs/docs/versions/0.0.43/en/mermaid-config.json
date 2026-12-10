@@ -14,6 +14,17 @@
     "autoPlay": false,
     "loop": false
   },
+  "details": {
+    "stock": {
+      "title": "Stock check",
+      "text": "Every item of the cart is reserved for ten minutes.\n\nWhen one of them is gone, the customer returns to the cart and nothing is charged."
+    },
+    "payment": "The card goes to the payment provider. Its number is never stored by the shop.",
+    "approved": {
+      "title": "Answer of the provider",
+      "text": "Approved: the order is created.\nRefused: the customer is asked for another card."
+    }
+  },
   "scenarios": [
     {
       "id": "success",

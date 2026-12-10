@@ -36,7 +36,7 @@ export function resolveDiagramPath(configPath: string, diagram: string): string 
 }
 
 function emptyDocument(fileName: string, issues: string[]): MermaidDocument {
-  return { source: "", fileName, playback: DEFAULT_MERMAID_PLAYBACK, scenarios: [], issues };
+  return { source: "", fileName, playback: DEFAULT_MERMAID_PLAYBACK, scenarios: [], details: [], issues };
 }
 
 function withSource(document: MermaidDocument, source: string): MermaidDocument {
@@ -61,6 +61,7 @@ async function loadConfiguredDocument(path: string, readText: MermaidTextReader)
     fileName: fileName.replace(CONFIG_FILE, ".mmd"),
     playback: config.playback,
     scenarios: config.scenarios,
+    details: config.details,
     issues: config.issues.map((issue) => `${fileName}: ${issue}`),
   };
   if (config.title) document.title = config.title;

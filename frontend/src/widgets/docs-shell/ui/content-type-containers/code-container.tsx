@@ -87,6 +87,7 @@ function CodeToolbar({ document, labels, source, onRunToggle, isRunning, onEditT
   const copyFeedback = useCopyFeedback();
   const copyLabel = { idle: labels.copy, copied: labels.copied, error: labels.copyError }[copyFeedback.state];
   const editLabel = editing ? labels.closeEditor : labels.edit;
+  const runLabel = isRunning ? labels.stop : labels.run;
   return (
     <div className={styles.toolbar} data-testid="code-toolbar">
       <p className={styles.file}>
@@ -94,8 +95,8 @@ function CodeToolbar({ document, labels, source, onRunToggle, isRunning, onEditT
         <span className={styles.language}>{CODE_LANGUAGE_NAMES[document.language]}</span>
       </p>
       <div className={styles.actions}>
-        {onRunToggle && <button type="button" className={styles.runButton} onClick={onRunToggle} data-running={isRunning ? "" : undefined} data-testid="code-run">
-          {isRunning ? <FiSquare aria-hidden /> : <FiPlay aria-hidden />}<span>{isRunning ? labels.stop : labels.run}</span>
+        {onRunToggle && <button type="button" className={styles.runButton} onClick={onRunToggle} aria-label={runLabel} title={runLabel} data-running={isRunning ? "" : undefined} data-testid="code-run">
+          {isRunning ? <FiSquare aria-hidden /> : <FiPlay aria-hidden />}
         </button>}
         {onEditToggle && <button type="button" className={shellStyles.fullscreenButton} onClick={onEditToggle} aria-pressed={editing} aria-label={editLabel} title={editLabel} data-testid="code-edit"><FiEdit2 aria-hidden /></button>}
         {onRestore && <button type="button" className={shellStyles.fullscreenButton} onClick={onRestore} aria-label={labels.restore} title={labels.restore} data-testid="code-restore"><FiRotateCcw aria-hidden /></button>}

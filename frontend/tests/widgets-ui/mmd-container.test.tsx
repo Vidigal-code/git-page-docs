@@ -35,6 +35,7 @@ const DOCUMENT: MermaidDocument = {
     },
     { id: "refused", title: "Refused", outcome: "failure", steps: [{ title: "No", nodes: ["pay"], edges: [], selectors: [], status: "failure" }] },
   ],
+  details: [{ node: "pay", title: "Payment", text: "The card goes to the provider. Nothing is stored." }, { node: "gone", text: "Not in the diagram." }],
   issues: [],
 };
 
@@ -71,7 +72,7 @@ it("renders the diagram without its links and names it after the configuration",
   expect(renderer.render.mock.calls[0][0].source).toBe(DOCUMENT.source);
   expect(viewport.getAttribute("aria-label")).toBe("Checkout");
   expect(viewport.querySelector("a")).toBeNull();
-  expect(viewport.querySelector("text")?.textContent).toBe("link");
+  expect(viewport.querySelector(":not([data-mmd-detail]) > text")?.textContent).toBe("link");
   // Drawn at its own size; the viewport scrolls when that is larger than the container.
   const canvas = viewport.firstElementChild as HTMLElement;
   expect([canvas.style.width, canvas.style.height]).toEqual(["400px", "200px"]);
@@ -577,4 +578,38 @@ it("selects nothing after the selected connection is removed, even when another 
 
   await waitFor(() => expect(drawnSource()).toBe('flowchart LR\n  cart["cart"]\n  pay["pay"]\n  pay --> cart\n'));
   expect(screen.queryByTestId("mmd-selection")).toBeNull();
+});
+
+it("marks a node that has information and opens it in a panel that the X closes", async () => {
+  renderContainer(DOCUMENT);
+  const viewport = await ready();
+
+  // One mark: the node named in the details that is drawn.
+  const marks = viewport.querySelectorAll("[data-mmd-detail]");
+  expect(Array.from(marks, (mark) => mark.getAttribute("data-mmd-detail"))).toEqual(["pay"]);
+  expect(marks[0].getAttribute("aria-label")).toBe("More about: Payment");
+  expect(marks[0].closest("#flowchart-pay-1")).not.toBeNull();
+  expect(screen.queryByTestId("mmd-detail-panel")).toBeNull();
+
+  fireEvent.click(marks[0]);
+  const panel = screen.getByTestId("mmd-detail-panel");
+  expect(panel.querySelector("h2")?.textContent).toBe("Payment");
+  expect(panel.querySelector("p")?.textContent).toBe("The card goes to the provider. Nothing is stored.");
+
+  fireEvent.click(screen.getByTestId("mmd-detail-close"));
+  expect(screen.queryByTestId("mmd-detail-panel")).toBeNull();
+
+  // The keyboard opens it too, and a click outside the panel closes it.
+  fireEvent.keyDown(marks[0], { key: "Enter" });
+  fireEvent.click(screen.getByTestId("mmd-detail-panel"));
+  expect(screen.queryByTestId("mmd-detail-panel")).toBeNull();
+});
+
+it("hides the marks while the diagram is edited", async () => {
+  renderEditable();
+  const viewport = await ready();
+  expect(viewport.querySelectorAll("[data-mmd-detail]")).toHaveLength(1);
+
+  fireEvent.click(screen.getByTestId("mmd-edit"));
+  expect(viewport.querySelectorAll("[data-mmd-detail]")).toHaveLength(0);
 });

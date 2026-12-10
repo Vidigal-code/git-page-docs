@@ -10,6 +10,8 @@
   --code-current: color-mix(in srgb, var(--primary) 18%, transparent);
   --code-font: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --code-action-size: 36px;
+  /* Space between the buttons when a narrow container stacks them. */
+  --code-button-gap: 0.4rem;
 }
 
 .toolbar {
@@ -85,12 +87,14 @@
   cursor: not-allowed;
 }
 
+/* The main action: an icon button like the others, in the color of the layout. */
 .runButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--code-action-size);
   height: var(--code-action-size);
-  padding: 0 0.9rem;
+  padding: 0;
   border: 1px solid var(--primary);
   border-radius: 8px;
   background: var(--primary);
@@ -264,6 +268,8 @@ button.gutter[aria-pressed="true"]::before {
 
 .code {
   flex: 1 0 auto;
+  /* A line taller than its text, as on touch screens, keeps the code level with its number. */
+  align-self: center;
   padding: 0 0.75rem 0 0.25rem;
   background: none;
   font: inherit;
@@ -436,25 +442,61 @@ button.gutter[aria-pressed="true"]::before {
   }
 }
 
-/* On a phone the buttons fill their rows and the speed goes under them. */
-@container (max-width: 26rem) {
+/*
+ * On a phone the buttons go one below the other: every action of the program
+ * and every button of the debugger takes a whole row, all with the same width,
+ * height and gap, and the speed takes a row of its own.
+ */
+@container (max-width: 28rem) {
+  /* Rows a finger can hit. */
+  .toolbar,
+  .debugBar {
+    --code-action-size: 44px;
+  }
+
+  /* Without its frame the debugger keeps its buttons on the edges of the other ones. */
+  .debugBar {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .file,
   .actions {
     flex: 1 1 100%;
-    justify-content: flex-start;
   }
 
+  .actions,
   .transport {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--code-button-gap);
   }
 
+  /* The actions of the frame join the column as buttons like the others. */
+  .actions .frameActions {
+    display: contents;
+  }
+
+  .actions :is(button, a),
   .transport button {
+    box-sizing: border-box;
     width: 100%;
+    min-width: 0;
+    height: var(--code-action-size);
   }
 
+  /* The speed keeps its name over the field, which takes the row like a button. */
   .speed {
-    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     margin-left: 0;
+  }
+
+  .speed :is(button, select) {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--code-action-size);
   }
 
   .gutter {

@@ -59,7 +59,11 @@ O menu abre uma rota de diagrama com `page:<id>`. Título, descrição, margens,
         { "title": "Declined", "nodes": ["declined"], "edges": ["approved->declined"], "status": "failure", "durationMs": 2400 }
       ]
     }
-  ]
+  ],
+  "details": {
+    "payment": "The card goes to the payment provider.",
+    "stock": { "title": "Stock check", "text": "Every item is reserved for ten minutes." }
+  }
 }
 ```
 
@@ -77,8 +81,16 @@ O menu abre uma rota de diagrama com `page:<id>`. Título, descrição, margens,
 | `steps[].selectors` | Seletores CSS dentro do diagrama desenhado, para tipos de diagrama sem ids de nó. |
 | `steps[].status` | `active`, `success`, `failure` ou `warning`: a cor da marcação. Padrão `active`. |
 | `steps[].title`, `steps[].description`, `steps[].durationMs` | O texto do passo e a duração própria dele. |
+| `details.<id do nó>` | Informações de um nó: um texto, ou `title` e `text`. O nó ganha uma interrogação que as abre. |
 
 Os passos já exibidos mantêm a marcação, de modo que o caminho percorrido continua visível. A correspondência de nós e conexões foi feita para fluxogramas; em um diagrama de sequência, `nodes` recebe os nomes dos participantes, e qualquer tipo de diagrama aceita `selectors`.
+
+## Informações de um nó
+
+Um nó citado em `details` ganha uma interrogação no canto. Um clique, um toque ou Enter na marca abre um painel na lateral da janela
+com o título e o texto daquele nó; o X, Esc ou um clique fora o fecham. Sem `title`, o painel usa o texto desenhado no nó. Uma quebra
+de linha em `text` é mantida, até 5000 caracteres por nó. As marcas ficam ocultas enquanto o diagrama é editado e não entram no SVG
+baixado.
 
 ## Arquivos JavaScript e TypeScript
 

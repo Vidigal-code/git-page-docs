@@ -45,7 +45,11 @@ const SCENARIO_EXAMPLE = [
   '        { "title": "Declined", "nodes": ["declined"], "edges": ["approved->declined"], "status": "failure", "durationMs": 2400 }',
   "      ]",
   "    }",
-  "  ]",
+  "  ],",
+  '  "details": {',
+  '    "payment": "The card goes to the payment provider.",',
+  '    "stock": { "title": "Stock check", "text": "Every item is reserved for ten minutes." }',
+  "  }",
   "}",
   FENCE,
 ].join("\n");
@@ -105,8 +109,16 @@ ${SCENARIO_EXAMPLE}
 | ${T}steps[].selectors${T} | CSS selectors inside the rendered diagram, for diagram types without node ids. |
 | ${T}steps[].status${T} | ${T}active${T}, ${T}success${T}, ${T}failure${T} or ${T}warning${T}: the color of the mark. Default ${T}active${T}. |
 | ${T}steps[].title${T}, ${T}steps[].description${T}, ${T}steps[].durationMs${T} | The text of the step and its own duration. |
+| ${T}details.<node id>${T} | Information of a node: a text, or ${T}title${T} and ${T}text${T}. The node gets a question mark that opens it. |
 
 Steps already shown keep their mark, so the path walked stays visible. Node and edge matching is built for flowcharts; in a sequence diagram ${T}nodes${T} takes participant names, and any diagram type accepts ${T}selectors${T}.
+
+## Information of a node
+
+A node named in ${T}details${T} gets a question mark on its corner. A click, a touch or Enter on the mark opens a panel at the side of the
+window with the title and the text of that node; the X, Escape or a click outside closes it. Without a ${T}title${T} the panel uses the text
+drawn in the node. A line break in ${T}text${T} is kept, up to 5000 characters per node. The marks are hidden while the diagram is edited and
+are left out of the downloaded SVG.
 
 ## JavaScript and TypeScript files
 
@@ -203,8 +215,16 @@ ${SCENARIO_EXAMPLE}
 | ${T}steps[].selectors${T} | Seletores CSS dentro do diagrama desenhado, para tipos de diagrama sem ids de nó. |
 | ${T}steps[].status${T} | ${T}active${T}, ${T}success${T}, ${T}failure${T} ou ${T}warning${T}: a cor da marcação. Padrão ${T}active${T}. |
 | ${T}steps[].title${T}, ${T}steps[].description${T}, ${T}steps[].durationMs${T} | O texto do passo e a duração própria dele. |
+| ${T}details.<id do nó>${T} | Informações de um nó: um texto, ou ${T}title${T} e ${T}text${T}. O nó ganha uma interrogação que as abre. |
 
 Os passos já exibidos mantêm a marcação, de modo que o caminho percorrido continua visível. A correspondência de nós e conexões foi feita para fluxogramas; em um diagrama de sequência, ${T}nodes${T} recebe os nomes dos participantes, e qualquer tipo de diagrama aceita ${T}selectors${T}.
+
+## Informações de um nó
+
+Um nó citado em ${T}details${T} ganha uma interrogação no canto. Um clique, um toque ou Enter na marca abre um painel na lateral da janela
+com o título e o texto daquele nó; o X, Esc ou um clique fora o fecham. Sem ${T}title${T}, o painel usa o texto desenhado no nó. Uma quebra
+de linha em ${T}text${T} é mantida, até 5000 caracteres por nó. As marcas ficam ocultas enquanto o diagrama é editado e não entram no SVG
+baixado.
 
 ## Arquivos JavaScript e TypeScript
 
@@ -301,8 +321,16 @@ ${SCENARIO_EXAMPLE}
 | ${T}steps[].selectors${T} | Selectores CSS dentro del diagrama dibujado, para tipos de diagrama sin ids de nodo. |
 | ${T}steps[].status${T} | ${T}active${T}, ${T}success${T}, ${T}failure${T} o ${T}warning${T}: el color de la marca. Valor por defecto ${T}active${T}. |
 | ${T}steps[].title${T}, ${T}steps[].description${T}, ${T}steps[].durationMs${T} | El texto del paso y su propia duración. |
+| ${T}details.<id del nodo>${T} | Información de un nodo: un texto, o ${T}title${T} y ${T}text${T}. El nodo recibe un signo de interrogación que la abre. |
 
 Los pasos ya mostrados conservan su marca, de modo que el camino recorrido sigue visible. La correspondencia de nodos y conexiones está hecha para diagramas de flujo; en un diagrama de secuencia, ${T}nodes${T} recibe los nombres de los participantes, y cualquier tipo de diagrama acepta ${T}selectors${T}.
+
+## Información de un nodo
+
+Un nodo nombrado en ${T}details${T} recibe un signo de interrogación en su esquina. Un clic, un toque o Enter sobre la marca abre un panel
+en el lateral de la ventana con el título y el texto de ese nodo; la X, Escape o un clic fuera lo cierran. Sin ${T}title${T}, el panel usa
+el texto dibujado en el nodo. Un salto de línea en ${T}text${T} se conserva, hasta 5000 caracteres por nodo. Las marcas se ocultan mientras
+se edita el diagrama y no entran en el SVG descargado.
 
 ## Archivos JavaScript y TypeScript
 

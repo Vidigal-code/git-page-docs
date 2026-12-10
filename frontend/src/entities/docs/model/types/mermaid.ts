@@ -28,6 +28,16 @@ export interface MermaidScenario {
   steps: MermaidScenarioStep[];
 }
 
+/** What the reader is told about one node: opened from the mark the node gets in the diagram. */
+export interface MermaidNodeDetail {
+  /** Node id as written in the diagram source. */
+  node: string;
+  /** Heading of the panel; the id of the node when absent. */
+  title?: string;
+  /** The information itself; a blank line starts a new paragraph. */
+  text: string;
+}
+
 export interface MermaidPlayback {
   stepDurationMs: number;
   speeds: number[];
@@ -45,6 +55,8 @@ export interface MermaidDocument {
   description?: string;
   playback: MermaidPlayback;
   scenarios: MermaidScenario[];
+  /** Nodes with more to tell: each one gets a mark that opens its information. */
+  details: MermaidNodeDetail[];
   /** Problems found while reading the files; shown to the reader instead of being dropped. */
   issues: string[];
 }

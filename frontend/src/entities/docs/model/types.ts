@@ -58,6 +58,7 @@ export type {
 export type { ConfigError, LoadedDocsData } from "./types/docs";
 export type {
   MermaidDocument,
+  MermaidNodeDetail,
   MermaidPlayback,
   MermaidScenario,
   MermaidScenarioOutcome,

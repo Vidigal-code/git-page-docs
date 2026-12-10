@@ -76,7 +76,9 @@ it("runs the program with the input of the reader and tells whether the output i
   click("code-run");
   expect(runs[0].request).toEqual({ language: "python", source: SOURCE, input: "2 3", fileName: "sum.py" });
   expect(screen.getByText("Running...")).toBeTruthy();
-  expect(screen.getByTestId("code-run").textContent).toBe("Stop");
+  // An icon button: its name is read from the label, like the other actions.
+  expect(screen.getByTestId("code-run").getAttribute("aria-label")).toBe("Stop");
+  expect(screen.getByTestId("code-run").textContent).toBe("");
 
   await finish({ stdout: "5\n" });
   expect(screen.getByTestId("code-stdout").textContent).toBe("5\n");
@@ -118,7 +120,7 @@ it("stops a run in course", async () => {
   click("code-run");
   click("code-run");
   expect(runs[0].signal.aborted).toBe(true);
-  expect(screen.getByTestId("code-run").textContent).toBe("Run");
+  expect(screen.getByTestId("code-run").getAttribute("aria-label")).toBe("Run");
   await act(async () => { runs[0].reject(new CodeRunError("stopped")); });
   expect(screen.queryByRole("alert")).toBeNull();
 });

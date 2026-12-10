@@ -14,6 +14,17 @@
     "autoPlay": false,
     "loop": false
   },
+  "details": {
+    "stock": {
+      "title": "Comprobación de existencias",
+      "text": "Cada artículo del carrito queda reservado durante diez minutos.\n\nCuando uno se agota, el cliente vuelve al carrito y no se cobra nada."
+    },
+    "payment": "La tarjeta se envía al proveedor de pagos. La tienda nunca guarda su número.",
+    "approved": {
+      "title": "Respuesta del proveedor",
+      "text": "Aprobado: se crea el pedido.\nRechazado: se pide otra tarjeta al cliente."
+    }
+  },
   "scenarios": [
     {
       "id": "success",
