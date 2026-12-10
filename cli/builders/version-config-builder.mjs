@@ -1,5 +1,6 @@
 /** Build version config (routes, menus) for each doc version */
 
+import { versionDocPath } from "../contracts/doc-folders.mjs";
 import {
   ROUTE_PATHS,
   VIDEO_IDS,
@@ -71,15 +72,12 @@ const MARKDOWN_ROUTE_IDS = Object.keys(ROUTE_PATHS).map(Number);
 const VIDEO_METAS = { 1: VIDEO_META_ID1, 2: VIDEO_META_ID2, 3: VIDEO_META_ID3, 4: VIDEO_META_ID4 };
 
 function buildVersionMdRoutes(versionId, includeDemoAuthorization) {
-  const base = `gitpagedocs/docs/versions/${versionId}`;
   return MARKDOWN_ROUTE_IDS.map((id) => {
     const paths = ROUTE_PATHS[id];
     const meta = ROUTE_METAS[id];
-    const pathByLang = {
-      pt: `${base}/pt/${paths.pt}`,
-      en: `${base}/en/${paths.en}`,
-      es: `${base}/es/${paths.es}`,
-    };
+    const pathByLang = Object.fromEntries(SUPPORTED_LANGUAGES.map((language) => [
+      language, versionDocPath(versionId, language, "md", paths[language]),
+    ]));
     const routeOptions = {
       ...(id === 2 ? { audio: PAGE2_AUDIO } : {}),
       ...(id === VIDEO_PAGE_ROUTE_ID ? { hierarchyPage: VIDEO_FIRST_HIERARCHY } : {}),
@@ -154,33 +152,34 @@ function buildVersionSourceViewerRoutes(options = {}) {
   ];
 }
 
-function buildMarkdownMenus(entries, base) {
+function buildMarkdownMenus(entries, versionId) {
+  const pagePath = (language, routeId) => versionDocPath(versionId, language, "md", ROUTE_PATHS[routeId][language]);
   return entries.map((entry) => {
     if (typeof entry === "number") {
       return {
         id: entry,
-        pt: { title: ROUTE_METAS[entry].titles.pt, pathClick: `${base}/pt/${ROUTE_PATHS[entry].pt}` },
-        en: { title: ROUTE_METAS[entry].titles.en, pathClick: `${base}/en/${ROUTE_PATHS[entry].en}` },
-        es: { title: ROUTE_METAS[entry].titles.es, pathClick: `${base}/es/${ROUTE_PATHS[entry].es}` },
+        pt: { title: ROUTE_METAS[entry].titles.pt, pathClick: pagePath("pt", entry) },
+        en: { title: ROUTE_METAS[entry].titles.en, pathClick: pagePath("en", entry) },
+        es: { title: ROUTE_METAS[entry].titles.es, pathClick: pagePath("es", entry) },
       };
     }
     const parentPaths = ROUTE_PATHS[entry.routeId];
     const parentLabels = Object.fromEntries(SUPPORTED_LANGUAGES.map((language) => [language, {
       title: entry.titles[language],
-      ...(parentPaths ? { pathClick: `${base}/${language}/${parentPaths[language]}` } : {}),
+      ...(parentPaths ? { pathClick: pagePath(language, entry.routeId) } : {}),
       ...(entry.pathClick ? { pathClick: entry.pathClick } : {}),
     }]));
     return {
       id: entry.id,
       ...parentLabels,
-      ...(entry.submenus ? { submenus: buildMarkdownMenus(entry.submenus, base) } : {}),
+      ...(entry.submenus ? { submenus: buildMarkdownMenus(entry.submenus, versionId) } : {}),
     };
   });
 }
 
 function htmlExamplePaths(versionId) {
   return Object.fromEntries(SUPPORTED_LANGUAGES.map((language) => [
-    language, `gitpagedocs/docs/versions/${versionId}/${language}/${HTML_DOOM_FILENAME}`,
+    language, versionDocPath(versionId, language, "html", HTML_DOOM_FILENAME),
   ]));
 }
 
@@ -200,7 +199,7 @@ function buildVersionHtmlRoutes(versionId) {
 function mermaidExamplePaths(versionId, file) {
   const fileName = MERMAID_CONFIG_FILENAMES[file] ?? MERMAID_DIAGRAM_FILENAME;
   return Object.fromEntries(SUPPORTED_LANGUAGES.map((language) => [
-    language, `gitpagedocs/docs/versions/${versionId}/${language}/${fileName}`,
+    language, versionDocPath(versionId, language, "mmd", fileName),
   ]));
 }
 
@@ -212,7 +211,7 @@ function buildVersionMmdRoutes(versionId) {
 function buildVersionCodeRoutes(versionId) {
   return CODE_ROUTE_METAS.map((meta) => {
     const paths = Object.fromEntries(SUPPORTED_LANGUAGES.map((language) => [
-      language, `gitpagedocs/docs/versions/${versionId}/${language}/${codeConfigFileName(meta.language)}`,
+      language, versionDocPath(versionId, language, "code", codeConfigFileName(meta.language)),
     ]));
     return buildCodeRoute(meta, paths, { editable: true });
   });
@@ -229,8 +228,7 @@ function pageMenus(metas) {
 }
 
 function buildVersionMenus(versionId) {
-  const base = `gitpagedocs/docs/versions/${versionId}`;
-  const menuMd = buildMarkdownMenus(MARKDOWN_MENU_SECTIONS, base);
+  const menuMd = buildMarkdownMenus(MARKDOWN_MENU_SECTIONS, versionId);
   const menuVideo = [1, 2, 3, 4].map((id) => {
     const routeId = id + VIDEO_ROUTE_ID_OFFSET;
     return {
@@ -303,7 +301,7 @@ export function buildVersionConfig(versionId, options = {}) {
     routesHtml: [...buildVersionHtmlRoutes(versionId), ...paginated.routesHtml],
     routesVideo: [...buildVersionVideoRoutes(versionId, includeDemoAuthorization), ...paginated.routesVideo],
     routesAudio: [...buildVersionAudioRoutes(versionId), ...paginated.routesAudio],
-    routesPdf: [buildPdfRoute(PDF_GUIDE_META, `gitpagedocs/docs/versions/${versionId}/en/${PDF_GUIDE_FILENAME}`), ...paginated.routesPdf],
+    routesPdf: [buildPdfRoute(PDF_GUIDE_META, versionDocPath(versionId, "en", "pdf", PDF_GUIDE_FILENAME)), ...paginated.routesPdf],
     routesMmd: buildVersionMmdRoutes(versionId),
     routesCode: buildVersionCodeRoutes(versionId),
     pages: structuredClone([...COMPOSED_PAGES, PAGINATED_PAGE]),

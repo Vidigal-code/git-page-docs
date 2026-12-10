@@ -117,7 +117,7 @@ describe("writeConfigOnlyOutput with the real artifacts", { timeout: DOC_GENERAT
     for (const versionId of DOC_VERSIONS) {
       for (const language of SUPPORTED_LANGUAGES) {
         for (const file of ["guides", "configure-your-site", "read-and-explore", "automate-and-integrate", "operations-and-development", "ship-and-maintain", "develop-the-project", "git-and-github"]) {
-          const content = readFileSync(at(root, `gitpagedocs/docs/versions/${versionId}/${language}/${file}.md`), "utf8");
+          const content = readFileSync(at(root, `gitpagedocs/docs/versions/${versionId}/${language}/md/${file}.md`), "utf8");
           expect(content).toMatch(/^# .+/);
           expect(content).toContain("## ");
         }
@@ -140,14 +140,14 @@ describe("writeConfigOnlyOutput with the real artifacts", { timeout: DOC_GENERAT
       const route = config.routesHtml.find((entry) => entry.id === 29);
       expect(route).toBeDefined();
       for (const language of SUPPORTED_LANGUAGES) {
-        const destination = `gitpagedocs/docs/versions/${versionId}/${language}/doom.html`;
+        const destination = `gitpagedocs/docs/versions/${versionId}/${language}/html/doom.html`;
         expect(route?.path[language]).toBe(destination);
         expect(config.menusHeaderHtml[0][language].pathClick).toBe(destination);
         const html = readFileSync(at(root, destination), "utf8");
         expect(html.toLowerCase()).toContain("<!doctype html>");
         expect(html).toContain(`lang="${language}"`);
         expect(html).toContain("DOOM");
-        expect(readFileSync(at(root, `gitpagedocs/docs/versions/${versionId}/${language}/html-containers.md`), "utf8")).toContain("menusHeaderHtml");
+        expect(readFileSync(at(root, `gitpagedocs/docs/versions/${versionId}/${language}/md/html-containers.md`), "utf8")).toContain("menusHeaderHtml");
       }
     }
   });
@@ -171,7 +171,7 @@ describe("writeConfigOnlyOutput with the real artifacts", { timeout: DOC_GENERAT
       artifacts, useLocalLayoutConfig: false, layouts: [], createThemeTemplate,
     });
 
-    expect(readFileSync(at(root, `custom-docs/docs/versions/${versionId}/en/${filename}`))).toEqual(source);
+    expect(readFileSync(at(root, `custom-docs/docs/versions/${versionId}/en/pdfs/${filename}`))).toEqual(source);
   });
 
   it("reports a missing bundled PDF instead of silently publishing a broken link", async () => {
@@ -200,7 +200,7 @@ describe("writeConfigOnlyOutput with the real artifacts", { timeout: DOC_GENERAT
 
     for (const language of SUPPORTED_LANGUAGES) {
       for (const page of ["configuration", "deployment", "architecture", "themes", "faq", "cli", "mcp", "navigation", "accessibility", "focus-mode", "pdf"]) {
-        const markdown = readFileSync(at(root, `gitpagedocs/docs/versions/${versionId}/${language}/${page}.md`), "utf8");
+        const markdown = readFileSync(at(root, `gitpagedocs/docs/versions/${versionId}/${language}/md/${page}.md`), "utf8");
         const contentKey = page === "focus-mode" ? "focusMode" : page;
         expect(markdown).toContain(artifacts.docs?.[language][contentKey].trim());
       }
@@ -244,13 +244,13 @@ describe("writeConfigOnlyOutput with the real artifacts", { timeout: DOC_GENERAT
       expect(applyRouteDefaults(readJson(root, `gitpagedocs/docs/versions/${id}/config.json`))).toEqual(artifacts.versionConfigs[id]);
       for (const language of SUPPORTED_LANGUAGES) {
         const badge = `${BADGES[language]}${id}`;
-        const navigation = readFileSync(at(root, `gitpagedocs/docs/versions/${id}/${language}/navigation.md`), "utf8");
-        expect(navigation).toContain(`gitpagedocs/docs/versions/${id}/${language}/guides.md`);
-        const gettingStarted = readFileSync(at(root, `gitpagedocs/docs/versions/${id}/${language}/getting-started.md`), "utf8");
+        const navigation = readFileSync(at(root, `gitpagedocs/docs/versions/${id}/${language}/md/navigation.md`), "utf8");
+        expect(navigation).toContain(`gitpagedocs/docs/versions/${id}/${language}/md/guides.md`);
+        const gettingStarted = readFileSync(at(root, `gitpagedocs/docs/versions/${id}/${language}/md/getting-started.md`), "utf8");
         expect(gettingStarted).toContain(artifacts.docs?.[language].gettingStarted.trim());
         expect(gettingStarted.endsWith(`\n\n${badge}\n`)).toBe(true);
         // No route serves index.md, so the fallback index is written from the docs content.
-        const index = readFileSync(at(root, `gitpagedocs/docs/versions/${id}/${language}/index.md`), "utf8");
+        const index = readFileSync(at(root, `gitpagedocs/docs/versions/${id}/${language}/md/index.md`), "utf8");
         expect(index).toContain(artifacts.docs?.[language].index.trim());
         expect(index.endsWith(`\n\n${badge}\n`)).toBe(true);
       }
@@ -296,9 +296,9 @@ describe("writeConfigOnlyOutput with synthetic artifacts", () => {
         [versionId]: {
           // Legacy `routes` key instead of `routesMd`; one route without any path.
           routes: [
-            { path: { en: `gitpagedocs/docs/versions/${versionId}/en/index.md`, pt: `gitpagedocs/docs/versions/${versionId}/pt/index.md` } },
-            { path: { en: `gitpagedocs/docs/versions/${versionId}/en/faq.md`, fr: `gitpagedocs/docs/versions/${versionId}/fr/faq.md` } },
-            { path: { en: `gitpagedocs/docs/versions/${versionId}/en/unknown-page.md` } },
+            { path: { en: `gitpagedocs/docs/versions/${versionId}/en/md/index.md`, pt: `gitpagedocs/docs/versions/${versionId}/pt/md/index.md` } },
+            { path: { en: `gitpagedocs/docs/versions/${versionId}/en/md/faq.md`, fr: `gitpagedocs/docs/versions/${versionId}/fr/faq.md` } },
+            { path: { en: `gitpagedocs/docs/versions/${versionId}/en/md/unknown-page.md` } },
             {},
           ],
           routesHtml: [
@@ -306,8 +306,8 @@ describe("writeConfigOnlyOutput with synthetic artifacts", () => {
             {
               path: {
                 en: `gitpagedocs/docs/versions/${versionId}/en/source-viewer`,
-                pt: `gitpagedocs/docs/versions/${versionId}/pt/other.html`,
-                es: `gitpagedocs/docs/versions/${versionId}/es/source-viewer.html`,
+                pt: `gitpagedocs/docs/versions/${versionId}/pt/html/other.html`,
+                es: `gitpagedocs/docs/versions/${versionId}/es/html/source-viewer.html`,
               },
             },
             {},
@@ -339,21 +339,21 @@ describe("writeConfigOnlyOutput with synthetic artifacts", () => {
     expect(readJson(root, "out/docs/versions/0.0.1/config.json")).toEqual({});
 
     // Already tagged content is written unchanged; unknown keys and languages are skipped.
-    expect(readFileSync(at(root, `out/docs/versions/${versionId}/en/index.md`), "utf8")).toBe(`# Hello\n\n> Version: ${versionId}\n`);
-    expect(readFileSync(at(root, `out/docs/versions/${versionId}/en/faq.md`), "utf8")).toBe(`# FAQ\n\n> Version: ${versionId}\n`);
-    expect(existsSync(at(root, `out/docs/versions/${versionId}/en/unknown-page.md`))).toBe(false);
+    expect(readFileSync(at(root, `out/docs/versions/${versionId}/en/md/index.md`), "utf8")).toBe(`# Hello\n\n> Version: ${versionId}\n`);
+    expect(readFileSync(at(root, `out/docs/versions/${versionId}/en/md/faq.md`), "utf8")).toBe(`# FAQ\n\n> Version: ${versionId}\n`);
+    expect(existsSync(at(root, `out/docs/versions/${versionId}/en/md/unknown-page.md`))).toBe(false);
     expect(existsSync(at(root, `out/docs/versions/${versionId}/fr`))).toBe(false);
     expect(existsSync(at(root, `out/docs/versions/${versionId}/pt`))).toBe(false);
 
     // Extension-less html pages get a ".html" alias; other html pages and external urls are skipped.
     expect(readFileSync(at(root, `out/docs/versions/${versionId}/en/source-viewer`), "utf8")).toBe("<html>viewer</html>");
     expect(readFileSync(at(root, `out/docs/versions/${versionId}/en/source-viewer.html`), "utf8")).toBe("<html>viewer</html>");
-    expect(existsSync(at(root, `out/docs/versions/${versionId}/pt/other.html`))).toBe(false);
+    expect(existsSync(at(root, `out/docs/versions/${versionId}/pt/html/other.html`))).toBe(false);
     expect(existsSync(at(root, `out/docs/versions/${versionId}/es`))).toBe(false);
 
     // The fallback index only exists for languages that have index content; 0.0.1 gets the en one,
     // badged for its own version since the content was tagged for another one.
-    expect(readFileSync(at(root, "out/docs/versions/0.0.1/en/index.md"), "utf8")).toBe(
+    expect(readFileSync(at(root, "out/docs/versions/0.0.1/en/md/index.md"), "utf8")).toBe(
       `# Hello\n\n> Version: ${versionId}\n\n> Version: 0.0.1\n`,
     );
     expect(existsSync(at(root, "out/docs/versions/0.0.1/pt"))).toBe(false);
@@ -365,7 +365,7 @@ describe("writeConfigOnlyOutput with synthetic artifacts", () => {
       rootConfig: {},
       languageBundles: {},
       layoutsConfig: {},
-      versionConfigs: { "1.0.0": { routesMd: [{ path: { en: "gitpagedocs/docs/versions/1.0.0/en/index.md" } }] } },
+      versionConfigs: { "1.0.0": { routesMd: [{ path: { en: "gitpagedocs/docs/versions/1.0.0/en/md/index.md" } }] } },
     };
 
     await writeConfigOnlyOutput({

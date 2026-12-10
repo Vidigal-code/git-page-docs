@@ -82,31 +82,10 @@
   color: var(--primary);
 }
 
+.actions button:disabled,
 .transport button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
-}
-
-/* The main action: an icon button like the others, in the color of the layout. */
-.runButton {
-  display: inline-grid;
-  place-items: center;
-  box-sizing: border-box;
-  width: var(--code-action-size);
-  height: var(--code-action-size);
-  padding: 0;
-  border: 1px solid var(--primary);
-  border-radius: 8px;
-  background: var(--primary);
-  color: var(--background);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.runButton[data-running] {
-  background: transparent;
-  color: var(--primary);
 }
 
 .debugBar {
@@ -539,7 +518,3 @@ button.gutter[aria-pressed="true"]::before {
 }
 
 /* Nothing to run and no steps to follow: the play button stays in its place, turned off. */
-.runButton:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}

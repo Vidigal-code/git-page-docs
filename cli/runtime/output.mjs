@@ -8,6 +8,7 @@ import {
   withVersionBadge,
   normalizeToOutputPath,
 } from "./doc-path-resolver.mjs";
+import { DOC_FOLDERS } from "../contracts/doc-folders.mjs";
 import { layoutsArtifactPaths } from "../contracts/layouts-paths.mjs";
 import { languageArtifactPaths } from "../contracts/langs-paths.mjs";
 import { SUPPORTED_LANGUAGES } from "../contracts/languages.mjs";
@@ -112,14 +113,14 @@ async function writeVersionHtmlDocs(root, outputDir, versionConfig, docsHtml) {
   }
 }
 
-/** Writes the example files of each language folder that the routes of one kind (diagrams, programs) point to. */
+/** Writes, in each folder the routes of one kind (diagrams, programs) point to, the example files of its language. */
 async function writeVersionExampleFiles(root, outputDir, routes, filesByLanguage) {
   const folders = new Set();
   for (const route of routes ?? []) {
     for (const docPath of Object.values(route.path ?? {})) folders.add(path.posix.dirname(docPath));
   }
   for (const folder of folders) {
-    const files = filesByLanguage[path.posix.basename(folder)] ?? {};
+    const files = filesByLanguage[extractLanguageFromPath(`${folder}/`)] ?? {};
     for (const [fileName, content] of Object.entries(files)) {
       await writeText(root, normalizeToOutputPath(outputDir, `${folder}/${fileName}`), content);
     }
@@ -131,7 +132,7 @@ async function writeVersionFallbackIndexes(root, outputDir, versionId, docs) {
   for (const language of SUPPORTED_LANGUAGES) {
     const fallbackIndex = docs?.[language]?.index;
     if (!fallbackIndex) continue;
-    const versionIndexPath = `${outputDir}/docs/versions/${versionId}/${language}/index.md`;
+    const versionIndexPath = `${outputDir}/docs/versions/${versionId}/${language}/${DOC_FOLDERS.md}/index.md`;
     if (!existsSync(path.join(root, versionIndexPath))) {
       const versionedFallbackIndex = withVersionBadge(fallbackIndex, versionId, language);
       await writeText(root, versionIndexPath, versionedFallbackIndex);
@@ -178,13 +179,16 @@ export async function writeConfigOnlyOutput(options) {
   await writeVersionedDocs(root, outputDir, artifacts);
 }
 
+const BUNDLED_MEDIA = new Set([PDF_GUIDE_FILENAME, ...PAGINATION_ASSETS]);
+
 async function writeBundledMediaArtifacts({ root, pkgRoot, outputDir, artifacts }) {
   for (const [versionId, versionConfig] of Object.entries(artifacts.versionConfigs)) {
     const routes = [...(versionConfig.routesPdf ?? []), ...(versionConfig.routesAudio ?? [])];
     const mediaPaths = new Set(routes.flatMap(route => Object.values(route.pdf?.pathPdf ?? route.audio?.pathAudio ?? {})));
-    for (const fileName of [PDF_GUIDE_FILENAME, ...PAGINATION_ASSETS]) {
-      const bundledPath = `gitpagedocs/docs/versions/${versionId}/en/${fileName}`;
-      if (!mediaPaths.has(bundledPath)) continue;
+    // Only the files the package ships are copied: a route may also point to media of the site itself.
+    for (const bundledPath of mediaPaths) {
+      const fileName = path.posix.basename(bundledPath);
+      if (!bundledPath.includes(`/versions/${versionId}/`) || !BUNDLED_MEDIA.has(fileName)) continue;
       const source = path.join(pkgRoot, "content", "assets", fileName);
       const destination = path.join(root, normalizeToOutputPath(outputDir, bundledPath));
       await mkdir(path.dirname(destination), { recursive: true });

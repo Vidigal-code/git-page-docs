@@ -170,6 +170,11 @@ With \`editable\`, the edit button opens the program, its input and its expected
 A program with \`debug.steps\` gets a debugger bar: restart, step back, play or pause, step, continue to the next breakpoint, stop, and the speed. The line being run is marked, and the panels show the variables (a value that has just changed is highlighted), the call stack, what was printed so far and the note of the step. A click on a line number sets or clears a breakpoint.
 
 The steps describe the program as the author wrote it. When the reader changes the code, the debugger waits until the original is restored.
+## Code studio
+
+The public viewer has a page to write an example from nothing: \`/code-studio\`, beside \`/introduction-guide\`. Choose one of the nine languages, write the program, its input and its expected output, and add the steps of the debugger: the line, the variables (one \`name = value\` per line), the call stack, what was printed there and a note. The container beside the form shows the result while you write, with the play button, the debugger and, for JavaScript, a real run in the browser.
+
+Two buttons download the result: the configuration (\`code-<language>.json\`, the program included) and the program alone. The page also shows the route and the menu entry to add to the configuration of a version. Save the configuration in \`gitpagedocs/docs/versions/<version>/<lang>/code/\` and the program becomes a page of your documentation.
 `,
   pt: `# Contêiner de código
 
@@ -244,6 +249,11 @@ Com \`editable\`, o botão de editar abre o programa, a entrada e a saída esper
 Um programa com \`debug.steps\` ganha a barra do depurador: recomeçar, voltar um passo, reproduzir ou pausar, avançar, continuar até o próximo ponto de parada, encerrar e a velocidade. A linha em execução fica marcada, e os painéis mostram as variáveis (o valor que acabou de mudar é destacado), a pilha de chamadas, o que foi impresso até ali e a nota do passo. Um clique no número de uma linha marca ou remove um ponto de parada.
 
 Os passos descrevem o programa como o autor escreveu. Quando o leitor altera o código, o depurador espera até o original ser restaurado.
+## Estúdio de código
+
+O visualizador público tem uma página para escrever um exemplo do zero: \`/code-studio\`, ao lado de \`/introduction-guide\`. Escolha uma das nove linguagens, escreva o programa, a entrada e a saída esperada, e adicione os passos do depurador: a linha, as variáveis (um \`nome = valor\` por linha), a pilha de chamadas, o que foi impresso ali e uma nota. O contêiner ao lado do formulário mostra o resultado enquanto você escreve, com o botão de play, o depurador e, para JavaScript, uma execução real no navegador.
+
+Dois botões baixam o resultado: a configuração (\`code-<linguagem>.json\`, com o programa dentro) e o programa sozinho. A página também mostra a rota e a entrada de menu para adicionar à configuração de uma versão. Salve a configuração em \`gitpagedocs/docs/versions/<versão>/<idioma>/code/\` e o programa vira uma página da sua documentação.
 `,
   es: `# Contenedor de código
 
@@ -318,5 +328,10 @@ Con \`editable\`, el botón de editar abre el programa, su entrada y su salida e
 Un programa con \`debug.steps\` recibe la barra del depurador: reiniciar, retroceder un paso, reproducir o pausar, avanzar, continuar hasta el siguiente punto de interrupción, terminar y la velocidad. La línea en ejecución queda marcada, y los paneles muestran las variables (el valor que acaba de cambiar se destaca), la pila de llamadas, lo impreso hasta ahí y la nota del paso. Un clic en el número de una línea marca o quita un punto de interrupción.
 
 Los pasos describen el programa tal como lo escribió el autor. Cuando el lector cambia el código, el depurador espera hasta que se restaure el original.
+## Estudio de código
+
+El visor público tiene una página para escribir un ejemplo desde cero: \`/code-studio\`, junto a \`/introduction-guide\`. Elige uno de los nueve lenguajes, escribe el programa, su entrada y su salida esperada, y añade los pasos del depurador: la línea, las variables (un \`nombre = valor\` por línea), la pila de llamadas, lo que se imprimió allí y una nota. El contenedor junto al formulario muestra el resultado mientras escribes, con el botón de reproducción, el depurador y, para JavaScript, una ejecución real en el navegador.
+
+Dos botones descargan el resultado: la configuración (\`code-<lenguaje>.json\`, con el programa dentro) y el programa solo. La página también muestra la ruta y la entrada de menú para añadir a la configuración de una versión. Guarda la configuración en \`gitpagedocs/docs/versions/<versión>/<idioma>/code/\` y el programa se convierte en una página de tu documentación.
 `,
 };

@@ -1,10 +1,14 @@
+import { versionDocPath } from "../contracts/doc-folders.mjs";
 import { PACKAGE_VERSION } from "../contracts/doc-versions.mjs";
 
 const docsDirectory = `gitpagedocs/docs/versions/${PACKAGE_VERSION}`;
-const localizedPath = (file) => Object.fromEntries(["en", "pt", "es"].map((language) => [language, `${docsDirectory}/${language}/${file}`]));
+const LANGUAGES = ["en", "pt", "es"];
+/** Path of a file of the examples, in the folder of its kind. */
+const docPath = (language, kind, file) => versionDocPath(PACKAGE_VERSION, language, kind, file);
+const localizedPath = (kind, file) => Object.fromEntries(LANGUAGES.map((language) => [language, docPath(language, kind, file)]));
 
-const menuLabels = (titles, file) => Object.fromEntries(["en", "pt", "es"].map((language) => [language, {
-  title: titles[language], "pathClick": `${docsDirectory}/${language}/${file}`,
+const menuLabels = (titles, file) => Object.fromEntries(LANGUAGES.map((language) => [language, {
+  title: titles[language], "pathClick": docPath(language, "md", file),
 }]));
 
 export const PARENT_MENU_JSON = JSON.stringify({
@@ -23,7 +27,7 @@ export const HTML_ROUTE_JSON = JSON.stringify({
   description: { en: "An interactive HTML container", pt: "Um container HTML interativo", es: "Un contenedor HTML interactivo" },
   titleIsVisible: true,
   descriptionIsVisible: true,
-  path: localizedPath("doom.html"),
+  path: localizedPath("html", "doom.html"),
   container: "full",
   fullscreenEnabled: true,
   blockLink: true,
@@ -59,8 +63,8 @@ export const RECIPE_ROOT_JSON = JSON.stringify({
 export const RECIPE_VERSION_JSON = JSON.stringify({
   routeDefaults: { routeGuide: true },
   "routesMd": [
-    { id: 101, title: { en: "Start", pt: "Início", es: "Inicio" }, path: localizedPath("start.md") },
-    { id: 102, title: { en: "Next steps", pt: "Próximos passos", es: "Próximos pasos" }, path: localizedPath("next-steps.md") },
+    { id: 101, title: { en: "Start", pt: "Início", es: "Inicio" }, path: localizedPath("md", "start.md") },
+    { id: 102, title: { en: "Next steps", pt: "Próximos passos", es: "Próximos pasos" }, path: localizedPath("md", "next-steps.md") },
   ],
   "menusHeaderMd": [{
     id: 3100,
@@ -69,8 +73,8 @@ export const RECIPE_VERSION_JSON = JSON.stringify({
       id: 3101,
       en: { title: "Getting started" }, pt: { title: "Primeiros passos" }, es: { title: "Primeros pasos" },
       submenus: [
-        { id: 101, en: { title: "Start", "pathClick": `${docsDirectory}/en/start.md` }, pt: { title: "Início", "pathClick": `${docsDirectory}/pt/start.md` }, es: { title: "Inicio", "pathClick": `${docsDirectory}/es/start.md` } },
-        { id: 102, en: { title: "Next steps", "pathClick": `${docsDirectory}/en/next-steps.md` }, pt: { title: "Próximos passos", "pathClick": `${docsDirectory}/pt/next-steps.md` }, es: { title: "Próximos pasos", "pathClick": `${docsDirectory}/es/next-steps.md` } },
+        { id: 101, en: { title: "Start", "pathClick": docPath("en", "md", "start.md") }, pt: { title: "Início", "pathClick": docPath("pt", "md", "start.md") }, es: { title: "Inicio", "pathClick": docPath("es", "md", "start.md") } },
+        { id: 102, en: { title: "Next steps", "pathClick": docPath("en", "md", "next-steps.md") }, pt: { title: "Próximos passos", "pathClick": docPath("pt", "md", "next-steps.md") }, es: { title: "Próximos pasos", "pathClick": docPath("es", "md", "next-steps.md") } },
       ],
     }],
   }],

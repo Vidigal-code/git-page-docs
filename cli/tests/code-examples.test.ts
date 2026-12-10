@@ -47,8 +47,9 @@ describe("code examples", () => {
     for (const route of config.routesCode) {
       expect(route.editable).toBe(true);
       for (const site of SITE_LANGUAGES) {
-        const [folder, file] = route.path[site].split("/").slice(-2);
-        expect(folder).toBe(site);
+        const [language, folder, file] = route.path[site].split("/").slice(-3);
+        expect(language).toBe(site);
+        expect(folder).toBe("code");
         expect(examples[site][file], file).toEqual(expect.any(String));
       }
     }

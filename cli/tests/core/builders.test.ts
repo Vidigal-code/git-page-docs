@@ -185,14 +185,14 @@ describe("buildConfigArtifacts", () => {
     const artifacts = buildConfigArtifacts();
     const [versionId] = Object.keys(artifacts.versionConfigs);
     const config = artifacts.versionConfigs[versionId];
-    const expectedPath = `gitpagedocs/docs/versions/${versionId}/en/gitpagedocs-project-guide.pdf`;
+    const expectedPath = `gitpagedocs/docs/versions/${versionId}/en/pdfs/gitpagedocs-project-guide.pdf`;
 
     expect(config.routesPdf).toEqual([
       expect.objectContaining({ id: 23, pdf: { pathPdf: { en: expectedPath, pt: expectedPath, es: expectedPath } } }),
       expect.objectContaining({ id: 55, pdf: { pathPdf: {
-        en: `gitpagedocs/docs/versions/${versionId}/en/pagination-reference.pdf`,
-        pt: `gitpagedocs/docs/versions/${versionId}/en/pagination-reference.pdf`,
-        es: `gitpagedocs/docs/versions/${versionId}/en/pagination-reference.pdf`,
+        en: `gitpagedocs/docs/versions/${versionId}/en/pdfs/pagination-reference.pdf`,
+        pt: `gitpagedocs/docs/versions/${versionId}/en/pdfs/pagination-reference.pdf`,
+        es: `gitpagedocs/docs/versions/${versionId}/en/pdfs/pagination-reference.pdf`,
       } } }),
     ]);
     expect(config.menusHeaderPdf).toEqual([
@@ -302,7 +302,7 @@ describe("buildVersionConfig", () => {
     for (const route of md) {
       for (const lang of LANGS) {
         const filename = route.id === 51 ? "pagination-first.md" : ROUTE_PATHS[route.id][lang];
-        expect(route.path?.[lang]).toBe(`${base}/${lang}/${filename}`);
+        expect(route.path?.[lang]).toBe(`${base}/${lang}/md/${filename}`);
       }
     }
     expect(md[1].audio).toEqual(PAGE2_AUDIO);
@@ -356,11 +356,11 @@ describe("buildVersionConfig", () => {
     expect(viewer.sourceViewer).toBe(true);
     expect(viewer.sourceViewerPath).toBe(`${DEFAULT_PROJECT_LINK}/tree/main`);
     expect(viewer.path).toBeUndefined();
-    expect(config.routesHtml[0]).toMatchObject({ id: 29, path: { en: `${base}/en/doom.html` } });
+    expect(config.routesHtml[0]).toMatchObject({ id: 29, path: { en: `${base}/en/html/doom.html` } });
 
-    expect(config.menusHeaderHtml[0]).toMatchObject({ id: 29, en: { pathClick: `${base}/en/doom.html` } });
+    expect(config.menusHeaderHtml[0]).toMatchObject({ id: 29, en: { pathClick: `${base}/en/html/doom.html` } });
     expect(config.menusHeaderMd.map((entry) => entry.id)).toEqual([1, 2, 1000, 1100, 1200]);
-    expect(config.menusHeaderMd[0].en.pathClick).toBe(`${base}/en/${ROUTE_PATHS[1].en}`);
+    expect(config.menusHeaderMd[0].en.pathClick).toBe(`${base}/en/md/${ROUTE_PATHS[1].en}`);
     expect(config.menusHeaderVideo.map((entry) => entry.id)).toEqual([8, 9, 10, 11]);
     expect(config.menusHeaderVideo[0].en.pathClick).toBe("page:8");
     expect(config.menusHeaderVideo[0].pt.title.endsWith("...")).toBe(true);

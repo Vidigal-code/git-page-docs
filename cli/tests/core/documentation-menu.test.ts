@@ -22,13 +22,13 @@ it("lets readers reach configuration through a section inside another section", 
   const menu = config.menusHeaderMd as MenuNode[];
   expect(menu.slice(0, 2).map((item) => item.id)).toEqual([1, 2]);
   const guides = menu.find((item) => item.en.title === "Guides");
-  expect(guides?.en.pathClick).toBe("gitpagedocs/docs/versions/0.0.10/en/guides.md");
+  expect(guides?.en.pathClick).toBe("gitpagedocs/docs/versions/0.0.10/en/md/guides.md");
   const configuration = guides?.submenus?.find((item) => item.en.title === "Configure your site");
-  expect(configuration?.en.pathClick).toBe("gitpagedocs/docs/versions/0.0.10/en/configure-your-site.md");
+  expect(configuration?.en.pathClick).toBe("gitpagedocs/docs/versions/0.0.10/en/md/configure-your-site.md");
   const reference = configuration?.submenus?.find((item) => item.id === 13);
-  expect(reference?.en.pathClick).toBe("gitpagedocs/docs/versions/0.0.10/en/configuration.md");
-  expect(reference?.pt.pathClick).toBe("gitpagedocs/docs/versions/0.0.10/pt/configuration.md");
-  expect(reference?.es.pathClick).toBe("gitpagedocs/docs/versions/0.0.10/es/configuration.md");
+  expect(reference?.en.pathClick).toBe("gitpagedocs/docs/versions/0.0.10/en/md/configuration.md");
+  expect(reference?.pt.pathClick).toBe("gitpagedocs/docs/versions/0.0.10/pt/md/configuration.md");
+  expect(reference?.es.pathClick).toBe("gitpagedocs/docs/versions/0.0.10/es/md/configuration.md");
 });
 
 it("gives every parent menu a localized Markdown route while preserving its children", () => {
@@ -62,7 +62,7 @@ it("ships practical recipes, migration, troubleshooting and contributing guides 
   for (const language of ["en", "pt", "es"]) {
     for (const guide of guides) {
       const route = config.routesMd.find((candidate) => candidate.id === guide.id);
-      expect(route?.path[language]).toBe(`gitpagedocs/docs/versions/${version}/${language}/${guide.file}.md`);
+      expect(route?.path[language]).toBe(`gitpagedocs/docs/versions/${version}/${language}/md/${guide.file}.md`);
       expect(artifacts.docs[language][guide.key]).toContain(guide.required);
     }
   }

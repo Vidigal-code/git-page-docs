@@ -30,7 +30,7 @@ PDF es un tipo de contenido propio junto con Markdown, HTML, código fuente, ví
 
 El scaffold incluye la [Guía del proyecto GitPageDocs (PDF, inglés)](https://github.com/Vidigal-code/git-page-docs/blob/main/cli/content/assets/gitpagedocs-project-guide.pdf). Explica el proyecto, paquetes, configuración, iconos, modo foco, narración, CLI, MCP y publicación. El PDF está en inglés; esta referencia está disponible en español, inglés y portugués.
 
-La CLI copia los bytes del anexo a \`gitpagedocs/docs/versions/<versión>/en/gitpagedocs-project-guide.pdf\`. Los tres idiomas del ejemplo apuntan a ese archivo en inglés. Para ofrecer traducciones, añade los PDFs traducidos y cambia la ruta de cada idioma.
+La CLI copia los bytes del anexo a \`gitpagedocs/docs/versions/<versión>/en/pdfs/gitpagedocs-project-guide.pdf\`. Los tres idiomas del ejemplo apuntan a ese archivo en inglés. Para ofrecer traducciones, añade los PDFs traducidos y cambia la ruta de cada idioma.
 
 ## Valores predeterminados del sitio
 
@@ -55,7 +55,7 @@ Las acciones PDF usan iconos por defecto. Configura \`site.icons.pdfDownload\` (
 
 ## Ejemplo de ruta y menú
 
-En \`gitpagedocs/docs/versions/0.0.48/config.json\`, conserva las listas de rutas y menús en el nivel principal:
+En \`gitpagedocs/docs/versions/0.0.49/config.json\`, conserva las listas de rutas y menús en el nivel principal:
 
 \`\`\`json
 {
@@ -64,9 +64,9 @@ En \`gitpagedocs/docs/versions/0.0.48/config.json\`, conserva las listas de ruta
     "title": { "en": "Project guide (English)", "pt": "Guia do projeto (inglês)", "es": "Guía del proyecto (inglés)" },
     "pdf": {
       "pathPdf": {
-        "en": "gitpagedocs/docs/versions/0.0.48/en/gitpagedocs-project-guide.pdf",
-        "pt": "gitpagedocs/docs/versions/0.0.48/en/gitpagedocs-project-guide.pdf",
-        "es": "gitpagedocs/docs/versions/0.0.48/en/gitpagedocs-project-guide.pdf"
+        "en": "gitpagedocs/docs/versions/0.0.49/en/pdfs/gitpagedocs-project-guide.pdf",
+        "pt": "gitpagedocs/docs/versions/0.0.49/en/pdfs/gitpagedocs-project-guide.pdf",
+        "es": "gitpagedocs/docs/versions/0.0.49/en/pdfs/gitpagedocs-project-guide.pdf"
       },
       "previewEnabled": true,
       "downloadEnabled": true,
@@ -121,7 +121,7 @@ El runtime espera esta estructura:
 - \`gitpagedocs/config.json\`
 - \`gitpagedocs/docs/<lang>/*.md\`
 - \`gitpagedocs/docs/versions/<version>/config.json\`
-- \`gitpagedocs/docs/versions/<version>/<lang>/*.md\`
+- \`gitpagedocs/docs/versions/<version>/<lang>/md/*.md\`
 - \`gitpagelayouts/config.json\`
 - \`gitpagelayouts/templates/*.json\`
 
@@ -172,7 +172,7 @@ Para una ejecución sin instalación local, utiliza \`npx --yes @gitpagedocs/cli
 - \`gitpagedocs/config.json\`: opciones del sitio y referencias de versiones.
 - \`gitpagedocs/langs/{en,pt,es}.json\`: textos de la interfaz.
 - \`gitpagedocs/docs/versions/<version>/config.json\`: rutas y menús.
-- \`gitpagedocs/docs/versions/<version>/{en,pt,es}/*.md\`: contenido; los nombres de archivo permanecen en inglés en los tres idiomas.
+- \`gitpagedocs/docs/versions/<version>/{en,pt,es}/<kind>/\`: lo que muestra cada idioma, separado por tipo: \`md/\` (páginas Markdown), \`html/\` (páginas HTML), \`mmd/\` (diagramas y su configuración), \`code/\` (programas y su configuración), \`pdfs/\` (archivos PDF) y \`audio/\` (archivos de audio). Los nombres de archivo permanecen en inglés en los tres idiomas. El visor lee la ruta escrita en cada ruta de contenido, así que una versión guardada en una sola carpeta por idioma sigue abriéndose.
 - \`gitpagedocs/icon.svg\`: icono del sitio.
 - \`--layoutconfig\` también escribe \`gitpagelayouts/\`; \`--layouts-dir\` cambia esa carpeta.
 
@@ -971,7 +971,7 @@ Instala globalmente con \`npm install -g @gitpagedocs/cli\` o ejecuta sin instal
 - \`gitpagedocs/config.json\` – config raiz
 - \`gitpagedocs/icon.svg\` – icono por defecto
 - \`gitpagedocs/docs/versions/<ver>/config.json\` – rutas por versión
-- \`gitpagedocs/docs/versions/<ver>/{en,pt,es}/*.md\` – docs en markdown
+- \`gitpagedocs/docs/versions/<ver>/{en,pt,es}/md/*.md\` – docs en markdown
 - \`gitpagelayouts/\` – solo con \`--layoutconfig\` (carpeta configurable con \`--layouts-dir\`)
 
 ## Ejemplos y límites de los comandos
@@ -1048,9 +1048,9 @@ Los grupos sin \`pathClick\` organizan sus hijos. Para el destino de una ruta Ma
       "id": 101,
       "routeGuide": true,
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.8/pt/chapter.md",
-        "en": "gitpagedocs/docs/versions/0.0.8/en/chapter.md",
-        "es": "gitpagedocs/docs/versions/0.0.8/es/chapter.md"
+        "pt": "gitpagedocs/docs/versions/0.0.8/pt/md/chapter.md",
+        "en": "gitpagedocs/docs/versions/0.0.8/en/md/chapter.md",
+        "es": "gitpagedocs/docs/versions/0.0.8/es/md/chapter.md"
       }
     }
   ],
@@ -1083,15 +1083,15 @@ Los grupos sin \`pathClick\` organizan sus hijos. Para el destino de una ruta Ma
               "id": 101,
               "pt": {
                 "title": "Primeiro capítulo",
-                "pathClick": "gitpagedocs/docs/versions/0.0.8/pt/chapter.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.8/pt/md/chapter.md"
               },
               "en": {
                 "title": "First chapter",
-                "pathClick": "gitpagedocs/docs/versions/0.0.8/en/chapter.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.8/en/md/chapter.md"
               },
               "es": {
                 "title": "Primer capítulo",
-                "pathClick": "gitpagedocs/docs/versions/0.0.8/es/chapter.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.8/es/md/chapter.md"
               }
             }
           ]

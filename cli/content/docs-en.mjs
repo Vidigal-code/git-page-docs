@@ -31,7 +31,7 @@ PDF is a first-class content type alongside Markdown, HTML, source code, video a
 
 The scaffold includes [GitPageDocs project guide (PDF, English)](https://github.com/Vidigal-code/git-page-docs/blob/main/cli/content/assets/gitpagedocs-project-guide.pdf). It explains the project, packages, configuration, icons, focus mode, narration, CLI, MCP and deployment. The PDF is in English; the reference page is translated into English, Portuguese and Spanish.
 
-The CLI copies the bundled PDF bytes into \`gitpagedocs/docs/versions/<version>/en/gitpagedocs-project-guide.pdf\`. All three language paths in the example point to this English file. To provide translations, add the translated PDFs and change each language path.
+The CLI copies the bundled PDF bytes into \`gitpagedocs/docs/versions/<version>/en/pdfs/gitpagedocs-project-guide.pdf\`. All three language paths in the example point to this English file. To provide translations, add the translated PDFs and change each language path.
 
 ## Site defaults
 
@@ -56,7 +56,7 @@ PDF actions use icons by default. Configure \`site.icons.pdfDownload\` (\`LuDown
 
 ## Route and menu example
 
-In \`gitpagedocs/docs/versions/0.0.48/config.json\`, keep route and menu arrays at the top level:
+In \`gitpagedocs/docs/versions/0.0.49/config.json\`, keep route and menu arrays at the top level:
 
 \`\`\`json
 {
@@ -65,9 +65,9 @@ In \`gitpagedocs/docs/versions/0.0.48/config.json\`, keep route and menu arrays 
     "title": { "en": "Project guide (English)", "pt": "Guia do projeto (inglês)", "es": "Guía del proyecto (inglés)" },
     "pdf": {
       "pathPdf": {
-        "en": "gitpagedocs/docs/versions/0.0.48/en/gitpagedocs-project-guide.pdf",
-        "pt": "gitpagedocs/docs/versions/0.0.48/en/gitpagedocs-project-guide.pdf",
-        "es": "gitpagedocs/docs/versions/0.0.48/en/gitpagedocs-project-guide.pdf"
+        "en": "gitpagedocs/docs/versions/0.0.49/en/pdfs/gitpagedocs-project-guide.pdf",
+        "pt": "gitpagedocs/docs/versions/0.0.49/en/pdfs/gitpagedocs-project-guide.pdf",
+        "es": "gitpagedocs/docs/versions/0.0.49/en/pdfs/gitpagedocs-project-guide.pdf"
       },
       "previewEnabled": true,
       "downloadEnabled": true,
@@ -122,7 +122,7 @@ The runtime expects this structure:
 - \`gitpagedocs/config.json\`
 - \`gitpagedocs/docs/<lang>/*.md\`
 - \`gitpagedocs/docs/versions/<version>/config.json\`
-- \`gitpagedocs/docs/versions/<version>/<lang>/*.md\`
+- \`gitpagedocs/docs/versions/<version>/<lang>/md/*.md\`
 - \`gitpagelayouts/config.json\` (only with \`--layoutconfig\`)
 - \`gitpagelayouts/templates/*.json\` (only with \`--layoutconfig\`)
 
@@ -173,7 +173,7 @@ For a one-off run, use \`npx --yes @gitpagedocs/cli --no-interactive --owner YOU
 - \`gitpagedocs/config.json\`: site options and version references.
 - \`gitpagedocs/langs/{en,pt,es}.json\`: UI strings.
 - \`gitpagedocs/docs/versions/<version>/config.json\`: routes and menus.
-- \`gitpagedocs/docs/versions/<version>/{en,pt,es}/*.md\`: page content; filenames stay in English across languages.
+- \`gitpagedocs/docs/versions/<version>/{en,pt,es}/<kind>/\`: what each language shows, kept apart by kind: \`md/\` (Markdown pages), \`html/\` (HTML pages), \`mmd/\` (diagrams and their configuration), \`code/\` (programs and their configuration), \`pdfs/\` (PDF files) and \`audio/\` (audio files). Filenames stay in English across languages. The viewer reads the path written in each route, so a version kept in one folder per language still opens.
 - \`gitpagedocs/icon.svg\`: site icon.
 - \`--layoutconfig\` additionally writes \`gitpagelayouts/\`; use \`--layouts-dir\` to change that directory.
 
@@ -438,9 +438,9 @@ Supported adapters:
     {
       "id": 6,
       "path": {
-        "en": "gitpagedocs/docs/versions/${PACKAGE_VERSION}/en/authorized-routes.md",
-        "pt": "gitpagedocs/docs/versions/${PACKAGE_VERSION}/pt/authorized-routes.md",
-        "es": "gitpagedocs/docs/versions/${PACKAGE_VERSION}/es/authorized-routes.md"
+        "en": "gitpagedocs/docs/versions/${PACKAGE_VERSION}/en/md/authorized-routes.md",
+        "pt": "gitpagedocs/docs/versions/${PACKAGE_VERSION}/pt/md/authorized-routes.md",
+        "es": "gitpagedocs/docs/versions/${PACKAGE_VERSION}/es/md/authorized-routes.md"
       },
       "authorization": {
         "accessKeyId": "docsKey",
@@ -1019,7 +1019,7 @@ Install globally with \`npm install -g @gitpagedocs/cli\`, or run one-off with \
 - \`gitpagedocs/config.json\` – root config
 - \`gitpagedocs/icon.svg\` – default icon
 - \`gitpagedocs/docs/versions/<ver>/config.json\` – per-version routes
-- \`gitpagedocs/docs/versions/<ver>/{en,pt,es}/*.md\` – markdown docs
+- \`gitpagedocs/docs/versions/<ver>/{en,pt,es}/md/*.md\` – markdown docs
 - \`gitpagelayouts/\` – only with \`--layoutconfig\` (folder configurable with \`--layouts-dir\`)
 
 ## Examples and command boundaries
@@ -1096,9 +1096,9 @@ Groups without \`pathClick\` organize children. For a Markdown route destination
       "id": 101,
       "routeGuide": true,
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.8/pt/chapter.md",
-        "en": "gitpagedocs/docs/versions/0.0.8/en/chapter.md",
-        "es": "gitpagedocs/docs/versions/0.0.8/es/chapter.md"
+        "pt": "gitpagedocs/docs/versions/0.0.8/pt/md/chapter.md",
+        "en": "gitpagedocs/docs/versions/0.0.8/en/md/chapter.md",
+        "es": "gitpagedocs/docs/versions/0.0.8/es/md/chapter.md"
       }
     }
   ],
@@ -1131,15 +1131,15 @@ Groups without \`pathClick\` organize children. For a Markdown route destination
               "id": 101,
               "pt": {
                 "title": "Primeiro capítulo",
-                "pathClick": "gitpagedocs/docs/versions/0.0.8/pt/chapter.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.8/pt/md/chapter.md"
               },
               "en": {
                 "title": "First chapter",
-                "pathClick": "gitpagedocs/docs/versions/0.0.8/en/chapter.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.8/en/md/chapter.md"
               },
               "es": {
                 "title": "Primer capítulo",
-                "pathClick": "gitpagedocs/docs/versions/0.0.8/es/chapter.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.8/es/md/chapter.md"
               }
             }
           ]

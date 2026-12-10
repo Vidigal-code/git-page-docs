@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 // @ts-expect-error .mjs runtime module is type-less in this package.
 import { buildMdRoute } from "../../builders/route-builders.mjs";
+import { versionDocPath } from "../../contracts/doc-folders.mjs";
 import type { AiDocPage } from "../application/docs-pattern";
 
 const CANONICAL_LANGS = ["pt", "en", "es"] as const;
@@ -85,7 +86,7 @@ export async function writeVersionDocs(input: VersionDocsWriteInput): Promise<Ve
   for (const slug of order) {
     const content = resolve(slug);
     for (const lang of CANONICAL_LANGS) {
-      const rel = `${base}/${lang}/${slug}.md`;
+      const rel = versionDocPath(versionId, lang, "md", `${slug}.md`);
       const abs = path.resolve(cwd, rel);
       await fs.mkdir(path.dirname(abs), { recursive: true });
       await fs.writeFile(abs, `${content[lang].body}\n`, "utf-8");
@@ -117,9 +118,9 @@ export async function writeVersionDocs(input: VersionDocsWriteInput): Promise<Ve
     const content = resolve(slug);
     const id = AI_ROUTE_ID_BASE + index + 1;
     const pathByLang = {
-      pt: `${base}/pt/${slug}.md`,
-      en: `${base}/en/${slug}.md`,
-      es: `${base}/es/${slug}.md`,
+      pt: versionDocPath(versionId, "pt", "md", `${slug}.md`),
+      en: versionDocPath(versionId, "en", "md", `${slug}.md`),
+      es: versionDocPath(versionId, "es", "md", `${slug}.md`),
     };
     const titles = { pt: content.pt.title, en: content.en.title, es: content.es.title };
     const descriptions = { pt: "", en: "", es: "" };

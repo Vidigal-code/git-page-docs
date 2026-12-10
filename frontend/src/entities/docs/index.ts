@@ -48,3 +48,5 @@ export { type MenuNode, type MenuEntry, type BreadcrumbItem, getBreadcrumbTrail 
 export { getRouteIndexByPath, getPageIndexByPathClick, getPathClickByRouteId, getUrlParamsForPathClick } from "./model/menu-utils";
 export type { BrowseItem } from "./model/navigation";
 export { CODE_LANGUAGES } from "./model/types/code";
+export { parseCodeConfig } from "./lib/code/parse-code-config";
+export { CODE_EXTENSIONS } from "./lib/code/load-code-document";

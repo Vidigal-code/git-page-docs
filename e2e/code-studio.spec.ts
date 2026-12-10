@@ -1,0 +1,67 @@
+import { test, expect, type Page } from "@playwright/test";
+
+/** The dev server compiles the page on its first visit. */
+const CLIENT_READY_TIMEOUT_MS = 30_000;
+const MAX_OVERFLOW_PX = 2;
+const STUDIO_URL = "/code-studio?theme=aurora-dark&modetheme=dark";
+
+/**
+ * The studio only exists in repository-search builds, so this spec runs in the
+ * `guide-*` Playwright projects against the repository-search dev server.
+ */
+async function openStudio(page: Page, url = STUDIO_URL) {
+  await page.goto(url, { waitUntil: "domcontentloaded" });
+  await expect(page.getByTestId("code-workbench")).toBeVisible({ timeout: CLIENT_READY_TIMEOUT_MS });
+  // The page comes already drawn from the server: it takes what is typed only once React holds its form.
+  await page.waitForFunction(
+    () => Object.keys(document.querySelector('[data-testid="studio-form"]') ?? {}).some((key) => key.startsWith("__reactProps")),
+    undefined,
+    { timeout: CLIENT_READY_TIMEOUT_MS },
+  );
+}
+
+test("runs in the browser the JavaScript program that is written and compares it with the expected output", async ({ page }) => {
+  await openStudio(page);
+  await page.getByTestId("studio-source").fill("console.log(40 + 2);\n");
+  await page.getByTestId("studio-output").fill("42\n");
+
+  const workbench = page.getByTestId("code-workbench");
+  await workbench.getByTestId("code-run").click();
+  await expect(workbench.getByTestId("code-verdict")).toHaveAttribute("data-matches", "true");
+
+  await page.getByTestId("studio-output").fill("41\n");
+  await page.getByTestId("code-workbench").getByTestId("code-run").click();
+  await expect(page.getByTestId("code-workbench").getByTestId("code-verdict")).toHaveAttribute("data-matches", "false");
+});
+
+test("follows the steps written for a Java program and plays them to the end", async ({ page }) => {
+  await openStudio(page);
+  await page.getByTestId("studio-form").getByRole("combobox", { name: "Language" }).selectOption("java");
+
+  const workbench = page.getByTestId("code-workbench");
+  await expect(workbench).toHaveAttribute("data-language", "java");
+  await expect(page.getByTestId("studio-source")).toHaveValue(/System\.out\.println\(a \+ b\);/);
+
+  await page.getByTestId("studio-step-3-note").fill("The sum is printed");
+  await page.getByTestId("code-workbench").getByTestId("code-run-to-end").click();
+  await expect(page.getByTestId("code-workbench")).toContainText("The sum is printed");
+  await expect(page.getByTestId("code-workbench").getByTestId("code-verdict")).toHaveAttribute("data-matches", "true");
+});
+
+test("downloads the configuration and the program of the chosen language", async ({ page }) => {
+  await openStudio(page);
+  await page.getByTestId("studio-form").getByRole("combobox", { name: "Language" }).selectOption("rust");
+  await expect(page.getByTestId("code-workbench")).toHaveAttribute("data-language", "rust");
+
+  const [config] = await Promise.all([page.waitForEvent("download"), page.getByTestId("studio-download-config").click()]);
+  expect(config.suggestedFilename()).toBe("code-rust.json");
+  const [source] = await Promise.all([page.waitForEvent("download"), page.getByTestId("studio-download-source").click()]);
+  expect(source.suggestedFilename()).toBe("main.rs");
+});
+
+test("keeps the page inside the screen and writes it in Portuguese", async ({ page }) => {
+  await openStudio(page, `${STUDIO_URL}&lang=pt`);
+  await expect(page.getByRole("heading", { level: 1, name: "Estúdio de código" })).toBeVisible();
+  const overflow = await page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth));
+  expect(overflow).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
+});

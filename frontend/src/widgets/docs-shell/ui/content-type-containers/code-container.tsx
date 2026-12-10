@@ -100,10 +100,10 @@ function CodeToolbar({ document, labels, source, onRunToggle, isRunning, onRunTo
         <span className={styles.language}>{CODE_LANGUAGE_NAMES[document.language]}</span>
       </p>
       <div className={styles.actions}>
-        {onRunToggle && <button type="button" className={styles.runButton} onClick={onRunToggle} aria-label={runLabel} title={runLabel} data-running={isRunning ? "" : undefined} data-testid="code-run">
+        {onRunToggle && <button type="button" className={shellStyles.fullscreenButton} onClick={onRunToggle} aria-label={runLabel} title={runLabel} data-running={isRunning ? "" : undefined} data-testid="code-run">
           {isRunning ? <FiSquare aria-hidden /> : <FiPlay aria-hidden />}
         </button>}
-        {onRunToEnd && <button type="button" className={styles.runButton} onClick={onRunToEnd} disabled={!canRunToEnd} aria-label={labels.runToEnd} title={labels.runToEnd} data-testid="code-run-to-end">
+        {onRunToEnd && <button type="button" className={shellStyles.fullscreenButton} onClick={onRunToEnd} disabled={!canRunToEnd} aria-label={labels.runToEnd} title={labels.runToEnd} data-testid="code-run-to-end">
           <FiPlay aria-hidden />
         </button>}
         {onEditToggle && <button type="button" className={shellStyles.fullscreenButton} onClick={onEditToggle} aria-pressed={editing} aria-label={editLabel} title={editLabel} data-testid="code-edit"><FiEdit2 aria-hidden /></button>}

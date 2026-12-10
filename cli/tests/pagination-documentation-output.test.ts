@@ -43,7 +43,7 @@ it("writes localized pagination and marker guides reachable through their genera
     const route = config.routesMd.find(candidate => candidate.id === guide.id);
     expect(route).toBeDefined();
     for (const language of ["en", "pt", "es"]) {
-      const expectedPath = `gitpagedocs/docs/versions/0.0.13/${language}/${guide.file}`;
+      const expectedPath = `gitpagedocs/docs/versions/0.0.13/${language}/md/${guide.file}`;
       expect(route?.path?.[language]).toBe(expectedPath);
       expect(JSON.stringify(config.menusHeaderMd)).toContain(expectedPath);
       expect(readFileSync(path.join(root, expectedPath), "utf8")).toMatch(/^# .+/);
@@ -54,15 +54,15 @@ it("writes both localized HTML pages, the first Markdown lesson and unchanged lo
   const { root } = await generateDocumentation();
   const versionRoot = path.join(root, "gitpagedocs/docs/versions/0.0.13");
   for (const language of ["en", "pt", "es"]) {
-    const first = readFileSync(path.join(versionRoot, language, "pagination-first.html"), "utf8");
-    const second = readFileSync(path.join(versionRoot, language, "pagination-second.html"), "utf8");
+    const first = readFileSync(path.join(versionRoot, language, "html", "pagination-first.html"), "utf8");
+    const second = readFileSync(path.join(versionRoot, language, "html", "pagination-second.html"), "utf8");
     expect(first).toContain(`lang="${language}"`);
     expect(second).toContain(`lang="${language}"`);
     expect(first).not.toBe(second);
-    expect(readFileSync(path.join(versionRoot, language, "pagination-first.md"), "utf8")).toMatch(/^# .+\n/);
+    expect(readFileSync(path.join(versionRoot, language, "md", "pagination-first.md"), "utf8")).toMatch(/^# .+\n/);
   }
   for (const file of ["pagination-low.wav", "pagination-high.wav", "pagination-reference.pdf"]) {
-    expect(readFileSync(path.join(versionRoot, "en", file))).toEqual(readFileSync(path.join(packageRoot, "content/assets", file)));
+    expect(readFileSync(path.join(versionRoot, "en", file.endsWith(".pdf") ? "pdfs" : "audio", file))).toEqual(readFileSync(path.join(packageRoot, "content/assets", file)));
   }
 });
 it("preserves pagination on every content route builder and keeps Markdown marker options separate from the heading filter", async () => {

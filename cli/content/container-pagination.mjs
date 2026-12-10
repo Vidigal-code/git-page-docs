@@ -3,7 +3,7 @@ import { getDefaultSiteConfig } from "../data/default-site-config.mjs";
 const defaults = JSON.stringify({ site: { containerPagination: getDefaultSiteConfig("").containerPagination } }, null, 2);
 const route = JSON.stringify({
   id: 51,
-  path: { en: "gitpagedocs/docs/versions/<version>/en/pagination-first.md", pt: "gitpagedocs/docs/versions/<version>/pt/pagination-first.md", es: "gitpagedocs/docs/versions/<version>/es/pagination-first.md" },
+  path: { en: "gitpagedocs/docs/versions/<version>/en/md/pagination-first.md", pt: "gitpagedocs/docs/versions/<version>/pt/md/pagination-first.md", es: "gitpagedocs/docs/versions/<version>/es/md/pagination-first.md" },
   pagination: { items: [
     { routeId: 51, title: { en: "First lesson", pt: "Primeira lição", es: "Primera lección" } },
     { routeId: 1, title: { en: "Getting started", pt: "Primeiros passos", es: "Primeros pasos" }, description: { en: "Configure your project", pt: "Configure seu projeto", es: "Configura tu proyecto" } },

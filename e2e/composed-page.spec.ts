@@ -82,7 +82,7 @@ test("focus reads the complete Markdown composition and stays open while navigat
   await focus.getByRole("button", { name: "Download .md", exact: true }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe("page-39.md");
-  const sources = await Promise.all(MARKDOWN_FILES.map((file) => readFile(`gitpagedocs/docs/versions/${version}/en/${file}`, "utf8")));
+  const sources = await Promise.all(MARKDOWN_FILES.map((file) => readFile(`gitpagedocs/docs/versions/${version}/en/md/${file}`, "utf8")));
   const downloadedPath = await download.path();
   expect(downloadedPath).not.toBeNull();
   expect(await readFile(downloadedPath!, "utf8")).toBe(sources.join("\n\n"));

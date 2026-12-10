@@ -83,15 +83,15 @@ for (const version of DOC_VERSIONS) {
   if (!Array.isArray(versionConfig.routesPdf) || versionConfig.routesPdf.length === 0) {
     throw new Error(`Invalid version config (${version}): routesPdf is missing.`);
   }
-  const pdfPath = path.join(root, "gitpagedocs", "docs", "versions", version, "en", PDF_GUIDE_FILENAME);
+  const pdfPath = path.join(root, "gitpagedocs", "docs", "versions", version, "en", "pdfs", PDF_GUIDE_FILENAME);
   if (readFileSync(pdfPath).subarray(0, 5).toString("ascii") !== "%PDF-") {
     throw new Error(`Invalid generated PDF (${version}): expected a PDF header.`);
   }
   for (const language of SUPPORTED_LANGUAGES) {
-    ensureExists(path.join("gitpagedocs", "docs", "versions", version, language, "pdf.md"));
+    ensureExists(path.join("gitpagedocs", "docs", "versions", version, language, "md", "pdf.md"));
   }
-  ensureMissing(path.join("gitpagedocs", "docs", "versions", version, "en", "source-viewer"));
-  ensureMissing(path.join("gitpagedocs", "docs", "versions", version, "en", "source-viewer.html"));
+  ensureMissing(path.join("gitpagedocs", "docs", "versions", version, "en", "html", "source-viewer"));
+  ensureMissing(path.join("gitpagedocs", "docs", "versions", version, "en", "html", "source-viewer.html"));
 }
 
 console.log("[smoke:cli] OK - core artifacts and schemas validated.");

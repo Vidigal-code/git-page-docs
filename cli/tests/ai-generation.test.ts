@@ -76,7 +76,7 @@ describe("executeAiRunPlan (full generation pipeline)", () => {
     expect(summary.scannedFilesCount).toBe(1);
     expect(summary.skippedDirectories).toEqual([]);
     expect(summary.pages).toEqual(["overview", "getting-started"]);
-    expect(summary.outputs).toContain(`gitpagedocs/docs/versions/${VERSION_ID}/en/overview.md`);
+    expect(summary.outputs).toContain(`gitpagedocs/docs/versions/${VERSION_ID}/en/md/overview.md`);
     // One generation call per selected language, each with its own language prompt.
     expect(provider.prompts).toHaveLength(2);
     expect(provider.prompts[0]).toContain("English");
@@ -85,11 +85,11 @@ describe("executeAiRunPlan (full generation pipeline)", () => {
     // Markdown written for ALL canonical languages (es reuses a translation).
     for (const lang of ["en", "pt", "es"]) {
       for (const slug of ["overview", "getting-started"]) {
-        const file = path.join(cwd, "gitpagedocs", "docs", "versions", VERSION_ID, lang, `${slug}.md`);
+        const file = path.join(cwd, "gitpagedocs", "docs", "versions", VERSION_ID, lang, "md", `${slug}.md`);
         expect(existsSync(file), file).toBe(true);
       }
     }
-    expect(readFileSync(path.join(cwd, "gitpagedocs", "docs", "versions", VERSION_ID, "pt", "overview.md"), "utf-8"))
+    expect(readFileSync(path.join(cwd, "gitpagedocs", "docs", "versions", VERSION_ID, "pt", "md", "overview.md"), "utf-8"))
       .toContain("Portuguese");
 
     // Version config wired with aiGenerated routes + menus in the dedicated id range.
@@ -178,11 +178,11 @@ describe("executeAiRunPlan (full generation pipeline)", () => {
 
     expect(result.configPath).toBe(`${customBase}/config.json`);
     expect(result.files).toEqual([
-      `${customBase}/pt/custom-guide.md`,
-      `${customBase}/en/custom-guide.md`,
-      `${customBase}/es/custom-guide.md`,
+      `${customBase}/pt/md/custom-guide.md`,
+      `${customBase}/en/md/custom-guide.md`,
+      `${customBase}/es/md/custom-guide.md`,
     ]);
-    expect(readFileSync(path.join(cwd, customBase, "en/custom-guide.md"), "utf-8"))
+    expect(readFileSync(path.join(cwd, customBase, "en/md/custom-guide.md"), "utf-8"))
       .toBe("# Custom guide\n");
     expect(readFileSync(versionConfigPath(), "utf-8")).toBe(currentConfig);
   });

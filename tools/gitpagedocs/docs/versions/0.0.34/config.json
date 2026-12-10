@@ -56,9 +56,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/getting-started.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/getting-started.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/getting-started.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/getting-started.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/getting-started.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/getting-started.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -96,9 +96,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/project-overview.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/project-overview.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/project-overview.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/project-overview.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/project-overview.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/project-overview.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -152,9 +152,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/functionalities.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/functionalities.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/functionalities.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/functionalities.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/functionalities.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/functionalities.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -197,9 +197,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/github-issues-projects.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/github-issues-projects.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/github-issues-projects.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/github-issues-projects.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/github-issues-projects.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/github-issues-projects.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -237,9 +237,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/git-introduction.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/git-introduction.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/git-introduction.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/git-introduction.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/git-introduction.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/git-introduction.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -287,9 +287,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/authorized-routes.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/authorized-routes.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/authorized-routes.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/authorized-routes.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/authorized-routes.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/authorized-routes.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -340,9 +340,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/configuration.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/configuration.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/configuration.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/configuration.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/configuration.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/configuration.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -380,9 +380,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/deployment.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/deployment.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/deployment.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/deployment.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/deployment.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/deployment.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -420,9 +420,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/architecture.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/architecture.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/architecture.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/architecture.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/architecture.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/architecture.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -460,9 +460,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/themes.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/themes.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/themes.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/themes.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/themes.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/themes.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -500,9 +500,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/faq.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/faq.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/faq.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/faq.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/faq.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/faq.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -540,9 +540,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/cli.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/cli.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/cli.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/cli.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/cli.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/cli.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -580,9 +580,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/mcp.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/mcp.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/mcp.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/mcp.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/mcp.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/mcp.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -620,9 +620,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/navigation.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/navigation.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/navigation.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/navigation.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/navigation.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/navigation.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -660,9 +660,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/accessibility.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/accessibility.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/accessibility.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/accessibility.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/accessibility.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/accessibility.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -700,9 +700,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/focus-mode.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/focus-mode.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/focus-mode.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/focus-mode.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/focus-mode.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/focus-mode.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -740,9 +740,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/pdf.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/pdf.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/pdf.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/pdf.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/pdf.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/pdf.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -780,9 +780,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/configuration-recipes.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/configuration-recipes.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/configuration-recipes.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/configuration-recipes.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/configuration-recipes.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/configuration-recipes.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -820,9 +820,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/migration.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/migration.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/migration.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/migration.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/migration.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/migration.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -860,9 +860,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/troubleshooting.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/troubleshooting.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/troubleshooting.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/troubleshooting.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/troubleshooting.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/troubleshooting.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -900,9 +900,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/contributing.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/contributing.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/contributing.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/contributing.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/contributing.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/contributing.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -940,9 +940,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/html-containers.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/html-containers.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/html-containers.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/html-containers.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/html-containers.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/html-containers.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -980,9 +980,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/guides.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/guides.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/guides.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/guides.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/guides.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/guides.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -1020,9 +1020,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/configure-your-site.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/configure-your-site.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/configure-your-site.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/configure-your-site.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/configure-your-site.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/configure-your-site.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -1060,9 +1060,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/read-and-explore.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/read-and-explore.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/read-and-explore.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/read-and-explore.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/read-and-explore.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/read-and-explore.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -1100,9 +1100,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/automate-and-integrate.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/automate-and-integrate.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/automate-and-integrate.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/automate-and-integrate.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/automate-and-integrate.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/automate-and-integrate.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -1140,9 +1140,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/operations-and-development.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/operations-and-development.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/operations-and-development.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/operations-and-development.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/operations-and-development.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/operations-and-development.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -1180,9 +1180,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/ship-and-maintain.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/ship-and-maintain.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/ship-and-maintain.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/ship-and-maintain.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/ship-and-maintain.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/ship-and-maintain.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -1220,9 +1220,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/develop-the-project.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/develop-the-project.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/develop-the-project.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/develop-the-project.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/develop-the-project.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/develop-the-project.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -1260,9 +1260,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/git-and-github.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/git-and-github.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/git-and-github.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/git-and-github.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/git-and-github.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/git-and-github.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -1300,9 +1300,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/content-blocks.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/content-blocks.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/content-blocks.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/content-blocks.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/content-blocks.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/content-blocks.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -1340,9 +1340,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/container-pagination.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/container-pagination.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/container-pagination.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/container-pagination.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/container-pagination.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/container-pagination.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -1380,9 +1380,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/markdown-markers.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/markdown-markers.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/markdown-markers.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/markdown-markers.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/markdown-markers.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/markdown-markers.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -1420,9 +1420,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/route-guide.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/route-guide.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/route-guide.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/route-guide.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/route-guide.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/route-guide.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -1460,9 +1460,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/responsive-layout.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/responsive-layout.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/responsive-layout.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/responsive-layout.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/responsive-layout.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/responsive-layout.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -1500,9 +1500,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/mermaid.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/mermaid.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/mermaid.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/mermaid.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/mermaid.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/mermaid.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -1540,9 +1540,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/code.md",
-        "en": "gitpagedocs/docs/versions/0.0.34/en/code.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/code.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/code.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/code.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/code.md"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -1570,9 +1570,9 @@
       "descriptionPosition": "center",
       "fullscreenEnabled": true,
       "path": {
-        "en": "gitpagedocs/docs/versions/0.0.34/en/pagination-first.md",
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/pagination-first.md",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/pagination-first.md"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/pagination-first.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/pagination-first.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/pagination-first.md"
       },
       "routeGuideBrand": true,
       "routeGuideTags": [
@@ -1685,9 +1685,9 @@
         "es": "Juega a DOOM en un contenedor HTML con los controles del reproductor."
       },
       "path": {
-        "en": "gitpagedocs/docs/versions/0.0.34/en/doom.html",
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/doom.html",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/doom.html"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/html/doom.html",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/html/doom.html",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/html/doom.html"
       },
       "fullscreenEnabled": true,
       "blockLink": true
@@ -1703,9 +1703,9 @@
       "descriptionPosition": "center",
       "fullscreenEnabled": true,
       "path": {
-        "en": "gitpagedocs/docs/versions/0.0.34/en/pagination-first.html",
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/pagination-first.html",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/pagination-first.html"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/html/pagination-first.html",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/html/pagination-first.html",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/html/pagination-first.html"
       },
       "pagination": {
         "items": [
@@ -1729,9 +1729,9 @@
       "descriptionPosition": "center",
       "fullscreenEnabled": true,
       "path": {
-        "en": "gitpagedocs/docs/versions/0.0.34/en/pagination-second.html",
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/pagination-second.html",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/pagination-second.html"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/html/pagination-second.html",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/html/pagination-second.html",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/html/pagination-second.html"
       }
     }
   ],
@@ -2061,9 +2061,9 @@
       "fullscreenEnabled": true,
       "audio": {
         "pathAudio": {
-          "en": "gitpagedocs/docs/versions/0.0.34/en/pagination-low.wav",
-          "pt": "gitpagedocs/docs/versions/0.0.34/en/pagination-low.wav",
-          "es": "gitpagedocs/docs/versions/0.0.34/en/pagination-low.wav"
+          "en": "gitpagedocs/docs/versions/0.0.34/en/audio/pagination-low.wav",
+          "pt": "gitpagedocs/docs/versions/0.0.34/en/audio/pagination-low.wav",
+          "es": "gitpagedocs/docs/versions/0.0.34/en/audio/pagination-low.wav"
         },
         "audioType": {
           "en": "wav",
@@ -2094,9 +2094,9 @@
       "fullscreenEnabled": true,
       "audio": {
         "pathAudio": {
-          "en": "gitpagedocs/docs/versions/0.0.34/en/pagination-high.wav",
-          "pt": "gitpagedocs/docs/versions/0.0.34/en/pagination-high.wav",
-          "es": "gitpagedocs/docs/versions/0.0.34/en/pagination-high.wav"
+          "en": "gitpagedocs/docs/versions/0.0.34/en/audio/pagination-high.wav",
+          "pt": "gitpagedocs/docs/versions/0.0.34/en/audio/pagination-high.wav",
+          "es": "gitpagedocs/docs/versions/0.0.34/en/audio/pagination-high.wav"
         },
         "audioType": {
           "en": "wav",
@@ -2133,9 +2133,9 @@
       "blockLink": true,
       "pdf": {
         "pathPdf": {
-          "pt": "gitpagedocs/docs/versions/0.0.34/en/gitpagedocs-project-guide.pdf",
-          "en": "gitpagedocs/docs/versions/0.0.34/en/gitpagedocs-project-guide.pdf",
-          "es": "gitpagedocs/docs/versions/0.0.34/en/gitpagedocs-project-guide.pdf"
+          "pt": "gitpagedocs/docs/versions/0.0.34/en/pdfs/gitpagedocs-project-guide.pdf",
+          "en": "gitpagedocs/docs/versions/0.0.34/en/pdfs/gitpagedocs-project-guide.pdf",
+          "es": "gitpagedocs/docs/versions/0.0.34/en/pdfs/gitpagedocs-project-guide.pdf"
         }
       }
     },
@@ -2151,9 +2151,9 @@
       "fullscreenEnabled": true,
       "pdf": {
         "pathPdf": {
-          "en": "gitpagedocs/docs/versions/0.0.34/en/pagination-reference.pdf",
-          "pt": "gitpagedocs/docs/versions/0.0.34/en/pagination-reference.pdf",
-          "es": "gitpagedocs/docs/versions/0.0.34/en/pagination-reference.pdf"
+          "en": "gitpagedocs/docs/versions/0.0.34/en/pdfs/pagination-reference.pdf",
+          "pt": "gitpagedocs/docs/versions/0.0.34/en/pdfs/pagination-reference.pdf",
+          "es": "gitpagedocs/docs/versions/0.0.34/en/pdfs/pagination-reference.pdf"
         }
       },
       "pagination": {
@@ -2200,9 +2200,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "en": "gitpagedocs/docs/versions/0.0.34/en/mermaid.mmd",
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/mermaid.mmd",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/mermaid.mmd"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/mmd/mermaid.mmd",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/mmd/mermaid.mmd",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/mmd/mermaid.mmd"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -2231,9 +2231,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "en": "gitpagedocs/docs/versions/0.0.34/en/mermaid-config.json",
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/mermaid-config.json",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/mermaid-config.json"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/mmd/mermaid-config.json",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/mmd/mermaid-config.json",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/mmd/mermaid-config.json"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -2262,9 +2262,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "en": "gitpagedocs/docs/versions/0.0.34/en/mermaid-config.js",
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/mermaid-config.js",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/mermaid-config.js"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/mmd/mermaid-config.js",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/mmd/mermaid-config.js",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/mmd/mermaid-config.js"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -2293,9 +2293,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "en": "gitpagedocs/docs/versions/0.0.34/en/mermaid-config.ts",
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/mermaid-config.ts",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/mermaid-config.ts"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/mmd/mermaid-config.ts",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/mmd/mermaid-config.ts",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/mmd/mermaid-config.ts"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -2326,9 +2326,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "en": "gitpagedocs/docs/versions/0.0.34/en/code-sum-java.xml",
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/code-sum-java.xml",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/code-sum-java.xml"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/code/code-sum-java.xml",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/code/code-sum-java.xml",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/code/code-sum-java.xml"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -2357,9 +2357,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "en": "gitpagedocs/docs/versions/0.0.34/en/code-sum-rust.json",
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/code-sum-rust.json",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/code-sum-rust.json"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/code/code-sum-rust.json",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/code/code-sum-rust.json",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/code/code-sum-rust.json"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -2388,9 +2388,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "en": "gitpagedocs/docs/versions/0.0.34/en/code-sum-python.json",
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/code-sum-python.json",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/code-sum-python.json"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/code/code-sum-python.json",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/code/code-sum-python.json",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/code/code-sum-python.json"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -2419,9 +2419,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "en": "gitpagedocs/docs/versions/0.0.34/en/code-sum-csharp.json",
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/code-sum-csharp.json",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/code-sum-csharp.json"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/code/code-sum-csharp.json",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/code/code-sum-csharp.json",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/code/code-sum-csharp.json"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -2450,9 +2450,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "en": "gitpagedocs/docs/versions/0.0.34/en/code-sum-cpp.json",
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/code-sum-cpp.json",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/code-sum-cpp.json"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/code/code-sum-cpp.json",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/code/code-sum-cpp.json",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/code/code-sum-cpp.json"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -2481,9 +2481,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "en": "gitpagedocs/docs/versions/0.0.34/en/code-sum-typescript.config.ts",
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/code-sum-typescript.config.ts",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/code-sum-typescript.config.ts"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/code/code-sum-typescript.config.ts",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/code/code-sum-typescript.config.ts",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/code/code-sum-typescript.config.ts"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -2512,9 +2512,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "en": "gitpagedocs/docs/versions/0.0.34/en/code-sum-javascript.config.js",
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/code-sum-javascript.config.js",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/code-sum-javascript.config.js"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/code/code-sum-javascript.config.js",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/code/code-sum-javascript.config.js",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/code/code-sum-javascript.config.js"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -2543,9 +2543,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "en": "gitpagedocs/docs/versions/0.0.34/en/code-sum-go.json",
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/code-sum-go.json",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/code-sum-go.json"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/code/code-sum-go.json",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/code/code-sum-go.json",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/code/code-sum-go.json"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -2574,9 +2574,9 @@
       "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
       "descriptionPosition": "center",
       "path": {
-        "en": "gitpagedocs/docs/versions/0.0.34/en/code-sum-c.json",
-        "pt": "gitpagedocs/docs/versions/0.0.34/pt/code-sum-c.json",
-        "es": "gitpagedocs/docs/versions/0.0.34/es/code-sum-c.json"
+        "en": "gitpagedocs/docs/versions/0.0.34/en/code/code-sum-c.json",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/code/code-sum-c.json",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/code/code-sum-c.json"
       },
       "fullscreenEnabled": true,
       "marginTop": "",
@@ -2687,150 +2687,150 @@
       "id": 1,
       "pt": {
         "title": "Primeiros passos",
-        "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/getting-started.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/getting-started.md"
       },
       "en": {
         "title": "Getting Started",
-        "pathClick": "gitpagedocs/docs/versions/0.0.34/en/getting-started.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/getting-started.md"
       },
       "es": {
         "title": "Primeros pasos",
-        "pathClick": "gitpagedocs/docs/versions/0.0.34/es/getting-started.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/getting-started.md"
       }
     },
     {
       "id": 2,
       "pt": {
         "title": "Visão geral do projeto",
-        "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/project-overview.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/project-overview.md"
       },
       "en": {
         "title": "Project overview",
-        "pathClick": "gitpagedocs/docs/versions/0.0.34/en/project-overview.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/project-overview.md"
       },
       "es": {
         "title": "Visión general del proyecto",
-        "pathClick": "gitpagedocs/docs/versions/0.0.34/es/project-overview.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/project-overview.md"
       }
     },
     {
       "id": 1000,
       "en": {
         "title": "Guides",
-        "pathClick": "gitpagedocs/docs/versions/0.0.34/en/guides.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/guides.md"
       },
       "pt": {
         "title": "Guias",
-        "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/guides.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/guides.md"
       },
       "es": {
         "title": "Guías",
-        "pathClick": "gitpagedocs/docs/versions/0.0.34/es/guides.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/guides.md"
       },
       "submenus": [
         {
           "id": 1001,
           "en": {
             "title": "Configure your site",
-            "pathClick": "gitpagedocs/docs/versions/0.0.34/en/configure-your-site.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/configure-your-site.md"
           },
           "pt": {
             "title": "Configure seu site",
-            "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/configure-your-site.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/configure-your-site.md"
           },
           "es": {
             "title": "Configura tu sitio",
-            "pathClick": "gitpagedocs/docs/versions/0.0.34/es/configure-your-site.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/configure-your-site.md"
           },
           "submenus": [
             {
               "id": 13,
               "pt": {
                 "title": "Configuração",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/configuration.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/configuration.md"
               },
               "en": {
                 "title": "Configuration",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/configuration.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/configuration.md"
               },
               "es": {
                 "title": "Configuración",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/configuration.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/configuration.md"
               }
             },
             {
               "id": 25,
               "pt": {
                 "title": "Receitas de configuração",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/configuration-recipes.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/configuration-recipes.md"
               },
               "en": {
                 "title": "Configuration recipes",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/configuration-recipes.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/configuration-recipes.md"
               },
               "es": {
                 "title": "Recetas de configuración",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/configuration-recipes.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/configuration-recipes.md"
               }
             },
             {
               "id": 16,
               "pt": {
                 "title": "Temas e layouts",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/themes.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/themes.md"
               },
               "en": {
                 "title": "Themes and layouts",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/themes.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/themes.md"
               },
               "es": {
                 "title": "Temas y diseños",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/themes.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/themes.md"
               }
             },
             {
               "id": 20,
               "pt": {
                 "title": "Navegação e submenus",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/navigation.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/navigation.md"
               },
               "en": {
                 "title": "Navigation and nested menus",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/navigation.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/navigation.md"
               },
               "es": {
                 "title": "Navegación y submenús",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/navigation.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/navigation.md"
               }
             },
             {
               "id": 43,
               "pt": {
                 "title": "Configure o guia do documento",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/route-guide.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/route-guide.md"
               },
               "en": {
                 "title": "Configure the document guide",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/route-guide.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/route-guide.md"
               },
               "es": {
                 "title": "Configura la guía del documento",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/route-guide.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/route-guide.md"
               }
             },
             {
               "id": 44,
               "pt": {
                 "title": "Telas estreitas e dobráveis",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/responsive-layout.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/responsive-layout.md"
               },
               "en": {
                 "title": "Narrow and foldable screens",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/responsive-layout.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/responsive-layout.md"
               },
               "es": {
                 "title": "Pantallas estrechas y plegables",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/responsive-layout.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/responsive-layout.md"
               }
             }
           ]
@@ -2839,150 +2839,150 @@
           "id": 1002,
           "en": {
             "title": "Read and explore",
-            "pathClick": "gitpagedocs/docs/versions/0.0.34/en/read-and-explore.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/read-and-explore.md"
           },
           "pt": {
             "title": "Leia e explore",
-            "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/read-and-explore.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/read-and-explore.md"
           },
           "es": {
             "title": "Lee y explora",
-            "pathClick": "gitpagedocs/docs/versions/0.0.34/es/read-and-explore.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/read-and-explore.md"
           },
           "submenus": [
             {
               "id": 22,
               "pt": {
                 "title": "Modo foco",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/focus-mode.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/focus-mode.md"
               },
               "en": {
                 "title": "Focus mode",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/focus-mode.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/focus-mode.md"
               },
               "es": {
                 "title": "Modo foco",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/focus-mode.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/focus-mode.md"
               }
             },
             {
               "id": 21,
               "pt": {
                 "title": "Acessibilidade e narração",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/accessibility.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/accessibility.md"
               },
               "en": {
                 "title": "Accessibility and narration",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/accessibility.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/accessibility.md"
               },
               "es": {
                 "title": "Accesibilidad y narración",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/accessibility.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/accessibility.md"
               }
             },
             {
               "id": 24,
               "pt": {
                 "title": "Documentos PDF",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/pdf.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/pdf.md"
               },
               "en": {
                 "title": "PDF documents",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/pdf.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/pdf.md"
               },
               "es": {
                 "title": "Documentos PDF",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/pdf.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/pdf.md"
               }
             },
             {
               "id": 45,
               "pt": {
                 "title": "Diagramas Mermaid",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/mermaid.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/mermaid.md"
               },
               "en": {
                 "title": "Mermaid diagrams",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/mermaid.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/mermaid.md"
               },
               "es": {
                 "title": "Diagramas Mermaid",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/mermaid.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/mermaid.md"
               }
             },
             {
               "id": 46,
               "pt": {
                 "title": "Contêiner de código",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/code.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/code.md"
               },
               "en": {
                 "title": "Code container",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/code.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/code.md"
               },
               "es": {
                 "title": "Contenedor de código",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/code.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/code.md"
               }
             },
             {
               "id": 30,
               "pt": {
                 "title": "Containers HTML",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/html-containers.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/html-containers.md"
               },
               "en": {
                 "title": "HTML containers",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/html-containers.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/html-containers.md"
               },
               "es": {
                 "title": "Contenedores HTML",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/html-containers.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/html-containers.md"
               }
             },
             {
               "id": 40,
               "pt": {
                 "title": "Blocos de conteúdo ordenados",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/content-blocks.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/content-blocks.md"
               },
               "en": {
                 "title": "Ordered content blocks",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/content-blocks.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/content-blocks.md"
               },
               "es": {
                 "title": "Bloques de contenido ordenados",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/content-blocks.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/content-blocks.md"
               }
             },
             {
               "id": 41,
               "pt": {
                 "title": "Containers paginados",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/container-pagination.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/container-pagination.md"
               },
               "en": {
                 "title": "Paginated containers",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/container-pagination.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/container-pagination.md"
               },
               "es": {
                 "title": "Contenedores paginados",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/container-pagination.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/container-pagination.md"
               }
             },
             {
               "id": 42,
               "pt": {
                 "title": "Marcadores de Markdown",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/markdown-markers.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/markdown-markers.md"
               },
               "en": {
                 "title": "Markdown markers",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/markdown-markers.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/markdown-markers.md"
               },
               "es": {
                 "title": "Marcadores de Markdown",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/markdown-markers.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/markdown-markers.md"
               }
             },
             {
@@ -3021,60 +3021,60 @@
           "id": 1003,
           "en": {
             "title": "Automate and integrate",
-            "pathClick": "gitpagedocs/docs/versions/0.0.34/en/automate-and-integrate.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/automate-and-integrate.md"
           },
           "pt": {
             "title": "Automatize e integre",
-            "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/automate-and-integrate.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/automate-and-integrate.md"
           },
           "es": {
             "title": "Automatiza e integra",
-            "pathClick": "gitpagedocs/docs/versions/0.0.34/es/automate-and-integrate.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/automate-and-integrate.md"
           },
           "submenus": [
             {
               "id": 18,
               "pt": {
                 "title": "Referência da CLI",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/cli.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/cli.md"
               },
               "en": {
                 "title": "CLI reference",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/cli.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/cli.md"
               },
               "es": {
                 "title": "Referencia de la CLI",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/cli.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/cli.md"
               }
             },
             {
               "id": 19,
               "pt": {
                 "title": "Servidor MCP",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/mcp.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/mcp.md"
               },
               "en": {
                 "title": "MCP server",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/mcp.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/mcp.md"
               },
               "es": {
                 "title": "Servidor MCP",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/mcp.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/mcp.md"
               }
             },
             {
               "id": 6,
               "pt": {
                 "title": "Rotas autorizadas",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/authorized-routes.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/authorized-routes.md"
               },
               "en": {
                 "title": "Authorized routes",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/authorized-routes.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/authorized-routes.md"
               },
               "es": {
                 "title": "Rutas autorizadas",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/authorized-routes.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/authorized-routes.md"
               }
             }
           ]
@@ -3085,90 +3085,90 @@
       "id": 1100,
       "en": {
         "title": "Operations and development",
-        "pathClick": "gitpagedocs/docs/versions/0.0.34/en/operations-and-development.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/operations-and-development.md"
       },
       "pt": {
         "title": "Operação e desenvolvimento",
-        "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/operations-and-development.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/operations-and-development.md"
       },
       "es": {
         "title": "Operación y desarrollo",
-        "pathClick": "gitpagedocs/docs/versions/0.0.34/es/operations-and-development.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/operations-and-development.md"
       },
       "submenus": [
         {
           "id": 1101,
           "en": {
             "title": "Ship and maintain",
-            "pathClick": "gitpagedocs/docs/versions/0.0.34/en/ship-and-maintain.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/ship-and-maintain.md"
           },
           "pt": {
             "title": "Publique e mantenha",
-            "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/ship-and-maintain.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/ship-and-maintain.md"
           },
           "es": {
             "title": "Publica y mantén",
-            "pathClick": "gitpagedocs/docs/versions/0.0.34/es/ship-and-maintain.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/ship-and-maintain.md"
           },
           "submenus": [
             {
               "id": 14,
               "pt": {
                 "title": "Publicação",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/deployment.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/deployment.md"
               },
               "en": {
                 "title": "Deployment",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/deployment.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/deployment.md"
               },
               "es": {
                 "title": "Publicación",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/deployment.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/deployment.md"
               }
             },
             {
               "id": 26,
               "pt": {
                 "title": "Migração e compatibilidade",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/migration.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/migration.md"
               },
               "en": {
                 "title": "Migration and compatibility",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/migration.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/migration.md"
               },
               "es": {
                 "title": "Migración y compatibilidad",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/migration.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/migration.md"
               }
             },
             {
               "id": 27,
               "pt": {
                 "title": "Solução de problemas",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/troubleshooting.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/troubleshooting.md"
               },
               "en": {
                 "title": "Troubleshooting",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/troubleshooting.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/troubleshooting.md"
               },
               "es": {
                 "title": "Solución de problemas",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/troubleshooting.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/troubleshooting.md"
               }
             },
             {
               "id": 17,
               "pt": {
                 "title": "Perguntas frequentes",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/faq.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/faq.md"
               },
               "en": {
                 "title": "FAQ",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/faq.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/faq.md"
               },
               "es": {
                 "title": "Preguntas frecuentes",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/faq.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/faq.md"
               }
             }
           ]
@@ -3177,60 +3177,60 @@
           "id": 1102,
           "en": {
             "title": "Develop the project",
-            "pathClick": "gitpagedocs/docs/versions/0.0.34/en/develop-the-project.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/develop-the-project.md"
           },
           "pt": {
             "title": "Desenvolva o projeto",
-            "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/develop-the-project.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/develop-the-project.md"
           },
           "es": {
             "title": "Desarrolla el proyecto",
-            "pathClick": "gitpagedocs/docs/versions/0.0.34/es/develop-the-project.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/develop-the-project.md"
           },
           "submenus": [
             {
               "id": 15,
               "pt": {
                 "title": "Arquitetura",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/architecture.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/architecture.md"
               },
               "en": {
                 "title": "Architecture",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/architecture.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/architecture.md"
               },
               "es": {
                 "title": "Arquitectura",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/architecture.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/architecture.md"
               }
             },
             {
               "id": 28,
               "pt": {
                 "title": "Contribuição e testes",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/contributing.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/contributing.md"
               },
               "en": {
                 "title": "Contributing and testing",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/contributing.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/contributing.md"
               },
               "es": {
                 "title": "Contribución y pruebas",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/contributing.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/contributing.md"
               }
             },
             {
               "id": 3,
               "pt": {
                 "title": "Funcionalidades",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/functionalities.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/functionalities.md"
               },
               "en": {
                 "title": "Functionalities",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/functionalities.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/functionalities.md"
               },
               "es": {
                 "title": "Funcionalidades",
-                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/functionalities.md"
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/functionalities.md"
               }
             }
           ]
@@ -3241,45 +3241,45 @@
       "id": 1200,
       "en": {
         "title": "Git and GitHub",
-        "pathClick": "gitpagedocs/docs/versions/0.0.34/en/git-and-github.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/git-and-github.md"
       },
       "pt": {
         "title": "Git e GitHub",
-        "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/git-and-github.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/git-and-github.md"
       },
       "es": {
         "title": "Git y GitHub",
-        "pathClick": "gitpagedocs/docs/versions/0.0.34/es/git-and-github.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/git-and-github.md"
       },
       "submenus": [
         {
           "id": 5,
           "pt": {
             "title": "Introdução ao Git",
-            "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/git-introduction.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/git-introduction.md"
           },
           "en": {
             "title": "Introduction to Git",
-            "pathClick": "gitpagedocs/docs/versions/0.0.34/en/git-introduction.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/git-introduction.md"
           },
           "es": {
             "title": "Introducción a Git",
-            "pathClick": "gitpagedocs/docs/versions/0.0.34/es/git-introduction.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/git-introduction.md"
           }
         },
         {
           "id": 4,
           "pt": {
             "title": "GitHub Issues e Projects",
-            "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/github-issues-projects.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/github-issues-projects.md"
           },
           "en": {
             "title": "GitHub issues and projects",
-            "pathClick": "gitpagedocs/docs/versions/0.0.34/en/github-issues-projects.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/github-issues-projects.md"
           },
           "es": {
             "title": "GitHub issues y projects",
-            "pathClick": "gitpagedocs/docs/versions/0.0.34/es/github-issues-projects.md"
+            "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/github-issues-projects.md"
           }
         }
       ]
@@ -3307,15 +3307,15 @@
       "id": 29,
       "en": {
         "title": "DOOM: HTML example",
-        "pathClick": "gitpagedocs/docs/versions/0.0.34/en/doom.html"
+        "pathClick": "gitpagedocs/docs/versions/0.0.34/en/html/doom.html"
       },
       "pt": {
         "title": "DOOM: exemplo HTML",
-        "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/doom.html"
+        "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/html/doom.html"
       },
       "es": {
         "title": "DOOM: ejemplo HTML",
-        "pathClick": "gitpagedocs/docs/versions/0.0.34/es/doom.html"
+        "pathClick": "gitpagedocs/docs/versions/0.0.34/es/html/doom.html"
       }
     }
   ],

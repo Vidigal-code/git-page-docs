@@ -354,7 +354,7 @@ describe("writeVersionDocs guards", () => {
     await expect(
       writeVersionDocs({ cwd, versionId: "v1", pagesByLang: { en: [{ slug: "a", title: "A", body: "x" }] } }),
     ).rejects.toThrow("Version config not found at gitpagedocs/docs/versions/v1/config.json");
-    expect(existsSync(path.join(cwd, "gitpagedocs", "docs", "versions", "v1", "pt", "a.md"))).toBe(true);
+    expect(existsSync(path.join(cwd, "gitpagedocs", "docs", "versions", "v1", "pt", "md", "a.md"))).toBe(true);
   });
 });
 

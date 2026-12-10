@@ -1,3 +1,4 @@
+import { versionDocPath } from "../contracts/doc-folders.mjs";
 import { SUPPORTED_LANGUAGES } from "../contracts/languages.mjs";
 import { DEFAULT_MARKDOWN_GUIDE_TAGS } from "./markdown-guide.mjs";
 
@@ -21,8 +22,8 @@ export const PAGINATED_PAGE = {
 export const PAGINATION_ASSETS = ["pagination-low.wav", "pagination-high.wav", "pagination-reference.pdf"];
 const VIDEO_EXAMPLE_ROOT = "https://developer.mozilla.org/shared-assets/videos";
 
-function localizedPath(base, name) {
-  return Object.fromEntries(SUPPORTED_LANGUAGES.map(language => [language, `${base}/${language}/${name}`]));
+function localizedPath(versionId, kind, name) {
+  return Object.fromEntries(SUPPORTED_LANGUAGES.map(language => [language, versionDocPath(versionId, language, kind, name)]));
 }
 
 function sharedPath(path) {
@@ -37,11 +38,10 @@ function frame(id, title) {
 }
 
 export function buildPaginatedRoutes(versionId) {
-  const base = `gitpagedocs/docs/versions/${versionId}`;
   return {
     routesMd: [{
       ...frame(51, { en: "Paginated Markdown", pt: "Markdown paginado", es: "Markdown paginado" }),
-      path: localizedPath(base, "pagination-first.md"),
+      path: localizedPath(versionId, "md", "pagination-first.md"),
       routeGuideBrand: true,
       routeGuideTags: [...DEFAULT_MARKDOWN_GUIDE_TAGS],
       markdownMarkers: { items: [{
@@ -56,20 +56,20 @@ export function buildPaginatedRoutes(versionId) {
       ] },
     }],
     routesHtml: [
-      { ...frame(52, { en: "HTML: first file", pt: "HTML: primeiro arquivo", es: "HTML: primer archivo" }), path: localizedPath(base, "pagination-first.html"), pagination: { items: [{ routeId: 52 }, { routeId: 62 }] } },
-      { ...frame(62, { en: "HTML: second file", pt: "HTML: segundo arquivo", es: "HTML: segundo archivo" }), path: localizedPath(base, "pagination-second.html") },
+      { ...frame(52, { en: "HTML: first file", pt: "HTML: primeiro arquivo", es: "HTML: primer archivo" }), path: localizedPath(versionId, "html", "pagination-first.html"), pagination: { items: [{ routeId: 52 }, { routeId: 62 }] } },
+      { ...frame(62, { en: "HTML: second file", pt: "HTML: segundo arquivo", es: "HTML: segundo archivo" }), path: localizedPath(versionId, "html", "pagination-second.html") },
     ],
     routesVideo: [
       { ...frame(53, { en: "Flower video: MP4", pt: "Vídeo de flores: MP4", es: "Vídeo de flores: MP4" }), video: { pathVideo: sharedPath(`${VIDEO_EXAMPLE_ROOT}/flower.mp4`), videoType: sharedPath("mp4") }, pagination: { items: [{ routeId: 53 }, { routeId: 63 }] } },
       { ...frame(63, { en: "Flower video: WebM", pt: "Vídeo de flores: WebM", es: "Vídeo de flores: WebM" }), video: { pathVideo: sharedPath(`${VIDEO_EXAMPLE_ROOT}/flower.webm`), videoType: sharedPath("webm") } },
     ],
     routesAudio: [
-      { ...frame(54, { en: "Low tone", pt: "Tom grave", es: "Tono grave" }), audio: { pathAudio: sharedPath(`${base}/en/pagination-low.wav`), audioType: sharedPath("wav") }, pagination: { items: [{ routeId: 54 }, { routeId: 64 }] } },
-      { ...frame(64, { en: "High tone", pt: "Tom agudo", es: "Tono agudo" }), audio: { pathAudio: sharedPath(`${base}/en/pagination-high.wav`), audioType: sharedPath("wav") } },
+      { ...frame(54, { en: "Low tone", pt: "Tom grave", es: "Tono grave" }), audio: { pathAudio: sharedPath(versionDocPath(versionId, "en", "audio", "pagination-low.wav")), audioType: sharedPath("wav") }, pagination: { items: [{ routeId: 54 }, { routeId: 64 }] } },
+      { ...frame(64, { en: "High tone", pt: "Tom agudo", es: "Tono agudo" }), audio: { pathAudio: sharedPath(versionDocPath(versionId, "en", "audio", "pagination-high.wav")), audioType: sharedPath("wav") } },
     ],
     routesPdf: [{
       ...frame(55, { en: "Pagination quick reference", pt: "Referência rápida de paginação", es: "Referencia rápida de paginación" }),
-      pdf: { pathPdf: sharedPath(`${base}/en/pagination-reference.pdf`) },
+      pdf: { pathPdf: sharedPath(versionDocPath(versionId, "en", "pdf", "pagination-reference.pdf")) },
       pagination: { items: [
         { routeId: 23, title: { en: "Project guide", pt: "Guia do projeto", es: "Guía del proyecto" } },
         { routeId: 55, description: { en: "A second PDF in the same container.", pt: "Um segundo PDF no mesmo container.", es: "Un segundo PDF en el mismo contenedor." } },

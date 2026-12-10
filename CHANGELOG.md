@@ -3,6 +3,14 @@
 All notable changes to Git Page Docs are documented here. Versions follow semver and count from the
 0.0.1 baseline below.
 
+## 0.0.49 - 2026-12-10 - A code studio to write an example from nothing and the files of a version kept in one folder per kind
+
+- Viewer: the public viewer has a new page, `/code-studio`, beside `/introduction-guide`. The user chooses one of the nine languages, writes the program, its input and its expected output, and adds the steps of the debugger (line, variables, call stack, what was printed and a note). The code container beside the form shows the result while it is written, with the play button, the debugger and, for JavaScript, a real run in the browser. A step whose line is not a number is told as a problem instead of being dropped.
+- Viewer: the studio downloads the configuration (`code-<language>.json`, the program included) and the program alone, and shows the route and the menu entry to add to the configuration of a version.
+- Code container: the run button and the play button are icon buttons like the others of the toolbar, in the colors of the layout, instead of a filled button of their own.
+- Generated documentation: inside the folder of each language, the files of a version are kept apart by kind: `md/`, `html/`, `mmd/`, `code/`, `pdfs/` and `audio/`. The routes and menus of the generated configuration point to the new places, and the pages written with AI go to `md/`. The viewer reads the path written in each route, so a version kept in one folder per language still opens.
+- Generated documentation: the "Code container" guide page describes the studio, and the folder contract lists the new folders, in English, Portuguese and Spanish.
+
 ## 0.0.48 - 2026-12-10 - A play button for every program, an example the reader can rewrite and a guided command line in one pattern
 
 - Code container: a program that cannot be run in the page (a language without a run service) gets a play button beside Edit. It takes the steps straight to the last one, past every breakpoint, so the reader sees how the program ends: the last line, the final output and the final variables. Where the program can be run, the same place holds the Run button. A program without steps, or one the reader changed, has that button turned off, and a changed one tells that it needs a run service.
