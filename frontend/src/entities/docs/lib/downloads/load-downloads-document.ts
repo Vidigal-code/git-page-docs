@@ -16,7 +16,7 @@ export type DownloadsTextReader = (path: string) => Promise<string | null>;
 export type DownloadUrlResolver = (path: string) => string;
 
 function baseName(path: string): string {
-  return path.split(/[?#]/)[0].split("/").findLast(Boolean) ?? "";
+  return path.split(/[?#]/)[0].split("/").filter(Boolean).at(-1) ?? "";
 }
 
 /**
