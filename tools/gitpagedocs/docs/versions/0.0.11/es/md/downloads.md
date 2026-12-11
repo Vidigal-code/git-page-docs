@@ -2,7 +2,7 @@
 
 Descargas es un tipo de contenido propio, junto a Markdown, HTML, código fuente, video, audio, PDF, Mermaid y código. Una ruta de descargas muestra un título, una descripción y una tarjeta para cada archivo: qué es el archivo, su nombre, su tamaño y un botón que lo guarda. Una ruta puede listar un archivo o varios.
 
-El archivo puede tener cualquier formato: `.txt`, `.zip`, `.rar`, `.png`, `.pdf`, `.csv`, un instalador, todo lo que un navegador puede guardar. El contenedor sigue el layout activo y el modo claro u oscuro. En una página ancha las tarjetas quedan lado a lado; en una pantalla pequeña o en el móvil quedan una debajo de la otra, centradas, cada una con un botón del ancho de la tarjeta.
+El archivo puede tener cualquier formato: `.txt`, `.zip`, `.rar`, `.png`, `.pdf`, `.csv`, un instalador, todo lo que un navegador puede guardar. El contenedor sigue el layout activo y el modo claro u oscuro. En una página ancha las tarjetas quedan lado a lado, y las tarjetas de una fila incompleta crecen para llenarla: tres archivos quedan dos arriba y uno abajo, del ancho de los dos. En una pantalla pequeña o en el móvil quedan una debajo de la otra, centradas, cada una con un botón del ancho de la tarjeta, cuatro por página.
 
 ## Rutas
 
@@ -50,7 +50,8 @@ El `path` de una ruta apunta a una configuración: `.json`, `.xml`, `.config.js`
 | Clave | Qué hace |
 | --- | --- |
 | `title`, `description` | Texto encima de las tarjetas, usado cuando la ruta no define el suyo |
-| `columns` | Máximo de tarjetas en una fila en pantalla ancha, de 1 a 4 (por defecto 2) |
+| `columns` | Máximo de tarjetas en una fila en pantalla ancha, de 1 a 4. Cuando falta, el número de archivos decide: 2 para 2 a 4 archivos, 3 para 5 a 9, 4 a partir de ahí |
+| `pageSize` | Máximo de tarjetas mostradas a la vez en pantalla estrecha (por defecto 4); las demás quedan en las páginas siguientes, con botones para cambiar de página |
 | `button` | El botón de todos los archivos; cada archivo cambia lo que necesita |
 | `items` | Los archivos, en el orden en que aparecen (hasta 100) |
 
@@ -120,6 +121,6 @@ export default config;
 
 El botón obtiene el archivo y lo entrega al navegador con su nombre, de modo que un texto o una imagen se guarda en lugar de abrirse. Cuando el archivo está en otro sitio que no lo permite, se abre en una pestaña nueva y el contenedor lo avisa.
 
-Los textos del contenedor (`downloadsDownload`, `downloadsDownloading`, `downloadsFailed`, `downloadsEmpty`, `downloadsIssues`) están en el menú de idiomas, como todos los demás textos del sitio.
+Los textos del contenedor (`downloadsDownload`, `downloadsDownloading`, `downloadsFailed`, `downloadsEmpty`, `downloadsIssues`, `downloadsPages`, `downloadsPage`, `downloadsPreviousPage`, `downloadsNextPage`) están en el menú de idiomas, como todos los demás textos del sitio.
 
 > Versión: 0.0.11

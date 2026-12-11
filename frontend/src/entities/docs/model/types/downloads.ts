@@ -37,6 +37,8 @@ export interface DownloadsDocument {
   description?: string;
   /** Most cards in one row on a wide screen; a narrow screen always shows one. */
   columns: number;
+  /** Most cards shown at once on a narrow screen; the others are on the next pages. */
+  pageSize: number;
   items: DownloadItem[];
   /** Problems found while reading the configuration; shown to the reader instead of being dropped. */
   issues: string[];

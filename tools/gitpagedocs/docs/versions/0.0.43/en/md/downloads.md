@@ -2,7 +2,7 @@
 
 Downloads is a content type of its own, beside Markdown, HTML, source code, video, audio, PDF, Mermaid and code. A downloads route shows a title, a description and one card for each file: what the file is, its name, its size and a button that saves it. A route may list one file or many.
 
-A file can have any format: `.txt`, `.zip`, `.rar`, `.png`, `.pdf`, `.csv`, an installer, anything a browser can save. The container follows the active layout and its light or dark mode. On a wide page the cards sit side by side; on a narrow screen or a phone they stand one under the other, centered, each with a button as wide as the card.
+A file can have any format: `.txt`, `.zip`, `.rar`, `.png`, `.pdf`, `.csv`, an installer, anything a browser can save. The container follows the active layout and its light or dark mode. On a wide page the cards sit side by side, and the cards of a row that is not full grow to fill it: three files are two above and one below, as wide as both. On a narrow screen or a phone they stand one under the other, centered, each with a button as wide as the card, four to a page.
 
 ## Routes
 
@@ -50,7 +50,8 @@ The `path` of a route names a configuration: `.json`, `.xml`, `.config.js` or `.
 | Key | What it does |
 | --- | --- |
 | `title`, `description` | Text above the cards, used when the route does not set its own |
-| `columns` | Most cards in one row on a wide screen, from 1 to 4 (default 2) |
+| `columns` | Most cards in one row on a wide screen, from 1 to 4. When absent, the number of files decides: 2 for 2 to 4 files, 3 for 5 to 9, 4 beyond |
+| `pageSize` | Most cards shown at once on a narrow screen (default 4); the others are on the next pages, with buttons to move between them |
 | `button` | The button of every file; each file changes what it needs |
 | `items` | The files, in the order they are shown (up to 100) |
 
@@ -120,6 +121,6 @@ export default config;
 
 The button fetches the file and hands it to the browser with its name, so a text or a picture is saved instead of being opened. When the file is on another site that does not allow this, it is opened in a new tab and the container says so.
 
-The texts of the container (`downloadsDownload`, `downloadsDownloading`, `downloadsFailed`, `downloadsEmpty`, `downloadsIssues`) are in the language menu, like every other text of the site.
+The texts of the container (`downloadsDownload`, `downloadsDownloading`, `downloadsFailed`, `downloadsEmpty`, `downloadsIssues`, `downloadsPages`, `downloadsPage`, `downloadsPreviousPage`, `downloadsNextPage`) are in the language menu, like every other text of the site.
 
 > Version: 0.0.43

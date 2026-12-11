@@ -3,6 +3,13 @@
 All notable changes to Git Page Docs are documented here. Versions follow semver and count from the
 0.0.1 baseline below.
 
+## 0.0.52 - 2026-12-11 - Downloads that adapt to the number of files and a content on its own in the middle of the screen
+
+- Viewer: a content opened on its own (`?only=<type>`) stands in the middle of the screen, across and down, for every container: Markdown, source viewer, HTML, video, audio, PDF, Mermaid, code and downloads. A content taller than the screen starts at the top, so its beginning is never cut.
+- Downloads container: the cards of a row that is not full grow to fill it. Three files are two above and one below, as wide as both; two stand side by side; one takes the whole width.
+- Downloads container: without `columns`, the number of files decides how many cards a row has: 2 for 2 to 4 files, 3 for 5 to 9 and 4 beyond. `columns` still sets it by hand.
+- Downloads container: on a narrow screen the files are shown one page at a time, four to a page, with buttons to move between the pages; four files or fewer show no pages. `pageSize` in the configuration changes how many a page holds. The texts of the pages are in the language menu (`downloadsPages`, `downloadsPage`, `downloadsPreviousPage`, `downloadsNextPage`).
+
 ## 0.0.51 - 2026-12-10 - A downloads container: files of any format with a title, a description and a configurable button
 
 - Viewer: downloads is a content type of its own. A `routesDownloads` route shows a title, a description and one card for each file: what the file is, its name, its size and a button that saves it. A route lists one file or many, of any format (`.txt`, `.zip`, `.rar`, `.png`, an installer). `menusHeaderDownloads` puts the route in the menu, `downloads` takes its place in `hierarchyPage` and `hierarchyMenu`, and `?only=downloads` opens the container on its own.

@@ -28,13 +28,17 @@
   margin-block: 1rem 0.25rem;
 }
 
-/* As many columns as the author asked for, while every card keeps its smallest width. */
+/*
+ * As many cards in a row as the columns ask for, while every card keeps its
+ * smallest width. The cards of a row that is not full grow to fill it: three
+ * files in two columns are two above and one below, as wide as both.
+ */
 .list {
-  display: grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(max(var(--downloads-card-min), calc((100% - (var(--downloads-columns) - 1) * var(--downloads-gap)) / var(--downloads-columns))), 1fr)
-  );
+  /* Width of one column; half a pixel less, so rounding never drops a card to the next row. */
+  --downloads-column: calc((100% - (var(--downloads-columns) - 1) * var(--downloads-gap)) / var(--downloads-columns) - 0.5px);
+
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--downloads-gap);
   margin: 0;
   padding: 0;
@@ -43,6 +47,8 @@
 
 /* Every card of a row has the same height, with its button on the same line. */
 .item {
+  flex: 1 1 max(var(--downloads-card-min), var(--downloads-column));
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -141,6 +147,46 @@
   display: none;
 }
 
+.pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.pageButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--downloads-button-size);
+  height: var(--downloads-button-size);
+  padding: 0;
+  border: 1px solid var(--card-border);
+  border-radius: 0.5rem;
+  background: var(--background);
+  color: var(--text);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.pageButton:hover:not(:disabled),
+.pageButton:focus-visible {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.pageButton:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.pageStatus {
+  min-width: 6rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
 .empty {
   color: var(--text-secondary);
   text-align: center;
@@ -164,8 +210,8 @@
 
 /* A narrow container: one card under the other, each as wide as the container, with a full-width button. */
 @container (max-width: 34rem) {
-  .list {
-    grid-template-columns: minmax(0, 1fr);
+  .item {
+    flex-basis: 100%;
   }
 
   .button {

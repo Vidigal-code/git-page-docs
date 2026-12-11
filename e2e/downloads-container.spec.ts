@@ -120,3 +120,57 @@ test("the container opens on its own", async ({ page }) => {
   await expect(container).toBeVisible();
   await expect(page.getByTestId("download-button")).toHaveCount(FILE_NAMES.length);
 });
+
+/** Shows `count` cards in `columns` columns, by removing or repeating the cards of the example. */
+async function showCards(container: Locator, count: number, columns: number) {
+  await container.getByRole("list").evaluate((list, { count, columns }) => {
+    const cards = [...list.children];
+    for (const card of cards.slice(count)) card.remove();
+    for (let index = cards.length; index < count; index += 1) list.append(cards[index % cards.length].cloneNode(true));
+    (list as HTMLElement).style.setProperty("--downloads-columns", String(columns));
+  }, { count, columns });
+  return boxesOf(container.getByTestId("download-item"));
+}
+
+test("two files stand side by side and three are two above and one below, as wide as both", async ({ page }) => {
+  await page.setViewportSize({ width: WIDE_WIDTH, height: 800 });
+  const container = await openDownloads(page, ROUTES[".json"]);
+
+  const three = await showCards(container, 3, 2);
+  expect(Math.abs(three[0].y - three[1].y)).toBeLessThanOrEqual(PIXEL);
+  expect(Math.abs(three[0].width - three[1].width)).toBeLessThanOrEqual(PIXEL);
+  expect(three[2].y).toBeGreaterThan(three[0].y + three[0].height - PIXEL);
+  expect(Math.abs(three[2].x - three[0].x)).toBeLessThanOrEqual(PIXEL);
+  expect(Math.abs(three[2].x + three[2].width - (three[1].x + three[1].width))).toBeLessThanOrEqual(PIXEL);
+
+  const two = await showCards(container, 2, 2);
+  expect(Math.abs(two[0].y - two[1].y)).toBeLessThanOrEqual(PIXEL);
+  expect(Math.abs(two[0].width - two[1].width)).toBeLessThanOrEqual(PIXEL);
+  expect(Math.abs(two[0].height - two[1].height)).toBeLessThanOrEqual(PIXEL);
+});
+
+test("nine files are three rows of three, and one file takes the whole width", async ({ page }) => {
+  await page.setViewportSize({ width: WIDE_WIDTH, height: 800 });
+  const container = await openDownloads(page, ROUTES[".json"]);
+  const list = (await boxesOf(container.getByRole("list")))[0];
+
+  const nine = await showCards(container, 9, 3);
+  for (const row of [0, 3, 6]) {
+    expect(Math.abs(nine[row].y - nine[row + 2].y), `row of card ${row}`).toBeLessThanOrEqual(PIXEL);
+    expect(Math.abs(nine[row].width - nine[row + 2].width)).toBeLessThanOrEqual(PIXEL);
+    expect(Math.abs(nine[row].x - nine[0].x)).toBeLessThanOrEqual(PIXEL);
+  }
+  expect(nine[3].y).toBeGreaterThan(nine[0].y + nine[0].height - PIXEL);
+  expect(nine[6].y).toBeGreaterThan(nine[3].y + nine[3].height - PIXEL);
+
+  const one = await showCards(container, 1, 1);
+  expect(Math.abs(one[0].width - list.width)).toBeLessThanOrEqual(PIXEL);
+});
+
+test("four files need no pages, on any screen", async ({ page }) => {
+  await page.setViewportSize({ width: NARROW_WIDTH, height: 740 });
+  const container = await openDownloads(page, ROUTES[".json"]);
+
+  await expect(container.getByTestId("download-item")).toHaveCount(FILE_NAMES.length);
+  await expect(container.getByTestId("downloads-pages")).toHaveCount(0);
+});

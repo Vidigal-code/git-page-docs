@@ -619,8 +619,15 @@
   color: var(--primary);
 }
 
-/* One content on its own: the whole viewport, with nothing of the documentation around it. */
+/*
+ * One content on its own: the whole viewport, with nothing of the documentation
+ * around it. A content shorter than the viewport stands in its middle; a taller
+ * one starts at the top, so its beginning is never cut.
+ */
 .standaloneView {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: safe center;
   min-height: 100vh;
   min-height: 100dvh;
   padding: 16px;

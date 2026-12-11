@@ -1,7 +1,7 @@
 import type { DownloadItem, DownloadsDocument } from "../../model/types/downloads";
 import { ConfigModuleError, parseConfigModule, parseConfigXml } from "../mermaid/parse-config-module";
 import { downloadsConfigFromXml } from "./downloads-config-xml";
-import { DEFAULT_DOWNLOAD_COLUMNS, parseDownloadsConfig, type ParsedDownloadItem } from "./parse-downloads-config";
+import { DEFAULT_DOWNLOAD_PAGE_SIZE, parseDownloadsConfig, resolveDownloadColumns, type ParsedDownloadItem } from "./parse-downloads-config";
 
 /** A downloads route points to a configuration: `.json`, `.xml`, `.config.js`, `.config.mjs` or `.config.ts`. */
 const CONFIG_FILE = /\.(?:json|xml|config\.(?:js|mjs|ts))$/i;
@@ -15,8 +15,9 @@ export type DownloadsTextReader = (path: string) => Promise<string | null>;
 /** The address a repository path or a web address is fetched from; empty when it is not one the viewer may open. */
 export type DownloadUrlResolver = (path: string) => string;
 
+/** Last part of a path or an address that is not empty, without its query. */
 function baseName(path: string): string {
-  return path.split(/[?#]/)[0].split("/").filter(Boolean).at(-1) ?? "";
+  return path.split(/[?#]/)[0].split("/").reduce((last, segment) => segment || last, "");
 }
 
 /**
@@ -64,7 +65,7 @@ function itemOf(parsed: ParsedDownloadItem, name: string, context: ItemContext):
 }
 
 function failed(issue: string): DownloadsDocument {
-  return { columns: DEFAULT_DOWNLOAD_COLUMNS, items: [], issues: [issue] };
+  return { columns: resolveDownloadColumns(0), pageSize: DEFAULT_DOWNLOAD_PAGE_SIZE, items: [], issues: [issue] };
 }
 
 /** Loads a downloads route: a configuration that names the files, what is said about each and how its button looks. */
@@ -84,7 +85,8 @@ export async function loadDownloadsDocument(path: string, readText: DownloadsTex
   const issues = [...config.issues];
   const context: ItemContext = { configPath: path, resolveUrl, issues };
   const items = config.items.flatMap((item, index) => itemOf(item, `items[${index}]`, context) ?? []);
-  const document: DownloadsDocument = { columns: config.columns, items, issues: issues.map((issue) => `${configName}: ${issue}`) };
+  const columns = config.columns ?? resolveDownloadColumns(items.length);
+  const document: DownloadsDocument = { columns, pageSize: config.pageSize, items, issues: issues.map((issue) => `${configName}: ${issue}`) };
   if (config.title) document.title = config.title;
   if (config.description) document.description = config.description;
   return document;

@@ -48,6 +48,7 @@ export function downloadsConfigFromXml(root: XmlElement): Record<string, unknown
   return withDefined({
     ...textsOf(root, ROOT_TEXT_KEYS),
     columns: numberOf(valueOf(root, "columns")),
+    pageSize: numberOf(valueOf(root, "pageSize")),
     button: buttonOf(child(root, "button")),
     items: root.children.filter((candidate) => candidate.name === "item").map(itemOf),
   });

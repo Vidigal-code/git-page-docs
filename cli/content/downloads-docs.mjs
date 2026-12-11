@@ -82,7 +82,7 @@ export const DOWNLOADS_DOCS = {
 
 Downloads is a content type of its own, beside Markdown, HTML, source code, video, audio, PDF, Mermaid and code. A downloads route shows a title, a description and one card for each file: what the file is, its name, its size and a button that saves it. A route may list one file or many.
 
-A file can have any format: \`.txt\`, \`.zip\`, \`.rar\`, \`.png\`, \`.pdf\`, \`.csv\`, an installer, anything a browser can save. The container follows the active layout and its light or dark mode. On a wide page the cards sit side by side; on a narrow screen or a phone they stand one under the other, centered, each with a button as wide as the card.
+A file can have any format: \`.txt\`, \`.zip\`, \`.rar\`, \`.png\`, \`.pdf\`, \`.csv\`, an installer, anything a browser can save. The container follows the active layout and its light or dark mode. On a wide page the cards sit side by side, and the cards of a row that is not full grow to fill it: three files are two above and one below, as wide as both. On a narrow screen or a phone they stand one under the other, centered, each with a button as wide as the card, four to a page.
 
 ## Routes
 
@@ -101,7 +101,8 @@ ${JSON_EXAMPLE}
 | Key | What it does |
 | --- | --- |
 | \`title\`, \`description\` | Text above the cards, used when the route does not set its own |
-| \`columns\` | Most cards in one row on a wide screen, from 1 to 4 (default 2) |
+| \`columns\` | Most cards in one row on a wide screen, from 1 to 4. When absent, the number of files decides: 2 for 2 to 4 files, 3 for 5 to 9, 4 beyond |
+| \`pageSize\` | Most cards shown at once on a narrow screen (default 4); the others are on the next pages, with buttons to move between them |
 | \`button\` | The button of every file; each file changes what it needs |
 | \`items\` | The files, in the order they are shown (up to 100) |
 
@@ -145,13 +146,13 @@ ${MODULE_EXAMPLE}
 
 The button fetches the file and hands it to the browser with its name, so a text or a picture is saved instead of being opened. When the file is on another site that does not allow this, it is opened in a new tab and the container says so.
 
-The texts of the container (\`downloadsDownload\`, \`downloadsDownloading\`, \`downloadsFailed\`, \`downloadsEmpty\`, \`downloadsIssues\`) are in the language menu, like every other text of the site.
+The texts of the container (\`downloadsDownload\`, \`downloadsDownloading\`, \`downloadsFailed\`, \`downloadsEmpty\`, \`downloadsIssues\`, \`downloadsPages\`, \`downloadsPage\`, \`downloadsPreviousPage\`, \`downloadsNextPage\`) are in the language menu, like every other text of the site.
 `,
   pt: `# Contêiner de downloads
 
 Downloads é um tipo de conteúdo próprio, ao lado de Markdown, HTML, código-fonte, vídeo, áudio, PDF, Mermaid e código. Uma rota de downloads mostra um título, uma descrição e um cartão para cada arquivo: o que é o arquivo, o nome, o tamanho e um botão que o salva. Uma rota pode listar um arquivo ou vários.
 
-O arquivo pode ter qualquer formato: \`.txt\`, \`.zip\`, \`.rar\`, \`.png\`, \`.pdf\`, \`.csv\`, um instalador, tudo o que um navegador consegue salvar. O contêiner segue o layout ativo e o modo claro ou escuro. Em uma página larga os cartões ficam lado a lado; em uma tela menor ou no celular ficam um embaixo do outro, centralizados, cada um com um botão da largura do cartão.
+O arquivo pode ter qualquer formato: \`.txt\`, \`.zip\`, \`.rar\`, \`.png\`, \`.pdf\`, \`.csv\`, um instalador, tudo o que um navegador consegue salvar. O contêiner segue o layout ativo e o modo claro ou escuro. Em uma página larga os cartões ficam lado a lado, e os cartões de uma linha incompleta crescem para preenchê-la: três arquivos ficam dois em cima e um embaixo, da largura dos dois. Em uma tela menor ou no celular ficam um embaixo do outro, centralizados, cada um com um botão da largura do cartão, quatro por página.
 
 ## Rotas
 
@@ -170,7 +171,8 @@ ${JSON_EXAMPLE}
 | Chave | O que faz |
 | --- | --- |
 | \`title\`, \`description\` | Texto acima dos cartões, usado quando a rota não define o seu |
-| \`columns\` | Máximo de cartões em uma linha em tela larga, de 1 a 4 (padrão 2) |
+| \`columns\` | Máximo de cartões em uma linha em tela larga, de 1 a 4. Quando ausente, o número de arquivos decide: 2 para 2 a 4 arquivos, 3 para 5 a 9, 4 acima disso |
+| \`pageSize\` | Máximo de cartões mostrados de uma vez em tela estreita (padrão 4); os outros ficam nas páginas seguintes, com botões para trocar de página |
 | \`button\` | O botão de todos os arquivos; cada arquivo muda o que precisa |
 | \`items\` | Os arquivos, na ordem em que aparecem (até 100) |
 
@@ -214,13 +216,13 @@ ${MODULE_EXAMPLE}
 
 O botão busca o arquivo e o entrega ao navegador com o seu nome, de modo que um texto ou uma imagem é salvo em vez de ser aberto. Quando o arquivo está em outro site que não permite isso, ele é aberto em uma nova aba e o contêiner avisa.
 
-Os textos do contêiner (\`downloadsDownload\`, \`downloadsDownloading\`, \`downloadsFailed\`, \`downloadsEmpty\`, \`downloadsIssues\`) ficam no menu de idiomas, como todos os outros textos do site.
+Os textos do contêiner (\`downloadsDownload\`, \`downloadsDownloading\`, \`downloadsFailed\`, \`downloadsEmpty\`, \`downloadsIssues\`, \`downloadsPages\`, \`downloadsPage\`, \`downloadsPreviousPage\`, \`downloadsNextPage\`) ficam no menu de idiomas, como todos os outros textos do site.
 `,
   es: `# Contenedor de descargas
 
 Descargas es un tipo de contenido propio, junto a Markdown, HTML, código fuente, video, audio, PDF, Mermaid y código. Una ruta de descargas muestra un título, una descripción y una tarjeta para cada archivo: qué es el archivo, su nombre, su tamaño y un botón que lo guarda. Una ruta puede listar un archivo o varios.
 
-El archivo puede tener cualquier formato: \`.txt\`, \`.zip\`, \`.rar\`, \`.png\`, \`.pdf\`, \`.csv\`, un instalador, todo lo que un navegador puede guardar. El contenedor sigue el layout activo y el modo claro u oscuro. En una página ancha las tarjetas quedan lado a lado; en una pantalla pequeña o en el móvil quedan una debajo de la otra, centradas, cada una con un botón del ancho de la tarjeta.
+El archivo puede tener cualquier formato: \`.txt\`, \`.zip\`, \`.rar\`, \`.png\`, \`.pdf\`, \`.csv\`, un instalador, todo lo que un navegador puede guardar. El contenedor sigue el layout activo y el modo claro u oscuro. En una página ancha las tarjetas quedan lado a lado, y las tarjetas de una fila incompleta crecen para llenarla: tres archivos quedan dos arriba y uno abajo, del ancho de los dos. En una pantalla pequeña o en el móvil quedan una debajo de la otra, centradas, cada una con un botón del ancho de la tarjeta, cuatro por página.
 
 ## Rutas
 
@@ -239,7 +241,8 @@ ${JSON_EXAMPLE}
 | Clave | Qué hace |
 | --- | --- |
 | \`title\`, \`description\` | Texto encima de las tarjetas, usado cuando la ruta no define el suyo |
-| \`columns\` | Máximo de tarjetas en una fila en pantalla ancha, de 1 a 4 (por defecto 2) |
+| \`columns\` | Máximo de tarjetas en una fila en pantalla ancha, de 1 a 4. Cuando falta, el número de archivos decide: 2 para 2 a 4 archivos, 3 para 5 a 9, 4 a partir de ahí |
+| \`pageSize\` | Máximo de tarjetas mostradas a la vez en pantalla estrecha (por defecto 4); las demás quedan en las páginas siguientes, con botones para cambiar de página |
 | \`button\` | El botón de todos los archivos; cada archivo cambia lo que necesita |
 | \`items\` | Los archivos, en el orden en que aparecen (hasta 100) |
 
@@ -283,6 +286,6 @@ ${MODULE_EXAMPLE}
 
 El botón obtiene el archivo y lo entrega al navegador con su nombre, de modo que un texto o una imagen se guarda en lugar de abrirse. Cuando el archivo está en otro sitio que no lo permite, se abre en una pestaña nueva y el contenedor lo avisa.
 
-Los textos del contenedor (\`downloadsDownload\`, \`downloadsDownloading\`, \`downloadsFailed\`, \`downloadsEmpty\`, \`downloadsIssues\`) están en el menú de idiomas, como todos los demás textos del sitio.
+Los textos del contenedor (\`downloadsDownload\`, \`downloadsDownloading\`, \`downloadsFailed\`, \`downloadsEmpty\`, \`downloadsIssues\`, \`downloadsPages\`, \`downloadsPage\`, \`downloadsPreviousPage\`, \`downloadsNextPage\`) están en el menú de idiomas, como todos los demás textos del sitio.
 `,
 };

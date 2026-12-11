@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { loadDownloadsDocument, resolveDownloadPath } from "@/entities/docs/lib/downloads/load-downloads-document";
-import { DEFAULT_DOWNLOAD_BUTTON, MAX_DOWNLOAD_ITEMS, parseDownloadsConfig } from "@/entities/docs/lib/downloads/parse-downloads-config";
+import { DEFAULT_DOWNLOAD_BUTTON, MAX_DOWNLOAD_ITEMS, parseDownloadsConfig, resolveDownloadColumns } from "@/entities/docs/lib/downloads/parse-downloads-config";
 
 const FOLDER = "docs/en/downloads";
 const resolveUrl = (path: string) => (/^https?:/.test(path) ? path : `https://files.example.com/${path}`);
@@ -26,6 +26,7 @@ describe("downloads configuration", () => {
       title: "Files",
       description: "Everything to start",
       columns: 3,
+      pageSize: 4,
       issues: [],
       items: [
         { title: "Guide", description: "The manual", size: "2 MB", file: "guide.pdf", button: DEFAULT_DOWNLOAD_BUTTON },
@@ -49,17 +50,20 @@ describe("downloads configuration", () => {
     const config = parseDownloadsConfig({
       title: 4,
       columns: 9,
+      pageSize: 0,
       button: { width: "huge", iconVisible: "yes", label: 1 },
       items: ["x", {}, { file: "a.txt", url: "https://example.com/a.txt" }, { file: "ok.txt", title: 2, button: 5 }],
     });
 
-    expect(config.columns).toBe(2);
+    expect(config.columns).toBeUndefined();
+    expect(config.pageSize).toBe(4);
     expect(config.items).toEqual([{ file: "ok.txt", button: DEFAULT_DOWNLOAD_BUTTON }]);
     expect(config.issues).toEqual([
       '"button.iconVisible" must be true or false',
       '"button.width" must be one of auto, full',
       '"button.label" must be text',
       '"columns" must be a whole number from 1 to 4',
+      '"pageSize" must be a whole number from 1 to 100',
       '"items[0]" must be an object',
       '"items[1]" must name its file as "file" or as "url", one of the two',
       '"items[2]" must name its file as "file" or as "url", one of the two',
@@ -79,6 +83,22 @@ describe("downloads configuration", () => {
     const config = parseDownloadsConfig({ items: Array.from({ length: MAX_DOWNLOAD_ITEMS + 2 }, (_, index) => ({ file: `f${index}.txt` })) });
     expect(config.items).toHaveLength(MAX_DOWNLOAD_ITEMS);
     expect(config.issues).toEqual([`"items" keeps its first ${MAX_DOWNLOAD_ITEMS} files`]);
+  });
+});
+
+describe("columns for a number of files", () => {
+  it.each([[0, 1], [1, 1], [2, 2], [3, 2], [4, 2], [5, 3], [8, 3], [9, 3], [10, 4], [16, 4], [40, 4]])("%i files take %i columns", (files, columns) => {
+    expect(resolveDownloadColumns(files)).toBe(columns);
+  });
+
+  it("lets the number of files decide when the configuration does not say, and obeys it when it does", async () => {
+    const files = (count: number) => Array.from({ length: count }, (_, index) => ({ file: `f${index}.txt` }));
+    expect((await load("downloads.json", JSON.stringify({ items: files(3) }))).columns).toBe(2);
+    expect((await load("downloads.json", JSON.stringify({ items: files(9) }))).columns).toBe(3);
+    expect((await load("downloads.json", JSON.stringify({ items: files(9), columns: 1, pageSize: 6 }))).columns).toBe(1);
+    expect((await load("downloads.json", JSON.stringify({ items: files(9), columns: 1, pageSize: 6 }))).pageSize).toBe(6);
+    // A file that is refused does not count.
+    expect((await load("downloads.json", JSON.stringify({ items: [...files(4), { file: "../x" }] }))).columns).toBe(2);
   });
 });
 
@@ -120,7 +140,7 @@ describe("downloads document", () => {
 
   it("loads the same configuration written in XML", async () => {
     const document = await load("downloads.xml", `<?xml version="1.0"?>
-<downloads title="Files" columns="1">
+<downloads title="Files" columns="1" pageSize="2">
   <description>Everything to start</description>
   <button label="Get it" width="auto" iconVisible="false"><css>color: red;</css></button>
   <item file="notes.txt"><title>Notes</title><size>1 KB</size></item>
@@ -131,7 +151,7 @@ describe("downloads document", () => {
 </downloads>`);
 
     expect(document.issues).toEqual([]);
-    expect(document).toMatchObject({ title: "Files", description: "Everything to start", columns: 1 });
+    expect(document).toMatchObject({ title: "Files", description: "Everything to start", columns: 1, pageSize: 2 });
     expect(document.items).toEqual([
       { url: `https://files.example.com/${FOLDER}/notes.txt`, fileName: "notes.txt", title: "Notes", size: "1 KB", button: { label: "Get it", width: "auto", iconVisible: false, css: "color: red;" } },
       { url: "https://example.com/a.zip", fileName: "tools.zip", description: "The tools", button: { label: "Save", icon: "FiSave", width: "auto", iconVisible: true, css: "color: red;" } },

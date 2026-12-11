@@ -2,7 +2,7 @@
 
 Downloads é um tipo de conteúdo próprio, ao lado de Markdown, HTML, código-fonte, vídeo, áudio, PDF, Mermaid e código. Uma rota de downloads mostra um título, uma descrição e um cartão para cada arquivo: o que é o arquivo, o nome, o tamanho e um botão que o salva. Uma rota pode listar um arquivo ou vários.
 
-O arquivo pode ter qualquer formato: `.txt`, `.zip`, `.rar`, `.png`, `.pdf`, `.csv`, um instalador, tudo o que um navegador consegue salvar. O contêiner segue o layout ativo e o modo claro ou escuro. Em uma página larga os cartões ficam lado a lado; em uma tela menor ou no celular ficam um embaixo do outro, centralizados, cada um com um botão da largura do cartão.
+O arquivo pode ter qualquer formato: `.txt`, `.zip`, `.rar`, `.png`, `.pdf`, `.csv`, um instalador, tudo o que um navegador consegue salvar. O contêiner segue o layout ativo e o modo claro ou escuro. Em uma página larga os cartões ficam lado a lado, e os cartões de uma linha incompleta crescem para preenchê-la: três arquivos ficam dois em cima e um embaixo, da largura dos dois. Em uma tela menor ou no celular ficam um embaixo do outro, centralizados, cada um com um botão da largura do cartão, quatro por página.
 
 ## Rotas
 
@@ -50,7 +50,8 @@ O `path` de uma rota aponta para uma configuração: `.json`, `.xml`, `.config.j
 | Chave | O que faz |
 | --- | --- |
 | `title`, `description` | Texto acima dos cartões, usado quando a rota não define o seu |
-| `columns` | Máximo de cartões em uma linha em tela larga, de 1 a 4 (padrão 2) |
+| `columns` | Máximo de cartões em uma linha em tela larga, de 1 a 4. Quando ausente, o número de arquivos decide: 2 para 2 a 4 arquivos, 3 para 5 a 9, 4 acima disso |
+| `pageSize` | Máximo de cartões mostrados de uma vez em tela estreita (padrão 4); os outros ficam nas páginas seguintes, com botões para trocar de página |
 | `button` | O botão de todos os arquivos; cada arquivo muda o que precisa |
 | `items` | Os arquivos, na ordem em que aparecem (até 100) |
 
@@ -120,6 +121,6 @@ export default config;
 
 O botão busca o arquivo e o entrega ao navegador com o seu nome, de modo que um texto ou uma imagem é salvo em vez de ser aberto. Quando o arquivo está em outro site que não permite isso, ele é aberto em uma nova aba e o contêiner avisa.
 
-Os textos do contêiner (`downloadsDownload`, `downloadsDownloading`, `downloadsFailed`, `downloadsEmpty`, `downloadsIssues`) ficam no menu de idiomas, como todos os outros textos do site.
+Os textos do contêiner (`downloadsDownload`, `downloadsDownloading`, `downloadsFailed`, `downloadsEmpty`, `downloadsIssues`, `downloadsPages`, `downloadsPage`, `downloadsPreviousPage`, `downloadsNextPage`) ficam no menu de idiomas, como todos os outros textos do site.
 
 > Versão: 0.0.13

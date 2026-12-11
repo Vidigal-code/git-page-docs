@@ -8,6 +8,10 @@ const DOWNLOADS_LABEL_SOURCES = {
   failed: ["downloadsFailed", "The file could not be downloaded here. It was opened in a new tab instead."],
   empty: ["downloadsEmpty", "There are no files to download."],
   issues: ["downloadsIssues", "Problems found in the downloads configuration"],
+  pages: ["downloadsPages", "Pages of files"],
+  page: ["downloadsPage", "Page"],
+  previousPage: ["downloadsPreviousPage", "Previous files"],
+  nextPage: ["downloadsNextPage", "Next files"],
 } as const satisfies Record<string, readonly [key: string, fallback: string]>;
 
 export type DownloadsLabels = Record<keyof typeof DOWNLOADS_LABEL_SOURCES, string>;

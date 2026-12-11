@@ -1,11 +1,15 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
+import { FiChevronLeft } from "@react-icons/all-files/fi/FiChevronLeft";
+import { FiChevronRight } from "@react-icons/all-files/fi/FiChevronRight";
 import { FiDownload } from "@react-icons/all-files/fi/FiDownload";
 import type { DownloadItem, DownloadsDocument, LanguageCode, SiteConfig } from "@/entities/docs";
+import { useMediaQuery } from "@/shared/lib/use-media-query";
 import { ReactIconByTag } from "@/shared/ui/react-icon-by-tag";
 import { resolveDownloadsLabels, type DownloadsLabels } from "../../model/downloads-labels";
 import { useFileDownload } from "../../model/use-file-download";
+import { ALL_ON_ONE_PAGE, usePagedItems, type PagedItems } from "../../model/use-paged-items";
 import type { RouteContainerFrameProps } from "./container-wrapper-props";
 import { resolveContentHeaderText } from "./content-header-text";
 import { parseCssToStyle } from "./parse-css-to-style";
@@ -19,6 +23,10 @@ const DOWNLOADS_METADATA_LAYOUT: ResolvedMetadataLayout = {
   title: { placement: "inside", position: "before" },
   description: { placement: "inside", position: "before" },
 };
+
+/** A screen this narrow shows the files one page at a time. */
+const NARROW_SCREEN_QUERY = "(max-width: 640px)";
+const DEFAULT_PAGE_SIZE = 4;
 
 type FileDownloader = (url: string, fileName: string) => Promise<boolean>;
 
@@ -81,6 +89,22 @@ function IssueList({ issues, labels }: Readonly<{ issues: string[]; labels: Down
   );
 }
 
+/** Moves between the pages of files; absent when they fit in one page. */
+function PageControls({ paged, labels }: Readonly<{ paged: PagedItems<DownloadItem>; labels: DownloadsLabels }>) {
+  if (paged.pageCount === 1) return null;
+  return (
+    <nav className={styles.pages} aria-label={labels.pages} data-testid="downloads-pages">
+      <button type="button" className={styles.pageButton} onClick={paged.previous} disabled={paged.page === 1} aria-label={labels.previousPage} title={labels.previousPage} data-testid="downloads-previous-page">
+        <FiChevronLeft aria-hidden />
+      </button>
+      <output className={styles.pageStatus} aria-live="polite" data-testid="downloads-page-status">{`${labels.page} ${paged.page} / ${paged.pageCount}`}</output>
+      <button type="button" className={styles.pageButton} onClick={paged.next} disabled={paged.page === paged.pageCount} aria-label={labels.nextPage} title={labels.nextPage} data-testid="downloads-next-page">
+        <FiChevronRight aria-hidden />
+      </button>
+    </nav>
+  );
+}
+
 /** A downloads route: a title, a description and one card for each file, with a button that saves it. */
 export function DownloadsContainer(props: Readonly<DownloadsContainerProps>) {
   const { document, language, config, isDarkMode = false, downloader } = props;
@@ -96,7 +120,9 @@ export function DownloadsContainer(props: Readonly<DownloadsContainerProps>) {
     showTitle: Boolean(config?.titleIsVisible && title),
     showDescription: Boolean(config?.descriptionIsVisible && description),
   };
-  const items = document?.items ?? [];
+  const isNarrowScreen = useMediaQuery(NARROW_SCREEN_QUERY);
+  const paged = usePagedItems(document?.items ?? [], isNarrowScreen ? document?.pageSize ?? DEFAULT_PAGE_SIZE : ALL_ON_ONE_PAGE);
+  const { items } = paged;
   const gridStyle = { "--downloads-columns": Math.min(document?.columns ?? 1, Math.max(items.length, 1)) } as CSSProperties;
   const layout = resolveRouteMetadataLayout(config?.layout, DOWNLOADS_METADATA_LAYOUT);
   const metadata = (slot: MetadataSlot) => <RouteMetadata header={header} config={config} layout={layout} slot={slot} />;
@@ -114,6 +140,7 @@ export function DownloadsContainer(props: Readonly<DownloadsContainerProps>) {
               : <ul className={styles.list} style={gridStyle}>
                 {items.map((item) => <DownloadCard key={`${item.url}|${item.fileName}`} item={item} labels={labels} isDarkMode={isDarkMode} downloader={downloader} />)}
               </ul>}
+            <PageControls paged={paged} labels={labels} />
           </div>
           {metadata({ placement: "inside", position: "after" })}
         </article>

@@ -14,6 +14,7 @@ const DOCUMENT: DownloadsDocument = {
   title: "Files",
   description: "Everything to start",
   columns: 2,
+  pageSize: 4,
   items: [
     item("notes.txt", { title: "Notes", description: "A short text", size: "1 KB" }),
     item("kit.zip", { title: "Kit", button: { label: "Get the kit", iconVisible: false, width: "auto", css: "color: red;", darkCss: "color: white;", lightCss: "color: black;" } }),
@@ -41,9 +42,19 @@ const buttonOf = (index: number) => within(cards()[index]).getByTestId("download
 const statusOf = (index: number) => within(cards()[index]).getByTestId("download-status").textContent;
 const finish = async (saved: boolean) => act(async () => { calls.at(-1)?.finish(saved); });
 
+/** Answers the media query of narrow screens; the page reads it once it is on screen. */
+function stubScreen(narrow: boolean) {
+  vi.stubGlobal("matchMedia", () => ({ matches: narrow, addEventListener: () => undefined, removeEventListener: () => undefined }));
+}
+
+const pageStatus = () => screen.getByTestId("downloads-page-status").textContent;
+const fileNames = () => cards().map((card) => within(card).getByTestId("download-file-name").textContent);
+const eightFiles: DownloadsDocument = { ...DOCUMENT, items: Array.from({ length: 8 }, (_, index) => item(`file-${index + 1}.txt`)) };
+
 beforeEach(() => {
   calls = [];
   opened = [];
+  stubScreen(false);
   vi.stubGlobal("open", (...args: unknown[]) => { opened.push(args); return null; });
 });
 afterEach(() => {
@@ -148,11 +159,66 @@ it("tells the problems of the configuration and still shows the files that are v
 });
 
 it("says there is nothing to download when there are no files or no document", () => {
-  const { unmount } = show({ columns: 2, items: [], issues: [] });
+  const { unmount } = show({ columns: 2, pageSize: 4, items: [], issues: [] });
   expect(screen.getByText("There are no files to download.")).toBeTruthy();
   expect(screen.queryByRole("list")).toBeNull();
   unmount();
 
   render(<DownloadsContainer {...FRAME} document={undefined} config={ROUTE} />);
   expect(screen.getByText("There are no files to download.")).toBeTruthy();
+});
+
+it("shows every file at once on a wide screen, without page controls", () => {
+  show(eightFiles);
+
+  expect(cards()).toHaveLength(8);
+  expect(screen.queryByTestId("downloads-pages")).toBeNull();
+});
+
+it("shows four files to a page on a narrow screen and moves between the pages", () => {
+  stubScreen(true);
+  show(eightFiles);
+
+  expect(fileNames()).toEqual(["file-1.txt", "file-2.txt", "file-3.txt", "file-4.txt"]);
+  expect(pageStatus()).toBe("Page 1 / 2");
+  expect((screen.getByTestId("downloads-previous-page") as HTMLButtonElement).disabled).toBe(true);
+
+  fireEvent.click(screen.getByTestId("downloads-next-page"));
+
+  expect(fileNames()).toEqual(["file-5.txt", "file-6.txt", "file-7.txt", "file-8.txt"]);
+  expect(pageStatus()).toBe("Page 2 / 2");
+  expect((screen.getByTestId("downloads-next-page") as HTMLButtonElement).disabled).toBe(true);
+
+  fireEvent.click(screen.getByTestId("downloads-previous-page"));
+  expect(pageStatus()).toBe("Page 1 / 2");
+});
+
+it("keeps four files on one page on a narrow screen, without page controls", () => {
+  stubScreen(true);
+  show();
+
+  expect(cards()).toHaveLength(4);
+  expect(screen.queryByTestId("downloads-pages")).toBeNull();
+});
+
+it("uses the page size of the configuration, with a last page that is not full", () => {
+  stubScreen(true);
+  show({ ...eightFiles, pageSize: 3 });
+
+  expect(cards()).toHaveLength(3);
+  expect(pageStatus()).toBe("Page 1 / 3");
+  fireEvent.click(screen.getByTestId("downloads-next-page"));
+  fireEvent.click(screen.getByTestId("downloads-next-page"));
+  expect(fileNames()).toEqual(["file-7.txt", "file-8.txt"]);
+});
+
+it("goes back to a page that exists when the list gets shorter", () => {
+  stubScreen(true);
+  const { rerender } = show(eightFiles);
+  fireEvent.click(screen.getByTestId("downloads-next-page"));
+
+  rerender(<DownloadsContainer {...FRAME} document={DOCUMENT} config={ROUTE} downloader={downloader} />);
+
+  expect(cards()).toHaveLength(4);
+  expect(screen.queryByTestId("downloads-pages")).toBeNull();
 });

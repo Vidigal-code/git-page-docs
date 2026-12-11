@@ -8,7 +8,26 @@ const CONTENT = [
   { type: "audio", routeId: 12 },
   { type: "pdf", routeId: 23 },
   { type: "mmd", routeId: 71 },
+  { type: "code", routeId: 82 },
+  { type: "downloads", routeId: 90 },
 ] as const;
+/** Room for rounding when a middle is compared. */
+const CENTER_TOLERANCE = 2;
+/** Space the view keeps around its content. */
+const VIEW_PADDING = 16;
+
+/** Where the content of the view stands in the viewport: its edges, and the size of the viewport. */
+function contentPlacement(view: Element) {
+  const boxes = [...view.children].map((child) => child.getBoundingClientRect()).filter((box) => box.height > 0);
+  return {
+    top: Math.min(...boxes.map((box) => box.top)) + scrollY,
+    bottom: Math.max(...boxes.map((box) => box.bottom)) + scrollY,
+    left: Math.min(...boxes.map((box) => box.left)),
+    right: Math.max(...boxes.map((box) => box.right)),
+    viewportWidth: document.documentElement.clientWidth,
+    viewportHeight: innerHeight,
+  };
+}
 
 for (const { type, routeId } of CONTENT) {
   test(`${type}: the container links to a view with only that content`, async ({ page }) => {
@@ -36,6 +55,22 @@ for (const { type, routeId } of CONTENT) {
     await expect(view.getByTestId("standalone-link")).toHaveCount(0);
     await expect(view.getByTestId("standalone-unavailable")).toHaveCount(0);
     await expect(view.locator("> *").first()).toBeVisible();
+  });
+
+  test(`${type} content on its own stands in the middle of the screen`, async ({ page }) => {
+    await page.goto(`/?menu=en&id=${routeId}&only=${type}`);
+    const view = page.getByTestId("standalone-view");
+    await expect(view.locator("> *").first()).toBeVisible({ timeout: 30_000 });
+    await page.evaluate(() => document.fonts.ready);
+
+    await expect(async () => {
+      const placement = await view.evaluate(contentPlacement);
+      expect(Math.abs((placement.left + placement.right) / 2 - placement.viewportWidth / 2)).toBeLessThanOrEqual(CENTER_TOLERANCE);
+      const fits = placement.bottom - placement.top <= placement.viewportHeight - 2 * VIEW_PADDING;
+      // A content taller than the screen starts at the top, so its beginning is never cut.
+      if (fits) expect(Math.abs((placement.top + placement.bottom) / 2 - placement.viewportHeight / 2)).toBeLessThanOrEqual(CENTER_TOLERANCE);
+      else expect(placement.top).toBeLessThanOrEqual(VIEW_PADDING + CENTER_TOLERANCE);
+    }).toPass({ timeout: 15_000 });
   });
 }
 

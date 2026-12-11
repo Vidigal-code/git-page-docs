@@ -1,7 +1,7 @@
 import { DOWNLOAD_BUTTON_WIDTHS, type DownloadButton, type DownloadButtonWidth } from "../../model/types/downloads";
 
-export const DEFAULT_DOWNLOAD_COLUMNS = 2;
 export const MAX_DOWNLOAD_COLUMNS = 4;
+export const DEFAULT_DOWNLOAD_PAGE_SIZE = 4;
 export const MAX_DOWNLOAD_ITEMS = 100;
 export const DEFAULT_DOWNLOAD_BUTTON: DownloadButton = { iconVisible: true, width: "full" };
 
@@ -22,7 +22,9 @@ export interface ParsedDownloadItem {
 export interface ParsedDownloadsConfig {
   title?: string;
   description?: string;
-  columns: number;
+  /** Absent to let the number of files decide. */
+  columns?: number;
+  pageSize: number;
   items: ParsedDownloadItem[];
   issues: string[];
 }
@@ -50,12 +52,13 @@ class ConfigReader {
     return undefined;
   }
 
-  columns(record: ConfigRecord): number {
-    const value = record.columns;
-    if (value === undefined) return DEFAULT_DOWNLOAD_COLUMNS;
-    if (Number.isSafeInteger(value) && (value as number) >= 1 && (value as number) <= MAX_DOWNLOAD_COLUMNS) return value as number;
-    this.issues.push(`"columns" must be a whole number from 1 to ${MAX_DOWNLOAD_COLUMNS}`);
-    return DEFAULT_DOWNLOAD_COLUMNS;
+  /** A whole number from 1 to `max` under `key`; undefined when it is absent or wrong, and a wrong one is a problem. */
+  count(record: ConfigRecord, key: string, max: number): number | undefined {
+    const value = record[key];
+    if (value === undefined) return undefined;
+    if (Number.isSafeInteger(value) && (value as number) >= 1 && (value as number) <= max) return value as number;
+    this.issues.push(`"${key}" must be a whole number from 1 to ${max}`);
+    return undefined;
   }
 
   private iconVisible(record: ConfigRecord, name: string, fallback: boolean): boolean {
@@ -125,13 +128,24 @@ class ConfigReader {
   }
 }
 
+/**
+ * Cards in one row for a number of files, when the configuration does not say:
+ * the rows and the columns stay close to a square (2 for 2 to 4 files, 3 for 5 to 9, 4 beyond).
+ */
+export function resolveDownloadColumns(fileCount: number): number {
+  return Math.min(MAX_DOWNLOAD_COLUMNS, Math.max(1, Math.ceil(Math.sqrt(fileCount))));
+}
+
 /** Reads a downloads configuration. Every problem is reported and what is valid is kept. */
 export function parseDownloadsConfig(raw: unknown): ParsedDownloadsConfig {
-  if (!isRecord(raw)) return { columns: DEFAULT_DOWNLOAD_COLUMNS, items: [], issues: ["the configuration must be an object"] };
+  if (!isRecord(raw)) return { pageSize: DEFAULT_DOWNLOAD_PAGE_SIZE, items: [], issues: ["the configuration must be an object"] };
   const reader = new ConfigReader();
   // The button of the configuration is the default of every file; each file changes what it needs.
   const defaults = reader.button(raw, "button", DEFAULT_DOWNLOAD_BUTTON);
-  const config: ParsedDownloadsConfig = { columns: reader.columns(raw), items: reader.items(raw, defaults), issues: reader.issues };
+  const columns = reader.count(raw, "columns", MAX_DOWNLOAD_COLUMNS);
+  const pageSize = reader.count(raw, "pageSize", MAX_DOWNLOAD_ITEMS) ?? DEFAULT_DOWNLOAD_PAGE_SIZE;
+  const config: ParsedDownloadsConfig = { pageSize, items: reader.items(raw, defaults), issues: reader.issues };
+  if (columns) config.columns = columns;
   const title = reader.text(raw, "title");
   const description = reader.text(raw, "description");
   if (title) config.title = title;

@@ -99,11 +99,12 @@ function readJson(root: string, relative: string): unknown {
   return JSON.parse(readFileSync(at(root, relative), "utf8"));
 }
 
+// Removing a generated tree is thousands of files: it gets the room the generation gets.
 afterEach(() => {
   while (temporaryRoots.length > 0) {
     rmSync(temporaryRoots.pop() as string, { recursive: true, force: true });
   }
-});
+}, DOC_GENERATION_TIMEOUT_MS);
 
 // Writes every shipped layout template plus all docs; give it room under CI load.
 describe("writeConfigOnlyOutput with the real artifacts", { timeout: DOC_GENERATION_TIMEOUT_MS }, () => {
