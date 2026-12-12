@@ -9,6 +9,7 @@ import type {
   LoadedMmdContent,
   LoadedCodeContent,
   LoadedDownloadsContent,
+  LoadedHomeContent,
   LoadedPage,
   LoadedPdfContent,
   LoadedSourceViewerContent,
@@ -29,6 +30,8 @@ import { loadCodeDocument } from "../../lib/code/load-code-document";
 import { isCodeRoute, type CodeContentRoute } from "../../lib/code/validate-code-route";
 import { loadDownloadsDocument } from "../../lib/downloads/load-downloads-document";
 import { isDownloadsRoute, type DownloadsContentRoute } from "../../lib/downloads/validate-downloads-route";
+import { loadHomeDocument } from "../../lib/home/load-home-document";
+import { isHomeRoute, type HomeContentRoute } from "../../lib/home/validate-home-route";
 import { loadMermaidDocument } from "../../lib/mermaid/load-mermaid-document";
 import { isMmdRoute, type MmdContentRoute } from "../../lib/mermaid/validate-mmd-route";
 import { composePages } from "../../model/compose-pages";
@@ -248,10 +251,16 @@ async function loadDownloadsContent(route: DownloadsContentRoute, context: PageL
   return { routeId: route.id, config: route, documentByLanguage, fullscreenEnabled: route.fullscreenEnabled ?? true };
 }
 
-/** Loads the contents of a page that are one file per language: its diagram, its program and its downloads. */
+async function loadHomeContent(route: HomeContentRoute, context: PageLoadContext, index: PageIndex): Promise<LoadedHomeContent> {
+  const documentByLanguage = await loadDocumentsByLanguage(route, context, (path, readText) => loadHomeDocument(path, readText, (file) => resolveDocumentUrl(file, context)));
+  registerPaths(index, "home", [`page:${route.id}`, ...Object.values(route.path)]);
+  return { routeId: route.id, config: route, documentByLanguage, fullscreenEnabled: route.fullscreenEnabled ?? false };
+}
+
+/** Loads the contents of a page that are one file per language: its diagram, its program, its downloads and its cover. */
 async function loadFileContents(
   page: LoadedPage,
-  routes: { routesMmd?: ContentTypeRouteConfig[]; routesCode?: ContentTypeRouteConfig[]; routesDownloads?: ContentTypeRouteConfig[] },
+  routes: { routesMmd?: ContentTypeRouteConfig[]; routesCode?: ContentTypeRouteConfig[]; routesDownloads?: ContentTypeRouteConfig[]; routesHome?: ContentTypeRouteConfig[] },
   context: PageLoadContext,
   index: PageIndex,
 ): Promise<void> {
@@ -261,6 +270,8 @@ async function loadFileContents(
   if (codeRoute) page.code = await loadCodeContent(codeRoute, context, index);
   const downloadsRoute = routes.routesDownloads?.find((route): route is DownloadsContentRoute => isDownloadsRoute(route) && route.id === page.id);
   if (downloadsRoute) page.downloads = await loadDownloadsContent(downloadsRoute, context, index);
+  const homeRoute = routes.routesHome?.find((route): route is HomeContentRoute => isHomeRoute(route) && route.id === page.id);
+  if (homeRoute) page.home = await loadHomeContent(homeRoute, context, index);
 }
 
 export async function loadPages(options: {
@@ -275,6 +286,7 @@ export async function loadPages(options: {
   routesMmd?: ContentTypeRouteConfig[];
   routesCode?: ContentTypeRouteConfig[];
   routesDownloads?: ContentTypeRouteConfig[];
+  routesHome?: ContentTypeRouteConfig[];
   languages: LanguageCode[];
   source: "local" | "remote";
   owner?: string;

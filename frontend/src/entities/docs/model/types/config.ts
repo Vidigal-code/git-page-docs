@@ -3,10 +3,10 @@ import type { VersionControlConfig } from "./version";
 import type { MarkdownMarkersConfig } from "./markdown-markers";
 import type { ContainerPaginationConfig } from "./container-pagination";
 
-export type ContentType = "md" | "source-viewer" | "html" | "video" | "audio" | "pdf" | "mmd" | "code" | "downloads";
-export const CONTENT_TYPES: ContentType[] = ["md", "source-viewer", "html", "video", "audio", "pdf", "mmd", "code", "downloads"];
+export type ContentType = "md" | "source-viewer" | "html" | "video" | "audio" | "pdf" | "mmd" | "code" | "downloads" | "home";
+export const CONTENT_TYPES: ContentType[] = ["md", "source-viewer", "html", "video", "audio", "pdf", "mmd", "code", "downloads", "home"];
 
-export const PAGE_BLOCK_TYPES = ["md", "html", "video", "audio", "pdf", "mmd", "code", "downloads"] as const;
+export const PAGE_BLOCK_TYPES = ["md", "html", "video", "audio", "pdf", "mmd", "code", "downloads", "home"] as const;
 export type PageBlockType = (typeof PAGE_BLOCK_TYPES)[number];
 
 export interface PageContentBlockConfig {
@@ -80,6 +80,7 @@ export interface HierarchyConfig {
   mmd?: number;
   code?: number;
   downloads?: number;
+  home?: number;
 }
 
 export interface PdfRouteConfig {
@@ -238,6 +239,8 @@ export interface GitPageDocsConfig {
   routesCode?: ContentTypeRouteConfig[];
   /** Files to download: `path` names a configuration (`.json`, `.xml`, `.config.js`, `.config.ts`) with the title, the description and the button of each file. */
   routesDownloads?: ContentTypeRouteConfig[];
+  /** Covers: `path` names a configuration (`.json`, `.xml`, `.config.js`, `.config.ts`) with the texts, the calls to action, the video and the highlights of the cover. */
+  routesHome?: ContentTypeRouteConfig[];
   menusHeaderMd?: HeaderMenuItem[];
   menusHeaderSourceViewer?: HeaderMenuItem[];
   menusHeaderHtml?: HeaderMenuItem[];
@@ -247,6 +250,7 @@ export interface GitPageDocsConfig {
   menusHeaderMmd?: HeaderMenuItem[];
   menusHeaderCode?: HeaderMenuItem[];
   menusHeaderDownloads?: HeaderMenuItem[];
+  menusHeaderHome?: HeaderMenuItem[];
   hierarchyPage?: HierarchyConfig;
   hierarchyMenu?: HierarchyConfig;
   versionControl?: VersionControlConfig;

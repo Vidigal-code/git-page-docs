@@ -52,9 +52,16 @@ export interface GuideUi {
   storyChaptersLabel: string;
 }
 
+/** Words around the narrated introduction. */
+export interface GuideVideoText {
+  title: string;
+  lead: string;
+}
+
 /** The whole guide AFTER resolution — what the UI renders. */
 export interface GuideContent {
   hero: GuideHero;
+  video: GuideVideoText;
   ui: GuideUi;
   sections: GuideSection[];
 }

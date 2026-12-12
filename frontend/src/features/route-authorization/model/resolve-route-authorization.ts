@@ -91,7 +91,8 @@ function resolvePageRouteTarget(
     findById(config.routesPdf, routeId, { language, contentType: "pdf" }) ??
     findById(config.routesMmd, routeId, { language, contentType: "mmd" }) ??
     findById(config.routesCode, routeId, { language, contentType: "code" }) ??
-    findById(config.routesDownloads, routeId, { language, contentType: "downloads" })
+    findById(config.routesDownloads, routeId, { language, contentType: "downloads" }) ??
+    findById(config.routesHome, routeId, { language, contentType: "home" })
   );
 }
 

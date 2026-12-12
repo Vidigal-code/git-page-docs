@@ -264,7 +264,8 @@
         "pdf": 5,
         "mmd": 6,
         "code": 7,
-        "downloads": 8
+        "downloads": 8,
+        "home": 9
       }
     },
     {
@@ -1601,6 +1602,46 @@
       "routeGuideBrandContainerTop": false
     },
     {
+      "id": 48,
+      "title": {
+        "pt": "Contêiner de capa",
+        "en": "Cover container",
+        "es": "Contenedor de portada"
+      },
+      "description": {
+        "pt": "A capa de uma documentação: introdução, chamadas para ação, vídeo e destaques, tudo configurável",
+        "en": "The cover of a documentation: introduction, calls to action, video and highlights, all configurable",
+        "es": "La portada de una documentación: introducción, llamadas a la acción, video y destacados, todo configurable"
+      },
+      "titleCss": "font-size: 1.85rem; font-weight: 700;",
+      "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titlePosition": "center",
+      "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+      "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionPosition": "center",
+      "path": {
+        "en": "gitpagedocs/docs/versions/0.0.13/en/md/home.md",
+        "pt": "gitpagedocs/docs/versions/0.0.13/pt/md/home.md",
+        "es": "gitpagedocs/docs/versions/0.0.13/es/md/home.md"
+      },
+      "fullscreenEnabled": true,
+      "marginTop": "",
+      "marginBottom": "",
+      "blockLink": true,
+      "browseAll": false,
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
+        "h1",
+        "h2",
+        "h3"
+      ],
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
+    },
+    {
       "id": 51,
       "title": {
         "en": "Paginated Markdown",
@@ -2748,6 +2789,38 @@
       "blockLink": true
     }
   ],
+  "routesHome": [
+    {
+      "id": 100,
+      "title": {
+        "pt": "Capa",
+        "en": "Cover",
+        "es": "Portada"
+      },
+      "description": {
+        "pt": "A capa desta documentação: uma introdução, um vídeo e a entrada para as páginas.",
+        "en": "The cover of this documentation: an introduction, a video and the way into the pages.",
+        "es": "La portada de esta documentación: una introducción, un video y la entrada a las páginas."
+      },
+      "titleCss": "font-size: 1.85rem; font-weight: 700;",
+      "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titlePosition": "center",
+      "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+      "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionPosition": "center",
+      "path": {
+        "en": "gitpagedocs/docs/versions/0.0.13/en/home/home.json",
+        "pt": "gitpagedocs/docs/versions/0.0.13/pt/home/home.json",
+        "es": "gitpagedocs/docs/versions/0.0.13/es/home/home.json"
+      },
+      "fullscreenEnabled": false,
+      "marginTop": "",
+      "marginBottom": "",
+      "blockLink": true
+    }
+  ],
   "pages": [
     {
       "id": 39,
@@ -3101,6 +3174,21 @@
               "es": {
                 "title": "Contenedor de descargas",
                 "pathClick": "gitpagedocs/docs/versions/0.0.13/es/md/downloads.md"
+              }
+            },
+            {
+              "id": 48,
+              "pt": {
+                "title": "Contêiner de capa",
+                "pathClick": "gitpagedocs/docs/versions/0.0.13/pt/md/home.md"
+              },
+              "en": {
+                "title": "Cover container",
+                "pathClick": "gitpagedocs/docs/versions/0.0.13/en/md/home.md"
+              },
+              "es": {
+                "title": "Contenedor de portada",
+                "pathClick": "gitpagedocs/docs/versions/0.0.13/es/md/home.md"
               }
             },
             {
@@ -3854,6 +3942,23 @@
       }
     }
   ],
+  "menusHeaderHome": [
+    {
+      "id": 100,
+      "en": {
+        "title": "Cover",
+        "pathClick": "page:100"
+      },
+      "pt": {
+        "title": "Capa",
+        "pathClick": "page:100"
+      },
+      "es": {
+        "title": "Portada",
+        "pathClick": "page:100"
+      }
+    }
+  ],
   "hierarchyPage": {
     "md": 0,
     "sourceViewer": 1,
@@ -3863,7 +3968,8 @@
     "pdf": 5,
     "mmd": 6,
     "code": 7,
-    "downloads": 8
+    "downloads": 8,
+    "home": 9
   },
   "hierarchyMenu": {
     "md": 0,
@@ -3874,6 +3980,7 @@
     "pdf": 5,
     "mmd": 6,
     "code": 7,
-    "downloads": 8
+    "downloads": 8,
+    "home": 9
   }
 }

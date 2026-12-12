@@ -65,3 +65,13 @@ it("opens the repository without theme parameters when the catalogue is empty", 
   fireEvent.click(screen.getByRole("button", { name: "Search" }));
   expect(navigation.router.push).toHaveBeenCalledWith("/owner/docs/");
 });
+
+it("offers the source viewer and the code studio as two entries of the search screen", () => {
+  render(<RepositorySearchScreen data={makeDocsData()} repositoryNotUsingGitPageDocs={false} />);
+
+  const studio = screen.getByTestId("open-code-studio");
+  expect(studio.getAttribute("href")).toBe("/code-studio");
+  expect(studio.textContent).toBe("Open the code studio");
+  expect(screen.getByText("Write a code example from nothing and see it run.")).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Open the source viewer" })).toBeTruthy();
+});

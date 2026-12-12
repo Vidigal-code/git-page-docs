@@ -3,6 +3,16 @@
 All notable changes to Git Page Docs are documented here. Versions follow semver and count from the
 0.0.1 baseline below.
 
+## 0.0.53 - 2026-12-11 - A cover container, a narrated introduction and the code studio one click from the search
+
+- Cover container: a `routesHome` route is the cover of a documentation, as tall as the screen: a short line, a title, a subtitle, an introduction, a command to copy, calls to action that open a page or an address, a video and a row of highlights. It is described in `.json`, `.xml`, `.config.js` or `.config.ts`, kept in the `home` folder of each language, and opens on its own with `?only=home`.
+- Cover container: its parts fade and rise into place with a light entrance, loaded apart from the page and switched off by `motion: false` or by the reduced-motion preference of the reader. A value that is wrong in the configuration is shown to the reader.
+- Video: on a narrow screen the video of a cover opens in fullscreen as soon as it plays.
+- Introduction guide: a narrated video of the project, with captions, in English and Portuguese; the Spanish page plays the English narration with Spanish captions. The same video is on the cover of the official documentation.
+- Search screen: a second entry opens the code studio, and the code studio has a button that goes back to the search.
+- Themes: the chosen theme and its mode are saved in the browser at the moment they change, and a page left open follows the theme chosen in another tab or on another page, family included, instead of only its mode.
+- Generator: the default site has one cover (route 100), written in `home.json` for each language, and a guide page for the container (route 48). The texts of the cover are in the language menu (`titleHeaderMenuHome`, `homeIssues`, `homeCopyCommand`, `homeCommandCopied`, `homeVideo`, `homeFeatures`, `codeStudioEntryHint`, `codeStudioEntryAction`).
+
 ## 0.0.52 - 2026-12-11 - Downloads that adapt to the number of files and a content on its own in the middle of the screen
 
 - Viewer: a content opened on its own (`?only=<type>`) stands in the middle of the screen, across and down, for every container: Markdown, source viewer, HTML, video, audio, PDF, Mermaid, code and downloads. A content taller than the screen starts at the top, so its beginning is never cut.

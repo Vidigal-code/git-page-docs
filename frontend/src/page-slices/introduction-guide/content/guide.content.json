@@ -11,6 +11,14 @@
     "ctaPrimary": { "en": "Get started", "pt": "Começar", "es": "Empezar" },
     "ctaSecondary": { "en": "View on GitHub", "pt": "Ver no GitHub", "es": "Ver en GitHub" }
   },
+  "video": {
+    "title": { "en": "The project in 21 seconds", "pt": "O projeto em 21 segundos", "es": "El proyecto en 21 segundos" },
+    "lead": {
+      "en": "A narrated tour of what a documentation built with GitPageDocs looks like: pages, diagrams, code that runs and files to download.",
+      "pt": "Um passeio narrado pelo que uma documentação feita com o GitPageDocs oferece: páginas, diagramas, código que roda e arquivos para baixar.",
+      "es": "Un recorrido narrado por lo que ofrece una documentación hecha con GitPageDocs: páginas, diagramas, código que se ejecuta y archivos para descargar."
+    }
+  },
   "ui": {
     "searchPlaceholder": { "en": "Search the guide…", "pt": "Buscar no guia…", "es": "Buscar en la guía…" },
     "searchEmpty": { "en": "No sections match your search.", "pt": "Nenhuma seção corresponde à busca.", "es": "Ninguna sección coincide con la búsqueda." },

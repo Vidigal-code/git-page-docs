@@ -149,6 +149,11 @@ export function buildDownloadsRoute(meta, pathByLang, options = {}) {
   return buildFileRoute(meta, pathByLang, options, {});
 }
 
+/** A cover route: `pathByLang` names the configuration of the cover, one per language. The cover has its own title and no fullscreen. */
+export function buildHomeRoute(meta, pathByLang, options = {}) {
+  return buildFileRoute(meta, pathByLang, { fullscreenEnabled: false, ...options }, {});
+}
+
 export function buildSourceViewerRoute(routeId, sourceViewerPath, titles, descriptions, options = {}) {
   const base = buildMdRoute("", routeId, {}, titles, descriptions, {
     ...options,

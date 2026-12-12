@@ -1,6 +1,6 @@
 /**
  * Inside the folder of a language, the files of a version are kept apart by
- * what they are: Markdown pages, HTML pages, diagrams, programs, PDFs, audio and files to download.
+ * what they are: Markdown pages, HTML pages, diagrams, programs, PDFs, audio, files to download and covers.
  */
 export const DOC_FOLDERS = Object.freeze({
   md: "md",
@@ -10,6 +10,7 @@ export const DOC_FOLDERS = Object.freeze({
   pdf: "pdfs",
   audio: "audio",
   downloads: "downloads",
+  home: "home",
 });
 
 /** Folder of one language of one version, as the configuration files name it. */

@@ -253,4 +253,64 @@ describe("buildHomeHref", () => {
     expect(buildHomeHref()).toBe("/");
     expect(buildHomeHref({ themeId: "" })).toBe("/");
   });
+
+describe("theme kept in the browser by a standalone page", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("saves the theme at the moment it is chosen", () => {
+    const { result } = setup();
+    const saved: string[] = [];
+    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation((key, value) => { saved.push(`${key}=${value}`); });
+
+    // Read inside the same act: nothing has rendered yet, so the save cannot come from an effect.
+    act(() => {
+      result.current.onThemeChange("mono-dark");
+      expect(saved).toEqual([`${STORAGE_KEYS.theme}=mono-dark`, `${STORAGE_KEYS.mode}=dark`]);
+    });
+    setItem.mockRestore();
+  });
+
+  it("saves the mode at the moment it is toggled", () => {
+    const { result } = setup();
+
+    act(() => result.current.onToggleMode());
+
+    expect(result.current.activeThemeId).toBe("aurora-light");
+    expect(window.localStorage.getItem(STORAGE_KEYS.theme)).toBe("aurora-light");
+    expect(window.localStorage.getItem(STORAGE_KEYS.mode)).toBe("light");
+  });
+
+  it("follows the theme chosen in another tab and leaves an address without a theme alone", () => {
+    const { result } = setup();
+    expect(result.current.activeThemeId).toBe("aurora-dark");
+
+    window.localStorage.setItem(STORAGE_KEYS.theme, "mono-dark");
+    window.localStorage.setItem(STORAGE_KEYS.mode, "dark");
+    act(() => {
+      window.dispatchEvent(new StorageEvent("storage", { key: STORAGE_KEYS.theme }));
+    });
+
+    expect(result.current.activeThemeId).toBe("mono-dark");
+    expect(window.location.search).toBe("");
+  });
+
+  it("rewrites an address that names a theme when the page regains focus on another one", () => {
+    const { result } = setup("?theme=aurora-dark&modetheme=dark");
+    expect(result.current.activeThemeId).toBe("aurora-dark");
+
+    window.localStorage.setItem(STORAGE_KEYS.theme, "aurora-light");
+    window.localStorage.setItem(STORAGE_KEYS.mode, "light");
+    act(() => {
+      window.dispatchEvent(new Event("focus"));
+    });
+
+    expect(result.current.activeThemeId).toBe("aurora-light");
+    expect(window.location.search).toBe("?theme=aurora-light&modetheme=light");
+  });
+});
 });

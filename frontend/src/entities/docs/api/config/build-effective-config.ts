@@ -33,6 +33,7 @@ export function buildEffectiveConfig(
     routesMmd: merged.routesMmd,
     routesCode: merged.routesCode,
     routesDownloads: merged.routesDownloads,
+    routesHome: merged.routesHome,
     menusHeaderMd: merged.menusHeaderMd,
     menusHeaderSourceViewer: merged.menusHeaderSourceViewer,
     menusHeaderHtml: merged.menusHeaderHtml,
@@ -42,6 +43,7 @@ export function buildEffectiveConfig(
     menusHeaderMmd: merged.menusHeaderMmd,
     menusHeaderCode: merged.menusHeaderCode,
     menusHeaderDownloads: merged.menusHeaderDownloads,
+    menusHeaderHome: merged.menusHeaderHome,
     hierarchyPage,
     hierarchyMenu,
   };
@@ -56,6 +58,7 @@ export function buildEffectiveConfig(
   merged.routesMmd.forEach((r) => allIds.add(r.id));
   merged.routesCode.forEach((r) => allIds.add(r.id));
   merged.routesDownloads.forEach((r) => allIds.add(r.id));
+  merged.routesHome.forEach((r) => allIds.add(r.id));
   const sortedIds = Array.from(allIds).sort((a, b) => a - b);
 
   return { effectiveConfig, sortedIds };

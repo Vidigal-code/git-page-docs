@@ -1,8 +1,8 @@
 import type { ContentTypeRouteConfig, LanguageCode } from "@/entities/docs";
+import { EMPTY_CAPTIONS_PATH } from "@/shared/config/constants";
 import { getBasePath } from "@/shared/lib/base-path";
 
-/** Site-relative path of the empty WebVTT file shipped under `public/`. */
-export const EMPTY_CAPTIONS_PATH = "/captions/empty.vtt";
+export { EMPTY_CAPTIONS_PATH };
 
 /** Per-language WebVTT paths as configured on a route or a track. */
 export type CaptionsByLanguage = Record<LanguageCode, string>;

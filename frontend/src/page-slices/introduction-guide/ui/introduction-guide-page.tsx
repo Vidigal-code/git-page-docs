@@ -9,6 +9,7 @@ import { getGuideContent } from "../content";
 import { useGuideSearch } from "../model/use-guide-search";
 import { useActiveSection, scrollToSection } from "../model/use-active-section";
 import { GuideHero } from "./guide-hero";
+import { GuideVideo } from "./guide-video";
 import { GuideSidebar } from "./guide-sidebar";
 import { GuideSection } from "./guide-section";
 import { GuideMotionProvider, useGuideMotion } from "./motion/guide-motion-provider";
@@ -72,6 +73,9 @@ function GuidePageContent() {
             backToSearchLabel={content.ui.backToSearch}
             onPrimary={() => scrollToSection(QUICKSTART_SECTION_ID, { behavior: "instant" })}
           />
+          <GuideReveal>
+            <GuideVideo text={content.video} language={language} basePath={basePath} />
+          </GuideReveal>
           <GuideStory sections={content.sections} ui={content.ui} skipTargetId={GUIDE_BODY_ID} />
           <div id={GUIDE_BODY_ID} className={styles.body} tabIndex={-1}>
             <GuideSidebar

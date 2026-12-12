@@ -1,4 +1,6 @@
 *.pdf binary
+*.mp4 binary
+*.jpg binary
 # Entry points start with a shebang, which a carriage return breaks: always LF.
 cli/index.mjs text eol=lf
 cli/start.mjs text eol=lf

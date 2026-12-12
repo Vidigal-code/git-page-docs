@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { FiTerminal } from "@react-icons/all-files/fi/FiTerminal";
 import { getLangMenuLabelFromMenu, type LoadedDocsData } from "@/entities/docs";
 import { RepositorySearchForm } from "@/features/repository-search-form";
 import { SourceViewerLink } from "@/features/source-viewer-link";
@@ -10,8 +11,9 @@ import {
   SOURCE_VIEWER_BASE_PATH,
   buildSourceViewerPath,
 } from "@/entities/source-viewer";
-import { THEME_URL_PARAM } from "@/shared/config/constants";
+import { CODE_STUDIO_PATH, THEME_URL_PARAM } from "@/shared/config/constants";
 import { trimSlashes } from "@/shared/lib/base-path";
+import { EntryLink } from "@/shared/ui/entry-link";
 import { DocsRouteFrame, STANDALONE_LANGUAGES, type DocsRouteFrameContext } from "./docs-route-frame";
 import styles from "./repository-search-screen.module.css";
 
@@ -124,6 +126,13 @@ function RepositorySearchCard({
           "Browse a repository's files without opening its documentation.",
         )}
         actionLabel={getLangMenuLabelFromMenu(langmenu, language, "sourceViewerEntryAction", "Open the source viewer")}
+      />
+      <EntryLink
+        href={CODE_STUDIO_PATH}
+        hint={getLangMenuLabelFromMenu(langmenu, language, "codeStudioEntryHint", "Write a code example from nothing and see it run.")}
+        actionLabel={getLangMenuLabelFromMenu(langmenu, language, "codeStudioEntryAction", "Open the code studio")}
+        icon={<FiTerminal aria-hidden />}
+        testId="open-code-studio"
       />
     </section>
   );

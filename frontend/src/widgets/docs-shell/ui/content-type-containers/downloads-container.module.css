@@ -192,22 +192,6 @@
   text-align: center;
 }
 
-.issues {
-  padding: 0.75rem;
-  border: 1px solid #d9463e;
-  border-radius: 0.5rem;
-}
-
-.issues p {
-  margin: 0 0 0.4rem;
-  font-weight: 700;
-}
-
-.issues ul {
-  margin: 0;
-  padding-left: 1.2rem;
-}
-
 /* A narrow container: one card under the other, each as wide as the container, with a full-width button. */
 @container (max-width: 34rem) {
   .item {

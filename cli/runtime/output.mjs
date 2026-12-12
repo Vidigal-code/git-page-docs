@@ -148,6 +148,7 @@ async function writeVersionedDocs(root, outputDir, artifacts) {
     await writeVersionExampleFiles(root, outputDir, versionConfig.routesMmd, artifacts.docsMermaid ?? {});
     await writeVersionExampleFiles(root, outputDir, versionConfig.routesCode, artifacts.docsCode ?? {});
     await writeVersionExampleFiles(root, outputDir, versionConfig.routesDownloads, artifacts.docsDownloads ?? {});
+    await writeVersionExampleFiles(root, outputDir, versionConfig.routesHome, artifacts.docsHome ?? {});
     await writeVersionFallbackIndexes(root, outputDir, versionId, artifacts.docs);
   }
 }

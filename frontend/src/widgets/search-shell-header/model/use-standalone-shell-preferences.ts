@@ -6,7 +6,9 @@ import { resolveThemeByMode, type LanguageCode, type LayoutItem } from "@/entiti
 import { THEME_URL_PARAM } from "@/shared/config/constants";
 import { toFullPath } from "@/shared/lib/base-path";
 import { useIsomorphicLayoutEffect } from "@/shared/lib/use-isomorphic-layout-effect";
-import { parseThemeMode, useFixedFamilyMode } from "@/features/theme-switcher";
+import {
+  parseThemeMode, readThemePreference, resolveStoredTheme, saveThemePreference, useFixedFamilyMode, useThemePreferenceSync,
+} from "@/features/theme-switcher";
 
 const STORAGE_KEY_PREFIX = "git-page-docs";
 
@@ -47,6 +49,7 @@ export function useStandaloneShellPreferences({
   const languageStorageKey = buildStorageKey("language", siteName);
   const themeModeStorageKey = buildStorageKey("mode", siteName);
   const themeLayoutStorageKey = buildStorageKey("theme", siteName);
+  const preferenceKeys = useMemo(() => ({ layout: themeLayoutStorageKey, mode: themeModeStorageKey }), [themeLayoutStorageKey, themeModeStorageKey]);
 
   const [language, setLanguage] = useState<LanguageCode>(defaultLanguage);
   const [languageRestored, setLanguageRestored] = useState(false);
@@ -206,6 +209,20 @@ export function useStandaloneShellPreferences({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- sync once when restored
   }, [themeSelectionMode, themeRestored, themeExplicit, activeThemeId]);
 
+  // A theme chosen in another tab, or on a page left open, is followed here too.
+  useThemePreferenceSync(preferenceKeys, () => {
+    if (layouts.length === 0) return;
+    if (themeSelectionMode === "fixed") {
+      setFixedFamilyMode(readThemePreference(preferenceKeys, layouts).mode ?? configuredDefaultMode);
+      return;
+    }
+    const stored = resolveStoredTheme(preferenceKeys, layouts, layouts.find((l) => l.id === activeThemeId));
+    if (!stored || stored.id === activeThemeId) return;
+    setPreferredThemeId(stored.id);
+    // An address that names a theme must name the one on screen, or a reload would bring the old one back.
+    if (getCurrentSearchParams().has(THEME_URL_PARAM)) syncThemeToUrl(stored.id, stored.mode === "dark" || stored.mode === "light" ? stored.mode : undefined);
+  });
+
   function onLanguageChange(newLang: LanguageCode) {
     setLanguage(newLang);
     const params = getCurrentSearchParams();
@@ -226,6 +243,8 @@ export function useStandaloneShellPreferences({
     setThemeExplicit(true);
     setPreferredThemeId(themeId);
     const layout = layouts.find((l) => l.id === themeId);
+    // Saved at once: a page opened right after the choice already starts from it.
+    if (layout) saveThemePreference(preferenceKeys, layout.id, layout.mode);
     syncThemeToUrl(themeId, layout?.mode === "dark" || layout?.mode === "light" ? layout.mode : undefined);
   }
 
@@ -236,6 +255,7 @@ export function useStandaloneShellPreferences({
       setThemeExplicit(true);
       setPreferredThemeId(pairedLayout.id);
     }
+    saveThemePreference(preferenceKeys, themeSelectionMode === "fixed" ? undefined : pairedLayout.id, nextMode);
     syncThemeToUrl(pairedLayout.id, nextMode);
   }
 

@@ -19,20 +19,24 @@
 }
 
 .backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   align-self: flex-start;
-  padding: 7px 12px;
-  border: 1px solid var(--card-border);
-  border-radius: 999px;
-  background: var(--card-background);
-  color: var(--text-secondary);
-  font-size: 0.82rem;
-  font-weight: 500;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid color-mix(in srgb, var(--secondary) 45%, var(--card-border));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--secondary) 12%, transparent);
+  color: var(--text);
+  font-size: 0.92rem;
+  font-weight: 600;
   text-decoration: none;
 }
 
 .backLink:hover {
-  color: var(--text);
-  border-color: color-mix(in srgb, var(--secondary) 55%, var(--card-border));
+  border-color: var(--secondary);
+  background: color-mix(in srgb, var(--secondary) 20%, transparent);
 }
 
 .title {

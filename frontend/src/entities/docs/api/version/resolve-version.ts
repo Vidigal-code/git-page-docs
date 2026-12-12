@@ -27,6 +27,7 @@ export interface VersionRoutesConfig {
   routesMmd?: ContentTypeRouteConfig[];
   routesCode?: ContentTypeRouteConfig[];
   routesDownloads?: ContentTypeRouteConfig[];
+  routesHome?: ContentTypeRouteConfig[];
   menusHeaderMd?: GitPageDocsConfig["menusHeader"];
   menusHeaderSourceViewer?: GitPageDocsConfig["menusHeader"];
   menusHeaderHtml?: GitPageDocsConfig["menusHeader"];
@@ -36,6 +37,7 @@ export interface VersionRoutesConfig {
   menusHeaderMmd?: GitPageDocsConfig["menusHeader"];
   menusHeaderCode?: GitPageDocsConfig["menusHeader"];
   menusHeaderDownloads?: GitPageDocsConfig["menusHeader"];
+  menusHeaderHome?: GitPageDocsConfig["menusHeader"];
   hierarchyPage?: HierarchyConfig;
   hierarchyMenu?: HierarchyConfig;
 }
@@ -53,6 +55,7 @@ const ROUTE_LIST_KEYS: readonly VersionListKey[] = [
   "routesMmd",
   "routesCode",
   "routesDownloads",
+  "routesHome",
 ];
 
 const MENU_LIST_KEYS: readonly VersionListKey[] = [
@@ -66,6 +69,7 @@ const MENU_LIST_KEYS: readonly VersionListKey[] = [
   "menusHeaderMmd",
   "menusHeaderCode",
   "menusHeaderDownloads",
+  "menusHeaderHome",
 ];
 
 export function resolveActiveVersionId(

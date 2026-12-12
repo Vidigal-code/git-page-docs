@@ -5,6 +5,8 @@
  * language of the site.
  */
 
+import { createConfigWriters, escapeXml, xmlAttributes } from "./config-writers.mjs";
+
 /** A 64 by 64 picture of a download arrow. */
 const ICON_PNG = "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAA2UlEQVR42u3bQQ7CIBBAUS7jyTy+h6g7N0YrqQwD80hcm/+ihYROa53rdn8cmT/t3yt78DCQ1cMvQewW34Wwa/xPCLvHf0WoEv8RoTRAtfg3BAAACgNUjX8hAAj+wrMFAAAAAAAAAAAAAAAAAAAAAFgLIGql/gWsFD/sL7BK/NBnwArxwx+C2eNDdoHM8WHbYNb40HNAxvjwg1C2eCfBWVdjWeKn3g1miJ9+OTo73u0wAADXAWYvAAAAALALeFfQm6IAAJgZMDFibsjkmNlB06NmiMtPk/f2PAHmTzPFSGPb4wAAAABJRU5ErkJggg==";
 /** An archive with a README, a first configuration and a first page. */
@@ -85,14 +87,6 @@ function buildConfig(siteLanguage, files) {
   };
 }
 
-function escapeXml(text) {
-  return String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
-}
-
-function xmlAttributes(values) {
-  return Object.entries(values).map(([name, value]) => ` ${name}="${escapeXml(value)}"`).join("");
-}
-
 function xmlItem(item) {
   return [
     `  <item file="${escapeXml(item.file)}" size="${escapeXml(item.size)}">`,
@@ -104,21 +98,14 @@ function xmlItem(item) {
 }
 
 /** Writers of a configuration, by the format of its file. */
-const CONFIG_WRITERS = {
-  json: (config) => `${JSON.stringify(config, null, 2)}\n`,
-  "config.js": (config) => `export default ${JSON.stringify(config, null, 2)};\n`,
-  "config.ts": (config) => `const config = ${JSON.stringify(config, null, 2)};\n\nexport default config;\n`,
-  xml: (config) => [
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    `<downloads columns="${config.columns}">`,
-    `  <title>${escapeXml(config.title)}</title>`,
-    `  <description>${escapeXml(config.description)}</description>`,
-    `  <button${xmlAttributes(config.button)}/>`,
-    ...config.items.flatMap(xmlItem),
-    "</downloads>",
-    "",
-  ].join("\n"),
-};
+const CONFIG_WRITERS = createConfigWriters((config) => [
+  `<downloads columns="${config.columns}">`,
+  `  <title>${escapeXml(config.title)}</title>`,
+  `  <description>${escapeXml(config.description)}</description>`,
+  `  <button${xmlAttributes(config.button)}/>`,
+  ...config.items.flatMap(xmlItem),
+  "</downloads>",
+]);
 
 /** Formats a downloads configuration can be written in, in the order of the example routes. */
 export const DOWNLOADS_CONFIG_FORMATS = Object.keys(CONFIG_WRITERS);

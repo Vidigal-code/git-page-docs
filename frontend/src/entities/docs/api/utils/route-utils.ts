@@ -45,6 +45,7 @@ export interface ContentLanguageRoutes {
   routesMmd?: ContentTypeRouteConfig[];
   routesCode?: ContentTypeRouteConfig[];
   routesDownloads?: ContentTypeRouteConfig[];
+  routesHome?: ContentTypeRouteConfig[];
 }
 
 function getContentLanguages(config: GitPageDocsConfig, routes: ContentLanguageRoutes): LanguageCode[] {
@@ -66,6 +67,8 @@ function getContentLanguages(config: GitPageDocsConfig, routes: ContentLanguageR
   if (codePath) return getLanguagesFromPathRecord(codePath);
   const downloadsPath = routes.routesDownloads?.find((route) => route.path)?.path;
   if (downloadsPath) return getLanguagesFromPathRecord(downloadsPath);
+  const homePath = routes.routesHome?.find((route) => route.path)?.path;
+  if (homePath) return getLanguagesFromPathRecord(homePath);
   if (config.routes?.[0]?.path) return getLanguagesFromPathRecord(config.routes[0].path);
   return [config.site.defaultLanguage];
 }

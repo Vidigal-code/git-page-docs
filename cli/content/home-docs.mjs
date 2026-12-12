@@ -1,0 +1,316 @@
+/**
+ * Guide page of the cover container, in every language of the generated
+ * documentation: routes, the configuration file in its four formats, the calls
+ * to action, the video and the highlights.
+ */
+
+const FENCE = "```";
+
+const ROUTE_EXAMPLE = [
+  `${FENCE}json`,
+  "{",
+  '  "hierarchyPage": { "md": 0, "sourceViewer": 1, "html": 2, "video": 3, "audio": 4, "pdf": 5, "mmd": 6, "code": 7, "downloads": 8, "home": 9 },',
+  '  "routesHome": [',
+  "    {",
+  '      "id": 100,',
+  '      "path": { "en": "docs/en/home/home.json", "pt": "docs/pt/home/home.json" },',
+  '      "title": { "en": "Cover", "pt": "Capa" }',
+  "    }",
+  "  ],",
+  '  "menusHeaderHome": [',
+  '    { "id": 100, "en": { "title": "Cover", "pathClick": "page:100" }, "pt": { "title": "Capa", "pathClick": "page:100" } }',
+  "  ]",
+  "}",
+  FENCE,
+].join("\n");
+
+const JSON_EXAMPLE = [
+  `${FENCE}json`,
+  "{",
+  '  "eyebrow": "Documentation",',
+  '  "title": "My project",',
+  '  "subtitle": "What the project does, in one line.",',
+  '  "introduction": "A paragraph that says what the reader finds in these pages.",',
+  '  "command": "npm install my-project",',
+  '  "motion": true,',
+  '  "lightCss": "background: #f8fafc;",',
+  '  "darkCss": "background: #0b1020;",',
+  '  "actions": [',
+  '    { "label": "Open the documentation", "route": 1, "style": "primary", "icon": "FiBookOpen" },',
+  '    { "label": "See it on GitHub", "url": "https://github.com/me/my-project", "style": "secondary", "icon": "FiGithub" }',
+  "  ],",
+  '  "video": { "file": "introduction.mp4", "title": "Introduction", "poster": "introduction.jpg", "captions": "introduction.vtt" },',
+  '  "features": [',
+  '    { "title": "Fast", "description": "Ready in one command.", "icon": "FiZap" },',
+  '    { "title": "Open", "description": "Everything is in your repository.", "icon": "FiUnlock" }',
+  "  ]",
+  "}",
+  FENCE,
+].join("\n");
+
+const XML_EXAMPLE = [
+  `${FENCE}xml`,
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<home motion="true">',
+  "  <eyebrow>Documentation</eyebrow>",
+  "  <title>My project</title>",
+  "  <subtitle>What the project does, in one line.</subtitle>",
+  "  <introduction>A paragraph that says what the reader finds in these pages.</introduction>",
+  "  <command>npm install my-project</command>",
+  '  <action label="Open the documentation" route="1" style="primary" icon="FiBookOpen"/>',
+  '  <action label="See it on GitHub" url="https://github.com/me/my-project" style="secondary"/>',
+  '  <video file="introduction.mp4" title="Introduction" poster="introduction.jpg" captions="introduction.vtt"/>',
+  '  <feature icon="FiZap">',
+  "    <title>Fast</title>",
+  "    <description>Ready in one command.</description>",
+  "  </feature>",
+  "</home>",
+  FENCE,
+].join("\n");
+
+const MODULE_EXAMPLE = [
+  `${FENCE}ts`,
+  "const config = {",
+  '  title: "My project",',
+  '  introduction: "A paragraph that says what the reader finds in these pages.",',
+  '  actions: [{ label: "Open the documentation", route: 1 }],',
+  '  video: { url: "https://example.com/videos/introduction.mp4" },',
+  "};",
+  "",
+  "export default config;",
+  FENCE,
+].join("\n");
+
+export const HOME_DOCS = {
+  en: `# Cover container
+
+Home is a content type of its own, beside Markdown, HTML, source code, video, audio, PDF, Mermaid, code and downloads. A cover route is the front page of a documentation: a short line, a title, a subtitle, an introduction, a command ready to copy, calls to action that open a page or an address, a video and a row of highlights. Everything it shows comes from one configuration file, so the cover is yours from the first word to the last color.
+
+The cover is as tall as the screen and follows the active layout and its light or dark mode. Its parts fade and rise into place one after the other, a light entrance that respects the reduced-motion preference of the reader. On a wide page the introduction and the video sit side by side; on a narrow one they are one under the other, and the video opens in fullscreen as soon as it plays.
+
+## Routes
+
+A route lists one configuration per language of the site under \`routesHome\`, and \`menusHeaderHome\` puts it in the menu. \`home\` takes its place in \`hierarchyPage\` and \`hierarchyMenu\`, and \`?only=home\` opens the cover on its own, with nothing of the documentation around it. The files of a cover are kept in the \`home\` folder of each language.
+
+${ROUTE_EXAMPLE}
+
+The container style, authorization and pagination keys of the other routes work here too. The title of the route is used when the configuration file has none.
+
+## The configuration file
+
+The \`path\` of a route names a configuration: \`.json\`, \`.xml\`, \`.config.js\` or \`.config.ts\`. All four say the same things, and every key is optional.
+
+${JSON_EXAMPLE}
+
+| Key | What it does |
+| --- | --- |
+| \`eyebrow\` | Short line above the title |
+| \`title\`, \`subtitle\` | The name of the documentation and what it is, in one line |
+| \`introduction\` | Paragraph that introduces the documentation |
+| \`command\` | A command shown ready to copy, with a copy button |
+| \`motion\` | \`false\` shows the cover with no entrance animation (default \`true\`) |
+| \`css\` | CSS declarations applied to the cover |
+| \`lightCss\`, \`darkCss\` | CSS declarations for the light and the dark mode, in place of \`css\` |
+| \`actions\` | The calls to action, in the order they are shown (up to 6) |
+| \`video\` | The video of the cover |
+| \`features\` | The highlights under the introduction (up to 12) |
+
+## Calls to action
+
+| Key | What it does |
+| --- | --- |
+| \`label\` | Text of the action (required) |
+| \`route\` | Id of the page of the documentation the action opens |
+| \`url\` | Address the action opens (\`http\` or \`https\`); used in place of \`route\` |
+| \`style\` | \`primary\` (the default) or \`secondary\` |
+| \`icon\` | Tag of a React icon (\`FiBookOpen\`) |
+| \`newTab\` | Opens in a new tab; the default for a \`url\` |
+| \`css\`, \`lightCss\`, \`darkCss\` | CSS declarations applied to the action |
+
+An action has \`route\` or \`url\`, one of the two. A \`route\` keeps the language, the version and the theme the reader is using.
+
+## The video
+
+| Key | What it does |
+| --- | --- |
+| \`file\` | Path of the video, relative to the folder of the configuration |
+| \`url\` | Address of a video kept somewhere else (\`http\` or \`https\`); used in place of \`file\` |
+| \`title\` | Name of the video for assistive technology |
+| \`poster\` | Picture shown before the video plays: a file of the folder or an address |
+| \`captions\` | WebVTT file with the captions: a file of the folder or an address |
+
+The video uses the player of the browser, and while it plays the radio and the audio tracks of the site are paused. On a phone and on any narrow screen, playing the video opens it in fullscreen. A path that leaves the folder of the configuration (\`../\`), an absolute path and an address that is not \`http\` or \`https\` are refused, and the cover says what had the problem.
+
+## Highlights
+
+Each entry of \`features\` has a \`title\` (required), a \`description\` and an \`icon\`. They are laid out in as many columns as the width allows.
+
+## XML
+
+Every text key is a child element or an attribute, each \`<action>\` is a call to action, \`<video>\` is the video and each \`<feature>\` is a highlight.
+
+${XML_EXAMPLE}
+
+## JavaScript and TypeScript
+
+A \`.config.js\` or \`.config.ts\` file exports the same object. The file is read as data: it is not run.
+
+${MODULE_EXAMPLE}
+
+The texts of the container (\`homeIssues\`, \`homeCopyCommand\`, \`homeCommandCopied\`, \`homeVideo\`, \`homeFeatures\`) are in the language menu, like every other text of the viewer.
+`,
+  pt: `# Contêiner de capa
+
+Home é um tipo de conteúdo próprio, ao lado de Markdown, HTML, código-fonte, vídeo, áudio, PDF, Mermaid, código e downloads. Uma rota de capa é a página de entrada de uma documentação: uma linha curta, um título, um subtítulo, uma introdução, um comando pronto para copiar, chamadas para ação que abrem uma página ou um endereço, um vídeo e uma fileira de destaques. Tudo o que ela mostra vem de um arquivo de configuração, então a capa é sua da primeira palavra à última cor.
+
+A capa tem a altura da tela e segue o layout ativo e o modo claro ou escuro. As partes aparecem uma depois da outra, com um efeito leve de entrada que respeita a preferência de movimento reduzido do leitor. Em uma página larga a introdução e o vídeo ficam lado a lado; em uma estreita ficam um embaixo do outro, e o vídeo abre em tela cheia assim que começa a tocar.
+
+## Rotas
+
+Uma rota lista uma configuração por idioma do site em \`routesHome\`, e \`menusHeaderHome\` a coloca no menu. \`home\` tem o seu lugar em \`hierarchyPage\` e \`hierarchyMenu\`, e \`?only=home\` abre a capa sozinha, sem nada da documentação em volta. Os arquivos de uma capa ficam na pasta \`home\` de cada idioma.
+
+${ROUTE_EXAMPLE}
+
+As chaves de estilo do contêiner, autorização e paginação das outras rotas também funcionam aqui. O título da rota é usado quando o arquivo de configuração não tem um.
+
+## O arquivo de configuração
+
+O \`path\` de uma rota aponta para uma configuração: \`.json\`, \`.xml\`, \`.config.js\` ou \`.config.ts\`. Os quatro dizem as mesmas coisas, e toda chave é opcional.
+
+${JSON_EXAMPLE}
+
+| Chave | O que faz |
+| --- | --- |
+| \`eyebrow\` | Linha curta acima do título |
+| \`title\`, \`subtitle\` | O nome da documentação e o que ela é, em uma linha |
+| \`introduction\` | Parágrafo que apresenta a documentação |
+| \`command\` | Um comando mostrado pronto para copiar, com botão de copiar |
+| \`motion\` | \`false\` mostra a capa sem animação de entrada (padrão \`true\`) |
+| \`css\` | Declarações CSS aplicadas à capa |
+| \`lightCss\`, \`darkCss\` | Declarações CSS para o modo claro e o escuro, no lugar de \`css\` |
+| \`actions\` | As chamadas para ação, na ordem em que aparecem (até 6) |
+| \`video\` | O vídeo da capa |
+| \`features\` | Os destaques abaixo da introdução (até 12) |
+
+## Chamadas para ação
+
+| Chave | O que faz |
+| --- | --- |
+| \`label\` | Texto da ação (obrigatório) |
+| \`route\` | Id da página da documentação que a ação abre |
+| \`url\` | Endereço que a ação abre (\`http\` ou \`https\`); usado no lugar de \`route\` |
+| \`style\` | \`primary\` (o padrão) ou \`secondary\` |
+| \`icon\` | Tag de um ícone React (\`FiBookOpen\`) |
+| \`newTab\` | Abre em uma nova aba; é o padrão para um \`url\` |
+| \`css\`, \`lightCss\`, \`darkCss\` | Declarações CSS aplicadas à ação |
+
+Uma ação tem \`route\` ou \`url\`, um dos dois. Um \`route\` mantém o idioma, a versão e o tema que o leitor está usando.
+
+## O vídeo
+
+| Chave | O que faz |
+| --- | --- |
+| \`file\` | Caminho do vídeo, relativo à pasta da configuração |
+| \`url\` | Endereço de um vídeo guardado em outro lugar (\`http\` ou \`https\`); usado no lugar de \`file\` |
+| \`title\` | Nome do vídeo para tecnologia assistiva |
+| \`poster\` | Imagem mostrada antes de o vídeo tocar: um arquivo da pasta ou um endereço |
+| \`captions\` | Arquivo WebVTT com as legendas: um arquivo da pasta ou um endereço |
+
+O vídeo usa o player do navegador, e enquanto ele toca a rádio e as faixas de áudio do site ficam em pausa. No celular e em qualquer tela estreita, tocar o vídeo o abre em tela cheia. Um caminho que sai da pasta da configuração (\`../\`), um caminho absoluto e um endereço que não é \`http\` nem \`https\` são recusados, e a capa diz o que teve o problema.
+
+## Destaques
+
+Cada entrada de \`features\` tem um \`title\` (obrigatório), uma \`description\` e um \`icon\`. Eles são dispostos em quantas colunas a largura permitir.
+
+## XML
+
+Cada chave de texto é um elemento filho ou um atributo, cada \`<action>\` é uma chamada para ação, \`<video>\` é o vídeo e cada \`<feature>\` é um destaque.
+
+${XML_EXAMPLE}
+
+## JavaScript e TypeScript
+
+Um arquivo \`.config.js\` ou \`.config.ts\` exporta o mesmo objeto. O arquivo é lido como dado: ele não é executado.
+
+${MODULE_EXAMPLE}
+
+Os textos do contêiner (\`homeIssues\`, \`homeCopyCommand\`, \`homeCommandCopied\`, \`homeVideo\`, \`homeFeatures\`) ficam no menu de idiomas, como todo outro texto do visualizador.
+`,
+  es: `# Contenedor de portada
+
+Home es un tipo de contenido propio, junto a Markdown, HTML, código fuente, video, audio, PDF, Mermaid, código y descargas. Una ruta de portada es la página de entrada de una documentación: una línea corta, un título, un subtítulo, una introducción, un comando listo para copiar, llamadas a la acción que abren una página o una dirección, un video y una fila de destacados. Todo lo que muestra viene de un archivo de configuración, así que la portada es tuya de la primera palabra al último color.
+
+La portada tiene la altura de la pantalla y sigue el layout activo y el modo claro u oscuro. Sus partes aparecen una después de la otra, con un efecto ligero de entrada que respeta la preferencia de movimiento reducido del lector. En una página ancha la introducción y el video quedan lado a lado; en una estrecha quedan uno debajo del otro, y el video se abre en pantalla completa en cuanto empieza a reproducirse.
+
+## Rutas
+
+Una ruta lista una configuración por idioma del sitio en \`routesHome\`, y \`menusHeaderHome\` la pone en el menú. \`home\` tiene su lugar en \`hierarchyPage\` y \`hierarchyMenu\`, y \`?only=home\` abre la portada sola, sin nada de la documentación alrededor. Los archivos de una portada se guardan en la carpeta \`home\` de cada idioma.
+
+${ROUTE_EXAMPLE}
+
+Las claves de estilo del contenedor, autorización y paginación de las otras rutas también funcionan aquí. El título de la ruta se usa cuando el archivo de configuración no tiene uno.
+
+## El archivo de configuración
+
+El \`path\` de una ruta apunta a una configuración: \`.json\`, \`.xml\`, \`.config.js\` o \`.config.ts\`. Los cuatro dicen las mismas cosas, y toda clave es opcional.
+
+${JSON_EXAMPLE}
+
+| Clave | Qué hace |
+| --- | --- |
+| \`eyebrow\` | Línea corta encima del título |
+| \`title\`, \`subtitle\` | El nombre de la documentación y qué es, en una línea |
+| \`introduction\` | Párrafo que presenta la documentación |
+| \`command\` | Un comando mostrado listo para copiar, con botón de copiar |
+| \`motion\` | \`false\` muestra la portada sin animación de entrada (por defecto \`true\`) |
+| \`css\` | Declaraciones CSS aplicadas a la portada |
+| \`lightCss\`, \`darkCss\` | Declaraciones CSS para el modo claro y el oscuro, en lugar de \`css\` |
+| \`actions\` | Las llamadas a la acción, en el orden en que aparecen (hasta 6) |
+| \`video\` | El video de la portada |
+| \`features\` | Los destacados debajo de la introducción (hasta 12) |
+
+## Llamadas a la acción
+
+| Clave | Qué hace |
+| --- | --- |
+| \`label\` | Texto de la acción (obligatorio) |
+| \`route\` | Id de la página de la documentación que la acción abre |
+| \`url\` | Dirección que la acción abre (\`http\` o \`https\`); se usa en lugar de \`route\` |
+| \`style\` | \`primary\` (por defecto) o \`secondary\` |
+| \`icon\` | Tag de un icono React (\`FiBookOpen\`) |
+| \`newTab\` | Abre en una pestaña nueva; es el valor por defecto para un \`url\` |
+| \`css\`, \`lightCss\`, \`darkCss\` | Declaraciones CSS aplicadas a la acción |
+
+Una acción tiene \`route\` o \`url\`, uno de los dos. Un \`route\` mantiene el idioma, la versión y el tema que el lector está usando.
+
+## El video
+
+| Clave | Qué hace |
+| --- | --- |
+| \`file\` | Ruta del video, relativa a la carpeta de la configuración |
+| \`url\` | Dirección de un video guardado en otro lugar (\`http\` o \`https\`); se usa en lugar de \`file\` |
+| \`title\` | Nombre del video para tecnología de asistencia |
+| \`poster\` | Imagen mostrada antes de que el video se reproduzca: un archivo de la carpeta o una dirección |
+| \`captions\` | Archivo WebVTT con los subtítulos: un archivo de la carpeta o una dirección |
+
+El video usa el reproductor del navegador, y mientras se reproduce la radio y las pistas de audio del sitio quedan en pausa. En el móvil y en cualquier pantalla estrecha, reproducir el video lo abre en pantalla completa. Una ruta que sale de la carpeta de la configuración (\`../\`), una ruta absoluta y una dirección que no es \`http\` ni \`https\` se rechazan, y la portada dice qué tuvo el problema.
+
+## Destacados
+
+Cada entrada de \`features\` tiene un \`title\` (obligatorio), una \`description\` y un \`icon\`. Se disponen en tantas columnas como el ancho permita.
+
+## XML
+
+Cada clave de texto es un elemento hijo o un atributo, cada \`<action>\` es una llamada a la acción, \`<video>\` es el video y cada \`<feature>\` es un destacado.
+
+${XML_EXAMPLE}
+
+## JavaScript y TypeScript
+
+Un archivo \`.config.js\` o \`.config.ts\` exporta el mismo objeto. El archivo se lee como dato: no se ejecuta.
+
+${MODULE_EXAMPLE}
+
+Los textos del contenedor (\`homeIssues\`, \`homeCopyCommand\`, \`homeCommandCopied\`, \`homeVideo\`, \`homeFeatures\`) están en el menú de idiomas, como todo otro texto del visor.
+`,
+};

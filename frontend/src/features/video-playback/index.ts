@@ -14,3 +14,5 @@ export {
   type YoutubePlayer,
 } from "./model/youtube-iframe-api";
 export { useVideoPlayback, type UseVideoPlaybackOptions } from "./model/use-video-playback";
+export { CoverVideo } from "./ui/cover-video";
+export { NARROW_VIDEO_SCREEN_QUERY, enterVideoFullscreen } from "./model/video-fullscreen";

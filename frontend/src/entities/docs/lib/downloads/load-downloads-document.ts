@@ -1,37 +1,14 @@
 import type { DownloadItem, DownloadsDocument } from "../../model/types/downloads";
-import { ConfigModuleError, parseConfigModule, parseConfigXml } from "../mermaid/parse-config-module";
+import { WEB_ADDRESS, baseName, readConfigFile, resolveConfigRelativePath, type ConfigTextReader, type ConfigUrlResolver } from "../config/read-config-file";
 import { downloadsConfigFromXml } from "./downloads-config-xml";
 import { DEFAULT_DOWNLOAD_PAGE_SIZE, parseDownloadsConfig, resolveDownloadColumns, type ParsedDownloadItem } from "./parse-downloads-config";
 
-/** A downloads route points to a configuration: `.json`, `.xml`, `.config.js`, `.config.mjs` or `.config.ts`. */
-const CONFIG_FILE = /\.(?:json|xml|config\.(?:js|mjs|ts))$/i;
-const XML_FILE = /\.xml$/i;
-const WEB_ADDRESS = /^https?:\/\//i;
-const ANY_SCHEME = /^[a-z][a-z\d+.-]*:/i;
 const FALLBACK_FILE_NAME = "download";
 
-/** Reads one repository text file; `null` when it does not exist or cannot be read. */
-export type DownloadsTextReader = (path: string) => Promise<string | null>;
-/** The address a repository path or a web address is fetched from; empty when it is not one the viewer may open. */
-export type DownloadUrlResolver = (path: string) => string;
-
-/** Last part of a path or an address that is not empty, without its query. */
-function baseName(path: string): string {
-  return path.split(/[?#]/)[0].split("/").reduce((last, segment) => segment || last, "");
-}
-
-/**
- * Path of a file named by a configuration, resolved against the folder of the
- * configuration. Only a file inside that folder tree is accepted.
- */
-export function resolveDownloadPath(configPath: string, file: string): string | undefined {
-  const normalized = file.trim().replaceAll("\\", "/").replace(/^\.\//, "");
-  const segments = normalized.split("/");
-  const escapes = ANY_SCHEME.test(normalized) || normalized.startsWith("/") || segments.some((segment) => segment === ".." || segment === "");
-  if (escapes) return undefined;
-  const folder = configPath.includes("/") ? configPath.slice(0, configPath.lastIndexOf("/") + 1) : "";
-  return `${folder}${normalized}`;
-}
+export type DownloadsTextReader = ConfigTextReader;
+export type DownloadUrlResolver = ConfigUrlResolver;
+/** Path of a file named by a downloads configuration; only a file inside the folder of the configuration is accepted. */
+export const resolveDownloadPath = resolveConfigRelativePath;
 
 /** A name safe to save a file with: the last part of what was written, without path separators. */
 function safeFileName(name: string | undefined, fallback: string): string {
@@ -70,17 +47,9 @@ function failed(issue: string): DownloadsDocument {
 
 /** Loads a downloads route: a configuration that names the files, what is said about each and how its button looks. */
 export async function loadDownloadsDocument(path: string, readText: DownloadsTextReader, resolveUrl: DownloadUrlResolver): Promise<DownloadsDocument> {
-  const configName = baseName(path);
-  if (!CONFIG_FILE.test(configName)) return failed(`"${path}" must be a configuration (.json, .xml, .config.js, .config.ts)`);
-  const text = await readText(path);
-  if (text === null) return failed(`the file "${path}" could not be read`);
-  let raw: unknown;
-  try {
-    raw = XML_FILE.test(configName) ? downloadsConfigFromXml(parseConfigXml(text, configName)) : parseConfigModule(text, configName);
-  } catch (error) {
-    if (!(error instanceof ConfigModuleError)) throw error;
-    return failed(`${configName}: ${error.message}`);
-  }
+  const file = await readConfigFile(path, readText, downloadsConfigFromXml);
+  if ("issue" in file) return failed(file.issue);
+  const { name: configName, raw } = file;
   const config = parseDownloadsConfig(raw);
   const issues = [...config.issues];
   const context: ItemContext = { configPath: path, resolveUrl, issues };

@@ -136,3 +136,11 @@ it("writes the page in the language of the reader", () => {
   expect(screen.getByRole("heading", { level: 1, name: "Estúdio de código" })).toBeTruthy();
   navigation.params = new URLSearchParams("theme=studio-dark");
 });
+
+it("goes back to the search screen from the top of the page", () => {
+  render(<CodeStudioPage />);
+
+  const back = screen.getByTestId("studio-back");
+  expect(back.getAttribute("href")).toBe("/");
+  expect(back.textContent).toBe("Back to the search");
+});

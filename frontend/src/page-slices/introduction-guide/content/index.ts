@@ -4,6 +4,7 @@ import type {
   GuideBlockType,
   GuideContent,
   GuideSection,
+  GuideVideoText,
   LocalizedCell,
   LocalizedText,
 } from "../model/types";
@@ -30,6 +31,7 @@ interface RawSection {
 }
 interface RawGuide {
   hero: Record<string, LocalizedText | string>;
+  video: Record<keyof GuideVideoText, LocalizedText>;
   ui: Record<string, LocalizedText>;
   sections: RawSection[];
 }
@@ -86,6 +88,10 @@ export function getGuideContent(language: LanguageCode): GuideContent {
       install: pickField(guide.hero.install, language),
       ctaPrimary: pickField(guide.hero.ctaPrimary, language),
       ctaSecondary: pickField(guide.hero.ctaSecondary, language),
+    },
+    video: {
+      title: pickText(guide.video.title, language),
+      lead: pickText(guide.video.lead, language),
     },
     ui: {
       searchPlaceholder: pickText(guide.ui.searchPlaceholder, language),

@@ -10,6 +10,7 @@ import { ReactIconByTag } from "@/shared/ui/react-icon-by-tag";
 import { resolveDownloadsLabels, type DownloadsLabels } from "../../model/downloads-labels";
 import { useFileDownload } from "../../model/use-file-download";
 import { ALL_ON_ONE_PAGE, usePagedItems, type PagedItems } from "../../model/use-paged-items";
+import { ConfigIssues } from "./config-issues";
 import type { RouteContainerFrameProps } from "./container-wrapper-props";
 import { resolveContentHeaderText } from "./content-header-text";
 import { parseCssToStyle } from "./parse-css-to-style";
@@ -79,16 +80,6 @@ function DownloadCard({ item, labels, isDarkMode, downloader }: Readonly<Downloa
   );
 }
 
-function IssueList({ issues, labels }: Readonly<{ issues: string[]; labels: DownloadsLabels }>) {
-  if (issues.length === 0) return null;
-  return (
-    <div className={styles.issues} role="alert">
-      <p>{labels.issues}</p>
-      <ul>{issues.map((issue) => <li key={issue}>{issue}</li>)}</ul>
-    </div>
-  );
-}
-
 /** Moves between the pages of files; absent when they fit in one page. */
 function PageControls({ paged, labels }: Readonly<{ paged: PagedItems<DownloadItem>; labels: DownloadsLabels }>) {
   if (paged.pageCount === 1) return null;
@@ -134,7 +125,7 @@ export function DownloadsContainer(props: Readonly<DownloadsContainerProps>) {
           {frameActions && <div className={styles.frameActions}>{frameActions}</div>}
           {metadata({ placement: "inside", position: "before" })}
           <div className={styles.downloads} data-testid="downloads-container">
-            <IssueList issues={document?.issues ?? []} labels={labels} />
+            <ConfigIssues heading={labels.issues} issues={document?.issues ?? []} />
             {items.length === 0
               ? <output className={styles.empty}>{labels.empty}</output>
               : <ul className={styles.list} style={gridStyle}>

@@ -7,3 +7,4 @@ export { PdfContainer } from "./pdf-container";
 export { MmdContainer } from "./mmd-container";
 export { CodeContainer } from "./code-container";
 export { DownloadsContainer } from "./downloads-container";
+export { HomeContainer } from "./home-container";

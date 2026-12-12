@@ -1,0 +1,260 @@
+.cover {
+  /* What stays above and below the cover inside the documentation: its header and its footer. */
+  --home-chrome: 11rem;
+  --home-gap: clamp(1.5rem, 4vw, 3rem);
+
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--home-gap);
+  width: 100%;
+  min-height: calc(100dvh - var(--home-chrome));
+  padding: clamp(1rem, 3vw, 2.5rem) 0;
+  box-sizing: border-box;
+  color: var(--text);
+}
+
+.frameActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+.frameActions > * {
+  position: static;
+  flex: 0 0 auto;
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--home-gap);
+}
+
+.cover[data-has-video="true"] .stage {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  min-width: 0;
+}
+
+/* A cover without a video is a centered column, as wide as a line of text reads well. */
+.cover[data-has-video="false"] .intro {
+  align-items: center;
+  max-width: 46rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0;
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Fira Code", Menlo, monospace);
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--secondary);
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(2rem, 7cqi, 3.8rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  overflow-wrap: break-word;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: clamp(1.05rem, 2.4cqi, 1.3rem);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.introduction {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+.command {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: 100%;
+  padding: 0.4rem 0.4rem 0.4rem 1rem;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  background: var(--card-background);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", "Fira Code", Menlo, monospace);
+}
+
+.prompt {
+  color: var(--secondary);
+  user-select: none;
+}
+
+.commandText {
+  min-width: 0;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.copy:hover {
+  border-color: var(--secondary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.cover[data-has-video="false"] .actions {
+  justify-content: center;
+}
+
+/* Motion drives the hover lift and the press scale, so CSS never sets transform here. */
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 46px;
+  padding: 0 1.4rem;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  transition: box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.action[data-style="primary"] {
+  background: var(--primary);
+  color: var(--primary-foreground, #fff);
+}
+
+.action[data-style="primary"]:hover {
+  box-shadow: 0 8px 24px -8px color-mix(in srgb, var(--primary) 70%, transparent), 0 0 0 4px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+.action[data-style="secondary"] {
+  border-color: var(--card-border);
+  background: var(--card-background);
+  color: var(--text);
+}
+
+.action[data-style="secondary"]:hover {
+  border-color: color-mix(in srgb, var(--secondary) 60%, var(--card-border));
+}
+
+.action:focus-visible,
+.copy:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.media {
+  min-width: 0;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feature {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1rem;
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--card-background) 80%, transparent);
+}
+
+.featureIcon {
+  display: inline-flex;
+  font-size: 1.3rem;
+  color: var(--secondary);
+}
+
+.featureTitle {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.featureDescription {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A narrow cover: one part under the other, centered, with actions as wide as the cover. */
+@container (max-width: 52rem) {
+  .cover[data-has-video="true"] .stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .intro {
+    align-items: center;
+    text-align: center;
+  }
+
+  .actions {
+    justify-content: center;
+    width: 100%;
+  }
+}
+
+@container (max-width: 30rem) {
+  .action {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action {
+    transition: none;
+  }
+}

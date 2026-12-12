@@ -65,3 +65,20 @@ test("keeps the page inside the screen and writes it in Portuguese", async ({ pa
   const overflow = await page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth));
   expect(overflow).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
 });
+
+test("the search screen opens the studio and the studio goes back to the search", async ({ page }) => {
+  await page.goto("/?theme=aurora-dark&modetheme=dark", { waitUntil: "domcontentloaded" });
+  const openStudioLink = page.getByTestId("open-code-studio");
+  await expect(openStudioLink).toBeVisible({ timeout: CLIENT_READY_TIMEOUT_MS });
+  await expect(openStudioLink).toHaveText("Open the code studio");
+
+  await openStudioLink.click();
+  await expect(page).toHaveURL(/\/code-studio\/?(\?|$)/, { timeout: CLIENT_READY_TIMEOUT_MS });
+  await expect(page.getByTestId("code-studio")).toBeVisible({ timeout: CLIENT_READY_TIMEOUT_MS });
+
+  const back = page.getByTestId("studio-back");
+  await expect(back).toHaveText("Back to the search");
+  await back.click();
+  await expect(page.getByTestId("open-code-studio")).toBeVisible({ timeout: CLIENT_READY_TIMEOUT_MS });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
+});

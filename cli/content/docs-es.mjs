@@ -5,6 +5,7 @@ import { CONTENT_BLOCKS_DOCS } from "./content-blocks.mjs";
 import { MERMAID_DOCS } from "./mermaid-docs.mjs";
 import { CODE_DOCS } from "./code-docs.mjs";
 import { DOWNLOADS_DOCS } from "./downloads-docs.mjs";
+import { HOME_DOCS } from "./home-docs.mjs";
 import { PARENT_MENU_JSON } from "./configuration-examples.mjs";
 import { THEME_BACKGROUND_DOCS } from "./theme-backgrounds.mjs";
 import { PAGINATION_DOCS, PAGINATION_FIRST_DOCS } from "./container-pagination.mjs";
@@ -24,6 +25,7 @@ export const docsEs = {
     mermaid: MERMAID_DOCS.es,
     code: CODE_DOCS.es,
     downloads: DOWNLOADS_DOCS.es,
+    home: HOME_DOCS.es,
     pdf: `# Documentos PDF
 
 PDF es un tipo de contenido propio junto con Markdown, HTML, código fuente, vídeo y audio. La vista previa utiliza el visor nativo de PDF del navegador. Las acciones de descarga y apertura en una pestaña nueva se configuran de forma independiente.
@@ -57,7 +59,7 @@ Las acciones PDF usan iconos por defecto. Configura \`site.icons.pdfDownload\` (
 
 ## Ejemplo de ruta y menú
 
-En \`gitpagedocs/docs/versions/0.0.52/config.json\`, conserva las listas de rutas y menús en el nivel principal:
+En \`gitpagedocs/docs/versions/0.0.53/config.json\`, conserva las listas de rutas y menús en el nivel principal:
 
 \`\`\`json
 {
@@ -66,9 +68,9 @@ En \`gitpagedocs/docs/versions/0.0.52/config.json\`, conserva las listas de ruta
     "title": { "en": "Project guide (English)", "pt": "Guia do projeto (inglês)", "es": "Guía del proyecto (inglés)" },
     "pdf": {
       "pathPdf": {
-        "en": "gitpagedocs/docs/versions/0.0.52/en/pdfs/gitpagedocs-project-guide.pdf",
-        "pt": "gitpagedocs/docs/versions/0.0.52/en/pdfs/gitpagedocs-project-guide.pdf",
-        "es": "gitpagedocs/docs/versions/0.0.52/en/pdfs/gitpagedocs-project-guide.pdf"
+        "en": "gitpagedocs/docs/versions/0.0.53/en/pdfs/gitpagedocs-project-guide.pdf",
+        "pt": "gitpagedocs/docs/versions/0.0.53/en/pdfs/gitpagedocs-project-guide.pdf",
+        "es": "gitpagedocs/docs/versions/0.0.53/en/pdfs/gitpagedocs-project-guide.pdf"
       },
       "previewEnabled": true,
       "downloadEnabled": true,

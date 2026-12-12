@@ -19,7 +19,7 @@ import { canAccessPdfContent, resolvePdfBrowseState } from "../model/pdf-browse"
 import { evaluateRouteAccess } from "@/features/route-authorization";
 import { SourceBrowserSkeleton } from "@/widgets/repository-source-browser/ui/source-browser-skeleton";
 import { isBrowseAllEnabled, buildBrowseNavConfig } from "./page-content-browse-nav";
-import { HtmlContainer, MdContainer, VideoContainer, AudioContainer, PdfContainer, MmdContainer, CodeContainer, DownloadsContainer } from "./content-type-containers";
+import { HtmlContainer, MdContainer, VideoContainer, AudioContainer, PdfContainer, MmdContainer, CodeContainer, DownloadsContainer, HomeContainer } from "./content-type-containers";
 import { ContainerPagination } from "./content-type-containers/container-pagination";
 import type { ContainerPaginationSlot } from "./content-type-containers/container-wrapper-props";
 import { resolveContainerFullscreenRequest } from "../model/use-docs-shell-fullscreen.helpers";
@@ -179,6 +179,7 @@ function LegacyPageContentArea({
   const currentMmd = accessibleContent(currentPage?.mmd, canAccessFile);
   const currentCode = accessibleContent(currentPage?.code, canAccessFile);
   const currentDownloads = accessibleContent(currentPage?.downloads, canAccessFile);
+  const currentHome = accessibleContent(currentPage?.home, canAccessFile);
 
   const openFullscreen = useCallback((request: FullscreenParams) => {
     const key = instanceId ?? `page-${currentPage?.id}-${request.type}`;
@@ -442,6 +443,19 @@ function LegacyPageContentArea({
         langmenu={langmenu}
         fullscreenEnabled={resolveInlineFullscreen({ isUrlFullscreen, enabled: currentDownloads.fullscreenEnabled })}
         {...frameLabelsFor("downloads")}
+      />
+    ) : null,
+    home: currentHome ? (
+      <HomeContainer
+        key="home"
+        pagination={paginationFor("home")}
+        document={currentHome.documentByLanguage[language] ?? currentHome.documentByLanguage.en}
+        language={language}
+        config={currentHome.config}
+        isDarkMode={isDarkMode}
+        langmenu={langmenu}
+        fullscreenEnabled={resolveInlineFullscreen({ isUrlFullscreen, enabled: currentHome.fullscreenEnabled })}
+        {...frameLabelsFor("home")}
       />
     ) : null,
   };

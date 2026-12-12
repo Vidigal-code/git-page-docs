@@ -1,11 +1,12 @@
 import { CODE_EXAMPLE_LANGUAGES, codeExampleText } from "../content/code-examples.mjs";
 import { DOWNLOADS_CONFIG_FORMATS, downloadsExampleText } from "../content/downloads-examples.mjs";
+import { homeExampleText } from "../content/home-examples.mjs";
 
 /** Route and video metadata for doc versions */
 
-export const DEFAULT_HIERARCHY = { md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5, mmd: 6, code: 7, downloads: 8 };
+export const DEFAULT_HIERARCHY = { md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5, mmd: 6, code: 7, downloads: 8, home: 9 };
 /** Page order that puts the video container above the markdown. */
-export const VIDEO_FIRST_HIERARCHY = { video: 0, md: 1, sourceViewer: 2, html: 3, audio: 4, pdf: 5, mmd: 6, code: 7, downloads: 8 };
+export const VIDEO_FIRST_HIERARCHY = { video: 0, md: 1, sourceViewer: 2, html: 3, audio: 4, pdf: 5, mmd: 6, code: 7, downloads: 8, home: 9 };
 
 export const ROUTE_META_ID1 = {
   titles: { pt: "Primeiros passos", en: "Getting Started", es: "Primeros pasos" },
@@ -114,6 +115,10 @@ export const REFERENCE_ROUTE_METAS = {
     titles: { pt: "Contêiner de downloads", en: "Downloads container", es: "Contenedor de descargas" },
     descriptions: { pt: "Arquivos de qualquer formato para baixar, com título, descrição e botão configurável", en: "Files of any format to download, with a title, a description and a configurable button", es: "Archivos de cualquier formato para descargar, con título, descripción y botón configurable" },
   },
+  48: {
+    titles: { pt: "Contêiner de capa", en: "Cover container", es: "Contenedor de portada" },
+    descriptions: { pt: "A capa de uma documentação: introdução, chamadas para ação, vídeo e destaques, tudo configurável", en: "The cover of a documentation: introduction, calls to action, video and highlights, all configurable", es: "La portada de una documentación: introducción, llamadas a la acción, video y destacados, todo configurable" },
+  },
   24: {
     titles: { pt: "Documentos PDF", en: "PDF documents", es: "Documentos PDF" },
     descriptions: { pt: "Rotas, prévia, download e publicação de anexos PDF", en: "Routes, previews, downloads and publishing PDF attachments", es: "Rutas, vista previa, descarga y publicación de anexos PDF" },
@@ -221,6 +226,16 @@ export const DOWNLOADS_ROUTE_METAS = DOWNLOADS_CONFIG_FORMATS.map((format, index
   const titles = Object.fromEntries(Object.entries(text("title")).map(([siteLanguage, title]) => [siteLanguage, `${title} (.${format})`]));
   return { id: DOWNLOADS_ROUTE_ID_START + index, format, titles, descriptions: text("description") };
 });
+
+/** First route id of the cover examples; the others follow it, one per format of the configuration. */
+const HOME_ROUTE_ID = 100;
+
+/** The cover route: one cover, written in every language of the site. */
+export const HOME_ROUTE_METAS = [{
+  id: HOME_ROUTE_ID,
+  titles: Object.fromEntries(SITE_LANGUAGES.map((siteLanguage) => [siteLanguage, homeExampleText(siteLanguage).title])),
+  descriptions: Object.fromEntries(SITE_LANGUAGES.map((siteLanguage) => [siteLanguage, homeExampleText(siteLanguage).description])),
+}];
 
 /** Diagram routes of the scenario examples: a plain diagram and one scenario file per supported format. */
 export const MERMAID_ROUTE_METAS = [

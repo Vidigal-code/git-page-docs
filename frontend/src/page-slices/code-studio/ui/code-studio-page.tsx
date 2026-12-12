@@ -3,6 +3,7 @@
 import { useMemo, useReducer } from "react";
 import { PROJECT_FOOTER_URL } from "@/shared/config/constants";
 import { downloadTextFile } from "@/shared/lib/text-file-actions";
+import { FiArrowLeft } from "@/shared/ui/fallback-icons";
 import { CodeContainer, useCopyFeedback } from "@/widgets/docs-shell";
 import { useStandaloneShell } from "@/widgets/search-shell-header";
 import { SearchShellLayout } from "@/widgets/search-shell-layout";
@@ -52,7 +53,7 @@ export function CodeStudioPage() {
     <SearchShellLayout header={header} footerEnabled projectFooterUrl={PROJECT_FOOTER_URL} language={language} style={cssVars} theme={activeTheme} backgroundEffects={siteConfig?.backgroundEffects} siteConfig={siteConfig ?? undefined}>
       <div className={styles.page} data-testid="code-studio">
         <header className={styles.hero}>
-          <a className={styles.backLink} href={basePath ? `${basePath}/` : "/"}>{texts.backToSearch}</a>
+          <a className={styles.backLink} href={basePath ? `${basePath}/` : "/"} data-testid="studio-back"><FiArrowLeft aria-hidden />{texts.backToSearch}</a>
           <h1 className={styles.title}>{texts.title}</h1>
           <p className={styles.lead}>{texts.lead}</p>
         </header>

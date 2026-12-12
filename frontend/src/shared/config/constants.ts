@@ -1,4 +1,8 @@
 export const PROJECT_FOOTER_URL = "https://github.com/Vidigal-code/git-page-docs";
+/** Site-relative path of the empty WebVTT file shipped under `public/`. */
+export const EMPTY_CAPTIONS_PATH = "/captions/empty.vtt";
+/** Page where a code example is written from nothing; it only exists in repository-search builds. */
+export const CODE_STUDIO_PATH = "/code-studio";
 
 /**
  * URL query param for active theme layout id (e.g. theme=aurora-dark).
@@ -20,4 +24,4 @@ export const CONFIG_EXTENSIONS = [".json", ".js", ".ts"] as const;
 export const DEFAULT_CONFIG_PATH = "gitpagedocs/config.json";
 
 /** Default content hierarchy. */
-export const DEFAULT_HIERARCHY = { md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5, mmd: 6, code: 7, downloads: 8 } as const;
+export const DEFAULT_HIERARCHY = { md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5, mmd: 6, code: 7, downloads: 8, home: 9 } as const;

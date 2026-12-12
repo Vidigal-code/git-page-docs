@@ -30,6 +30,7 @@ const DOC_FILE_KEYS = new Map([
   ["mermaid.md", "mermaid"],
   ["code.md", "code"],
   ["downloads.md", "downloads"],
+  ["home.md", "home"],
   ["configuration-recipes.md", "configurationRecipes"],
   ["migration.md", "migration"],
   ["troubleshooting.md", "troubleshooting"],

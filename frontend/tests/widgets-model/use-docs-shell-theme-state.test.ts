@@ -316,4 +316,46 @@ describe("useDocsShellThemeState", () => {
     });
     expect(result.current.activeThemeId).toBe("aurora-dark");
   });
+
+  it("saves the theme in the browser at the moment it is chosen", async () => {
+    const { result } = setup();
+    await restore();
+    const saved: string[] = [];
+    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation((key, value) => { saved.push(`${key}=${value}`); });
+
+    // Read inside the same act: nothing has rendered yet, so the save cannot come from an effect.
+    act(() => {
+      result.current.onThemeChange("mono-dark");
+      expect(saved).toEqual([`${STORAGE_KEYS.theme}=mono-dark`, `${STORAGE_KEYS.mode}=dark`]);
+    });
+    setItem.mockRestore();
+  });
+
+  it("follows the theme family chosen in another tab", async () => {
+    const { result, replaceUrlWithoutNavigation } = setup();
+    await restore();
+    expect(result.current.activeThemeId).toBe("aurora-dark");
+
+    window.localStorage.setItem(STORAGE_KEYS.theme, "mono-dark");
+    window.localStorage.setItem(STORAGE_KEYS.mode, "dark");
+    act(() => {
+      window.dispatchEvent(new StorageEvent("storage", { key: STORAGE_KEYS.theme }));
+    });
+
+    expect(result.current.activeThemeId).toBe("mono-dark");
+    expect(lastUrlSync(replaceUrlWithoutNavigation)).toBe("theme=mono-dark&modetheme=dark");
+    expect(window.localStorage.getItem(STORAGE_KEYS.theme)).toBe("mono-dark");
+  });
+
+  it("keeps the theme on screen when the browser keeps none", async () => {
+    const { result } = setup("?theme=mono-dark&modetheme=dark");
+    await restore();
+    window.localStorage.clear();
+
+    act(() => {
+      window.dispatchEvent(new Event("focus"));
+    });
+
+    expect(result.current.activeThemeId).toBe("mono-dark");
+  });
 });

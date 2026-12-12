@@ -1,4 +1,5 @@
 import { DOWNLOAD_BUTTON_WIDTHS, type DownloadButton, type DownloadButtonWidth } from "../../model/types/downloads";
+import { ConfigValueReader, isRecord, type ConfigRecord } from "../config/config-value-reader";
 
 export const MAX_DOWNLOAD_COLUMNS = 4;
 export const DEFAULT_DOWNLOAD_PAGE_SIZE = 4;
@@ -29,87 +30,33 @@ export interface ParsedDownloadsConfig {
   issues: string[];
 }
 
-type ConfigRecord = Record<string, unknown>;
-
-function isRecord(value: unknown): value is ConfigRecord {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isWidth(value: unknown): value is DownloadButtonWidth {
-  return DOWNLOAD_BUTTON_WIDTHS.includes(value as DownloadButtonWidth);
-}
-
-/** Reads the values of one configuration and collects what is wrong with them. */
-class ConfigReader {
-  readonly issues: string[] = [];
-
-  /** Text under `key`, trimmed; undefined when it is absent or empty. Anything else is a problem. */
-  text(record: ConfigRecord, key: string, name = key): string | undefined {
-    const value = record[key];
-    if (value === undefined) return undefined;
-    if (typeof value === "string") return value.trim() || undefined;
-    this.issues.push(`"${name}" must be text`);
-    return undefined;
-  }
-
-  /** A whole number from 1 to `max` under `key`; undefined when it is absent or wrong, and a wrong one is a problem. */
-  count(record: ConfigRecord, key: string, max: number): number | undefined {
-    const value = record[key];
-    if (value === undefined) return undefined;
-    if (Number.isSafeInteger(value) && (value as number) >= 1 && (value as number) <= max) return value as number;
-    this.issues.push(`"${key}" must be a whole number from 1 to ${max}`);
-    return undefined;
-  }
-
-  private iconVisible(record: ConfigRecord, name: string, fallback: boolean): boolean {
-    const value = record.iconVisible;
-    if (value === undefined) return fallback;
-    if (typeof value === "boolean") return value;
-    this.issues.push(`"${name}.iconVisible" must be true or false`);
-    return fallback;
-  }
-
-  private width(record: ConfigRecord, name: string, fallback: DownloadButtonWidth): DownloadButtonWidth {
-    const value = record.width;
-    if (value === undefined || isWidth(value)) return value ?? fallback;
-    this.issues.push(`"${name}.width" must be one of ${DOWNLOAD_BUTTON_WIDTHS.join(", ")}`);
-    return fallback;
-  }
-
+/** Reads a downloads configuration: the values every configuration has, and the button and the files of this one. */
+class ConfigReader extends ConfigValueReader {
   /** The button under `record.button`: what it leaves out comes from `defaults`. */
   button(record: ConfigRecord, name: string, defaults: DownloadButton): DownloadButton {
-    const value = record.button;
-    if (value === undefined) return defaults;
-    if (!isRecord(value)) {
-      this.issues.push(`"${name}" must be an object`);
-      return defaults;
-    }
-    const button: DownloadButton = { ...defaults, iconVisible: this.iconVisible(value, name, defaults.iconVisible), width: this.width(value, name, defaults.width) };
-    for (const key of ["label", "icon", "css", "darkCss", "lightCss"] as const) {
-      const text = this.text(value, key, `${name}.${key}`);
-      if (text) button[key] = text;
-    }
-    return button;
+    if (record.button === undefined) return defaults;
+    const value = this.object(record.button, name);
+    if (!value) return defaults;
+    return {
+      ...defaults,
+      iconVisible: this.flag(value, "iconVisible", defaults.iconVisible, `${name}.iconVisible`),
+      width: this.choice<DownloadButtonWidth>(value, "width", DOWNLOAD_BUTTON_WIDTHS, defaults.width, `${name}.width`),
+      ...this.texts(value, ["label", "icon", "css", "darkCss", "lightCss"], name),
+    };
   }
 
-  private item(value: unknown, name: string, defaults: DownloadButton): ParsedDownloadItem | undefined {
-    if (!isRecord(value)) {
-      this.issues.push(`"${name}" must be an object`);
-      return undefined;
-    }
+  private item(entry: unknown, name: string, defaults: DownloadButton): ParsedDownloadItem | undefined {
+    const value = this.object(entry, name);
+    if (!value) return undefined;
     const file = this.text(value, "file", `${name}.file`);
     const url = this.text(value, "url", `${name}.url`);
     if (Boolean(file) === Boolean(url)) {
       this.issues.push(`"${name}" must name its file as "file" or as "url", one of the two`);
       return undefined;
     }
-    const item: ParsedDownloadItem = { button: this.button(value, `${name}.button`, defaults) };
+    const item: ParsedDownloadItem = { button: this.button(value, `${name}.button`, defaults), ...this.texts(value, ["title", "description", "size", "fileName"], name) };
     if (file) item.file = file;
     if (url) item.url = url;
-    for (const key of ["title", "description", "size", "fileName"] as const) {
-      const text = this.text(value, key, `${name}.${key}`);
-      if (text) item[key] = text;
-    }
     return item;
   }
 

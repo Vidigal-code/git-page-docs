@@ -4,7 +4,7 @@
  * carry its routes, menus and ordering are camelCase.
  */
 
-export const CONTENT_TYPE_IDS = ["md", "source-viewer", "html", "video", "audio", "pdf", "mmd", "code", "downloads"] as const;
+export const CONTENT_TYPE_IDS = ["md", "source-viewer", "html", "video", "audio", "pdf", "mmd", "code", "downloads", "home"] as const;
 export type ContentTypeId = (typeof CONTENT_TYPE_IDS)[number];
 
 /** Route list of each content type in a root or version configuration. */
@@ -18,6 +18,7 @@ export const ROUTE_LIST_KEY = {
   mmd: "routesMmd",
   code: "routesCode",
   downloads: "routesDownloads",
+  home: "routesHome",
 } as const satisfies Record<ContentTypeId, string>;
 
 /** Header menu list of each content type. */
@@ -31,6 +32,7 @@ export const MENU_LIST_KEY = {
   mmd: "menusHeaderMmd",
   code: "menusHeaderCode",
   downloads: "menusHeaderDownloads",
+  home: "menusHeaderHome",
 } as const satisfies Record<ContentTypeId, string>;
 
 /** Key of each content type inside `hierarchyPage` and `hierarchyMenu`. */
@@ -44,6 +46,7 @@ export const HIERARCHY_KEY = {
   mmd: "mmd",
   code: "code",
   downloads: "downloads",
+  home: "home",
 } as const satisfies Record<ContentTypeId, string>;
 
 export type RouteListKey = (typeof ROUTE_LIST_KEY)[ContentTypeId];
