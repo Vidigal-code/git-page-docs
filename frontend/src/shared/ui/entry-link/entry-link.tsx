@@ -5,12 +5,17 @@ import styles from "./entry-link.module.css";
 interface EntryLinkProps {
   /** Route to open, already resolved by the caller. */
   href: string;
-  /** Short line explaining what the page offers. */
+  /** Short line explaining what the page offers, shown as the tooltip of the link. */
   hint: string;
   /** Call to action on the link itself. */
   actionLabel: string;
   /** Decorative icon shown before the call to action. */
   icon: ReactNode;
+  testId?: string;
+}
+
+interface EntryLinkGroupProps {
+  children: ReactNode;
   testId?: string;
 }
 
@@ -21,12 +26,18 @@ interface EntryLinkProps {
  */
 export function EntryLink({ href, hint, actionLabel, icon, testId }: Readonly<EntryLinkProps>) {
   return (
-    <aside className={styles.container}>
-      <p className={styles.hint}>{hint}</p>
-      <Link className={styles.action} href={href} data-testid={testId}>
-        <span className={styles.icon} aria-hidden>{icon}</span>
-        <span>{actionLabel}</span>
-      </Link>
+    <Link className={styles.action} href={href} title={hint} data-testid={testId}>
+      <span className={styles.icon} aria-hidden>{icon}</span>
+      <span>{actionLabel}</span>
+    </Link>
+  );
+}
+
+/** Row of signposts: side by side while they fit, one under the other on a narrow screen. */
+export function EntryLinkGroup({ children, testId }: Readonly<EntryLinkGroupProps>) {
+  return (
+    <aside className={styles.group} data-testid={testId}>
+      {children}
     </aside>
   );
 }

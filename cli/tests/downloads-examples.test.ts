@@ -83,7 +83,7 @@ describe("downloads examples", () => {
     );
     expect(config.routesDownloads[0].title).toEqual({ pt: "Arquivos para baixar (.json)", en: "Files to download (.json)", es: "Archivos para descargar (.json)" });
     expect(config.menusHeaderDownloads.map((menu) => menu.en.pathClick)).toEqual(metas.map((meta) => `page:${meta.id}`));
-    expect(config.hierarchyPage.downloads).toBe(8);
+    expect(config.hierarchyPage.downloads).toBe(9);
   });
 
   it("explains the container in the three languages", () => {

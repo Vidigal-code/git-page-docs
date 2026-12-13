@@ -3,6 +3,11 @@
 All notable changes to Git Page Docs are documented here. Versions follow semver and count from the
 0.0.1 baseline below.
 
+## 0.0.54 - 2026-12-12 - The cover comes first and the two entries of the search screen sit side by side
+
+- Order: `home` is the first content type of the default `hierarchyPage` and `hierarchyMenu`, so the cover is listed above the Markdown pages in the menu. A site that sets its own order keeps it.
+- Search screen: the entries that open the source viewer and the code studio sit side by side, without a line of text above each one; what each entry offers is the tooltip of its link. On a narrow screen they are one under the other, as wide as the card.
+
 ## 0.0.53 - 2026-12-11 - A cover container, a narrated introduction and the code studio one click from the search
 
 - Cover container: a `routesHome` route is the cover of a documentation, as tall as the screen: a short line, a title, a subtitle, an introduction, a command to copy, calls to action that open a page or an address, a video and a row of highlights. It is described in `.json`, `.xml`, `.config.js` or `.config.ts`, kept in the `home` folder of each language, and opens on its own with `?only=home`.

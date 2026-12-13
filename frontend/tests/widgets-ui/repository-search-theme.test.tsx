@@ -72,6 +72,19 @@ it("offers the source viewer and the code studio as two entries of the search sc
   const studio = screen.getByTestId("open-code-studio");
   expect(studio.getAttribute("href")).toBe("/code-studio");
   expect(studio.textContent).toBe("Open the code studio");
-  expect(screen.getByText("Write a code example from nothing and see it run.")).toBeTruthy();
   expect(screen.getByRole("link", { name: "Open the source viewer" })).toBeTruthy();
+});
+
+it("keeps the two entries in one group, with what each one offers as a tooltip instead of a line of text", () => {
+  render(<RepositorySearchScreen data={makeDocsData()} repositoryNotUsingGitPageDocs={false} />);
+
+  const group = screen.getByTestId("search-entries");
+  const links = Array.from(group.querySelectorAll("a"));
+  expect(links.map((link) => link.textContent)).toEqual(["Open the source viewer", "Open the code studio"]);
+  expect(links.map((link) => link.getAttribute("title"))).toEqual([
+    "Browse a repository's files without opening its documentation.",
+    "Write a code example from nothing and see it run.",
+  ]);
+  expect(screen.queryByText("Write a code example from nothing and see it run.")).toBeNull();
+  expect(screen.queryByText("Browse a repository's files without opening its documentation.")).toBeNull();
 });

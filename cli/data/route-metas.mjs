@@ -4,9 +4,9 @@ import { homeExampleText } from "../content/home-examples.mjs";
 
 /** Route and video metadata for doc versions */
 
-export const DEFAULT_HIERARCHY = { md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5, mmd: 6, code: 7, downloads: 8, home: 9 };
+export const DEFAULT_HIERARCHY = { home: 0, md: 1, sourceViewer: 2, html: 3, video: 4, audio: 5, pdf: 6, mmd: 7, code: 8, downloads: 9 };
 /** Page order that puts the video container above the markdown. */
-export const VIDEO_FIRST_HIERARCHY = { video: 0, md: 1, sourceViewer: 2, html: 3, audio: 4, pdf: 5, mmd: 6, code: 7, downloads: 8, home: 9 };
+export const VIDEO_FIRST_HIERARCHY = { video: 0, home: 1, md: 2, sourceViewer: 3, html: 4, audio: 5, pdf: 6, mmd: 7, code: 8, downloads: 9 };
 
 export const ROUTE_META_ID1 = {
   titles: { pt: "Primeiros passos", en: "Getting Started", es: "Primeros pasos" },

@@ -9,7 +9,7 @@ const FENCE = "```";
 const ROUTE_EXAMPLE = [
   `${FENCE}json`,
   "{",
-  '  "hierarchyPage": { "md": 0, "sourceViewer": 1, "html": 2, "video": 3, "audio": 4, "pdf": 5, "mmd": 6, "code": 7, "downloads": 8, "home": 9 },',
+  '  "hierarchyPage": { "home": 0, "md": 1, "sourceViewer": 2, "html": 3, "video": 4, "audio": 5, "pdf": 6, "mmd": 7, "code": 8, "downloads": 9 },',
   '  "routesHome": [',
   "    {",
   '      "id": 100,',

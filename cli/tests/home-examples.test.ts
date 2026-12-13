@@ -76,8 +76,8 @@ describe("cover route", () => {
     expect(config.routesHome[0]).toMatchObject({ fullscreenEnabled: false });
     expect(config.menusHeaderHome.map((menu: { id: number }) => menu.id)).toEqual([COVER_ROUTE_ID]);
     expect(config.menusHeaderHome[0].en).toEqual({ title: "Cover", pathClick: "page:100" });
-    expect(config.hierarchyPage.home).toBe(9);
-    expect(config.hierarchyMenu.home).toBe(9);
+    expect(config.hierarchyPage.home).toBe(0);
+    expect(config.hierarchyMenu.home).toBe(0);
   });
 });
 

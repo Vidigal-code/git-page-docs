@@ -1,21 +1,13 @@
-.container {
+.group {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  gap: 12px;
   /* Separated from the search form it follows, without inventing a new scale. */
   margin-top: 4px;
   padding-top: 16px;
   border-top: 1px solid color-mix(in srgb, var(--card-border) 70%, transparent);
-}
-
-.hint {
-  margin: 0;
-  text-align: center;
-  text-wrap: balance;
-  color: var(--text-secondary);
-  font-size: 0.92rem;
-  line-height: 1.5;
 }
 
 .action {
@@ -58,6 +50,11 @@
 }
 
 @media (max-width: 760px) {
+  .group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
   .action {
     width: 100%;
   }

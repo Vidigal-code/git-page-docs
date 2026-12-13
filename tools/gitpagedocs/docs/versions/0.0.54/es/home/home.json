@@ -1,0 +1,57 @@
+{
+  "eyebrow": "Documentación en tu repositorio",
+  "title": "GitPageDocs",
+  "subtitle": "Convierte los archivos de un repositorio en un sitio de documentación.",
+  "introduction": "Escribe tus páginas en Markdown, HTML, video, audio, PDF, diagramas y código, guárdalas en tu repositorio y publícalas con GitHub Pages. Un comando crea el sitio, con versiones, idiomas, temas y búsqueda en todo el contenido.",
+  "command": "npx @gitpagedocs/cli",
+  "motion": true,
+  "actions": [
+    {
+      "label": "Abrir la documentación",
+      "route": 1,
+      "style": "primary",
+      "icon": "FiBookOpen"
+    },
+    {
+      "label": "Visión general del proyecto",
+      "route": 2,
+      "style": "secondary",
+      "icon": "FiCompass"
+    },
+    {
+      "label": "Ver en GitHub",
+      "url": "https://github.com/Vidigal-code/git-page-docs",
+      "style": "secondary",
+      "icon": "FiGithub",
+      "newTab": true
+    }
+  ],
+  "video": {
+    "url": "https://vidigal-code.github.io/git-page-docs/videos/introduction-en.mp4",
+    "title": "Introducción a GitPageDocs",
+    "poster": "https://vidigal-code.github.io/git-page-docs/videos/introduction-en.jpg",
+    "captions": "https://vidigal-code.github.io/git-page-docs/videos/introduction-es.vtt"
+  },
+  "features": [
+    {
+      "title": "Un comando",
+      "description": "La línea de comandos crea la carpeta, la configuración y las primeras páginas.",
+      "icon": "FiTerminal"
+    },
+    {
+      "title": "Todo tipo de contenido",
+      "description": "Markdown, HTML, video, audio, PDF, diagramas, código y archivos para descargar.",
+      "icon": "FiLayers"
+    },
+    {
+      "title": "Versiones e idiomas",
+      "description": "Cada versión guarda sus páginas, en todos los idiomas del sitio.",
+      "icon": "FiGlobe"
+    },
+    {
+      "title": "Temas",
+      "description": "Layouts con modo claro y oscuro, elegidos por el lector.",
+      "icon": "FiDroplet"
+    }
+  ]
+}

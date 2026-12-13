@@ -82,3 +82,28 @@ test("the search screen opens the studio and the studio goes back to the search"
   await expect(page.getByTestId("open-code-studio")).toBeVisible({ timeout: CLIENT_READY_TIMEOUT_MS });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
 });
+
+test("the two entries of the search screen sit side by side on a wide screen and one under the other on a narrow one", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/?theme=aurora-dark&modetheme=dark", { waitUntil: "domcontentloaded" });
+  const entries = page.getByTestId("search-entries").locator("a");
+  await expect(entries).toHaveCount(2, { timeout: CLIENT_READY_TIMEOUT_MS });
+  await expect(page.getByTestId("search-entries").locator("p")).toHaveCount(0);
+
+  const boxes = async () => {
+    const [first, second] = await Promise.all([entries.nth(0).boundingBox(), entries.nth(1).boundingBox()]);
+    if (!first || !second) throw new Error("the entries of the search screen are not laid out");
+    return { first, second };
+  };
+
+  const wide = await boxes();
+  expect(Math.abs(wide.first.y - wide.second.y)).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
+  expect(wide.second.x).toBeGreaterThanOrEqual(wide.first.x + wide.first.width);
+
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect.poll(async () => (await boxes()).second.y - (await boxes()).first.y).toBeGreaterThan(MAX_OVERFLOW_PX);
+  const narrow = await boxes();
+  expect(narrow.second.y).toBeGreaterThanOrEqual(narrow.first.y + narrow.first.height);
+  expect(Math.abs(narrow.first.x - narrow.second.x)).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
+  expect(Math.abs(narrow.first.width - narrow.second.width)).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
+});

@@ -54,6 +54,6 @@ describe("code examples", () => {
       }
     }
     expect(config.menusHeaderCode.map((menu) => menu.en.pathClick)).toEqual(config.routesCode.map((route) => `page:${route.id}`));
-    expect(config.hierarchyPage.code).toBe(7);
+    expect(config.hierarchyPage.code).toBe(8);
   });
 });

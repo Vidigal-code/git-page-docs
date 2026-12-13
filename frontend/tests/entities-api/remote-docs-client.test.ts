@@ -383,7 +383,7 @@ describe("loadRemoteDocsData", () => {
     expect(data.config.routes).toEqual([{ id: 2, path: VERSION_V1["routesMd"][0].path }]);
     expect(data.config.menusHeader).toEqual([{ id: 2 }]);
     expect(data.config.hierarchyPage).toEqual(VERSION_V1.hierarchyPage);
-    expect(data.config.hierarchyMenu).toEqual({ md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5, mmd: 6, code: 7, downloads: 8, home: 9 });
+    expect(data.config.hierarchyMenu).toEqual({ home: 0, md: 1, sourceViewer: 2, html: 3, video: 4, audio: 5, pdf: 6, mmd: 7, code: 8, downloads: 9 });
 
     expect(data.pages.map((p) => p.id)).toEqual([2, 3, 4, 5, 6, 7]);
     expect(data.docs).toEqual([{ routeId: 2, markdownByLanguage: { en: '<h1 id="b-en">B en</h1>\n', pt: '<h1 id="b-pt">B pt</h1>\n' } }]);

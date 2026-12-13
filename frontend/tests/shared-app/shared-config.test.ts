@@ -68,7 +68,7 @@ describe("constants", () => {
     expect(CONFIG_BASE).toBe("gitpagedocs/config");
     expect(CONFIG_EXTENSIONS).toEqual([".json", ".js", ".ts"]);
     expect(DEFAULT_CONFIG_PATH).toBe(`${CONFIG_BASE}.json`);
-    expect(DEFAULT_HIERARCHY).toEqual({ md: 0, sourceViewer: 1, html: 2, video: 3, audio: 4, pdf: 5, mmd: 6, code: 7, downloads: 8, home: 9 });
+    expect(DEFAULT_HIERARCHY).toEqual({ home: 0, md: 1, sourceViewer: 2, html: 3, video: 4, audio: 5, pdf: 6, mmd: 7, code: 8, downloads: 9 });
     expect(DEFAULT_ICON_FALLBACK_URL).toMatch(/^https:\/\//);
   });
 });

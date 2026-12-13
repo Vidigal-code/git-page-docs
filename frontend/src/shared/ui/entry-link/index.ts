@@ -1,1 +1,1 @@
-export { EntryLink } from "./entry-link";
+export { EntryLink, EntryLinkGroup } from "./entry-link";
