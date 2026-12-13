@@ -63,14 +63,14 @@ export class ConfigValueReader {
   }
 
   /** The first `max` entries of the list under `key`; empty when it is absent, and a problem when it is not a list. */
-  list(record: ConfigRecord, key: string, max: number): unknown[] {
+  list(record: ConfigRecord, key: string, max: number, name = key): unknown[] {
     const value = record[key];
     if (value === undefined) return [];
     if (!Array.isArray(value)) {
-      this.issues.push(`"${key}" must be a list`);
+      this.issues.push(`"${name}" must be a list`);
       return [];
     }
-    if (value.length > max) this.issues.push(`"${key}" keeps its first ${max} entries`);
+    if (value.length > max) this.issues.push(`"${name}" keeps its first ${max} entries`);
     return value.slice(0, max);
   }
 }

@@ -1,7 +1,7 @@
 /**
  * Guide page of the cover container, in every language of the generated
  * documentation: routes, the configuration file in its four formats, the calls
- * to action, the video and the highlights.
+ * to action, the video, the image, the highlights, the layout and the sections.
  */
 
 const FENCE = "```";
@@ -81,6 +81,59 @@ const MODULE_EXAMPLE = [
   FENCE,
 ].join("\n");
 
+const SECTIONS_EXAMPLE = [
+  `${FENCE}json`,
+  "{",
+  '  "title": "My project",',
+  '  "align": "start",',
+  '  "mediaPosition": "start",',
+  '  "fullHeight": true,',
+  '  "image": { "file": "cover.png", "alt": "The site open on a phone", "caption": "The site on a phone" },',
+  '  "sections": [',
+  String.raw`    { "type": "text", "title": "Why", "text": "The first paragraph.\nThe second paragraph." },`,
+  '    { "type": "images", "title": "Screens", "images": [',
+  '      { "file": "screens/search.png", "alt": "The search screen", "caption": "Search" },',
+  '      { "url": "https://example.com/images/themes.png", "alt": "The list of themes" }',
+  "    ] },",
+  '    { "type": "video", "title": "A tour", "video": { "file": "tour.mp4", "poster": "tour.jpg", "captions": "tour.vtt" } },',
+  '    { "type": "links", "title": "Keep reading", "links": [',
+  '      { "label": "Guides", "route": 3, "icon": "FiBook" },',
+  '      { "label": "Community", "url": "https://example.com/community", "style": "secondary" }',
+  "    ] },",
+  '    { "type": "cards", "title": "Where to start", "lightCss": "background: #f1f5f9; padding: 1.5rem; border-radius: 16px;", "cards": [',
+  '      { "title": "Install", "description": "One command.", "icon": "FiTerminal", "image": "cards/install.png", "alt": "A terminal", "route": 1 },',
+  '      { "title": "Source", "description": "The repository.", "url": "https://github.com/me/my-project" },',
+  '      { "title": "Free", "description": "A card that opens nothing." }',
+  "    ] }",
+  "  ]",
+  "}",
+  FENCE,
+].join("\n");
+
+const XML_SECTIONS_EXAMPLE = [
+  `${FENCE}xml`,
+  '<home align="start" mediaPosition="start" fullHeight="true">',
+  "  <title>My project</title>",
+  '  <image file="cover.png" alt="The site open on a phone" caption="The site on a phone"/>',
+  '  <section type="text" title="Why">',
+  "    <text>The first paragraph.</text>",
+  "  </section>",
+  '  <section type="images" title="Screens">',
+  '    <image file="screens/search.png" alt="The search screen" caption="Search"/>',
+  "  </section>",
+  '  <section type="video" title="A tour">',
+  '    <video file="tour.mp4" poster="tour.jpg" captions="tour.vtt"/>',
+  "  </section>",
+  '  <section type="links" title="Keep reading">',
+  '    <link label="Guides" route="3" icon="FiBook"/>',
+  "  </section>",
+  '  <section type="cards" title="Where to start">',
+  '    <card title="Install" description="One command." icon="FiTerminal" image="cards/install.png" alt="A terminal" route="1"/>',
+  "  </section>",
+  "</home>",
+  FENCE,
+].join("\n");
+
 export const HOME_DOCS = {
   en: `# Cover container
 
@@ -113,7 +166,12 @@ ${JSON_EXAMPLE}
 | \`lightCss\`, \`darkCss\` | CSS declarations for the light and the dark mode, in place of \`css\` |
 | \`actions\` | The calls to action, in the order they are shown (up to 6) |
 | \`video\` | The video of the cover |
+| \`image\` | The image beside the introduction, for a cover without a video |
 | \`features\` | The highlights under the introduction (up to 12) |
+| \`align\` | \`start\` or \`center\`: how the introduction is aligned. \`auto\` (the default) centers a cover without media and starts one with it |
+| \`mediaPosition\` | \`start\` puts the video or the image before the introduction; \`end\` (the default) after it |
+| \`fullHeight\` | \`false\` makes the cover as tall as what it shows, in place of as tall as the screen (default \`true\`) |
+| \`sections\` | The parts of the cover under its highlights, in the order they are shown (up to 12) |
 
 ## Calls to action
 
@@ -145,11 +203,33 @@ The video uses the player of the browser, and while it plays the radio and the a
 
 Each entry of \`features\` has a \`title\` (required), a \`description\` and an \`icon\`. They are laid out in as many columns as the width allows.
 
+## The image
+
+A cover without a video can show an image beside its introduction. \`image\` has a \`file\` (a path in the folder of the configuration) or a \`url\` (\`http\` or \`https\`), an \`alt\` that says what the image shows (required) and a \`caption\`. When the cover has a video and an image, the video is shown.
+
+## Sections
+
+\`sections\` is where the rest of the cover is built: each entry is one part under the highlights, and the cover shows them in the order they are written. Every section has a \`type\` and may have a \`title\`, a \`text\` (one paragraph per line) and its own \`css\`, \`lightCss\` and \`darkCss\`. Each one enters when it reaches the screen.
+
+${SECTIONS_EXAMPLE}
+
+| \`type\` | What the section holds |
+| --- | --- |
+| \`text\` | Only its \`title\` and its \`text\` |
+| \`images\` | \`images\`: up to 12 images, each with \`file\` or \`url\`, \`alt\` (required) and \`caption\` |
+| \`video\` | \`video\`: a video with the same keys as the video of the cover |
+| \`links\` | \`links\`: up to 12 links, each with the same keys as a call to action |
+| \`cards\` | \`cards\`: up to 12 cards, each with \`title\` (required), \`description\`, \`icon\`, \`image\`, \`alt\` and, to make the card a link, \`route\` or \`url\` with \`newTab\` |
+
+The \`image\` of a card is a file of the folder of the configuration or an address; without \`alt\` it is treated as decoration. A section with nothing right in it is left out, and the cover says what had the problem. Other containers of the documentation (Markdown, diagrams, code and the rest) join a cover on the same page through the \`pages\` of the version, which lists the blocks of a page in order.
+
 ## XML
 
-Every text key is a child element or an attribute, each \`<action>\` is a call to action, \`<video>\` is the video and each \`<feature>\` is a highlight.
+Every text key is a child element or an attribute, each \`<action>\` is a call to action, \`<video>\` is the video, \`<image>\` the image and each \`<feature>\` is a highlight. Each \`<section>\` is a section, and holds its \`<image>\`, \`<video>\`, \`<link>\` or \`<card>\` elements.
 
 ${XML_EXAMPLE}
+
+${XML_SECTIONS_EXAMPLE}
 
 ## JavaScript and TypeScript
 
@@ -190,7 +270,12 @@ ${JSON_EXAMPLE}
 | \`lightCss\`, \`darkCss\` | Declarações CSS para o modo claro e o escuro, no lugar de \`css\` |
 | \`actions\` | As chamadas para ação, na ordem em que aparecem (até 6) |
 | \`video\` | O vídeo da capa |
+| \`image\` | A imagem ao lado da introdução, para uma capa sem vídeo |
 | \`features\` | Os destaques abaixo da introdução (até 12) |
+| \`align\` | \`start\` ou \`center\`: como a introdução é alinhada. \`auto\` (o padrão) centraliza uma capa sem mídia e alinha ao início uma capa com mídia |
+| \`mediaPosition\` | \`start\` coloca o vídeo ou a imagem antes da introdução; \`end\` (o padrão), depois |
+| \`fullHeight\` | \`false\` deixa a capa da altura do que ela mostra, em vez da altura da tela (padrão \`true\`) |
+| \`sections\` | As partes da capa abaixo dos destaques, na ordem em que aparecem (até 12) |
 
 ## Chamadas para ação
 
@@ -222,11 +307,33 @@ O vídeo usa o player do navegador, e enquanto ele toca a rádio e as faixas de 
 
 Cada entrada de \`features\` tem um \`title\` (obrigatório), uma \`description\` e um \`icon\`. Eles são dispostos em quantas colunas a largura permitir.
 
+## A imagem
+
+Uma capa sem vídeo pode mostrar uma imagem ao lado da introdução. \`image\` tem um \`file\` (um caminho na pasta da configuração) ou uma \`url\` (\`http\` ou \`https\`), um \`alt\` que diz o que a imagem mostra (obrigatório) e uma \`caption\`. Quando a capa tem vídeo e imagem, o vídeo é mostrado.
+
+## Seções
+
+\`sections\` é onde o resto da capa é montado: cada entrada é uma parte abaixo dos destaques, e a capa as mostra na ordem em que foram escritas. Toda seção tem um \`type\` e pode ter um \`title\`, um \`text\` (um parágrafo por linha) e o seu próprio \`css\`, \`lightCss\` e \`darkCss\`. Cada uma entra quando chega à tela.
+
+${SECTIONS_EXAMPLE}
+
+| \`type\` | O que a seção tem |
+| --- | --- |
+| \`text\` | Só o seu \`title\` e o seu \`text\` |
+| \`images\` | \`images\`: até 12 imagens, cada uma com \`file\` ou \`url\`, \`alt\` (obrigatório) e \`caption\` |
+| \`video\` | \`video\`: um vídeo com as mesmas chaves do vídeo da capa |
+| \`links\` | \`links\`: até 12 links, cada um com as mesmas chaves de uma chamada para ação |
+| \`cards\` | \`cards\`: até 12 cartões, cada um com \`title\` (obrigatório), \`description\`, \`icon\`, \`image\`, \`alt\` e, para o cartão ser um link, \`route\` ou \`url\` com \`newTab\` |
+
+A \`image\` de um cartão é um arquivo da pasta da configuração ou um endereço; sem \`alt\` ela é tratada como decoração. Uma seção sem nada certo fica de fora, e a capa diz o que teve o problema. Os outros contêineres da documentação (Markdown, diagramas, código e os demais) entram na mesma página de uma capa pelo \`pages\` da versão, que lista os blocos de uma página em ordem.
+
 ## XML
 
-Cada chave de texto é um elemento filho ou um atributo, cada \`<action>\` é uma chamada para ação, \`<video>\` é o vídeo e cada \`<feature>\` é um destaque.
+Cada chave de texto é um elemento filho ou um atributo, cada \`<action>\` é uma chamada para ação, \`<video>\` é o vídeo, \`<image>\` a imagem e cada \`<feature>\` é um destaque. Cada \`<section>\` é uma seção, e tem os seus elementos \`<image>\`, \`<video>\`, \`<link>\` ou \`<card>\`.
 
 ${XML_EXAMPLE}
+
+${XML_SECTIONS_EXAMPLE}
 
 ## JavaScript e TypeScript
 
@@ -267,7 +374,12 @@ ${JSON_EXAMPLE}
 | \`lightCss\`, \`darkCss\` | Declaraciones CSS para el modo claro y el oscuro, en lugar de \`css\` |
 | \`actions\` | Las llamadas a la acción, en el orden en que aparecen (hasta 6) |
 | \`video\` | El video de la portada |
+| \`image\` | La imagen al lado de la introducción, para una portada sin video |
 | \`features\` | Los destacados debajo de la introducción (hasta 12) |
+| \`align\` | \`start\` o \`center\`: cómo se alinea la introducción. \`auto\` (el valor por defecto) centra una portada sin medios y alinea al inicio una con medios |
+| \`mediaPosition\` | \`start\` pone el video o la imagen antes de la introducción; \`end\` (el valor por defecto), después |
+| \`fullHeight\` | \`false\` deja la portada tan alta como lo que muestra, en vez de tan alta como la pantalla (por defecto \`true\`) |
+| \`sections\` | Las partes de la portada debajo de los destacados, en el orden en que se muestran (hasta 12) |
 
 ## Llamadas a la acción
 
@@ -299,11 +411,33 @@ El video usa el reproductor del navegador, y mientras se reproduce la radio y la
 
 Cada entrada de \`features\` tiene un \`title\` (obligatorio), una \`description\` y un \`icon\`. Se disponen en tantas columnas como el ancho permita.
 
+## La imagen
+
+Una portada sin video puede mostrar una imagen al lado de su introducción. \`image\` tiene un \`file\` (una ruta en la carpeta de la configuración) o una \`url\` (\`http\` o \`https\`), un \`alt\` que dice lo que muestra la imagen (obligatorio) y una \`caption\`. Cuando la portada tiene video e imagen, se muestra el video.
+
+## Secciones
+
+\`sections\` es donde se arma el resto de la portada: cada entrada es una parte debajo de los destacados, y la portada las muestra en el orden en que están escritas. Toda sección tiene un \`type\` y puede tener un \`title\`, un \`text\` (un párrafo por línea) y su propio \`css\`, \`lightCss\` y \`darkCss\`. Cada una entra cuando llega a la pantalla.
+
+${SECTIONS_EXAMPLE}
+
+| \`type\` | Lo que tiene la sección |
+| --- | --- |
+| \`text\` | Solo su \`title\` y su \`text\` |
+| \`images\` | \`images\`: hasta 12 imágenes, cada una con \`file\` o \`url\`, \`alt\` (obligatorio) y \`caption\` |
+| \`video\` | \`video\`: un video con las mismas claves que el video de la portada |
+| \`links\` | \`links\`: hasta 12 enlaces, cada uno con las mismas claves que una llamada a la acción |
+| \`cards\` | \`cards\`: hasta 12 tarjetas, cada una con \`title\` (obligatorio), \`description\`, \`icon\`, \`image\`, \`alt\` y, para que la tarjeta sea un enlace, \`route\` o \`url\` con \`newTab\` |
+
+La \`image\` de una tarjeta es un archivo de la carpeta de la configuración o una dirección; sin \`alt\` se trata como decoración. Una sección sin nada correcto queda fuera, y la portada dice qué tuvo el problema. Los otros contenedores de la documentación (Markdown, diagramas, código y los demás) se suman a una portada en la misma página con \`pages\` de la versión, que lista los bloques de una página en orden.
+
 ## XML
 
-Cada clave de texto es un elemento hijo o un atributo, cada \`<action>\` es una llamada a la acción, \`<video>\` es el video y cada \`<feature>\` es un destacado.
+Cada clave de texto es un elemento hijo o un atributo, cada \`<action>\` es una llamada a la acción, \`<video>\` es el video, \`<image>\` la imagen y cada \`<feature>\` es un destacado. Cada \`<section>\` es una sección, y tiene sus elementos \`<image>\`, \`<video>\`, \`<link>\` o \`<card>\`.
 
 ${XML_EXAMPLE}
+
+${XML_SECTIONS_EXAMPLE}
 
 ## JavaScript y TypeScript
 

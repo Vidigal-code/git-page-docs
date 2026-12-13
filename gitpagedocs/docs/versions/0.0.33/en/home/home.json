@@ -53,5 +53,43 @@
       "description": "Layouts with a light and a dark mode, chosen by the reader.",
       "icon": "FiDroplet"
     }
+  ],
+  "sections": [
+    {
+      "type": "cards",
+      "title": "Where to start",
+      "text": "Three pages take you from the first command to a cover of your own.",
+      "cards": [
+        {
+          "title": "First steps",
+          "description": "Install the command line and create the site.",
+          "icon": "FiPlay",
+          "route": 1
+        },
+        {
+          "title": "Overview",
+          "description": "What the project does and how its parts fit.",
+          "icon": "FiCompass",
+          "route": 2
+        },
+        {
+          "title": "Your own cover",
+          "description": "Every key of this page: texts, media, layout and sections.",
+          "icon": "FiLayout",
+          "route": 48
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "title": "What it looks like",
+      "images": [
+        {
+          "url": "https://vidigal-code.github.io/git-page-docs/videos/introduction-en.jpg",
+          "alt": "The documentation site open in a browser",
+          "caption": "The first steps page, as a reader sees it."
+        }
+      ]
+    }
   ]
 }

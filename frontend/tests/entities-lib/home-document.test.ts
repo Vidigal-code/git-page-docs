@@ -34,6 +34,10 @@ describe("cover configuration", () => {
       command: "npm install my-project",
       lightCss: "background: white;",
       motion: true,
+      align: "auto",
+      mediaPosition: "end",
+      fullHeight: true,
+      sections: [],
       actions: [
         { label: "Open", route: 1, style: "primary", newTab: false, icon: "FiBookOpen" },
         { label: "GitHub", url: "https://github.com/me/project", style: "secondary", newTab: true },
@@ -45,7 +49,7 @@ describe("cover configuration", () => {
   });
 
   it("is a cover with nothing on it when the configuration is empty", () => {
-    expect(parseHomeConfig({})).toEqual({ motion: true, actions: [], features: [], issues: [] });
+    expect(parseHomeConfig({})).toEqual({ motion: true, align: "auto", mediaPosition: "end", fullHeight: true, actions: [], features: [], sections: [], issues: [] });
   });
 
   it("lets the author turn the entrance off and choose where an action opens", () => {
@@ -131,6 +135,10 @@ describe("cover document", () => {
     command: "npm install my-project",
     lightCss: "background: white;",
     motion: true,
+    align: "auto",
+    mediaPosition: "end",
+    fullHeight: true,
+    sections: [],
     actions: [
       { label: "Open", route: 1, style: "primary", newTab: false, icon: "FiBookOpen" },
       { label: "GitHub", url: "https://github.com/me/project", style: "secondary", newTab: true },
@@ -218,7 +226,7 @@ describe("cover document", () => {
     ["a file of another kind", "home.md", "# Cover", '"docs/en/home/home.md" must be a configuration (.json, .xml, .config.js, .config.ts)'],
     ["a file that does not exist", "home.json", null, 'the file "docs/en/home/home.json" could not be read'],
   ])("says why %s is not a cover", async (_name, file, text, issue) => {
-    expect(await load(file, text)).toEqual({ motion: true, actions: [], features: [], issues: [issue] });
+    expect(await load(file, text)).toEqual({ motion: true, align: "auto", mediaPosition: "end", fullHeight: true, actions: [], features: [], sections: [], issues: [issue] });
   });
 
   it("says what is wrong with a configuration that cannot be parsed", async () => {

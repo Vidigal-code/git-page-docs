@@ -95,11 +95,17 @@ interface PageContentAreaProps {
   onFullscreenClose?: () => void;
 }
 
+type ContentAccess = (config: ContentTypeRouteConfig) => boolean;
+
+/** Whether the reader may open a route: the answer of the shell when it has one, or else what a reader who has not signed in may open. */
+function contentAccessOf(navigation: BrowseNavigationProps, data: LoadedDocsData): ContentAccess {
+  return navigation.canAccessContent ?? ((config) => evaluateRouteAccess(config.authorization, data.config.auth, ANONYMOUS_SESSION).allowed);
+}
+
 export function PageContentArea(props: Readonly<PageContentAreaProps>) {
   const blocks = props.currentPage?.blocks;
   if (!blocks) return <LegacyPageContentArea {...props} />;
-  const canAccess = (config: ContentTypeRouteConfig): boolean => props.navigation.canAccessContent?.(config)
-    ?? evaluateRouteAccess(config.authorization, props.data.config.auth, ANONYMOUS_SESSION).allowed;
+  const canAccess = contentAccessOf(props.navigation, props.data);
   if (!props.currentPage || !canAccess({ id: props.currentPage.id, authorization: props.currentPage.authorization })) return props.documentActions ?? null;
   const visibleBlocks = blocks.filter((block) => canAccess(block.content.config));
   if (visibleBlocks.length === 0) return props.documentActions ?? null;
@@ -119,8 +125,22 @@ export function PageContentArea(props: Readonly<PageContentAreaProps>) {
 }
 
 /** The content of a route, when the reader may open it. */
-function accessibleContent<T extends { config: ContentTypeRouteConfig }>(content: T | undefined, canAccess: (config: ContentTypeRouteConfig) => boolean): T | undefined {
+function accessibleContent<T extends { config: ContentTypeRouteConfig }>(content: T | undefined, canAccess: ContentAccess): T | undefined {
   return content && canAccess(content.config) ? content : undefined;
+}
+
+type MissingPageContentProps = Pick<PageContentAreaProps, "data" | "language" | "isDarkMode" | "activeThemeId" | "activeThemeMode" | "documentActions">;
+
+/** What is shown when the address names no page: the first document of the site, or a line saying there is none. */
+function MissingPageContent({ data, language, isDarkMode = false, activeThemeId, activeThemeMode, documentActions }: Readonly<MissingPageContentProps>) {
+  const fallbackHtml = data.docs?.[0]?.markdownByLanguage[language] ?? "<p>Document not found.</p>";
+  const fallbackMode = isDarkMode ? "dark" : "light";
+  return (
+    <article className={styles.card}>
+      <HighlightedMarkdown className={styles.markdown} html={fallbackHtml} theme={{ id: activeThemeId, mode: activeThemeMode ?? fallbackMode }} />
+      {documentActions}
+    </article>
+  );
 }
 
 function LegacyPageContentArea({
@@ -174,8 +194,7 @@ function LegacyPageContentArea({
     ? resolveBrowseContent(currentPage, currentPage.pdf, { enabled: pdfBrowseAll, items: pdfBrowse.items, index: pdfBrowse.index })
     : undefined;
 
-  const canAccessFile = navigation.canAccessContent
-    ?? ((config: ContentTypeRouteConfig) => evaluateRouteAccess(config.authorization, data.config.auth, ANONYMOUS_SESSION).allowed);
+  const canAccessFile = contentAccessOf(navigation, data);
   const currentMmd = accessibleContent(currentPage?.mmd, canAccessFile);
   const currentCode = accessibleContent(currentPage?.code, canAccessFile);
   const currentDownloads = accessibleContent(currentPage?.downloads, canAccessFile);
@@ -216,13 +235,7 @@ function LegacyPageContentArea({
   }, [currentAudio, language, isUrlFullscreen, openFullscreen]);
 
   if (!currentPage) {
-    const fallbackHtml = data.docs?.[0]?.markdownByLanguage[language] ?? "<p>Document not found.</p>";
-    return (
-      <article className={styles.card}>
-        <HighlightedMarkdown className={styles.markdown} html={fallbackHtml} theme={{ id: activeThemeId, mode: activeThemeMode ?? (isDarkMode ? "dark" : "light") }} />
-        {documentActions}
-      </article>
-    );
+    return <MissingPageContent data={data} language={language} isDarkMode={isDarkMode} activeThemeId={activeThemeId} activeThemeMode={activeThemeMode} documentActions={documentActions} />;
   }
 
   if (types.length === 0) return documentActions ?? null;

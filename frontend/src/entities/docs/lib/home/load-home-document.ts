@@ -1,12 +1,23 @@
-import type { HomeAction, HomeDocument, HomeVideo } from "../../model/types/home";
+import type { HomeAction, HomeCard, HomeDocument, HomeImage, HomeSection, HomeVideo } from "../../model/types/home";
 import { WEB_ADDRESS, readConfigFile, resolveConfigRelativePath, type ConfigTextReader, type ConfigUrlResolver } from "../config/read-config-file";
+import type { ParsedHomeAction, ParsedHomeImage, ParsedHomeSource, ParsedHomeVideo } from "./home-config-reader";
 import { homeConfigFromXml } from "./home-config-xml";
-import { parseHomeConfig, type ParsedHomeAction, type ParsedHomeVideo } from "./parse-home-config";
+import type { ParsedHomeCard, ParsedHomeSection } from "./home-section-reader";
+import { DEFAULT_HOME_LAYOUT, readHomeConfig } from "./parse-home-config";
 
 interface SourceContext {
   configPath: string;
   resolveUrl: ConfigUrlResolver;
+  /** How the configuration names an entry, such as `sections[0].images[1]`. */
+  nameOf: (entry: object) => string;
   issues: string[];
+}
+
+/** Whether the web address under `name` is one a reader may be sent to; a problem when it is not. */
+function isWebAddress(url: string, name: string, issues: string[]): boolean {
+  if (WEB_ADDRESS.test(url)) return true;
+  issues.push(`"${name}" must be an http or https address`);
+  return false;
 }
 
 /** The address of what a configuration names: a web address, or a file in the folder of the configuration. Empty, with a problem, for anything else. */
@@ -17,44 +28,93 @@ function sourceUrl(source: string, name: string, context: SourceContext): string
   return url;
 }
 
-function actionOf(parsed: ParsedHomeAction, name: string, issues: string[]): HomeAction | undefined {
-  if (parsed.url && !WEB_ADDRESS.test(parsed.url)) {
-    issues.push(`"${name}.url" must be an http or https address`);
-    return undefined;
-  }
-  return parsed;
+/** The address of a file named as `file` or as `url`; empty, with a problem, when the viewer may not open it. */
+function fileUrl(source: ParsedHomeSource, name: string, context: SourceContext): string {
+  if (source.url) return isWebAddress(source.url, `${name}.url`, context.issues) ? sourceUrl(source.url, `${name}.url`, context) : "";
+  return sourceUrl(source.file ?? "", `${name}.file`, context);
+}
+
+function actionsOf(parsed: ParsedHomeAction[], context: SourceContext): HomeAction[] {
+  return parsed.filter((action) => !action.url || isWebAddress(action.url, `${context.nameOf(action)}.url`, context.issues));
 }
 
 function videoOf(parsed: ParsedHomeVideo | undefined, context: SourceContext): HomeVideo | undefined {
   if (!parsed) return undefined;
-  if (parsed.url && !WEB_ADDRESS.test(parsed.url)) {
-    context.issues.push('"video.url" must be an http or https address');
-    return undefined;
-  }
-  const url = sourceUrl(parsed.url ?? parsed.file ?? "", parsed.url ? "video.url" : "video.file", context);
+  const name = context.nameOf(parsed);
+  const url = fileUrl(parsed, name, context);
   if (!url) return undefined;
   const video: HomeVideo = { url };
   if (parsed.title) video.title = parsed.title;
-  const poster = parsed.poster && sourceUrl(parsed.poster, "video.poster", context);
-  const captions = parsed.captions && sourceUrl(parsed.captions, "video.captions", context);
+  const poster = parsed.poster && sourceUrl(parsed.poster, `${name}.poster`, context);
+  const captions = parsed.captions && sourceUrl(parsed.captions, `${name}.captions`, context);
   if (poster) video.poster = poster;
   if (captions) video.captions = captions;
   return video;
 }
 
-function failed(issue: string): HomeDocument {
-  return { motion: true, actions: [], features: [], issues: [issue] };
+function imageOf(parsed: ParsedHomeImage | undefined, context: SourceContext): HomeImage | undefined {
+  const url = parsed && fileUrl(parsed, context.nameOf(parsed), context);
+  if (!parsed || !url) return undefined;
+  const image: HomeImage = { url, alt: parsed.alt };
+  if (parsed.caption) image.caption = parsed.caption;
+  return image;
 }
 
-/** Loads a cover route: a configuration with the texts, the calls to action, the video and the highlights of the cover. */
+/** A card with the address of its image; without the image when the viewer may not open it, and nothing when it goes nowhere a reader may be sent. */
+function cardOf(parsed: ParsedHomeCard, context: SourceContext): HomeCard | undefined {
+  const name = context.nameOf(parsed);
+  if (parsed.url && !isWebAddress(parsed.url, `${name}.url`, context.issues)) return undefined;
+  const { image: source, alt, ...card } = parsed;
+  const image = source && sourceUrl(source, `${name}.image`, context);
+  return image ? { ...card, image, ...(alt ? { alt } : {}) } : card;
+}
+
+/** The entries of a section the viewer may show; nothing when none is left, so a section is never empty. */
+function kept<T>(entries: T[]): T[] | undefined {
+  return entries.length > 0 ? entries : undefined;
+}
+
+function sectionOf(parsed: ParsedHomeSection, context: SourceContext): HomeSection | undefined {
+  switch (parsed.type) {
+    case "text":
+      return parsed;
+    case "images": {
+      const images = kept(parsed.images.flatMap((image) => imageOf(image, context) ?? []));
+      return images && { ...parsed, images };
+    }
+    case "video": {
+      const video = videoOf(parsed.video, context);
+      return video && { ...parsed, video };
+    }
+    case "links": {
+      const links = kept(actionsOf(parsed.links, context));
+      return links && { ...parsed, links };
+    }
+    case "cards": {
+      const cards = kept(parsed.cards.flatMap((card) => cardOf(card, context) ?? []));
+      return cards && { ...parsed, cards };
+    }
+  }
+}
+
+function failed(issue: string): HomeDocument {
+  return { ...DEFAULT_HOME_LAYOUT, actions: [], features: [], sections: [], issues: [issue] };
+}
+
+/** Loads a cover route: a configuration with the texts, the calls to action, the media, the highlights and the sections of the cover. */
 export async function loadHomeDocument(path: string, readText: ConfigTextReader, resolveUrl: ConfigUrlResolver): Promise<HomeDocument> {
   const file = await readConfigFile(path, readText, homeConfigFromXml);
   if ("issue" in file) return failed(file.issue);
-  const { video: parsedVideo, actions: parsedActions, issues: parsedIssues, ...cover } = parseHomeConfig(file.raw);
-  const issues = [...parsedIssues];
-  const actions = parsedActions.flatMap((action, index) => actionOf(action, `actions[${index}]`, issues) ?? []);
-  const video = videoOf(parsedVideo, { configPath: path, resolveUrl, issues });
-  const document: HomeDocument = { ...cover, actions, issues: issues.map((issue) => `${file.name}: ${issue}`) };
+  const { config, nameOf } = readHomeConfig(file.raw);
+  const { video: parsedVideo, image: parsedImage, actions: parsedActions, sections: parsedSections, issues: parsedIssues, ...cover } = config;
+  const context: SourceContext = { configPath: path, resolveUrl, nameOf, issues: [...parsedIssues] };
+  const actions = actionsOf(parsedActions, context);
+  const video = videoOf(parsedVideo, context);
+  const image = imageOf(parsedImage, context);
+  const sections = parsedSections.flatMap((section) => sectionOf(section, context) ?? []);
+  const document: HomeDocument = { ...cover, actions, sections, issues: [] };
   if (video) document.video = video;
+  if (image) document.image = image;
+  document.issues = context.issues.map((issue) => `${file.name}: ${issue}`);
   return document;
 }

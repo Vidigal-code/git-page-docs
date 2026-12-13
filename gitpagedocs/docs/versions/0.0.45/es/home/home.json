@@ -53,5 +53,43 @@
       "description": "Layouts con modo claro y oscuro, elegidos por el lector.",
       "icon": "FiDroplet"
     }
+  ],
+  "sections": [
+    {
+      "type": "cards",
+      "title": "Por dónde empezar",
+      "text": "Tres páginas llevan del primer comando a una portada propia.",
+      "cards": [
+        {
+          "title": "Primeros pasos",
+          "description": "Instala la línea de comandos y crea el sitio.",
+          "icon": "FiPlay",
+          "route": 1
+        },
+        {
+          "title": "Visión general",
+          "description": "Qué hace el proyecto y cómo encajan sus partes.",
+          "icon": "FiCompass",
+          "route": 2
+        },
+        {
+          "title": "Tu propia portada",
+          "description": "Todas las claves de esta página: textos, medios, diseño y secciones.",
+          "icon": "FiLayout",
+          "route": 48
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "title": "Cómo se ve",
+      "images": [
+        {
+          "url": "https://vidigal-code.github.io/git-page-docs/videos/introduction-en.jpg",
+          "alt": "El sitio de documentación abierto en un navegador",
+          "caption": "La página de primeros pasos, como la ve el lector."
+        }
+      ]
+    }
   ]
 }

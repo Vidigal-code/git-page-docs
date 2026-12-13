@@ -53,5 +53,43 @@
       "description": "Layouts com modo claro e escuro, escolhidos pelo leitor.",
       "icon": "FiDroplet"
     }
+  ],
+  "sections": [
+    {
+      "type": "cards",
+      "title": "Por onde começar",
+      "text": "Três páginas levam do primeiro comando a uma capa sua.",
+      "cards": [
+        {
+          "title": "Primeiros passos",
+          "description": "Instale a linha de comando e crie o site.",
+          "icon": "FiPlay",
+          "route": 1
+        },
+        {
+          "title": "Visão geral",
+          "description": "O que o projeto faz e como as partes se encaixam.",
+          "icon": "FiCompass",
+          "route": 2
+        },
+        {
+          "title": "A sua capa",
+          "description": "Todas as chaves desta página: textos, mídia, layout e seções.",
+          "icon": "FiLayout",
+          "route": 48
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "title": "Como fica",
+      "images": [
+        {
+          "url": "https://vidigal-code.github.io/git-page-docs/videos/introduction-pt.jpg",
+          "alt": "O site de documentação aberto em um navegador",
+          "caption": "A página de primeiros passos, como o leitor a vê."
+        }
+      ]
+    }
   ]
 }

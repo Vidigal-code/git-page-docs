@@ -63,7 +63,12 @@ O `path` de uma rota aponta para uma configuração: `.json`, `.xml`, `.config.j
 | `lightCss`, `darkCss` | Declarações CSS para o modo claro e o escuro, no lugar de `css` |
 | `actions` | As chamadas para ação, na ordem em que aparecem (até 6) |
 | `video` | O vídeo da capa |
+| `image` | A imagem ao lado da introdução, para uma capa sem vídeo |
 | `features` | Os destaques abaixo da introdução (até 12) |
+| `align` | `start` ou `center`: como a introdução é alinhada. `auto` (o padrão) centraliza uma capa sem mídia e alinha ao início uma capa com mídia |
+| `mediaPosition` | `start` coloca o vídeo ou a imagem antes da introdução; `end` (o padrão), depois |
+| `fullHeight` | `false` deixa a capa da altura do que ela mostra, em vez da altura da tela (padrão `true`) |
+| `sections` | As partes da capa abaixo dos destaques, na ordem em que aparecem (até 12) |
 
 ## Chamadas para ação
 
@@ -95,9 +100,54 @@ O vídeo usa o player do navegador, e enquanto ele toca a rádio e as faixas de 
 
 Cada entrada de `features` tem um `title` (obrigatório), uma `description` e um `icon`. Eles são dispostos em quantas colunas a largura permitir.
 
+## A imagem
+
+Uma capa sem vídeo pode mostrar uma imagem ao lado da introdução. `image` tem um `file` (um caminho na pasta da configuração) ou uma `url` (`http` ou `https`), um `alt` que diz o que a imagem mostra (obrigatório) e uma `caption`. Quando a capa tem vídeo e imagem, o vídeo é mostrado.
+
+## Seções
+
+`sections` é onde o resto da capa é montado: cada entrada é uma parte abaixo dos destaques, e a capa as mostra na ordem em que foram escritas. Toda seção tem um `type` e pode ter um `title`, um `text` (um parágrafo por linha) e o seu próprio `css`, `lightCss` e `darkCss`. Cada uma entra quando chega à tela.
+
+```json
+{
+  "title": "My project",
+  "align": "start",
+  "mediaPosition": "start",
+  "fullHeight": true,
+  "image": { "file": "cover.png", "alt": "The site open on a phone", "caption": "The site on a phone" },
+  "sections": [
+    { "type": "text", "title": "Why", "text": "The first paragraph.\nThe second paragraph." },
+    { "type": "images", "title": "Screens", "images": [
+      { "file": "screens/search.png", "alt": "The search screen", "caption": "Search" },
+      { "url": "https://example.com/images/themes.png", "alt": "The list of themes" }
+    ] },
+    { "type": "video", "title": "A tour", "video": { "file": "tour.mp4", "poster": "tour.jpg", "captions": "tour.vtt" } },
+    { "type": "links", "title": "Keep reading", "links": [
+      { "label": "Guides", "route": 3, "icon": "FiBook" },
+      { "label": "Community", "url": "https://example.com/community", "style": "secondary" }
+    ] },
+    { "type": "cards", "title": "Where to start", "lightCss": "background: #f1f5f9; padding: 1.5rem; border-radius: 16px;", "cards": [
+      { "title": "Install", "description": "One command.", "icon": "FiTerminal", "image": "cards/install.png", "alt": "A terminal", "route": 1 },
+      { "title": "Source", "description": "The repository.", "url": "https://github.com/me/my-project" },
+      { "title": "Free", "description": "A card that opens nothing." }
+    ] }
+  ]
+}
+```
+
+| `type` | O que a seção tem |
+| --- | --- |
+| `text` | Só o seu `title` e o seu `text` |
+| `images` | `images`: até 12 imagens, cada uma com `file` ou `url`, `alt` (obrigatório) e `caption` |
+| `video` | `video`: um vídeo com as mesmas chaves do vídeo da capa |
+| `links` | `links`: até 12 links, cada um com as mesmas chaves de uma chamada para ação |
+| `cards` | `cards`: até 12 cartões, cada um com `title` (obrigatório), `description`, `icon`, `image`, `alt` e, para o cartão ser um link, `route` ou `url` com `newTab` |
+
+A `image` de um cartão é um arquivo da pasta da configuração ou um endereço; sem `alt` ela é tratada como decoração. Uma seção sem nada certo fica de fora, e a capa diz o que teve o problema. Os outros contêineres da documentação (Markdown, diagramas, código e os demais) entram na mesma página de uma capa pelo `pages` da versão, que lista os blocos de uma página em ordem.
+
 ## XML
 
-Cada chave de texto é um elemento filho ou um atributo, cada `<action>` é uma chamada para ação, `<video>` é o vídeo e cada `<feature>` é um destaque.
+Cada chave de texto é um elemento filho ou um atributo, cada `<action>` é uma chamada para ação, `<video>` é o vídeo, `<image>` a imagem e cada `<feature>` é um destaque. Cada `<section>` é uma seção, e tem os seus elementos `<image>`, `<video>`, `<link>` ou `<card>`.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -114,6 +164,28 @@ Cada chave de texto é um elemento filho ou um atributo, cada `<action>` é uma 
     <title>Fast</title>
     <description>Ready in one command.</description>
   </feature>
+</home>
+```
+
+```xml
+<home align="start" mediaPosition="start" fullHeight="true">
+  <title>My project</title>
+  <image file="cover.png" alt="The site open on a phone" caption="The site on a phone"/>
+  <section type="text" title="Why">
+    <text>The first paragraph.</text>
+  </section>
+  <section type="images" title="Screens">
+    <image file="screens/search.png" alt="The search screen" caption="Search"/>
+  </section>
+  <section type="video" title="A tour">
+    <video file="tour.mp4" poster="tour.jpg" captions="tour.vtt"/>
+  </section>
+  <section type="links" title="Keep reading">
+    <link label="Guides" route="3" icon="FiBook"/>
+  </section>
+  <section type="cards" title="Where to start">
+    <card title="Install" description="One command." icon="FiTerminal" image="cards/install.png" alt="A terminal" route="1"/>
+  </section>
 </home>
 ```
 

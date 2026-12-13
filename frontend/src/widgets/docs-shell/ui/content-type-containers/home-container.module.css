@@ -6,13 +6,25 @@
   container-type: inline-size;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   gap: var(--home-gap);
   width: 100%;
-  min-height: calc(100dvh - var(--home-chrome));
   padding: clamp(1rem, 3vw, 2.5rem) 0;
   box-sizing: border-box;
   color: var(--text);
+}
+
+/* The introduction, its media and the highlights fill the first screen; the sections come under it. */
+.hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--home-gap);
+  min-height: calc(100dvh - var(--home-chrome) - 2 * clamp(1rem, 3vw, 2.5rem));
+}
+
+/* A cover that does not fill the screen is as tall as what it shows. */
+.cover[data-full-height="false"] .hero {
+  min-height: 0;
 }
 
 .frameActions {
@@ -34,7 +46,7 @@
   gap: var(--home-gap);
 }
 
-.cover[data-has-video="true"] .stage {
+.cover[data-has-media="true"] .stage {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
 }
 
@@ -46,11 +58,24 @@
   min-width: 0;
 }
 
-/* A cover without a video is a centered column, as wide as a line of text reads well. */
-.cover[data-has-video="false"] .intro {
+/* A cover without a video or an image is a centered column, as wide as a line of text reads well. */
+.cover[data-has-media="false"] .intro {
   align-items: center;
   max-width: 46rem;
   margin: 0 auto;
+  text-align: center;
+}
+
+/* The alignment the configuration asks for wins over the one the media decides; both selectors name the media so they outweigh it. */
+.cover[data-align="start"][data-has-media] .intro {
+  align-items: flex-start;
+  max-width: none;
+  margin: 0;
+  text-align: start;
+}
+
+.cover[data-align="center"][data-has-media] .intro {
+  align-items: center;
   text-align: center;
 }
 
@@ -135,8 +160,13 @@
   margin-top: 0.5rem;
 }
 
-.cover[data-has-video="false"] .actions {
+.cover[data-has-media="false"] .actions,
+.cover[data-align="center"][data-has-media] .actions {
   justify-content: center;
+}
+
+.cover[data-align="start"][data-has-media] .actions {
+  justify-content: flex-start;
 }
 
 /* Motion drives the hover lift and the press scale, so CSS never sets transform here. */
@@ -182,6 +212,11 @@
 
 .media {
   min-width: 0;
+}
+
+/* The media before the introduction: on the other side of a wide cover, above it on a narrow one. */
+.cover[data-media-position="start"] .media {
+  order: -1;
 }
 
 .features {
@@ -232,7 +267,7 @@
 
 /* A narrow cover: one part under the other, centered, with actions as wide as the cover. */
 @container (max-width: 52rem) {
-  .cover[data-has-video="true"] .stage {
+  .cover[data-has-media="true"] .stage {
     grid-template-columns: minmax(0, 1fr);
   }
 

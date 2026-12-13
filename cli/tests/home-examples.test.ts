@@ -50,6 +50,21 @@ describe("cover of the documentation", () => {
     for (const feature of document.features) expect(feature.title && feature.description && feature.icon).toBeTruthy();
   });
 
+  it.each(SITE_LANGUAGES)("%s: has a section of cards that open pages and a section with a picture of the site", async (site) => {
+    const { sections, issues } = await load(site);
+    const [cards, images] = sections;
+
+    expect(issues).toEqual([]);
+    expect(sections.map((section) => section.type)).toEqual(["cards", "images"]);
+    expect(cards.title && cards.text && images.title).toBeTruthy();
+    expect(cards.type === "cards" && cards.cards.map(({ route, url, newTab }) => ({ route, url, newTab }))).toEqual([
+      { route: 1, url: undefined, newTab: false },
+      { route: 2, url: undefined, newTab: false },
+      { route: 48, url: undefined, newTab: false },
+    ]);
+    expect(images.type === "images" && images.images).toEqual([{ url: `${VIDEO_FOLDER}introduction-${NARRATION[site]}.jpg`, alt: expect.any(String), caption: expect.any(String) }]);
+  });
+
   it("writes each language in its own words", async () => {
     const introductions = await Promise.all(SITE_LANGUAGES.map(async (site) => (await load(site)).introduction));
     expect(new Set(introductions).size).toBe(SITE_LANGUAGES.length);
@@ -85,7 +100,7 @@ describe("cover guide", () => {
   it.each(SITE_LANGUAGES)("%s: explains the route, the configuration, its formats and every part of the cover", (site) => {
     const guide = (HOME_DOCS as Record<string, string>)[site];
 
-    for (const text of ["routesHome", "menusHeaderHome", "?only=home", "eyebrow", "introduction", "command", "motion", "actions", "route", "video", "poster", "captions", "features", "<home", ".config.ts"]) {
+    for (const text of ["routesHome", "menusHeaderHome", "?only=home", "eyebrow", "introduction", "command", "motion", "actions", "route", "video", "poster", "captions", "features", "<home", ".config.ts", "image", "alt", "align", "mediaPosition", "fullHeight", "sections", "cards", "links", "<section", "<card"]) {
       expect(guide, text).toContain(text);
     }
   });

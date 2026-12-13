@@ -3,6 +3,15 @@
 All notable changes to Git Page Docs are documented here. Versions follow semver and count from the
 0.0.1 baseline below.
 
+## 0.0.55 - 2026-12-13 - A cover built from sections: text, images, video, links and cards
+
+- Cover container: `sections` lists the parts of a cover under its highlights, in the order they are shown. A section is a `text`, `images`, a `video`, `links` or `cards`, with a title, a text and its own `css`, `lightCss` and `darkCss`. A card may have an icon and an image, and opens a page of the documentation or a web address when it is given one.
+- Cover container: `image` shows an image beside the introduction on a cover without a video, with what it shows (`alt`) and a caption.
+- Cover container: `align` starts or centers the introduction, `mediaPosition` puts the video or the image before or after it, and `fullHeight: false` makes the first screen as tall as what it shows.
+- Cover container: a problem found in an entry names that entry as the configuration does (`sections[2].cards[1].image`), also when entries before it were left out.
+- Cover container: sections, the image and the layout are read from `.json`, `.xml`, `.config.js` and `.config.ts`; in XML each `<section>` holds its `<image>`, `<video>`, `<link>` or `<card>` elements.
+- Generator: the cover of the default site has a section of cards that open its first pages and a section with a picture of the site, and the guide of the container (route 48) documents every new key.
+
 ## 0.0.54 - 2026-12-12 - The cover comes first and the two entries of the search screen sit side by side
 
 - Order: `home` is the first content type of the default `hierarchyPage` and `hierarchyMenu`, so the cover is listed above the Markdown pages in the menu. A site that sets its own order keeps it.

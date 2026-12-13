@@ -1,0 +1,209 @@
+# Contenedor de portada
+
+Home es un tipo de contenido propio, junto a Markdown, HTML, código fuente, video, audio, PDF, Mermaid, código y descargas. Una ruta de portada es la página de entrada de una documentación: una línea corta, un título, un subtítulo, una introducción, un comando listo para copiar, llamadas a la acción que abren una página o una dirección, un video y una fila de destacados. Todo lo que muestra viene de un archivo de configuración, así que la portada es tuya de la primera palabra al último color.
+
+La portada tiene la altura de la pantalla y sigue el layout activo y el modo claro u oscuro. Sus partes aparecen una después de la otra, con un efecto ligero de entrada que respeta la preferencia de movimiento reducido del lector. En una página ancha la introducción y el video quedan lado a lado; en una estrecha quedan uno debajo del otro, y el video se abre en pantalla completa en cuanto empieza a reproducirse.
+
+## Rutas
+
+Una ruta lista una configuración por idioma del sitio en `routesHome`, y `menusHeaderHome` la pone en el menú. `home` tiene su lugar en `hierarchyPage` y `hierarchyMenu`, y `?only=home` abre la portada sola, sin nada de la documentación alrededor. Los archivos de una portada se guardan en la carpeta `home` de cada idioma.
+
+```json
+{
+  "hierarchyPage": { "home": 0, "md": 1, "sourceViewer": 2, "html": 3, "video": 4, "audio": 5, "pdf": 6, "mmd": 7, "code": 8, "downloads": 9 },
+  "routesHome": [
+    {
+      "id": 100,
+      "path": { "en": "docs/en/home/home.json", "pt": "docs/pt/home/home.json" },
+      "title": { "en": "Cover", "pt": "Capa" }
+    }
+  ],
+  "menusHeaderHome": [
+    { "id": 100, "en": { "title": "Cover", "pathClick": "page:100" }, "pt": { "title": "Capa", "pathClick": "page:100" } }
+  ]
+}
+```
+
+Las claves de estilo del contenedor, autorización y paginación de las otras rutas también funcionan aquí. El título de la ruta se usa cuando el archivo de configuración no tiene uno.
+
+## El archivo de configuración
+
+El `path` de una ruta apunta a una configuración: `.json`, `.xml`, `.config.js` o `.config.ts`. Los cuatro dicen las mismas cosas, y toda clave es opcional.
+
+```json
+{
+  "eyebrow": "Documentation",
+  "title": "My project",
+  "subtitle": "What the project does, in one line.",
+  "introduction": "A paragraph that says what the reader finds in these pages.",
+  "command": "npm install my-project",
+  "motion": true,
+  "lightCss": "background: #f8fafc;",
+  "darkCss": "background: #0b1020;",
+  "actions": [
+    { "label": "Open the documentation", "route": 1, "style": "primary", "icon": "FiBookOpen" },
+    { "label": "See it on GitHub", "url": "https://github.com/me/my-project", "style": "secondary", "icon": "FiGithub" }
+  ],
+  "video": { "file": "introduction.mp4", "title": "Introduction", "poster": "introduction.jpg", "captions": "introduction.vtt" },
+  "features": [
+    { "title": "Fast", "description": "Ready in one command.", "icon": "FiZap" },
+    { "title": "Open", "description": "Everything is in your repository.", "icon": "FiUnlock" }
+  ]
+}
+```
+
+| Clave | Qué hace |
+| --- | --- |
+| `eyebrow` | Línea corta encima del título |
+| `title`, `subtitle` | El nombre de la documentación y qué es, en una línea |
+| `introduction` | Párrafo que presenta la documentación |
+| `command` | Un comando mostrado listo para copiar, con botón de copiar |
+| `motion` | `false` muestra la portada sin animación de entrada (por defecto `true`) |
+| `css` | Declaraciones CSS aplicadas a la portada |
+| `lightCss`, `darkCss` | Declaraciones CSS para el modo claro y el oscuro, en lugar de `css` |
+| `actions` | Las llamadas a la acción, en el orden en que aparecen (hasta 6) |
+| `video` | El video de la portada |
+| `image` | La imagen al lado de la introducción, para una portada sin video |
+| `features` | Los destacados debajo de la introducción (hasta 12) |
+| `align` | `start` o `center`: cómo se alinea la introducción. `auto` (el valor por defecto) centra una portada sin medios y alinea al inicio una con medios |
+| `mediaPosition` | `start` pone el video o la imagen antes de la introducción; `end` (el valor por defecto), después |
+| `fullHeight` | `false` deja la portada tan alta como lo que muestra, en vez de tan alta como la pantalla (por defecto `true`) |
+| `sections` | Las partes de la portada debajo de los destacados, en el orden en que se muestran (hasta 12) |
+
+## Llamadas a la acción
+
+| Clave | Qué hace |
+| --- | --- |
+| `label` | Texto de la acción (obligatorio) |
+| `route` | Id de la página de la documentación que la acción abre |
+| `url` | Dirección que la acción abre (`http` o `https`); se usa en lugar de `route` |
+| `style` | `primary` (por defecto) o `secondary` |
+| `icon` | Tag de un icono React (`FiBookOpen`) |
+| `newTab` | Abre en una pestaña nueva; es el valor por defecto para un `url` |
+| `css`, `lightCss`, `darkCss` | Declaraciones CSS aplicadas a la acción |
+
+Una acción tiene `route` o `url`, uno de los dos. Un `route` mantiene el idioma, la versión y el tema que el lector está usando.
+
+## El video
+
+| Clave | Qué hace |
+| --- | --- |
+| `file` | Ruta del video, relativa a la carpeta de la configuración |
+| `url` | Dirección de un video guardado en otro lugar (`http` o `https`); se usa en lugar de `file` |
+| `title` | Nombre del video para tecnología de asistencia |
+| `poster` | Imagen mostrada antes de que el video se reproduzca: un archivo de la carpeta o una dirección |
+| `captions` | Archivo WebVTT con los subtítulos: un archivo de la carpeta o una dirección |
+
+El video usa el reproductor del navegador, y mientras se reproduce la radio y las pistas de audio del sitio quedan en pausa. En el móvil y en cualquier pantalla estrecha, reproducir el video lo abre en pantalla completa. Una ruta que sale de la carpeta de la configuración (`../`), una ruta absoluta y una dirección que no es `http` ni `https` se rechazan, y la portada dice qué tuvo el problema.
+
+## Destacados
+
+Cada entrada de `features` tiene un `title` (obligatorio), una `description` y un `icon`. Se disponen en tantas columnas como el ancho permita.
+
+## La imagen
+
+Una portada sin video puede mostrar una imagen al lado de su introducción. `image` tiene un `file` (una ruta en la carpeta de la configuración) o una `url` (`http` o `https`), un `alt` que dice lo que muestra la imagen (obligatorio) y una `caption`. Cuando la portada tiene video e imagen, se muestra el video.
+
+## Secciones
+
+`sections` es donde se arma el resto de la portada: cada entrada es una parte debajo de los destacados, y la portada las muestra en el orden en que están escritas. Toda sección tiene un `type` y puede tener un `title`, un `text` (un párrafo por línea) y su propio `css`, `lightCss` y `darkCss`. Cada una entra cuando llega a la pantalla.
+
+```json
+{
+  "title": "My project",
+  "align": "start",
+  "mediaPosition": "start",
+  "fullHeight": true,
+  "image": { "file": "cover.png", "alt": "The site open on a phone", "caption": "The site on a phone" },
+  "sections": [
+    { "type": "text", "title": "Why", "text": "The first paragraph.\nThe second paragraph." },
+    { "type": "images", "title": "Screens", "images": [
+      { "file": "screens/search.png", "alt": "The search screen", "caption": "Search" },
+      { "url": "https://example.com/images/themes.png", "alt": "The list of themes" }
+    ] },
+    { "type": "video", "title": "A tour", "video": { "file": "tour.mp4", "poster": "tour.jpg", "captions": "tour.vtt" } },
+    { "type": "links", "title": "Keep reading", "links": [
+      { "label": "Guides", "route": 3, "icon": "FiBook" },
+      { "label": "Community", "url": "https://example.com/community", "style": "secondary" }
+    ] },
+    { "type": "cards", "title": "Where to start", "lightCss": "background: #f1f5f9; padding: 1.5rem; border-radius: 16px;", "cards": [
+      { "title": "Install", "description": "One command.", "icon": "FiTerminal", "image": "cards/install.png", "alt": "A terminal", "route": 1 },
+      { "title": "Source", "description": "The repository.", "url": "https://github.com/me/my-project" },
+      { "title": "Free", "description": "A card that opens nothing." }
+    ] }
+  ]
+}
+```
+
+| `type` | Lo que tiene la sección |
+| --- | --- |
+| `text` | Solo su `title` y su `text` |
+| `images` | `images`: hasta 12 imágenes, cada una con `file` o `url`, `alt` (obligatorio) y `caption` |
+| `video` | `video`: un video con las mismas claves que el video de la portada |
+| `links` | `links`: hasta 12 enlaces, cada uno con las mismas claves que una llamada a la acción |
+| `cards` | `cards`: hasta 12 tarjetas, cada una con `title` (obligatorio), `description`, `icon`, `image`, `alt` y, para que la tarjeta sea un enlace, `route` o `url` con `newTab` |
+
+La `image` de una tarjeta es un archivo de la carpeta de la configuración o una dirección; sin `alt` se trata como decoración. Una sección sin nada correcto queda fuera, y la portada dice qué tuvo el problema. Los otros contenedores de la documentación (Markdown, diagramas, código y los demás) se suman a una portada en la misma página con `pages` de la versión, que lista los bloques de una página en orden.
+
+## XML
+
+Cada clave de texto es un elemento hijo o un atributo, cada `<action>` es una llamada a la acción, `<video>` es el video, `<image>` la imagen y cada `<feature>` es un destacado. Cada `<section>` es una sección, y tiene sus elementos `<image>`, `<video>`, `<link>` o `<card>`.
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<home motion="true">
+  <eyebrow>Documentation</eyebrow>
+  <title>My project</title>
+  <subtitle>What the project does, in one line.</subtitle>
+  <introduction>A paragraph that says what the reader finds in these pages.</introduction>
+  <command>npm install my-project</command>
+  <action label="Open the documentation" route="1" style="primary" icon="FiBookOpen"/>
+  <action label="See it on GitHub" url="https://github.com/me/my-project" style="secondary"/>
+  <video file="introduction.mp4" title="Introduction" poster="introduction.jpg" captions="introduction.vtt"/>
+  <feature icon="FiZap">
+    <title>Fast</title>
+    <description>Ready in one command.</description>
+  </feature>
+</home>
+```
+
+```xml
+<home align="start" mediaPosition="start" fullHeight="true">
+  <title>My project</title>
+  <image file="cover.png" alt="The site open on a phone" caption="The site on a phone"/>
+  <section type="text" title="Why">
+    <text>The first paragraph.</text>
+  </section>
+  <section type="images" title="Screens">
+    <image file="screens/search.png" alt="The search screen" caption="Search"/>
+  </section>
+  <section type="video" title="A tour">
+    <video file="tour.mp4" poster="tour.jpg" captions="tour.vtt"/>
+  </section>
+  <section type="links" title="Keep reading">
+    <link label="Guides" route="3" icon="FiBook"/>
+  </section>
+  <section type="cards" title="Where to start">
+    <card title="Install" description="One command." icon="FiTerminal" image="cards/install.png" alt="A terminal" route="1"/>
+  </section>
+</home>
+```
+
+## JavaScript y TypeScript
+
+Un archivo `.config.js` o `.config.ts` exporta el mismo objeto. El archivo se lee como dato: no se ejecuta.
+
+```ts
+const config = {
+  title: "My project",
+  introduction: "A paragraph that says what the reader finds in these pages.",
+  actions: [{ label: "Open the documentation", route: 1 }],
+  video: { url: "https://example.com/videos/introduction.mp4" },
+};
+
+export default config;
+```
+
+Los textos del contenedor (`homeIssues`, `homeCopyCommand`, `homeCommandCopied`, `homeVideo`, `homeFeatures`) están en el menú de idiomas, como todo otro texto del visor.
+
+> Versión: 0.0.55

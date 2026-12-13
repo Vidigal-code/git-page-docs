@@ -32,6 +32,66 @@ export interface HomeVideo {
   captions?: string;
 }
 
+/** An image of a cover. */
+export interface HomeImage {
+  url: string;
+  /** What the image shows, for a reader who cannot see it. */
+  alt: string;
+  caption?: string;
+}
+
+/** A card of a cover: a title with what goes around it, and somewhere to go when it is a link. */
+export interface HomeCard {
+  title: string;
+  description?: string;
+  /** Tag of a React icon (`FiZap`). */
+  icon?: string;
+  /** Address of the image at the top of the card. */
+  image?: string;
+  /** What the image shows; an image without it is decoration. */
+  alt?: string;
+  /** Id of the page of the documentation the card opens. */
+  route?: number;
+  /** Web address the card opens, when it is not a page of the documentation. */
+  url?: string;
+  newTab: boolean;
+}
+
+/** What a section of a cover holds. */
+export const HOME_SECTION_TYPES = ["text", "images", "video", "links", "cards"] as const;
+export type HomeSectionType = (typeof HOME_SECTION_TYPES)[number];
+
+/** What every section of a cover may say, whatever it holds. */
+export interface HomeSectionHeading {
+  title?: string;
+  /** Paragraphs under the title, one per line. */
+  text?: string;
+  /** CSS declarations applied to the section, in both modes. */
+  css?: string;
+  /** CSS declarations applied in dark mode, in place of `css`. */
+  darkCss?: string;
+  /** CSS declarations applied in light mode, in place of `css`. */
+  lightCss?: string;
+}
+
+/** One part of a cover under its introduction; a cover shows its sections in the order they are written. */
+export type HomeSection = HomeSectionHeading &
+  (
+    | { type: "text" }
+    | { type: "images"; images: HomeImage[] }
+    | { type: "video"; video: HomeVideo }
+    | { type: "links"; links: HomeAction[] }
+    | { type: "cards"; cards: HomeCard[] }
+  );
+
+/** How the introduction of a cover is aligned; `auto` centers a cover without media and starts one with it. */
+export const HOME_ALIGNMENTS = ["auto", "start", "center"] as const;
+export type HomeAlignment = (typeof HOME_ALIGNMENTS)[number];
+
+/** The side of the introduction the video or the image of a cover is on. */
+export const HOME_MEDIA_POSITIONS = ["end", "start"] as const;
+export type HomeMediaPosition = (typeof HOME_MEDIA_POSITIONS)[number];
+
 /** One highlight under the introduction of a cover. */
 export interface HomeFeature {
   title: string;
@@ -52,7 +112,15 @@ export interface HomeDocument {
   command?: string;
   actions: HomeAction[];
   video?: HomeVideo;
+  /** Image beside the introduction, for a cover without a video. */
+  image?: HomeImage;
   features: HomeFeature[];
+  /** Parts of the cover under its highlights, in the order they are shown. */
+  sections: HomeSection[];
+  align: HomeAlignment;
+  mediaPosition: HomeMediaPosition;
+  /** Whether the cover is at least as tall as the screen. */
+  fullHeight: boolean;
   /** Whether the cover animates its entrance; the reader's reduced-motion preference always wins. */
   motion: boolean;
   /** CSS declarations applied to the cover, in both modes. */

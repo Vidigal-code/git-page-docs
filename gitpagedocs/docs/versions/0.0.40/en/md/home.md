@@ -63,7 +63,12 @@ The `path` of a route names a configuration: `.json`, `.xml`, `.config.js` or `.
 | `lightCss`, `darkCss` | CSS declarations for the light and the dark mode, in place of `css` |
 | `actions` | The calls to action, in the order they are shown (up to 6) |
 | `video` | The video of the cover |
+| `image` | The image beside the introduction, for a cover without a video |
 | `features` | The highlights under the introduction (up to 12) |
+| `align` | `start` or `center`: how the introduction is aligned. `auto` (the default) centers a cover without media and starts one with it |
+| `mediaPosition` | `start` puts the video or the image before the introduction; `end` (the default) after it |
+| `fullHeight` | `false` makes the cover as tall as what it shows, in place of as tall as the screen (default `true`) |
+| `sections` | The parts of the cover under its highlights, in the order they are shown (up to 12) |
 
 ## Calls to action
 
@@ -95,9 +100,54 @@ The video uses the player of the browser, and while it plays the radio and the a
 
 Each entry of `features` has a `title` (required), a `description` and an `icon`. They are laid out in as many columns as the width allows.
 
+## The image
+
+A cover without a video can show an image beside its introduction. `image` has a `file` (a path in the folder of the configuration) or a `url` (`http` or `https`), an `alt` that says what the image shows (required) and a `caption`. When the cover has a video and an image, the video is shown.
+
+## Sections
+
+`sections` is where the rest of the cover is built: each entry is one part under the highlights, and the cover shows them in the order they are written. Every section has a `type` and may have a `title`, a `text` (one paragraph per line) and its own `css`, `lightCss` and `darkCss`. Each one enters when it reaches the screen.
+
+```json
+{
+  "title": "My project",
+  "align": "start",
+  "mediaPosition": "start",
+  "fullHeight": true,
+  "image": { "file": "cover.png", "alt": "The site open on a phone", "caption": "The site on a phone" },
+  "sections": [
+    { "type": "text", "title": "Why", "text": "The first paragraph.\nThe second paragraph." },
+    { "type": "images", "title": "Screens", "images": [
+      { "file": "screens/search.png", "alt": "The search screen", "caption": "Search" },
+      { "url": "https://example.com/images/themes.png", "alt": "The list of themes" }
+    ] },
+    { "type": "video", "title": "A tour", "video": { "file": "tour.mp4", "poster": "tour.jpg", "captions": "tour.vtt" } },
+    { "type": "links", "title": "Keep reading", "links": [
+      { "label": "Guides", "route": 3, "icon": "FiBook" },
+      { "label": "Community", "url": "https://example.com/community", "style": "secondary" }
+    ] },
+    { "type": "cards", "title": "Where to start", "lightCss": "background: #f1f5f9; padding: 1.5rem; border-radius: 16px;", "cards": [
+      { "title": "Install", "description": "One command.", "icon": "FiTerminal", "image": "cards/install.png", "alt": "A terminal", "route": 1 },
+      { "title": "Source", "description": "The repository.", "url": "https://github.com/me/my-project" },
+      { "title": "Free", "description": "A card that opens nothing." }
+    ] }
+  ]
+}
+```
+
+| `type` | What the section holds |
+| --- | --- |
+| `text` | Only its `title` and its `text` |
+| `images` | `images`: up to 12 images, each with `file` or `url`, `alt` (required) and `caption` |
+| `video` | `video`: a video with the same keys as the video of the cover |
+| `links` | `links`: up to 12 links, each with the same keys as a call to action |
+| `cards` | `cards`: up to 12 cards, each with `title` (required), `description`, `icon`, `image`, `alt` and, to make the card a link, `route` or `url` with `newTab` |
+
+The `image` of a card is a file of the folder of the configuration or an address; without `alt` it is treated as decoration. A section with nothing right in it is left out, and the cover says what had the problem. Other containers of the documentation (Markdown, diagrams, code and the rest) join a cover on the same page through the `pages` of the version, which lists the blocks of a page in order.
+
 ## XML
 
-Every text key is a child element or an attribute, each `<action>` is a call to action, `<video>` is the video and each `<feature>` is a highlight.
+Every text key is a child element or an attribute, each `<action>` is a call to action, `<video>` is the video, `<image>` the image and each `<feature>` is a highlight. Each `<section>` is a section, and holds its `<image>`, `<video>`, `<link>` or `<card>` elements.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -114,6 +164,28 @@ Every text key is a child element or an attribute, each `<action>` is a call to 
     <title>Fast</title>
     <description>Ready in one command.</description>
   </feature>
+</home>
+```
+
+```xml
+<home align="start" mediaPosition="start" fullHeight="true">
+  <title>My project</title>
+  <image file="cover.png" alt="The site open on a phone" caption="The site on a phone"/>
+  <section type="text" title="Why">
+    <text>The first paragraph.</text>
+  </section>
+  <section type="images" title="Screens">
+    <image file="screens/search.png" alt="The search screen" caption="Search"/>
+  </section>
+  <section type="video" title="A tour">
+    <video file="tour.mp4" poster="tour.jpg" captions="tour.vtt"/>
+  </section>
+  <section type="links" title="Keep reading">
+    <link label="Guides" route="3" icon="FiBook"/>
+  </section>
+  <section type="cards" title="Where to start">
+    <card title="Install" description="One command." icon="FiTerminal" image="cards/install.png" alt="A terminal" route="1"/>
+  </section>
 </home>
 ```
 

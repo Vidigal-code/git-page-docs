@@ -107,3 +107,53 @@ test("the cover opens on its own, with nothing of the documentation around it", 
   await expect(page.getByRole("navigation")).toHaveCount(0);
   await expect.poll(() => overflowOf(page)).toBeLessThanOrEqual(PIXEL);
 });
+
+test("the sections come under the first screen, in the order the configuration writes them", async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  const cover = await openCover(page, COVER_ID);
+  const sections = cover.getByTestId("home-section");
+
+  await expect(sections).toHaveCount(2);
+  await expect(sections.nth(0)).toHaveAttribute("data-type", "cards");
+  await expect(sections.nth(1)).toHaveAttribute("data-type", "images");
+  await expect(sections.nth(0).getByRole("heading", { level: 2 })).toHaveText("Where to start");
+  const firstSectionTop = await sections.first().evaluate((element) => element.getBoundingClientRect().top + scrollY);
+  expect(firstSectionTop).toBeGreaterThanOrEqual(WIDE.height / 2);
+});
+
+test("a section enters when it reaches the screen and its cards open pages of the documentation", async ({ page }) => {
+  const cover = await openCover(page, COVER_ID, "", "pt");
+  const cards = cover.getByTestId("home-card");
+
+  await cards.first().scrollIntoViewIfNeeded();
+  await expect.poll(() => cards.first().evaluate((element) => {
+    let opacity = 1;
+    for (let node: Element | null = element; node; node = node.parentElement) opacity *= Number(getComputedStyle(node).opacity);
+    return opacity;
+  })).toBe(1);
+  await expect(cards).toHaveCount(3);
+  await expect(cards.locator("h3")).toHaveText(["Primeiros passos", "Visão geral", "A sua capa"]);
+
+  await cards.last().getByRole("link").click();
+
+  await expect(page).toHaveURL(/[?&]id=48(&|$)/);
+  await expect(page).toHaveURL(/[?&]menu=pt(&|$)/);
+  await expect(page.getByTestId("home-container")).toHaveCount(0);
+});
+
+test("the picture of a section says what it shows and stays inside the cover on a narrow screen", async ({ page }) => {
+  await page.setViewportSize(NARROW);
+  const cover = await openCover(page, COVER_ID);
+  const picture = cover.getByTestId("home-section-image");
+
+  await picture.scrollIntoViewIfNeeded();
+  await expect(picture).toHaveAttribute("alt", "The documentation site open in a browser");
+  await expect(picture).toHaveAttribute("src", /\/videos\/introduction-en\.jpg$/);
+  await expect(cover.getByRole("figure")).toContainText("The first steps page");
+  const box = await picture.boundingBox();
+  expect(box!.width).toBeLessThanOrEqual(NARROW.width);
+  const cards = cover.getByTestId("home-card");
+  const [first, second] = await Promise.all([cards.nth(0).boundingBox(), cards.nth(1).boundingBox()]);
+  expect(second!.y).toBeGreaterThanOrEqual(first!.y + first!.height - PIXEL);
+  await expect.poll(() => overflowOf(page)).toBeLessThanOrEqual(PIXEL);
+});

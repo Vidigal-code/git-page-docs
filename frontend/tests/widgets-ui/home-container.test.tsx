@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ContentTypeRouteConfig, HomeDocument } from "@/entities/docs";
 import { HomeContainer } from "@/widgets/docs-shell/ui/content-type-containers/home-container";
@@ -16,6 +16,10 @@ const DOCUMENT: HomeDocument = {
   introduction: "What the reader finds here.",
   command: "npm install my-project",
   motion: true,
+  align: "auto",
+  mediaPosition: "end",
+  fullHeight: true,
+  sections: [],
   css: "color: red;",
   darkCss: "color: white;",
   actions: [
@@ -26,6 +30,9 @@ const DOCUMENT: HomeDocument = {
   features: [{ title: "Fast", description: "One command.", icon: "FiZap" }, { title: "Open" }],
   issues: [],
 };
+
+/** A cover whose configuration says nothing. */
+const EMPTY: HomeDocument = { motion: true, align: "auto", mediaPosition: "end", fullHeight: true, actions: [], features: [], sections: [], issues: [] };
 
 const ROUTE: ContentTypeRouteConfig = { id: 100, title: { en: "Cover of the route" } };
 const FRAME = { language: "pt", fullscreenExpandLabel: "Fullscreen", fullscreenCloseLabel: "Close" } as const;
@@ -104,24 +111,24 @@ it("plays the video with its poster and its captions, in the language of the rea
   expect(cover().dataset.hasVideo).toBe("true");
 });
 
-it("keeps the video in the page on a wide screen", async () => {
+it("keeps the video in the page on a wide screen", () => {
   show();
   const requestFullscreen = vi.fn(async () => undefined);
   video().requestFullscreen = requestFullscreen;
 
-  await act(async () => { fireEvent.play(video()); });
+  fireEvent.play(video());
 
   expect(requestFullscreen).not.toHaveBeenCalled();
   expect(video().hasAttribute("playsinline")).toBe(true);
 });
 
-it("opens the video in fullscreen as soon as it plays on a narrow screen", async () => {
+it("opens the video in fullscreen as soon as it plays on a narrow screen", () => {
   stubScreen(true);
   show();
   const requestFullscreen = vi.fn(async () => undefined);
   video().requestFullscreen = requestFullscreen;
 
-  await act(async () => { fireEvent.play(video()); });
+  fireEvent.play(video());
 
   expect(requestFullscreen).toHaveBeenCalledOnce();
   expect(video().hasAttribute("playsinline")).toBe(false);
@@ -149,14 +156,14 @@ it("copies the command and says so", async () => {
   const copy = screen.getByTestId("home-copy-command");
   expect(copy.getAttribute("aria-label")).toBe("Copy the command");
 
-  await act(async () => { fireEvent.click(copy); });
+  fireEvent.click(copy);
 
   expect(writeText).toHaveBeenCalledWith("npm install my-project");
-  expect(copy.getAttribute("aria-label")).toBe("Copied");
+  await waitFor(() => expect(copy.getAttribute("aria-label")).toBe("Copied"));
 });
 
 it("is a cover with only a title when the configuration says nothing else", () => {
-  show({ motion: false, actions: [], features: [], issues: [] });
+  show({ ...EMPTY, motion: false });
 
   expect(screen.getByTestId("home-title").textContent).toBe("Cover of the route");
   expect(screen.queryByTestId("home-action")).toBeNull();
@@ -168,7 +175,7 @@ it("is a cover with only a title when the configuration says nothing else", () =
 });
 
 it("shows the problems of the configuration to the reader", () => {
-  show({ motion: true, actions: [], features: [], issues: ['home.json: "title" must be text'] });
+  show({ ...EMPTY, issues: ['home.json: "title" must be text'] });
 
   const alert = screen.getByRole("alert");
   expect(alert.textContent).toContain("Problems found in the cover configuration");

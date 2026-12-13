@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<code>
+  <title>Suma de 1 a n en Java</title>
+  <description>Lee un número y suma todos los números desde 1 hasta él. Ejecútalo, cámbialo o síguelo línea por línea.</description>
+  <file>code-sum.java</file>
+  <input>3&#10;</input>
+  <output>6&#10;</output>
+  <debug>
+    <breakpoint line="11"/>
+    <step line="6">
+      <frame>main</frame>
+      <note>El programa lee el número n de la entrada.</note>
+    </step>
+    <step line="7">
+      <variable name="n">3</variable>
+      <frame>main</frame>
+      <note>El total empieza en cero.</note>
+    </step>
+    <step line="8">
+      <variable name="n">3</variable>
+      <variable name="total">0</variable>
+      <variable name="i">1</variable>
+      <frame>main</frame>
+      <note>El bucle toma i = 1.</note>
+    </step>
+    <step line="9">
+      <variable name="n">3</variable>
+      <variable name="total">1</variable>
+      <variable name="i">1</variable>
+      <frame>main</frame>
+      <note>Se suma 1: el total ahora es 1.</note>
+    </step>
+    <step line="8">
+      <variable name="n">3</variable>
+      <variable name="total">1</variable>
+      <variable name="i">2</variable>
+      <frame>main</frame>
+      <note>El bucle toma i = 2.</note>
+    </step>
+    <step line="9">
+      <variable name="n">3</variable>
+      <variable name="total">3</variable>
+      <variable name="i">2</variable>
+      <frame>main</frame>
+      <note>Se suma 2: el total ahora es 3.</note>
+    </step>
+    <step line="8">
+      <variable name="n">3</variable>
+      <variable name="total">3</variable>
+      <variable name="i">3</variable>
+      <frame>main</frame>
+      <note>El bucle toma i = 3.</note>
+    </step>
+    <step line="9">
+      <variable name="n">3</variable>
+      <variable name="total">6</variable>
+      <variable name="i">3</variable>
+      <frame>main</frame>
+      <note>Se suma 3: el total ahora es 6.</note>
+    </step>
+    <step line="11">
+      <variable name="n">3</variable>
+      <variable name="total">6</variable>
+      <frame>main</frame>
+      <output>6&#10;</output>
+      <note>El bucle terminó. Se imprime el total.</note>
+    </step>
+  </debug>
+</code>

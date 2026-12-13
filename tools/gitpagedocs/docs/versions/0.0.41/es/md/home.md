@@ -63,7 +63,12 @@ El `path` de una ruta apunta a una configuración: `.json`, `.xml`, `.config.js`
 | `lightCss`, `darkCss` | Declaraciones CSS para el modo claro y el oscuro, en lugar de `css` |
 | `actions` | Las llamadas a la acción, en el orden en que aparecen (hasta 6) |
 | `video` | El video de la portada |
+| `image` | La imagen al lado de la introducción, para una portada sin video |
 | `features` | Los destacados debajo de la introducción (hasta 12) |
+| `align` | `start` o `center`: cómo se alinea la introducción. `auto` (el valor por defecto) centra una portada sin medios y alinea al inicio una con medios |
+| `mediaPosition` | `start` pone el video o la imagen antes de la introducción; `end` (el valor por defecto), después |
+| `fullHeight` | `false` deja la portada tan alta como lo que muestra, en vez de tan alta como la pantalla (por defecto `true`) |
+| `sections` | Las partes de la portada debajo de los destacados, en el orden en que se muestran (hasta 12) |
 
 ## Llamadas a la acción
 
@@ -95,9 +100,54 @@ El video usa el reproductor del navegador, y mientras se reproduce la radio y la
 
 Cada entrada de `features` tiene un `title` (obligatorio), una `description` y un `icon`. Se disponen en tantas columnas como el ancho permita.
 
+## La imagen
+
+Una portada sin video puede mostrar una imagen al lado de su introducción. `image` tiene un `file` (una ruta en la carpeta de la configuración) o una `url` (`http` o `https`), un `alt` que dice lo que muestra la imagen (obligatorio) y una `caption`. Cuando la portada tiene video e imagen, se muestra el video.
+
+## Secciones
+
+`sections` es donde se arma el resto de la portada: cada entrada es una parte debajo de los destacados, y la portada las muestra en el orden en que están escritas. Toda sección tiene un `type` y puede tener un `title`, un `text` (un párrafo por línea) y su propio `css`, `lightCss` y `darkCss`. Cada una entra cuando llega a la pantalla.
+
+```json
+{
+  "title": "My project",
+  "align": "start",
+  "mediaPosition": "start",
+  "fullHeight": true,
+  "image": { "file": "cover.png", "alt": "The site open on a phone", "caption": "The site on a phone" },
+  "sections": [
+    { "type": "text", "title": "Why", "text": "The first paragraph.\nThe second paragraph." },
+    { "type": "images", "title": "Screens", "images": [
+      { "file": "screens/search.png", "alt": "The search screen", "caption": "Search" },
+      { "url": "https://example.com/images/themes.png", "alt": "The list of themes" }
+    ] },
+    { "type": "video", "title": "A tour", "video": { "file": "tour.mp4", "poster": "tour.jpg", "captions": "tour.vtt" } },
+    { "type": "links", "title": "Keep reading", "links": [
+      { "label": "Guides", "route": 3, "icon": "FiBook" },
+      { "label": "Community", "url": "https://example.com/community", "style": "secondary" }
+    ] },
+    { "type": "cards", "title": "Where to start", "lightCss": "background: #f1f5f9; padding: 1.5rem; border-radius: 16px;", "cards": [
+      { "title": "Install", "description": "One command.", "icon": "FiTerminal", "image": "cards/install.png", "alt": "A terminal", "route": 1 },
+      { "title": "Source", "description": "The repository.", "url": "https://github.com/me/my-project" },
+      { "title": "Free", "description": "A card that opens nothing." }
+    ] }
+  ]
+}
+```
+
+| `type` | Lo que tiene la sección |
+| --- | --- |
+| `text` | Solo su `title` y su `text` |
+| `images` | `images`: hasta 12 imágenes, cada una con `file` o `url`, `alt` (obligatorio) y `caption` |
+| `video` | `video`: un video con las mismas claves que el video de la portada |
+| `links` | `links`: hasta 12 enlaces, cada uno con las mismas claves que una llamada a la acción |
+| `cards` | `cards`: hasta 12 tarjetas, cada una con `title` (obligatorio), `description`, `icon`, `image`, `alt` y, para que la tarjeta sea un enlace, `route` o `url` con `newTab` |
+
+La `image` de una tarjeta es un archivo de la carpeta de la configuración o una dirección; sin `alt` se trata como decoración. Una sección sin nada correcto queda fuera, y la portada dice qué tuvo el problema. Los otros contenedores de la documentación (Markdown, diagramas, código y los demás) se suman a una portada en la misma página con `pages` de la versión, que lista los bloques de una página en orden.
+
 ## XML
 
-Cada clave de texto es un elemento hijo o un atributo, cada `<action>` es una llamada a la acción, `<video>` es el video y cada `<feature>` es un destacado.
+Cada clave de texto es un elemento hijo o un atributo, cada `<action>` es una llamada a la acción, `<video>` es el video, `<image>` la imagen y cada `<feature>` es un destacado. Cada `<section>` es una sección, y tiene sus elementos `<image>`, `<video>`, `<link>` o `<card>`.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -114,6 +164,28 @@ Cada clave de texto es un elemento hijo o un atributo, cada `<action>` es una ll
     <title>Fast</title>
     <description>Ready in one command.</description>
   </feature>
+</home>
+```
+
+```xml
+<home align="start" mediaPosition="start" fullHeight="true">
+  <title>My project</title>
+  <image file="cover.png" alt="The site open on a phone" caption="The site on a phone"/>
+  <section type="text" title="Why">
+    <text>The first paragraph.</text>
+  </section>
+  <section type="images" title="Screens">
+    <image file="screens/search.png" alt="The search screen" caption="Search"/>
+  </section>
+  <section type="video" title="A tour">
+    <video file="tour.mp4" poster="tour.jpg" captions="tour.vtt"/>
+  </section>
+  <section type="links" title="Keep reading">
+    <link label="Guides" route="3" icon="FiBook"/>
+  </section>
+  <section type="cards" title="Where to start">
+    <card title="Install" description="One command." icon="FiTerminal" image="cards/install.png" alt="A terminal" route="1"/>
+  </section>
 </home>
 ```
 

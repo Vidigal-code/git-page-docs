@@ -14,3 +14,9 @@ export const HOME_ACTION_FEEDBACK = {
   hoverLiftPx: -2,
   pressScale: 0.97,
 } as const;
+
+/** A section enters once, when this much of it is on the screen. */
+export const HOME_SECTION_VIEWPORT = {
+  once: true,
+  amount: 0.15,
+} as const;

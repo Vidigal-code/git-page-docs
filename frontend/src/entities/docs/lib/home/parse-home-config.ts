@@ -1,38 +1,24 @@
-import { HOME_ACTION_STYLES, type HomeActionStyle, type HomeFeature } from "../../model/types/home";
-import { ConfigValueReader, isRecord, type ConfigRecord } from "../config/config-value-reader";
+import { HOME_ALIGNMENTS, HOME_MEDIA_POSITIONS, type HomeAlignment, type HomeFeature, type HomeMediaPosition } from "../../model/types/home";
+import { isRecord } from "../config/config-value-reader";
+import type { ParsedHomeAction, ParsedHomeImage, ParsedHomeVideo } from "./home-config-reader";
+import { HomeSectionReader, type ParsedHomeSection } from "./home-section-reader";
 
-export const MAX_HOME_ACTIONS = 6;
-export const MAX_HOME_FEATURES = 12;
-/** Largest id a page of the documentation can have in an action. */
-const MAX_ROUTE_ID = 1_000_000;
+export { MAX_HOME_ACTIONS, MAX_HOME_FEATURES } from "./home-config-reader";
+export type { ParsedHomeAction, ParsedHomeImage, ParsedHomeVideo } from "./home-config-reader";
+
 const TEXT_KEYS = ["eyebrow", "title", "subtitle", "introduction", "command", "css", "darkCss", "lightCss"] as const;
-const DEFAULT_ACTION_STYLE: HomeActionStyle = "primary";
+const DEFAULT_ALIGNMENT: HomeAlignment = "auto";
+const DEFAULT_MEDIA_POSITION: HomeMediaPosition = "end";
 
-/** A call to action as its configuration names it: `route` is a page of the documentation, `url` a web address. */
-export interface ParsedHomeAction {
-  label: string;
-  route?: number;
-  url?: string;
-  style: HomeActionStyle;
-  newTab: boolean;
-  icon?: string;
-  css?: string;
-  darkCss?: string;
-  lightCss?: string;
+/** How a cover is laid out: every value has a default, so a cover without them looks as it always did. */
+export interface HomeLayout {
+  motion: boolean;
+  align: HomeAlignment;
+  mediaPosition: HomeMediaPosition;
+  fullHeight: boolean;
 }
 
-/** The video as its configuration names it: `file` is a path beside the configuration, `url` a web address. */
-export interface ParsedHomeVideo {
-  file?: string;
-  url?: string;
-  title?: string;
-  /** A path beside the configuration or a web address. */
-  poster?: string;
-  /** A path beside the configuration or a web address. */
-  captions?: string;
-}
-
-export interface ParsedHomeConfig {
+export interface ParsedHomeConfig extends HomeLayout {
   eyebrow?: string;
   title?: string;
   subtitle?: string;
@@ -41,85 +27,47 @@ export interface ParsedHomeConfig {
   css?: string;
   darkCss?: string;
   lightCss?: string;
-  motion: boolean;
   actions: ParsedHomeAction[];
   video?: ParsedHomeVideo;
+  image?: ParsedHomeImage;
   features: HomeFeature[];
+  sections: ParsedHomeSection[];
   issues: string[];
 }
 
-/** Reads a cover configuration: the values every configuration has, and the actions, the video and the highlights of this one. */
-class HomeConfigReader extends ConfigValueReader {
-  private action(entry: unknown, name: string): ParsedHomeAction | undefined {
-    const value = this.object(entry, name);
-    if (!value) return undefined;
-    const label = this.text(value, "label", `${name}.label`);
-    const url = this.text(value, "url", `${name}.url`);
-    const route = this.count(value, "route", MAX_ROUTE_ID, { name: `${name}.route`, min: 0 });
-    if (!label) {
-      this.issues.push(`"${name}.label" is required: the text of the action`);
-      return undefined;
-    }
-    if ((route === undefined) === (url === undefined)) {
-      this.issues.push(`"${name}" must say where it goes as "route" or as "url", one of the two`);
-      return undefined;
-    }
-    const action: ParsedHomeAction = {
-      label,
-      style: this.choice(value, "style", HOME_ACTION_STYLES, DEFAULT_ACTION_STYLE, `${name}.style`),
-      // A web address leaves the documentation, so it opens beside it unless the author says otherwise.
-      newTab: this.flag(value, "newTab", url !== undefined, `${name}.newTab`),
-      ...this.texts(value, ["icon", "css", "darkCss", "lightCss"], name),
-    };
-    if (route !== undefined) action.route = route;
-    if (url) action.url = url;
-    return action;
-  }
+/** The layout of a cover that says nothing about it. */
+export const DEFAULT_HOME_LAYOUT: HomeLayout = { motion: true, align: DEFAULT_ALIGNMENT, mediaPosition: DEFAULT_MEDIA_POSITION, fullHeight: true };
 
-  actions(record: ConfigRecord): ParsedHomeAction[] {
-    return this.list(record, "actions", MAX_HOME_ACTIONS).flatMap((entry, index) => this.action(entry, `actions[${index}]`) ?? []);
-  }
+/** A cover configuration, and how it names each of its entries: `actions[2]`, `sections[0].images[1]`. */
+export interface ReadHomeConfig {
+  config: ParsedHomeConfig;
+  nameOf: (entry: object) => string;
+}
 
-  private feature(entry: unknown, name: string): HomeFeature | undefined {
-    const value = this.object(entry, name);
-    if (!value) return undefined;
-    const title = this.text(value, "title", `${name}.title`);
-    if (!title) {
-      this.issues.push(`"${name}.title" is required`);
-      return undefined;
-    }
-    return { title, ...this.texts(value, ["description", "icon"], name) };
-  }
-
-  features(record: ConfigRecord): HomeFeature[] {
-    return this.list(record, "features", MAX_HOME_FEATURES).flatMap((entry, index) => this.feature(entry, `features[${index}]`) ?? []);
-  }
-
-  video(record: ConfigRecord): ParsedHomeVideo | undefined {
-    if (record.video === undefined) return undefined;
-    const value = this.object(record.video, "video");
-    if (!value) return undefined;
-    const video = this.texts(value, ["file", "url", "title", "poster", "captions"], "video");
-    if (Boolean(video.file) === Boolean(video.url)) {
-      this.issues.push('"video" must name its file as "file" or as "url", one of the two');
-      return undefined;
-    }
-    return video;
-  }
+/** Reads a cover configuration and keeps the name of each entry, for the problems found when its files are resolved. */
+export function readHomeConfig(raw: unknown): ReadHomeConfig {
+  const reader = new HomeSectionReader();
+  const nameOf = (entry: object) => reader.nameOf(entry);
+  if (!isRecord(raw)) return { nameOf, config: { ...DEFAULT_HOME_LAYOUT, actions: [], features: [], sections: [], issues: ["the configuration must be an object"] } };
+  const config: ParsedHomeConfig = {
+    ...reader.texts(raw, TEXT_KEYS),
+    motion: reader.flag(raw, "motion", DEFAULT_HOME_LAYOUT.motion),
+    align: reader.choice(raw, "align", HOME_ALIGNMENTS, DEFAULT_ALIGNMENT),
+    mediaPosition: reader.choice(raw, "mediaPosition", HOME_MEDIA_POSITIONS, DEFAULT_MEDIA_POSITION),
+    fullHeight: reader.flag(raw, "fullHeight", DEFAULT_HOME_LAYOUT.fullHeight),
+    actions: reader.actions(raw),
+    features: reader.features(raw),
+    sections: reader.sections(raw),
+    issues: reader.issues,
+  };
+  const video = reader.video(raw);
+  const image = raw.image === undefined ? undefined : reader.image(raw.image, "image");
+  if (video) config.video = video;
+  if (image) config.image = image;
+  return { config, nameOf };
 }
 
 /** Reads a cover configuration. Every problem is reported and what is valid is kept. */
 export function parseHomeConfig(raw: unknown): ParsedHomeConfig {
-  if (!isRecord(raw)) return { motion: true, actions: [], features: [], issues: ["the configuration must be an object"] };
-  const reader = new HomeConfigReader();
-  const config: ParsedHomeConfig = {
-    ...reader.texts(raw, TEXT_KEYS),
-    motion: reader.flag(raw, "motion", true),
-    actions: reader.actions(raw),
-    features: reader.features(raw),
-    issues: reader.issues,
-  };
-  const video = reader.video(raw);
-  if (video) config.video = video;
-  return config;
+  return readHomeConfig(raw).config;
 }
