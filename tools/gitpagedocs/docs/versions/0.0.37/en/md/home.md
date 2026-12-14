@@ -69,6 +69,7 @@ The `path` of a route names a configuration: `.json`, `.xml`, `.config.js` or `.
 | `mediaPosition` | `start` puts the video or the image before the introduction; `end` (the default) after it |
 | `fullHeight` | `false` makes the cover as tall as what it shows, in place of as tall as the screen (default `true`) |
 | `sections` | The parts of the cover under its highlights, in the order they are shown (up to 12) |
+| `navigation` | A link back and a link forward, with the look of the previous and next buttons of the documentation |
 
 ## Calls to action
 
@@ -145,6 +146,35 @@ A cover without a video can show an image beside its introduction. `image` has a
 
 The `image` of a card is a file of the folder of the configuration or an address; without `alt` it is treated as decoration. A section with nothing right in it is left out, and the cover says what had the problem. Other containers of the documentation (Markdown, diagrams, code and the rest) join a cover on the same page through the `pages` of the version, which lists the blocks of a page in order.
 
+## Navigation
+
+`navigation` gives the cover a link back and a link forward, with the look of the previous and next buttons of the documentation. Each one opens a page (`route`) or sends the reader to a web address (`url`), so a cover can lead into the documentation, to another cover or to another site. `previous` and `next` have the same keys as a call to action (`label`, `route` or `url`, `icon`, `newTab`, `css`, `lightCss`, `darkCss`); a navigation has one of them or both.
+
+```json
+{
+  "navigation": {
+    "alignment": "between",
+    "placement": "bottom",
+    "display": "both",
+    "iconSize": "1.2rem",
+    "lightCss": "border-top: 1px solid #e2e8f0; padding-top: 1rem;",
+    "previous": { "label": "Overview", "route": 2 },
+    "next": { "label": "Community", "url": "https://example.com/community", "icon": "FiUsers", "newTab": false }
+  }
+}
+```
+
+| Key | What it does |
+| --- | --- |
+| `previous`, `next` | The link back and the link forward |
+| `alignment` | `left`, `center`, `right` (the default) or `between`, which sends one link to each end |
+| `placement` | `top` (above the introduction), `bottom` (under the sections, the default) or `both` |
+| `display` | `icon` (the default), `text` or `both` |
+| `iconSize` | CSS size of the icons, such as `1.2rem` |
+| `css`, `lightCss`, `darkCss` | CSS declarations applied to the navigation |
+
+A link without an `icon` shows the chevron of its side. A link shown as an icon is named by its `label` for assistive technology, and the navigation is named by `homeNavigation` of the language menu.
+
 ## XML
 
 Every text key is a child element or an attribute, each `<action>` is a call to action, `<video>` is the video, `<image>` the image and each `<feature>` is a highlight. Each `<section>` is a section, and holds its `<image>`, `<video>`, `<link>` or `<card>` elements.
@@ -189,6 +219,15 @@ Every text key is a child element or an attribute, each `<action>` is a call to 
 </home>
 ```
 
+```xml
+<home>
+  <navigation alignment="between" placement="bottom" display="both" iconSize="1.2rem">
+    <previous label="Overview" route="2"/>
+    <next label="Community" url="https://example.com/community" icon="FiUsers" newTab="false"/>
+  </navigation>
+</home>
+```
+
 ## JavaScript and TypeScript
 
 A `.config.js` or `.config.ts` file exports the same object. The file is read as data: it is not run.
@@ -204,6 +243,6 @@ const config = {
 export default config;
 ```
 
-The texts of the container (`homeIssues`, `homeCopyCommand`, `homeCommandCopied`, `homeVideo`, `homeFeatures`) are in the language menu, like every other text of the viewer.
+The texts of the container (`homeIssues`, `homeCopyCommand`, `homeCommandCopied`, `homeVideo`, `homeFeatures`, `homeNavigation`) are in the language menu, like every other text of the viewer.
 
 > Version: 0.0.37

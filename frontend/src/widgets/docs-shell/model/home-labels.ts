@@ -8,6 +8,7 @@ const HOME_LABEL_SOURCES = {
   commandCopied: ["homeCommandCopied", "Copied"],
   video: ["homeVideo", "Introduction video"],
   features: ["homeFeatures", "Highlights"],
+  navigation: ["homeNavigation", "Cover navigation"],
 } as const satisfies Record<string, readonly [key: string, fallback: string]>;
 
 export type HomeLabels = Record<keyof typeof HOME_LABEL_SOURCES, string>;

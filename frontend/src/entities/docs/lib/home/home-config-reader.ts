@@ -1,4 +1,12 @@
-import { HOME_ACTION_STYLES, type HomeActionStyle, type HomeFeature } from "../../model/types/home";
+import {
+  HOME_ACTION_STYLES,
+  HOME_NAVIGATION_ALIGNMENTS,
+  HOME_NAVIGATION_DISPLAYS,
+  HOME_NAVIGATION_PLACEMENTS,
+  type HomeActionStyle,
+  type HomeFeature,
+  type HomeNavigation,
+} from "../../model/types/home";
 import { ConfigValueReader, type ConfigRecord } from "../config/config-value-reader";
 
 export const MAX_HOME_ACTIONS = 6;
@@ -44,6 +52,15 @@ export interface ParsedHomeImage extends ParsedHomeSource {
   alt: string;
   caption?: string;
 }
+
+/** The navigation as its configuration names it: its links are calls to action. */
+export interface ParsedHomeNavigation extends Omit<HomeNavigation, "previous" | "next"> {
+  previous?: ParsedHomeAction;
+  next?: ParsedHomeAction;
+}
+
+/** The two links of a navigation, in the order they are shown. */
+export const HOME_NAVIGATION_LINKS = ["previous", "next"] as const;
 
 /** Reads what a cover is made of: where an entry goes, a call to action, a highlight, a video and an image. */
 export class HomeConfigReader extends ConfigValueReader {
@@ -97,6 +114,27 @@ export class HomeConfigReader extends ConfigValueReader {
   /** The calls to action listed under `key`; `name` is how a problem names the list. */
   actions(record: ConfigRecord, key = "actions", max = MAX_HOME_ACTIONS, name = key): ParsedHomeAction[] {
     return this.list(record, key, max, name).flatMap((entry, index) => this.action(entry, `${name}[${index}]`) ?? []);
+  }
+
+  /** The navigation under `navigation`: a link back, a link forward, or both. */
+  navigation(record: ConfigRecord): ParsedHomeNavigation | undefined {
+    const name = "navigation";
+    if (record.navigation === undefined) return undefined;
+    const value = this.object(record.navigation, name);
+    if (!value) return undefined;
+    const navigation: ParsedHomeNavigation = {
+      alignment: this.choice(value, "alignment", HOME_NAVIGATION_ALIGNMENTS, "right", `${name}.alignment`),
+      placement: this.choice(value, "placement", HOME_NAVIGATION_PLACEMENTS, "bottom", `${name}.placement`),
+      display: this.choice(value, "display", HOME_NAVIGATION_DISPLAYS, "icon", `${name}.display`),
+      ...this.texts(value, ["iconSize", "css", "darkCss", "lightCss"], name),
+    };
+    for (const link of HOME_NAVIGATION_LINKS) {
+      const action = value[link] === undefined ? undefined : this.action(value[link], `${name}.${link}`);
+      if (action) navigation[link] = action;
+    }
+    if (navigation.previous || navigation.next) return navigation;
+    this.issues.push(`"${name}" needs a "previous" or a "next"`);
+    return undefined;
   }
 
   private feature(entry: unknown, name: string): HomeFeature | undefined {

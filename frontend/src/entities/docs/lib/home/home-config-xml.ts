@@ -7,6 +7,7 @@ const VIDEO_TEXT_KEYS = ["file", "url", "title", "poster", "captions"] as const;
 const IMAGE_TEXT_KEYS = ["file", "url", "alt", "caption"] as const;
 const FEATURE_TEXT_KEYS = ["title", "description", "icon"] as const;
 const SECTION_TEXT_KEYS = ["type", "title", "text", "css", "darkCss", "lightCss"] as const;
+const NAVIGATION_TEXT_KEYS = ["alignment", "placement", "display", "iconSize", "css", "darkCss", "lightCss"] as const;
 const CARD_TEXT_KEYS = ["title", "description", "icon", "image", "alt", "url"] as const;
 
 type XmlRecord = Record<string, unknown>;
@@ -35,6 +36,17 @@ function listOf(element: XmlElement, name: string, read: (entry: XmlElement) => 
   return entries.length > 0 ? entries.map(read) : undefined;
 }
 
+/** An action written as the child of `element` named `name`, when it is there. */
+function actionOfChild(element: XmlElement, name: string): XmlRecord | undefined {
+  const action = child(element, name);
+  return action && actionOf(action);
+}
+
+/** `<navigation>`: where it stands and what it shows, with its `<previous>` and `<next>` links. */
+function navigationOf(navigation: XmlElement | undefined): XmlRecord | undefined {
+  return navigation && withDefined({ ...textsOf(navigation, NAVIGATION_TEXT_KEYS), previous: actionOfChild(navigation, "previous"), next: actionOfChild(navigation, "next") });
+}
+
 /** A `<section>`: its `type`, its heading and the `<image>`, `<video>`, `<link>` or `<card>` elements it holds. */
 function sectionOf(section: XmlElement): XmlRecord {
   return withDefined({
@@ -50,7 +62,7 @@ function sectionOf(section: XmlElement): XmlRecord {
  * The configuration an `.xml` file describes, with the same keys as the `.json`
  * one: every text key is a child element or an attribute, each `<action>` is a
  * call to action, `<video>` is the video, `<image>` the image, each `<feature>`
- * is a highlight and each `<section>` a section.
+ * is a highlight, each `<section>` a section and `<navigation>` the navigation.
  */
 export function homeConfigFromXml(root: XmlElement): XmlRecord {
   return withDefined({
@@ -62,5 +74,6 @@ export function homeConfigFromXml(root: XmlElement): XmlRecord {
     image: textsOfChild(child(root, "image"), IMAGE_TEXT_KEYS),
     features: childrenOf(root, "feature").map((feature) => withDefined(textsOf(feature, FEATURE_TEXT_KEYS))),
     sections: listOf(root, "section", sectionOf),
+    navigation: navigationOf(child(root, "navigation")),
   });
 }

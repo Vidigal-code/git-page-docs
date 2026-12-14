@@ -1,6 +1,6 @@
 # git-page-docs: agent guide
 
-General engineering rules (SOLID, Clean Code, skills and SonarQube) are defined in the global `AGENTS.md`; this file covers repository-specific requirements.
+General engineering rules (SOLID, Clean Code, skills and static analysis) are defined in the global `AGENTS.md`; this file covers repository-specific requirements.
 
 ## Stack
 
@@ -10,7 +10,7 @@ pnpm + Turborepo: `frontend/` (Next.js App Router, static export, Feature-Sliced
 
 1. **TDD**: create the first failing test in `D:/Prompts/tdd/files` (Vitest harness with a `node_modules` junction to this repository). Once it passes, move the scenario into the repository's test suite and empty the draft directory.
 2. **Validation**: run `pnpm run typecheck`, `pnpm run lint`, `pnpm exec vitest run`, `pnpm run smoke:all` (includes `baseline:check`), `pnpm run build`, and `PORT=3100 pnpm run test:e2e`. Port 3000 belongs to Docker Desktop; never stop that process.
-3. **SonarQube**: analyze each changed file with project key `git-page-docs`, following the global `AGENTS.md`.
+3. **Static analysis**: analyze each changed file, following the global `AGENTS.md`.
 4. **Report**: write a Portuguese summary in `D:/Prompts/tdd/report/<date>-<topic>.md`.
 
 ## Generated artifacts

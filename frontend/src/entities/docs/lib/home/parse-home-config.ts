@@ -1,6 +1,6 @@
 import { HOME_ALIGNMENTS, HOME_MEDIA_POSITIONS, type HomeAlignment, type HomeFeature, type HomeMediaPosition } from "../../model/types/home";
 import { isRecord } from "../config/config-value-reader";
-import type { ParsedHomeAction, ParsedHomeImage, ParsedHomeVideo } from "./home-config-reader";
+import type { ParsedHomeAction, ParsedHomeImage, ParsedHomeNavigation, ParsedHomeVideo } from "./home-config-reader";
 import { HomeSectionReader, type ParsedHomeSection } from "./home-section-reader";
 
 export { MAX_HOME_ACTIONS, MAX_HOME_FEATURES } from "./home-config-reader";
@@ -32,6 +32,7 @@ export interface ParsedHomeConfig extends HomeLayout {
   image?: ParsedHomeImage;
   features: HomeFeature[];
   sections: ParsedHomeSection[];
+  navigation?: ParsedHomeNavigation;
   issues: string[];
 }
 
@@ -63,7 +64,9 @@ export function readHomeConfig(raw: unknown): ReadHomeConfig {
   const video = reader.video(raw);
   const image = raw.image === undefined ? undefined : reader.image(raw.image, "image");
   if (video) config.video = video;
+  const navigation = reader.navigation(raw);
   if (image) config.image = image;
+  if (navigation) config.navigation = navigation;
   return { config, nameOf };
 }
 

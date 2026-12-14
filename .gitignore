@@ -17,7 +17,5 @@ playwright-report
 .gitpagedocs-mcp.json
 .gitpagedocsconfig
 
-# SonarQube scanner work dir
-.scannerwork
 .next-guide
 frontend/public/gitpagedocs

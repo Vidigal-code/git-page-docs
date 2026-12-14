@@ -1,6 +1,6 @@
 {
   "name": "@gitpagedocs/frontend",
-  "version": "0.0.55",
+  "version": "0.0.56",
   "private": true,
   "engines": {
     "node": ">=20.9.0"

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<downloads columns="2">
+  <title>Files to download</title>
+  <description>Four files of different formats. Each button saves its file with the name shown above it.</description>
+  <button icon="FiDownload" iconVisible="true" width="full"/>
+  <item file="getting-started.txt" size="215 B">
+    <title>First steps</title>
+    <description>A short text with the three commands that start a documentation site.</description>
+  </item>
+  <item file="starter-config.json" size="80 B">
+    <title>First configuration</title>
+    <description>A small JSON file to start a configuration from.</description>
+  </item>
+  <item file="download-icon.png" size="274 B">
+    <title>Download icon</title>
+    <description>A 64 by 64 picture, to show that an image is saved and not opened.</description>
+  </item>
+  <item file="starter-kit.zip" size="484 B">
+    <title>Starter kit</title>
+    <description>A compressed folder with a README, a configuration and a first page.</description>
+    <button label="Download the kit" icon="FiPackage"/>
+  </item>
+</downloads>

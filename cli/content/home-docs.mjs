@@ -1,7 +1,8 @@
 /**
  * Guide page of the cover container, in every language of the generated
  * documentation: routes, the configuration file in its four formats, the calls
- * to action, the video, the image, the highlights, the layout and the sections.
+ * to action, the video, the image, the highlights, the layout, the sections
+ * and the navigation.
  */
 
 const FENCE = "```";
@@ -134,6 +135,33 @@ const XML_SECTIONS_EXAMPLE = [
   FENCE,
 ].join("\n");
 
+const NAVIGATION_EXAMPLE = [
+  `${FENCE}json`,
+  "{",
+  '  "navigation": {',
+  '    "alignment": "between",',
+  '    "placement": "bottom",',
+  '    "display": "both",',
+  '    "iconSize": "1.2rem",',
+  '    "lightCss": "border-top: 1px solid #e2e8f0; padding-top: 1rem;",',
+  '    "previous": { "label": "Overview", "route": 2 },',
+  '    "next": { "label": "Community", "url": "https://example.com/community", "icon": "FiUsers", "newTab": false }',
+  "  }",
+  "}",
+  FENCE,
+].join("\n");
+
+const XML_NAVIGATION_EXAMPLE = [
+  `${FENCE}xml`,
+  "<home>",
+  '  <navigation alignment="between" placement="bottom" display="both" iconSize="1.2rem">',
+  '    <previous label="Overview" route="2"/>',
+  '    <next label="Community" url="https://example.com/community" icon="FiUsers" newTab="false"/>',
+  "  </navigation>",
+  "</home>",
+  FENCE,
+].join("\n");
+
 export const HOME_DOCS = {
   en: `# Cover container
 
@@ -172,6 +200,7 @@ ${JSON_EXAMPLE}
 | \`mediaPosition\` | \`start\` puts the video or the image before the introduction; \`end\` (the default) after it |
 | \`fullHeight\` | \`false\` makes the cover as tall as what it shows, in place of as tall as the screen (default \`true\`) |
 | \`sections\` | The parts of the cover under its highlights, in the order they are shown (up to 12) |
+| \`navigation\` | A link back and a link forward, with the look of the previous and next buttons of the documentation |
 
 ## Calls to action
 
@@ -223,6 +252,23 @@ ${SECTIONS_EXAMPLE}
 
 The \`image\` of a card is a file of the folder of the configuration or an address; without \`alt\` it is treated as decoration. A section with nothing right in it is left out, and the cover says what had the problem. Other containers of the documentation (Markdown, diagrams, code and the rest) join a cover on the same page through the \`pages\` of the version, which lists the blocks of a page in order.
 
+## Navigation
+
+\`navigation\` gives the cover a link back and a link forward, with the look of the previous and next buttons of the documentation. Each one opens a page (\`route\`) or sends the reader to a web address (\`url\`), so a cover can lead into the documentation, to another cover or to another site. \`previous\` and \`next\` have the same keys as a call to action (\`label\`, \`route\` or \`url\`, \`icon\`, \`newTab\`, \`css\`, \`lightCss\`, \`darkCss\`); a navigation has one of them or both.
+
+${NAVIGATION_EXAMPLE}
+
+| Key | What it does |
+| --- | --- |
+| \`previous\`, \`next\` | The link back and the link forward |
+| \`alignment\` | \`left\`, \`center\`, \`right\` (the default) or \`between\`, which sends one link to each end |
+| \`placement\` | \`top\` (above the introduction), \`bottom\` (under the sections, the default) or \`both\` |
+| \`display\` | \`icon\` (the default), \`text\` or \`both\` |
+| \`iconSize\` | CSS size of the icons, such as \`1.2rem\` |
+| \`css\`, \`lightCss\`, \`darkCss\` | CSS declarations applied to the navigation |
+
+A link without an \`icon\` shows the chevron of its side. A link shown as an icon is named by its \`label\` for assistive technology, and the navigation is named by \`homeNavigation\` of the language menu.
+
 ## XML
 
 Every text key is a child element or an attribute, each \`<action>\` is a call to action, \`<video>\` is the video, \`<image>\` the image and each \`<feature>\` is a highlight. Each \`<section>\` is a section, and holds its \`<image>\`, \`<video>\`, \`<link>\` or \`<card>\` elements.
@@ -231,13 +277,15 @@ ${XML_EXAMPLE}
 
 ${XML_SECTIONS_EXAMPLE}
 
+${XML_NAVIGATION_EXAMPLE}
+
 ## JavaScript and TypeScript
 
 A \`.config.js\` or \`.config.ts\` file exports the same object. The file is read as data: it is not run.
 
 ${MODULE_EXAMPLE}
 
-The texts of the container (\`homeIssues\`, \`homeCopyCommand\`, \`homeCommandCopied\`, \`homeVideo\`, \`homeFeatures\`) are in the language menu, like every other text of the viewer.
+The texts of the container (\`homeIssues\`, \`homeCopyCommand\`, \`homeCommandCopied\`, \`homeVideo\`, \`homeFeatures\`, \`homeNavigation\`) are in the language menu, like every other text of the viewer.
 `,
   pt: `# Contêiner de capa
 
@@ -276,6 +324,7 @@ ${JSON_EXAMPLE}
 | \`mediaPosition\` | \`start\` coloca o vídeo ou a imagem antes da introdução; \`end\` (o padrão), depois |
 | \`fullHeight\` | \`false\` deixa a capa da altura do que ela mostra, em vez da altura da tela (padrão \`true\`) |
 | \`sections\` | As partes da capa abaixo dos destaques, na ordem em que aparecem (até 12) |
+| \`navigation\` | Um link para trás e um para a frente, com a aparência dos botões anterior e próximo da documentação |
 
 ## Chamadas para ação
 
@@ -327,6 +376,23 @@ ${SECTIONS_EXAMPLE}
 
 A \`image\` de um cartão é um arquivo da pasta da configuração ou um endereço; sem \`alt\` ela é tratada como decoração. Uma seção sem nada certo fica de fora, e a capa diz o que teve o problema. Os outros contêineres da documentação (Markdown, diagramas, código e os demais) entram na mesma página de uma capa pelo \`pages\` da versão, que lista os blocos de uma página em ordem.
 
+## Navegação
+
+\`navigation\` dá à capa um link para trás e um para a frente, com a aparência dos botões anterior e próximo da documentação. Cada um abre uma página (\`route\`) ou manda o leitor para um endereço (\`url\`), então uma capa pode levar para dentro da documentação, para outra capa ou para outro site. \`previous\` e \`next\` têm as mesmas chaves de uma chamada para ação (\`label\`, \`route\` ou \`url\`, \`icon\`, \`newTab\`, \`css\`, \`lightCss\`, \`darkCss\`); uma navegação tem um deles ou os dois.
+
+${NAVIGATION_EXAMPLE}
+
+| Chave | O que faz |
+| --- | --- |
+| \`previous\`, \`next\` | O link para trás e o link para a frente |
+| \`alignment\` | \`left\`, \`center\`, \`right\` (o padrão) ou \`between\`, que manda um link para cada ponta |
+| \`placement\` | \`top\` (acima da introdução), \`bottom\` (abaixo das seções, o padrão) ou \`both\` |
+| \`display\` | \`icon\` (o padrão), \`text\` ou \`both\` |
+| \`iconSize\` | Tamanho CSS dos ícones, como \`1.2rem\` |
+| \`css\`, \`lightCss\`, \`darkCss\` | Declarações CSS aplicadas à navegação |
+
+Um link sem \`icon\` mostra a seta do seu lado. Um link mostrado como ícone é nomeado pelo seu \`label\` para tecnologia assistiva, e a navegação é nomeada por \`homeNavigation\` do menu de idiomas.
+
 ## XML
 
 Cada chave de texto é um elemento filho ou um atributo, cada \`<action>\` é uma chamada para ação, \`<video>\` é o vídeo, \`<image>\` a imagem e cada \`<feature>\` é um destaque. Cada \`<section>\` é uma seção, e tem os seus elementos \`<image>\`, \`<video>\`, \`<link>\` ou \`<card>\`.
@@ -335,13 +401,15 @@ ${XML_EXAMPLE}
 
 ${XML_SECTIONS_EXAMPLE}
 
+${XML_NAVIGATION_EXAMPLE}
+
 ## JavaScript e TypeScript
 
 Um arquivo \`.config.js\` ou \`.config.ts\` exporta o mesmo objeto. O arquivo é lido como dado: ele não é executado.
 
 ${MODULE_EXAMPLE}
 
-Os textos do contêiner (\`homeIssues\`, \`homeCopyCommand\`, \`homeCommandCopied\`, \`homeVideo\`, \`homeFeatures\`) ficam no menu de idiomas, como todo outro texto do visualizador.
+Os textos do contêiner (\`homeIssues\`, \`homeCopyCommand\`, \`homeCommandCopied\`, \`homeVideo\`, \`homeFeatures\`, \`homeNavigation\`) ficam no menu de idiomas, como todo outro texto do visualizador.
 `,
   es: `# Contenedor de portada
 
@@ -380,6 +448,7 @@ ${JSON_EXAMPLE}
 | \`mediaPosition\` | \`start\` pone el video o la imagen antes de la introducción; \`end\` (el valor por defecto), después |
 | \`fullHeight\` | \`false\` deja la portada tan alta como lo que muestra, en vez de tan alta como la pantalla (por defecto \`true\`) |
 | \`sections\` | Las partes de la portada debajo de los destacados, en el orden en que se muestran (hasta 12) |
+| \`navigation\` | Un enlace hacia atrás y uno hacia adelante, con el aspecto de los botones anterior y siguiente de la documentación |
 
 ## Llamadas a la acción
 
@@ -431,6 +500,23 @@ ${SECTIONS_EXAMPLE}
 
 La \`image\` de una tarjeta es un archivo de la carpeta de la configuración o una dirección; sin \`alt\` se trata como decoración. Una sección sin nada correcto queda fuera, y la portada dice qué tuvo el problema. Los otros contenedores de la documentación (Markdown, diagramas, código y los demás) se suman a una portada en la misma página con \`pages\` de la versión, que lista los bloques de una página en orden.
 
+## Navegación
+
+\`navigation\` da a la portada un enlace hacia atrás y uno hacia adelante, con el aspecto de los botones anterior y siguiente de la documentación. Cada uno abre una página (\`route\`) o envía al lector a una dirección (\`url\`), así que una portada puede llevar dentro de la documentación, a otra portada o a otro sitio. \`previous\` y \`next\` tienen las mismas claves que una llamada a la acción (\`label\`, \`route\` o \`url\`, \`icon\`, \`newTab\`, \`css\`, \`lightCss\`, \`darkCss\`); una navegación tiene uno de ellos o los dos.
+
+${NAVIGATION_EXAMPLE}
+
+| Clave | Qué hace |
+| --- | --- |
+| \`previous\`, \`next\` | El enlace hacia atrás y el enlace hacia adelante |
+| \`alignment\` | \`left\`, \`center\`, \`right\` (el valor por defecto) o \`between\`, que envía un enlace a cada extremo |
+| \`placement\` | \`top\` (encima de la introducción), \`bottom\` (debajo de las secciones, el valor por defecto) o \`both\` |
+| \`display\` | \`icon\` (el valor por defecto), \`text\` o \`both\` |
+| \`iconSize\` | Tamaño CSS de los iconos, como \`1.2rem\` |
+| \`css\`, \`lightCss\`, \`darkCss\` | Declaraciones CSS aplicadas a la navegación |
+
+Un enlace sin \`icon\` muestra la flecha de su lado. Un enlace mostrado como icono se nombra por su \`label\` para la tecnología de asistencia, y la navegación se nombra con \`homeNavigation\` del menú de idiomas.
+
 ## XML
 
 Cada clave de texto es un elemento hijo o un atributo, cada \`<action>\` es una llamada a la acción, \`<video>\` es el video, \`<image>\` la imagen y cada \`<feature>\` es un destacado. Cada \`<section>\` es una sección, y tiene sus elementos \`<image>\`, \`<video>\`, \`<link>\` o \`<card>\`.
@@ -439,12 +525,14 @@ ${XML_EXAMPLE}
 
 ${XML_SECTIONS_EXAMPLE}
 
+${XML_NAVIGATION_EXAMPLE}
+
 ## JavaScript y TypeScript
 
 Un archivo \`.config.js\` o \`.config.ts\` exporta el mismo objeto. El archivo se lee como dato: no se ejecuta.
 
 ${MODULE_EXAMPLE}
 
-Los textos del contenedor (\`homeIssues\`, \`homeCopyCommand\`, \`homeCommandCopied\`, \`homeVideo\`, \`homeFeatures\`) están en el menú de idiomas, como todo otro texto del visor.
+Los textos del contenedor (\`homeIssues\`, \`homeCopyCommand\`, \`homeCommandCopied\`, \`homeVideo\`, \`homeFeatures\`, \`homeNavigation\`) están en el menú de idiomas, como todo otro texto del visor.
 `,
 };

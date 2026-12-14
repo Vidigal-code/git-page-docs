@@ -69,6 +69,7 @@ El `path` de una ruta apunta a una configuración: `.json`, `.xml`, `.config.js`
 | `mediaPosition` | `start` pone el video o la imagen antes de la introducción; `end` (el valor por defecto), después |
 | `fullHeight` | `false` deja la portada tan alta como lo que muestra, en vez de tan alta como la pantalla (por defecto `true`) |
 | `sections` | Las partes de la portada debajo de los destacados, en el orden en que se muestran (hasta 12) |
+| `navigation` | Un enlace hacia atrás y uno hacia adelante, con el aspecto de los botones anterior y siguiente de la documentación |
 
 ## Llamadas a la acción
 
@@ -145,6 +146,35 @@ Una portada sin video puede mostrar una imagen al lado de su introducción. `ima
 
 La `image` de una tarjeta es un archivo de la carpeta de la configuración o una dirección; sin `alt` se trata como decoración. Una sección sin nada correcto queda fuera, y la portada dice qué tuvo el problema. Los otros contenedores de la documentación (Markdown, diagramas, código y los demás) se suman a una portada en la misma página con `pages` de la versión, que lista los bloques de una página en orden.
 
+## Navegación
+
+`navigation` da a la portada un enlace hacia atrás y uno hacia adelante, con el aspecto de los botones anterior y siguiente de la documentación. Cada uno abre una página (`route`) o envía al lector a una dirección (`url`), así que una portada puede llevar dentro de la documentación, a otra portada o a otro sitio. `previous` y `next` tienen las mismas claves que una llamada a la acción (`label`, `route` o `url`, `icon`, `newTab`, `css`, `lightCss`, `darkCss`); una navegación tiene uno de ellos o los dos.
+
+```json
+{
+  "navigation": {
+    "alignment": "between",
+    "placement": "bottom",
+    "display": "both",
+    "iconSize": "1.2rem",
+    "lightCss": "border-top: 1px solid #e2e8f0; padding-top: 1rem;",
+    "previous": { "label": "Overview", "route": 2 },
+    "next": { "label": "Community", "url": "https://example.com/community", "icon": "FiUsers", "newTab": false }
+  }
+}
+```
+
+| Clave | Qué hace |
+| --- | --- |
+| `previous`, `next` | El enlace hacia atrás y el enlace hacia adelante |
+| `alignment` | `left`, `center`, `right` (el valor por defecto) o `between`, que envía un enlace a cada extremo |
+| `placement` | `top` (encima de la introducción), `bottom` (debajo de las secciones, el valor por defecto) o `both` |
+| `display` | `icon` (el valor por defecto), `text` o `both` |
+| `iconSize` | Tamaño CSS de los iconos, como `1.2rem` |
+| `css`, `lightCss`, `darkCss` | Declaraciones CSS aplicadas a la navegación |
+
+Un enlace sin `icon` muestra la flecha de su lado. Un enlace mostrado como icono se nombra por su `label` para la tecnología de asistencia, y la navegación se nombra con `homeNavigation` del menú de idiomas.
+
 ## XML
 
 Cada clave de texto es un elemento hijo o un atributo, cada `<action>` es una llamada a la acción, `<video>` es el video, `<image>` la imagen y cada `<feature>` es un destacado. Cada `<section>` es una sección, y tiene sus elementos `<image>`, `<video>`, `<link>` o `<card>`.
@@ -189,6 +219,15 @@ Cada clave de texto es un elemento hijo o un atributo, cada `<action>` es una ll
 </home>
 ```
 
+```xml
+<home>
+  <navigation alignment="between" placement="bottom" display="both" iconSize="1.2rem">
+    <previous label="Overview" route="2"/>
+    <next label="Community" url="https://example.com/community" icon="FiUsers" newTab="false"/>
+  </navigation>
+</home>
+```
+
 ## JavaScript y TypeScript
 
 Un archivo `.config.js` o `.config.ts` exporta el mismo objeto. El archivo se lee como dato: no se ejecuta.
@@ -204,6 +243,6 @@ const config = {
 export default config;
 ```
 
-Los textos del contenedor (`homeIssues`, `homeCopyCommand`, `homeCommandCopied`, `homeVideo`, `homeFeatures`) están en el menú de idiomas, como todo otro texto del visor.
+Los textos del contenedor (`homeIssues`, `homeCopyCommand`, `homeCommandCopied`, `homeVideo`, `homeFeatures`, `homeNavigation`) están en el menú de idiomas, como todo otro texto del visor.
 
 > Versión: 0.0.34

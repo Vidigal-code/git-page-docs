@@ -1,6 +1,6 @@
-import type { HomeAction, HomeCard, HomeDocument, HomeImage, HomeSection, HomeVideo } from "../../model/types/home";
+import type { HomeAction, HomeCard, HomeDocument, HomeImage, HomeNavigation, HomeSection, HomeVideo } from "../../model/types/home";
 import { WEB_ADDRESS, readConfigFile, resolveConfigRelativePath, type ConfigTextReader, type ConfigUrlResolver } from "../config/read-config-file";
-import type { ParsedHomeAction, ParsedHomeImage, ParsedHomeSource, ParsedHomeVideo } from "./home-config-reader";
+import { HOME_NAVIGATION_LINKS, type ParsedHomeAction, type ParsedHomeImage, type ParsedHomeNavigation, type ParsedHomeSource, type ParsedHomeVideo } from "./home-config-reader";
 import { homeConfigFromXml } from "./home-config-xml";
 import type { ParsedHomeCard, ParsedHomeSection } from "./home-section-reader";
 import { DEFAULT_HOME_LAYOUT, readHomeConfig } from "./parse-home-config";
@@ -36,6 +36,19 @@ function fileUrl(source: ParsedHomeSource, name: string, context: SourceContext)
 
 function actionsOf(parsed: ParsedHomeAction[], context: SourceContext): HomeAction[] {
   return parsed.filter((action) => !action.url || isWebAddress(action.url, `${context.nameOf(action)}.url`, context.issues));
+}
+
+/** The navigation with the links a reader may be sent to; nothing when none is left. */
+function navigationOf(parsed: ParsedHomeNavigation | undefined, context: SourceContext): HomeNavigation | undefined {
+  if (!parsed) return undefined;
+  const { previous, next, ...navigation } = parsed;
+  const links = { previous, next };
+  const kept: HomeNavigation = navigation;
+  for (const link of HOME_NAVIGATION_LINKS) {
+    const [action] = actionsOf(links[link] ? [links[link]] : [], context);
+    if (action) kept[link] = action;
+  }
+  return kept.previous || kept.next ? kept : undefined;
 }
 
 function videoOf(parsed: ParsedHomeVideo | undefined, context: SourceContext): HomeVideo | undefined {
@@ -106,7 +119,7 @@ export async function loadHomeDocument(path: string, readText: ConfigTextReader,
   const file = await readConfigFile(path, readText, homeConfigFromXml);
   if ("issue" in file) return failed(file.issue);
   const { config, nameOf } = readHomeConfig(file.raw);
-  const { video: parsedVideo, image: parsedImage, actions: parsedActions, sections: parsedSections, issues: parsedIssues, ...cover } = config;
+  const { video: parsedVideo, image: parsedImage, actions: parsedActions, sections: parsedSections, navigation: parsedNavigation, issues: parsedIssues, ...cover } = config;
   const context: SourceContext = { configPath: path, resolveUrl, nameOf, issues: [...parsedIssues] };
   const actions = actionsOf(parsedActions, context);
   const video = videoOf(parsedVideo, context);
@@ -114,7 +127,9 @@ export async function loadHomeDocument(path: string, readText: ConfigTextReader,
   const sections = parsedSections.flatMap((section) => sectionOf(section, context) ?? []);
   const document: HomeDocument = { ...cover, actions, sections, issues: [] };
   if (video) document.video = video;
+  const navigation = navigationOf(parsedNavigation, context);
   if (image) document.image = image;
+  if (navigation) document.navigation = navigation;
   document.issues = context.issues.map((issue) => `${file.name}: ${issue}`);
   return document;
 }

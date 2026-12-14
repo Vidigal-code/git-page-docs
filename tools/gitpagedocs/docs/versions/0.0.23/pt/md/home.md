@@ -69,6 +69,7 @@ O `path` de uma rota aponta para uma configuração: `.json`, `.xml`, `.config.j
 | `mediaPosition` | `start` coloca o vídeo ou a imagem antes da introdução; `end` (o padrão), depois |
 | `fullHeight` | `false` deixa a capa da altura do que ela mostra, em vez da altura da tela (padrão `true`) |
 | `sections` | As partes da capa abaixo dos destaques, na ordem em que aparecem (até 12) |
+| `navigation` | Um link para trás e um para a frente, com a aparência dos botões anterior e próximo da documentação |
 
 ## Chamadas para ação
 
@@ -145,6 +146,35 @@ Uma capa sem vídeo pode mostrar uma imagem ao lado da introdução. `image` tem
 
 A `image` de um cartão é um arquivo da pasta da configuração ou um endereço; sem `alt` ela é tratada como decoração. Uma seção sem nada certo fica de fora, e a capa diz o que teve o problema. Os outros contêineres da documentação (Markdown, diagramas, código e os demais) entram na mesma página de uma capa pelo `pages` da versão, que lista os blocos de uma página em ordem.
 
+## Navegação
+
+`navigation` dá à capa um link para trás e um para a frente, com a aparência dos botões anterior e próximo da documentação. Cada um abre uma página (`route`) ou manda o leitor para um endereço (`url`), então uma capa pode levar para dentro da documentação, para outra capa ou para outro site. `previous` e `next` têm as mesmas chaves de uma chamada para ação (`label`, `route` ou `url`, `icon`, `newTab`, `css`, `lightCss`, `darkCss`); uma navegação tem um deles ou os dois.
+
+```json
+{
+  "navigation": {
+    "alignment": "between",
+    "placement": "bottom",
+    "display": "both",
+    "iconSize": "1.2rem",
+    "lightCss": "border-top: 1px solid #e2e8f0; padding-top: 1rem;",
+    "previous": { "label": "Overview", "route": 2 },
+    "next": { "label": "Community", "url": "https://example.com/community", "icon": "FiUsers", "newTab": false }
+  }
+}
+```
+
+| Chave | O que faz |
+| --- | --- |
+| `previous`, `next` | O link para trás e o link para a frente |
+| `alignment` | `left`, `center`, `right` (o padrão) ou `between`, que manda um link para cada ponta |
+| `placement` | `top` (acima da introdução), `bottom` (abaixo das seções, o padrão) ou `both` |
+| `display` | `icon` (o padrão), `text` ou `both` |
+| `iconSize` | Tamanho CSS dos ícones, como `1.2rem` |
+| `css`, `lightCss`, `darkCss` | Declarações CSS aplicadas à navegação |
+
+Um link sem `icon` mostra a seta do seu lado. Um link mostrado como ícone é nomeado pelo seu `label` para tecnologia assistiva, e a navegação é nomeada por `homeNavigation` do menu de idiomas.
+
 ## XML
 
 Cada chave de texto é um elemento filho ou um atributo, cada `<action>` é uma chamada para ação, `<video>` é o vídeo, `<image>` a imagem e cada `<feature>` é um destaque. Cada `<section>` é uma seção, e tem os seus elementos `<image>`, `<video>`, `<link>` ou `<card>`.
@@ -189,6 +219,15 @@ Cada chave de texto é um elemento filho ou um atributo, cada `<action>` é uma 
 </home>
 ```
 
+```xml
+<home>
+  <navigation alignment="between" placement="bottom" display="both" iconSize="1.2rem">
+    <previous label="Overview" route="2"/>
+    <next label="Community" url="https://example.com/community" icon="FiUsers" newTab="false"/>
+  </navigation>
+</home>
+```
+
 ## JavaScript e TypeScript
 
 Um arquivo `.config.js` ou `.config.ts` exporta o mesmo objeto. O arquivo é lido como dado: ele não é executado.
@@ -204,6 +243,6 @@ const config = {
 export default config;
 ```
 
-Os textos do contêiner (`homeIssues`, `homeCopyCommand`, `homeCommandCopied`, `homeVideo`, `homeFeatures`) ficam no menu de idiomas, como todo outro texto do visualizador.
+Os textos do contêiner (`homeIssues`, `homeCopyCommand`, `homeCommandCopied`, `homeVideo`, `homeFeatures`, `homeNavigation`) ficam no menu de idiomas, como todo outro texto do visualizador.
 
 > Versão: 0.0.23

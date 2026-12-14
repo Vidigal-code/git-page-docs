@@ -91,5 +91,14 @@
         }
       ]
     }
-  ]
+  ],
+  "navigation": {
+    "alignment": "right",
+    "placement": "bottom",
+    "display": "both",
+    "next": {
+      "label": "Primeros pasos",
+      "route": 1
+    }
+  }
 }

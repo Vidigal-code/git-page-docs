@@ -104,7 +104,9 @@ test("the cover opens on its own, with nothing of the documentation around it", 
   const cover = await openCover(page, COVER_ID, "&only=home");
 
   await expect(cover.getByRole("heading", { level: 1 })).toHaveText("GitPageDocs");
-  await expect(page.getByRole("navigation")).toHaveCount(0);
+  // The only navigation left on the page is the one the cover itself asks for.
+  await expect(page.getByRole("navigation")).toHaveCount(1);
+  await expect(cover.getByRole("navigation")).toHaveCount(1);
   await expect.poll(() => overflowOf(page)).toBeLessThanOrEqual(PIXEL);
 });
 
@@ -155,5 +157,40 @@ test("the picture of a section says what it shows and stays inside the cover on 
   const cards = cover.getByTestId("home-card");
   const [first, second] = await Promise.all([cards.nth(0).boundingBox(), cards.nth(1).boundingBox()]);
   expect(second!.y).toBeGreaterThanOrEqual(first!.y + first!.height - PIXEL);
+  await expect.poll(() => overflowOf(page)).toBeLessThanOrEqual(PIXEL);
+});
+
+test("the navigation of the cover leads forward, with the look of the buttons of the documentation", async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  const cover = await openCover(page, COVER_ID, "", "pt");
+  const navigation = cover.getByTestId("home-navigation");
+  const next = cover.getByTestId("home-navigation-next");
+
+  await expect(navigation).toHaveCount(1);
+  await expect(navigation).toHaveAttribute("aria-label", "Navegação da capa");
+  await expect(cover.getByTestId("home-navigation-previous")).toHaveCount(0);
+  await expect(next).toHaveText("Primeiros passos");
+  await next.scrollIntoViewIfNeeded();
+  const [bar, link, lastSection] = await Promise.all([navigation.boundingBox(), next.boundingBox(), cover.getByTestId("home-section").last().boundingBox()]);
+  expect(link!.y).toBeGreaterThanOrEqual(lastSection!.y + lastSection!.height - PIXEL);
+  expect(bar!.x + bar!.width - (link!.x + link!.width)).toBeLessThanOrEqual(PIXEL);
+  expect(link!.height).toBeGreaterThanOrEqual(44 - PIXEL);
+
+  await next.click();
+
+  await expect(page).toHaveURL(/[?&]id=1(&|$)/);
+  await expect(page).toHaveURL(/[?&]menu=pt(&|$)/);
+  await expect(page.getByTestId("home-container")).toHaveCount(0);
+});
+
+test("the navigation stays inside the cover on a narrow screen", async ({ page }) => {
+  await page.setViewportSize(NARROW);
+  const cover = await openCover(page, COVER_ID);
+  const next = cover.getByTestId("home-navigation-next");
+
+  await next.scrollIntoViewIfNeeded();
+  const link = await next.boundingBox();
+  expect(link!.x).toBeGreaterThanOrEqual(0);
+  expect(link!.x + link!.width).toBeLessThanOrEqual(NARROW.width + PIXEL);
   await expect.poll(() => overflowOf(page)).toBeLessThanOrEqual(PIXEL);
 });

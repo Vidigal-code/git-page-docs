@@ -1,0 +1,47 @@
+.navigation {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.navigation[data-alignment="left"] {
+  justify-content: flex-start;
+}
+
+.navigation[data-alignment="center"] {
+  justify-content: center;
+}
+
+.navigation[data-alignment="between"] {
+  justify-content: space-between;
+}
+
+/* With one link at each end, a link that stands alone keeps the end of its side. */
+.navigation[data-alignment="between"] > [data-direction="next"]:only-child {
+  margin-inline-start: auto;
+}
+
+.link {
+  gap: 0.5rem;
+  max-width: 100%;
+  text-decoration: none;
+  white-space: normal;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* The icon is placed after the text of the link that leads forward. */
+.link[data-direction="next"] .icon {
+  order: 1;
+}
+
+.icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+}

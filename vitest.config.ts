@@ -33,7 +33,7 @@ export default defineConfig({
     testTimeout: TEST_TIMEOUT_MS,
     coverage: {
       provider: "v8",
-      // Every workspace package is measured (SonarQube imports the lcov); only
+      // Every workspace package is measured; only
       // the shared core in tools/src has a hard floor, enforced by the glob
       // threshold below. UI components (.tsx) are covered by Playwright E2E.
       include: [

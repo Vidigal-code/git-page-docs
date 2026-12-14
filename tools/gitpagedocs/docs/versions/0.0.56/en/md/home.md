@@ -1,0 +1,248 @@
+# Cover container
+
+Home is a content type of its own, beside Markdown, HTML, source code, video, audio, PDF, Mermaid, code and downloads. A cover route is the front page of a documentation: a short line, a title, a subtitle, an introduction, a command ready to copy, calls to action that open a page or an address, a video and a row of highlights. Everything it shows comes from one configuration file, so the cover is yours from the first word to the last color.
+
+The cover is as tall as the screen and follows the active layout and its light or dark mode. Its parts fade and rise into place one after the other, a light entrance that respects the reduced-motion preference of the reader. On a wide page the introduction and the video sit side by side; on a narrow one they are one under the other, and the video opens in fullscreen as soon as it plays.
+
+## Routes
+
+A route lists one configuration per language of the site under `routesHome`, and `menusHeaderHome` puts it in the menu. `home` takes its place in `hierarchyPage` and `hierarchyMenu`, and `?only=home` opens the cover on its own, with nothing of the documentation around it. The files of a cover are kept in the `home` folder of each language.
+
+```json
+{
+  "hierarchyPage": { "home": 0, "md": 1, "sourceViewer": 2, "html": 3, "video": 4, "audio": 5, "pdf": 6, "mmd": 7, "code": 8, "downloads": 9 },
+  "routesHome": [
+    {
+      "id": 100,
+      "path": { "en": "docs/en/home/home.json", "pt": "docs/pt/home/home.json" },
+      "title": { "en": "Cover", "pt": "Capa" }
+    }
+  ],
+  "menusHeaderHome": [
+    { "id": 100, "en": { "title": "Cover", "pathClick": "page:100" }, "pt": { "title": "Capa", "pathClick": "page:100" } }
+  ]
+}
+```
+
+The container style, authorization and pagination keys of the other routes work here too. The title of the route is used when the configuration file has none.
+
+## The configuration file
+
+The `path` of a route names a configuration: `.json`, `.xml`, `.config.js` or `.config.ts`. All four say the same things, and every key is optional.
+
+```json
+{
+  "eyebrow": "Documentation",
+  "title": "My project",
+  "subtitle": "What the project does, in one line.",
+  "introduction": "A paragraph that says what the reader finds in these pages.",
+  "command": "npm install my-project",
+  "motion": true,
+  "lightCss": "background: #f8fafc;",
+  "darkCss": "background: #0b1020;",
+  "actions": [
+    { "label": "Open the documentation", "route": 1, "style": "primary", "icon": "FiBookOpen" },
+    { "label": "See it on GitHub", "url": "https://github.com/me/my-project", "style": "secondary", "icon": "FiGithub" }
+  ],
+  "video": { "file": "introduction.mp4", "title": "Introduction", "poster": "introduction.jpg", "captions": "introduction.vtt" },
+  "features": [
+    { "title": "Fast", "description": "Ready in one command.", "icon": "FiZap" },
+    { "title": "Open", "description": "Everything is in your repository.", "icon": "FiUnlock" }
+  ]
+}
+```
+
+| Key | What it does |
+| --- | --- |
+| `eyebrow` | Short line above the title |
+| `title`, `subtitle` | The name of the documentation and what it is, in one line |
+| `introduction` | Paragraph that introduces the documentation |
+| `command` | A command shown ready to copy, with a copy button |
+| `motion` | `false` shows the cover with no entrance animation (default `true`) |
+| `css` | CSS declarations applied to the cover |
+| `lightCss`, `darkCss` | CSS declarations for the light and the dark mode, in place of `css` |
+| `actions` | The calls to action, in the order they are shown (up to 6) |
+| `video` | The video of the cover |
+| `image` | The image beside the introduction, for a cover without a video |
+| `features` | The highlights under the introduction (up to 12) |
+| `align` | `start` or `center`: how the introduction is aligned. `auto` (the default) centers a cover without media and starts one with it |
+| `mediaPosition` | `start` puts the video or the image before the introduction; `end` (the default) after it |
+| `fullHeight` | `false` makes the cover as tall as what it shows, in place of as tall as the screen (default `true`) |
+| `sections` | The parts of the cover under its highlights, in the order they are shown (up to 12) |
+| `navigation` | A link back and a link forward, with the look of the previous and next buttons of the documentation |
+
+## Calls to action
+
+| Key | What it does |
+| --- | --- |
+| `label` | Text of the action (required) |
+| `route` | Id of the page of the documentation the action opens |
+| `url` | Address the action opens (`http` or `https`); used in place of `route` |
+| `style` | `primary` (the default) or `secondary` |
+| `icon` | Tag of a React icon (`FiBookOpen`) |
+| `newTab` | Opens in a new tab; the default for a `url` |
+| `css`, `lightCss`, `darkCss` | CSS declarations applied to the action |
+
+An action has `route` or `url`, one of the two. A `route` keeps the language, the version and the theme the reader is using.
+
+## The video
+
+| Key | What it does |
+| --- | --- |
+| `file` | Path of the video, relative to the folder of the configuration |
+| `url` | Address of a video kept somewhere else (`http` or `https`); used in place of `file` |
+| `title` | Name of the video for assistive technology |
+| `poster` | Picture shown before the video plays: a file of the folder or an address |
+| `captions` | WebVTT file with the captions: a file of the folder or an address |
+
+The video uses the player of the browser, and while it plays the radio and the audio tracks of the site are paused. On a phone and on any narrow screen, playing the video opens it in fullscreen. A path that leaves the folder of the configuration (`../`), an absolute path and an address that is not `http` or `https` are refused, and the cover says what had the problem.
+
+## Highlights
+
+Each entry of `features` has a `title` (required), a `description` and an `icon`. They are laid out in as many columns as the width allows.
+
+## The image
+
+A cover without a video can show an image beside its introduction. `image` has a `file` (a path in the folder of the configuration) or a `url` (`http` or `https`), an `alt` that says what the image shows (required) and a `caption`. When the cover has a video and an image, the video is shown.
+
+## Sections
+
+`sections` is where the rest of the cover is built: each entry is one part under the highlights, and the cover shows them in the order they are written. Every section has a `type` and may have a `title`, a `text` (one paragraph per line) and its own `css`, `lightCss` and `darkCss`. Each one enters when it reaches the screen.
+
+```json
+{
+  "title": "My project",
+  "align": "start",
+  "mediaPosition": "start",
+  "fullHeight": true,
+  "image": { "file": "cover.png", "alt": "The site open on a phone", "caption": "The site on a phone" },
+  "sections": [
+    { "type": "text", "title": "Why", "text": "The first paragraph.\nThe second paragraph." },
+    { "type": "images", "title": "Screens", "images": [
+      { "file": "screens/search.png", "alt": "The search screen", "caption": "Search" },
+      { "url": "https://example.com/images/themes.png", "alt": "The list of themes" }
+    ] },
+    { "type": "video", "title": "A tour", "video": { "file": "tour.mp4", "poster": "tour.jpg", "captions": "tour.vtt" } },
+    { "type": "links", "title": "Keep reading", "links": [
+      { "label": "Guides", "route": 3, "icon": "FiBook" },
+      { "label": "Community", "url": "https://example.com/community", "style": "secondary" }
+    ] },
+    { "type": "cards", "title": "Where to start", "lightCss": "background: #f1f5f9; padding: 1.5rem; border-radius: 16px;", "cards": [
+      { "title": "Install", "description": "One command.", "icon": "FiTerminal", "image": "cards/install.png", "alt": "A terminal", "route": 1 },
+      { "title": "Source", "description": "The repository.", "url": "https://github.com/me/my-project" },
+      { "title": "Free", "description": "A card that opens nothing." }
+    ] }
+  ]
+}
+```
+
+| `type` | What the section holds |
+| --- | --- |
+| `text` | Only its `title` and its `text` |
+| `images` | `images`: up to 12 images, each with `file` or `url`, `alt` (required) and `caption` |
+| `video` | `video`: a video with the same keys as the video of the cover |
+| `links` | `links`: up to 12 links, each with the same keys as a call to action |
+| `cards` | `cards`: up to 12 cards, each with `title` (required), `description`, `icon`, `image`, `alt` and, to make the card a link, `route` or `url` with `newTab` |
+
+The `image` of a card is a file of the folder of the configuration or an address; without `alt` it is treated as decoration. A section with nothing right in it is left out, and the cover says what had the problem. Other containers of the documentation (Markdown, diagrams, code and the rest) join a cover on the same page through the `pages` of the version, which lists the blocks of a page in order.
+
+## Navigation
+
+`navigation` gives the cover a link back and a link forward, with the look of the previous and next buttons of the documentation. Each one opens a page (`route`) or sends the reader to a web address (`url`), so a cover can lead into the documentation, to another cover or to another site. `previous` and `next` have the same keys as a call to action (`label`, `route` or `url`, `icon`, `newTab`, `css`, `lightCss`, `darkCss`); a navigation has one of them or both.
+
+```json
+{
+  "navigation": {
+    "alignment": "between",
+    "placement": "bottom",
+    "display": "both",
+    "iconSize": "1.2rem",
+    "lightCss": "border-top: 1px solid #e2e8f0; padding-top: 1rem;",
+    "previous": { "label": "Overview", "route": 2 },
+    "next": { "label": "Community", "url": "https://example.com/community", "icon": "FiUsers", "newTab": false }
+  }
+}
+```
+
+| Key | What it does |
+| --- | --- |
+| `previous`, `next` | The link back and the link forward |
+| `alignment` | `left`, `center`, `right` (the default) or `between`, which sends one link to each end |
+| `placement` | `top` (above the introduction), `bottom` (under the sections, the default) or `both` |
+| `display` | `icon` (the default), `text` or `both` |
+| `iconSize` | CSS size of the icons, such as `1.2rem` |
+| `css`, `lightCss`, `darkCss` | CSS declarations applied to the navigation |
+
+A link without an `icon` shows the chevron of its side. A link shown as an icon is named by its `label` for assistive technology, and the navigation is named by `homeNavigation` of the language menu.
+
+## XML
+
+Every text key is a child element or an attribute, each `<action>` is a call to action, `<video>` is the video, `<image>` the image and each `<feature>` is a highlight. Each `<section>` is a section, and holds its `<image>`, `<video>`, `<link>` or `<card>` elements.
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<home motion="true">
+  <eyebrow>Documentation</eyebrow>
+  <title>My project</title>
+  <subtitle>What the project does, in one line.</subtitle>
+  <introduction>A paragraph that says what the reader finds in these pages.</introduction>
+  <command>npm install my-project</command>
+  <action label="Open the documentation" route="1" style="primary" icon="FiBookOpen"/>
+  <action label="See it on GitHub" url="https://github.com/me/my-project" style="secondary"/>
+  <video file="introduction.mp4" title="Introduction" poster="introduction.jpg" captions="introduction.vtt"/>
+  <feature icon="FiZap">
+    <title>Fast</title>
+    <description>Ready in one command.</description>
+  </feature>
+</home>
+```
+
+```xml
+<home align="start" mediaPosition="start" fullHeight="true">
+  <title>My project</title>
+  <image file="cover.png" alt="The site open on a phone" caption="The site on a phone"/>
+  <section type="text" title="Why">
+    <text>The first paragraph.</text>
+  </section>
+  <section type="images" title="Screens">
+    <image file="screens/search.png" alt="The search screen" caption="Search"/>
+  </section>
+  <section type="video" title="A tour">
+    <video file="tour.mp4" poster="tour.jpg" captions="tour.vtt"/>
+  </section>
+  <section type="links" title="Keep reading">
+    <link label="Guides" route="3" icon="FiBook"/>
+  </section>
+  <section type="cards" title="Where to start">
+    <card title="Install" description="One command." icon="FiTerminal" image="cards/install.png" alt="A terminal" route="1"/>
+  </section>
+</home>
+```
+
+```xml
+<home>
+  <navigation alignment="between" placement="bottom" display="both" iconSize="1.2rem">
+    <previous label="Overview" route="2"/>
+    <next label="Community" url="https://example.com/community" icon="FiUsers" newTab="false"/>
+  </navigation>
+</home>
+```
+
+## JavaScript and TypeScript
+
+A `.config.js` or `.config.ts` file exports the same object. The file is read as data: it is not run.
+
+```ts
+const config = {
+  title: "My project",
+  introduction: "A paragraph that says what the reader finds in these pages.",
+  actions: [{ label: "Open the documentation", route: 1 }],
+  video: { url: "https://example.com/videos/introduction.mp4" },
+};
+
+export default config;
+```
+
+The texts of the container (`homeIssues`, `homeCopyCommand`, `homeCommandCopied`, `homeVideo`, `homeFeatures`, `homeNavigation`) are in the language menu, like every other text of the viewer.
+
+> Version: 0.0.56

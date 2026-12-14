@@ -65,6 +65,13 @@ describe("cover of the documentation", () => {
     expect(images.type === "images" && images.images).toEqual([{ url: `${VIDEO_FOLDER}introduction-${NARRATION[site]}.jpg`, alt: expect.any(String), caption: expect.any(String) }]);
   });
 
+  it.each(SITE_LANGUAGES)("%s: ends with a link forward to the first steps", async (site) => {
+    const { navigation, issues } = await load(site);
+
+    expect(issues).toEqual([]);
+    expect(navigation).toEqual({ alignment: "right", placement: "bottom", display: "both", next: { label: expect.any(String), route: 1, style: "primary", newTab: false } });
+  });
+
   it("writes each language in its own words", async () => {
     const introductions = await Promise.all(SITE_LANGUAGES.map(async (site) => (await load(site)).introduction));
     expect(new Set(introductions).size).toBe(SITE_LANGUAGES.length);
@@ -100,7 +107,7 @@ describe("cover guide", () => {
   it.each(SITE_LANGUAGES)("%s: explains the route, the configuration, its formats and every part of the cover", (site) => {
     const guide = (HOME_DOCS as Record<string, string>)[site];
 
-    for (const text of ["routesHome", "menusHeaderHome", "?only=home", "eyebrow", "introduction", "command", "motion", "actions", "route", "video", "poster", "captions", "features", "<home", ".config.ts", "image", "alt", "align", "mediaPosition", "fullHeight", "sections", "cards", "links", "<section", "<card"]) {
+    for (const text of ["routesHome", "menusHeaderHome", "?only=home", "eyebrow", "introduction", "command", "motion", "actions", "route", "video", "poster", "captions", "features", "<home", ".config.ts", "image", "alt", "align", "mediaPosition", "fullHeight", "sections", "cards", "links", "<section", "<card", "navigation", "previous", "placement", "between", "iconSize", "<navigation", "homeNavigation"]) {
       expect(guide, text).toContain(text);
     }
   });

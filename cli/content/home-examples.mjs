@@ -1,6 +1,6 @@
 /**
  * Cover of the generated documentation: the introduction of the project, its
- * calls to action, its video, its highlights and its sections. One cover per language of the site.
+ * calls to action, its video, its highlights, its sections and its navigation. One cover per language of the site.
  */
 import { DEFAULT_PROJECT_LINK, DEFAULT_RENDERING_URL } from "../builders/project-links.mjs";
 import { HOME_COVER_TEXT as TEXT } from "../data/home-cover-text.mjs";
@@ -39,6 +39,11 @@ function buildSections(text, pictureUrl) {
   ];
 }
 
+/** The navigation at the end of the cover: one link forward, to the first steps. */
+function buildNavigation(text) {
+  return { alignment: "right", placement: "bottom", display: "both", next: { label: text.firstPages.cards[0].title, route: FIRST_STEPS_ROUTE_ID } };
+}
+
 function buildConfig(siteLanguage) {
   const text = TEXT[siteLanguage];
   const videoUrl = `${VIDEO_FOLDER_URL}${introductionVideoName(siteLanguage)}`;
@@ -57,6 +62,7 @@ function buildConfig(siteLanguage) {
     video: { url: `${videoUrl}.mp4`, title: text.video, poster: `${videoUrl}.jpg`, captions: `${VIDEO_FOLDER_URL}${introductionCaptionsName(siteLanguage)}.vtt` },
     features: text.features,
     sections: buildSections(text, `${videoUrl}.jpg`),
+    navigation: buildNavigation(text),
   };
 }
 

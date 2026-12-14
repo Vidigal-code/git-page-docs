@@ -14,6 +14,7 @@ import { ConfigIssues } from "./config-issues";
 import type { RouteContainerFrameProps } from "./container-wrapper-props";
 import { resolveContentHeaderText } from "./content-header-text";
 import { ActionLink } from "./home-action-link";
+import { HomeNavigationBar } from "./home-navigation";
 import { Reveal } from "./home-reveal";
 import { CoverImage, HomeSections } from "./home-sections";
 import { parseCssToStyle } from "./parse-css-to-style";
@@ -80,6 +81,8 @@ export function HomeContainer(props: Readonly<HomeContainerProps>) {
   const image = video ? undefined : document?.image;
   const features = document?.features ?? [];
   const actions = document?.actions ?? [];
+  const navigation = document?.navigation;
+  const navigationBar = navigation && <HomeNavigationBar navigation={navigation} label={labels.navigation} isDarkMode={isDarkMode} hrefOf={hrefOf} />;
   return (
     <RouteContentFrame frame={props}>
       {(frameActions: ReactNode) => (
@@ -88,6 +91,7 @@ export function HomeContainer(props: Readonly<HomeContainerProps>) {
             <section className={styles.cover} style={parseCssToStyle(coverCss)} {...coverAttributes(document)} data-has-video={Boolean(video)} data-has-media={Boolean(video ?? image)} data-motion={animated ? "on" : "off"} data-testid="home-container">
               {frameActions && <div className={styles.frameActions}>{frameActions}</div>}
               <ConfigIssues heading={labels.issues} issues={document?.issues ?? []} />
+              {navigation && navigation.placement !== "bottom" && navigationBar}
               <div className={styles.hero}>
                 <div className={styles.stage}>
                   <div className={styles.intro}>
@@ -122,6 +126,7 @@ export function HomeContainer(props: Readonly<HomeContainerProps>) {
                 )}
               </div>
               <HomeSections sections={document?.sections ?? []} language={language} isDarkMode={isDarkMode} animated={animated} labels={labels} hrefOf={hrefOf} />
+              {navigation && navigation.placement !== "top" && navigationBar}
             </section>
           </LazyMotion>
         </MotionConfig>

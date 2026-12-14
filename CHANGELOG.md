@@ -3,6 +3,14 @@
 All notable changes to Git Page Docs are documented here. Versions follow semver and count from the
 0.0.1 baseline below.
 
+## 0.0.56 - 2026-12-13 - A cover with a previous and a next link
+
+- Cover container: `navigation` gives a cover a link back and a link forward, with the look of the previous and next buttons of the documentation. Each one opens a page of the documentation (`route`) or sends the reader to a web address (`url`), and has its own label, icon, `newTab` and CSS; a navigation has one of them or both.
+- Cover container: `alignment` puts the links at the left, the center, the right or one at each end (`between`); `placement` shows the navigation above the introduction, under the sections or in both places; `display` shows icons, texts or both, and `iconSize` sizes the icons.
+- Cover container: the navigation is read from `.json`, `.xml` (`<navigation>` with `<previous>` and `<next>`), `.config.js` and `.config.ts`, and its name for assistive technology is `homeNavigation` of the language menu.
+- Generator: the cover of the default site ends with a link forward to the first steps, and the guide of the container documents the navigation.
+- Repository: the contributor guide and the changelog describe the quality step in neutral words, and a local tool configuration is no longer tracked.
+
 ## 0.0.55 - 2026-12-13 - A cover built from sections: text, images, video, links and cards
 
 - Cover container: `sections` lists the parts of a cover under its highlights, in the order they are shown. A section is a `text`, `images`, a `video`, `links` or `cards`, with a title, a text and its own `css`, `lightCss` and `darkCss`. A card may have an icon and an image, and opens a page of the documentation or a web address when it is given one.
@@ -429,7 +437,7 @@ All notable changes to Git Page Docs are documented here. Versions follow semver
 ### Quality
 
 - Content containers share one frame, media card and header text helpers; the route builders share
-  their defaults (generated config unchanged). SonarQube: 0 issues, 0.0% duplication.
+  their defaults (generated config unchanged). Static analysis: 0 issues, 0.0% duplication.
 - The introduction guide E2E spec runs on a second, repository-search dev server instead of being
   skipped (58 E2E checks, none skipped).
 
@@ -563,13 +571,13 @@ the earlier 1.1.x formats are gone:
 
 ### Quality
 
-- SonarQube fixes: warning badge contrast (new `--warning` / `--warning-foreground` theme tokens), a
+- Static analysis fixes: warning badge contrast (new `--warning` / `--warning-foreground` theme tokens), a
   backtracking regex in the markdown file-name slug (now `\p{M}` plus split/join), the deprecated
   `document.execCommand` copy fallback (Clipboard API only) and the copy status announced through
   `<output>`. The chat guide sections are data-driven (`INFO_SECTIONS`) instead of a five-argument
   helper with flag parameters.
 - `AGENTS.md` describes this repository's contributor workflow: TDD, the validation commands,
-  SonarQube per changed file and how generated artifacts are refreshed.
+  static analysis per changed file and how generated artifacts are refreshed.
 
 ### Frontend viewer
 
@@ -742,7 +750,7 @@ from it.
 
 **Quality and automation**
 
-- SonarQube: 0 issues, 0 security hotspots, 96.7% line coverage.
+- Static analysis: 0 issues, 0 security hotspots, 96.7% line coverage.
 - 1,672 unit tests in 155 files (Vitest, jsdom for hooks and components), 14 Playwright E2E scenarios,
   smoke suites for the CLI, commands, flags, core, AI, security, MCP and docs, plus a baseline snapshot
   that keeps the generated artifacts byte-stable.
