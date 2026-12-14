@@ -162,6 +162,35 @@ const XML_NAVIGATION_EXAMPLE = [
   FENCE,
 ].join("\n");
 
+const MOTION_EXAMPLE = [
+  `${FENCE}json`,
+  "{",
+  '  "video": { "url": "https://www.youtube.com/watch?v=VIDEO_ID", "title": "A tour of the project" },',
+  '  "audio": { "file": "welcome.mp3", "title": "Welcome" },',
+  '  "motion": { "effect": "slide", "duration": 0.6, "stagger": 0.12, "distance": 24, "ease": "easeOut", "hoverLift": 4 },',
+  '  "sections": [',
+  '    { "type": "audio", "title": "Listen", "audio": { "url": "https://open.spotify.com/episode/EPISODE_ID" } },',
+  '    { "type": "video", "title": "Another platform", "video": { "url": "https://player.example.com/embed/42", "provider": "iframe" }, "motion": { "effect": "zoom", "once": false } },',
+  '    { "type": "text", "title": "Stays still", "motion": false }',
+  "  ]",
+  "}",
+  FENCE,
+].join("\n");
+
+const XML_MOTION_EXAMPLE = [
+  `${FENCE}xml`,
+  "<home>",
+  '  <video url="https://www.youtube.com/watch?v=VIDEO_ID" title="A tour of the project"/>',
+  '  <audio file="welcome.mp3" title="Welcome"/>',
+  '  <motion effect="slide" duration="0.6" stagger="0.12" distance="24" ease="easeOut" hoverLift="4"/>',
+  '  <section type="video" title="Another platform">',
+  '    <video url="https://player.example.com/embed/42" provider="iframe"/>',
+  '    <motion effect="zoom" once="false"/>',
+  "  </section>",
+  "</home>",
+  FENCE,
+].join("\n");
+
 export const HOME_DOCS = {
   en: `# Cover container
 
@@ -189,11 +218,12 @@ ${JSON_EXAMPLE}
 | \`title\`, \`subtitle\` | The name of the documentation and what it is, in one line |
 | \`introduction\` | Paragraph that introduces the documentation |
 | \`command\` | A command shown ready to copy, with a copy button |
-| \`motion\` | \`false\` shows the cover with no entrance animation (default \`true\`) |
+| \`motion\` | \`false\` shows the cover with no entrance animation (default \`true\`); an object says how it moves |
 | \`css\` | CSS declarations applied to the cover |
 | \`lightCss\`, \`darkCss\` | CSS declarations for the light and the dark mode, in place of \`css\` |
 | \`actions\` | The calls to action, in the order they are shown (up to 6) |
 | \`video\` | The video of the cover |
+| \`audio\` | The audio of the cover, under its calls to action |
 | \`image\` | The image beside the introduction, for a cover without a video |
 | \`features\` | The highlights under the introduction (up to 12) |
 | \`align\` | \`start\` or \`center\`: how the introduction is aligned. \`auto\` (the default) centers a cover without media and starts one with it |
@@ -221,12 +251,15 @@ An action has \`route\` or \`url\`, one of the two. A \`route\` keeps the langua
 | Key | What it does |
 | --- | --- |
 | \`file\` | Path of the video, relative to the folder of the configuration |
-| \`url\` | Address of a video kept somewhere else (\`http\` or \`https\`); used in place of \`file\` |
+| \`url\` | Address of a video kept somewhere else, or of a video on a platform (\`http\` or \`https\`); used in place of \`file\` |
+| \`provider\` | The platform that plays the \`url\`, when the address does not tell it |
 | \`title\` | Name of the video for assistive technology |
 | \`poster\` | Picture shown before the video plays: a file of the folder or an address |
 | \`captions\` | WebVTT file with the captions: a file of the folder or an address |
 
 The video uses the player of the browser, and while it plays the radio and the audio tracks of the site are paused. On a phone and on any narrow screen, playing the video opens it in fullscreen. A path that leaves the folder of the configuration (\`../\`), an absolute path and an address that is not \`http\` or \`https\` are refused, and the cover says what had the problem.
+
+An address of YouTube, Vimeo, Spotify, SoundCloud, Bandcamp, Deezer, TikTok, X, LinkedIn or Instagram is played by the player of that platform: the cover tells the platform by the site of the address, and \`provider\` names it when you prefer to say it (\`youtube\`, \`vimeo\`, \`spotify\`, \`soundcloud\`, \`bandcamp\`, \`deezer\`, \`tiktok\`, \`x\`, \`linkedin\`, \`instagram\`). For any other platform, set \`provider\` to \`iframe\` and give the \`https\` address of its player as \`url\`. A platform shows its own poster and captions, and its player is kept apart from the page: it cannot take the reader away from the documentation.
 
 ## Highlights
 
@@ -247,6 +280,7 @@ ${SECTIONS_EXAMPLE}
 | \`text\` | Only its \`title\` and its \`text\` |
 | \`images\` | \`images\`: up to 12 images, each with \`file\` or \`url\`, \`alt\` (required) and \`caption\` |
 | \`video\` | \`video\`: a video with the same keys as the video of the cover |
+| \`audio\` | \`audio\`: an audio with the same keys as the audio of the cover |
 | \`links\` | \`links\`: up to 12 links, each with the same keys as a call to action |
 | \`cards\` | \`cards\`: up to 12 cards, each with \`title\` (required), \`description\`, \`icon\`, \`image\`, \`alt\` and, to make the card a link, \`route\` or \`url\` with \`newTab\` |
 
@@ -269,6 +303,30 @@ ${NAVIGATION_EXAMPLE}
 
 A link without an \`icon\` shows the chevron of its side. A link shown as an icon is named by its \`label\` for assistive technology, and the navigation is named by \`homeNavigation\` of the language menu.
 
+## Audio
+
+\`audio\` plays a sound under the calls to action, and a section of type \`audio\` plays one further down. It has a \`file\` (a path in the folder of the configuration) or a \`url\`, a \`title\` for assistive technology and, as a video, a \`provider\`: an address of Spotify, SoundCloud, Bandcamp, Deezer or any other platform above is played by its player, and a file by the player of the browser.
+
+## Motion
+
+\`motion\` is \`true\`, \`false\` or an object that says how the cover moves. A section may have a \`motion\` of its own: it starts from the motion of the cover and changes only what it names, and \`false\` keeps that section still. The reduced-motion preference of the reader always wins.
+
+${MOTION_EXAMPLE}
+
+| Key | What it does |
+| --- | --- |
+| \`enabled\` | \`false\` turns the motion off (default \`true\`) |
+| \`effect\` | \`rise\` (the default), \`fade\`, \`slide\` or \`zoom\` |
+| \`duration\` | Seconds an entrance lasts, from 0 to 5 (default 0.45) |
+| \`delay\` | Seconds before the first entrance, from 0 to 5 (default 0) |
+| \`stagger\` | Seconds between one part and the next, from 0 to 1 (default 0.08) |
+| \`distance\` | How far a part travels, from 0 to 200: pixels for \`rise\` and \`slide\`, percent of its size for \`zoom\` (default 12) |
+| \`ease\` | \`soft\` (the default), \`linear\`, \`easeIn\`, \`easeOut\` or \`easeInOut\` |
+| \`once\` | \`false\` makes a section enter every time it reaches the screen (default \`true\`) |
+| \`amount\` | How much of a section is on the screen when it enters, from 0 to 1 (default 0.15) |
+| \`hoverLift\` | Pixels a call to action lifts under the pointer, from 0 to 20 (default 2) |
+| \`pressScale\` | Size of a call to action while pressed, from 0.5 to 1 (default 0.97) |
+
 ## XML
 
 Every text key is a child element or an attribute, each \`<action>\` is a call to action, \`<video>\` is the video, \`<image>\` the image and each \`<feature>\` is a highlight. Each \`<section>\` is a section, and holds its \`<image>\`, \`<video>\`, \`<link>\` or \`<card>\` elements.
@@ -279,13 +337,17 @@ ${XML_SECTIONS_EXAMPLE}
 
 ${XML_NAVIGATION_EXAMPLE}
 
+In XML, \`<audio>\` is the audio, \`provider\` is an attribute of \`<video>\` and of \`<audio>\`, and a \`<motion>\` element with attributes says how the cover or a \`<section>\` moves; \`motion="false"\` still turns it off.
+
+${XML_MOTION_EXAMPLE}
+
 ## JavaScript and TypeScript
 
 A \`.config.js\` or \`.config.ts\` file exports the same object. The file is read as data: it is not run.
 
 ${MODULE_EXAMPLE}
 
-The texts of the container (\`homeIssues\`, \`homeCopyCommand\`, \`homeCommandCopied\`, \`homeVideo\`, \`homeFeatures\`, \`homeNavigation\`) are in the language menu, like every other text of the viewer.
+The texts of the container (\`homeIssues\`, \`homeCopyCommand\`, \`homeCommandCopied\`, \`homeVideo\`, \`homeFeatures\`, \`homeAudio\`, \`homeNavigation\`) are in the language menu, like every other text of the viewer.
 `,
   pt: `# Contêiner de capa
 
@@ -313,11 +375,12 @@ ${JSON_EXAMPLE}
 | \`title\`, \`subtitle\` | O nome da documentação e o que ela é, em uma linha |
 | \`introduction\` | Parágrafo que apresenta a documentação |
 | \`command\` | Um comando mostrado pronto para copiar, com botão de copiar |
-| \`motion\` | \`false\` mostra a capa sem animação de entrada (padrão \`true\`) |
+| \`motion\` | \`false\` mostra a capa sem animação de entrada (padrão \`true\`); um objeto diz como ela se move |
 | \`css\` | Declarações CSS aplicadas à capa |
 | \`lightCss\`, \`darkCss\` | Declarações CSS para o modo claro e o escuro, no lugar de \`css\` |
 | \`actions\` | As chamadas para ação, na ordem em que aparecem (até 6) |
 | \`video\` | O vídeo da capa |
+| \`audio\` | O áudio da capa, abaixo das chamadas para ação |
 | \`image\` | A imagem ao lado da introdução, para uma capa sem vídeo |
 | \`features\` | Os destaques abaixo da introdução (até 12) |
 | \`align\` | \`start\` ou \`center\`: como a introdução é alinhada. \`auto\` (o padrão) centraliza uma capa sem mídia e alinha ao início uma capa com mídia |
@@ -346,11 +409,14 @@ Uma ação tem \`route\` ou \`url\`, um dos dois. Um \`route\` mantém o idioma,
 | --- | --- |
 | \`file\` | Caminho do vídeo, relativo à pasta da configuração |
 | \`url\` | Endereço de um vídeo guardado em outro lugar (\`http\` ou \`https\`); usado no lugar de \`file\` |
+| \`provider\` | A plataforma que toca o \`url\`, quando o endereço não diz qual é |
 | \`title\` | Nome do vídeo para tecnologia assistiva |
 | \`poster\` | Imagem mostrada antes de o vídeo tocar: um arquivo da pasta ou um endereço |
 | \`captions\` | Arquivo WebVTT com as legendas: um arquivo da pasta ou um endereço |
 
 O vídeo usa o player do navegador, e enquanto ele toca a rádio e as faixas de áudio do site ficam em pausa. No celular e em qualquer tela estreita, tocar o vídeo o abre em tela cheia. Um caminho que sai da pasta da configuração (\`../\`), um caminho absoluto e um endereço que não é \`http\` nem \`https\` são recusados, e a capa diz o que teve o problema.
+
+Um endereço do YouTube, Vimeo, Spotify, SoundCloud, Bandcamp, Deezer, TikTok, X, LinkedIn ou Instagram é tocado pelo player dessa plataforma: a capa reconhece a plataforma pelo site do endereço, e \`provider\` a nomeia quando você prefere dizer (\`youtube\`, \`vimeo\`, \`spotify\`, \`soundcloud\`, \`bandcamp\`, \`deezer\`, \`tiktok\`, \`x\`, \`linkedin\`, \`instagram\`). Para qualquer outra plataforma, use \`provider\` com \`iframe\` e informe em \`url\` o endereço \`https\` do player dela. Uma plataforma mostra a própria capa e as próprias legendas, e o player fica isolado da página: ele não consegue tirar o leitor da documentação.
 
 ## Destaques
 
@@ -371,6 +437,7 @@ ${SECTIONS_EXAMPLE}
 | \`text\` | Só o seu \`title\` e o seu \`text\` |
 | \`images\` | \`images\`: até 12 imagens, cada uma com \`file\` ou \`url\`, \`alt\` (obrigatório) e \`caption\` |
 | \`video\` | \`video\`: um vídeo com as mesmas chaves do vídeo da capa |
+| \`audio\` | \`audio\`: um áudio com as mesmas chaves do áudio da capa |
 | \`links\` | \`links\`: até 12 links, cada um com as mesmas chaves de uma chamada para ação |
 | \`cards\` | \`cards\`: até 12 cartões, cada um com \`title\` (obrigatório), \`description\`, \`icon\`, \`image\`, \`alt\` e, para o cartão ser um link, \`route\` ou \`url\` com \`newTab\` |
 
@@ -393,6 +460,30 @@ ${NAVIGATION_EXAMPLE}
 
 Um link sem \`icon\` mostra a seta do seu lado. Um link mostrado como ícone é nomeado pelo seu \`label\` para tecnologia assistiva, e a navegação é nomeada por \`homeNavigation\` do menu de idiomas.
 
+## Áudio
+
+\`audio\` toca um som abaixo das chamadas para ação, e uma seção do tipo \`audio\` toca um mais abaixo. Ele tem um \`file\` (um caminho na pasta da configuração) ou um \`url\`, um \`title\` para tecnologia assistiva e, como o vídeo, um \`provider\`: um endereço do Spotify, SoundCloud, Bandcamp, Deezer ou de qualquer outra plataforma acima é tocado pelo player dela, e um arquivo pelo player do navegador.
+
+## Animação
+
+\`motion\` é \`true\`, \`false\` ou um objeto que diz como a capa se move. Uma seção pode ter o seu próprio \`motion\`: ele parte da animação da capa e muda só o que nomeia, e \`false\` deixa aquela seção parada. A preferência do leitor por menos movimento sempre vence.
+
+${MOTION_EXAMPLE}
+
+| Chave | O que faz |
+| --- | --- |
+| \`enabled\` | \`false\` desliga a animação (padrão \`true\`) |
+| \`effect\` | \`rise\` (o padrão), \`fade\`, \`slide\` ou \`zoom\` |
+| \`duration\` | Segundos que uma entrada dura, de 0 a 5 (padrão 0.45) |
+| \`delay\` | Segundos antes da primeira entrada, de 0 a 5 (padrão 0) |
+| \`stagger\` | Segundos entre uma parte e a seguinte, de 0 a 1 (padrão 0.08) |
+| \`distance\` | Quanto uma parte percorre, de 0 a 200: pixels para \`rise\` e \`slide\`, porcentagem do tamanho para \`zoom\` (padrão 12) |
+| \`ease\` | \`soft\` (o padrão), \`linear\`, \`easeIn\`, \`easeOut\` ou \`easeInOut\` |
+| \`once\` | \`false\` faz uma seção entrar toda vez que chega à tela (padrão \`true\`) |
+| \`amount\` | Quanto de uma seção está na tela quando ela entra, de 0 a 1 (padrão 0.15) |
+| \`hoverLift\` | Pixels que uma chamada para ação sobe sob o ponteiro, de 0 a 20 (padrão 2) |
+| \`pressScale\` | Tamanho de uma chamada para ação enquanto pressionada, de 0.5 a 1 (padrão 0.97) |
+
 ## XML
 
 Cada chave de texto é um elemento filho ou um atributo, cada \`<action>\` é uma chamada para ação, \`<video>\` é o vídeo, \`<image>\` a imagem e cada \`<feature>\` é um destaque. Cada \`<section>\` é uma seção, e tem os seus elementos \`<image>\`, \`<video>\`, \`<link>\` ou \`<card>\`.
@@ -403,13 +494,17 @@ ${XML_SECTIONS_EXAMPLE}
 
 ${XML_NAVIGATION_EXAMPLE}
 
+Em XML, \`<audio>\` é o áudio, \`provider\` é um atributo de \`<video>\` e de \`<audio>\`, e um elemento \`<motion>\` com atributos diz como a capa ou uma \`<section>\` se move; \`motion="false"\` continua desligando.
+
+${XML_MOTION_EXAMPLE}
+
 ## JavaScript e TypeScript
 
 Um arquivo \`.config.js\` ou \`.config.ts\` exporta o mesmo objeto. O arquivo é lido como dado: ele não é executado.
 
 ${MODULE_EXAMPLE}
 
-Os textos do contêiner (\`homeIssues\`, \`homeCopyCommand\`, \`homeCommandCopied\`, \`homeVideo\`, \`homeFeatures\`, \`homeNavigation\`) ficam no menu de idiomas, como todo outro texto do visualizador.
+Os textos do contêiner (\`homeIssues\`, \`homeCopyCommand\`, \`homeCommandCopied\`, \`homeVideo\`, \`homeFeatures\`, \`homeAudio\`, \`homeNavigation\`) ficam no menu de idiomas, como todo outro texto do visualizador.
 `,
   es: `# Contenedor de portada
 
@@ -437,11 +532,12 @@ ${JSON_EXAMPLE}
 | \`title\`, \`subtitle\` | El nombre de la documentación y qué es, en una línea |
 | \`introduction\` | Párrafo que presenta la documentación |
 | \`command\` | Un comando mostrado listo para copiar, con botón de copiar |
-| \`motion\` | \`false\` muestra la portada sin animación de entrada (por defecto \`true\`) |
+| \`motion\` | \`false\` muestra la portada sin animación de entrada (por defecto \`true\`); un objeto dice cómo se mueve |
 | \`css\` | Declaraciones CSS aplicadas a la portada |
 | \`lightCss\`, \`darkCss\` | Declaraciones CSS para el modo claro y el oscuro, en lugar de \`css\` |
 | \`actions\` | Las llamadas a la acción, en el orden en que aparecen (hasta 6) |
 | \`video\` | El video de la portada |
+| \`audio\` | El audio de la portada, debajo de las llamadas a la acción |
 | \`image\` | La imagen al lado de la introducción, para una portada sin video |
 | \`features\` | Los destacados debajo de la introducción (hasta 12) |
 | \`align\` | \`start\` o \`center\`: cómo se alinea la introducción. \`auto\` (el valor por defecto) centra una portada sin medios y alinea al inicio una con medios |
@@ -470,11 +566,14 @@ Una acción tiene \`route\` o \`url\`, uno de los dos. Un \`route\` mantiene el 
 | --- | --- |
 | \`file\` | Ruta del video, relativa a la carpeta de la configuración |
 | \`url\` | Dirección de un video guardado en otro lugar (\`http\` o \`https\`); se usa en lugar de \`file\` |
+| \`provider\` | La plataforma que reproduce la \`url\`, cuando la dirección no lo dice |
 | \`title\` | Nombre del video para tecnología de asistencia |
 | \`poster\` | Imagen mostrada antes de que el video se reproduzca: un archivo de la carpeta o una dirección |
 | \`captions\` | Archivo WebVTT con los subtítulos: un archivo de la carpeta o una dirección |
 
 El video usa el reproductor del navegador, y mientras se reproduce la radio y las pistas de audio del sitio quedan en pausa. En el móvil y en cualquier pantalla estrecha, reproducir el video lo abre en pantalla completa. Una ruta que sale de la carpeta de la configuración (\`../\`), una ruta absoluta y una dirección que no es \`http\` ni \`https\` se rechazan, y la portada dice qué tuvo el problema.
+
+Una dirección de YouTube, Vimeo, Spotify, SoundCloud, Bandcamp, Deezer, TikTok, X, LinkedIn o Instagram se reproduce con el reproductor de esa plataforma: la portada reconoce la plataforma por el sitio de la dirección, y \`provider\` la nombra cuando prefieres decirlo (\`youtube\`, \`vimeo\`, \`spotify\`, \`soundcloud\`, \`bandcamp\`, \`deezer\`, \`tiktok\`, \`x\`, \`linkedin\`, \`instagram\`). Para cualquier otra plataforma, usa \`provider\` con \`iframe\` e indica en \`url\` la dirección \`https\` de su reproductor. Una plataforma muestra su propia carátula y sus propios subtítulos, y el reproductor queda aislado de la página: no puede sacar al lector de la documentación.
 
 ## Destacados
 
@@ -495,6 +594,7 @@ ${SECTIONS_EXAMPLE}
 | \`text\` | Solo su \`title\` y su \`text\` |
 | \`images\` | \`images\`: hasta 12 imágenes, cada una con \`file\` o \`url\`, \`alt\` (obligatorio) y \`caption\` |
 | \`video\` | \`video\`: un video con las mismas claves que el video de la portada |
+| \`audio\` | \`audio\`: un audio con las mismas claves que el audio de la portada |
 | \`links\` | \`links\`: hasta 12 enlaces, cada uno con las mismas claves que una llamada a la acción |
 | \`cards\` | \`cards\`: hasta 12 tarjetas, cada una con \`title\` (obligatorio), \`description\`, \`icon\`, \`image\`, \`alt\` y, para que la tarjeta sea un enlace, \`route\` o \`url\` con \`newTab\` |
 
@@ -517,6 +617,30 @@ ${NAVIGATION_EXAMPLE}
 
 Un enlace sin \`icon\` muestra la flecha de su lado. Un enlace mostrado como icono se nombra por su \`label\` para la tecnología de asistencia, y la navegación se nombra con \`homeNavigation\` del menú de idiomas.
 
+## Audio
+
+\`audio\` reproduce un sonido debajo de las llamadas a la acción, y una sección de tipo \`audio\` reproduce uno más abajo. Tiene un \`file\` (una ruta en la carpeta de la configuración) o una \`url\`, un \`title\` para la tecnología de asistencia y, como el video, un \`provider\`: una dirección de Spotify, SoundCloud, Bandcamp, Deezer o de cualquier otra plataforma de arriba se reproduce con su reproductor, y un archivo con el reproductor del navegador.
+
+## Animación
+
+\`motion\` es \`true\`, \`false\` o un objeto que dice cómo se mueve la portada. Una sección puede tener su propio \`motion\`: parte de la animación de la portada y cambia solo lo que nombra, y \`false\` deja esa sección quieta. La preferencia del lector por menos movimiento siempre gana.
+
+${MOTION_EXAMPLE}
+
+| Clave | Qué hace |
+| --- | --- |
+| \`enabled\` | \`false\` apaga la animación (por defecto \`true\`) |
+| \`effect\` | \`rise\` (el valor por defecto), \`fade\`, \`slide\` o \`zoom\` |
+| \`duration\` | Segundos que dura una entrada, de 0 a 5 (por defecto 0.45) |
+| \`delay\` | Segundos antes de la primera entrada, de 0 a 5 (por defecto 0) |
+| \`stagger\` | Segundos entre una parte y la siguiente, de 0 a 1 (por defecto 0.08) |
+| \`distance\` | Cuánto recorre una parte, de 0 a 200: píxeles para \`rise\` y \`slide\`, porcentaje de su tamaño para \`zoom\` (por defecto 12) |
+| \`ease\` | \`soft\` (el valor por defecto), \`linear\`, \`easeIn\`, \`easeOut\` o \`easeInOut\` |
+| \`once\` | \`false\` hace que una sección entre cada vez que llega a la pantalla (por defecto \`true\`) |
+| \`amount\` | Cuánto de una sección está en la pantalla cuando entra, de 0 a 1 (por defecto 0.15) |
+| \`hoverLift\` | Píxeles que sube una llamada a la acción bajo el puntero, de 0 a 20 (por defecto 2) |
+| \`pressScale\` | Tamaño de una llamada a la acción mientras se pulsa, de 0.5 a 1 (por defecto 0.97) |
+
 ## XML
 
 Cada clave de texto es un elemento hijo o un atributo, cada \`<action>\` es una llamada a la acción, \`<video>\` es el video, \`<image>\` la imagen y cada \`<feature>\` es un destacado. Cada \`<section>\` es una sección, y tiene sus elementos \`<image>\`, \`<video>\`, \`<link>\` o \`<card>\`.
@@ -527,12 +651,16 @@ ${XML_SECTIONS_EXAMPLE}
 
 ${XML_NAVIGATION_EXAMPLE}
 
+En XML, \`<audio>\` es el audio, \`provider\` es un atributo de \`<video>\` y de \`<audio>\`, y un elemento \`<motion>\` con atributos dice cómo se mueve la portada o una \`<section>\`; \`motion="false"\` sigue apagándola.
+
+${XML_MOTION_EXAMPLE}
+
 ## JavaScript y TypeScript
 
 Un archivo \`.config.js\` o \`.config.ts\` exporta el mismo objeto. El archivo se lee como dato: no se ejecuta.
 
 ${MODULE_EXAMPLE}
 
-Los textos del contenedor (\`homeIssues\`, \`homeCopyCommand\`, \`homeCommandCopied\`, \`homeVideo\`, \`homeFeatures\`, \`homeNavigation\`) están en el menú de idiomas, como todo otro texto del visor.
+Los textos del contenedor (\`homeIssues\`, \`homeCopyCommand\`, \`homeCommandCopied\`, \`homeVideo\`, \`homeFeatures\`, \`homeAudio\`, \`homeNavigation\`) están en el menú de idiomas, como todo otro texto del visor.
 `,
 };

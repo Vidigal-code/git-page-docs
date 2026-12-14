@@ -37,6 +37,15 @@ export class ConfigValueReader {
     return undefined;
   }
 
+  /** A number from `min` to `max` under `key`; `fallback` when it is absent or wrong, and a wrong one is a problem. */
+  number(record: ConfigRecord, key: string, range: { min: number; max: number }, fallback: number, name = key): number {
+    const value = record[key];
+    if (value === undefined) return fallback;
+    if (typeof value === "number" && value >= range.min && value <= range.max) return value;
+    this.issues.push(`"${name}" must be a number from ${range.min} to ${range.max}`);
+    return fallback;
+  }
+
   /** `true` or `false` under `key`; `fallback` when it is absent or wrong, and a wrong one is a problem. */
   flag(record: ConfigRecord, key: string, fallback: boolean, name = key): boolean {
     const value = record[key];

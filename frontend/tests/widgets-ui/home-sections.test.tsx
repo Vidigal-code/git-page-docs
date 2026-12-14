@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { ContentTypeRouteConfig, HomeDocument, HomeSection } from "@/entities/docs";
+import { DEFAULT_HOME_MOTION, type ContentTypeRouteConfig, type HomeDocument, type HomeSection } from "@/entities/docs";
 import { HomeContainer } from "@/widgets/docs-shell/ui/content-type-containers/home-container";
 
 vi.mock("next/navigation", () => ({
@@ -9,7 +9,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams("version=0.0.5&theme=aurora-dark&id=100"),
 }));
 
-const EMPTY: HomeDocument = { title: "My project", motion: false, align: "auto", mediaPosition: "end", fullHeight: true, actions: [], features: [], sections: [], issues: [] };
+const EMPTY: HomeDocument = { title: "My project", motion: { ...DEFAULT_HOME_MOTION, enabled: false }, align: "auto", mediaPosition: "end", fullHeight: true, actions: [], features: [], sections: [], issues: [] };
 
 const SECTIONS: HomeSection[] = [
   { type: "text", title: "Why", text: "Because it is simple.\n\nAnd it is yours.", css: "color: red;", darkCss: "color: white;" },

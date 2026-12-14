@@ -1,6 +1,6 @@
-import { HOME_SECTION_TYPES, type HomeSectionHeading, type HomeSectionType } from "../../model/types/home";
+import { HOME_SECTION_TYPES, type HomeMotion, type HomeSectionHeading, type HomeSectionType } from "../../model/types/home";
 import type { ConfigRecord } from "../config/config-value-reader";
-import { HomeConfigReader, type ParsedHomeAction, type ParsedHomeImage, type ParsedHomeTarget, type ParsedHomeVideo } from "./home-config-reader";
+import { HomeConfigReader, type ParsedHomeAction, type ParsedHomeAudio, type ParsedHomeImage, type ParsedHomeTarget, type ParsedHomeVideo } from "./home-config-reader";
 
 export const MAX_HOME_SECTIONS = 12;
 /** Most images, links or cards one section shows. */
@@ -23,6 +23,7 @@ export type ParsedHomeSection = HomeSectionHeading &
     | { type: "text" }
     | { type: "images"; images: ParsedHomeImage[] }
     | { type: "video"; video: ParsedHomeVideo }
+    | { type: "audio"; audio: ParsedHomeAudio }
     | { type: "links"; links: ParsedHomeAction[] }
     | { type: "cards"; cards: ParsedHomeCard[] }
   );
@@ -71,10 +72,11 @@ export class HomeSectionReader extends HomeConfigReader {
     return undefined;
   }
 
-  private sectionVideo(value: ConfigRecord, name: string): ParsedHomeVideo | undefined {
-    const videoName = `${name}.video`;
-    if (value.video === undefined) this.issues.push(`"${videoName}" is required`);
-    return this.video(value, videoName);
+  /** The media a section is made of, under `key`; a section without it is a problem. */
+  private required<T>(value: ConfigRecord, key: "video" | "audio", name: string, read: (record: ConfigRecord, name: string) => T | undefined): T | undefined {
+    const mediaName = `${name}.${key}`;
+    if (value[key] === undefined) this.issues.push(`"${mediaName}" is required`);
+    return read(value, mediaName);
   }
 
   private content(type: HomeSectionType, value: ConfigRecord, heading: HomeSectionHeading, name: string): ParsedHomeSection | undefined {
@@ -89,8 +91,12 @@ export class HomeSectionReader extends HomeConfigReader {
         return images && { ...heading, type, images };
       }
       case "video": {
-        const video = this.sectionVideo(value, name);
+        const video = this.required(value, "video", name, (record, mediaName) => this.video(record, mediaName));
         return video && { ...heading, type, video };
+      }
+      case "audio": {
+        const audio = this.required(value, "audio", name, (record, mediaName) => this.audio(record, mediaName));
+        return audio && { ...heading, type, audio };
       }
       case "links": {
         const links = this.atLeastOne(this.actions(value, "links", MAX_HOME_SECTION_ENTRIES, `${name}.links`), `${name}.links`);
@@ -103,17 +109,21 @@ export class HomeSectionReader extends HomeConfigReader {
     }
   }
 
-  private section(entry: unknown, name: string): ParsedHomeSection | undefined {
+  private section(entry: unknown, name: string, coverMotion: HomeMotion): ParsedHomeSection | undefined {
     const value = this.object(entry, name);
     if (!value) return undefined;
     if (!isSectionType(value.type)) {
       this.issues.push(`"${name}.type" must be one of ${HOME_SECTION_TYPES.join(", ")}`);
       return undefined;
     }
-    return this.content(value.type, value, this.texts(value, HEADING_KEYS, name), name);
+    const heading: HomeSectionHeading = this.texts(value, HEADING_KEYS, name);
+    const motion = this.motion(value, coverMotion, `${name}.motion`);
+    if (motion) heading.motion = motion;
+    return this.content(value.type, value, heading, name);
   }
 
-  sections(record: ConfigRecord): ParsedHomeSection[] {
-    return this.list(record, "sections", MAX_HOME_SECTIONS).flatMap((entry, index) => this.section(entry, `sections[${index}]`) ?? []);
+  /** The sections of a cover; one that says nothing about its motion moves as the cover does. */
+  sections(record: ConfigRecord, coverMotion: HomeMotion): ParsedHomeSection[] {
+    return this.list(record, "sections", MAX_HOME_SECTIONS).flatMap((entry, index) => this.section(entry, `sections[${index}]`, coverMotion) ?? []);
   }
 }

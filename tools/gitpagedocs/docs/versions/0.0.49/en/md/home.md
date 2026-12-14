@@ -58,11 +58,12 @@ The `path` of a route names a configuration: `.json`, `.xml`, `.config.js` or `.
 | `title`, `subtitle` | The name of the documentation and what it is, in one line |
 | `introduction` | Paragraph that introduces the documentation |
 | `command` | A command shown ready to copy, with a copy button |
-| `motion` | `false` shows the cover with no entrance animation (default `true`) |
+| `motion` | `false` shows the cover with no entrance animation (default `true`); an object says how it moves |
 | `css` | CSS declarations applied to the cover |
 | `lightCss`, `darkCss` | CSS declarations for the light and the dark mode, in place of `css` |
 | `actions` | The calls to action, in the order they are shown (up to 6) |
 | `video` | The video of the cover |
+| `audio` | The audio of the cover, under its calls to action |
 | `image` | The image beside the introduction, for a cover without a video |
 | `features` | The highlights under the introduction (up to 12) |
 | `align` | `start` or `center`: how the introduction is aligned. `auto` (the default) centers a cover without media and starts one with it |
@@ -90,12 +91,15 @@ An action has `route` or `url`, one of the two. A `route` keeps the language, th
 | Key | What it does |
 | --- | --- |
 | `file` | Path of the video, relative to the folder of the configuration |
-| `url` | Address of a video kept somewhere else (`http` or `https`); used in place of `file` |
+| `url` | Address of a video kept somewhere else, or of a video on a platform (`http` or `https`); used in place of `file` |
+| `provider` | The platform that plays the `url`, when the address does not tell it |
 | `title` | Name of the video for assistive technology |
 | `poster` | Picture shown before the video plays: a file of the folder or an address |
 | `captions` | WebVTT file with the captions: a file of the folder or an address |
 
 The video uses the player of the browser, and while it plays the radio and the audio tracks of the site are paused. On a phone and on any narrow screen, playing the video opens it in fullscreen. A path that leaves the folder of the configuration (`../`), an absolute path and an address that is not `http` or `https` are refused, and the cover says what had the problem.
+
+An address of YouTube, Vimeo, Spotify, SoundCloud, Bandcamp, Deezer, TikTok, X, LinkedIn or Instagram is played by the player of that platform: the cover tells the platform by the site of the address, and `provider` names it when you prefer to say it (`youtube`, `vimeo`, `spotify`, `soundcloud`, `bandcamp`, `deezer`, `tiktok`, `x`, `linkedin`, `instagram`). For any other platform, set `provider` to `iframe` and give the `https` address of its player as `url`. A platform shows its own poster and captions, and its player is kept apart from the page: it cannot take the reader away from the documentation.
 
 ## Highlights
 
@@ -141,6 +145,7 @@ A cover without a video can show an image beside its introduction. `image` has a
 | `text` | Only its `title` and its `text` |
 | `images` | `images`: up to 12 images, each with `file` or `url`, `alt` (required) and `caption` |
 | `video` | `video`: a video with the same keys as the video of the cover |
+| `audio` | `audio`: an audio with the same keys as the audio of the cover |
 | `links` | `links`: up to 12 links, each with the same keys as a call to action |
 | `cards` | `cards`: up to 12 cards, each with `title` (required), `description`, `icon`, `image`, `alt` and, to make the card a link, `route` or `url` with `newTab` |
 
@@ -174,6 +179,41 @@ The `image` of a card is a file of the folder of the configuration or an address
 | `css`, `lightCss`, `darkCss` | CSS declarations applied to the navigation |
 
 A link without an `icon` shows the chevron of its side. A link shown as an icon is named by its `label` for assistive technology, and the navigation is named by `homeNavigation` of the language menu.
+
+## Audio
+
+`audio` plays a sound under the calls to action, and a section of type `audio` plays one further down. It has a `file` (a path in the folder of the configuration) or a `url`, a `title` for assistive technology and, as a video, a `provider`: an address of Spotify, SoundCloud, Bandcamp, Deezer or any other platform above is played by its player, and a file by the player of the browser.
+
+## Motion
+
+`motion` is `true`, `false` or an object that says how the cover moves. A section may have a `motion` of its own: it starts from the motion of the cover and changes only what it names, and `false` keeps that section still. The reduced-motion preference of the reader always wins.
+
+```json
+{
+  "video": { "url": "https://www.youtube.com/watch?v=VIDEO_ID", "title": "A tour of the project" },
+  "audio": { "file": "welcome.mp3", "title": "Welcome" },
+  "motion": { "effect": "slide", "duration": 0.6, "stagger": 0.12, "distance": 24, "ease": "easeOut", "hoverLift": 4 },
+  "sections": [
+    { "type": "audio", "title": "Listen", "audio": { "url": "https://open.spotify.com/episode/EPISODE_ID" } },
+    { "type": "video", "title": "Another platform", "video": { "url": "https://player.example.com/embed/42", "provider": "iframe" }, "motion": { "effect": "zoom", "once": false } },
+    { "type": "text", "title": "Stays still", "motion": false }
+  ]
+}
+```
+
+| Key | What it does |
+| --- | --- |
+| `enabled` | `false` turns the motion off (default `true`) |
+| `effect` | `rise` (the default), `fade`, `slide` or `zoom` |
+| `duration` | Seconds an entrance lasts, from 0 to 5 (default 0.45) |
+| `delay` | Seconds before the first entrance, from 0 to 5 (default 0) |
+| `stagger` | Seconds between one part and the next, from 0 to 1 (default 0.08) |
+| `distance` | How far a part travels, from 0 to 200: pixels for `rise` and `slide`, percent of its size for `zoom` (default 12) |
+| `ease` | `soft` (the default), `linear`, `easeIn`, `easeOut` or `easeInOut` |
+| `once` | `false` makes a section enter every time it reaches the screen (default `true`) |
+| `amount` | How much of a section is on the screen when it enters, from 0 to 1 (default 0.15) |
+| `hoverLift` | Pixels a call to action lifts under the pointer, from 0 to 20 (default 2) |
+| `pressScale` | Size of a call to action while pressed, from 0.5 to 1 (default 0.97) |
 
 ## XML
 
@@ -228,6 +268,20 @@ Every text key is a child element or an attribute, each `<action>` is a call to 
 </home>
 ```
 
+In XML, `<audio>` is the audio, `provider` is an attribute of `<video>` and of `<audio>`, and a `<motion>` element with attributes says how the cover or a `<section>` moves; `motion="false"` still turns it off.
+
+```xml
+<home>
+  <video url="https://www.youtube.com/watch?v=VIDEO_ID" title="A tour of the project"/>
+  <audio file="welcome.mp3" title="Welcome"/>
+  <motion effect="slide" duration="0.6" stagger="0.12" distance="24" ease="easeOut" hoverLift="4"/>
+  <section type="video" title="Another platform">
+    <video url="https://player.example.com/embed/42" provider="iframe"/>
+    <motion effect="zoom" once="false"/>
+  </section>
+</home>
+```
+
 ## JavaScript and TypeScript
 
 A `.config.js` or `.config.ts` file exports the same object. The file is read as data: it is not run.
@@ -243,6 +297,6 @@ const config = {
 export default config;
 ```
 
-The texts of the container (`homeIssues`, `homeCopyCommand`, `homeCommandCopied`, `homeVideo`, `homeFeatures`, `homeNavigation`) are in the language menu, like every other text of the viewer.
+The texts of the container (`homeIssues`, `homeCopyCommand`, `homeCommandCopied`, `homeVideo`, `homeFeatures`, `homeAudio`, `homeNavigation`) are in the language menu, like every other text of the viewer.
 
 > Version: 0.0.49

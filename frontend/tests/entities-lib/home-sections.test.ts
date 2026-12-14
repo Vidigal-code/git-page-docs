@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { resolveHomeEmbedUrl } from "@/entities/docs/lib/home/home-embed-url";
 import { loadHomeDocument } from "@/entities/docs/lib/home/load-home-document";
 import { MAX_HOME_SECTIONS, MAX_HOME_SECTION_ENTRIES } from "@/entities/docs/lib/home/home-section-reader";
 import { parseHomeConfig } from "@/entities/docs/lib/home/parse-home-config";
@@ -8,7 +9,7 @@ const FILES = `https://files.example.com/${FOLDER}`;
 const resolveUrl = (path: string) => (/^https?:/.test(path) ? path : `https://files.example.com/${path}`);
 
 function load(name: string, text: string, resolve = resolveUrl) {
-  return loadHomeDocument(`${FOLDER}/${name}`, async (path) => (path === `${FOLDER}/${name}` ? text : null), resolve);
+  return loadHomeDocument(`${FOLDER}/${name}`, async (path) => (path === `${FOLDER}/${name}` ? text : null), resolve, resolveHomeEmbedUrl);
 }
 
 const loadJson = (config: unknown) => load("home.json", JSON.stringify(config));
@@ -130,8 +131,8 @@ describe("cover sections", () => {
   });
 
   it.each([
-    ["of an unknown type", { type: "carousel" }, '"sections[0].type" must be one of text, images, video, links, cards'],
-    ["without a type", { title: "Why" }, '"sections[0].type" must be one of text, images, video, links, cards'],
+    ["of an unknown type", { type: "carousel" }, '"sections[0].type" must be one of text, images, video, audio, links, cards'],
+    ["without a type", { title: "Why" }, '"sections[0].type" must be one of text, images, video, audio, links, cards'],
     ["that is not an object", "text", '"sections[0]" must be an object'],
     ["of text without a title or a text", { type: "text" }, '"sections[0]" needs a "title" or a "text"'],
     ["of images without one", { type: "images", images: [] }, '"sections[0].images" needs at least one entry'],

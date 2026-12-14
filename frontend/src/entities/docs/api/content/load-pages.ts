@@ -30,6 +30,7 @@ import { loadCodeDocument } from "../../lib/code/load-code-document";
 import { isCodeRoute, type CodeContentRoute } from "../../lib/code/validate-code-route";
 import { loadDownloadsDocument } from "../../lib/downloads/load-downloads-document";
 import { isDownloadsRoute, type DownloadsContentRoute } from "../../lib/downloads/validate-downloads-route";
+import { resolveHomeEmbedUrl } from "../../lib/home/home-embed-url";
 import { loadHomeDocument } from "../../lib/home/load-home-document";
 import { isHomeRoute, type HomeContentRoute } from "../../lib/home/validate-home-route";
 import { loadMermaidDocument } from "../../lib/mermaid/load-mermaid-document";
@@ -252,7 +253,7 @@ async function loadDownloadsContent(route: DownloadsContentRoute, context: PageL
 }
 
 async function loadHomeContent(route: HomeContentRoute, context: PageLoadContext, index: PageIndex): Promise<LoadedHomeContent> {
-  const documentByLanguage = await loadDocumentsByLanguage(route, context, (path, readText) => loadHomeDocument(path, readText, (file) => resolveDocumentUrl(file, context)));
+  const documentByLanguage = await loadDocumentsByLanguage(route, context, (path, readText) => loadHomeDocument(path, readText, (file) => resolveDocumentUrl(file, context), resolveHomeEmbedUrl));
   registerPaths(index, "home", [`page:${route.id}`, ...Object.values(route.path)]);
   return { routeId: route.id, config: route, documentByLanguage, fullscreenEnabled: route.fullscreenEnabled ?? false };
 }

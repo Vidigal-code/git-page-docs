@@ -21,9 +21,19 @@ export interface HomeAction {
   lightCss?: string;
 }
 
-/** The video of a cover: a file of the browser's own player. */
+/**
+ * The platforms whose players a cover embeds. `iframe` is the player of any
+ * other platform: its address is embedded as it is written.
+ */
+export const HOME_MEDIA_PROVIDERS = ["youtube", "vimeo", "spotify", "soundcloud", "bandcamp", "deezer", "tiktok", "x", "linkedin", "instagram", "iframe"] as const;
+export type HomeMediaProvider = (typeof HOME_MEDIA_PROVIDERS)[number];
+
+/** The video of a cover: a file of the browser's own player, or the player of a platform. */
 export interface HomeVideo {
+  /** Address of the file, or of the player of the platform when there is a `provider`. */
   url: string;
+  /** The platform that plays the video; absent for a file. */
+  provider?: HomeMediaProvider;
   /** Name of the video for assistive technology and for the play button. */
   title?: string;
   /** Image shown before the video plays. */
@@ -31,6 +41,62 @@ export interface HomeVideo {
   /** WebVTT file with the captions of the video. */
   captions?: string;
 }
+
+/** The audio of a cover: a file of the browser's own player, or the player of a platform. */
+export interface HomeAudio {
+  /** Address of the file, or of the player of the platform when there is a `provider`. */
+  url: string;
+  /** The platform that plays the audio; absent for a file. */
+  provider?: HomeMediaProvider;
+  /** Name of the audio for assistive technology. */
+  title?: string;
+}
+
+/** How a part of a cover enters. */
+export const HOME_MOTION_EFFECTS = ["rise", "fade", "slide", "zoom"] as const;
+export type HomeMotionEffect = (typeof HOME_MOTION_EFFECTS)[number];
+
+/** The pace of an entrance; `soft` starts fast and settles slowly. */
+export const HOME_MOTION_EASINGS = ["soft", "linear", "easeIn", "easeOut", "easeInOut"] as const;
+export type HomeMotionEasing = (typeof HOME_MOTION_EASINGS)[number];
+
+/** The motion of a cover or of one of its sections; the reader's reduced-motion preference always wins. */
+export interface HomeMotion {
+  enabled: boolean;
+  effect: HomeMotionEffect;
+  /** Seconds an entrance lasts. */
+  duration: number;
+  /** Seconds before the first entrance starts. */
+  delay: number;
+  /** Seconds between the entrance of one part and of the next. */
+  stagger: number;
+  /** How far a part travels: pixels for `rise` and `slide`, percent of its size for `zoom`. */
+  distance: number;
+  ease: HomeMotionEasing;
+  /** Whether a section enters only the first time it reaches the screen. */
+  once: boolean;
+  /** How much of a section is on the screen when it enters, from 0 to 1. */
+  amount: number;
+  /** Pixels a call to action lifts under the pointer. */
+  hoverLift: number;
+  /** Size of a call to action while it is pressed, where 1 is its own size. */
+  pressScale: number;
+}
+
+/** The motion of a cover that says nothing about it. */
+export const DEFAULT_HOME_MOTION: HomeMotion = {
+  enabled: true,
+  effect: "rise",
+  duration: 0.45,
+  delay: 0,
+  stagger: 0.08,
+  distance: 12,
+  ease: "soft",
+  once: true,
+  amount: 0.15,
+  hoverLift: 2,
+  pressScale: 0.97,
+};
 
 /** An image of a cover. */
 export interface HomeImage {
@@ -58,7 +124,7 @@ export interface HomeCard {
 }
 
 /** What a section of a cover holds. */
-export const HOME_SECTION_TYPES = ["text", "images", "video", "links", "cards"] as const;
+export const HOME_SECTION_TYPES = ["text", "images", "video", "audio", "links", "cards"] as const;
 export type HomeSectionType = (typeof HOME_SECTION_TYPES)[number];
 
 /** What every section of a cover may say, whatever it holds. */
@@ -66,6 +132,8 @@ export interface HomeSectionHeading {
   title?: string;
   /** Paragraphs under the title, one per line. */
   text?: string;
+  /** The motion of the section, when it is not the one of the cover. */
+  motion?: HomeMotion;
   /** CSS declarations applied to the section, in both modes. */
   css?: string;
   /** CSS declarations applied in dark mode, in place of `css`. */
@@ -80,6 +148,7 @@ export type HomeSection = HomeSectionHeading &
     | { type: "text" }
     | { type: "images"; images: HomeImage[] }
     | { type: "video"; video: HomeVideo }
+    | { type: "audio"; audio: HomeAudio }
     | { type: "links"; links: HomeAction[] }
     | { type: "cards"; cards: HomeCard[] }
   );
@@ -141,6 +210,8 @@ export interface HomeDocument {
   command?: string;
   actions: HomeAction[];
   video?: HomeVideo;
+  /** Audio under the calls to action. */
+  audio?: HomeAudio;
   /** Image beside the introduction, for a cover without a video. */
   image?: HomeImage;
   features: HomeFeature[];
@@ -151,8 +222,8 @@ export interface HomeDocument {
   mediaPosition: HomeMediaPosition;
   /** Whether the cover is at least as tall as the screen. */
   fullHeight: boolean;
-  /** Whether the cover animates its entrance; the reader's reduced-motion preference always wins. */
-  motion: boolean;
+  /** How the cover animates its entrance. */
+  motion: HomeMotion;
   /** CSS declarations applied to the cover, in both modes. */
   css?: string;
   /** CSS declarations applied in dark mode, in place of `css`. */

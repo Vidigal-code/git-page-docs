@@ -1,0 +1,104 @@
+{
+  "eyebrow": "Documentation in your repository",
+  "title": "GitPageDocs",
+  "subtitle": "Turn the files of a repository into a documentation site.",
+  "introduction": "Write your pages in Markdown, HTML, video, audio, PDF, diagrams and code, keep them in your repository and publish them with GitHub Pages. One command creates the site, with versions, languages, themes and a search over everything.",
+  "command": "npx @gitpagedocs/cli",
+  "motion": true,
+  "actions": [
+    {
+      "label": "Open the documentation",
+      "route": 1,
+      "style": "primary",
+      "icon": "FiBookOpen"
+    },
+    {
+      "label": "Project overview",
+      "route": 2,
+      "style": "secondary",
+      "icon": "FiCompass"
+    },
+    {
+      "label": "See it on GitHub",
+      "url": "https://github.com/Vidigal-code/git-page-docs",
+      "style": "secondary",
+      "icon": "FiGithub",
+      "newTab": true
+    }
+  ],
+  "video": {
+    "url": "https://vidigal-code.github.io/git-page-docs/videos/introduction-en.mp4",
+    "title": "Introduction to GitPageDocs",
+    "poster": "https://vidigal-code.github.io/git-page-docs/videos/introduction-en.jpg",
+    "captions": "https://vidigal-code.github.io/git-page-docs/videos/introduction-en.vtt"
+  },
+  "features": [
+    {
+      "title": "One command",
+      "description": "The command line creates the folder, the configuration and the first pages.",
+      "icon": "FiTerminal"
+    },
+    {
+      "title": "Every kind of content",
+      "description": "Markdown, HTML, video, audio, PDF, diagrams, code and files to download.",
+      "icon": "FiLayers"
+    },
+    {
+      "title": "Versions and languages",
+      "description": "Each version keeps its own pages, in every language of the site.",
+      "icon": "FiGlobe"
+    },
+    {
+      "title": "Themes",
+      "description": "Layouts with a light and a dark mode, chosen by the reader.",
+      "icon": "FiDroplet"
+    }
+  ],
+  "sections": [
+    {
+      "type": "cards",
+      "title": "Where to start",
+      "text": "Three pages take you from the first command to a cover of your own.",
+      "cards": [
+        {
+          "title": "First steps",
+          "description": "Install the command line and create the site.",
+          "icon": "FiPlay",
+          "route": 1
+        },
+        {
+          "title": "Overview",
+          "description": "What the project does and how its parts fit.",
+          "icon": "FiCompass",
+          "route": 2
+        },
+        {
+          "title": "Your own cover",
+          "description": "Every key of this page: texts, media, layout and sections.",
+          "icon": "FiLayout",
+          "route": 48
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "title": "What it looks like",
+      "images": [
+        {
+          "url": "https://vidigal-code.github.io/git-page-docs/videos/introduction-en.jpg",
+          "alt": "The documentation site open in a browser",
+          "caption": "The first steps page, as a reader sees it."
+        }
+      ]
+    }
+  ],
+  "navigation": {
+    "alignment": "right",
+    "placement": "bottom",
+    "display": "both",
+    "next": {
+      "label": "First steps",
+      "route": 1
+    }
+  }
+}

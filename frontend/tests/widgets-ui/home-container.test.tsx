@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { ContentTypeRouteConfig, HomeDocument } from "@/entities/docs";
+import { DEFAULT_HOME_MOTION, type ContentTypeRouteConfig, type HomeDocument } from "@/entities/docs";
 import { HomeContainer } from "@/widgets/docs-shell/ui/content-type-containers/home-container";
 
 vi.mock("next/navigation", () => ({
@@ -15,7 +15,7 @@ const DOCUMENT: HomeDocument = {
   subtitle: "What it does",
   introduction: "What the reader finds here.",
   command: "npm install my-project",
-  motion: true,
+  motion: DEFAULT_HOME_MOTION,
   align: "auto",
   mediaPosition: "end",
   fullHeight: true,
@@ -32,7 +32,7 @@ const DOCUMENT: HomeDocument = {
 };
 
 /** A cover whose configuration says nothing. */
-const EMPTY: HomeDocument = { motion: true, align: "auto", mediaPosition: "end", fullHeight: true, actions: [], features: [], sections: [], issues: [] };
+const EMPTY: HomeDocument = { motion: DEFAULT_HOME_MOTION, align: "auto", mediaPosition: "end", fullHeight: true, actions: [], features: [], sections: [], issues: [] };
 
 const ROUTE: ContentTypeRouteConfig = { id: 100, title: { en: "Cover of the route" } };
 const FRAME = { language: "pt", fullscreenExpandLabel: "Fullscreen", fullscreenCloseLabel: "Close" } as const;
@@ -163,7 +163,7 @@ it("copies the command and says so", async () => {
 });
 
 it("is a cover with only a title when the configuration says nothing else", () => {
-  show({ ...EMPTY, motion: false });
+  show({ ...EMPTY, motion: { ...DEFAULT_HOME_MOTION, enabled: false } });
 
   expect(screen.getByTestId("home-title").textContent).toBe("Cover of the route");
   expect(screen.queryByTestId("home-action")).toBeNull();

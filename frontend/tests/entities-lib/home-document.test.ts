@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { resolveHomeEmbedUrl } from "@/entities/docs/lib/home/home-embed-url";
 import { loadHomeDocument } from "@/entities/docs/lib/home/load-home-document";
-import { MAX_HOME_ACTIONS, MAX_HOME_FEATURES, parseHomeConfig } from "@/entities/docs/lib/home/parse-home-config";
+import { DEFAULT_HOME_MOTION, MAX_HOME_ACTIONS, MAX_HOME_FEATURES, parseHomeConfig } from "@/entities/docs/lib/home/parse-home-config";
 
 const FOLDER = "docs/en/home";
 const resolveUrl = (path: string) => (/^https?:/.test(path) ? path : `https://files.example.com/${path}`);
 
 function load(name: string, text: string | null, resolve = resolveUrl) {
-  return loadHomeDocument(`${FOLDER}/${name}`, async (path) => (path === `${FOLDER}/${name}` ? text : null), resolve);
+  return loadHomeDocument(`${FOLDER}/${name}`, async (path) => (path === `${FOLDER}/${name}` ? text : null), resolve, resolveHomeEmbedUrl);
 }
 
 const COVER = {
@@ -33,7 +34,7 @@ describe("cover configuration", () => {
       introduction: "What the reader finds here.",
       command: "npm install my-project",
       lightCss: "background: white;",
-      motion: true,
+      motion: DEFAULT_HOME_MOTION,
       align: "auto",
       mediaPosition: "end",
       fullHeight: true,
@@ -49,13 +50,13 @@ describe("cover configuration", () => {
   });
 
   it("is a cover with nothing on it when the configuration is empty", () => {
-    expect(parseHomeConfig({})).toEqual({ motion: true, align: "auto", mediaPosition: "end", fullHeight: true, actions: [], features: [], sections: [], issues: [] });
+    expect(parseHomeConfig({})).toEqual({ motion: DEFAULT_HOME_MOTION, align: "auto", mediaPosition: "end", fullHeight: true, actions: [], features: [], sections: [], issues: [] });
   });
 
   it("lets the author turn the entrance off and choose where an action opens", () => {
     const config = parseHomeConfig({ motion: false, actions: [{ label: "Docs", url: "https://example.com", newTab: false }, { label: "First page", route: 0, newTab: true }] });
 
-    expect(config.motion).toBe(false);
+    expect(config.motion.enabled).toBe(false);
     expect(config.actions.map((action) => action.newTab)).toEqual([false, true]);
     expect(config.actions[1].route).toBe(0);
     expect(config.issues).toEqual([]);
@@ -85,13 +86,13 @@ describe("cover configuration", () => {
     });
 
     expect(config.title).toBeUndefined();
-    expect(config.motion).toBe(true);
+    expect(config.motion.enabled).toBe(true);
     expect(config.actions).toEqual([{ label: "Style", route: 2, style: "primary", newTab: false }]);
     expect(config.video).toBeUndefined();
     expect(config.features).toEqual([{ title: "Kept" }]);
     expect(config.issues).toEqual([
       '"title" must be text',
-      '"motion" must be true or false',
+      '"motion" must be true, false or an object',
       '"actions[0].label" is required: the text of the action',
       '"actions[1]" must say where it goes as "route" or as "url", one of the two',
       '"actions[2]" must say where it goes as "route" or as "url", one of the two',
@@ -134,7 +135,7 @@ describe("cover document", () => {
     introduction: "What the reader finds here.",
     command: "npm install my-project",
     lightCss: "background: white;",
-    motion: true,
+    motion: DEFAULT_HOME_MOTION,
     align: "auto",
     mediaPosition: "end",
     fullHeight: true,
@@ -182,7 +183,7 @@ describe("cover document", () => {
   it("reads the entrance and where an action opens from XML", async () => {
     const document = await load("home.xml", '<home motion="false"><action label="Docs" url="https://example.com" newTab="false"/></home>');
 
-    expect(document.motion).toBe(false);
+    expect(document.motion.enabled).toBe(false);
     expect(document.actions).toEqual([{ label: "Docs", url: "https://example.com", style: "primary", newTab: false }]);
     expect(document.issues).toEqual([]);
   });
@@ -226,7 +227,7 @@ describe("cover document", () => {
     ["a file of another kind", "home.md", "# Cover", '"docs/en/home/home.md" must be a configuration (.json, .xml, .config.js, .config.ts)'],
     ["a file that does not exist", "home.json", null, 'the file "docs/en/home/home.json" could not be read'],
   ])("says why %s is not a cover", async (_name, file, text, issue) => {
-    expect(await load(file, text)).toEqual({ motion: true, align: "auto", mediaPosition: "end", fullHeight: true, actions: [], features: [], sections: [], issues: [issue] });
+    expect(await load(file, text)).toEqual({ motion: DEFAULT_HOME_MOTION, align: "auto", mediaPosition: "end", fullHeight: true, actions: [], features: [], sections: [], issues: [issue] });
   });
 
   it("says what is wrong with a configuration that cannot be parsed", async () => {

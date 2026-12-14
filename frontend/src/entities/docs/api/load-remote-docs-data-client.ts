@@ -50,6 +50,7 @@ import { loadCodeDocument } from "../lib/code/load-code-document";
 import { getCodeRoutes, isCodeRoute } from "../lib/code/validate-code-route";
 import { loadDownloadsDocument } from "../lib/downloads/load-downloads-document";
 import { getDownloadsRoutes, isDownloadsRoute } from "../lib/downloads/validate-downloads-route";
+import { resolveHomeEmbedUrl } from "../lib/home/home-embed-url";
 import { loadHomeDocument } from "../lib/home/load-home-document";
 import { getHomeRoutes, isHomeRoute } from "../lib/home/validate-home-route";
 import { loadMermaidDocument } from "../lib/mermaid/load-mermaid-document";
@@ -890,7 +891,7 @@ async function loadDownloadsSection(ctx: PageBuildContext, route: ContentTypeRou
 async function loadHomeSection(ctx: PageBuildContext, route: ContentTypeRouteConfig | undefined, pageIndex: number): Promise<LoadedPage["home"]> {
   if (!isHomeRoute(route)) return undefined;
   const resolveUrl = (file: string) => resolveDocumentUrl(file, { source: "remote", owner: ctx.owner, repo: ctx.repo });
-  return loadFileSection(ctx, route, pageIndex, { contentType: "home", load: (path, readText) => loadHomeDocument(path, readText, resolveUrl) });
+  return loadFileSection(ctx, route, pageIndex, { contentType: "home", load: (path, readText) => loadHomeDocument(path, readText, resolveUrl, resolveHomeEmbedUrl) });
 }
 
 /** One page per route id: each content type contributes its section and registers its paths. */

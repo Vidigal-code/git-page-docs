@@ -4,8 +4,7 @@ import type { ReactNode } from "react";
 import { LazyMotion, MotionConfig } from "motion/react";
 import { FiCheck } from "@react-icons/all-files/fi/FiCheck";
 import { FiCopy } from "@react-icons/all-files/fi/FiCopy";
-import type { HomeDocument, HomeFeature, LanguageCode, SiteConfig } from "@/entities/docs";
-import { CoverVideo } from "@/features/video-playback";
+import { DEFAULT_HOME_MOTION, type HomeDocument, type HomeFeature, type LanguageCode, type SiteConfig } from "@/entities/docs";
 import { ReactIconByTag } from "@/shared/ui/react-icon-by-tag";
 import { resolveHomeLabels, type HomeLabels } from "../../model/home-labels";
 import { useCopyFeedback } from "../../model/use-copy-feedback";
@@ -14,6 +13,7 @@ import { ConfigIssues } from "./config-issues";
 import type { RouteContainerFrameProps } from "./container-wrapper-props";
 import { resolveContentHeaderText } from "./content-header-text";
 import { ActionLink } from "./home-action-link";
+import { HomeAudioPlayer, HomeVideoPlayer } from "./home-media";
 import { HomeNavigationBar } from "./home-navigation";
 import { Reveal } from "./home-reveal";
 import { CoverImage, HomeSections } from "./home-sections";
@@ -74,9 +74,10 @@ export function HomeContainer(props: Readonly<HomeContainerProps>) {
   const hrefOf = useHomeHref(language);
   // The configuration file says what the cover shows; the title of the route fills in a cover without one.
   const title = document?.title ?? resolveContentHeaderText(config, language, isDarkMode).title;
-  const animated = document?.motion ?? true;
+  const motion = document?.motion ?? DEFAULT_HOME_MOTION;
   const coverCss = (isDarkMode ? document?.darkCss : document?.lightCss) ?? document?.css;
   const video = document?.video;
+  const audio = document?.audio;
   // A cover shows one thing beside its introduction: the video when it has one, or else the image.
   const image = video ? undefined : document?.image;
   const features = document?.features ?? [];
@@ -88,44 +89,49 @@ export function HomeContainer(props: Readonly<HomeContainerProps>) {
       {(frameActions: ReactNode) => (
         <MotionConfig reducedMotion="user">
           <LazyMotion features={loadMotionFeatures} strict>
-            <section className={styles.cover} style={parseCssToStyle(coverCss)} {...coverAttributes(document)} data-has-video={Boolean(video)} data-has-media={Boolean(video ?? image)} data-motion={animated ? "on" : "off"} data-testid="home-container">
+            <section className={styles.cover} style={parseCssToStyle(coverCss)} {...coverAttributes(document)} data-has-video={Boolean(video)} data-has-media={Boolean(video ?? image)} data-motion={motion.enabled ? "on" : "off"} data-testid="home-container">
               {frameActions && <div className={styles.frameActions}>{frameActions}</div>}
               <ConfigIssues heading={labels.issues} issues={document?.issues ?? []} />
               {navigation && navigation.placement !== "bottom" && navigationBar}
               <div className={styles.hero}>
                 <div className={styles.stage}>
                   <div className={styles.intro}>
-                    {document?.eyebrow && <Reveal order={0} animated={animated}><p className={styles.eyebrow}>{document.eyebrow}</p></Reveal>}
-                    {title && <Reveal order={1} animated={animated}><h1 className={styles.title} data-testid="home-title">{title}</h1></Reveal>}
-                    {document?.subtitle && <Reveal order={2} animated={animated}><p className={styles.subtitle}>{document.subtitle}</p></Reveal>}
-                    {document?.introduction && <Reveal order={3} animated={animated}><p className={styles.introduction} data-testid="home-introduction">{document.introduction}</p></Reveal>}
-                    {document?.command && <Reveal order={4} animated={animated}><Command command={document.command} labels={labels} /></Reveal>}
+                    {document?.eyebrow && <Reveal order={0} motion={motion}><p className={styles.eyebrow}>{document.eyebrow}</p></Reveal>}
+                    {title && <Reveal order={1} motion={motion}><h1 className={styles.title} data-testid="home-title">{title}</h1></Reveal>}
+                    {document?.subtitle && <Reveal order={2} motion={motion}><p className={styles.subtitle}>{document.subtitle}</p></Reveal>}
+                    {document?.introduction && <Reveal order={3} motion={motion}><p className={styles.introduction} data-testid="home-introduction">{document.introduction}</p></Reveal>}
+                    {document?.command && <Reveal order={4} motion={motion}><Command command={document.command} labels={labels} /></Reveal>}
                     {actions.length > 0 && (
-                      <Reveal order={5} animated={animated} className={styles.actions}>
-                        {actions.map((action) => <ActionLink key={`${action.label}|${action.route ?? action.url}`} action={action} href={hrefOf(action)} isDarkMode={isDarkMode} animated={animated} testId="home-action" />)}
+                      <Reveal order={5} motion={motion} className={styles.actions}>
+                        {actions.map((action) => <ActionLink key={`${action.label}|${action.route ?? action.url}`} action={action} href={hrefOf(action)} isDarkMode={isDarkMode} motion={motion} testId="home-action" />)}
+                      </Reveal>
+                    )}
+                    {audio && (
+                      <Reveal order={6} motion={motion} className={styles.audio}>
+                        <HomeAudioPlayer audio={audio} title={audio.title ?? labels.audio} language={language} testId="home-audio" />
                       </Reveal>
                     )}
                   </div>
                   {video && (
-                    <Reveal order={3} animated={animated} className={styles.media}>
-                      <CoverVideo src={video.url} title={video.title ?? labels.video} language={language} poster={video.poster} captions={video.captions} testId="home-video" />
+                    <Reveal order={3} motion={motion} className={styles.media}>
+                      <HomeVideoPlayer video={video} title={video.title ?? labels.video} language={language} testId="home-video" />
                     </Reveal>
                   )}
                   {image && (
-                    <Reveal order={3} animated={animated} className={styles.media}>
+                    <Reveal order={3} motion={motion} className={styles.media}>
                       <CoverImage image={image} testId="home-image" />
                     </Reveal>
                   )}
                 </div>
                 {features.length > 0 && (
-                  <Reveal order={6} animated={animated}>
+                  <Reveal order={7} motion={motion}>
                     <ul className={styles.features} aria-label={labels.features}>
                       {features.map((feature) => <FeatureCard key={feature.title} feature={feature} />)}
                     </ul>
                   </Reveal>
                 )}
               </div>
-              <HomeSections sections={document?.sections ?? []} language={language} isDarkMode={isDarkMode} animated={animated} labels={labels} hrefOf={hrefOf} />
+              <HomeSections sections={document?.sections ?? []} language={language} isDarkMode={isDarkMode} motion={motion} labels={labels} hrefOf={hrefOf} />
               {navigation && navigation.placement !== "top" && navigationBar}
             </section>
           </LazyMotion>

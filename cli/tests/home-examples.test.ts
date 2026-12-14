@@ -20,7 +20,7 @@ const metas = HOME_ROUTE_METAS as { id: number; titles: Record<string, string>; 
 function load(site: string) {
   const folder = `docs/${site}/home`;
   const read = async (path: string) => examples[site][path.slice(folder.length + 1)] ?? null;
-  return loadHomeDocument(`${folder}/${HOME_CONFIG_FILE}`, read, (path) => path);
+  return loadHomeDocument(`${folder}/${HOME_CONFIG_FILE}`, read, (path) => path, (_provider, url) => url);
 }
 
 describe("cover of the documentation", () => {
@@ -38,7 +38,7 @@ describe("cover of the documentation", () => {
     expect(document.title).toBe("GitPageDocs");
     for (const text of [document.eyebrow, document.subtitle, document.introduction]) expect(text).toBeTruthy();
     expect(document.command).toBe("npx @gitpagedocs/cli");
-    expect(document.motion).toBe(true);
+    expect(document.motion.enabled).toBe(true);
     expect(document.actions.map(({ route, url, style, newTab }) => ({ route, url, style, newTab }))).toEqual([
       { route: 1, url: undefined, style: "primary", newTab: false },
       { route: 2, url: undefined, style: "secondary", newTab: false },
@@ -107,7 +107,7 @@ describe("cover guide", () => {
   it.each(SITE_LANGUAGES)("%s: explains the route, the configuration, its formats and every part of the cover", (site) => {
     const guide = (HOME_DOCS as Record<string, string>)[site];
 
-    for (const text of ["routesHome", "menusHeaderHome", "?only=home", "eyebrow", "introduction", "command", "motion", "actions", "route", "video", "poster", "captions", "features", "<home", ".config.ts", "image", "alt", "align", "mediaPosition", "fullHeight", "sections", "cards", "links", "<section", "<card", "navigation", "previous", "placement", "between", "iconSize", "<navigation", "homeNavigation"]) {
+    for (const text of ["routesHome", "menusHeaderHome", "?only=home", "eyebrow", "introduction", "command", "motion", "actions", "route", "video", "poster", "captions", "features", "<home", ".config.ts", "image", "alt", "align", "mediaPosition", "fullHeight", "sections", "cards", "links", "<section", "<card", "navigation", "previous", "placement", "between", "iconSize", "<navigation", "homeNavigation", "provider", "iframe", "homeAudio", "<audio", "<motion", "stagger", "hoverLift", "pressScale"]) {
       expect(guide, text).toContain(text);
     }
   });

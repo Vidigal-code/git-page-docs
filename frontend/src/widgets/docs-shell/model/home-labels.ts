@@ -7,6 +7,7 @@ const HOME_LABEL_SOURCES = {
   copyCommand: ["homeCopyCommand", "Copy the command"],
   commandCopied: ["homeCommandCopied", "Copied"],
   video: ["homeVideo", "Introduction video"],
+  audio: ["homeAudio", "Audio"],
   features: ["homeFeatures", "Highlights"],
   navigation: ["homeNavigation", "Cover navigation"],
 } as const satisfies Record<string, readonly [key: string, fallback: string]>;

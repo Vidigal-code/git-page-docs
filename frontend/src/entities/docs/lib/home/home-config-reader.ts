@@ -1,13 +1,19 @@
 import {
   HOME_ACTION_STYLES,
+  HOME_MEDIA_PROVIDERS,
+  HOME_MOTION_EASINGS,
+  HOME_MOTION_EFFECTS,
   HOME_NAVIGATION_ALIGNMENTS,
   HOME_NAVIGATION_DISPLAYS,
   HOME_NAVIGATION_PLACEMENTS,
   type HomeActionStyle,
   type HomeFeature,
+  type HomeMediaProvider,
+  type HomeMotion,
   type HomeNavigation,
 } from "../../model/types/home";
-import { ConfigValueReader, type ConfigRecord } from "../config/config-value-reader";
+import { ConfigValueReader, isRecord, type ConfigRecord } from "../config/config-value-reader";
+import { isHomeMediaProvider } from "./home-media-provider";
 
 export const MAX_HOME_ACTIONS = 6;
 export const MAX_HOME_FEATURES = 12;
@@ -39,8 +45,7 @@ export interface ParsedHomeSource {
 }
 
 /** The video as its configuration names it. */
-export interface ParsedHomeVideo extends ParsedHomeSource {
-  title?: string;
+export interface ParsedHomeVideo extends ParsedHomeMedia {
   /** A path beside the configuration or a web address. */
   poster?: string;
   /** A path beside the configuration or a web address. */
@@ -61,6 +66,26 @@ export interface ParsedHomeNavigation extends Omit<HomeNavigation, "previous" | 
 
 /** The two links of a navigation, in the order they are shown. */
 export const HOME_NAVIGATION_LINKS = ["previous", "next"] as const;
+
+/** A media as its configuration names it: a file, or an address a platform plays. */
+export interface ParsedHomeMedia extends ParsedHomeSource {
+  provider?: HomeMediaProvider;
+  title?: string;
+}
+
+/** The audio as its configuration names it. */
+export type ParsedHomeAudio = ParsedHomeMedia;
+
+/** The values a motion may take, each from its least to its most. */
+const MOTION_RANGES = {
+  duration: { min: 0, max: 5 },
+  delay: { min: 0, max: 5 },
+  stagger: { min: 0, max: 1 },
+  distance: { min: 0, max: 200 },
+  amount: { min: 0, max: 1 },
+  hoverLift: { min: 0, max: 20 },
+  pressScale: { min: 0.5, max: 1 },
+} as const;
 
 /** Reads what a cover is made of: where an entry goes, a call to action, a highlight, a video and an image. */
 export class HomeConfigReader extends ConfigValueReader {
@@ -159,13 +184,69 @@ export class HomeConfigReader extends ConfigValueReader {
     return false;
   }
 
+  /**
+   * The platform a media names under `provider`. A platform plays an address, so
+   * naming one for a `file`, or naming one this viewer does not know, is a problem.
+   */
+  private provider(value: ConfigRecord, media: ParsedHomeSource, name: string): { provider?: HomeMediaProvider } | undefined {
+    const provider = this.text(value, "provider", `${name}.provider`);
+    if (!provider) return {};
+    if (!isHomeMediaProvider(provider)) {
+      this.issues.push(`"${name}.provider" must be one of ${HOME_MEDIA_PROVIDERS.join(", ")}`);
+      return undefined;
+    }
+    if (media.url) return { provider };
+    this.issues.push(`"${name}.provider" needs a "url": a platform plays an address, not a file`);
+    return undefined;
+  }
+
+  /** The media under `key`, with the texts named in `keys`; `name` is how a problem names it. */
+  private media<K extends string>(record: ConfigRecord, key: string, keys: readonly K[], name: string): (ParsedHomeMedia & Partial<Record<K, string>>) | undefined {
+    if (record[key] === undefined) return undefined;
+    const value = this.object(record[key], name);
+    if (!value) return undefined;
+    const media: ParsedHomeMedia & Partial<Record<K, string>> = this.texts(value, ["file", "url", "title", ...keys], name);
+    if (!this.namesOneFile(media, name)) return undefined;
+    const provider = this.provider(value, media, name);
+    return provider && this.located({ ...media, ...provider }, name);
+  }
+
   /** The video under `video`; `name` is how a problem names it. */
   video(record: ConfigRecord, name = "video"): ParsedHomeVideo | undefined {
-    if (record.video === undefined) return undefined;
-    const value = this.object(record.video, name);
-    if (!value) return undefined;
-    const video = this.texts(value, ["file", "url", "title", "poster", "captions"], name);
-    return this.namesOneFile(video, name) ? this.located(video, name) : undefined;
+    return this.media(record, "video", ["poster", "captions"], name);
+  }
+
+  /** The audio under `audio`; `name` is how a problem names it. */
+  audio(record: ConfigRecord, name = "audio"): ParsedHomeAudio | undefined {
+    return this.media(record, "audio", [], name);
+  }
+
+  /**
+   * The motion under `motion`, starting from `base`: `true` and `false` turn it on
+   * and off, an object changes the values it names. Nothing when it is absent.
+   */
+  motion(record: ConfigRecord, base: HomeMotion, name = "motion"): HomeMotion | undefined {
+    const value = record.motion;
+    if (value === undefined) return undefined;
+    if (typeof value === "boolean") return { ...base, enabled: value };
+    if (!isRecord(value)) {
+      this.issues.push(`"${name}" must be true, false or an object`);
+      return undefined;
+    }
+    const number = (key: keyof typeof MOTION_RANGES) => this.number(value, key, MOTION_RANGES[key], base[key], `${name}.${key}`);
+    return {
+      enabled: this.flag(value, "enabled", true, `${name}.enabled`),
+      effect: this.choice(value, "effect", HOME_MOTION_EFFECTS, base.effect, `${name}.effect`),
+      duration: number("duration"),
+      delay: number("delay"),
+      stagger: number("stagger"),
+      distance: number("distance"),
+      ease: this.choice(value, "ease", HOME_MOTION_EASINGS, base.ease, `${name}.ease`),
+      once: this.flag(value, "once", base.once, `${name}.once`),
+      amount: number("amount"),
+      hoverLift: number("hoverLift"),
+      pressScale: number("pressScale"),
+    };
   }
 
   image(entry: unknown, name: string): ParsedHomeImage | undefined {

@@ -1,12 +1,12 @@
 "use client";
 
 import type { ReactNode } from "react";
-import type { HomeCard, HomeImage, HomeSection, LanguageCode } from "@/entities/docs";
-import { CoverVideo } from "@/features/video-playback";
+import type { HomeCard, HomeImage, HomeMotion, HomeSection, LanguageCode } from "@/entities/docs";
 import { ReactIconByTag } from "@/shared/ui/react-icon-by-tag";
 import type { HomeLabels } from "../../model/home-labels";
 import type { HomeHrefResolver } from "../../model/use-home-href";
 import { ActionLink } from "./home-action-link";
+import { HomeAudioPlayer, HomeVideoPlayer } from "./home-media";
 import { Reveal } from "./home-reveal";
 import { parseCssToStyle } from "./parse-css-to-style";
 import styles from "./home-sections.module.css";
@@ -15,7 +15,8 @@ import styles from "./home-sections.module.css";
 interface SectionContext {
   language: LanguageCode;
   isDarkMode: boolean;
-  animated: boolean;
+  /** The motion of the section: its own, or else the one of the cover. */
+  motion: HomeMotion;
   labels: HomeLabels;
   hrefOf: HomeHrefResolver;
 }
@@ -80,13 +81,18 @@ function SectionContent({ section, context }: Readonly<{ section: HomeSection; c
     case "video": {
       const { video } = section;
       const title = video.title ?? section.title ?? context.labels.video;
-      return <CoverVideo src={video.url} title={title} language={context.language} poster={video.poster} captions={video.captions} testId="home-section-video" />;
+      return <HomeVideoPlayer video={video} title={title} language={context.language} testId="home-section-video" />;
+    }
+    case "audio": {
+      const { audio } = section;
+      const title = audio.title ?? section.title ?? context.labels.audio;
+      return <HomeAudioPlayer audio={audio} title={title} language={context.language} testId="home-section-audio" />;
     }
     case "links":
       return (
         <div className={styles.links}>
           {section.links.map((link) => (
-            <ActionLink key={`${link.label}|${link.route ?? link.url}`} action={link} href={context.hrefOf(link)} isDarkMode={context.isDarkMode} animated={context.animated} testId="home-section-link" />
+            <ActionLink key={`${link.label}|${link.route ?? link.url}`} action={link} href={context.hrefOf(link)} isDarkMode={context.isDarkMode} motion={context.motion} testId="home-section-link" />
           ))}
         </div>
       );
@@ -109,12 +115,13 @@ export function HomeSections({ sections, ...context }: Readonly<HomeSectionsProp
     <>
       {sections.map((section, index) => {
         const modeCss = context.isDarkMode ? section.darkCss : section.lightCss;
+        const sectionContext = { ...context, motion: section.motion ?? context.motion };
         return (
-          <Reveal key={`${index}:${section.type}`} animated={context.animated} whenInView>
+          <Reveal key={`${index}:${section.type}`} motion={sectionContext.motion} whenInView>
             <section className={styles.section} style={parseCssToStyle(modeCss ?? section.css)} data-type={section.type} data-testid="home-section">
               {section.title && <h2 className={styles.title}>{section.title}</h2>}
               {section.text && <Paragraphs text={section.text} />}
-              <SectionContent section={section} context={context} />
+              <SectionContent section={section} context={sectionContext} />
             </section>
           </Reveal>
         );

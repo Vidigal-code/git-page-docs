@@ -2,15 +2,13 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import { m } from "motion/react";
-import { HOME_ENTRANCE, HOME_SECTION_VIEWPORT } from "../../model/home-motion";
-
-const HIDDEN = { opacity: 0, y: HOME_ENTRANCE.risePx };
-const SHOWN = { opacity: 1, y: 0 };
+import type { HomeMotion } from "@/entities/docs";
+import { HOME_SHOWN, homeEntranceTransition, homeHiddenState, homeSectionViewport } from "../../model/home-motion";
 
 interface RevealProps {
   /** Place in the entrance: each part starts a little after the one before. */
   order?: number;
-  animated: boolean;
+  motion: HomeMotion;
   /** Enters when it reaches the screen, in place of when the cover is shown: for what is below the first screen. */
   whenInView?: boolean;
   className?: string;
@@ -18,16 +16,17 @@ interface RevealProps {
   children: ReactNode;
 }
 
-/** Fades and lifts one part of the cover into place. */
-export function Reveal({ order = 0, animated, whenInView = false, className, style, children }: Readonly<RevealProps>) {
-  const entrance = whenInView ? { whileInView: SHOWN, viewport: HOME_SECTION_VIEWPORT } : { animate: SHOWN };
+/** Brings one part of the cover into place, the way its motion says. */
+export function Reveal({ order = 0, motion, whenInView = false, className, style, children }: Readonly<RevealProps>) {
+  const entrance = whenInView ? { whileInView: HOME_SHOWN, viewport: homeSectionViewport(motion) } : { animate: HOME_SHOWN };
   return (
     <m.div
       className={className}
       style={style}
-      initial={animated ? HIDDEN : false}
+      initial={motion.enabled ? homeHiddenState(motion) : false}
       {...entrance}
-      transition={{ duration: HOME_ENTRANCE.durationS, delay: order * HOME_ENTRANCE.staggerS, ease: HOME_ENTRANCE.ease }}
+      transition={homeEntranceTransition(motion, order)}
+      data-motion-effect={motion.enabled ? motion.effect : undefined}
     >
       {children}
     </m.div>

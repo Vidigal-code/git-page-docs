@@ -293,3 +293,8 @@
     transition: none;
   }
 }
+
+/* The audio is as wide as the introduction it closes. */
+.audio {
+  width: 100%;
+}

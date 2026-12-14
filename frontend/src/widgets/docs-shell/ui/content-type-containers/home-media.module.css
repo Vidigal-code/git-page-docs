@@ -1,0 +1,32 @@
+.frame {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  background: #000;
+}
+
+.frame[data-kind="video"] {
+  height: auto;
+  aspect-ratio: 16 / 9;
+  box-shadow: 0 18px 48px color-mix(in srgb, #000 35%, transparent);
+}
+
+/* The players of audio platforms are a strip, not a screen. */
+.frame[data-kind="audio"] {
+  height: 166px;
+  background: transparent;
+}
+
+.frame:focus-visible,
+.audio:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.audio {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+}

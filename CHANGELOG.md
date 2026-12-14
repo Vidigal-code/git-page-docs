@@ -3,6 +3,15 @@
 All notable changes to Git Page Docs are documented here. Versions follow semver and count from the
 0.0.1 baseline below.
 
+## 0.0.57 - 2026-12-14 - A cover with videos of any platform, audio and its own motion
+
+- Cover container: a `video` whose address belongs to YouTube, Vimeo, TikTok, X, LinkedIn or Instagram is played by the player of that platform, told by the site of the address or named in `provider`; `provider: "iframe"` embeds the `https` player of any other platform. A file keeps the player of the browser.
+- Cover container: `audio` plays a sound under the calls to action and a section of type `audio` plays one further down, from a file or from an address of Spotify, SoundCloud, Bandcamp, Deezer or another platform.
+- Cover container: `motion` is `true`, `false` or an object with `effect` (`rise`, `fade`, `slide`, `zoom`), `duration`, `delay`, `stagger`, `distance`, `ease`, `once`, `amount`, `hoverLift` and `pressScale`; a section may have a `motion` of its own, which starts from the one of the cover.
+- Cover container: the player of a platform is kept apart from the page, is loaded only when it is near the screen and is named for assistive technology; a wrong platform, a platform for a file and a player that is not `https` are reported to the reader.
+- Cover container: media and motion are read from `.json`, `.xml` (`<audio>`, `provider`, `<motion>`), `.config.js` and `.config.ts`; the language menu gains `homeAudio`.
+- Video and audio routes: the id of a YouTube video is also read from shorts, live, player and privacy-mode addresses.
+
 ## 0.0.56 - 2026-12-13 - A cover with a previous and a next link
 
 - Cover container: `navigation` gives a cover a link back and a link forward, with the look of the previous and next buttons of the documentation. Each one opens a page of the documentation (`route`) or sends the reader to a web address (`url`), and has its own label, icon, `newTab` and CSS; a navigation has one of them or both.

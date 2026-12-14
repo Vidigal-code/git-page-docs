@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { resolveHomeEmbedUrl } from "@/entities/docs/lib/home/home-embed-url";
 import { loadHomeDocument } from "@/entities/docs/lib/home/load-home-document";
 import { parseHomeConfig } from "@/entities/docs/lib/home/parse-home-config";
 
@@ -6,7 +7,7 @@ const FOLDER = "docs/en/home";
 const resolveUrl = (path: string) => (/^https?:/.test(path) ? path : `https://files.example.com/${path}`);
 
 function load(name: string, text: string) {
-  return loadHomeDocument(`${FOLDER}/${name}`, async (path) => (path === `${FOLDER}/${name}` ? text : null), resolveUrl);
+  return loadHomeDocument(`${FOLDER}/${name}`, async (path) => (path === `${FOLDER}/${name}` ? text : null), resolveUrl, resolveHomeEmbedUrl);
 }
 
 const loadJson = (config: unknown) => load("home.json", JSON.stringify(config));
