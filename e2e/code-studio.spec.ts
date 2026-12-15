@@ -2,6 +2,8 @@ import { test, expect, type Page } from "@playwright/test";
 
 /** The dev server compiles the page on its first visit. */
 const CLIENT_READY_TIMEOUT_MS = 30_000;
+/** Time the container takes to show a language that was chosen. */
+const LANGUAGE_SHOWN_TIMEOUT_MS = 1_000;
 const MAX_OVERFLOW_PX = 2;
 const STUDIO_URL = "/code-studio?theme=aurora-dark&modetheme=dark";
 
@@ -20,6 +22,19 @@ async function openStudio(page: Page, url = STUDIO_URL) {
   );
 }
 
+/**
+ * React holds the form a moment before it listens to it, and a choice made in
+ * between is dropped and the list goes back: the choice is made again until
+ * the container shows it.
+ */
+async function chooseLanguage(page: Page, language: string) {
+  const languages = page.getByTestId("studio-form").getByRole("combobox", { name: "Language" });
+  await expect(async () => {
+    await languages.selectOption(language);
+    await expect(page.getByTestId("code-workbench")).toHaveAttribute("data-language", language, { timeout: LANGUAGE_SHOWN_TIMEOUT_MS });
+  }).toPass({ timeout: CLIENT_READY_TIMEOUT_MS });
+}
+
 test("runs in the browser the JavaScript program that is written and compares it with the expected output", async ({ page }) => {
   await openStudio(page);
   await page.getByTestId("studio-source").fill("console.log(40 + 2);\n");
@@ -36,10 +51,7 @@ test("runs in the browser the JavaScript program that is written and compares it
 
 test("follows the steps written for a Java program and plays them to the end", async ({ page }) => {
   await openStudio(page);
-  await page.getByTestId("studio-form").getByRole("combobox", { name: "Language" }).selectOption("java");
-
-  const workbench = page.getByTestId("code-workbench");
-  await expect(workbench).toHaveAttribute("data-language", "java");
+  await chooseLanguage(page, "java");
   await expect(page.getByTestId("studio-source")).toHaveValue(/System\.out\.println\(a \+ b\);/);
 
   await page.getByTestId("studio-step-3-note").fill("The sum is printed");
@@ -50,8 +62,7 @@ test("follows the steps written for a Java program and plays them to the end", a
 
 test("downloads the configuration and the program of the chosen language", async ({ page }) => {
   await openStudio(page);
-  await page.getByTestId("studio-form").getByRole("combobox", { name: "Language" }).selectOption("rust");
-  await expect(page.getByTestId("code-workbench")).toHaveAttribute("data-language", "rust");
+  await chooseLanguage(page, "rust");
 
   const [config] = await Promise.all([page.waitForEvent("download"), page.getByTestId("studio-download-config").click()]);
   expect(config.suggestedFilename()).toBe("code-rust.json");
