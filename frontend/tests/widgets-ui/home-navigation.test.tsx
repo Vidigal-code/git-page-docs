@@ -15,8 +15,8 @@ const NAVIGATION: HomeNavigation = {
   alignment: "right",
   placement: "bottom",
   display: "icon",
-  previous: { label: "Overview", route: 2, style: "primary", newTab: false },
-  next: { label: "Community", url: "https://example.com/community", style: "primary", newTab: true, icon: "FiUsers", lightCss: "color: black;", darkCss: "color: white;" },
+  previous: { label: "Overview", route: 2, style: "primary", open: "direct" },
+  next: { label: "Community", url: "https://example.com/community", style: "primary", open: "newTab", icon: "FiUsers", lightCss: "color: black;", darkCss: "color: white;" },
 };
 
 const ROUTE: ContentTypeRouteConfig = { id: 100, title: { en: "Cover" } };

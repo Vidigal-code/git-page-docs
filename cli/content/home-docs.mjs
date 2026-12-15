@@ -145,7 +145,7 @@ const NAVIGATION_EXAMPLE = [
   '    "iconSize": "1.2rem",',
   '    "lightCss": "border-top: 1px solid #e2e8f0; padding-top: 1rem;",',
   '    "previous": { "label": "Overview", "route": 2 },',
-  '    "next": { "label": "Community", "url": "https://example.com/community", "icon": "FiUsers", "newTab": false }',
+  '    "next": { "label": "Community", "url": "https://example.com/community", "icon": "FiUsers", "open": "sameTab" }',
   "  }",
   "}",
   FENCE,
@@ -156,7 +156,7 @@ const XML_NAVIGATION_EXAMPLE = [
   "<home>",
   '  <navigation alignment="between" placement="bottom" display="both" iconSize="1.2rem">',
   '    <previous label="Overview" route="2"/>',
-  '    <next label="Community" url="https://example.com/community" icon="FiUsers" newTab="false"/>',
+  '    <next label="Community" url="https://example.com/community" icon="FiUsers" open="sameTab"/>',
   "  </navigation>",
   "</home>",
   FENCE,
@@ -241,10 +241,11 @@ ${JSON_EXAMPLE}
 | \`url\` | Address the action opens (\`http\` or \`https\`); used in place of \`route\` |
 | \`style\` | \`primary\` (the default) or \`secondary\` |
 | \`icon\` | Tag of a React icon (\`FiBookOpen\`) |
-| \`newTab\` | Opens in a new tab; the default for a \`url\` |
+| \`open\` | How it opens: \`direct\` shows the page in place, without loading the site again, as the previous and next buttons of the documentation do (the default for a \`route\`); \`sameTab\` loads the address in the tab; \`newTab\` opens a new tab (the default for a \`url\`) |
+| \`newTab\` | Short for \`open\`: \`true\` is \`newTab\`; \`false\` is \`direct\` for a \`route\` and \`sameTab\` for a \`url\`. \`open\` wins when both are written |
 | \`css\`, \`lightCss\`, \`darkCss\` | CSS declarations applied to the action |
 
-An action has \`route\` or \`url\`, one of the two. A \`route\` keeps the language, the version and the theme the reader is using.
+An action has \`route\` or \`url\`, one of the two. A \`route\` keeps the language, the version and the theme the reader is using. Only a \`route\` opens as \`direct\`, since a \`url\` leaves the documentation. A \`direct\` link is still a link: its address can be copied, and Ctrl or the middle button open it in another tab.
 
 ## The video
 
@@ -282,13 +283,13 @@ ${SECTIONS_EXAMPLE}
 | \`video\` | \`video\`: a video with the same keys as the video of the cover |
 | \`audio\` | \`audio\`: an audio with the same keys as the audio of the cover |
 | \`links\` | \`links\`: up to 12 links, each with the same keys as a call to action |
-| \`cards\` | \`cards\`: up to 12 cards, each with \`title\` (required), \`description\`, \`icon\`, \`image\`, \`alt\` and, to make the card a link, \`route\` or \`url\` with \`newTab\` |
+| \`cards\` | \`cards\`: up to 12 cards, each with \`title\` (required), \`description\`, \`icon\`, \`image\`, \`alt\` and, to make the card a link, \`route\` or \`url\` with \`open\` |
 
 The \`image\` of a card is a file of the folder of the configuration or an address; without \`alt\` it is treated as decoration. A section with nothing right in it is left out, and the cover says what had the problem. Other containers of the documentation (Markdown, diagrams, code and the rest) join a cover on the same page through the \`pages\` of the version, which lists the blocks of a page in order.
 
 ## Navigation
 
-\`navigation\` gives the cover a link back and a link forward, with the look of the previous and next buttons of the documentation. Each one opens a page (\`route\`) or sends the reader to a web address (\`url\`), so a cover can lead into the documentation, to another cover or to another site. \`previous\` and \`next\` have the same keys as a call to action (\`label\`, \`route\` or \`url\`, \`icon\`, \`newTab\`, \`css\`, \`lightCss\`, \`darkCss\`); a navigation has one of them or both.
+\`navigation\` gives the cover a link back and a link forward, with the look of the previous and next buttons of the documentation. Each one opens a page (\`route\`) or sends the reader to a web address (\`url\`), so a cover can lead into the documentation, to another cover or to another site. \`previous\` and \`next\` have the same keys as a call to action (\`label\`, \`route\` or \`url\`, \`open\`, \`icon\`, \`css\`, \`lightCss\`, \`darkCss\`); a navigation has one of them or both.
 
 ${NAVIGATION_EXAMPLE}
 
@@ -398,10 +399,11 @@ ${JSON_EXAMPLE}
 | \`url\` | Endereço que a ação abre (\`http\` ou \`https\`); usado no lugar de \`route\` |
 | \`style\` | \`primary\` (o padrão) ou \`secondary\` |
 | \`icon\` | Tag de um ícone React (\`FiBookOpen\`) |
-| \`newTab\` | Abre em uma nova aba; é o padrão para um \`url\` |
+| \`open\` | Como abre: \`direct\` mostra a página no lugar, sem carregar o site de novo, como os botões anterior e próximo da documentação (o padrão para um \`route\`); \`sameTab\` carrega o endereço na mesma aba; \`newTab\` abre uma nova aba (o padrão para um \`url\`) |
+| \`newTab\` | Atalho de \`open\`: \`true\` é \`newTab\`; \`false\` é \`direct\` para um \`route\` e \`sameTab\` para um \`url\`. \`open\` vence quando os dois são escritos |
 | \`css\`, \`lightCss\`, \`darkCss\` | Declarações CSS aplicadas à ação |
 
-Uma ação tem \`route\` ou \`url\`, um dos dois. Um \`route\` mantém o idioma, a versão e o tema que o leitor está usando.
+Uma ação tem \`route\` ou \`url\`, um dos dois. Um \`route\` mantém o idioma, a versão e o tema que o leitor está usando. Só um \`route\` abre como \`direct\`, porque um \`url\` sai da documentação. Um link \`direct\` continua sendo um link: o endereço pode ser copiado, e Ctrl ou o botão do meio abrem em outra aba.
 
 ## O vídeo
 
@@ -439,13 +441,13 @@ ${SECTIONS_EXAMPLE}
 | \`video\` | \`video\`: um vídeo com as mesmas chaves do vídeo da capa |
 | \`audio\` | \`audio\`: um áudio com as mesmas chaves do áudio da capa |
 | \`links\` | \`links\`: até 12 links, cada um com as mesmas chaves de uma chamada para ação |
-| \`cards\` | \`cards\`: até 12 cartões, cada um com \`title\` (obrigatório), \`description\`, \`icon\`, \`image\`, \`alt\` e, para o cartão ser um link, \`route\` ou \`url\` com \`newTab\` |
+| \`cards\` | \`cards\`: até 12 cartões, cada um com \`title\` (obrigatório), \`description\`, \`icon\`, \`image\`, \`alt\` e, para o cartão ser um link, \`route\` ou \`url\` com \`open\` |
 
 A \`image\` de um cartão é um arquivo da pasta da configuração ou um endereço; sem \`alt\` ela é tratada como decoração. Uma seção sem nada certo fica de fora, e a capa diz o que teve o problema. Os outros contêineres da documentação (Markdown, diagramas, código e os demais) entram na mesma página de uma capa pelo \`pages\` da versão, que lista os blocos de uma página em ordem.
 
 ## Navegação
 
-\`navigation\` dá à capa um link para trás e um para a frente, com a aparência dos botões anterior e próximo da documentação. Cada um abre uma página (\`route\`) ou manda o leitor para um endereço (\`url\`), então uma capa pode levar para dentro da documentação, para outra capa ou para outro site. \`previous\` e \`next\` têm as mesmas chaves de uma chamada para ação (\`label\`, \`route\` ou \`url\`, \`icon\`, \`newTab\`, \`css\`, \`lightCss\`, \`darkCss\`); uma navegação tem um deles ou os dois.
+\`navigation\` dá à capa um link para trás e um para a frente, com a aparência dos botões anterior e próximo da documentação. Cada um abre uma página (\`route\`) ou manda o leitor para um endereço (\`url\`), então uma capa pode levar para dentro da documentação, para outra capa ou para outro site. \`previous\` e \`next\` têm as mesmas chaves de uma chamada para ação (\`label\`, \`route\` ou \`url\`, \`open\`, \`icon\`, \`css\`, \`lightCss\`, \`darkCss\`); uma navegação tem um deles ou os dois.
 
 ${NAVIGATION_EXAMPLE}
 
@@ -555,10 +557,11 @@ ${JSON_EXAMPLE}
 | \`url\` | Dirección que la acción abre (\`http\` o \`https\`); se usa en lugar de \`route\` |
 | \`style\` | \`primary\` (por defecto) o \`secondary\` |
 | \`icon\` | Tag de un icono React (\`FiBookOpen\`) |
-| \`newTab\` | Abre en una pestaña nueva; es el valor por defecto para un \`url\` |
+| \`open\` | Cómo abre: \`direct\` muestra la página en el lugar, sin cargar el sitio de nuevo, como los botones anterior y siguiente de la documentación (el valor por defecto para un \`route\`); \`sameTab\` carga la dirección en la misma pestaña; \`newTab\` abre una pestaña nueva (el valor por defecto para un \`url\`) |
+| \`newTab\` | Atajo de \`open\`: \`true\` es \`newTab\`; \`false\` es \`direct\` para un \`route\` y \`sameTab\` para un \`url\`. \`open\` gana cuando se escriben los dos |
 | \`css\`, \`lightCss\`, \`darkCss\` | Declaraciones CSS aplicadas a la acción |
 
-Una acción tiene \`route\` o \`url\`, uno de los dos. Un \`route\` mantiene el idioma, la versión y el tema que el lector está usando.
+Una acción tiene \`route\` o \`url\`, uno de los dos. Un \`route\` mantiene el idioma, la versión y el tema que el lector está usando. Solo un \`route\` abre como \`direct\`, porque un \`url\` sale de la documentación. Un enlace \`direct\` sigue siendo un enlace: su dirección se puede copiar, y Ctrl o el botón central lo abren en otra pestaña.
 
 ## El video
 
@@ -596,13 +599,13 @@ ${SECTIONS_EXAMPLE}
 | \`video\` | \`video\`: un video con las mismas claves que el video de la portada |
 | \`audio\` | \`audio\`: un audio con las mismas claves que el audio de la portada |
 | \`links\` | \`links\`: hasta 12 enlaces, cada uno con las mismas claves que una llamada a la acción |
-| \`cards\` | \`cards\`: hasta 12 tarjetas, cada una con \`title\` (obligatorio), \`description\`, \`icon\`, \`image\`, \`alt\` y, para que la tarjeta sea un enlace, \`route\` o \`url\` con \`newTab\` |
+| \`cards\` | \`cards\`: hasta 12 tarjetas, cada una con \`title\` (obligatorio), \`description\`, \`icon\`, \`image\`, \`alt\` y, para que la tarjeta sea un enlace, \`route\` o \`url\` con \`open\` |
 
 La \`image\` de una tarjeta es un archivo de la carpeta de la configuración o una dirección; sin \`alt\` se trata como decoración. Una sección sin nada correcto queda fuera, y la portada dice qué tuvo el problema. Los otros contenedores de la documentación (Markdown, diagramas, código y los demás) se suman a una portada en la misma página con \`pages\` de la versión, que lista los bloques de una página en orden.
 
 ## Navegación
 
-\`navigation\` da a la portada un enlace hacia atrás y uno hacia adelante, con el aspecto de los botones anterior y siguiente de la documentación. Cada uno abre una página (\`route\`) o envía al lector a una dirección (\`url\`), así que una portada puede llevar dentro de la documentación, a otra portada o a otro sitio. \`previous\` y \`next\` tienen las mismas claves que una llamada a la acción (\`label\`, \`route\` o \`url\`, \`icon\`, \`newTab\`, \`css\`, \`lightCss\`, \`darkCss\`); una navegación tiene uno de ellos o los dos.
+\`navigation\` da a la portada un enlace hacia atrás y uno hacia adelante, con el aspecto de los botones anterior y siguiente de la documentación. Cada uno abre una página (\`route\`) o envía al lector a una dirección (\`url\`), así que una portada puede llevar dentro de la documentación, a otra portada o a otro sitio. \`previous\` y \`next\` tienen las mismas claves que una llamada a la acción (\`label\`, \`route\` o \`url\`, \`open\`, \`icon\`, \`css\`, \`lightCss\`, \`darkCss\`); una navegación tiene uno de ellos o los dos.
 
 ${NAVIGATION_EXAMPLE}
 

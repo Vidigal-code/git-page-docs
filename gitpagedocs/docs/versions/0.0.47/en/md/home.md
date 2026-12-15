@@ -81,10 +81,11 @@ The `path` of a route names a configuration: `.json`, `.xml`, `.config.js` or `.
 | `url` | Address the action opens (`http` or `https`); used in place of `route` |
 | `style` | `primary` (the default) or `secondary` |
 | `icon` | Tag of a React icon (`FiBookOpen`) |
-| `newTab` | Opens in a new tab; the default for a `url` |
+| `open` | How it opens: `direct` shows the page in place, without loading the site again, as the previous and next buttons of the documentation do (the default for a `route`); `sameTab` loads the address in the tab; `newTab` opens a new tab (the default for a `url`) |
+| `newTab` | Short for `open`: `true` is `newTab`; `false` is `direct` for a `route` and `sameTab` for a `url`. `open` wins when both are written |
 | `css`, `lightCss`, `darkCss` | CSS declarations applied to the action |
 
-An action has `route` or `url`, one of the two. A `route` keeps the language, the version and the theme the reader is using.
+An action has `route` or `url`, one of the two. A `route` keeps the language, the version and the theme the reader is using. Only a `route` opens as `direct`, since a `url` leaves the documentation. A `direct` link is still a link: its address can be copied, and Ctrl or the middle button open it in another tab.
 
 ## The video
 
@@ -147,13 +148,13 @@ A cover without a video can show an image beside its introduction. `image` has a
 | `video` | `video`: a video with the same keys as the video of the cover |
 | `audio` | `audio`: an audio with the same keys as the audio of the cover |
 | `links` | `links`: up to 12 links, each with the same keys as a call to action |
-| `cards` | `cards`: up to 12 cards, each with `title` (required), `description`, `icon`, `image`, `alt` and, to make the card a link, `route` or `url` with `newTab` |
+| `cards` | `cards`: up to 12 cards, each with `title` (required), `description`, `icon`, `image`, `alt` and, to make the card a link, `route` or `url` with `open` |
 
 The `image` of a card is a file of the folder of the configuration or an address; without `alt` it is treated as decoration. A section with nothing right in it is left out, and the cover says what had the problem. Other containers of the documentation (Markdown, diagrams, code and the rest) join a cover on the same page through the `pages` of the version, which lists the blocks of a page in order.
 
 ## Navigation
 
-`navigation` gives the cover a link back and a link forward, with the look of the previous and next buttons of the documentation. Each one opens a page (`route`) or sends the reader to a web address (`url`), so a cover can lead into the documentation, to another cover or to another site. `previous` and `next` have the same keys as a call to action (`label`, `route` or `url`, `icon`, `newTab`, `css`, `lightCss`, `darkCss`); a navigation has one of them or both.
+`navigation` gives the cover a link back and a link forward, with the look of the previous and next buttons of the documentation. Each one opens a page (`route`) or sends the reader to a web address (`url`), so a cover can lead into the documentation, to another cover or to another site. `previous` and `next` have the same keys as a call to action (`label`, `route` or `url`, `open`, `icon`, `css`, `lightCss`, `darkCss`); a navigation has one of them or both.
 
 ```json
 {
@@ -164,7 +165,7 @@ The `image` of a card is a file of the folder of the configuration or an address
     "iconSize": "1.2rem",
     "lightCss": "border-top: 1px solid #e2e8f0; padding-top: 1rem;",
     "previous": { "label": "Overview", "route": 2 },
-    "next": { "label": "Community", "url": "https://example.com/community", "icon": "FiUsers", "newTab": false }
+    "next": { "label": "Community", "url": "https://example.com/community", "icon": "FiUsers", "open": "sameTab" }
   }
 }
 ```
@@ -263,7 +264,7 @@ Every text key is a child element or an attribute, each `<action>` is a call to 
 <home>
   <navigation alignment="between" placement="bottom" display="both" iconSize="1.2rem">
     <previous label="Overview" route="2"/>
-    <next label="Community" url="https://example.com/community" icon="FiUsers" newTab="false"/>
+    <next label="Community" url="https://example.com/community" icon="FiUsers" open="sameTab"/>
   </navigation>
 </home>
 ```

@@ -8,7 +8,7 @@ import { DEFAULT_HOME_MOTION, type HomeDocument, type HomeFeature, type Language
 import { ReactIconByTag } from "@/shared/ui/react-icon-by-tag";
 import { resolveHomeLabels, type HomeLabels } from "../../model/home-labels";
 import { useCopyFeedback } from "../../model/use-copy-feedback";
-import { useHomeHref } from "../../model/use-home-href";
+import { useHomeLinks, type OpenRoute } from "../../model/use-home-links";
 import { ConfigIssues } from "./config-issues";
 import type { RouteContainerFrameProps } from "./container-wrapper-props";
 import { resolveContentHeaderText } from "./content-header-text";
@@ -29,6 +29,8 @@ interface HomeContainerProps extends RouteContainerFrameProps {
   language: LanguageCode;
   isDarkMode?: boolean;
   langmenu?: SiteConfig["langmenu"];
+  /** Shows a page of the documentation in place; absent where the cover stands on its own. */
+  onOpenRoute?: OpenRoute;
 }
 
 /** A command ready to copy, such as the one that installs the project. */
@@ -71,7 +73,7 @@ function FeatureCard({ feature }: Readonly<{ feature: HomeFeature }>) {
 export function HomeContainer(props: Readonly<HomeContainerProps>) {
   const { document, language, config, isDarkMode = false } = props;
   const labels = resolveHomeLabels(props.langmenu, language);
-  const hrefOf = useHomeHref(language);
+  const linkOf = useHomeLinks(language, props.onOpenRoute);
   // The configuration file says what the cover shows; the title of the route fills in a cover without one.
   const title = document?.title ?? resolveContentHeaderText(config, language, isDarkMode).title;
   const motion = document?.motion ?? DEFAULT_HOME_MOTION;
@@ -83,7 +85,7 @@ export function HomeContainer(props: Readonly<HomeContainerProps>) {
   const features = document?.features ?? [];
   const actions = document?.actions ?? [];
   const navigation = document?.navigation;
-  const navigationBar = navigation && <HomeNavigationBar navigation={navigation} label={labels.navigation} isDarkMode={isDarkMode} hrefOf={hrefOf} />;
+  const navigationBar = navigation && <HomeNavigationBar navigation={navigation} label={labels.navigation} isDarkMode={isDarkMode} linkOf={linkOf} />;
   return (
     <RouteContentFrame frame={props}>
       {(frameActions: ReactNode) => (
@@ -103,7 +105,7 @@ export function HomeContainer(props: Readonly<HomeContainerProps>) {
                     {document?.command && <Reveal order={4} motion={motion}><Command command={document.command} labels={labels} /></Reveal>}
                     {actions.length > 0 && (
                       <Reveal order={5} motion={motion} className={styles.actions}>
-                        {actions.map((action) => <ActionLink key={`${action.label}|${action.route ?? action.url}`} action={action} href={hrefOf(action)} isDarkMode={isDarkMode} motion={motion} testId="home-action" />)}
+                        {actions.map((action) => <ActionLink key={`${action.label}|${action.route ?? action.url}`} action={action} link={linkOf(action)} isDarkMode={isDarkMode} motion={motion} testId="home-action" />)}
                       </Reveal>
                     )}
                     {audio && (
@@ -131,7 +133,7 @@ export function HomeContainer(props: Readonly<HomeContainerProps>) {
                   </Reveal>
                 )}
               </div>
-              <HomeSections sections={document?.sections ?? []} language={language} isDarkMode={isDarkMode} motion={motion} labels={labels} hrefOf={hrefOf} />
+              <HomeSections sections={document?.sections ?? []} language={language} isDarkMode={isDarkMode} motion={motion} labels={labels} linkOf={linkOf} />
               {navigation && navigation.placement !== "top" && navigationBar}
             </section>
           </LazyMotion>

@@ -57,7 +57,7 @@ function buildConfig(siteLanguage) {
     actions: [
       { label: text.start, route: FIRST_STEPS_ROUTE_ID, style: "primary", icon: "FiBookOpen" },
       { label: text.overview, route: OVERVIEW_ROUTE_ID, style: "secondary", icon: "FiCompass" },
-      { label: text.repository, url: DEFAULT_PROJECT_LINK, style: "secondary", icon: "FiGithub", newTab: true },
+      { label: text.repository, url: DEFAULT_PROJECT_LINK, style: "secondary", icon: "FiGithub", open: "newTab" },
     ],
     video: { url: `${videoUrl}.mp4`, title: text.video, poster: `${videoUrl}.jpg`, captions: `${VIDEO_FOLDER_URL}${introductionCaptionsName(siteLanguage)}.vtt` },
     features: text.features,

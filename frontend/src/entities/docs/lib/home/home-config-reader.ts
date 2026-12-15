@@ -1,5 +1,6 @@
 import {
   HOME_ACTION_STYLES,
+  HOME_LINK_OPENS,
   HOME_MEDIA_PROVIDERS,
   HOME_MOTION_EASINGS,
   HOME_MOTION_EFFECTS,
@@ -7,6 +8,7 @@ import {
   HOME_NAVIGATION_DISPLAYS,
   HOME_NAVIGATION_PLACEMENTS,
   type HomeActionStyle,
+  type HomeLinkOpen,
   type HomeFeature,
   type HomeMediaProvider,
   type HomeMotion,
@@ -31,7 +33,7 @@ export interface ParsedHomeTarget {
 export interface ParsedHomeAction extends ParsedHomeTarget {
   label: string;
   style: HomeActionStyle;
-  newTab: boolean;
+  open: HomeLinkOpen;
   icon?: string;
   css?: string;
   darkCss?: string;
@@ -112,6 +114,20 @@ export class HomeConfigReader extends ConfigValueReader {
     return target;
   }
 
+  /**
+   * How `value` opens what it goes to. Without `open`, a web address leaves the documentation,
+   * so it opens beside it unless `newTab` says otherwise, and a page is shown in place.
+   */
+  protected open(value: ConfigRecord, target: ParsedHomeTarget, name: string): HomeLinkOpen {
+    const leaves = target.url !== undefined;
+    const inTab: HomeLinkOpen = leaves ? "sameTab" : "direct";
+    const fallback: HomeLinkOpen = this.flag(value, "newTab", leaves, `${name}.newTab`) ? "newTab" : inTab;
+    const open = this.choice(value, "open", HOME_LINK_OPENS, fallback, `${name}.open`);
+    if (open !== "direct" || !leaves) return open;
+    this.issues.push(`"${name}.open" is "direct" only for a "route": a "url" opens in "sameTab" or in "newTab"`);
+    return fallback;
+  }
+
   private action(entry: unknown, name: string): ParsedHomeAction | undefined {
     const value = this.object(entry, name);
     if (!value) return undefined;
@@ -129,8 +145,7 @@ export class HomeConfigReader extends ConfigValueReader {
       label,
       ...target,
       style: this.choice(value, "style", HOME_ACTION_STYLES, DEFAULT_ACTION_STYLE, `${name}.style`),
-      // A web address leaves the documentation, so it opens beside it unless the author says otherwise.
-      newTab: this.flag(value, "newTab", target.url !== undefined, `${name}.newTab`),
+      open: this.open(value, target, name),
       ...this.texts(value, ["icon", "css", "darkCss", "lightCss"], name),
     };
     return this.located(action, name);

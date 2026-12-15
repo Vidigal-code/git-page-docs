@@ -39,10 +39,10 @@ describe("cover of the documentation", () => {
     for (const text of [document.eyebrow, document.subtitle, document.introduction]) expect(text).toBeTruthy();
     expect(document.command).toBe("npx @gitpagedocs/cli");
     expect(document.motion.enabled).toBe(true);
-    expect(document.actions.map(({ route, url, style, newTab }) => ({ route, url, style, newTab }))).toEqual([
-      { route: 1, url: undefined, style: "primary", newTab: false },
-      { route: 2, url: undefined, style: "secondary", newTab: false },
-      { route: undefined, url: "https://github.com/Vidigal-code/git-page-docs", style: "secondary", newTab: true },
+    expect(document.actions.map(({ route, url, style, open }) => ({ route, url, style, open }))).toEqual([
+      { route: 1, url: undefined, style: "primary", open: "direct" },
+      { route: 2, url: undefined, style: "secondary", open: "direct" },
+      { route: undefined, url: "https://github.com/Vidigal-code/git-page-docs", style: "secondary", open: "newTab" },
     ]);
     for (const action of document.actions) expect(action.label && action.icon).toBeTruthy();
     expect(document.video).toEqual({ url: `${video}.mp4`, title: expect.any(String), poster: `${video}.jpg`, captions: `${VIDEO_FOLDER}introduction-${site}.vtt` });
@@ -57,10 +57,10 @@ describe("cover of the documentation", () => {
     expect(issues).toEqual([]);
     expect(sections.map((section) => section.type)).toEqual(["cards", "images"]);
     expect(cards.title && cards.text && images.title).toBeTruthy();
-    expect(cards.type === "cards" && cards.cards.map(({ route, url, newTab }) => ({ route, url, newTab }))).toEqual([
-      { route: 1, url: undefined, newTab: false },
-      { route: 2, url: undefined, newTab: false },
-      { route: 48, url: undefined, newTab: false },
+    expect(cards.type === "cards" && cards.cards.map(({ route, url, open }) => ({ route, url, open }))).toEqual([
+      { route: 1, url: undefined, open: "direct" },
+      { route: 2, url: undefined, open: "direct" },
+      { route: 48, url: undefined, open: "direct" },
     ]);
     expect(images.type === "images" && images.images).toEqual([{ url: `${VIDEO_FOLDER}introduction-${NARRATION[site]}.jpg`, alt: expect.any(String), caption: expect.any(String) }]);
   });
@@ -69,7 +69,7 @@ describe("cover of the documentation", () => {
     const { navigation, issues } = await load(site);
 
     expect(issues).toEqual([]);
-    expect(navigation).toEqual({ alignment: "right", placement: "bottom", display: "both", next: { label: expect.any(String), route: 1, style: "primary", newTab: false } });
+    expect(navigation).toEqual({ alignment: "right", placement: "bottom", display: "both", next: { label: expect.any(String), route: 1, style: "primary", open: "direct" } });
   });
 
   it("writes each language in its own words", async () => {

@@ -467,6 +467,7 @@ function LegacyPageContentArea({
         config={currentHome.config}
         isDarkMode={isDarkMode}
         langmenu={langmenu}
+        onOpenRoute={navigation.openRoute}
         fullscreenEnabled={resolveInlineFullscreen({ isUrlFullscreen, enabled: currentHome.fullscreenEnabled })}
         {...frameLabelsFor("home")}
       />

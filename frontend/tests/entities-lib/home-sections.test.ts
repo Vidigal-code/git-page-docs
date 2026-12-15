@@ -33,13 +33,13 @@ const LOADED_SECTIONS = [
   { type: "text", title: "Why", text: "Because it is simple.", darkCss: "color: white;" },
   { type: "images", title: "Screens", images: [{ url: `${FILES}/shots/one.png`, alt: "The first screen", caption: "One" }, { url: "https://cdn.example.com/two.png", alt: "The second screen" }] },
   { type: "video", title: "Tour", video: { url: `${FILES}/tour.mp4`, poster: `${FILES}/tour.jpg` } },
-  { type: "links", title: "More", links: [{ label: "Guide", route: 3, style: "primary", newTab: false }, { label: "Site", url: "https://example.com", style: "secondary", newTab: true }] },
+  { type: "links", title: "More", links: [{ label: "Guide", route: 3, style: "primary", open: "direct" }, { label: "Site", url: "https://example.com", style: "secondary", open: "newTab" }] },
   {
     type: "cards",
     cards: [
-      { title: "Start", description: "The first steps.", icon: "FiPlay", image: `${FILES}/cards/start.png`, alt: "A terminal", route: 1, newTab: false },
-      { title: "Source", url: "https://github.com/me/project", newTab: true },
-      { title: "Plain", newTab: false },
+      { title: "Start", description: "The first steps.", icon: "FiPlay", image: `${FILES}/cards/start.png`, alt: "A terminal", route: 1, open: "direct" },
+      { title: "Source", url: "https://github.com/me/project", open: "newTab" },
+      { title: "Plain", open: "direct" },
     ],
   },
 ];
@@ -157,8 +157,8 @@ describe("cover sections", () => {
 
     expect(document.sections).toEqual([
       { type: "images", images: [{ url: `${FILES}/two.png`, alt: "Two" }] },
-      { type: "links", links: [{ label: "Good", route: 2, style: "primary", newTab: false }] },
-      { type: "cards", cards: [{ title: "Outside", newTab: false }] },
+      { type: "links", links: [{ label: "Good", route: 2, style: "primary", open: "direct" }] },
+      { type: "cards", cards: [{ title: "Outside", open: "direct" }] },
     ]);
     expect(document.issues).toEqual([
       'home.json: "sections[0].images[0].alt" is required: what the image shows',
@@ -172,7 +172,7 @@ describe("cover sections", () => {
   it("refuses a card that goes somewhere that is not a web address", async () => {
     const document = await loadJson({ sections: [{ type: "cards", cards: [{ title: "Run", url: "javascript:alert(1)" }, { title: "Ok" }] }] });
 
-    expect(document.sections).toEqual([{ type: "cards", cards: [{ title: "Ok", newTab: false }] }]);
+    expect(document.sections).toEqual([{ type: "cards", cards: [{ title: "Ok", open: "direct" }] }]);
     expect(document.issues).toEqual(['home.json: "sections[0].cards[0].url" must be an http or https address']);
   });
 

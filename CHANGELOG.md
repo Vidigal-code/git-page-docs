@@ -3,6 +3,14 @@
 All notable changes to Git Page Docs are documented here. Versions follow semver and count from the
 0.0.1 baseline below.
 
+## 0.0.58 - 2026-12-14 - Cover links that open in place, in the tab or in a new tab
+
+- Cover container: `open` says how a call to action, a link of the navigation, a link of a section and a card open. `direct` shows the page in place, without loading the site again, as the previous and next buttons of the documentation do; `sameTab` loads the address in the tab; `newTab` opens a new tab.
+- Cover container: a `route` opens as `direct` and a `url` as `newTab` unless the link says otherwise. Only a `route` can be `direct`; a `url` asked to open in place is reported to the reader.
+- Cover container: a `direct` link is still a link. Its address can be copied, Ctrl, Shift or the middle button open it elsewhere, and a cover shown on its own loads the page.
+- Cover container: `newTab` is still read as a short form of `open`, and `open` is read from `.json`, `.xml`, `.config.js` and `.config.ts`.
+- Containers: the buttons that open a content on its own and in fullscreen, shown over its corner, get a strip of their own above the content on every screen and for every kind of content, so they never cover a title or a text.
+
 ## 0.0.57 - 2026-12-14 - A cover with videos of any platform, audio and its own motion
 
 - Cover container: a `video` whose address belongs to YouTube, Vimeo, TikTok, X, LinkedIn or Instagram is played by the player of that platform, told by the site of the address or named in `provider`; `provider: "iframe"` embeds the `https` player of any other platform. A file keeps the player of the browser.

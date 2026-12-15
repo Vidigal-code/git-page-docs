@@ -15,14 +15,14 @@ const SECTIONS: HomeSection[] = [
   { type: "text", title: "Why", text: "Because it is simple.\n\nAnd it is yours.", css: "color: red;", darkCss: "color: white;" },
   { type: "images", title: "Screens", images: [{ url: "https://cdn.example.com/one.png", alt: "The first screen", caption: "One" }, { url: "https://cdn.example.com/two.png", alt: "The second screen" }] },
   { type: "video", title: "Tour", video: { url: "https://cdn.example.com/tour.mp4", poster: "https://cdn.example.com/tour.jpg" } },
-  { type: "links", links: [{ label: "Guide", route: 3, style: "primary", newTab: false }, { label: "Site", url: "https://example.com", style: "secondary", newTab: true }] },
+  { type: "links", links: [{ label: "Guide", route: 3, style: "primary", open: "direct" }, { label: "Site", url: "https://example.com", style: "secondary", open: "newTab" }] },
   {
     type: "cards",
     title: "Where to go",
     cards: [
-      { title: "Start", description: "The first steps.", icon: "FiPlay", image: "https://cdn.example.com/start.png", alt: "A terminal", route: 1, newTab: false },
-      { title: "Source", image: "https://cdn.example.com/source.png", url: "https://github.com/me/project", newTab: true },
-      { title: "Plain", description: "Nothing to open.", newTab: false },
+      { title: "Start", description: "The first steps.", icon: "FiPlay", image: "https://cdn.example.com/start.png", alt: "A terminal", route: 1, open: "direct" },
+      { title: "Source", image: "https://cdn.example.com/source.png", url: "https://github.com/me/project", open: "newTab" },
+      { title: "Plain", description: "Nothing to open.", open: "direct" },
     ],
   },
 ];

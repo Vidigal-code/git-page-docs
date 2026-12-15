@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import type { HomeCard, HomeImage, HomeMotion, HomeSection, LanguageCode } from "@/entities/docs";
 import { ReactIconByTag } from "@/shared/ui/react-icon-by-tag";
 import type { HomeLabels } from "../../model/home-labels";
-import type { HomeHrefResolver } from "../../model/use-home-href";
+import type { HomeLinkResolver } from "../../model/use-home-links";
 import { ActionLink } from "./home-action-link";
 import { HomeAudioPlayer, HomeVideoPlayer } from "./home-media";
 import { Reveal } from "./home-reveal";
@@ -18,7 +18,7 @@ interface SectionContext {
   /** The motion of the section: its own, or else the one of the cover. */
   motion: HomeMotion;
   labels: HomeLabels;
-  hrefOf: HomeHrefResolver;
+  linkOf: HomeLinkResolver;
 }
 
 /** An image of the cover with its caption; `testId` tells the image of the introduction from the ones of a section. */
@@ -43,8 +43,8 @@ function Paragraphs({ text }: Readonly<{ text: string }>) {
   );
 }
 
-function Card({ card, hrefOf }: Readonly<{ card: HomeCard; hrefOf: HomeHrefResolver }>) {
-  const href = hrefOf(card);
+function Card({ card, linkOf }: Readonly<{ card: HomeCard; linkOf: HomeLinkResolver }>) {
+  const link = linkOf(card);
   const content = (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -58,8 +58,8 @@ function Card({ card, hrefOf }: Readonly<{ card: HomeCard; hrefOf: HomeHrefResol
   );
   return (
     <li className={styles.card} data-testid="home-card">
-      {href ? (
-        <a className={styles.cardLink} href={href} target={card.newTab ? "_blank" : undefined} rel={card.newTab ? "noopener noreferrer" : undefined}>
+      {link ? (
+        <a className={styles.cardLink} {...link}>
           {content}
         </a>
       ) : content}
@@ -92,14 +92,14 @@ function SectionContent({ section, context }: Readonly<{ section: HomeSection; c
       return (
         <div className={styles.links}>
           {section.links.map((link) => (
-            <ActionLink key={`${link.label}|${link.route ?? link.url}`} action={link} href={context.hrefOf(link)} isDarkMode={context.isDarkMode} motion={context.motion} testId="home-section-link" />
+            <ActionLink key={`${link.label}|${link.route ?? link.url}`} action={link} link={context.linkOf(link)} isDarkMode={context.isDarkMode} motion={context.motion} testId="home-section-link" />
           ))}
         </div>
       );
     case "cards":
       return (
         <ul className={styles.cards}>
-          {section.cards.map((card) => <Card key={`${card.title}|${card.route ?? card.url ?? ""}`} card={card} hrefOf={context.hrefOf} />)}
+          {section.cards.map((card) => <Card key={`${card.title}|${card.route ?? card.url ?? ""}`} card={card} linkOf={context.linkOf} />)}
         </ul>
       );
   }

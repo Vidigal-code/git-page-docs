@@ -23,7 +23,7 @@
       "url": "https://github.com/Vidigal-code/git-page-docs",
       "style": "secondary",
       "icon": "FiGithub",
-      "newTab": true
+      "open": "newTab"
     }
   ],
   "video": {

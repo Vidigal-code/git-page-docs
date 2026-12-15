@@ -81,10 +81,11 @@ O `path` de uma rota aponta para uma configuração: `.json`, `.xml`, `.config.j
 | `url` | Endereço que a ação abre (`http` ou `https`); usado no lugar de `route` |
 | `style` | `primary` (o padrão) ou `secondary` |
 | `icon` | Tag de um ícone React (`FiBookOpen`) |
-| `newTab` | Abre em uma nova aba; é o padrão para um `url` |
+| `open` | Como abre: `direct` mostra a página no lugar, sem carregar o site de novo, como os botões anterior e próximo da documentação (o padrão para um `route`); `sameTab` carrega o endereço na mesma aba; `newTab` abre uma nova aba (o padrão para um `url`) |
+| `newTab` | Atalho de `open`: `true` é `newTab`; `false` é `direct` para um `route` e `sameTab` para um `url`. `open` vence quando os dois são escritos |
 | `css`, `lightCss`, `darkCss` | Declarações CSS aplicadas à ação |
 
-Uma ação tem `route` ou `url`, um dos dois. Um `route` mantém o idioma, a versão e o tema que o leitor está usando.
+Uma ação tem `route` ou `url`, um dos dois. Um `route` mantém o idioma, a versão e o tema que o leitor está usando. Só um `route` abre como `direct`, porque um `url` sai da documentação. Um link `direct` continua sendo um link: o endereço pode ser copiado, e Ctrl ou o botão do meio abrem em outra aba.
 
 ## O vídeo
 
@@ -147,13 +148,13 @@ Uma capa sem vídeo pode mostrar uma imagem ao lado da introdução. `image` tem
 | `video` | `video`: um vídeo com as mesmas chaves do vídeo da capa |
 | `audio` | `audio`: um áudio com as mesmas chaves do áudio da capa |
 | `links` | `links`: até 12 links, cada um com as mesmas chaves de uma chamada para ação |
-| `cards` | `cards`: até 12 cartões, cada um com `title` (obrigatório), `description`, `icon`, `image`, `alt` e, para o cartão ser um link, `route` ou `url` com `newTab` |
+| `cards` | `cards`: até 12 cartões, cada um com `title` (obrigatório), `description`, `icon`, `image`, `alt` e, para o cartão ser um link, `route` ou `url` com `open` |
 
 A `image` de um cartão é um arquivo da pasta da configuração ou um endereço; sem `alt` ela é tratada como decoração. Uma seção sem nada certo fica de fora, e a capa diz o que teve o problema. Os outros contêineres da documentação (Markdown, diagramas, código e os demais) entram na mesma página de uma capa pelo `pages` da versão, que lista os blocos de uma página em ordem.
 
 ## Navegação
 
-`navigation` dá à capa um link para trás e um para a frente, com a aparência dos botões anterior e próximo da documentação. Cada um abre uma página (`route`) ou manda o leitor para um endereço (`url`), então uma capa pode levar para dentro da documentação, para outra capa ou para outro site. `previous` e `next` têm as mesmas chaves de uma chamada para ação (`label`, `route` ou `url`, `icon`, `newTab`, `css`, `lightCss`, `darkCss`); uma navegação tem um deles ou os dois.
+`navigation` dá à capa um link para trás e um para a frente, com a aparência dos botões anterior e próximo da documentação. Cada um abre uma página (`route`) ou manda o leitor para um endereço (`url`), então uma capa pode levar para dentro da documentação, para outra capa ou para outro site. `previous` e `next` têm as mesmas chaves de uma chamada para ação (`label`, `route` ou `url`, `open`, `icon`, `css`, `lightCss`, `darkCss`); uma navegação tem um deles ou os dois.
 
 ```json
 {
@@ -164,7 +165,7 @@ A `image` de um cartão é um arquivo da pasta da configuração ou um endereço
     "iconSize": "1.2rem",
     "lightCss": "border-top: 1px solid #e2e8f0; padding-top: 1rem;",
     "previous": { "label": "Overview", "route": 2 },
-    "next": { "label": "Community", "url": "https://example.com/community", "icon": "FiUsers", "newTab": false }
+    "next": { "label": "Community", "url": "https://example.com/community", "icon": "FiUsers", "open": "sameTab" }
   }
 }
 ```
@@ -263,7 +264,7 @@ Cada chave de texto é um elemento filho ou um atributo, cada `<action>` é uma 
 <home>
   <navigation alignment="between" placement="bottom" display="both" iconSize="1.2rem">
     <previous label="Overview" route="2"/>
-    <next label="Community" url="https://example.com/community" icon="FiUsers" newTab="false"/>
+    <next label="Community" url="https://example.com/community" icon="FiUsers" open="sameTab"/>
   </navigation>
 </home>
 ```

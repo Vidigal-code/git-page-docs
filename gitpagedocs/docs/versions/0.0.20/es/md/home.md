@@ -81,10 +81,11 @@ El `path` de una ruta apunta a una configuración: `.json`, `.xml`, `.config.js`
 | `url` | Dirección que la acción abre (`http` o `https`); se usa en lugar de `route` |
 | `style` | `primary` (por defecto) o `secondary` |
 | `icon` | Tag de un icono React (`FiBookOpen`) |
-| `newTab` | Abre en una pestaña nueva; es el valor por defecto para un `url` |
+| `open` | Cómo abre: `direct` muestra la página en el lugar, sin cargar el sitio de nuevo, como los botones anterior y siguiente de la documentación (el valor por defecto para un `route`); `sameTab` carga la dirección en la misma pestaña; `newTab` abre una pestaña nueva (el valor por defecto para un `url`) |
+| `newTab` | Atajo de `open`: `true` es `newTab`; `false` es `direct` para un `route` y `sameTab` para un `url`. `open` gana cuando se escriben los dos |
 | `css`, `lightCss`, `darkCss` | Declaraciones CSS aplicadas a la acción |
 
-Una acción tiene `route` o `url`, uno de los dos. Un `route` mantiene el idioma, la versión y el tema que el lector está usando.
+Una acción tiene `route` o `url`, uno de los dos. Un `route` mantiene el idioma, la versión y el tema que el lector está usando. Solo un `route` abre como `direct`, porque un `url` sale de la documentación. Un enlace `direct` sigue siendo un enlace: su dirección se puede copiar, y Ctrl o el botón central lo abren en otra pestaña.
 
 ## El video
 
@@ -147,13 +148,13 @@ Una portada sin video puede mostrar una imagen al lado de su introducción. `ima
 | `video` | `video`: un video con las mismas claves que el video de la portada |
 | `audio` | `audio`: un audio con las mismas claves que el audio de la portada |
 | `links` | `links`: hasta 12 enlaces, cada uno con las mismas claves que una llamada a la acción |
-| `cards` | `cards`: hasta 12 tarjetas, cada una con `title` (obligatorio), `description`, `icon`, `image`, `alt` y, para que la tarjeta sea un enlace, `route` o `url` con `newTab` |
+| `cards` | `cards`: hasta 12 tarjetas, cada una con `title` (obligatorio), `description`, `icon`, `image`, `alt` y, para que la tarjeta sea un enlace, `route` o `url` con `open` |
 
 La `image` de una tarjeta es un archivo de la carpeta de la configuración o una dirección; sin `alt` se trata como decoración. Una sección sin nada correcto queda fuera, y la portada dice qué tuvo el problema. Los otros contenedores de la documentación (Markdown, diagramas, código y los demás) se suman a una portada en la misma página con `pages` de la versión, que lista los bloques de una página en orden.
 
 ## Navegación
 
-`navigation` da a la portada un enlace hacia atrás y uno hacia adelante, con el aspecto de los botones anterior y siguiente de la documentación. Cada uno abre una página (`route`) o envía al lector a una dirección (`url`), así que una portada puede llevar dentro de la documentación, a otra portada o a otro sitio. `previous` y `next` tienen las mismas claves que una llamada a la acción (`label`, `route` o `url`, `icon`, `newTab`, `css`, `lightCss`, `darkCss`); una navegación tiene uno de ellos o los dos.
+`navigation` da a la portada un enlace hacia atrás y uno hacia adelante, con el aspecto de los botones anterior y siguiente de la documentación. Cada uno abre una página (`route`) o envía al lector a una dirección (`url`), así que una portada puede llevar dentro de la documentación, a otra portada o a otro sitio. `previous` y `next` tienen las mismas claves que una llamada a la acción (`label`, `route` o `url`, `open`, `icon`, `css`, `lightCss`, `darkCss`); una navegación tiene uno de ellos o los dos.
 
 ```json
 {
@@ -164,7 +165,7 @@ La `image` de una tarjeta es un archivo de la carpeta de la configuración o una
     "iconSize": "1.2rem",
     "lightCss": "border-top: 1px solid #e2e8f0; padding-top: 1rem;",
     "previous": { "label": "Overview", "route": 2 },
-    "next": { "label": "Community", "url": "https://example.com/community", "icon": "FiUsers", "newTab": false }
+    "next": { "label": "Community", "url": "https://example.com/community", "icon": "FiUsers", "open": "sameTab" }
   }
 }
 ```
@@ -263,7 +264,7 @@ Cada clave de texto es un elemento hijo o un atributo, cada `<action>` es una ll
 <home>
   <navigation alignment="between" placement="bottom" display="both" iconSize="1.2rem">
     <previous label="Overview" route="2"/>
-    <next label="Community" url="https://example.com/community" icon="FiUsers" newTab="false"/>
+    <next label="Community" url="https://example.com/community" icon="FiUsers" open="sameTab"/>
   </navigation>
 </home>
 ```

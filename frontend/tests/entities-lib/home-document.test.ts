@@ -40,8 +40,8 @@ describe("cover configuration", () => {
       fullHeight: true,
       sections: [],
       actions: [
-        { label: "Open", route: 1, style: "primary", newTab: false, icon: "FiBookOpen" },
-        { label: "GitHub", url: "https://github.com/me/project", style: "secondary", newTab: true },
+        { label: "Open", route: 1, style: "primary", open: "direct", icon: "FiBookOpen" },
+        { label: "GitHub", url: "https://github.com/me/project", style: "secondary", open: "newTab" },
       ],
       video: { file: "intro.mp4", title: "Introduction", poster: "intro.jpg", captions: "https://cdn.example.com/intro.vtt" },
       features: [{ title: "Fast", description: "One command.", icon: "FiZap" }, { title: "Open" }],
@@ -57,7 +57,7 @@ describe("cover configuration", () => {
     const config = parseHomeConfig({ motion: false, actions: [{ label: "Docs", url: "https://example.com", newTab: false }, { label: "First page", route: 0, newTab: true }] });
 
     expect(config.motion.enabled).toBe(false);
-    expect(config.actions.map((action) => action.newTab)).toEqual([false, true]);
+    expect(config.actions.map((action) => action.open)).toEqual(["sameTab", "newTab"]);
     expect(config.actions[1].route).toBe(0);
     expect(config.issues).toEqual([]);
   });
@@ -87,7 +87,7 @@ describe("cover configuration", () => {
 
     expect(config.title).toBeUndefined();
     expect(config.motion.enabled).toBe(true);
-    expect(config.actions).toEqual([{ label: "Style", route: 2, style: "primary", newTab: false }]);
+    expect(config.actions).toEqual([{ label: "Style", route: 2, style: "primary", open: "direct" }]);
     expect(config.video).toBeUndefined();
     expect(config.features).toEqual([{ title: "Kept" }]);
     expect(config.issues).toEqual([
@@ -141,8 +141,8 @@ describe("cover document", () => {
     fullHeight: true,
     sections: [],
     actions: [
-      { label: "Open", route: 1, style: "primary", newTab: false, icon: "FiBookOpen" },
-      { label: "GitHub", url: "https://github.com/me/project", style: "secondary", newTab: true },
+      { label: "Open", route: 1, style: "primary", open: "direct", icon: "FiBookOpen" },
+      { label: "GitHub", url: "https://github.com/me/project", style: "secondary", open: "newTab" },
     ],
     video: {
       url: `https://files.example.com/${FOLDER}/intro.mp4`,
@@ -184,7 +184,7 @@ describe("cover document", () => {
     const document = await load("home.xml", '<home motion="false"><action label="Docs" url="https://example.com" newTab="false"/></home>');
 
     expect(document.motion.enabled).toBe(false);
-    expect(document.actions).toEqual([{ label: "Docs", url: "https://example.com", style: "primary", newTab: false }]);
+    expect(document.actions).toEqual([{ label: "Docs", url: "https://example.com", style: "primary", open: "sameTab" }]);
     expect(document.issues).toEqual([]);
   });
 

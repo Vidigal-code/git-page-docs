@@ -30,6 +30,7 @@ import { useDocsShellUrl } from "./model/use-docs-shell-url";
 import { useDocsShellVersionSync } from "./model/use-docs-shell-version-sync";
 import { useDocsShellLabels } from "./model/use-docs-shell-labels";
 import { useDocsShellUrlParams } from "./model/use-docs-shell-url-params";
+import { useOpenRoute } from "./model/use-open-route";
 import { getCurrentPageBreadcrumbTrail, getUrlParamsForPathClick, getMenuDisplayNodes } from "./model/menu-tree";
 import { useDocumentThemeVars } from "@/shared/lib/use-document-theme-vars";
 import { resolveRouteGuideIconConfig } from "@/shared/lib/resolve-site-assets";
@@ -321,6 +322,8 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
     [currentLinearNavigationIndex, linearNavigationEntries, onMenuClick],
   );
 
+  const openRoute = useOpenRoute(data, language, onMenuClick);
+
   function navigateFocusDocument(destination: FocusNavigationTarget): void {
     const target = focusDocuments.getDocument(destination);
     if (target) onMenuClick(target.pathClick, target.ancestorKeys, { origin: "focus" });
@@ -561,7 +564,7 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
     onToggleMode,
   };
 
-  // Shared by the inline content blocks and the URL fullscreen overlay.
+  // Shared by the inline content blocks and the URL fullscreen overlay; only the inline ones also show a page in place.
   const navigation: BrowseNavigationProps = {
     pagination: containerPagination,
     canAccessContent: (config) => isRouteAccessible(config.authorization),
@@ -698,7 +701,7 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
           language={language}
           labels={labels}
           browse={browse}
-          navigation={navigation}
+          navigation={{ ...navigation, openRoute }}
           onFullscreenOpen={handleInlineFullscreenOpen}
           onFullscreenClose={handleInlineFullscreenClose}
           linearNavigationEntries={linearNavigationEntries}

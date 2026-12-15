@@ -70,7 +70,7 @@ export type {
 export { CODE_LANGUAGES } from "./types/code";
 export { DOWNLOAD_BUTTON_WIDTHS } from "./types/downloads";
 export { DEFAULT_HOME_MOTION, HOME_ACTION_STYLES } from "./types/home";
-export type { HomeAction, HomeActionStyle, HomeAudio, HomeCard, HomeDocument, HomeFeature, HomeImage, HomeMotion, HomeNavigation, HomeSection, HomeVideo } from "./types/home";
+export type { HomeAction, HomeActionStyle, HomeAudio, HomeCard, HomeDocument, HomeFeature, HomeImage, HomeLinkOpen, HomeMotion, HomeNavigation, HomeSection, HomeVideo } from "./types/home";
 export type { DownloadButton, DownloadButtonWidth, DownloadItem, DownloadsDocument } from "./types/downloads";
 export type { CodeDebugStep, CodeDocument, CodeLanguage, CodePlayback, CodeVariable } from "./types/code";
 export type { MarkdownMarker, MarkdownMarkerText, MarkdownMarkerStyle, MarkdownMarkersConfig, MarkdownMarkersOptions } from "./types/markdown-markers";

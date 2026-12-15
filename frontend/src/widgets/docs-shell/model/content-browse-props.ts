@@ -16,6 +16,7 @@ import type { ResolvedRouteGuideIconConfig } from "@/shared/lib/resolve-site-ass
 import type { AudioRouteControlsConfig } from "../ui/content-type-containers/audio-route-controls";
 import type { DocsShellLabels } from "./use-docs-shell-labels";
 import type { ContainerPaginationState } from "./use-container-pagination";
+import type { OpenRoute } from "./use-home-links";
 
 /** Setter of a browse-all index (a React state setter). */
 export type BrowseIndexSetter = Dispatch<SetStateAction<number>>;
@@ -55,6 +56,8 @@ export interface BrowseNavigationProps {
   routeGuideEnabled: boolean;
   breadcrumbTrail: BreadcrumbItem[];
   onMenuClick: (pathClick: string, ancestorKeys: string[]) => void;
+  /** Shows a page of the documentation in place, by the id of its route; false when there is no such page. Absent where a content stands on its own. */
+  openRoute?: OpenRoute;
   homePathClick: string | undefined;
   homeAncestorKeys: string[];
   routeGuideIconConfig: ResolvedRouteGuideIconConfig;

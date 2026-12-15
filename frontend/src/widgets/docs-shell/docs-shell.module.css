@@ -2090,11 +2090,18 @@ dialog.versionLinksCard {
   outline-width: 2px;
 }
 
-/* Narrow screens: the corner actions get a row of their own, so they never cover the title of the card. */
-@media (max-width: 480px) {
-  .contentContainerWithButton:has(> :is(.fullscreenButtonInside, .standaloneLinkInside)) > .card {
-    padding-top: calc(16px + var(--document-action-size, 36px));
-  }
+/*
+ * The actions a container shows over its corner get a strip of their own above
+ * the content, on every screen and for every kind of content, so they never
+ * cover a title or a text however long it is.
+ */
+.contentContainerWithButton:has(> :is(.fullscreenButtonInside, .standaloneLinkInside)) {
+  --container-actions-gap: 8px;
+  padding-top: calc(var(--document-action-size, 36px) + var(--container-actions-gap));
+}
+
+.contentContainerWithButton > :is(.fullscreenButtonInside, .standaloneLinkInside) {
+  top: 0;
 }
 
 /* The playlist is short: on a narrow screen it stays in the middle, and at the top only when it is taller than the screen. */

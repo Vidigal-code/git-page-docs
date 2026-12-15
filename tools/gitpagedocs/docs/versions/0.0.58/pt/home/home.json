@@ -1,0 +1,104 @@
+{
+  "eyebrow": "Documentação no seu repositório",
+  "title": "GitPageDocs",
+  "subtitle": "Transforme os arquivos de um repositório em um site de documentação.",
+  "introduction": "Escreva suas páginas em Markdown, HTML, vídeo, áudio, PDF, diagramas e código, guarde tudo no seu repositório e publique com o GitHub Pages. Um comando cria o site, com versões, idiomas, temas e busca em todo o conteúdo.",
+  "command": "npx @gitpagedocs/cli",
+  "motion": true,
+  "actions": [
+    {
+      "label": "Abrir a documentação",
+      "route": 1,
+      "style": "primary",
+      "icon": "FiBookOpen"
+    },
+    {
+      "label": "Visão geral do projeto",
+      "route": 2,
+      "style": "secondary",
+      "icon": "FiCompass"
+    },
+    {
+      "label": "Ver no GitHub",
+      "url": "https://github.com/Vidigal-code/git-page-docs",
+      "style": "secondary",
+      "icon": "FiGithub",
+      "open": "newTab"
+    }
+  ],
+  "video": {
+    "url": "https://vidigal-code.github.io/git-page-docs/videos/introduction-pt.mp4",
+    "title": "Introdução ao GitPageDocs",
+    "poster": "https://vidigal-code.github.io/git-page-docs/videos/introduction-pt.jpg",
+    "captions": "https://vidigal-code.github.io/git-page-docs/videos/introduction-pt.vtt"
+  },
+  "features": [
+    {
+      "title": "Um comando",
+      "description": "A linha de comando cria a pasta, a configuração e as primeiras páginas.",
+      "icon": "FiTerminal"
+    },
+    {
+      "title": "Todo tipo de conteúdo",
+      "description": "Markdown, HTML, vídeo, áudio, PDF, diagramas, código e arquivos para baixar.",
+      "icon": "FiLayers"
+    },
+    {
+      "title": "Versões e idiomas",
+      "description": "Cada versão guarda as suas páginas, em todos os idiomas do site.",
+      "icon": "FiGlobe"
+    },
+    {
+      "title": "Temas",
+      "description": "Layouts com modo claro e escuro, escolhidos pelo leitor.",
+      "icon": "FiDroplet"
+    }
+  ],
+  "sections": [
+    {
+      "type": "cards",
+      "title": "Por onde começar",
+      "text": "Três páginas levam do primeiro comando a uma capa sua.",
+      "cards": [
+        {
+          "title": "Primeiros passos",
+          "description": "Instale a linha de comando e crie o site.",
+          "icon": "FiPlay",
+          "route": 1
+        },
+        {
+          "title": "Visão geral",
+          "description": "O que o projeto faz e como as partes se encaixam.",
+          "icon": "FiCompass",
+          "route": 2
+        },
+        {
+          "title": "A sua capa",
+          "description": "Todas as chaves desta página: textos, mídia, layout e seções.",
+          "icon": "FiLayout",
+          "route": 48
+        }
+      ]
+    },
+    {
+      "type": "images",
+      "title": "Como fica",
+      "images": [
+        {
+          "url": "https://vidigal-code.github.io/git-page-docs/videos/introduction-pt.jpg",
+          "alt": "O site de documentação aberto em um navegador",
+          "caption": "A página de primeiros passos, como o leitor a vê."
+        }
+      ]
+    }
+  ],
+  "navigation": {
+    "alignment": "right",
+    "placement": "bottom",
+    "display": "both",
+    "next": {
+      "label": "Primeiros passos",
+      "route": 1
+    }
+  }
+}

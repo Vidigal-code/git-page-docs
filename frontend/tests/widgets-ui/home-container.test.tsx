@@ -23,8 +23,8 @@ const DOCUMENT: HomeDocument = {
   css: "color: red;",
   darkCss: "color: white;",
   actions: [
-    { label: "Open", route: 7, style: "primary", newTab: false, icon: "FiBookOpen" },
-    { label: "GitHub", url: "https://github.com/me/project", style: "secondary", newTab: true, lightCss: "color: black;" },
+    { label: "Open", route: 7, style: "primary", open: "direct", icon: "FiBookOpen" },
+    { label: "GitHub", url: "https://github.com/me/project", style: "secondary", open: "newTab", lightCss: "color: black;" },
   ],
   video: { url: "https://cdn.example.com/intro.mp4", title: "Introduction", poster: "https://cdn.example.com/intro.jpg", captions: "https://cdn.example.com/intro.vtt" },
   features: [{ title: "Fast", description: "One command.", icon: "FiZap" }, { title: "Open" }],

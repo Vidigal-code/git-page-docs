@@ -2,6 +2,13 @@
 export const HOME_ACTION_STYLES = ["primary", "secondary"] as const;
 export type HomeActionStyle = (typeof HOME_ACTION_STYLES)[number];
 
+/**
+ * How a link of a cover opens. `direct` shows a page of the documentation in place, as its
+ * previous and next buttons do; `sameTab` loads the address in the tab; `newTab` opens another tab.
+ */
+export const HOME_LINK_OPENS = ["direct", "sameTab", "newTab"] as const;
+export type HomeLinkOpen = (typeof HOME_LINK_OPENS)[number];
+
 /** A call to action of a cover: it opens a page of the documentation or a web address. */
 export interface HomeAction {
   label: string;
@@ -10,7 +17,7 @@ export interface HomeAction {
   /** Web address the action opens, when it is not a page of the documentation. */
   url?: string;
   style: HomeActionStyle;
-  newTab: boolean;
+  open: HomeLinkOpen;
   /** Tag of a React icon (`FiBookOpen`); absent for an action without one. */
   icon?: string;
   /** CSS declarations applied to the action, in both modes. */
@@ -120,7 +127,7 @@ export interface HomeCard {
   route?: number;
   /** Web address the card opens, when it is not a page of the documentation. */
   url?: string;
-  newTab: boolean;
+  open: HomeLinkOpen;
 }
 
 /** What a section of a cover holds. */

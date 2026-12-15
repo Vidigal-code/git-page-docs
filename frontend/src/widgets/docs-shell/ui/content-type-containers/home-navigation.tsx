@@ -5,7 +5,7 @@ import { FiChevronLeft } from "@react-icons/all-files/fi/FiChevronLeft";
 import type { HomeAction, HomeNavigation } from "@/entities/docs";
 import { FiChevronRight } from "@/shared/ui/fallback-icons";
 import { ReactIconByTag } from "@/shared/ui/react-icon-by-tag";
-import type { HomeHrefResolver } from "../../model/use-home-href";
+import type { HomeLinkProps, HomeLinkResolver } from "../../model/use-home-links";
 import shellStyles from "../../docs-shell.module.css";
 import { parseCssToStyle } from "./parse-css-to-style";
 import styles from "./home-navigation.module.css";
@@ -22,13 +22,13 @@ interface NavigationLinkProps {
   direction: Direction;
   action: HomeAction;
   navigation: HomeNavigation;
-  /** Address of the link, already resolved for a page of the documentation. */
-  href: string | undefined;
+  /** Where the link goes and how it opens; absent for a link that goes nowhere. */
+  link: HomeLinkProps | undefined;
   isDarkMode: boolean;
 }
 
 /** One link of the navigation, with the look of the previous and next buttons of the documentation. */
-function NavigationLink({ direction, action, navigation, href, isDarkMode }: Readonly<NavigationLinkProps>) {
+function NavigationLink({ direction, action, navigation, link, isDarkMode }: Readonly<NavigationLinkProps>) {
   const { display, iconSize } = navigation;
   const iconOnly = display === "icon";
   const modeCss = isDarkMode ? action.darkCss : action.lightCss;
@@ -37,9 +37,7 @@ function NavigationLink({ direction, action, navigation, href, isDarkMode }: Rea
     <a
       className={className}
       style={parseCssToStyle(modeCss ?? action.css)}
-      href={href}
-      target={action.newTab ? "_blank" : undefined}
-      rel={action.newTab ? "noopener noreferrer" : undefined}
+      {...link}
       // An icon says where it goes through its name; a text already says it.
       aria-label={iconOnly ? action.label : undefined}
       title={action.label}
@@ -61,11 +59,11 @@ interface HomeNavigationBarProps {
   /** Name of the navigation for assistive technology. */
   label: string;
   isDarkMode: boolean;
-  hrefOf: HomeHrefResolver;
+  linkOf: HomeLinkResolver;
 }
 
 /** The navigation of a cover: a link back and a link forward, wherever the configuration sends each. */
-export function HomeNavigationBar({ navigation, label, isDarkMode, hrefOf }: Readonly<HomeNavigationBarProps>) {
+export function HomeNavigationBar({ navigation, label, isDarkMode, linkOf }: Readonly<HomeNavigationBarProps>) {
   const modeCss = isDarkMode ? navigation.darkCss : navigation.lightCss;
   const links = (["previous", "next"] as const).flatMap((direction) => {
     const action = navigation[direction];
@@ -74,7 +72,7 @@ export function HomeNavigationBar({ navigation, label, isDarkMode, hrefOf }: Rea
   return (
     <nav className={styles.navigation} style={parseCssToStyle(modeCss ?? navigation.css)} data-alignment={navigation.alignment} aria-label={label} data-testid="home-navigation">
       {links.map(({ direction, action }) => (
-        <NavigationLink key={direction} direction={direction} action={action} navigation={navigation} href={hrefOf(action)} isDarkMode={isDarkMode} />
+        <NavigationLink key={direction} direction={direction} action={action} navigation={navigation} link={linkOf(action)} isDarkMode={isDarkMode} />
       ))}
     </nav>
   );

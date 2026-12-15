@@ -1,4 +1,4 @@
-import { HOME_SECTION_TYPES, type HomeMotion, type HomeSectionHeading, type HomeSectionType } from "../../model/types/home";
+import { HOME_SECTION_TYPES, type HomeLinkOpen, type HomeMotion, type HomeSectionHeading, type HomeSectionType } from "../../model/types/home";
 import type { ConfigRecord } from "../config/config-value-reader";
 import { HomeConfigReader, type ParsedHomeAction, type ParsedHomeAudio, type ParsedHomeImage, type ParsedHomeTarget, type ParsedHomeVideo } from "./home-config-reader";
 
@@ -14,7 +14,7 @@ export interface ParsedHomeCard extends ParsedHomeTarget {
   icon?: string;
   image?: string;
   alt?: string;
-  newTab: boolean;
+  open: HomeLinkOpen;
 }
 
 /** A section as its configuration names it. */
@@ -51,7 +51,7 @@ export class HomeSectionReader extends HomeConfigReader {
       title,
       ...this.texts(value, ["description", "icon", "image", "alt"], name),
       ...target,
-      newTab: this.flag(value, "newTab", target.url !== undefined, `${name}.newTab`),
+      open: this.open(value, target, name),
     };
     return this.located(card, name);
   }

@@ -2,7 +2,7 @@ import type { XmlElement } from "@gitpagedocs/tools/config-format";
 import { booleanOf, child, childrenOf, numberOf, textsOf, valueOf, withDefined } from "../config/xml-values";
 
 const ROOT_TEXT_KEYS = ["eyebrow", "title", "subtitle", "introduction", "command", "css", "darkCss", "lightCss", "align", "mediaPosition"] as const;
-const ACTION_TEXT_KEYS = ["label", "url", "style", "icon", "css", "darkCss", "lightCss"] as const;
+const ACTION_TEXT_KEYS = ["label", "url", "open", "style", "icon", "css", "darkCss", "lightCss"] as const;
 const VIDEO_TEXT_KEYS = ["file", "url", "provider", "title", "poster", "captions"] as const;
 const AUDIO_TEXT_KEYS = ["file", "url", "provider", "title"] as const;
 const MOTION_TEXT_KEYS = ["effect", "ease"] as const;
@@ -12,7 +12,7 @@ const IMAGE_TEXT_KEYS = ["file", "url", "alt", "caption"] as const;
 const FEATURE_TEXT_KEYS = ["title", "description", "icon"] as const;
 const SECTION_TEXT_KEYS = ["type", "title", "text", "css", "darkCss", "lightCss"] as const;
 const NAVIGATION_TEXT_KEYS = ["alignment", "placement", "display", "iconSize", "css", "darkCss", "lightCss"] as const;
-const CARD_TEXT_KEYS = ["title", "description", "icon", "image", "alt", "url"] as const;
+const CARD_TEXT_KEYS = ["title", "description", "icon", "image", "alt", "url", "open"] as const;
 
 type XmlRecord = Record<string, unknown>;
 

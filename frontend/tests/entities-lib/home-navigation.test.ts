@@ -30,8 +30,8 @@ describe("cover navigation", () => {
       alignment: "right",
       placement: "bottom",
       display: "icon",
-      previous: { label: "Overview", route: 2, style: "primary", newTab: false },
-      next: { label: "Community", url: "https://example.com/community", style: "primary", newTab: true, icon: "FiUsers", lightCss: "color: black;" },
+      previous: { label: "Overview", route: 2, style: "primary", open: "direct" },
+      next: { label: "Community", url: "https://example.com/community", style: "primary", open: "newTab", icon: "FiUsers", lightCss: "color: black;" },
     });
     expect(issues).toEqual([]);
   });
@@ -48,7 +48,7 @@ describe("cover navigation", () => {
       iconSize: "1.4rem",
       css: "gap: 2rem;",
       darkCss: "color: white;",
-      next: { label: "Start", route: 1, style: "primary", newTab: true },
+      next: { label: "Start", route: 1, style: "primary", open: "newTab" },
     });
     expect(issues).toEqual([]);
   });
@@ -81,8 +81,8 @@ describe("cover navigation", () => {
       alignment: "between",
       placement: "top",
       display: "text",
-      previous: { label: "Overview", route: 2, style: "primary", newTab: false },
-      next: { label: "Community", url: "https://example.com/community", style: "primary", newTab: true, icon: "FiUsers" },
+      previous: { label: "Overview", route: 2, style: "primary", open: "direct" },
+      next: { label: "Community", url: "https://example.com/community", style: "primary", open: "newTab", icon: "FiUsers" },
     };
     const json = await loadJson({ navigation: { alignment: "between", placement: "top", display: "text", previous: PREVIOUS, next: { label: "Community", url: "https://example.com/community", icon: "FiUsers" } } });
     const xml = await load(

@@ -16,6 +16,12 @@ async function openCover(page: Page, id: number, query = "", language = "en"): P
   return cover;
 }
 
+type MarkedWindow = Window & { coverMark?: boolean };
+
+/** Marks the document a cover is in: the mark is still there after a page is shown in place, and gone once the site is loaded again. */
+const markDocument = (page: Page) => page.evaluate(() => { (window as MarkedWindow).coverMark = true; });
+const isSameDocument = (page: Page) => page.evaluate(() => (window as MarkedWindow).coverMark === true);
+
 const overflowOf = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
 test("the cover introduces the documentation and leads into it", async ({ page }) => {
@@ -44,14 +50,16 @@ test("the cover speaks the language of the reader", async ({ page }) => {
   await expect(cover.getByTestId("home-video")).toHaveAttribute("src", /\/videos\/introduction-pt\.mp4$/);
 });
 
-test("the first action of the cover opens the documentation in the same language", async ({ page }) => {
+test("the first action of the cover shows the documentation in place, in the same language", async ({ page }) => {
   const cover = await openCover(page, COVER_ID, "", "pt");
 
+  await markDocument(page);
   await cover.getByTestId("home-action").first().click();
 
   await expect(page).toHaveURL(/[?&]id=1(&|$)/);
   await expect(page).toHaveURL(/[?&]menu=pt(&|$)/);
   await expect(page.getByTestId("home-container")).toHaveCount(0);
+  expect(await isSameDocument(page)).toBe(true);
   await expect(page.getByRole("main").getByRole("heading", { level: 1 }).first()).toBeVisible({ timeout: READY_TIMEOUT_MS });
 });
 
@@ -110,6 +118,19 @@ test("the cover opens on its own, with nothing of the documentation around it", 
   await expect.poll(() => overflowOf(page)).toBeLessThanOrEqual(PIXEL);
 });
 
+test("an action of a cover opened on its own loads the documentation around the page", async ({ page }) => {
+  const cover = await openCover(page, COVER_ID, "&only=home");
+
+  await markDocument(page);
+  await cover.getByTestId("home-action").first().click();
+
+  await expect(page).toHaveURL(/[?&]id=1(&|$)/);
+  await expect(page).not.toHaveURL(/[?&]only=/);
+  await expect(page.getByTestId("standalone-view")).toHaveCount(0);
+  await expect(page.getByRole("main").getByRole("heading", { level: 1 }).first()).toBeVisible({ timeout: READY_TIMEOUT_MS });
+  expect(await isSameDocument(page)).toBe(false);
+});
+
 test("the sections come under the first screen, in the order the configuration writes them", async ({ page }) => {
   await page.setViewportSize(WIDE);
   const cover = await openCover(page, COVER_ID);
@@ -136,11 +157,13 @@ test("a section enters when it reaches the screen and its cards open pages of th
   await expect(cards).toHaveCount(3);
   await expect(cards.locator("h3")).toHaveText(["Primeiros passos", "Visão geral", "A sua capa"]);
 
+  await markDocument(page);
   await cards.last().getByRole("link").click();
 
   await expect(page).toHaveURL(/[?&]id=48(&|$)/);
   await expect(page).toHaveURL(/[?&]menu=pt(&|$)/);
   await expect(page.getByTestId("home-container")).toHaveCount(0);
+  expect(await isSameDocument(page)).toBe(true);
 });
 
 test("the picture of a section says what it shows and stays inside the cover on a narrow screen", async ({ page }) => {
@@ -176,11 +199,13 @@ test("the navigation of the cover leads forward, with the look of the buttons of
   expect(bar!.x + bar!.width - (link!.x + link!.width)).toBeLessThanOrEqual(PIXEL);
   expect(link!.height).toBeGreaterThanOrEqual(44 - PIXEL);
 
+  await markDocument(page);
   await next.click();
 
   await expect(page).toHaveURL(/[?&]id=1(&|$)/);
   await expect(page).toHaveURL(/[?&]menu=pt(&|$)/);
   await expect(page.getByTestId("home-container")).toHaveCount(0);
+  expect(await isSameDocument(page)).toBe(true);
 });
 
 test("the navigation stays inside the cover on a narrow screen", async ({ page }) => {
