@@ -1,3 +1,5 @@
+# Generators write LF and the repository stores LF: check out LF on every platform.
+* text=auto eol=lf
 *.pdf binary
 *.mp4 binary
 *.jpg binary
