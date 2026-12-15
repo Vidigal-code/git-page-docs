@@ -8,6 +8,9 @@ import { DOC_VERSIONS } from "../../../cli/contracts/doc-versions.mjs";
 const REPO = process.cwd();
 const CLI = path.resolve(REPO, "cli/index.mjs");
 const CLEANUP_TIMEOUT_MS = 30_000;
+// Each run writes the whole documentation tree; on a slow disk, beside the rest of the
+// suite, one test took close to five minutes: ten leaves margin.
+const CLI_RUN_TIMEOUT_MS = 600_000;
 
 /**
  * Give a temp project a node_modules junction to the repo's, replicating an
@@ -115,4 +118,4 @@ describe("E2E: CLI bin in a temp project", () => {
     const second = runCli(["docs"], dir);
     expect(second.stdout).toContain("already up to date");
   });
-}, 120_000);
+}, CLI_RUN_TIMEOUT_MS);

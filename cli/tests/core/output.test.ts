@@ -66,7 +66,8 @@ const { SUPPORTED_LANGUAGES } = languages as { SUPPORTED_LANGUAGES: readonly str
 
 const BADGES: Record<string, string> = { en: "> Version: ", pt: "> Versão: ", es: "> Versión: " };
 const PACKAGE_ROOT = path.resolve(__dirname, "../..");
-const DOC_GENERATION_TIMEOUT_MS = 120_000;
+// A full run on a slow disk took close to five minutes for one generation: ten leaves margin.
+const DOC_GENERATION_TIMEOUT_MS = 600_000;
 
 function buildLatestVersionArtifacts(): Artifacts {
   const artifacts = buildConfigArtifacts();
