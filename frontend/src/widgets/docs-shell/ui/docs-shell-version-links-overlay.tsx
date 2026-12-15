@@ -46,7 +46,9 @@ export function DocsShellVersionLinksOverlay({
   }
 
   return (
-    <dialog ref={dialogRef} className={styles.overlay} aria-labelledby={titleId} onCancel={onClose}>
+    // Escape asks the page to close the dialog; the dialog does not close on its own. Closed by
+    // the browser while the page still holds it open, it would not open again.
+    <dialog ref={dialogRef} className={styles.overlay} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); onClose(); }}>
       <button type="button" className={styles.backdrop} onClick={onClose} aria-hidden tabIndex={-1} />
       <div className={styles.card}>
         <header className={styles.header}>

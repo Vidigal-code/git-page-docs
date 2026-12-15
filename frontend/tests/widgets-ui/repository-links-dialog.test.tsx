@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { DocsShellVersionLinksOverlay } from "@/widgets/docs-shell/ui/docs-shell-version-links-overlay";
 
 beforeAll(() => {
@@ -57,4 +57,22 @@ it("groups named destinations by category without replacing their names", () => 
     .toEqual(["Principal", "Desenvolvimento"]);
   expect(within(screen.getByRole("region", { name: "Releases" })).getByRole("link", { name: "Versão 0.0.16" })).toBeDefined();
   expect(within(screen.getByRole("region", { name: "Commits" })).getByRole("link", { name: "Correção da documentação" })).toBeDefined();
+});
+
+it("asks the page to close it on Escape instead of closing on its own", () => {
+  const onClose = vi.fn();
+  render(<DocsShellVersionLinksOverlay
+    isOpen
+    versionLinksLabel="Links do repositório"
+    menuCloseLabel="Fechar"
+    options={[{ id: "branch", label: "Branch", url: "https://example.com/tree/main" }]}
+    onClose={onClose}
+  />);
+  const dialog = screen.getByRole("dialog", { name: "Links do repositório" });
+
+  // The browser closes the dialog after a cancel event that nothing prevented.
+  const browserMayClose = fireEvent(dialog, new Event("cancel", { cancelable: true }));
+
+  expect(onClose).toHaveBeenCalledTimes(1);
+  expect(browserMayClose).toBe(false);
 });
