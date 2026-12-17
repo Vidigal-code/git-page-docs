@@ -36,6 +36,7 @@ All notable changes to Git Page Docs are documented here. Versions follow semver
 - Mermaid container: the question mark of a node opens a dialog in the middle of the window, over a darker page, on any screen. It was a panel at the side.
 - Security: the inline HTML pages of a visited repository run isolated from the site that shows them, so they cannot read its storage, a key being typed or the session of the reader. Pages of the site itself keep working as before; a visited page that uses `localStorage` no longer can.
 - AI chat: a reply that stops arriving for two minutes ends with an error instead of waiting forever.
+- Official site: the text of "Search" and "Try again", in the page of a repository without documentation, is readable on every theme. On Carbon it was white over white.
 - Official site: "Try again", and searching the same repository again, look at the repository again instead of loading forever.
 
 ## 0.0.58 - 2026-12-14 - Cover links that open in place, in the tab or in a new tab

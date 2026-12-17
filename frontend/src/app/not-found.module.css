@@ -43,7 +43,7 @@
   border-radius: 10px;
   border: 1px solid var(--card-border);
   background: var(--primary);
-  color: var(--text);
+  color: var(--primary-foreground);
   font-weight: 600;
   cursor: pointer;
 }
@@ -53,7 +53,7 @@
   border-radius: 10px;
   border: 1px solid var(--card-border);
   background: var(--primary);
-  color: var(--text);
+  color: var(--primary-foreground);
   font-weight: 600;
   cursor: pointer;
   width: 100%;
