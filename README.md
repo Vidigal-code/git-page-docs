@@ -63,7 +63,7 @@ git-page-docs/
 
 API keys are never saved on the computer, neither by the site nor by the CLI or the MCP server:
 
-- **Site (`/ai` console and chat drawer)** — a **local password** derives (PBKDF2-HMAC-SHA-256) an AES-256-GCM key; keys stay encrypted in the tab's `sessionStorage`, are decrypted only for each request and are erased when the tab or the browser closes. The chat drawer also **locks itself after `site.aiChatAutoLockSeconds`** idle seconds (default 30) and asks for the password again — see [AI chat drawer (auto-lock)](#ai-chat-drawer-auto-lock).
+- **Site (`/ai` console and chat drawer)** — a **local password** derives (PBKDF2-HMAC-SHA-256) an AES-256-GCM key; keys stay encrypted in the memory of the page and are decrypted only for each request. **`site.aiChatAutoLockSeconds`** idle seconds (default 10) erase the key, the password and the conversation; with `site.aiChatEraseOnLock: false` the encrypted key stays in the tab and the chat drawer only asks for the password again. With `site.aiChatServer` no key reaches the browser — see [AI chat drawer (auto-lock)](#ai-chat-drawer-auto-lock).
 - **CLI (`gitpagedocs ai` / `gitpagedocs chat`)** — the key is **never written to disk**. It comes from the provider's environment variable or from a **masked prompt**, is kept sealed in memory (AES-256-GCM under a random one-time key) for that run only and is destroyed when the command ends. `.gitpagedocsconfig` stores settings only — see [Manual config](#manual-config-gitpagedocsconfig).
 - **MCP** — keys are read from the server process environment when a provider call is built; they are never stored, and any key echoed by a provider is removed from the error returned to the client.
 - **Transport** — every provider receives the key in a request header (Google Gemini through `x-goog-api-key`), never in the URL.
@@ -179,7 +179,7 @@ docker run -p 3000:80 gitpagedocshome
 - `gitpagedocs/config.json` (or `config.js` / `config.ts`) is generated with official layout source enabled.
 - Layouts/templates are loaded from the official repository URLs (the documented `gitpagelayouts/` home):
   - `https://github.com/Vidigal-code/git-page-docs/tree/main/gitpagelayouts`
-  - Repositories generated with `--layoutconfig` keep their own local layouts folder and it is still resolved first.
+  - A repository with its own `gitpagelayouts/`, or with another folder named in `gitpagedocsconfig`, shows its layouts instead.
 - Every official layout is documented (palette, typography, usage) in [`gitpagelayouts/README.md`](gitpagelayouts/README.md).
 - Best option if you want to focus only on writing docs.
 
@@ -313,8 +313,10 @@ Main layout source keys in `gitpagedocs/config.json` (or `config.js` / `config.t
 
 Behavior:
 
-- If `layoutsConfigPathOfficial=true`, runtime prefers official layout/template sources.
-- If `layoutsConfigPathOfficial=false`, runtime prefers your repository layout/template sources (`gitpagelayouts/**` or your custom paths).
+- The layouts of the project come first: the folder named in `gitpagedocsconfig`, or else `gitpagelayouts/`.
+- If `layoutsConfigPathOfficial=true`, a project without layouts of its own shows the official ones (or the ones at `layoutsConfigPathOfficialUrl`).
+- If `layoutsConfigPathOfficial=false`, `layoutsConfigPath` is read before `gitpagelayouts/`, and a project without any of them is reported as having its layouts missing.
+- When a file of the project's layouts is missing or broken, none of them is rendered: the official layouts are shown and a message names the file.
 
 ## Compact config format
 
@@ -855,26 +857,35 @@ This is a client-side viewing gate. Public repository files and static assets re
 
 ## AI chat drawer (auto-lock)
 
-The in-docs chat drawer keeps the provider key in an encrypted vault scoped to the browser tab
-(`sessionStorage`, erased when the tab closes) and unlocks it with the local password. Two `site` keys in `gitpagedocs/config.json` control it:
+The in-docs chat drawer keeps the provider key in an encrypted vault, unlocked with the local password, or leaves
+the key on a server of yours. These `site` keys in `gitpagedocs/config.json` control it:
 
 | Key | Default | Description |
 | --- | --- | --- |
 | `aiChatEnabled` | `true` (anything but `false`) | Shows the AI chat button in the sidebar and mounts the drawer |
-| `aiChatAutoLockSeconds` | `30` | Idle seconds before the drawer locks itself (`60`, `100`, …; `0` disables; a non-numeric or negative value falls back to `30`) |
+| `aiChatAutoLockSeconds` | `10` | Idle seconds before the drawer locks itself (`60`, `100`, …; `0` disables; a non-numeric or negative value falls back to `10`) |
+| `aiChatEraseOnLock` | `true` (anything but `false`) | Locking erases the conversation, the attachments, the key, the password and the chosen provider. The vault then lives only in the memory of the page, so a reload erases it too |
+| `aiChatServer` | not set | Server of yours that answers the chat, so that no provider key reaches the browser — see [A server of your own with JWT](#a-server-of-your-own-with-jwt) |
 
 Behavior:
 
 - Any pointer, key, wheel or touch event inside the drawer counts as activity. Ten seconds before
-  the limit (at 20 s idle with the default) a **centered modal** shows a countdown in the selected
-  language — pt *Salvar* / *Cancelar*, en *OK* / *Cancel*, es *Guardar* / *Cancelar*. *Cancel*
-  keeps the session; the confirm button or the countdown reaching zero **locks the drawer**.
-- Locking drops the in-memory password: the keys stay encrypted in the vault and the password
-  gate is shown again. The timer pauses while a reply is streaming.
+  the limit, or halfway through a limit under twenty seconds, a **centered modal** shows a countdown
+  in the selected language. One button keeps the session; the other, or the countdown reaching zero,
+  **locks the drawer**.
+- Locking erases everything the chat keeps and says so. The time runs with the drawer closed too, only
+  while there is a key or a conversation to erase, and stops while a reply is streaming. The `/ai`
+  console follows the same rule.
+- With `aiChatEraseOnLock: false`, locking only drops the in-memory password: the keys stay encrypted
+  in the tab's `sessionStorage` until it closes, and the password gate is shown again. The `/ai` console does not lock then.
+- No site can erase the Network tab of the developer tools, the browser history or what the provider
+  already received.
+- Answers are cleaned before they are shown: scripts, forms, frames and images are removed.
 - The modal traps focus (Tab / Shift+Tab / Escape = cancel), hides everything behind it, follows
   the active theme (light or dark) and is responsive down to phone widths. Its strings come from
   `langmenu`: `aiChatAutoLockTitle`, `aiChatAutoLockDesc` (with `{seconds}`),
-  `aiChatAutoLockConfirmBtn`, `aiChatAutoLockCancelBtn`.
+  `aiChatAutoLockConfirmBtn`, `aiChatAutoLockCancelBtn`, and the `aiChatAutoErase*` ones when
+  locking erases.
 - The provider/model picker is generated from the shared catalog (`gitpagedocs models <id>`). A
   stored model missing from that catalog is replaced by the provider default; the catalog does not verify live provider availability. Every
   option reads `Provider · Model` (`OpenAI · GPT-4o mini`, `Anthropic Claude · Sonnet 4.6`,
@@ -893,6 +904,105 @@ Behavior:
 - Transient provider errors (HTTP 408/425/429/500/502/503/504) are retried up to 3 times with
   backoff; a final failure is shown as a plain sentence ending with *Try again!*
   (`langmenu.aiChatRetryHint`), never as a bracketed status code.
+
+### A server of your own with JWT
+
+With `site.aiChatServer`, the chat talks to your server instead of the AI provider. The provider key stays on the server, nobody is asked for a key, and the reader is recognized by the login of your site.
+
+```json
+{
+  "site": {
+    "aiChatServer": {
+      "url": "https://ai.example.com/v1",
+      "loginUrl": "https://login.example.com"
+    }
+  }
+}
+```
+
+| Key | What it does |
+| --- | --- |
+| `url` | Base address of the server; the chat posts to `<url>/chat/completions`. It must be `https`, or `http` on `localhost` |
+| `model` | Model name sent to the server (default `default`); the server may ignore it |
+| `loginUrl` | Page where the reader signs in, shown when the server answers 401 |
+| `tokenEndpoint` | Address that answers `{ "token": "<JWT>" }` for the session cookie. The token is read for each question, sent as `Authorization: Bearer` and never stored |
+| `tokenStorageKey` | Key of `sessionStorage` or `localStorage` where your login keeps the JWT. Any script of the page can read it: use it only when a cookie is not possible |
+
+With only `url`, the JWT travels in a cookie your server created as `HttpOnly; Secure; SameSite=Lax`. No script can read it, so this is the recommended way. The cookie needs the site and the server under the same domain, such as `docs.example.com` and `ai.example.com`. When another address creates it, such as `login.example.com`, it also needs `Domain=example.com`. A site at `github.io` needs a custom domain for that, or `tokenStorageKey`.
+
+The server of a visited repository is ignored: only the configuration of the published site itself is used. The inline HTML pages of a visited repository run isolated from this site, without its storage or the session of the reader. A configuration that is not valid is reported in the chat, which never goes back to asking for a key.
+
+**What the server receives.** `POST <url>/chat/completions` with `{ "model", "messages", "stream": true }`, in the chat-completions format. The first message, with the role `system`, carries the text of the open page.
+
+**What it answers.** A `text/event-stream` with the pieces of the answer:
+
+```text
+data: {"choices":[{"delta":{"content":"Hello"}}]}
+
+data: [DONE]
+```
+
+`401` and `403` ask the reader to sign in. `408`, `425`, `429`, `500`, `502`, `503` and `504` are tried up to 3 times. Other statuses show an error.
+
+**Example in Node.js**, with the `jose` library:
+
+```js
+import { createServer } from "node:http";
+import { Readable } from "node:stream";
+import { json } from "node:stream/consumers";
+import { pipeline } from "node:stream/promises";
+import { jwtVerify } from "jose";
+
+const SITE = "https://docs.example.com";
+const MAX_BODY_BYTES = 10_000_000;
+const secret = new TextEncoder().encode(process.env.JWT_SECRET);
+const tokenRules = { algorithms: ["HS256"], issuer: "https://login.example.com", audience: "docs-ai", requiredClaims: ["sub", "exp"] };
+
+function readToken({ authorization = "", cookie = "" }) {
+  return /^Bearer (.+)$/.exec(authorization)?.[1] ?? /(?:^|; )session=([^;]+)/.exec(cookie)?.[1] ?? "";
+}
+
+createServer(async (request, response) => {
+  const answerWith = (status) => response.writeHead(status).end();
+  if (request.headers.origin !== SITE) return answerWith(403);
+  response.setHeader("Access-Control-Allow-Origin", SITE);
+  response.setHeader("Access-Control-Allow-Credentials", "true");
+  response.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  response.setHeader("Vary", "Origin");
+  if (request.method === "OPTIONS") return answerWith(204);
+  if (request.method !== "POST" || request.url !== "/v1/chat/completions") return answerWith(404);
+  if (request.headers["content-type"] !== "application/json") return answerWith(415);
+  if (!(Number(request.headers["content-length"]) <= MAX_BODY_BYTES)) return answerWith(413);
+
+  const session = await jwtVerify(readToken(request.headers), secret, tokenRules).catch(() => null);
+  if (!session) return answerWith(401);
+
+  const body = await json(request).catch(() => null);
+  if (!Array.isArray(body?.messages)) return answerWith(400);
+
+  const reader = new AbortController();
+  response.on("close", () => reader.abort());
+  const answer = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+    body: JSON.stringify({ model: "gpt-4o-mini", messages: body.messages, stream: true, max_tokens: 1024 }),
+    signal: reader.signal,
+  }).catch(() => null);
+  if (!answer?.ok) return answerWith(answer?.status === 429 ? 429 : 502);
+
+  response.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store" });
+  await pipeline(Readable.fromWeb(answer.body), response).catch(() => response.destroy());
+}).listen(8080);
+```
+
+**Before publishing the server:**
+
+1. Keep the provider key in an environment variable or a secret manager, never in the repository or in `config.json`.
+2. Check the signature with a fixed algorithm, and the issuer, the audience and the expiration of the JWT. Prefer tokens that last minutes.
+3. Accept only the address of your site in `Origin` and in CORS, never `*`, and only `application/json`.
+4. Choose the model and the size of the answer on the server, and limit the size of the request and the questions of each person.
+5. Do not return the errors of the provider, and do not record tokens or conversations.
+6. Set a spending limit at the provider.
 
 ## Markdown page actions
 
@@ -1032,7 +1142,7 @@ Configure `site.pdf` with `enabled`, `previewEnabled`, `downloadEnabled` and `op
 { "id": 23, "pdf": { "pathPdf": { "en": "gitpagedocs/docs/versions/0.0.58/en/pdfs/gitpagedocs-project-guide.pdf", "pt": "gitpagedocs/docs/versions/0.0.58/en/pdfs/gitpagedocs-project-guide.pdf", "es": "gitpagedocs/docs/versions/0.0.58/en/pdfs/gitpagedocs-project-guide.pdf" }, "previewEnabled": true, "downloadEnabled": true, "openInNewTabEnabled": true } }
 ```
 
-The native browser viewer handles PDF previews and new tabs through validated `application/pdf` Blob URLs. Preview, download and new-tab actions all require CORS permission for external files. Opening a new tab does not navigate to the raw repository URL, so that server's Content-Type/Content-Disposition does not force a download. Browser PDF support and user preferences still apply. With preview disabled, the first download or new-tab action loads the PDF; cached bytes are reused. File/network errors and blocked pop-ups are reported without silently falling back to the raw URL.
+On narrow and touch screens the site draws the pages of a PDF itself, at the width of the container. Elsewhere, and in new tabs, the native browser viewer shows it through validated `application/pdf` Blob URLs. Preview, download and new-tab actions all require CORS permission for external files. Opening a new tab does not navigate to the raw repository URL, so that server's Content-Type/Content-Disposition does not force a download. Browser PDF support and user preferences still apply. With preview disabled, the first download or new-tab action loads the PDF; cached bytes are reused. File/network errors and blocked pop-ups are reported without silently falling back to the raw URL.
 
 PDF action icons are independent: `site.icons.pdfDownload` defaults to `LuDownload`, and `site.icons.pdfOpenInNewTab` defaults to `LuExternalLink`. For example, `"PdfDownload": { "reactIcon": false }` shows download text while the new-tab control remains an icon. The `site.pdf` and route `pdf` action flags control availability separately from appearance.
 
@@ -1122,7 +1232,7 @@ A scenario file names the diagram and the steps of each scenario by the node ids
 }
 ```
 
-A node named in `details` gets a question mark on its corner: a click, a touch or Enter opens a panel at the side of the window with the title and the text of that node, closed by its X, by Escape or by a click outside. A detail is a text, or a `title` with its `text`.
+A node named in `details` gets a question mark on its corner: a click, a touch or Enter opens a dialog in the middle of the window with the title and the text of that node, closed by its X, by Escape or by a click outside. A detail is a text, or a `title` with its `text`.
 
 `outcome` is `success`, `failure` or `neutral`; a step `status` is `active`, `success`, `failure` or `warning`. Use `source` instead of `diagram` to write the diagram inside the file. Values outside the accepted ranges are reported in the container instead of being applied silently.
 
@@ -1333,5 +1443,40 @@ gitpagedocs info                                     # everything the tool does 
 gitpagedocs info commands --json                     # one topic, machine-readable
 ```
 
-The standard folders (`gitpagedocs/` with `config.json`) are what https://vidigal-code.github.io/git-page-docs/ renders from any repository. With other folder names, the generated files follow them and the project is rendered by its own deploy.
+### Documentation in another folder: `gitpagedocsconfig`
+
+https://vidigal-code.github.io/git-page-docs/ renders any repository that has the standard folders, `gitpagedocs/` (with `config.json`) and, for its own layouts, `gitpagelayouts/`. A repository that uses other names points to them in one file at its root: `gitpagedocsconfig.json`, `gitpagedocsconfig.xml`, `gitpagedocsconfig.js` or `gitpagedocsconfig.ts`. When there is more than one, the first in this order is used.
+
+```json
+{ "gitpagedocs": "docs", "gitpagelayouts": "layouts" }
+```
+
+```xml
+<gitpagedocsconfig>
+  <gitpagedocs>docs</gitpagedocs>
+  <gitpagelayouts>layouts</gitpagelayouts>
+</gitpagedocsconfig>
+```
+
+```js
+// gitpagedocsconfig.js or gitpagedocsconfig.ts: read as data, never executed
+export default { gitpagedocs: "docs", gitpagelayouts: "layouts" };
+```
+
+- `gitpagedocs` is the folder of `config.json`, `langs/` and the pages; left out, it is `gitpagedocs`.
+- `gitpagelayouts` is the folder of the layouts `config.json` and `templates/`; left out, it is `gitpagelayouts`.
+- The two are independent: rename both, only one, or neither. A project without layouts of its own shows the official ones.
+- The layouts of the project are shown before the official ones. When one of their files is missing or broken, none is rendered: the [official layouts](https://github.com/Vidigal-code/git-page-docs/tree/main/gitpagelayouts) are shown and a message names the file.
+
+| Documentation | Layouts | `gitpagedocsconfig.json` |
+| --- | --- | --- |
+| `gitpagedocs/config.json` | official, or `gitpagelayouts/` | not needed |
+| `gitpagedocs/config.json` | `layouts/` | `{ "gitpagelayouts": "layouts" }` |
+| `docs/config.json` | official, or `gitpagelayouts/` | `{ "gitpagedocs": "docs" }` |
+| `docs/config.json` | `layouts/` | `{ "gitpagedocs": "docs", "gitpagelayouts": "layouts" }` |
+| `gitpagedocs/docs/config.json` | official, or `gitpagelayouts/` | `{ "gitpagedocs": "gitpagedocs/docs" }` |
+
+- Both are folders inside the repository, such as `docs` or `site/docs`. A path inside the documentation that starts with `gitpagedocs/` is read from the docs folder, whatever its name; any other path is read from the root of the repository. In a docs folder inside `gitpagedocs/`, such as `gitpagedocs/docs`, the paths can also say where the files really are.
+- Without the file and without `gitpagedocs/config.json`, the site says that GitPageDocs is not installed. A file that cannot be used is reported with its problem.
+- The CLI writes `gitpagedocsconfig.json` when the folders are set to other names, follows the file in every command and commits it on `gitpagedocs deploy`.
 <!-- gitpagedocs:end -->

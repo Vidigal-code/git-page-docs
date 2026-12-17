@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import type { CSSProperties, ReactNode, SubmitEvent } from "react";
 import {
-  checkRepositoryHasGitPageDocs,
+  findRepositoryDocs,
   getLanguageLabelFromMenu,
   loadRemoteDocsData,
   parseSupportedLanguage,
@@ -44,6 +44,7 @@ import {
   pickNotFoundText,
   resolveLoadingProgressWidth,
   resolveNotFoundCopy,
+  resolveNotInstalledHint,
   type RepoStatus,
   type SupportedLanguage,
 } from "./not-found-state";
@@ -109,9 +110,11 @@ function useRepoPathFromLocation() {
   return { mounted, path, setPath };
 }
 
-/** Probes whether the repository ships gitpagedocs whenever owner/repo change. */
+/** Probes whether the repository ships gitpagedocs whenever owner/repo change, or when asked to look again. */
 function useRepositoryStatus(owner: string | null, repo: string | null) {
   const [repoStatus, setRepoStatus] = useState<RepoStatus>("unknown");
+  const [projectFileIssue, setProjectFileIssue] = useState<string>();
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!owner || !repo) {
@@ -119,18 +122,24 @@ function useRepositoryStatus(owner: string | null, repo: string | null) {
     }
     let cancelled = false;
     setRepoStatus("checking");
-    checkRepositoryHasGitPageDocs(owner, repo).then((hasGitPageDocs) => {
+    findRepositoryDocs(owner, repo).then((found) => {
       if (cancelled) {
         return;
       }
-      setRepoStatus(hasGitPageDocs ? "installed" : "not_installed");
+      setProjectFileIssue(found.installed ? undefined : found.issue);
+      setRepoStatus(found.installed ? "installed" : "not_installed");
     });
     return () => {
       cancelled = true;
     };
-  }, [owner, repo]);
+  }, [owner, repo, attempt]);
 
-  return { repoStatus, setRepoStatus };
+  const checkAgain = () => {
+    setRepoStatus("unknown");
+    setAttempt((previous) => previous + 1);
+  };
+
+  return { repoStatus, checkAgain, projectFileIssue };
 }
 
 /** Fetches the remote docs once the repository is known to have gitpagedocs. */
@@ -340,11 +349,12 @@ interface RepositorySearchBodyProps {
   basePath: string;
   isRepoPath: boolean;
   repoStatus: RepoStatus;
+  projectFileIssue: string | undefined;
   path: RepoPath;
   onSearch: (owner: string, repo: string) => void;
 }
 
-function RepositorySearchBody({ language, basePath, isRepoPath, repoStatus, path, onSearch }: Readonly<RepositorySearchBodyProps>) {
+function RepositorySearchBody({ language, basePath, isRepoPath, repoStatus, projectFileIssue, path, onSearch }: Readonly<RepositorySearchBodyProps>) {
   const copy = resolveNotFoundCopy(isRepoPath, repoStatus, language);
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
@@ -361,6 +371,9 @@ function RepositorySearchBody({ language, basePath, isRepoPath, repoStatus, path
     <>
       {copy.showCode && <p style={styles.code}>404</p>}
       <h1 style={styles.title}>{copy.message}</h1>
+      {isRepoPath && repoStatus === "not_installed" && (
+        <p style={styles.description}>{resolveNotInstalledHint(projectFileIssue, language)}</p>
+      )}
       <p style={styles.description}>{copy.prompt}</p>
 
       {isRepoPath && (
@@ -395,7 +408,7 @@ function NotFoundContent() {
   const safeLang = lang as SupportedLanguage;
 
   const { mounted, path, setPath } = useRepoPathFromLocation();
-  const { repoStatus, setRepoStatus } = useRepositoryStatus(path.owner, path.repo);
+  const { repoStatus, checkAgain, projectFileIssue } = useRepositoryStatus(path.owner, path.repo);
   const { loadedData, setLoadedData, appLoading, appLoadFailed } = useRemoteDocs(path, repoStatus, safeLang);
 
   const isRepoPath = Boolean(path.owner && path.repo);
@@ -405,7 +418,7 @@ function NotFoundContent() {
 
   const handleSearch = (owner: string, repo: string) => {
     setPath({ owner, repo, version: undefined });
-    setRepoStatus("unknown");
+    checkAgain();
     setLoadedData(null);
     window.history.replaceState({}, "", buildRepositoryPath(basePath, owner, repo));
   };
@@ -420,7 +433,7 @@ function NotFoundContent() {
   } else if (isResolving) {
     body = <LoadingBody language={safeLang} loaderDots={loaderDots} />;
   } else if (isRepoPath && repoStatus === "installed" && appLoadFailed) {
-    body = <LoadFailedBody language={safeLang} onRetry={() => setRepoStatus("checking")} />;
+    body = <LoadFailedBody language={safeLang} onRetry={checkAgain} />;
   } else {
     body = (
       <RepositorySearchBody
@@ -428,6 +441,7 @@ function NotFoundContent() {
         basePath={basePath}
         isRepoPath={isRepoPath}
         repoStatus={repoStatus}
+        projectFileIssue={projectFileIssue}
         path={path}
         onSearch={handleSearch}
       />

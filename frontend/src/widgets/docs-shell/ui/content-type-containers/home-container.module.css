@@ -2,6 +2,8 @@
   /* What stays above and below the cover inside the documentation: its header and its footer. */
   --home-chrome: 11rem;
   --home-gap: clamp(1.5rem, 4vw, 3rem);
+  /* The gap already parts the actions from the cover. */
+  --action-bar-space: 0;
 
   container-type: inline-size;
   display: flex;
@@ -25,18 +27,6 @@
 /* A cover that does not fill the screen is as tall as what it shows. */
 .cover[data-full-height="false"] .hero {
   min-height: 0;
-}
-
-.frameActions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.4rem;
-}
-
-.frameActions > * {
-  position: static;
-  flex: 0 0 auto;
 }
 
 .stage {

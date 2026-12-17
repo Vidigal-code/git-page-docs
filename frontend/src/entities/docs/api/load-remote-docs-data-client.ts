@@ -1,7 +1,5 @@
-import { expandSiteIcons } from "@gitpagedocs/tools/config-format";
-import { buildFallbackLayoutsAndThemes } from "@/entities/docs/lib/fallback-layouts";
+import { STANDARD_PROJECT_FOLDERS, expandSiteIcons, resolveProjectPath, settlePathStyle } from "@gitpagedocs/tools/config-format";
 import type { ControlIconSettings } from "@/shared/lib/icons/resolve-control-icon";
-import { ensureTrailingSlash, toRawGithubUrl } from "@/shared/lib/remote/github-url";
 import type {
   AuthConfig,
   BackToTopOptions,
@@ -11,39 +9,33 @@ import type {
   HeaderMenuItem,
   HierarchyConfig,
   LanguageCode,
-  LayoutItem,
-  LayoutsConfig,
   LoadedDocsData,
   LoadedPage,
   PathToPageEntry,
   PageCompositionConfig,
   RouteConfig,
-  ThemeTemplate,
   SiteBackgroundEffectsConfig,
   VersionEntry,
 } from "@/entities/docs/model/types";
 import { dedupeVersionEntriesById } from "../lib/dedupe-version-entries";
-import {
-  LAYOUTS_CONFIG_CANDIDATES,
-  LAYOUTS_DIR_CANDIDATES,
-  OFFICIAL_LAYOUTS_CONFIG_URL,
-  OFFICIAL_LAYOUTS_CONFIG_URLS,
-  OFFICIAL_LAYOUTS_TEMPLATES_URL,
-} from "@/shared/config/remote-urls";
-import { buildRemoteTemplateUrl, templatesBaseFromConfigUrl } from "./layouts/remote-template-urls";
+import { planLayouts } from "./layouts/plan-layouts";
+import { readLayouts, type LoadedLayouts } from "./layouts/read-layouts";
 import { DEFAULT_CONFIG_PATH, DEFAULT_HIERARCHY } from "@/shared/config/constants";
 import {
   fetchRepoText,
   fetchRepoJson,
   fetchUrlJson,
+  fetchUrlText,
+  fetchWithTimeout,
 } from "@/shared/api/fetch-client";
 import { withConfigDefaults } from "../lib/with-config-defaults";
 import { expandVersionConfig } from "../lib/expand-version-config";
 import { findConfigError } from "../lib/config-error";
 import { localizeConfig } from "./config/localize-config";
+import { locateRepositoryFolders, readRepositoryFile, type ProjectRepository } from "./io/project-repository";
 import { applyLanguageToggles } from "./utils/route-utils";
 import { markdownToHtml } from "./utils/markdown";
-import { resolveDocumentUrl } from "../lib/media/resolve-document-url";
+import { resolveDocumentUrl, type DocumentUrlContext } from "../lib/media/resolve-document-url";
 import { resolveMediaPaths } from "../lib/media/resolve-media-paths";
 import { getPdfRoutes, isPdfRoute } from "../lib/pdf/validate-pdf-route";
 import { loadCodeDocument } from "../lib/code/load-code-document";
@@ -87,48 +79,12 @@ type VersionConfig = {
 };
 export type SupportedLanguage = "en" | "pt" | "es";
 
-export async function loadStandaloneLayoutsAndThemes(): Promise<{
-  layoutsConfig: LayoutsConfig;
-  themes: Record<string, ThemeTemplate>;
-}> {
-  try {
-    let layoutsConfig: LayoutsConfig | null = null;
-    let templatesBaseUrl: string | undefined;
-    for (const officialConfigUrl of OFFICIAL_LAYOUTS_CONFIG_URLS) {
-      layoutsConfig = await fetchUrlJson<LayoutsConfig>(toRawGithubUrl(officialConfigUrl));
-      if (layoutsConfig?.layouts?.length) {
-        templatesBaseUrl = ensureTrailingSlash(`${templatesBaseFromConfigUrl(officialConfigUrl)}templates/`);
-        break;
-      }
-      layoutsConfig = null;
-    }
-    if (!layoutsConfig || !templatesBaseUrl) {
-      return buildFallbackLayoutsAndThemes();
-    }
-    const layoutsToLoad = layoutsConfig.layouts;
-    const themes: Record<string, ThemeTemplate> = {};
-    const results = await Promise.allSettled(
-      layoutsToLoad.map(async (layout: LayoutItem) => {
-        const templateUrl = buildRemoteTemplateUrl(layout.file, templatesBaseUrl);
-        const template = await fetchUrlJson<ThemeTemplate>(templateUrl);
-        return { layout, template };
-      }),
-    );
-    for (const result of results) {
-      if (result.status === "fulfilled" && result.value.template) {
-        themes[result.value.layout.id] = result.value.template;
-      }
-    }
-    if (Object.keys(themes).length === 0) {
-      return buildFallbackLayoutsAndThemes();
-    }
-    return {
-      layoutsConfig: { layouts: layoutsToLoad },
-      themes,
-    };
-  } catch {
-    return buildFallbackLayoutsAndThemes();
-  }
+/** Always asks the host, so a file just added or fixed is seen on the next visit. */
+const requestFresh = (url: string): Promise<Response> => fetchWithTimeout(url, { cache: "no-store" });
+
+/** The official layouts, for the pages that belong to no repository. */
+export function loadStandaloneLayoutsAndThemes(): Promise<LoadedLayouts> {
+  return readLayouts({ project: [], official: planLayouts({}, {}).official }, { readAddress: fetchUrlText, readPath: async () => null });
 }
 
 export interface OfficialSiteConfig extends ControlIconSettings {
@@ -155,22 +111,34 @@ export interface OfficialSiteConfig extends ControlIconSettings {
   langmenu?: Record<string, Record<string, string>>;
 }
 
-const OFFICIAL_REPO = { owner: "Vidigal-code", repo: "git-page-docs" } as const;
+const OFFICIAL_REPO: ProjectRepository = { owner: "Vidigal-code", repo: "git-page-docs", folders: STANDARD_PROJECT_FOLDERS };
 
-/** Reads a repo's config.json and folds its language bundles in (null when the repo has none). */
-async function fetchLocalizedRepoConfig(owner: string, repo: string): Promise<GitPageDocsConfig | null> {
-  const rawConfig = await fetchRepoJson<GitPageDocsConfig>(owner, repo, DEFAULT_CONFIG_PATH);
+/** Reads a path as the configuration writes it, from the folder the repository keeps it in. */
+function fetchProjectText({ owner, repo, folders }: ProjectRepository, path: string): Promise<string | null> {
+  return fetchRepoText(owner, repo, resolveProjectPath(path, folders));
+}
+
+function fetchProjectJson<T>({ owner, repo, folders }: ProjectRepository, path: string): Promise<T | null> {
+  return fetchRepoJson<T>(owner, repo, resolveProjectPath(path, folders));
+}
+
+/** Reads a repo's config.json and folds its language bundles in, and settles how its paths are read (null when the repo has none). */
+async function fetchLocalizedRepoConfig(located: ProjectRepository): Promise<{ config: GitPageDocsConfig; repository: ProjectRepository } | null> {
+  const rawConfig = await fetchProjectJson<GitPageDocsConfig>(located, DEFAULT_CONFIG_PATH);
   if (!rawConfig) {
     return null;
   }
-  return localizeConfig(rawConfig, {
-    readJson: (relativePath) => fetchRepoJson(owner, repo, relativePath),
-    readText: (relativePath) => fetchRepoText(owner, repo, relativePath),
+  const folders = await settlePathStyle(located.folders, rawConfig, (path) => readRepositoryFile(located, path, requestFresh));
+  const repository = { ...located, folders };
+  const config = await localizeConfig(rawConfig, {
+    readJson: (relativePath) => fetchProjectJson(repository, relativePath),
+    readText: (relativePath) => fetchProjectText(repository, relativePath),
   });
+  return { config, repository };
 }
 
 export async function fetchOfficialSiteConfig(): Promise<OfficialSiteConfig | null> {
-  const config = await fetchLocalizedRepoConfig(OFFICIAL_REPO.owner, OFFICIAL_REPO.repo);
+  const { config } = await fetchLocalizedRepoConfig(OFFICIAL_REPO) ?? {};
   return config?.site ? expandSiteIcons(config.site) as OfficialSiteConfig : null;
 }
 
@@ -274,7 +242,7 @@ function toVersionConfigResult(versionPath: string, stored: VersionConfig): Vers
   return configError ? { config: null, configError } : { config: expandVersionConfig(stored) };
 }
 
-async function loadVersionConfig(owner: string, repo: string, versionEntry: VersionEntry): Promise<VersionConfigResult> {
+async function loadVersionConfig(repository: ProjectRepository, versionEntry: VersionEntry): Promise<VersionConfigResult> {
   const versionPath = versionEntry.path;
   if (!versionPath) {
     return { config: null };
@@ -289,7 +257,7 @@ async function loadVersionConfig(owner: string, repo: string, versionEntry: Vers
     new Set([versionPath, versionPath.replace(/^gitpagedocs\//, ""), versionPath.startsWith("docs/") ? `gitpagedocs/${versionPath}` : versionPath]),
   );
   for (const pathCandidate of normalizedPathCandidates) {
-    const candidateConfig = await fetchRepoJson<VersionConfig>(owner, repo, pathCandidate);
+    const candidateConfig = await fetchProjectJson<VersionConfig>(repository, pathCandidate);
     if (candidateConfig) {
       return toVersionConfigResult(versionPath, candidateConfig);
     }
@@ -298,200 +266,28 @@ async function loadVersionConfig(owner: string, repo: string, versionEntry: Vers
   return { config: null };
 }
 
-function deriveRemoteTemplatesBaseUrl(
-  layoutsConfigPath: string | undefined,
-  templatesPathOverride: string | undefined,
-  owner: string,
-  repo: string,
-  repoLayoutsDir: string,
-): string {
-  if (templatesPathOverride) {
-    return ensureTrailingSlash(toRawGithubUrl(templatesPathOverride));
-  }
-  if (layoutsConfigPath) {
-    return templatesBaseFromConfigUrl(layoutsConfigPath);
-  }
-  return ensureTrailingSlash(`https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${repoLayoutsDir}`);
+/** The layouts of a repository, or the official ones when it has none or they are broken. */
+export function loadLayoutsAndThemes({ site }: GitPageDocsConfig, repository: ProjectRepository): Promise<LoadedLayouts> {
+  return readLayouts(planLayouts(site, repository.folders), {
+    readAddress: fetchUrlText,
+    readPath: (path) => readRepositoryFile(repository, path, requestFresh),
+  });
 }
 
-async function fetchRepoLayoutsConfig(
-  owner: string,
-  repo: string,
-): Promise<{ config: LayoutsConfig; dir: string } | null> {
-  for (const { dir, path: configPath } of LAYOUTS_CONFIG_CANDIDATES) {
-    const config = await fetchRepoJson<LayoutsConfig>(owner, repo, configPath);
-    if (config?.layouts?.length) {
-      return { config, dir };
-    }
+/** Whether the documentation was found; `issue` says what is wrong with the project file that should lead to it. */
+export type RepositoryDocs = { installed: true } | { installed: false; issue?: string };
+
+/** Whether a repository has documentation in its standard folder, or in the one its project file names. */
+export async function findRepositoryDocs(owner: string, repo: string): Promise<RepositoryDocs> {
+  const located = await locateRepositoryFolders(owner, repo, requestFresh);
+  if ("issue" in located) {
+    return { installed: false, issue: located.issue };
   }
-  return null;
-}
-
-type LayoutsAndThemes = {
-  layoutsConfig: LayoutsConfig;
-  themes: Record<string, ThemeTemplate>;
-};
-
-type LayoutsSourcePreferences = {
-  useOfficialLayouts: boolean;
-  preferredLayoutsConfigPath: string | undefined;
-  preferredTemplatesPath: string | undefined;
-};
-
-type ResolvedLayoutsConfig = {
-  layoutsConfig: LayoutsConfig;
-  /** The URL that delivered the index, when it did not come from a repository folder. */
-  resolvedConfigUrl: string | undefined;
-  /** True only when the configured index URL itself delivered the index. */
-  configuredUrlDelivered: boolean;
-  /** The repository folder that delivered the index, when it came from the repository. */
-  repoLayoutsDir: string | undefined;
-};
-
-/** Official mode prefers the official index/templates (plain paths as fallbacks); otherwise only the plain paths apply. */
-function resolveLayoutsSourcePreferences(config: GitPageDocsConfig): LayoutsSourcePreferences {
-  const { site } = config;
-  if (site.layoutsConfigPathOfficial === true) {
-    return {
-      useOfficialLayouts: true,
-      preferredLayoutsConfigPath: site.layoutsConfigPathOfficialUrl || site.layoutsConfigPath || OFFICIAL_LAYOUTS_CONFIG_URL,
-      preferredTemplatesPath: site.layoutsConfigPathTemplatesOfficial || site.layoutsConfigPathTemplates || OFFICIAL_LAYOUTS_TEMPLATES_URL,
-    };
+  const configPath = resolveProjectPath(DEFAULT_CONFIG_PATH, located.folders);
+  if (await fetchRepoJson(owner, repo, configPath)) {
+    return { installed: true };
   }
-  return {
-    useOfficialLayouts: false,
-    preferredLayoutsConfigPath: site.layoutsConfigPath,
-    preferredTemplatesPath: site.layoutsConfigPathTemplates,
-  };
-}
-
-async function fetchConfiguredLayoutsConfig(configUrl: string | undefined): Promise<LayoutsConfig | null> {
-  if (!configUrl) {
-    return null;
-  }
-  const layoutsConfig = await fetchUrlJson<LayoutsConfig>(configUrl);
-  return layoutsConfig?.layouts?.length ? layoutsConfig : null;
-}
-
-async function fetchOfficialLayoutsConfig(): Promise<{ config: LayoutsConfig; url: string } | null> {
-  for (const url of OFFICIAL_LAYOUTS_CONFIG_URLS) {
-    const config = await fetchUrlJson<LayoutsConfig>(url);
-    if (config?.layouts?.length) {
-      return { config, url };
-    }
-  }
-  return null;
-}
-
-/** Configured index URL first, then the repository's own layouts folders, then (official mode only) the official candidates. */
-async function resolveLayoutsConfig(preferences: LayoutsSourcePreferences, owner: string, repo: string): Promise<ResolvedLayoutsConfig> {
-  const configured = await fetchConfiguredLayoutsConfig(preferences.preferredLayoutsConfigPath);
-  if (configured) {
-    return {
-      layoutsConfig: configured,
-      resolvedConfigUrl: preferences.preferredLayoutsConfigPath,
-      configuredUrlDelivered: true,
-      repoLayoutsDir: undefined,
-    };
-  }
-  const repoLayouts = await fetchRepoLayoutsConfig(owner, repo);
-  if (repoLayouts) {
-    return { layoutsConfig: repoLayouts.config, resolvedConfigUrl: undefined, configuredUrlDelivered: false, repoLayoutsDir: repoLayouts.dir };
-  }
-  const official = preferences.useOfficialLayouts ? await fetchOfficialLayoutsConfig() : null;
-  if (official) {
-    return { layoutsConfig: official.config, resolvedConfigUrl: official.url, configuredUrlDelivered: false, repoLayoutsDir: undefined };
-  }
-  throw new Error("Could not load layouts configuration.");
-}
-
-/** A layout's template from next to the index first, then from each repository layouts folder in turn. */
-async function fetchLayoutTemplate(
-  layout: LayoutItem,
-  remoteTemplatesBaseUrl: string,
-  owner: string,
-  repo: string,
-  repoTemplateDirs: string[],
-): Promise<ThemeTemplate | null> {
-  const template = await fetchUrlJson<ThemeTemplate>(buildRemoteTemplateUrl(layout.file, remoteTemplatesBaseUrl));
-  if (template) {
-    return template;
-  }
-  for (const dir of repoTemplateDirs) {
-    const repoTemplate = await fetchRepoJson<ThemeTemplate>(owner, repo, `${dir}${layout.file}`);
-    if (repoTemplate) {
-      return repoTemplate;
-    }
-  }
-  return null;
-}
-
-async function loadThemes(
-  layouts: LayoutItem[],
-  remoteTemplatesBaseUrl: string,
-  owner: string,
-  repo: string,
-  repoTemplateDirs: string[],
-): Promise<Record<string, ThemeTemplate>> {
-  const themes: Record<string, ThemeTemplate> = {};
-  await Promise.all(
-    layouts.map(async (layout) => {
-      const template = await fetchLayoutTemplate(layout, remoteTemplatesBaseUrl, owner, repo, repoTemplateDirs);
-      if (template) {
-        themes[layout.id] = template;
-      }
-    }),
-  );
-  return themes;
-}
-
-export async function loadLayoutsAndThemes(config: GitPageDocsConfig, owner: string, repo: string): Promise<{
-  layoutsConfig: LayoutsConfig;
-  themes: Record<string, ThemeTemplate>;
-}> {
-  const preferences = resolveLayoutsSourcePreferences(config);
-  const { layoutsConfig, resolvedConfigUrl, configuredUrlDelivered, repoLayoutsDir } = await resolveLayoutsConfig(preferences, owner, repo);
-
-  // The configured templates override is only trustworthy when the configured
-  // index URL itself delivered the config: stale configs (pointing at the
-  // retired official location) must not misdirect templates away from the
-  // source that actually worked.
-  const remoteTemplatesBaseUrl = deriveRemoteTemplatesBaseUrl(
-    resolvedConfigUrl,
-    configuredUrlDelivered ? preferences.preferredTemplatesPath : undefined,
-    owner,
-    repo,
-    repoLayoutsDir ?? LAYOUTS_DIR_CANDIDATES[0],
-  );
-  const repoTemplateDirs = repoLayoutsDir
-    ? [repoLayoutsDir, ...LAYOUTS_DIR_CANDIDATES.filter((dir) => dir !== repoLayoutsDir)]
-    : [...LAYOUTS_DIR_CANDIDATES];
-  const themes = await loadThemes(layoutsConfig.layouts, remoteTemplatesBaseUrl, owner, repo, repoTemplateDirs);
-
-  return { layoutsConfig, themes };
-}
-
-export async function checkRepositoryHasGitPageDocs(owner: string, repo: string): Promise<boolean> {
-  const candidates = [
-    `https://raw.githubusercontent.com/${owner}/${repo}/HEAD/gitpagedocs/config.json`,
-    `https://raw.githubusercontent.com/${owner}/${repo}/main/gitpagedocs/config.json`,
-    `https://raw.githubusercontent.com/${owner}/${repo}/master/gitpagedocs/config.json`,
-  ];
-
-  for (const url of candidates) {
-    try {
-      const response = await fetch(url, { cache: "no-store" });
-      if (!response.ok) {
-        continue;
-      }
-      const body = await response.text();
-      JSON.parse(body);
-      return true;
-    } catch {
-      // Ignore candidate errors and try the next one.
-    }
-  }
-  return false;
+  return located.file ? { installed: false, issue: `${located.file}: ${configPath} was not found or is not valid JSON` } : { installed: false };
 }
 
 type ContentSections = {
@@ -521,13 +317,16 @@ type ContentSections = {
   hierarchyMenu: HierarchyConfig;
 };
 
-type PageBuildContext = {
-  owner: string;
-  repo: string;
+type PageBuildContext = ProjectRepository & {
   availableLanguages: LanguageCode[];
   preferredLanguage: LanguageCode;
   pathToPageMap: Record<string, PathToPageEntry>;
 };
+
+/** Where the files a page links to (media, documents) are fetched from. */
+function remoteDocument({ owner, repo, folders }: ProjectRepository): DocumentUrlContext {
+  return { source: "remote", owner, repo, folders };
+}
 
 /** The first version-level list with entries, else the first root-level list that is set, else none. */
 function pickSection<T>(versionCandidates: Array<T[] | undefined>, rootCandidates: Array<T[] | undefined>): T[] {
@@ -676,7 +475,7 @@ async function fetchTextByLanguage(
         contentByLanguage[langCode] = missingPathContent;
         return;
       }
-      contentByLanguage[langCode] = render(await fetchRepoText(ctx.owner, ctx.repo, relativePath));
+      contentByLanguage[langCode] = render(await fetchProjectText(ctx, relativePath));
     }),
   );
   return contentByLanguage;
@@ -702,7 +501,7 @@ async function fetchMarkdownByLanguage(
         markdownByLanguage[langCode] = MD_MISSING_PATH_HTML;
         return;
       }
-      const markdown = await fetchRepoText(ctx.owner, ctx.repo, relativePath);
+      const markdown = await fetchProjectText(ctx, relativePath);
       markdownByLanguage[langCode] = markdown ? markdownToHtml(markdown) : MD_UNAVAILABLE_HTML;
       if (markdown) sourceByLanguage[langCode] = markdown;
     }),
@@ -803,7 +602,7 @@ function resolveVideoSection(
   }
   const videoTypeByLanguage = localizeByLanguage(videoRoute.video.videoType, ctx.availableLanguages, "youtube");
   const paths = localizeByLanguage(videoRoute.video.pathVideo, ctx.availableLanguages, "");
-  const pathVideoByLanguage = resolveMediaPaths(paths, videoTypeByLanguage, { source: "remote", owner: ctx.owner, repo: ctx.repo });
+  const pathVideoByLanguage = resolveMediaPaths(paths, videoTypeByLanguage, remoteDocument(ctx));
   ctx.pathToPageMap[`page:${id}`] = { pageIndex, contentType: "video" };
   registerLanguagePaths(ctx, paths, pageIndex, "video");
   registerLanguagePaths(ctx, pathVideoByLanguage, pageIndex, "video");
@@ -828,7 +627,7 @@ function resolveAudioSection(
   }
   const audioTypeByLanguage = localizeByLanguage(audioRoute.audio.audioType, ctx.availableLanguages, "youtube");
   const paths = localizeByLanguage(audioRoute.audio.pathAudio, ctx.availableLanguages, "");
-  const pathAudioByLanguage = resolveMediaPaths(paths, audioTypeByLanguage, { source: "remote", owner: ctx.owner, repo: ctx.repo });
+  const pathAudioByLanguage = resolveMediaPaths(paths, audioTypeByLanguage, remoteDocument(ctx));
   ctx.pathToPageMap[`page:${id}`] = { pageIndex, contentType: "audio" };
   registerLanguagePaths(ctx, paths, pageIndex, "audio");
   registerLanguagePaths(ctx, pathAudioByLanguage, pageIndex, "audio");
@@ -846,7 +645,7 @@ function resolvePdfSection(ctx: PageBuildContext, route: ContentTypeRouteConfig 
   const pathPdfByLanguage: Record<LanguageCode, string> = {};
   for (const language of ctx.availableLanguages) {
     const raw = route.pdf.pathPdf[language];
-    const url = resolveDocumentUrl(raw, { source: "remote", owner: ctx.owner, repo: ctx.repo });
+    const url = resolveDocumentUrl(raw, remoteDocument(ctx));
     pathPdfByLanguage[language] = url;
     if (url) {
       ctx.pathToPageMap[raw] = { pageIndex, contentType: "pdf" };
@@ -864,7 +663,7 @@ interface FileSection<T> {
 
 /** The section of a one-file-per-language route: its document in every language, and its paths registered. */
 async function loadFileSection<T>(ctx: PageBuildContext, route: MmdContentRoute, pageIndex: number, section: FileSection<T>) {
-  const readText = (path: string) => fetchRepoText(ctx.owner, ctx.repo, path);
+  const readText = (path: string) => fetchProjectText(ctx, path);
   const documents = await Promise.all(ctx.availableLanguages.map(async (language) => {
     const languagePath = route.path[language] ?? route.path.en ?? Object.values(route.path)[0];
     return [language, await section.load(languagePath, readText)] as const;
@@ -884,13 +683,13 @@ async function loadCodeSection(ctx: PageBuildContext, route: ContentTypeRouteCon
 
 async function loadDownloadsSection(ctx: PageBuildContext, route: ContentTypeRouteConfig | undefined, pageIndex: number): Promise<LoadedPage["downloads"]> {
   if (!isDownloadsRoute(route)) return undefined;
-  const resolveUrl = (file: string) => resolveDocumentUrl(file, { source: "remote", owner: ctx.owner, repo: ctx.repo });
+  const resolveUrl = (file: string) => resolveDocumentUrl(file, remoteDocument(ctx));
   return loadFileSection(ctx, route, pageIndex, { contentType: "downloads", load: (path, readText) => loadDownloadsDocument(path, readText, resolveUrl) });
 }
 
 async function loadHomeSection(ctx: PageBuildContext, route: ContentTypeRouteConfig | undefined, pageIndex: number): Promise<LoadedPage["home"]> {
   if (!isHomeRoute(route)) return undefined;
-  const resolveUrl = (file: string) => resolveDocumentUrl(file, { source: "remote", owner: ctx.owner, repo: ctx.repo });
+  const resolveUrl = (file: string) => resolveDocumentUrl(file, remoteDocument(ctx));
   return loadFileSection(ctx, route, pageIndex, { contentType: "home", load: (path, readText) => loadHomeDocument(path, readText, resolveUrl, resolveHomeEmbedUrl) });
 }
 
@@ -931,25 +730,21 @@ async function buildPages(ctx: PageBuildContext, sections: ContentSections): Pro
   return pages;
 }
 
-/** The repository's layouts, degrading to the built-in fallback when none can be loaded. */
-async function loadLayoutsOrFallback(config: GitPageDocsConfig, owner: string, repo: string): Promise<LayoutsAndThemes> {
-  try {
-    return await loadLayoutsAndThemes(config, owner, repo);
-  } catch {
-    return buildFallbackLayoutsAndThemes();
-  }
-}
-
 export async function loadRemoteDocsData(
   owner: string,
   repo: string,
   selectedVersionId?: string,
   selectedLanguage: SupportedLanguage = "en",
 ): Promise<LoadedDocsData | null> {
-  const localizedConfig = await fetchLocalizedRepoConfig(owner, repo);
-  if (!localizedConfig) {
+  const located = await locateRepositoryFolders(owner, repo, requestFresh);
+  if ("issue" in located) {
     return null;
   }
+  const loaded = await fetchLocalizedRepoConfig({ owner, repo, folders: located.folders });
+  if (!loaded) {
+    return null;
+  }
+  const { config: localizedConfig, repository } = loaded;
   // Backfill the `site` section so OLD config.json files inherit the current
   // config.json defaults (header control icons, en/pt/es langmenu, language).
   const rootConfigError = findConfigError(DEFAULT_CONFIG_PATH, localizedConfig);
@@ -959,7 +754,7 @@ export async function loadRemoteDocsData(
   const activeVersion = resolveActiveVersion(versions, selectedVersionId, config.site.docsVersion);
   const activeVersionId = activeVersion?.id;
   const { config: versionConfig, configError: versionConfigError }: VersionConfigResult =
-    activeVersion && !rootConfigError ? await loadVersionConfig(owner, repo, activeVersion) : { config: null };
+    activeVersion && !rootConfigError ? await loadVersionConfig(repository, activeVersion) : { config: null };
   const sections = resolveContentSections(config, versionConfig);
 
   const availableLanguages = applyLanguageToggles(
@@ -973,7 +768,7 @@ export async function loadRemoteDocsData(
   const effectiveConfig = buildEffectiveConfig(config, sections, preferredLanguage);
 
   const sourcePaths: Record<string, PathToPageEntry> = {};
-  const sourcePages = await buildPages({ owner, repo, availableLanguages, preferredLanguage, pathToPageMap: sourcePaths }, sections);
+  const sourcePages = await buildPages({ ...repository, availableLanguages, preferredLanguage, pathToPageMap: sourcePaths }, sections);
   const { pages, pathToPageMap } = composePages({ pages: sourcePages, pathToPageMap: sourcePaths, definitions: sections.pageCompositions });
   const docs = pages
     .filter((page) => page.md)
@@ -981,7 +776,7 @@ export async function loadRemoteDocsData(
       routeId: page.id,
       markdownByLanguage: page.md!.markdownByLanguage,
     }));
-  const { layoutsConfig, themes } = await loadLayoutsOrFallback(effectiveConfig, owner, repo);
+  const layouts = await loadLayoutsAndThemes(effectiveConfig, repository);
 
   return {
     config: effectiveConfig,
@@ -1000,8 +795,7 @@ export async function loadRemoteDocsData(
       source: "remote",
     },
     availableLanguages,
-    layoutsConfig,
-    themes,
+    ...layouts,
     configError: rootConfigError ?? versionConfigError,
   };
 }

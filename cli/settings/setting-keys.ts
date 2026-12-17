@@ -1,7 +1,7 @@
-import { ValidationError } from "@gitpagedocs/tools";
+import { ValidationError, isRepositoryFolder } from "@gitpagedocs/tools";
 import { AI_MODEL_DEFAULTS, type AiProviderId } from "../ai/config";
 import type { AiCliConfig } from "../ai/core/models/ai-cli-config";
-import { defaultAiOutputDir, isProjectRelativeDir, type ProjectSettings } from "./project-settings";
+import { defaultAiOutputDir, type ProjectSettings } from "./project-settings";
 
 type AiSettings = AiCliConfig["ai"];
 type AiLanguage = AiSettings["languages"][number];
@@ -49,7 +49,7 @@ function requireText(key: SettingKey, value: string): string {
 
 function requireProjectDir(key: SettingKey, value: string): string {
   const dir = value.trim();
-  if (!isProjectRelativeDir(dir)) {
+  if (!isRepositoryFolder(dir)) {
     throw new ValidationError(`${key} must be a folder inside the project, such as "docs" or "site/docs" (got "${value}").`);
   }
   return dir;

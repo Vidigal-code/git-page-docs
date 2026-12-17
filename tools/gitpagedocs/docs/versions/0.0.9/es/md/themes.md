@@ -294,6 +294,6 @@ En este repositorio, añade el preset al array `layouts` de `gitpagelayouts/conf
 
 El catálogo oficial y `npx @gitpagedocs/cli --layoutconfig` ofrecen los mismos 174 temas, incluidos los 110 presets animados. Las configuraciones antiguas y los 124 temas ya publicados siguen funcionando. Los visores antiguos sin soporte para fondos siguen utilizando los colores y componentes normales de la plantilla.
 
-Para previsualizar cambios aún no publicados en este checkout, define `GITPAGEDOCS_LAYOUTS_SOURCE=local` antes de iniciar el servidor de desarrollo. Solo `NODE_ENV=development` acepta esta opción: lee el catálogo local `gitpagelayouts/` sin modificar la configuración guardada. Producción y valores ausentes/desconocidos siguen respetando el JSON. Para utilizar plantillas locales en producción, configura `site.layoutsConfigPathOfficial: false` y las rutas locales/personalizadas correspondientes.
+El servidor de desarrollo y el build muestran el `gitpagelayouts/` del checkout antes que los layouts oficiales, así que un cambio se puede ver antes de publicarlo. Cuando falta uno de esos archivos o está dañado, se muestran los layouts oficiales y un mensaje indica el archivo.
 
 > Versión: 0.0.9

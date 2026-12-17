@@ -36,7 +36,8 @@ test("five containers page independently with bottom-right controls and replace 
   const bodies = await main.getByRole("article").all();
   expect(bodies).toHaveLength(5);
   await expect(main.locator('iframe[title="HTML content"]').contentFrame().getByRole("heading", { name: "First HTML file", exact: true })).toBeVisible();
-  await expect(main.locator('iframe[title="Project guide"]')).toBeVisible();
+  // The browser of these tests has no reader for PDF, so the site draws the pages.
+  await expect(main.getByRole("region", { name: "Project guide", exact: true })).toBeVisible({ timeout: 30_000 });
   for (const [index, body] of bodies.entries()) {
     const controls = pages.nth(index);
     await expect(body).toBeVisible();
@@ -73,7 +74,7 @@ test("five containers page independently with bottom-right controls and replace 
   await expect.poll(() => audio.evaluate((element: HTMLMediaElement) => element.paused)).toBe(true);
   await expect(main.getByRole("heading", { name: "High tone", exact: true })).toBeVisible();
   await pages.nth(CONTAINER_INDEX.pdf).getByRole("button", { name: "Next page", exact: true }).click();
-  await expect(main.locator('iframe[title="Pagination quick reference"]')).toBeVisible();
+  await expect(main.getByRole("region", { name: "Pagination quick reference", exact: true })).toBeVisible();
   await expect(main.getByText("A second PDF in the same container.", { exact: true })).toBeVisible();
   const downloadPromise = page.waitForEvent("download");
   await main.getByRole("button", { name: "Download PDF", exact: true }).click();

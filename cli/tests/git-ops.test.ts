@@ -9,6 +9,8 @@ import * as execRuntime from "../runtime/exec.mjs";
 import * as gitOpsRuntime from "../runtime/git-ops.mjs";
 
 interface GitPushOptions {
+  outputDir?: string;
+  layoutsDir?: string;
   githubOwner?: string;
   githubRepo?: string;
 }
@@ -198,6 +200,22 @@ describe("runGitPushForGeneratedArtifacts against a local bare origin", { timeou
     expect(git(work, "rev-parse", "--abbrev-ref", "main@{upstream}")).toBe("origin/main");
     expect(git(work, "remote", "get-url", "origin")).toBe(origin);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("GitHub CLI (gh) not found"));
+  });
+
+  it("commits folders with other names together with the file that declares them", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { work, origin } = makeRepoWithBareOrigin();
+    rmSync(path.join(work, "gitpagedocs"), { recursive: true });
+    mkdirSync(path.join(work, "docs"));
+    writeFileSync(path.join(work, "docs", "config.json"), "{}\n");
+    writeFileSync(path.join(work, "gitpagedocsconfig.json"), '{ "gitpagedocs": "docs", "gitpagelayouts": "layouts" }\n');
+    mkdirSync(path.join(work, "layouts"));
+    writeFileSync(path.join(work, "layouts", "config.json"), "{}\n");
+
+    runGitPushForGeneratedArtifacts({ githubOwner: "owner", githubRepo: "repo", outputDir: "docs", layoutsDir: "layouts" }, work, identity);
+
+    const published = git(origin, "ls-tree", "-r", "--name-only", "main").split(/\r?\n/);
+    expect(published).toEqual(expect.arrayContaining(["docs/config.json", "layouts/config.json", "gitpagedocsconfig.json", WORKFLOW_FILE]));
   });
 
   it("returns early without a new commit when the artifacts are already committed", () => {

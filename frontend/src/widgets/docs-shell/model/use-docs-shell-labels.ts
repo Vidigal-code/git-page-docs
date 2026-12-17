@@ -1,7 +1,43 @@
 import { useMemo } from "react";
 import { getLangMenuLabelFromMenu, resolveTranslation, type LoadedDocsData } from "@/entities/docs";
 
-export interface DocsShellLabels {
+/** Chat texts whose English version lives next to the component that shows them; empty means it is used. */
+const AI_CHAT_COMPONENT_LABELS = [
+  "aiChatAutoEraseTitle",
+  "aiChatAutoEraseDesc",
+  "aiChatAutoEraseConfirmBtn",
+  "aiChatAutoEraseCancelBtn",
+  "aiChatErasedNotice",
+  "aiChatServerSignInDesc",
+  "aiChatServerSignInBtn",
+  "aiChatServerRetryBtn",
+  "aiChatServerInvalid",
+  "aiChatServerError401",
+  "aiChatServerErrorNetwork",
+  "aiChatInfoTitle",
+  "aiChatInfoIntro",
+  "aiChatInfoWorksTitle",
+  "aiChatInfoWorksItems",
+  "aiChatInfoEraseItems",
+  "aiChatInfoLockItems",
+  "aiChatInfoHowTitle",
+  "aiChatInfoHowItems",
+  "aiChatInfoFlowTitle",
+  "aiChatInfoFlowItems",
+  "aiChatInfoRisksTitle",
+  "aiChatInfoRisksItems",
+  "aiChatInfoServerIntro",
+  "aiChatInfoServerWorksItems",
+  "aiChatInfoServerEraseItems",
+  "aiChatInfoServerHowItems",
+  "aiChatInfoServerFlowItems",
+  "aiChatInfoServerRisksItems",
+  "aiChatInfoBackBtn",
+] as const;
+
+type AiChatComponentLabels = Record<(typeof AI_CHAT_COMPONENT_LABELS)[number], string>;
+
+export interface DocsShellLabels extends AiChatComponentLabels {
   focusSectionsLabel: string;
   focusDocumentsLabel: string;
   focusPreviousSectionLabel: string;
@@ -86,17 +122,6 @@ export interface DocsShellLabels {
   aiChatAutoLockConfirmBtn: string;
   aiChatAutoLockCancelBtn: string;
   aiChatInfoBtn: string;
-  aiChatInfoTitle: string;
-  aiChatInfoIntro: string;
-  aiChatInfoWorksTitle: string;
-  aiChatInfoWorksItems: string;
-  aiChatInfoHowTitle: string;
-  aiChatInfoHowItems: string;
-  aiChatInfoFlowTitle: string;
-  aiChatInfoFlowItems: string;
-  aiChatInfoRisksTitle: string;
-  aiChatInfoRisksItems: string;
-  aiChatInfoBackBtn: string;
   docsAccessGateTitle: string;
   docsAccessGateDescription: string;
   docsAccessInputPlaceholder: string;
@@ -256,17 +281,9 @@ export function useDocsShellLabels(data: LoadedDocsData, language: string): Docs
     const aiChatAutoLockCancelBtn = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatAutoLockCancelBtn", "Cancel");
     // Long guide copy: an empty fallback lets the panel use its built-in English text.
     const aiChatInfoBtn = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatInfoBtn", "How to use and risks");
-    const aiChatInfoTitle = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatInfoTitle", "");
-    const aiChatInfoIntro = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatInfoIntro", "");
-    const aiChatInfoWorksTitle = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatInfoWorksTitle", "");
-    const aiChatInfoWorksItems = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatInfoWorksItems", "");
-    const aiChatInfoHowTitle = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatInfoHowTitle", "");
-    const aiChatInfoHowItems = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatInfoHowItems", "");
-    const aiChatInfoFlowTitle = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatInfoFlowTitle", "");
-    const aiChatInfoFlowItems = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatInfoFlowItems", "");
-    const aiChatInfoRisksTitle = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatInfoRisksTitle", "");
-    const aiChatInfoRisksItems = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatInfoRisksItems", "");
-    const aiChatInfoBackBtn = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatInfoBackBtn", "");
+    const aiChatComponentLabels = Object.fromEntries(
+      AI_CHAT_COMPONENT_LABELS.map((key) => [key, getLangMenuLabelFromMenu(data.config.site.langmenu, language, key, "")]),
+    ) as AiChatComponentLabels;
 
     // Documentation access gate
     const docsAccessGateTitle = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "docsAccessGateTitle", "Protected documentation");
@@ -365,17 +382,7 @@ export function useDocsShellLabels(data: LoadedDocsData, language: string): Docs
       aiChatAutoLockConfirmBtn,
       aiChatAutoLockCancelBtn,
       aiChatInfoBtn,
-      aiChatInfoTitle,
-      aiChatInfoIntro,
-      aiChatInfoWorksTitle,
-      aiChatInfoWorksItems,
-      aiChatInfoHowTitle,
-      aiChatInfoHowItems,
-      aiChatInfoFlowTitle,
-      aiChatInfoFlowItems,
-      aiChatInfoRisksTitle,
-      aiChatInfoRisksItems,
-      aiChatInfoBackBtn,
+      ...aiChatComponentLabels,
       docsAccessGateTitle,
       docsAccessGateDescription,
       docsAccessInputPlaceholder,

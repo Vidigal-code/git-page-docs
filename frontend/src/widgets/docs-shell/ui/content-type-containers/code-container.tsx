@@ -24,6 +24,7 @@ import type { RouteContainerFrameProps } from "./container-wrapper-props";
 import { resolveContentHeaderText } from "./content-header-text";
 import { MediaCard } from "./route-content-frame";
 import styles from "./code-container.module.css";
+import { ActionBar, ActionButton } from "@/shared/ui/action-bar";
 import shellStyles from "../../docs-shell.module.css";
 
 const SOURCE_MIME_TYPE = "text/plain;charset=utf-8";
@@ -99,21 +100,21 @@ function CodeToolbar({ document, labels, source, onRunToggle, isRunning, onRunTo
         <span className={styles.fileName}>{document.fileName}</span>
         <span className={styles.language}>{CODE_LANGUAGE_NAMES[document.language]}</span>
       </p>
-      <div className={styles.actions}>
-        {onRunToggle && <button type="button" className={shellStyles.fullscreenButton} onClick={onRunToggle} aria-label={runLabel} title={runLabel} data-running={isRunning ? "" : undefined} data-testid="code-run">
+      <ActionBar>
+        {onRunToggle && <ActionButton label={runLabel} onClick={onRunToggle} data-running={isRunning ? "" : undefined} data-testid="code-run">
           {isRunning ? <FiSquare aria-hidden /> : <FiPlay aria-hidden />}
-        </button>}
-        {onRunToEnd && <button type="button" className={shellStyles.fullscreenButton} onClick={onRunToEnd} disabled={!canRunToEnd} aria-label={labels.runToEnd} title={labels.runToEnd} data-testid="code-run-to-end">
+        </ActionButton>}
+        {onRunToEnd && <ActionButton label={labels.runToEnd} onClick={onRunToEnd} disabled={!canRunToEnd} data-testid="code-run-to-end">
           <FiPlay aria-hidden />
-        </button>}
-        {onEditToggle && <button type="button" className={shellStyles.fullscreenButton} onClick={onEditToggle} aria-pressed={editing} aria-label={editLabel} title={editLabel} data-testid="code-edit"><FiEdit2 aria-hidden /></button>}
-        {onRestore && <button type="button" className={shellStyles.fullscreenButton} onClick={onRestore} aria-label={labels.restore} title={labels.restore} data-testid="code-restore"><FiRotateCcw aria-hidden /></button>}
-        <button type="button" className={shellStyles.fullscreenButton} onClick={() => void copyFeedback.copy(source)} aria-label={copyLabel} title={copyLabel}>
+        </ActionButton>}
+        {onEditToggle && <ActionButton label={editLabel} onClick={onEditToggle} aria-pressed={editing} data-testid="code-edit"><FiEdit2 aria-hidden /></ActionButton>}
+        {onRestore && <ActionButton label={labels.restore} onClick={onRestore} data-testid="code-restore"><FiRotateCcw aria-hidden /></ActionButton>}
+        <ActionButton label={copyLabel} onClick={() => void copyFeedback.copy(source)}>
           {copyFeedback.state === "copied" ? <FiCheck aria-hidden /> : <FiCopy aria-hidden />}
-        </button>
-        <button type="button" className={shellStyles.fullscreenButton} onClick={() => downloadTextFile(source, { name: document.fileName, mimeType: SOURCE_MIME_TYPE })} aria-label={labels.download} title={labels.download}><FiDownload aria-hidden /></button>
-        {frameActions && <span className={styles.frameActions}>{frameActions}</span>}
-      </div>
+        </ActionButton>
+        <ActionButton label={labels.download} onClick={() => downloadTextFile(source, { name: document.fileName, mimeType: SOURCE_MIME_TYPE })}><FiDownload aria-hidden /></ActionButton>
+        {frameActions}
+      </ActionBar>
       <output className={shellStyles.visuallyHidden} aria-live="polite">{copyFeedback.state === "idle" ? "" : copyLabel}</output>
     </div>
   );
@@ -262,7 +263,7 @@ export function CodeContainer(props: Readonly<CodeContainerProps>) {
               runnerFactory={runnerFactory}
               frameActions={frameActions}
             />
-          : <>{frameActions}<output>{labels.unavailable}</output></>}
+          : <>{frameActions && <ActionBar>{frameActions}</ActionBar>}<output>{labels.unavailable}</output></>}
       </>}
     </MediaCard>
   );

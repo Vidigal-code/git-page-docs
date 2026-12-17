@@ -352,6 +352,7 @@ function LegacyPageContentArea({
     html: currentHtml ? (
       <HtmlContainer
         key="html"
+        source={data.activeRepository.source}
         pagination={paginationFor("html")}
         html={currentHtml.htmlByLanguage[language] ?? ""}
         url={currentHtml.config.url?.[language] ?? currentHtml.config.url?.en}

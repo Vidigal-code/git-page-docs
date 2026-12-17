@@ -49,7 +49,7 @@ it.each(mediaLayouts)("preserves visibility, text styling and $name", ({ layout,
 });
 
 it("places HTML title inside after the embed and description outside before it independently", () => {
-  render(<HtmlContainer html="<p>HTML document</p>" language="en" fullscreenCloseLabel="Close" fullscreenExpandLabel="Expand" config={{
+  render(<HtmlContainer source="local" html="<p>HTML document</p>" language="en" fullscreenCloseLabel="Close" fullscreenExpandLabel="Expand" config={{
     id: 2, titleIsVisible: true, title: { en: "HTML title" }, descriptionIsVisible: true, description: { en: "HTML description" },
     layout: { title: { placement: "inside", position: "after" }, description: { placement: "outside", position: "before" } },
   }} />);

@@ -39,7 +39,7 @@ describe("loadLayoutsAndThemes", () => {
     vi.unstubAllGlobals();
   });
 
-  describe("local runtime", () => {
+  describe("project in the workspace", () => {
     it.each(["config.json", "layoutsConfig.json"])("reads %s and its templates without fetching", async (filename) => {
       workspace = createTempWorkspace();
       workspace.write("gitpagelayouts/layoutsConfig.json", INDEX);
@@ -47,46 +47,22 @@ describe("loadLayoutsAndThemes", () => {
       workspace.write("gitpagelayouts/templates/alpha.json", template("alpha", "#canonical"));
       const fetchSpy = stubFetch([]);
 
-      const { layoutsConfig, themes } = await loadLayoutsAndThemes({ isLocal: true });
+      const { layoutsConfig, themes } = await loadLayoutsAndThemes({ folders: {}, settings: {} });
 
       expect(layoutsConfig.layouts.map((l) => l.id)).toEqual(["alpha"]);
       expect(themes.alpha.colors.background).toBe("#canonical");
       expect(fetchSpy).not.toHaveBeenCalled();
     });
 
-    it("omits templates that cannot be read instead of failing", async () => {
-      workspace = createTempWorkspace();
-      workspace.write("gitpagelayouts/config.json", INDEX);
-      workspace.write("gitpagelayouts/templates/alpha.json", template("alpha", "#a"));
-
-      const { themes } = await loadLayoutsAndThemes({ isLocal: true });
-
-      expect(Object.keys(themes)).toEqual(["alpha"]);
-    });
-
-    it("ships the built-in fallback when no local layouts exist", async () => {
+    it("ships the built-in fallback when neither its layouts nor the official ones can be read", async () => {
       workspace = createTempWorkspace();
       workspace.write("gitpagelayouts/config.json", { layouts: [] });
+      stubFetch([]);
 
-      const { layoutsConfig, themes } = await loadLayoutsAndThemes({ isLocal: true });
+      const { layoutsConfig, themes } = await loadLayoutsAndThemes({ folders: {}, settings: {} });
 
       expect(layoutsConfig.layouts.map((l) => l.id)).toEqual([FALLBACK_ID]);
       expect(themes[FALLBACK_ID]).toBeDefined();
-    });
-
-    it("never fetches remote templates on a local runtime, even with official layouts on", async () => {
-      workspace = createTempWorkspace();
-      workspace.write("gitpagelayouts/templates/alpha.json", template("alpha", "#local"));
-      const fetchSpy = stubFetch([
-        ["gitpagelayouts/config.json", INDEX],
-        ["templates/beta.json", template("beta", "#remote")],
-      ]);
-
-      const { themes } = await loadLayoutsAndThemes({ isLocal: true, useOfficialLayouts: true });
-
-      expect(themes.alpha.colors.background).toBe("#local");
-      expect(themes.beta).toBeUndefined();
-      expect(requestedUrls(fetchSpy).some((url) => url.includes("templates/"))).toBe(false);
     });
   });
 
@@ -100,10 +76,12 @@ describe("loadLayoutsAndThemes", () => {
       ]);
 
       const { themes } = await loadLayoutsAndThemes({
-        isLocal: false,
-        useOfficialLayouts: true,
-        officialLayoutsConfigPath: "https://custom.example/layouts/index.json",
-        officialLayoutsTemplatesPath: "https://custom.example/tpl",
+        folders: {},
+        settings: {
+          layoutsConfigPathOfficial: true,
+          layoutsConfigPathOfficialUrl: "https://custom.example/layouts/index.json",
+          layoutsConfigPathTemplatesOfficial: "https://custom.example/tpl",
+        },
       });
 
       expect(themes.alpha.colors.background).toBe("#override");
@@ -111,7 +89,7 @@ describe("loadLayoutsAndThemes", () => {
       expect(requestedUrls(fetchSpy)[0]).toBe("https://custom.example/layouts/index.json");
     });
 
-    it("recovers through the official candidates and derives templates from the serving url", async () => {
+    it("recovers through the official address, derives templates from it and leaves out the ones it cannot read", async () => {
       workspace = createTempWorkspace();
       const fetchSpy = stubFetch([
         ["Vidigal-code/git-page-docs/main/gitpagelayouts/config.json", INDEX],
@@ -119,14 +97,16 @@ describe("loadLayoutsAndThemes", () => {
       ]);
 
       const { layoutsConfig, themes } = await loadLayoutsAndThemes({
-        isLocal: false,
-        useOfficialLayouts: true,
-        officialLayoutsConfigPath: "https://github.com/x/y/blob/main/retired/config.json",
-        officialLayoutsTemplatesPath: "https://github.com/x/y/blob/main/retired/templates",
+        folders: {},
+        settings: {
+          layoutsConfigPathOfficial: true,
+          layoutsConfigPathOfficialUrl: "https://github.com/x/y/blob/main/retired/config.json",
+          layoutsConfigPathTemplatesOfficial: "https://github.com/x/y/blob/main/retired/templates",
+        },
       });
 
       expect(layoutsConfig).toEqual(INDEX);
-      expect(themes.alpha.colors.background).toBe("#official");
+      expect(Object.keys(themes)).toEqual(["alpha"]);
       const urls = requestedUrls(fetchSpy);
       expect(urls[0]).toBe("https://raw.githubusercontent.com/x/y/main/retired/config.json");
       expect(urls[1]).toBe("https://raw.githubusercontent.com/Vidigal-code/git-page-docs/main/gitpagelayouts/config.json");
@@ -136,37 +116,37 @@ describe("loadLayoutsAndThemes", () => {
 
     it("uses layoutsConfigPath as the official url when no official url is configured", async () => {
       workspace = createTempWorkspace();
-      const fetchSpy = stubFetch([["mine.example/config.json", { layouts: [layoutItem("alpha")] }]]);
+      const fetchSpy = stubFetch([]);
 
-      await loadLayoutsAndThemes({ isLocal: false, useOfficialLayouts: true, layoutsConfigPath: "https://mine.example/config.json" });
+      await loadLayoutsAndThemes({ folders: {}, settings: { layoutsConfigPathOfficial: true, layoutsConfigPath: "https://mine.example/config.json" } });
 
       expect(requestedUrls(fetchSpy)[0]).toBe("https://mine.example/config.json");
     });
 
-    it("walks every official candidate before giving up", async () => {
+    it("asks for each official address once before giving up", async () => {
       workspace = createTempWorkspace();
       const fetchSpy = stubFetch([]);
 
-      const { layoutsConfig } = await loadLayoutsAndThemes({ isLocal: false, useOfficialLayouts: true });
+      const { layoutsConfig } = await loadLayoutsAndThemes({ folders: {}, settings: { layoutsConfigPathOfficial: true, layoutsConfigPathOfficialUrl: OFFICIAL_LAYOUTS_CONFIG_URLS[0] } });
 
       expect(layoutsConfig.layouts[0].id).toBe(FALLBACK_ID);
-      const urls = requestedUrls(fetchSpy);
-      expect(urls).toHaveLength(OFFICIAL_LAYOUTS_CONFIG_URLS.length);
-      expect(urls[0]).toContain("gitpagelayouts/config.json");
+      expect(requestedUrls(fetchSpy)).toHaveLength(OFFICIAL_LAYOUTS_CONFIG_URLS.length);
     });
   });
 
-  describe("remote runtime", () => {
+  describe("configured addresses", () => {
+    const repository = { owner: "o", repo: "r" };
+
     it("reads the configured layouts url and its templates next to it", async () => {
-      workspace = createTempWorkspace();
       const fetchSpy = stubFetch([
         ["cfg.example/layouts/config.json", { layouts: [layoutItem("alpha")] }],
         ["cfg.example/layouts/templates/alpha.json", template("alpha", "#cfg")],
       ]);
 
-      const { themes } = await loadLayoutsAndThemes({ isLocal: false, layoutsConfigPath: "https://cfg.example/layouts/config.json" });
+      const { themes, layoutsIssues } = await loadLayoutsAndThemes({ folders: {}, repository, settings: { layoutsConfigPath: "https://cfg.example/layouts/config.json" } });
 
       expect(themes.alpha.colors.background).toBe("#cfg");
+      expect(layoutsIssues).toBeUndefined();
       expect(requestedUrls(fetchSpy)).toEqual([
         "https://cfg.example/layouts/config.json",
         "https://cfg.example/layouts/templates/alpha.json",
@@ -174,101 +154,47 @@ describe("loadLayoutsAndThemes", () => {
     });
 
     it("honours the templates override for a configured layouts url, converting github.com urls to raw", async () => {
-      workspace = createTempWorkspace();
       const fetchSpy = stubFetch([
         ["cfg.example/config.json", { layouts: [layoutItem("alpha")] }],
         ["raw.githubusercontent.com/o/r/main/tpl/templates/alpha.json", template("alpha", "#tpl")],
       ]);
 
       const { themes } = await loadLayoutsAndThemes({
-        isLocal: false,
-        layoutsConfigPath: "https://cfg.example/config.json",
-        layoutsConfigPathTemplates: "https://github.com/o/r/blob/main/tpl",
+        folders: {},
+        repository,
+        settings: { layoutsConfigPath: "https://cfg.example/config.json", layoutsConfigPathTemplates: "https://github.com/o/r/blob/main/tpl" },
       });
 
       expect(themes.alpha.colors.background).toBe("#tpl");
       expect(requestedUrls(fetchSpy)[1]).toBe("https://raw.githubusercontent.com/o/r/main/tpl/templates/alpha.json");
     });
 
-    it("falls back to the repository layouts folder and builds the raw base from it", async () => {
-      workspace = createTempWorkspace();
+    it("reads the standard folder of the repository when the configured url does not answer", async () => {
       const fetchSpy = stubFetch([
         ["/o/r/HEAD/gitpagelayouts/config.json", { layouts: [layoutItem("alpha")] }],
         ["/o/r/HEAD/gitpagelayouts/templates/alpha.json", template("alpha", "#repo")],
       ]);
 
-      const { themes } = await loadLayoutsAndThemes({ isLocal: false, owner: "o", repo: "r", layoutsConfigPath: "https://down.example/x.json" });
+      const { themes, layoutsIssues } = await loadLayoutsAndThemes({ folders: {}, repository, settings: { layoutsConfigPath: "https://down.example/x.json" } });
 
       expect(themes.alpha.colors.background).toBe("#repo");
-      const urls = requestedUrls(fetchSpy);
-      expect(urls[0]).toBe("https://down.example/x.json");
-      expect(urls).toContain("https://raw.githubusercontent.com/o/r/HEAD/gitpagelayouts/templates/alpha.json");
+      expect(layoutsIssues).toBeUndefined();
+      expect(requestedUrls(fetchSpy)[0]).toBe("https://down.example/x.json");
     });
 
-    it("applies the templates override to repository layouts unless official layouts are on", async () => {
-      workspace = createTempWorkspace();
+    it("applies the templates override to the standard folder unless official layouts are on", async () => {
       stubFetch([
         ["/o/r/HEAD/gitpagelayouts/config.json", { layouts: [layoutItem("alpha")] }],
+        ["/o/r/HEAD/gitpagelayouts/templates/alpha.json", template("alpha", "#folder")],
         ["tpl.example/templates/alpha.json", template("alpha", "#tpl")],
       ]);
+      const layoutsConfigPathTemplates = "https://tpl.example";
 
-      const { themes } = await loadLayoutsAndThemes({ isLocal: false, owner: "o", repo: "r", layoutsConfigPathTemplates: "https://tpl.example" });
-      expect(themes.alpha.colors.background).toBe("#tpl");
+      const own = await loadLayoutsAndThemes({ folders: {}, repository, settings: { layoutsConfigPathTemplates } });
+      expect(own.themes.alpha.colors.background).toBe("#tpl");
 
-      const official = await loadLayoutsAndThemes({
-        isLocal: false,
-        useOfficialLayouts: true,
-        owner: "o",
-        repo: "r",
-        layoutsConfigPathTemplates: "https://tpl.example",
-      });
-      expect(official.themes.alpha).toBeUndefined();
-    });
-
-    it("falls back to a local template when the remote one is missing, retrying remote once more", async () => {
-      workspace = createTempWorkspace();
-      workspace.write("gitpagelayouts/templates/alpha.json", template("alpha", "#local"));
-      const fetchSpy = stubFetch([["cfg.example/config.json", { layouts: [layoutItem("alpha"), layoutItem("beta")] }]]);
-
-      const { themes } = await loadLayoutsAndThemes({ isLocal: false, layoutsConfigPath: "https://cfg.example/config.json" });
-
-      expect(themes.alpha.colors.background).toBe("#local");
-      expect(themes.beta).toBeUndefined();
-      expect(requestedUrls(fetchSpy).filter((url) => url.endsWith("templates/beta.json"))).toHaveLength(2);
-    });
-
-    it("ships the built-in fallback when no remote or local source exists", async () => {
-      workspace = createTempWorkspace();
-      stubFetch([]);
-
-      const { layoutsConfig } = await loadLayoutsAndThemes({ isLocal: false, owner: "o", repo: "r" });
-
-      expect(layoutsConfig.layouts[0].id).toBe(FALLBACK_ID);
-    });
-
-    it("reads local layouts as the last remote fallback", async () => {
-      workspace = createTempWorkspace();
-      workspace.write("gitpagelayouts/config.json", { layouts: [layoutItem("alpha")] });
-      workspace.write("gitpagelayouts/templates/alpha.json", template("alpha", "#local"));
-      stubFetch([]);
-
-      const { themes } = await loadLayoutsAndThemes({ isLocal: false, owner: "o", repo: "r" });
-
-      expect(themes.alpha.colors.background).toBe("#local");
-    });
-
-    it("drops a template whose url cannot be built instead of failing the load", async () => {
-      workspace = createTempWorkspace();
-      stubFetch([["cfg.example/config.json", { layouts: [layoutItem("alpha")] }]]);
-
-      const { layoutsConfig, themes } = await loadLayoutsAndThemes({
-        isLocal: false,
-        layoutsConfigPath: "https://cfg.example/config.json",
-        layoutsConfigPathTemplates: "not a url",
-      });
-
-      expect(layoutsConfig.layouts.map((l) => l.id)).toEqual(["alpha"]);
-      expect(themes).toEqual({});
+      const official = await loadLayoutsAndThemes({ folders: {}, repository, settings: { layoutsConfigPathOfficial: true, layoutsConfigPathTemplates } });
+      expect(official.themes.alpha.colors.background).toBe("#folder");
     });
   });
 });

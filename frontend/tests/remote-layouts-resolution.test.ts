@@ -1,3 +1,4 @@
+import { STANDARD_PROJECT_FOLDERS } from "@gitpagedocs/tools/config-format";
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { loadLayoutsAndThemes } from "@/entities/docs/api/load-remote-docs-data-client";
 import type { GitPageDocsConfig } from "@/entities/docs";
@@ -67,13 +68,15 @@ function staleOfficialConfig(): GitPageDocsConfig {
   } as unknown as GitPageDocsConfig;
 }
 
+const REPOSITORY = { owner: "someone", repo: "some-repo", folders: STANDARD_PROJECT_FOLDERS };
+
 afterEach(() => vi.unstubAllGlobals());
 
 describe("remote layouts resolution with a stale official config", () => {
   it("loads the index via the official fallback and the templates from the same source", async () => {
     stubRegistryFetch();
 
-    const { layoutsConfig, themes } = await loadLayoutsAndThemes(staleOfficialConfig(), "someone", "some-repo");
+    const { layoutsConfig, themes } = await loadLayoutsAndThemes(staleOfficialConfig(), REPOSITORY);
 
     expect(layoutsConfig.layouts.map((layout) => layout.id)).toEqual(["aurora-light"]);
     expect(themes["aurora-light"]).toBeDefined();
@@ -98,7 +101,7 @@ describe("remote layouts resolution with a stale official config", () => {
       },
     } as unknown as GitPageDocsConfig;
 
-    const { themes } = await loadLayoutsAndThemes(config, "someone", "some-repo");
+    const { themes } = await loadLayoutsAndThemes(config, REPOSITORY);
 
     expect(themes["aurora-light"]).toBeDefined();
   });

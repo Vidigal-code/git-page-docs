@@ -18,14 +18,13 @@ export async function loadDocsData(slug: string[] | undefined, selectedVersionId
     source,
     owner,
     repo,
+    folders,
     config: baseConfig,
     configError: rootConfigError,
     hasGitPageDocs,
     showRepositorySearchHome,
     isRepositoryRouteRequest,
   } = await resolveDocsSource(slug, localConfig, selectedVersionId);
-
-  const local = isLocalRuntime();
 
   const availableVersions = dedupeVersionEntriesById(baseConfig.versionControl?.versions ?? []);
   const activeVersionId = resolveActiveVersionId(availableVersions, selectedVersionId, baseConfig.site.docsVersion);
@@ -43,23 +42,19 @@ export async function loadDocsData(slug: string[] | undefined, selectedVersionId
 
   const { config: versionConfig, configError: versionConfigError } =
     activeVersionId && activeVersion && !rootConfigError
-      ? await loadVersionConfigResult({ versionEntry: activeVersion, source, owner, repo })
+      ? await loadVersionConfigResult({ versionEntry: activeVersion, source, owner, repo, folders })
       : {};
 
   const merged = mergeVersionConfig(baseConfigForMerge, versionConfig);
   const { effectiveConfig, sortedIds } = buildEffectiveConfig(baseConfig, merged);
-  const previewLocalLayouts = process.env.NODE_ENV === "development"
-    && process.env.GITPAGEDOCS_LAYOUTS_SOURCE === "local";
+  const repository = source === "remote" && owner && repo ? { owner, repo } : undefined;
+  // A local run previews the layouts of the workspace, not the copy already published.
+  const previewsWorkspace = !repository && isLocalRuntime();
 
-  const { layoutsConfig, themes } = await loadLayoutsAndThemes({
-    isLocal: local,
-    owner,
-    repo,
-    useOfficialLayouts: !previewLocalLayouts && effectiveConfig.site.layoutsConfigPathOfficial === true,
-    officialLayoutsConfigPath: effectiveConfig.site.layoutsConfigPathOfficialUrl,
-    officialLayoutsTemplatesPath: effectiveConfig.site.layoutsConfigPathTemplatesOfficial,
-    layoutsConfigPath: effectiveConfig.site.layoutsConfigPath,
-    layoutsConfigPathTemplates: effectiveConfig.site.layoutsConfigPathTemplates,
+  const layouts = await loadLayoutsAndThemes({
+    settings: previewsWorkspace ? { ...effectiveConfig.site, layoutsConfigPath: undefined, layoutsConfigPathTemplates: undefined } : effectiveConfig.site,
+    repository,
+    folders,
   });
 
   const languages = getLanguages(effectiveConfig, merged);
@@ -81,6 +76,7 @@ export async function loadDocsData(slug: string[] | undefined, selectedVersionId
     source,
     owner,
     repo,
+    folders,
   });
 
   const docs = pages
@@ -107,8 +103,7 @@ export async function loadDocsData(slug: string[] | undefined, selectedVersionId
       source,
     },
     availableLanguages: languages,
-    layoutsConfig,
-    themes,
+    ...layouts,
     configError: rootConfigError ?? versionConfigError,
   };
 }

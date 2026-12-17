@@ -199,16 +199,15 @@ test("the container opens on its own and fits a narrow screen in one column", as
 });
 
 for (const width of [320, 390]) {
-  test(`in a ${width}px page the actions and the debugger buttons go one below the other, all the same size`, async ({ page }) => {
+  test(`in a ${width}px page the debugger buttons go one below the other, all the same size, and the actions stay squares`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     const workbench = await openProgram(page, "javascript");
 
-    const boxes = await workbench.locator('[data-testid="code-toolbar"] :is(button, a), [data-testid="code-debug-bar"] button[data-testid]').evaluateAll((elements) => elements.map((element) => {
+    const boxes = await workbench.locator('[data-testid="code-debug-bar"] button[data-testid]').evaluateAll((elements) => elements.map((element) => {
       const { left, right, top, bottom, height } = element.getBoundingClientRect();
       return { left, right, top, bottom, height, radius: getComputedStyle(element).borderTopLeftRadius, text: element.textContent ?? "" };
     }));
-    // Run, edit, copy, download, open, fullscreen and the six buttons of the debugger.
-    expect(boxes.length).toBeGreaterThanOrEqual(12);
+    expect(boxes).toHaveLength(6);
     const [first] = boxes;
     for (const box of boxes) {
       expect(Math.abs(box.left - first.left)).toBeLessThanOrEqual(1);
@@ -220,6 +219,12 @@ for (const width of [320, 390]) {
       expect(box.text).toBe("");
     }
     for (let index = 1; index < boxes.length; index += 1) expect(boxes[index].top).toBeGreaterThanOrEqual(boxes[index - 1].bottom);
+    // Run, edit, copy, download, open and fullscreen.
+    const actions = await workbench.getByTestId("code-toolbar").locator("button, a").evaluateAll((elements) => elements.map((element) => {
+      const { width: side, height } = element.getBoundingClientRect();
+      return `${Math.round(side)}x${Math.round(height)}`;
+    }));
+    expect(actions).toEqual(Array.from({ length: 6 }, () => "44x44"));
     // The speed takes a row of its own, between the same edges.
     const speed = await workbench.getByTestId("code-debug-bar").getByRole("combobox").evaluate((element) => {
       const { left, right, top, height } = element.getBoundingClientRect();

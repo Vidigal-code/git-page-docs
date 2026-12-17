@@ -7,7 +7,7 @@
  */
 import React from 'react';
 import { FiAlertCircle } from '@/shared/ui/fallback-icons';
-import { DEFAULT_AUTO_LOCK_SECONDS } from '../../../features/ask-ai/model/inactivity-lock';
+import type { AiChatSettings } from '@/entities/docs';
 import styles from './ai-chat.module.css';
 import { AI_CHAT_INFO_FALLBACK as FALLBACK, type AiChatInfoLabels } from './ai-chat-info-copy';
 
@@ -20,18 +20,41 @@ type InfoTone = 'neutral' | 'warning';
 interface InfoSectionSpec {
     readonly testId: string;
     readonly titleKey: LabelKey;
-    readonly itemsKey: LabelKey;
+    readonly itemKeys: readonly LabelKey[];
     readonly listStyle: InfoListStyle;
     readonly tone: InfoTone;
 }
 
-/** The guide's sections, in reading order; each item list is one langmenu value, one item per line. */
-const INFO_SECTIONS: readonly InfoSectionSpec[] = [
-    { testId: 'ai-chat-info-works', titleKey: 'aiChatInfoWorksTitle', itemsKey: 'aiChatInfoWorksItems', listStyle: 'bulleted', tone: 'neutral' },
-    { testId: 'ai-chat-info-how', titleKey: 'aiChatInfoHowTitle', itemsKey: 'aiChatInfoHowItems', listStyle: 'numbered', tone: 'neutral' },
-    { testId: 'ai-chat-info-flow', titleKey: 'aiChatInfoFlowTitle', itemsKey: 'aiChatInfoFlowItems', listStyle: 'bulleted', tone: 'neutral' },
-    { testId: 'ai-chat-info-risks', titleKey: 'aiChatInfoRisksTitle', itemsKey: 'aiChatInfoRisksItems', listStyle: 'bulleted', tone: 'warning' },
-];
+type ItemKeys = Readonly<Record<'works' | 'how' | 'flow' | 'risks', readonly LabelKey[]>>;
+
+/** What the guide tells depends on who holds the provider key: the reader or the server of the site. */
+function resolveItemKeys({ server, eraseOnLock }: AiChatSettings): ItemKeys {
+    if (server) {
+        return {
+            works: eraseOnLock ? ['aiChatInfoServerWorksItems', 'aiChatInfoServerEraseItems'] : ['aiChatInfoServerWorksItems'],
+            how: ['aiChatInfoServerHowItems'],
+            flow: ['aiChatInfoServerFlowItems'],
+            risks: ['aiChatInfoServerRisksItems'],
+        };
+    }
+    return {
+        works: ['aiChatInfoWorksItems', eraseOnLock ? 'aiChatInfoEraseItems' : 'aiChatInfoLockItems'],
+        how: ['aiChatInfoHowItems'],
+        flow: ['aiChatInfoFlowItems'],
+        risks: ['aiChatInfoRisksItems'],
+    };
+}
+
+/** The guide's sections, in reading order; each list is one or more langmenu values, one item per line. */
+function resolveSections(settings: AiChatSettings): readonly InfoSectionSpec[] {
+    const items = resolveItemKeys(settings);
+    return [
+        { testId: 'ai-chat-info-works', titleKey: 'aiChatInfoWorksTitle', itemKeys: items.works, listStyle: 'bulleted', tone: 'neutral' },
+        { testId: 'ai-chat-info-how', titleKey: 'aiChatInfoHowTitle', itemKeys: items.how, listStyle: 'numbered', tone: 'neutral' },
+        { testId: 'ai-chat-info-flow', titleKey: 'aiChatInfoFlowTitle', itemKeys: items.flow, listStyle: 'bulleted', tone: 'neutral' },
+        { testId: 'ai-chat-info-risks', titleKey: 'aiChatInfoRisksTitle', itemKeys: items.risks, listStyle: 'bulleted', tone: 'warning' },
+    ];
+}
 
 /** Placeholder in the copy replaced by the configured auto-lock time. */
 const SECONDS_PLACEHOLDER = '{seconds}';
@@ -40,9 +63,11 @@ function pick(labels: AiChatInfoLabels, key: LabelKey): string {
     return labels[key] || FALLBACK[key];
 }
 
+/** One item per line; with the timer off, what happens after the idle time is left out. */
 function toItems(text: string, seconds: number): string[] {
     return text
         .split('\n')
+        .filter((line) => seconds > 0 || !line.includes(SECONDS_PLACEHOLDER))
         .map((line) => line.trim().replace(SECONDS_PLACEHOLDER, String(seconds)))
         .filter(Boolean);
 }
@@ -70,13 +95,11 @@ function InfoSection({ spec, title, items }: Readonly<InfoSectionProps>) {
 
 interface AiChatInfoPanelProps {
     labels: AiChatInfoLabels;
-    /** `site.aiChatAutoLockSeconds`, shown in the inactivity item (0 or unset shows the default). */
-    autoLockSeconds?: number;
+    settings: AiChatSettings;
     onClose: () => void;
 }
 
-export function AiChatInfoPanel({ labels, autoLockSeconds, onClose }: Readonly<AiChatInfoPanelProps>) {
-    const displaySeconds = autoLockSeconds && autoLockSeconds > 0 ? autoLockSeconds : DEFAULT_AUTO_LOCK_SECONDS;
+export function AiChatInfoPanel({ labels, settings, onClose }: Readonly<AiChatInfoPanelProps>) {
     const titleId = React.useId();
 
     return (
@@ -88,13 +111,13 @@ export function AiChatInfoPanel({ labels, autoLockSeconds, onClose }: Readonly<A
                     </span>
                     <h3 id={titleId}>{pick(labels, 'aiChatInfoTitle')}</h3>
                 </header>
-                <p className={styles.infoIntro}>{pick(labels, 'aiChatInfoIntro')}</p>
-                {INFO_SECTIONS.map((spec) => (
+                <p className={styles.infoIntro}>{pick(labels, settings.server ? 'aiChatInfoServerIntro' : 'aiChatInfoIntro')}</p>
+                {resolveSections(settings).map((spec) => (
                     <InfoSection
                         key={spec.testId}
                         spec={spec}
                         title={pick(labels, spec.titleKey)}
-                        items={toItems(pick(labels, spec.itemsKey), displaySeconds)}
+                        items={spec.itemKeys.flatMap((key) => toItems(pick(labels, key), settings.autoLockSeconds))}
                     />
                 ))}
                 <button type="button" className={styles.btnPrimary} onClick={onClose}>

@@ -9,7 +9,7 @@ import { FiChevronUp } from "@react-icons/all-files/fi/FiChevronUp";
 import { FiMaximize } from "@react-icons/all-files/fi/FiMaximize";
 import { FiZoomIn } from "@react-icons/all-files/fi/FiZoomIn";
 import { FiZoomOut } from "@react-icons/all-files/fi/FiZoomOut";
-import shellStyles from "../../docs-shell.module.css";
+import { ActionButton } from "@/shared/ui/action-bar";
 import type { MmdLabels } from "../../model/mmd-labels";
 import { MAX_SCALE, MIN_SCALE, PAN_DIRECTIONS, percentOf, scaleFromPercent, type PanDirection, type PanZoom } from "../../model/mmd-pan-zoom";
 import styles from "./mmd-container.module.css";
@@ -79,14 +79,14 @@ export function MmdZoomBar({ panZoom, labels }: Readonly<MmdZoomBarProps>) {
       <span className={styles.zoomGroup} data-testid="mmd-pan">
         {PAN_DIRECTIONS.map((direction) => {
           const { icon: Icon, label } = PAN_BUTTONS[direction];
-          return <button key={direction} type="button" className={shellStyles.fullscreenButton} onClick={() => panZoom.pan(direction)} aria-label={labels[label]} title={labels[label]}><Icon aria-hidden /></button>;
+          return <ActionButton label={labels[label]} key={direction} onClick={() => panZoom.pan(direction)}><Icon aria-hidden /></ActionButton>;
         })}
       </span>
       <span className={styles.zoomGroup}>
-      <button type="button" className={shellStyles.fullscreenButton} onClick={panZoom.zoomOut} disabled={scale <= MIN_SCALE} aria-label={labels.zoomOut} title={labels.zoomOut}><FiZoomOut aria-hidden /></button>
+      <ActionButton label={labels.zoomOut} onClick={panZoom.zoomOut} disabled={scale <= MIN_SCALE}><FiZoomOut aria-hidden /></ActionButton>
       <ZoomField scale={scale} label={labels.zoomLevel} onZoom={panZoom.zoomTo} />
-      <button type="button" className={shellStyles.fullscreenButton} onClick={panZoom.zoomIn} disabled={scale >= MAX_SCALE} aria-label={labels.zoomIn} title={labels.zoomIn}><FiZoomIn aria-hidden /></button>
-      <button type="button" className={shellStyles.fullscreenButton} onClick={panZoom.reset} aria-label={labels.resetView} title={labels.resetView}><FiMaximize aria-hidden /></button>
+      <ActionButton label={labels.zoomIn} onClick={panZoom.zoomIn} disabled={scale >= MAX_SCALE}><FiZoomIn aria-hidden /></ActionButton>
+      <ActionButton label={labels.resetView} onClick={panZoom.reset}><FiMaximize aria-hidden /></ActionButton>
       </span>
     </div>
   );

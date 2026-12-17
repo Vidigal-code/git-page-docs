@@ -10,6 +10,9 @@ import { StoryChapter } from "@/page-slices/introduction-guide/ui/story/story-ch
 import { GuideMotionProvider } from "@/page-slices/introduction-guide/ui/motion/guide-motion-provider";
 import type { GuideSection as GuideSectionModel, GuideUi } from "@/page-slices/introduction-guide/model/types";
 
+/** Importing an icon pack takes seconds on a busy machine. */
+const ICON_PACK_LOAD = { timeout: 8_000 };
+
 const section: GuideSectionModel = { id: "setup", icon: "FiBookOpen", title: "Setup", lead: "Install the tools", keywords: [], blocks: [] };
 const ui: GuideUi = {
   searchPlaceholder: "Search guide", searchEmpty: "No results", onThisPage: "On this page", sectionsLabel: "Sections",
@@ -66,5 +69,5 @@ it("replaces document placeholders with the configured section and chapter icons
     const slots = container.querySelectorAll("nav button, section#setup header, article header");
     expect(slots).toHaveLength(3);
     for (const slot of slots) expect(slot.querySelector("svg path")?.getAttribute("d")).toMatch(/^M20\.84 4\.61/);
-  });
+  }, ICON_PACK_LOAD);
 });

@@ -57,7 +57,7 @@ export type {
   LoadedContentBlock,
   PathToPageEntry,
 } from "./types/content";
-export type { ConfigError, LoadedDocsData } from "./types/docs";
+export type { ConfigError, LayoutsIssue, LoadedDocsData } from "./types/docs";
 export type {
   MermaidDocument,
   MermaidNodeDetail,

@@ -87,8 +87,8 @@ Os passos já exibidos mantêm a marcação, de modo que o caminho percorrido co
 
 ## Informações de um nó
 
-Um nó citado em `details` ganha uma interrogação no canto. Um clique, um toque ou Enter na marca abre um painel na lateral da janela
-com o título e o texto daquele nó; o X, Esc ou um clique fora o fecham. Sem `title`, o painel usa o texto desenhado no nó. Uma quebra
+Um nó citado em `details` ganha uma interrogação no canto. Um clique, um toque ou Enter na marca abre uma caixa de diálogo no centro da janela
+com o título e o texto daquele nó; o X, Esc ou um clique fora a fecham. Sem `title`, ela usa o texto desenhado no nó. Uma quebra
 de linha em `text` é mantida, até 5000 caracteres por nó. As marcas ficam ocultas enquanto o diagrama é editado e não entram no SVG
 baixado.
 

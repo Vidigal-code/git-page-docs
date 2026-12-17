@@ -38,7 +38,7 @@ it("keeps the selected audio and loop state when expanding and closing", () => {
   expect(screen.getByRole("button", { name: "Enable loop" }).getAttribute("aria-pressed")).toBe("false");
 });
 it("keeps the embedded HTML document state when expanding and closing", () => {
-  render(<HtmlContainer html="<p>Lesson two</p>" language="en"
+  render(<HtmlContainer source="local" html="<p>Lesson two</p>" language="en"
     fullscreenEnabled fullscreenExpandLabel="Expand" fullscreenCloseLabel="Close" />);
   const inlineFrame = screen.getByTitle<HTMLIFrameElement>("HTML content");
   const contentDocument = inlineFrame.contentDocument;
@@ -60,7 +60,7 @@ it("keeps the embedded HTML document state when expanding and closing", () => {
 it("expands inline without modal behavior and restores focus and URL on Escape", () => {
   const onFullscreenOpen = vi.fn();
   const onFullscreenClose = vi.fn();
-  render(<><button>Outside</button><HtmlContainer html="<p>Lesson</p>" language="en"
+  render(<><button>Outside</button><HtmlContainer source="local" html="<p>Lesson</p>" language="en"
     fullscreenEnabled fullscreenExpandLabel="Expand" fullscreenCloseLabel="Close"
     onFullscreenOpen={onFullscreenOpen} onFullscreenClose={onFullscreenClose}
     pagination={{ content: <button>Next page</button> }} /></>);

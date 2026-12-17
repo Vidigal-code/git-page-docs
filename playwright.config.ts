@@ -39,7 +39,6 @@ const serverEnv = (port: number) => ({
   ...process.env,
   PORT: String(port),
   GITPAGEDOCS_BASE_PATH: "",
-  GITPAGEDOCS_LAYOUTS_SOURCE: "local",
 });
 
 export default defineConfig({

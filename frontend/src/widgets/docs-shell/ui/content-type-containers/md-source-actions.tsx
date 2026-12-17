@@ -2,13 +2,14 @@
 
 /**
  * @file md-source-actions.tsx
- * @description "Copy markdown" and "Download .md" buttons shown next to the
- * fullscreen button of markdown pages. Both work on the page's original file
+ * @description "Copy markdown" and "Download .md" buttons, for the action bar
+ * of markdown pages. Both work on the page's original file
  * text (not the rendered HTML), in the language being read.
  */
 import { useEffect, useRef, useState } from "react";
 import { FiCheck, FiCopy, FiDownload } from "@/shared/ui/fallback-icons";
 import { copyText, downloadTextFile } from "@/shared/lib/text-file-actions";
+import { ActionButton } from "@/shared/ui/action-bar";
 import styles from "../../docs-shell.module.css";
 
 export interface MdSourceActionLabels {
@@ -42,9 +43,6 @@ interface MdSourceActionsProps {
   source: string;
   fileName: string;
   labels: MdSourceActionLabels;
-  /** True when the fullscreen button sits at the right edge, so these shift left of it. */
-  besideFullscreen?: boolean;
-  placement?: "floating" | "inline";
   copyEnabled?: boolean;
   downloadEnabled?: boolean;
 }
@@ -53,8 +51,6 @@ export function MdSourceActions({
   source,
   fileName,
   labels,
-  besideFullscreen = false,
-  placement = "floating",
   copyEnabled = true,
   downloadEnabled = true,
 }: Readonly<MdSourceActionsProps>) {
@@ -75,30 +71,17 @@ export function MdSourceActions({
   const copyLabel = { idle: labels.copy, copied: labels.copied, error: labels.copyError }[copyState];
 
   return (
-    <div className={`${styles.mdSourceActions} ${placement === "inline" ? styles.mdSourceActionsInline : ""} ${besideFullscreen ? styles.mdSourceActionsBesideFullscreen : ""}`}>
-      {copyEnabled && <button
-        type="button"
-        data-testid="md-copy"
-        className={`${styles.fullscreenButton} ${copyState === "copied" ? styles.mdSourceActionDone : ""}`}
-        onClick={() => void handleCopy()}
-        aria-label={copyLabel}
-        title={copyLabel}
-      >
+    <>
+      {copyEnabled && <ActionButton label={copyLabel} data-testid="md-copy" data-done={copyState === "copied" ? "" : undefined} onClick={() => void handleCopy()}>
         {copyState === "copied" ? <FiCheck aria-hidden /> : <FiCopy aria-hidden />}
-      </button>}
-      {downloadEnabled && <button
-        type="button"
-        data-testid="md-download"
-        className={styles.fullscreenButton}
-        onClick={() => downloadTextFile(source, { name: fileName, mimeType: MARKDOWN_MIME_TYPE })}
-        aria-label={labels.download}
-        title={labels.download}
-      >
+      </ActionButton>}
+      {downloadEnabled && <ActionButton label={labels.download} data-testid="md-download"
+        onClick={() => downloadTextFile(source, { name: fileName, mimeType: MARKDOWN_MIME_TYPE })}>
         <FiDownload aria-hidden />
-      </button>}
+      </ActionButton>}
       <output className={styles.visuallyHidden} aria-live="polite">
         {copyState === "idle" ? "" : copyLabel}
       </output>
-    </div>
+    </>
   );
 }

@@ -3,7 +3,7 @@
  * Keeps app layer from importing entities directly (FSD compliance).
  */
 export {
-  checkRepositoryHasGitPageDocs,
+  findRepositoryDocs,
   loadRemoteDocsData,
   parseSupportedLanguage,
   getLanguageLabelFromMenu,

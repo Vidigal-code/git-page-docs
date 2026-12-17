@@ -1,3 +1,4 @@
+import { STANDARD_LAYOUTS_DIR } from "@gitpagedocs/tools";
 import { trimSlashes } from "./path-segments.mjs";
 
 /**
@@ -11,7 +12,7 @@ import { trimSlashes } from "./path-segments.mjs";
  */
 
 /** Standalone layouts home, relative to the project root. */
-export const DEFAULT_LAYOUTS_DIR = "gitpagelayouts";
+export const DEFAULT_LAYOUTS_DIR = STANDARD_LAYOUTS_DIR;
 
 /** Index file listing every layout, inside a layouts folder. */
 export const LAYOUTS_CONFIG_FILENAME = "config.json";

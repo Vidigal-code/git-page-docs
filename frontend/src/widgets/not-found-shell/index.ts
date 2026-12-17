@@ -1,5 +1,5 @@
 export {
-  checkRepositoryHasGitPageDocs,
+  findRepositoryDocs,
   getLanguageLabelFromMenu,
   loadRemoteDocsData,
   parseSupportedLanguage,

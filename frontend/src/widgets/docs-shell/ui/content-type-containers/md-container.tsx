@@ -12,6 +12,7 @@ import { RouteContentFrame } from "./route-content-frame";
 import { MdSourceActions, type MdSourceActionLabels } from "./md-source-actions";
 import { RouteGuideBreadcrumb, TocContainer } from "@/features/route-guide";
 import type { TocPosition } from "@/features/route-guide";
+import { ActionBar } from "@/shared/ui/action-bar";
 import styles from "../../docs-shell.module.css";
 
 const VALID_TOC_POSITIONS: ReadonlySet<TocPosition> = new Set<TocPosition>(["center", "left", "right"]);
@@ -53,7 +54,6 @@ export function MdContainer(props: Readonly<MdContainerProps>): ReactElement {
     config,
     language,
     markdownMarkerDefaults,
-    fullscreenEnabled = false,
     isDarkMode = false,
     activeThemeId,
     activeThemeMode,
@@ -106,17 +106,16 @@ export function MdContainer(props: Readonly<MdContainerProps>): ReactElement {
     <HighlightedMarkdown className={styles.markdown} style={containerStyle} html={renderedHtml} theme={{ id: activeThemeId, mode: activeThemeMode ?? (isDarkMode ? "dark" : "light") }} />
   );
 
-  const withSourceActions = (fullscreenButton: React.ReactNode) => {
-    if (!markdownSource || !sourceActionLabels) return fullscreenButton;
+  const withSourceActions = (frameActions: React.ReactNode) => {
+    if (!markdownSource || !sourceActionLabels) return frameActions;
     return (
       <>
         <MdSourceActions
           source={markdownSource}
           fileName={markdownFileName}
           labels={sourceActionLabels}
-          placement="inline"
         />
-        {fullscreenButton}
+        {frameActions}
       </>
     );
   };
@@ -128,11 +127,11 @@ export function MdContainer(props: Readonly<MdContainerProps>): ReactElement {
     </>
   );
 
-  const content = (fullscreenButton: React.ReactNode, options?: { contentOnly?: boolean }) => {
-    const contentActions = withSourceActions(fullscreenEnabled ? fullscreenButton : null);
+  const content = (frameActions: React.ReactNode, options?: { contentOnly?: boolean }) => {
+    const contentActions = withSourceActions(frameActions);
     const documentCard = (
       <article className={styles.card}>
-        {contentActions && <div className={styles.markdownActions}>{contentActions}</div>}
+        {contentActions && <ActionBar>{contentActions}</ActionBar>}
         {markdownContent}
         {!contentOnly && !options?.contentOnly && props.documentActions}
       </article>

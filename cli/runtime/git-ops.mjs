@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { PROJECT_FILE_NAMES, STANDARD_DOCS_DIR } from "@gitpagedocs/tools";
 import { runExecutable, runExecutableCapture } from "./exec.mjs";
 
 /** Detect { owner, repo } from the git `origin` remote URL, or null. */
@@ -58,6 +59,14 @@ export function getCurrentGitBranch(root) {
   }
 }
 
+/** What a publication commits: the documentation, the workflow, and the file that declares the folders with the layouts it may name. */
+function generatedPaths({ outputDir, layoutsDir }, root) {
+  const exists = (relativePath) => existsSync(path.join(root, relativePath));
+  const projectFiles = PROJECT_FILE_NAMES.filter(exists);
+  const layouts = projectFiles.length > 0 && layoutsDir && exists(layoutsDir) ? [layoutsDir] : [];
+  return [outputDir || STANDARD_DOCS_DIR, ".github/workflows/gitpagedocs-pages.yml", ...projectFiles, ...layouts];
+}
+
 export function runGitPushForGeneratedArtifacts(options, root, sanitizeSegment) {
   const owner = sanitizeSegment(options.githubOwner);
   const repo = sanitizeSegment(options.githubRepo);
@@ -75,7 +84,7 @@ export function runGitPushForGeneratedArtifacts(options, root, sanitizeSegment) 
     runExecutable("git", ["remote", "add", "origin", repoUrl], { cwd: root, stdio: "inherit" });
   }
 
-  runExecutable("git", ["add", "gitpagedocs", ".github/workflows/gitpagedocs-pages.yml"], { cwd: root, stdio: "inherit" });
+  runExecutable("git", ["add", ...generatedPaths(options, root)], { cwd: root, stdio: "inherit" });
 
   let hasStagedChanges = false;
   try {

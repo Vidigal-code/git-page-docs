@@ -67,6 +67,36 @@ it("keeps default icons when official settings fail and the repository is not in
   expectIconControls();
 });
 
+it("tells the author of a repository that is not installed what the site looks for", async () => {
+  serveOfficialSite(null);
+  render(<NotFound />);
+  expect(await screen.findByText(/gitpagedocsconfig file .* points to another folder/)).toBeTruthy();
+});
+
+it("shows why the project file of a repository could not be used", async () => {
+  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => (
+    String(input).endsWith("/owner/repo/HEAD/gitpagedocsconfig.json")
+      ? new Response('{ "gitpagedocs": "../elsewhere" }')
+      : new Response(null, { status: 404 })
+  )));
+  render(<NotFound />);
+  expect(await screen.findByRole("heading", { name: "GitPageDocs is not installed." })).toBeTruthy();
+  expect(screen.getByText(/The project file could not be used: gitpagedocsconfig\.json: .*folder inside the repository/)).toBeTruthy();
+});
+
+it("looks at the repository again when the same one is searched after its author fixed it", async () => {
+  serveOfficialSite(null);
+  render(<NotFound />);
+  await screen.findByRole("heading", { name: "GitPageDocs is not installed." });
+  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => (
+    String(input).endsWith("/gitpagedocsconfig.json") ? new Response("{ broken") : new Response(null, { status: 404 })
+  )));
+
+  fireEvent.click(screen.getByRole("button", { name: "Search" }));
+
+  expect(await screen.findByText(/The project file could not be used/)).toBeTruthy();
+});
+
 it("backfills icon settings omitted from an official configuration", async () => {
   serveOfficialSite({ name: "Configured documentation" });
   render(<NotFound />);

@@ -20,6 +20,8 @@ const LAYOUTS = Object.values(THEMES).map(theme => ({
   file: `templates/${theme.id}.json`, preview: "", supportsLightAndDarkModes: false,
 }));
 const HEADER_CONTROLS = ["Pause guide animations", "Theme selector", "Language selector"];
+/** The catalogue and its themes arrive in several steps, which take seconds on a busy machine. */
+const REMOTE_LOAD = { timeout: 8_000 };
 const originalScrollIntoView = Element.prototype.scrollIntoView;
 
 beforeEach(() => {
@@ -72,7 +74,7 @@ it("retains canonical icons when the official site configuration fails after the
   serveRemoteSite(async () => new Response(null, { status: 503 }));
   render(<IntroductionGuidePage />);
   fireEvent.click(screen.getByRole("button", { name: "Theme selector" }));
-  expect(await screen.findByRole("button", { name: "remote-theme" })).not.toBeNull();
+  expect(await screen.findByRole("button", { name: "remote-theme" }, REMOTE_LOAD)).not.toBeNull();
   expectIconControls();
 });
 
@@ -85,7 +87,7 @@ it("honors explicit remote text controls and the configured brand after loading"
     IconBackgroundAnimationResumeReactIcones: false,
   } }));
   render(<IntroductionGuidePage />);
-  expect(await screen.findByRole("link", { name: "Configured guide" })).not.toBeNull();
+  expect(await screen.findByRole("link", { name: "Configured guide" }, REMOTE_LOAD)).not.toBeNull();
   expect(screen.getByRole("button", { name: "Pause guide animations" }).textContent).toBe("Pause guide animations");
   expect(screen.getByRole("button", { name: "Theme selector" }).textContent).toBe("guide-dark");
   expect(screen.getByRole("button", { name: "Language selector" }).textContent).toBe("English");

@@ -56,6 +56,18 @@ describe("resolveDocsSource with repository search enabled", () => {
     expect((await resolveDocsSource(["o"], localConfig())).showRepositorySearchHome).toBe(false);
   });
 
+  it("keeps the chat settings of the site when the configuration of its project is downloaded", async () => {
+    const downloaded = { ...REMOTE_CONFIG.site, aiChatEraseOnLock: false, aiChatServer: { url: "https://other.example.com/v1" } };
+    stubRepoFetch({ "me/mine/gitpagedocs/config.json": { ...REMOTE_CONFIG, site: downloaded } });
+    const own = { aiChatServer: { url: "https://ai.example.com/v1" }, aiChatAutoLockSeconds: 60 };
+
+    const { source, config } = await resolveDocsSource(["me", "mine"], localConfig(own));
+
+    expect(source).toBe("local");
+    expect(config.site).toMatchObject({ name: "Remote", ...own });
+    expect(config.site.aiChatEraseOnLock).not.toBe(false);
+  });
+
   it("loads a requested repository's config remotely, folding in its language bundles", async () => {
     const fetchSpy = stubRepoFetch({
       "o/r/gitpagedocs/config.json": REMOTE_CONFIG,

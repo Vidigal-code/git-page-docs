@@ -5,7 +5,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/features/ai-console", () => ({ useAiConsole: vi.fn() }));
 
 import { useAiConsole } from "@/features/ai-console";
-import AiConsolePage from "@/app/ai/page";
+import { AiConsoleView } from "@/app/ai/ai-console-view";
+
+const ERASE = { eraseOnLock: true, autoLockSeconds: 10 };
+const SERVER = { kind: "ready", url: "https://ai.example.com/v1", model: "docs", tokenStorageKey: "jwt" } as const;
 
 type AiConsole = ReturnType<typeof useAiConsole>;
 
@@ -22,6 +25,8 @@ function makeConsole(overrides: Partial<AiConsole> = {}): AiConsole {
     ],
     model: "gpt-4o-mini",
     messages: [],
+    eraseCountdown: { warningOpen: false, remaining: 0, cancelWarning: vi.fn() },
+    noteTyping: vi.fn(),
     unlock: vi.fn(async () => true),
     reset: vi.fn(async () => {}),
     selectProvider: vi.fn(),
@@ -36,7 +41,7 @@ function makeConsole(overrides: Partial<AiConsole> = {}): AiConsole {
 function renderPage(overrides: Partial<AiConsole> = {}): AiConsole {
   const ai = makeConsole(overrides);
   vi.mocked(useAiConsole).mockReturnValue(ai);
-  render(<AiConsolePage />);
+  render(<AiConsoleView settings={ERASE} />);
   return ai;
 }
 
@@ -116,5 +121,19 @@ describe("AiConsolePage", () => {
     renderPage({ busy: true });
     expect((screen.getByTestId("chat-send") as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByTestId("test-connection") as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("warns before erasing and lets the reader keep the session", () => {
+    const cancelWarning = vi.fn();
+    renderPage({ eraseCountdown: { warningOpen: true, remaining: 4, cancelWarning } as never });
+    expect(screen.getByText(/erased in 4s/)).toBeTruthy();
+    fireEvent.click(screen.getByTestId("console-keep-session"));
+    expect(cancelWarning).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks for no key when the site has its own server", () => {
+    render(<AiConsoleView settings={{ ...ERASE, server: SERVER }} />);
+    expect(screen.getByTestId("ai-console").textContent).toContain("no API key is needed");
+    expect(screen.queryByTestId("password-input")).toBeNull();
   });
 });

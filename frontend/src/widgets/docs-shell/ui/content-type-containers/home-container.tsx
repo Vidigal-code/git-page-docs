@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionBar } from "@/shared/ui/action-bar";
 import type { ReactNode } from "react";
 import { LazyMotion, MotionConfig } from "motion/react";
 import { FiCheck } from "@react-icons/all-files/fi/FiCheck";
@@ -92,7 +93,7 @@ export function HomeContainer(props: Readonly<HomeContainerProps>) {
         <MotionConfig reducedMotion="user">
           <LazyMotion features={loadMotionFeatures} strict>
             <section className={styles.cover} style={parseCssToStyle(coverCss)} {...coverAttributes(document)} data-has-video={Boolean(video)} data-has-media={Boolean(video ?? image)} data-motion={motion.enabled ? "on" : "off"} data-testid="home-container">
-              {frameActions && <div className={styles.frameActions}>{frameActions}</div>}
+              {frameActions && <ActionBar>{frameActions}</ActionBar>}
               <ConfigIssues heading={labels.issues} issues={document?.issues ?? []} />
               {navigation && navigation.placement !== "bottom" && navigationBar}
               <div className={styles.hero}>

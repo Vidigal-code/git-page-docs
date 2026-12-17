@@ -17,7 +17,8 @@ const mocks = vi.hoisted(() => ({
   buildConfigArtifacts: vi.fn(),
   createThemeTemplate: vi.fn(),
   locateSettings: vi.fn(),
-  writeSettings: vi.fn(),
+  ensureSettings: vi.fn(),
+  declareFolders: vi.fn(),
 }));
 
 vi.mock("../../presentation/ui/banner", () => ({ printBanner: mocks.printBanner, printCredits: mocks.printCredits }));
@@ -34,9 +35,10 @@ vi.mock("../../application/config-only/handler.mjs", () => ({
 vi.mock("../../settings/project-settings-store", () => ({
   ProjectSettingsStore: class {
     locate = mocks.locateSettings;
-    write = mocks.writeSettings;
+    ensure = mocks.ensureSettings;
   },
 }));
+vi.mock("../../settings/project-folders-file", () => ({ ProjectFoldersFile: class { declare = mocks.declareFolders; } }));
 vi.mock("../../application/home/handler.mjs", () => ({ executeHome: mocks.executeHome }));
 vi.mock("../../infrastructure/config-only/runtime.mjs", () => ({ createConfigOnlyRuntime: () => ({ kind: "config-only" }) }));
 vi.mock("../../infrastructure/home/runtime.mjs", () => ({ createHomeRuntime: () => ({ kind: "home" }) }));
@@ -166,18 +168,39 @@ describe("cli entry point", () => {
   it("records the folders in a settings file on the first generation only", async () => {
     dispatchToRunner();
     await runEntry("--build");
-    expect(mocks.writeSettings).not.toHaveBeenCalled();
+    expect(mocks.ensureSettings).not.toHaveBeenCalled();
 
     mocks.locateSettings.mockResolvedValue(null);
-    mocks.writeSettings.mockResolvedValue({ scope: "project", path: path.join("project", ".gitpagedocsconfig") });
+    mocks.ensureSettings.mockResolvedValue({ scope: "project", path: path.join("project", ".gitpagedocsconfig") });
     mocks.printCredits.mockClear();
     await runEntry("--build");
 
-    expect(mocks.writeSettings).toHaveBeenCalledWith(
-      { version: 1, structure: { docsDir: "gitpagedocs", layoutsDir: "gitpagelayouts" } },
-      "project",
-    );
+    expect(mocks.ensureSettings).toHaveBeenCalledTimes(1);
     expect(logged.join(" ")).toContain("Settings saved to .gitpagedocsconfig");
+  });
+
+  it("declares folders with other names before the documentation is generated, and published", async () => {
+    const order: string[] = [];
+    mocks.declareFolders.mockImplementation(async () => { order.push("declare"); return { file: "gitpagedocsconfig.json", created: true, structure: { docsDir: "docs", layoutsDir: "gitpagelayouts" } }; });
+    mocks.executeConfigOnly.mockImplementation(async () => { order.push("generate"); });
+    mocks.resolveOptions.mockResolvedValue(options({ outputDir: "docs" }));
+    dispatchToRunner();
+
+    await runEntry("--output", "docs");
+
+    expect(order).toEqual(["declare", "generate"]);
+    expect(mocks.declareFolders).toHaveBeenCalledWith({ docsDir: "docs", layoutsDir: "gitpagelayouts" });
+    expect(logged.join(" ")).toContain("Folders declared in gitpagedocsconfig.json");
+  });
+
+  it("warns when the documentation is generated in a folder the project file does not name", async () => {
+    mocks.declareFolders.mockResolvedValue({ file: "gitpagedocsconfig.ts", created: false, structure: { docsDir: "docs", layoutsDir: "gitpagelayouts" } });
+    mocks.resolveOptions.mockResolvedValue(options({ outputDir: "site" }));
+    dispatchToRunner();
+
+    await runEntry("--output", "site");
+
+    expect(logged.join(" ")).toMatch(/gitpagedocsconfig\.ts points the site to docs\/, not to site\//);
   });
 
   it("derives the prebuilt dir from pkgRoot when the context lacks one", async () => {

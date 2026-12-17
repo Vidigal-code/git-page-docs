@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   DEFAULT_PROJECT_STRUCTURE,
   createDefaultProjectSettings,
-  isProjectRelativeDir,
   parseProjectSettings,
   type ProjectSettings,
 } from "../settings/project-settings";
@@ -42,15 +41,6 @@ describe("parseProjectSettings", () => {
 
   it("leaves out an AI section without a supported provider", () => {
     expect(parseProjectSettings({ version: 1, ai: { provider: "unknown" } })).toEqual(createDefaultProjectSettings());
-  });
-});
-
-describe("isProjectRelativeDir", () => {
-  it("accepts folders inside the project only", () => {
-    for (const dir of ["docs", "gitpagedocs", "a/b/c", "my-docs_2", ".docs"]) expect(isProjectRelativeDir(dir)).toBe(true);
-    for (const dir of ["", " ", ".", "..", "../x", "a/../b", "/abs", "C:/x", "a\\b", "a//b", "a/", "https://x", "a b", 3]) {
-      expect(isProjectRelativeDir(dir)).toBe(false);
-    }
   });
 });
 

@@ -13,7 +13,7 @@ import { applyScenarioHighlight, clearScenarioHighlight, findStepNodeElements } 
 import type { MmdLabels } from "../../model/mmd-labels";
 import { BEFORE_FIRST_STEP, useScenarioPlayer } from "../../model/mmd-scenario-player";
 import styles from "./mmd-container.module.css";
-import shellStyles from "../../docs-shell.module.css";
+import { ActionButton } from "@/shared/ui/action-bar";
 
 /** Attribute set on the diagram while a scenario is being walked, so the rest of it is dimmed. */
 const WALKING_ATTRIBUTE = "data-mmd-walking";
@@ -67,18 +67,18 @@ export function MmdScenarioControls({ scenarios, scenario, playback, svg, viewpo
         </label>
         {outcome && <span className={styles.outcome} data-outcome={scenario.outcome}>{outcome}</span>}
         <div className={styles.transport}>
-          <button type="button" className={shellStyles.fullscreenButton} onClick={() => dispatch({ type: "restart" })} disabled={!started} aria-label={labels.restart} title={labels.restart}>
+          <ActionButton label={labels.restart} onClick={() => dispatch({ type: "restart" })} disabled={!started}>
             <FiRotateCcw aria-hidden />
-          </button>
-          <button type="button" className={shellStyles.fullscreenButton} onClick={() => dispatch({ type: "previous" })} disabled={!started} aria-label={labels.previous} title={labels.previous}>
+          </ActionButton>
+          <ActionButton label={labels.previous} onClick={() => dispatch({ type: "previous" })} disabled={!started}>
             <FiSkipBack aria-hidden />
-          </button>
-          <button type="button" className={shellStyles.fullscreenButton} onClick={() => dispatch({ type: state.playing ? "pause" : "play" })} aria-label={playLabel} title={playLabel} data-testid="mmd-play">
+          </ActionButton>
+          <ActionButton label={playLabel} onClick={() => dispatch({ type: state.playing ? "pause" : "play" })} data-testid="mmd-play">
             {state.playing ? <FiPause aria-hidden /> : <FiPlay aria-hidden />}
-          </button>
-          <button type="button" className={shellStyles.fullscreenButton} onClick={() => dispatch({ type: "next" })} disabled={state.stepIndex >= stepCount - 1} aria-label={labels.next} title={labels.next}>
+          </ActionButton>
+          <ActionButton label={labels.next} onClick={() => dispatch({ type: "next" })} disabled={state.stepIndex >= stepCount - 1}>
             <FiSkipForward aria-hidden />
-          </button>
+          </ActionButton>
         </div>
         <label className={styles.field}>
           <span className={styles.fieldLabel}>{labels.speed}</span>

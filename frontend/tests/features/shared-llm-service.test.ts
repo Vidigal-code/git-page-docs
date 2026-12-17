@@ -4,6 +4,7 @@ import { PROVIDER_CATALOG } from "@gitpagedocs/tools/ai";
 import { getLlmService } from "@/features/ask-ai/api/llm-factory";
 import { SharedLlmService } from "@/features/ask-ai/api/providers/shared-llm-service";
 import { LlmError } from "@/features/ask-ai/api/llm-error";
+import type { ServerSession } from "@/features/ask-ai/api/server-session";
 import { MAX_STREAM_ATTEMPTS, isTransientStatus, retryDelayMs } from "@/features/ask-ai/api/retry-policy";
 import {
   AI_MODEL_DEFAULTS,
@@ -326,5 +327,35 @@ describe("ai-config is driven by the shared provider catalog", () => {
     });
     expect(options[0].label).toBe("OpenAI · GPT-4o mini");
     expect(options.find((o) => o.value === "ollama:llama3")?.label).toBe("Ollama local · Llama 3");
+  });
+});
+
+describe("SharedLlmService with the server of the site", () => {
+  const server = { url: "https://ai.example.com/v1", model: "docs" };
+
+  async function askServer(session: ServerSession) {
+    const request = vi.fn<typeof fetch>(async () => new Response('data: {"choices":[{"delta":{"content":"ok"}}]}\n\ndata: [DONE]\n\n'));
+    vi.stubGlobal("fetch", request);
+    const onChunk = vi.fn();
+    try {
+      await new SharedLlmService("claude", { server: { ...server, session } }).streamCompletion({ messages: [], onChunk });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(onChunk).toHaveBeenCalledWith("ok");
+    expect(request.mock.calls[0][0]).toBe("https://ai.example.com/v1/chat/completions");
+    return request.mock.calls[0][1];
+  }
+
+  it("lets the browser send the session cookie and no token", async () => {
+    const init = await askServer({ kind: "cookie" });
+    expect(init?.credentials).toBe("include");
+    expect(init?.headers).not.toHaveProperty("Authorization");
+  });
+
+  it("sends the token in a header and no cookie", async () => {
+    const init = await askServer({ kind: "token", token: "jwt" });
+    expect(init?.credentials).toBeUndefined();
+    expect(init?.headers).toHaveProperty("Authorization", "Bearer jwt");
   });
 });

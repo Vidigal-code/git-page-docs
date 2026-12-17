@@ -1,21 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
+
+const isFalseOnServer = () => false;
 
 /**
- * Tracks a CSS media query, re-rendering when it flips. Starts as `false`
- * until mounted so server and first client render stay consistent.
+ * Tracks a CSS media query, re-rendering when it flips. It is `false` on the
+ * server and while hydrating, so both renders stay consistent.
  */
 export function useMediaQuery(query: string): boolean {
-  const [matches, setMatches] = useState(false);
-
-  useEffect(() => {
+  const subscribe = useCallback((onChange: () => void) => {
     const mediaQuery = window.matchMedia(query);
-    const sync = () => setMatches(mediaQuery.matches);
-    sync();
-    mediaQuery.addEventListener("change", sync);
-    return () => mediaQuery.removeEventListener("change", sync);
+    mediaQuery.addEventListener("change", onChange);
+    return () => mediaQuery.removeEventListener("change", onChange);
   }, [query]);
 
-  return matches;
+  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, isFalseOnServer);
 }

@@ -7,6 +7,8 @@ import {
   INSTALLED_NOT_PRERENDERED,
   INSTALLED_PROMPT,
   NOT_INSTALLED,
+  NOT_INSTALLED_HINT,
+  PROJECT_FILE_PROBLEM,
   SEARCH_PROMPT,
 } from "@/shared/config/i18n/not-found-dict";
 
@@ -61,6 +63,11 @@ export function resolveNotFoundCopy(isRepoPath: boolean, repoStatus: RepoStatus,
     prompt: pickNotFoundText(SEARCH_PROMPT, language),
     showCode: repoStatus === "not_installed",
   };
+}
+
+/** Why the repository has no documentation to show: the problem of its project file, or what the site looks for. */
+export function resolveNotInstalledHint(issue: string | undefined, language: SupportedLanguage): string {
+  return issue ? `${pickNotFoundText(PROJECT_FILE_PROBLEM, language)} ${issue}` : pickNotFoundText(NOT_INSTALLED_HINT, language);
 }
 
 /** Pathname for an owner/repo pair under the app base path (always slash-terminated). */

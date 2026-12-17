@@ -26,6 +26,7 @@ beforeEach(() => {
   tab.closed = false;
   fetchPdf.mockImplementation(() => Promise.resolve(new Response("%PDF-1.7 sample", { status: 200 })));
   createUrl.mockReturnValueOnce(previewUrl).mockReturnValue(openedUrl);
+  vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   vi.stubGlobal("fetch", fetchPdf);
   vi.stubGlobal("URL", class extends URL {
     static createObjectURL = createUrl;

@@ -1,8 +1,9 @@
-import { PROVIDER_CATALOG, createDefaultFactory, parseLegacyProviderAndModel } from '@gitpagedocs/tools/ai';
-import type { AiMessage, AiProviderId, ProviderConfig } from '@gitpagedocs/tools/ports';
+import { OpenAiCompatibleProvider, PROVIDER_CATALOG, createDefaultFactory, parseLegacyProviderAndModel } from '@gitpagedocs/tools/ai';
+import type { AIProvider, AiMessage, AiProviderId, GenerateRequest, ProviderConfig } from '@gitpagedocs/tools/ports';
 import { isAppError } from '@gitpagedocs/tools/errors';
 import { ILlmService, LlmCompletionParams, BaseChatMessage } from './llm-types';
 import { LlmError } from '../llm-error';
+import type { ServerSession } from '../server-session';
 import { isBrowserNetworkError, describeAiBrowserError } from '@/shared/lib/ai-error';
 import { MAX_STREAM_ATTEMPTS, isTransientStatus, retryDelayMs, sleep } from '../retry-policy';
 
@@ -11,6 +12,26 @@ import { MAX_STREAM_ATTEMPTS, isTransientStatus, retryDelayMs, sleep } from '../
 export interface LlmCredentials {
     apiKey?: string;
     baseUrl?: string;
+    /** Server of the site: it answers instead of a provider, with a key of its own. */
+    server?: ChatServerTarget;
+}
+
+export interface ChatServerTarget {
+    url: string;
+    model: string;
+    session: ServerSession;
+}
+
+/** A server of the site speaks the chat-completions format of this provider. */
+const SERVER_PROTOCOL = PROVIDER_CATALOG.openai;
+
+/** The browser adds the session cookie of the server, which the page itself cannot read. */
+const fetchWithCookie: typeof fetch = (input, init) => fetch(input, { ...init, credentials: 'include' });
+
+function createServerProvider({ session }: ChatServerTarget): AIProvider {
+    return session.kind === 'cookie'
+        ? new OpenAiCompatibleProvider({ ...SERVER_PROTOCOL, auth: 'none' }, fetchWithCookie)
+        : new OpenAiCompatibleProvider(SERVER_PROTOCOL);
 }
 
 /** Test seam: how long to wait between transient-failure retries. */
@@ -60,15 +81,16 @@ export class SharedLlmService implements ILlmService {
 
     constructor(providerAndModel: string, credentials: LlmCredentials = {}, options: LlmStreamOptions = {}) {
         const parsed = parseLegacyProviderAndModel(providerAndModel);
-        this.providerId = parsed.providerId;
-        this.model = resolveSupportedModel(parsed.providerId, parsed.model);
+        this.providerId = credentials.server ? SERVER_PROTOCOL.id : parsed.providerId;
+        this.model = credentials.server?.model ?? resolveSupportedModel(parsed.providerId, parsed.model);
         this.credentials = credentials;
         this.delayFor = options.retryDelayMs ?? retryDelayMs;
     }
 
     async streamCompletion({ messages, onChunk, signal }: LlmCompletionParams): Promise<void> {
         const config = this.buildProviderConfig();
-        const provider = factory.create(this.providerId);
+        const { server } = this.credentials;
+        const provider = server ? createServerProvider(server) : factory.create(this.providerId);
         const request = { messages: toAiMessages(messages), signal };
 
         for (let attempt = 1; ; attempt += 1) {
@@ -83,6 +105,11 @@ export class SharedLlmService implements ILlmService {
     }
 
     private buildProviderConfig(): ProviderConfig {
+        const { server } = this.credentials;
+        if (server) {
+            const apiKey = server.session.kind === 'token' ? server.session.token : undefined;
+            return { providerId: this.providerId, model: server.model, apiKey, baseUrl: server.url };
+        }
         const isOllama = this.providerId === 'ollama';
         const apiKey = this.credentials.apiKey ?? undefined;
         if (!isOllama && !apiKey) {
@@ -98,8 +125,8 @@ export class SharedLlmService implements ILlmService {
 
     /** One streaming attempt: completed, or its failure plus whether output already reached the reader. */
     private async runAttempt(
-        provider: ReturnType<typeof factory.create>,
-        request: Parameters<ReturnType<typeof factory.create>['stream']>[0],
+        provider: AIProvider,
+        request: GenerateRequest,
         config: ProviderConfig,
         onChunk: LlmCompletionParams['onChunk'],
     ): Promise<StreamAttemptOutcome> {

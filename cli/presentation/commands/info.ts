@@ -2,6 +2,7 @@ import { ValidationError } from "@gitpagedocs/tools";
 // @ts-expect-error .mjs data module is type-less in this package.
 import { DEFAULT_RENDERING_URL } from "../../builders/project-links.mjs";
 import { buildInfoTopics, findInfoTopic, formatInfoTopics } from "../../settings/info-topics";
+import { ProjectFoldersFile } from "../../settings/project-folders-file";
 import { ProjectSettingsStore } from "../../settings/project-settings-store";
 import { SiteConfigRepository } from "../../settings/site-config-file";
 import type { CommandContext } from "./run-command";
@@ -18,6 +19,7 @@ export async function runInfo(ctx: CommandContext): Promise<void> {
   const topics = buildInfoTopics({
     settings,
     settingsPath: (await store.locate())?.path ?? null,
+    projectFile: (await new ProjectFoldersFile(ctx.cwd).read())?.file ?? null,
     siteConfigured: (await new SiteConfigRepository(ctx.cwd, settings.structure.docsDir).read()) !== null,
     officialSiteUrl: DEFAULT_RENDERING_URL as string,
   });

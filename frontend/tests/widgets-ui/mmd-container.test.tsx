@@ -580,7 +580,7 @@ it("selects nothing after the selected connection is removed, even when another 
   expect(screen.queryByTestId("mmd-selection")).toBeNull();
 });
 
-it("marks a node that has information and opens it in a panel that the X closes", async () => {
+it("marks a node that has information and opens it in a dialog that the X closes", async () => {
   renderContainer(DOCUMENT);
   const viewport = await ready();
 
@@ -589,20 +589,20 @@ it("marks a node that has information and opens it in a panel that the X closes"
   expect(Array.from(marks, (mark) => mark.getAttribute("data-mmd-detail"))).toEqual(["pay"]);
   expect(marks[0].getAttribute("aria-label")).toBe("More about: Payment");
   expect(marks[0].closest("#flowchart-pay-1")).not.toBeNull();
-  expect(screen.queryByTestId("mmd-detail-panel")).toBeNull();
+  expect(screen.queryByTestId("mmd-detail-dialog")).toBeNull();
 
   fireEvent.click(marks[0]);
-  const panel = screen.getByTestId("mmd-detail-panel");
-  expect(panel.querySelector("h2")?.textContent).toBe("Payment");
-  expect(panel.querySelector("p")?.textContent).toBe("The card goes to the provider. Nothing is stored.");
+  const dialog = screen.getByTestId("mmd-detail-dialog");
+  expect(dialog.querySelector("h2")?.textContent).toBe("Payment");
+  expect(dialog.querySelector("p")?.textContent).toBe("The card goes to the provider. Nothing is stored.");
 
   fireEvent.click(screen.getByTestId("mmd-detail-close"));
-  expect(screen.queryByTestId("mmd-detail-panel")).toBeNull();
+  expect(screen.queryByTestId("mmd-detail-dialog")).toBeNull();
 
-  // The keyboard opens it too, and a click outside the panel closes it.
+  // The keyboard opens it too, and a click outside closes it.
   fireEvent.keyDown(marks[0], { key: "Enter" });
-  fireEvent.click(screen.getByTestId("mmd-detail-panel"));
-  expect(screen.queryByTestId("mmd-detail-panel")).toBeNull();
+  fireEvent.click(screen.getByTestId("mmd-detail-dialog"));
+  expect(screen.queryByTestId("mmd-detail-dialog")).toBeNull();
 });
 
 it("hides the marks while the diagram is edited", async () => {

@@ -53,7 +53,11 @@ Two independent surfaces share the same encrypted vault from `@gitpagedocs/tools
 
 Both are gated by a **local password**: it creates/unlocks an AES-256-GCM vault (`src/shared/lib/ai-secure-storage.ts` → `EncryptedCredentialVault`), keys are kept encrypted in the tab's `sessionStorage` (`gitpagedocs:vault`), decrypted only for each request and erased when the tab or the browser closes — a vault that an earlier version persisted in `localStorage` is deleted on load. The chat itself runs through the shared 14-provider AI core, so the service layer never reads keys from storage — credentials are injected per request.
 
-**Inactivity auto-lock (drawer).** `useInactivityLock` (`src/features/ask-ai/model/inactivity-lock.ts`) watches pointer/key/wheel/touch activity while the drawer is open and unlocked. `site.aiChatAutoLockSeconds` from `gitpagedocs/config.json` (default `30`, `0` disables, invalid → `30`) sets the idle limit; 10 seconds before it, `InactivityLockDialog` (`src/widgets/ai-chat-drawer/ui/inactivity-lock-dialog.tsx`) opens centered over the drawer with a live countdown, focus trap (Tab/Shift+Tab/Escape), `aria-modal`, theme tokens and phone-width layout. Cancel keeps the session; confirm or the countdown reaching zero drops the in-memory password (`lockVault`), so the vault stays encrypted and the password gate returns. Labels come from `langmenu` (`aiChatAutoLockTitle`, `aiChatAutoLockDesc` with `{seconds}`, `aiChatAutoLockConfirmBtn`, `aiChatAutoLockCancelBtn`).
+**Inactivity auto-lock.** `useInactivityLock` (`src/shared/lib/inactivity-lock.ts`) measures the time without activity in the chat drawer and in the `/ai` console. `resolveAiChatSettings` (`src/entities/docs/lib/ai-chat-settings.ts`) reads `site.aiChatAutoLockSeconds` (default `10`, `0` disables) and `site.aiChatEraseOnLock` (default `true`). Before the limit, `InactivityLockDialog` (`src/widgets/ai-chat-drawer/ui/inactivity-lock-dialog.tsx`) opens centered over the drawer with a live countdown, focus trap (Tab/Shift+Tab/Escape), `aria-modal`, theme tokens and phone-width layout. Locking erases the conversation and the vault, kept in memory by `createMemoryStorage`; with `aiChatEraseOnLock: false` it only drops the in-memory password and the encrypted vault stays in `sessionStorage`.
+
+**Server of the site.** `site.aiChatServer` replaces the provider by a server that speaks the chat-completions format. `readServerSession` (`src/features/ask-ai/api/server-session.ts`) decides how a question proves who asks: the `HttpOnly` cookie of the server, or a JWT from `tokenEndpoint` or `tokenStorageKey`. Only the configuration of the site itself is read, never the one of a visited repository.
+
+**Answers are untrusted.** `renderChatMarkdown` (`src/shared/lib/render-chat-markdown.ts`) sanitizes every message before it becomes HTML.
 
 **Providers.** `src/shared/config/ai-config.ts` derives the drawer's provider/model options from `PROVIDER_CATALOG` (`@gitpagedocs/tools/ai`), so the picker uses the bundled model list and a stored model absent from that list is normalized to the provider default (`normalizeProviderAndModel`; Ollama models pass through). The catalog is not a live provider-availability check. Options are labelled `Provider · Model` (provider name from `langmenu`, model name from the catalog's `ModelDescriptor.label`), and `ApiKeyForm` renders them through the shared `DropdownSelector` (the language/theme control) rather than a native `<select>`, whose popup ignores the theme.
 
@@ -133,7 +137,6 @@ Standalone headers resolve `SITE_CONFIG_DEFAULTS` before remote settings arrive,
 | --- | --- |
 | `GITPAGEDOCS_REPOSITORY_SEARCH` | `true` shows the repo-search home; `false` opens docs directly (typical local dev) |
 | `GITPAGEDOCS_PATH` | Optional base subpath for local dev (e.g. `localhost:3000/<path>`) |
-| `GITPAGEDOCS_LAYOUTS_SOURCE` | `local` previews this checkout's layout catalog only in development; unset/other values and production follow JSON layout configuration |
 
 On GitHub Pages (`GITHUB_ACTIONS=true`) the runtime enables Pages behavior and base-path handling automatically.
 

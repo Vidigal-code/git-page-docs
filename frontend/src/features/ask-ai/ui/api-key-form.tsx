@@ -8,6 +8,8 @@ interface ApiKeyFormProps {
     /** Persistence is owned by the parent drawer (encrypted vault), so the
      * form just reports the chosen provider + key. */
     onSave: (providerAndModel: string, key: string) => void;
+    /** The reader started to type a key, which is then something to protect. */
+    onTyping?: () => void;
     labels?: Readonly<Record<string, string>>;
 }
 
@@ -17,7 +19,7 @@ function withSupportedModel(providerName: string | null | undefined): string {
     return `${provider}:${model}`;
 }
 
-export const ApiKeyForm: React.FC<ApiKeyFormProps> = ({ onSave, labels }) => {
+export const ApiKeyForm: React.FC<ApiKeyFormProps> = ({ onSave, onTyping, labels }) => {
     const [key, setKey] = useState('');
     const [provider, setProvider] = useState(() => withSupportedModel('openai'));
     // The picker lists exactly what the shared provider catalog serves today,
@@ -71,7 +73,10 @@ export const ApiKeyForm: React.FC<ApiKeyFormProps> = ({ onSave, labels }) => {
                     data-testid="drawer-apikey-input"
                     type={isOllama ? "url" : "password"}
                     value={key}
-                    onChange={e => setKey(e.target.value)}
+                    onChange={e => {
+                        setKey(e.target.value);
+                        onTyping?.();
+                    }}
                     className={styles.formInput}
                     placeholder={getProviderInputPlaceholder(provider)}
                     autoComplete="off"

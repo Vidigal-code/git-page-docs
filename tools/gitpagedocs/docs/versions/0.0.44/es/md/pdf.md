@@ -1,6 +1,6 @@
 # Documentos PDF
 
-PDF es un tipo de contenido propio junto con Markdown, HTML, código fuente, vídeo y audio. La vista previa utiliza el visor nativo de PDF del navegador. Las acciones de descarga y apertura en una pestaña nueva se configuran de forma independiente.
+PDF es un tipo de contenido propio junto con Markdown, HTML, código fuente, vídeo y audio. La vista previa utiliza el visor nativo de PDF del navegador; en pantallas estrechas o táctiles, el propio sitio dibuja las páginas, al ancho del contenedor. Las acciones de descarga y apertura en una pestaña nueva se configuran de forma independiente.
 
 ## Guía del proyecto en inglés
 

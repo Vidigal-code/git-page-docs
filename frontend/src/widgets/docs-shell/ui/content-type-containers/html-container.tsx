@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import type { LanguageCode } from "@/entities/docs";
+import type { LanguageCode, LoadedDocsData } from "@/entities/docs";
 import { isFrameBlockedUrl } from "@/shared/lib/is-frame-blocked-url";
 import { resolveContentHeaderText } from "./content-header-text";
 import { DOCUMENT_METADATA_LAYOUT, resolveRouteMetadataLayout, RouteMetadata, type MetadataSlot } from "./route-metadata";
@@ -12,7 +12,8 @@ import styles from "../../docs-shell.module.css";
 
 const BASE_TARGET_BLANK = "<base target=\"_blank\" />";
 const BASE_TARGET_SELF = "<base target=\"_self\" />";
-const IFRAME_SANDBOX = "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox";
+const ISOLATED_SANDBOX = "allow-scripts allow-popups allow-popups-to-escape-sandbox";
+const SAME_ORIGIN_SANDBOX = `${ISOLATED_SANDBOX} allow-same-origin`;
 
 const EXTERNAL_LINK_LABELS: Record<string, { message: string; button: string }> = {
   pt: {
@@ -66,7 +67,18 @@ function injectBaseTarget(html: string, baseTag: string): string {
   return baseTag + html;
 }
 
+type DocsSource = LoadedDocsData["activeRepository"]["source"];
+
+/**
+ * An inline page has the origin of this site, so the one of a visited
+ * repository could read its storage and use the session of the reader.
+ */
+function resolveSandbox(source: DocsSource, externalUrl: string | undefined): string {
+  return source === "local" || externalUrl ? SAME_ORIGIN_SANDBOX : ISOLATED_SANDBOX;
+}
+
 interface HtmlBodyOptions {
+  source: DocsSource;
   isBlocked: boolean;
   externalUrl: string | undefined;
   language: string;
@@ -74,7 +86,7 @@ interface HtmlBodyOptions {
 }
 
 /** The embedded page: an open-in-new-tab card when the host blocks framing, else the external or inline iframe. */
-function renderHtmlBody({ isBlocked, externalUrl, language, srcdoc }: HtmlBodyOptions): React.ReactNode {
+function renderHtmlBody({ source, isBlocked, externalUrl, language, srcdoc }: HtmlBodyOptions): React.ReactNode {
   if (isBlocked) {
     return (
       <ExternalLinkFallback
@@ -91,13 +103,15 @@ function renderHtmlBody({ isBlocked, externalUrl, language, srcdoc }: HtmlBodyOp
       className={styles.htmlIframe}
       src={externalUrl || undefined}
       srcDoc={externalUrl ? undefined : (srcdoc ?? undefined)}
-      sandbox={IFRAME_SANDBOX}
+      sandbox={resolveSandbox(source, externalUrl)}
       referrerPolicy="no-referrer"
     />
   );
 }
 
 interface HtmlContainerProps extends RouteContainerFrameProps {
+  /** Whose page it is: of this site, or of a repository the reader visits. */
+  source: DocsSource;
   html?: string;
   url?: string;
   language: LanguageCode;
@@ -107,7 +121,7 @@ interface HtmlContainerProps extends RouteContainerFrameProps {
 }
 
 export function HtmlContainer(props: Readonly<HtmlContainerProps>) {
-  const { html = "", url, config, language, isDarkMode = false, hideHeader = false } = props;
+  const { source, html = "", url, config, language, isDarkMode = false, hideHeader = false } = props;
   const baseTarget = config?.blockLink === false ? BASE_TARGET_SELF : BASE_TARGET_BLANK;
   const srcdoc = useMemo(
     () => (html ? injectBaseTarget(html, baseTarget) : null),
@@ -132,7 +146,7 @@ export function HtmlContainer(props: Readonly<HtmlContainerProps>) {
     <article className={styles.card}>
       {metadata({ placement: "inside", position: "before" })}
       <div className={wrapperClass} style={containerStyle}>
-        {renderHtmlBody({ isBlocked, externalUrl, language, srcdoc })}
+        {renderHtmlBody({ source, isBlocked, externalUrl, language, srcdoc })}
       </div>
       {metadata({ placement: "inside", position: "after" })}
     </article>

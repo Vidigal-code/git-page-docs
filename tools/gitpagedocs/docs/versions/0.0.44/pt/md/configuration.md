@@ -46,7 +46,7 @@ Configure o grupo de botões do rodapé em `gitpagedocs/config.json`:
 
 `position` aceita `left`, `center` ou `right`; o padrão é `center` (centro). Valores ausentes ou inválidos usam esse padrão. Anterior, Próximo e Voltar ao topo permanecem juntos nessa ordem, com o mesmo alinhamento no desktop e no celular. Essa opção posiciona o grupo; `site.backToTop` continua determinando quando a seta aparece. Ela não reposiciona a seta do guia de introdução.
 
-Desde a 0.0.29, o grupo fica dentro do contêiner Markdown, após seu conteúdo, com 8px de separação no fluxo normal para não cobrir texto, tabelas ou código. Os botões com ícones seguem o padrão de copiar/baixar: 36 × 36 pixels CSS no desktop, com 6px entre botões. Dispositivos com ponteiro de toque usam altura mínima de 44px; rótulos de texto podem expandir os botões. Em páginas com vários blocos Markdown, o grupo fica no último bloco Markdown visível. Sem Markdown visível, os controles permanecem após o conteúdo da página, em vez de desaparecerem.
+Desde a 0.0.29, o grupo fica dentro do contêiner Markdown, após seu conteúdo, com 8px de separação no fluxo normal para não cobrir texto, tabelas ou código. Os botões com ícones seguem o padrão de copiar/baixar: 36 × 36 pixels CSS no desktop e 44 × 44 em telas de toque e em telas de até 640px de largura, com 6px entre botões; rótulos de texto podem expandir os botões. Em páginas com vários blocos Markdown, o grupo fica no último bloco Markdown visível. Sem Markdown visível, os controles permanecem após o conteúdo da página, em vez de desaparecerem.
 
 ## Voltar ao topo em páginas longas
 
@@ -248,7 +248,9 @@ Opções por rota em `routesMd`, `routesHtml` e `routesVideo`:
 | `audioPopoverHideSource / audioPopoverShowMinutes` | false / true; origem e duração de faixas nativas |
 | `audioPopoverSourceCustomLabel` | Texto opcional da origem por idioma |
 | `mediaExclusivePlayback` | true; um áudio entre narração, rádio, faixas e vídeo |
-| `aiChatEnabled / aiChatAutoLockSeconds` | true / 30; exibe chat e bloqueia por inatividade (0 desativa temporizador) |
+| `aiChatEnabled / aiChatAutoLockSeconds` | true / 10; exibe chat e bloqueia por inatividade (0 desativa temporizador) |
+| `aiChatEraseOnLock` | true; bloquear apaga a conversa, a chave e a senha |
+| `aiChatServer` | Servidor do site que responde o chat: url, model, tokenEndpoint, tokenStorageKey e loginUrl |
 | `docsAccess` | enabled e publicKey configuram o bloqueio da documentação; arquivos públicos continuam públicos |
 | `routeGuideBrandPositionDefault / routeGuideBrandContainerTopDefault` | center / false; posição do sumário de títulos, separado dos breadcrumbs |
 | `tocScrollMaxHeightDesktop` | min(65vh, 400px); limite configurado de rolagem do sumário. Desde a 0.0.25, guias laterais em telas com mais de 1024 pixels CSS usam a altura disponível da janela; os demais layouts mantêm suas regras anteriores |

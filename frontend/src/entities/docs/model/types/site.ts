@@ -145,8 +145,27 @@ export interface SiteConfig extends IconConfigFields<StandardIconName> {
 
   /** AI Chat toggle: enable/disable entirely */
   aiChatEnabled?: boolean;
-  /** Seconds of inactivity before the AI chat locks again (keys stay encrypted); 0 disables. Default 30. */
+  /** Seconds of inactivity before the AI chat locks; 0 disables. Default 10. */
   aiChatAutoLockSeconds?: number;
+  /** Locking erases the conversation, the key and the password, which are then never written to the browser storage. Default true. */
+  aiChatEraseOnLock?: boolean;
+  /**
+   * Server of the site that answers the chat, so that no provider key reaches the browser.
+   * The reader is recognized by the session cookie of the server, which scripts cannot read,
+   * unless `tokenEndpoint` or `tokenStorageKey` says where to find a JWT.
+   */
+  aiChatServer?: {
+    /** Base address of a chat-completions service: the chat posts to `<url>/chat/completions`. */
+    url: string;
+    /** Model name sent to the server. Default `default`. */
+    model?: string;
+    /** Storage key where the login of the site keeps the JWT. Any script of the page can read it. */
+    tokenStorageKey?: string;
+    /** Address that answers `{ "token": "<JWT>" }` for the session cookie; the token is never stored. */
+    tokenEndpoint?: string;
+    /** Page where the reader signs in. */
+    loginUrl?: string;
+  };
 
   /** Documentation-wide password gate. When enabled with a publicKey, the
    * frontend blocks all docs until the visitor enters the password or private key. */

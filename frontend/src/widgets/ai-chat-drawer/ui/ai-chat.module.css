@@ -430,6 +430,14 @@
     color: var(--danger, #f85149);
 }
 
+.erasedNotice {
+    display: block;
+    margin: 0 0 12px;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
 .linkButton {
     align-self: center;
     padding: 6px;
@@ -547,6 +555,11 @@
     cursor: pointer;
     transition: filter 0.2s ease, box-shadow 0.2s ease;
     box-shadow: 0 4px 12px color-mix(in srgb, var(--primary, #2563eb) 25%, transparent);
+}
+
+a.btnPrimary {
+    text-align: center;
+    text-decoration: none;
 }
 
 .btnPrimary:hover {

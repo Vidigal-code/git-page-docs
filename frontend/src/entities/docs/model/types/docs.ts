@@ -13,6 +13,13 @@ export interface ConfigError {
   readonly keys: readonly OutdatedConfigKey[];
 }
 
+/** A file that kept the layouts of a project from being used. */
+export interface LayoutsIssue {
+  readonly kind: "missing" | "invalid";
+  /** Path in the project, or web address. */
+  readonly file: string;
+}
+
 export interface LoadedDocsData {
   config: GitPageDocsConfig;
   docs: DocsContent[];
@@ -32,6 +39,8 @@ export interface LoadedDocsData {
   availableLanguages: LanguageCode[];
   layoutsConfig: LayoutsConfig;
   themes: Record<string, ThemeTemplate>;
+  /** Set when the official layouts are shown because the ones of the project cannot be used. */
+  layoutsIssues?: readonly LayoutsIssue[];
   /** Set when the configuration cannot be rendered; the reader sees the error instead of the documentation. */
   configError?: ConfigError;
 }

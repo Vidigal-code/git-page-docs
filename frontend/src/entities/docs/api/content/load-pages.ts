@@ -1,3 +1,4 @@
+import { STANDARD_PROJECT_FOLDERS, resolveProjectPath, type ProjectFolders } from "@gitpagedocs/tools/config-format";
 import type {
   AudioRouteConfig,
   ContentType,
@@ -42,6 +43,8 @@ interface PageLoadContext {
   source: "local" | "remote";
   owner?: string;
   repo?: string;
+  /** Folders of the remote repository; the standard ones when omitted. */
+  folders?: ProjectFolders;
 }
 
 /** Where the page being assembled lands in `pathToPageMap`. */
@@ -85,7 +88,8 @@ async function readLocalizedRaw(
   languagePath: string,
 ): Promise<{ text: string | null; kind: SourceKind }> {
   if (context.source === "remote" && context.owner && context.repo) {
-    return { text: await readRemoteText(context.owner, context.repo, languagePath), kind: "remote" };
+    const repositoryPath = resolveProjectPath(languagePath, context.folders ?? STANDARD_PROJECT_FOLDERS);
+    return { text: await readRemoteText(context.owner, context.repo, repositoryPath), kind: "remote" };
   }
   try {
     return { text: await readLocalText(languagePath), kind: "local" };
@@ -292,11 +296,13 @@ export async function loadPages(options: {
   source: "local" | "remote";
   owner?: string;
   repo?: string;
+  /** Folders of the remote repository; the standard ones when omitted. */
+  folders?: ProjectFolders;
 }): Promise<{ pages: LoadedPage[]; pathToPageMap: Record<string, PathToPageEntry> }> {
   const pathToPageMap: Record<string, PathToPageEntry> = {};
   const pages: LoadedPage[] = [];
-  const { sortedIds, routesMd, routesSourceViewer, routesHtml, routesVideo, routesAudio, languages, source, owner, repo } = options;
-  const context: PageLoadContext = { languages, source, owner, repo };
+  const { sortedIds, routesMd, routesSourceViewer, routesHtml, routesVideo, routesAudio, languages, source, owner, repo, folders } = options;
+  const context: PageLoadContext = { languages, source, owner, repo, folders };
 
   for (let pageIndex = 0; pageIndex < sortedIds.length; pageIndex++) {
     const id = sortedIds[pageIndex];

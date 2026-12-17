@@ -7,6 +7,8 @@ import { test, expect, type Page } from "@playwright/test";
  * projects — the gate/vault logic is viewport-independent.
  */
 test.describe("AI chat drawer", () => {
+  /** The site erases after ten idle seconds; the rest is margin for a busy machine. */
+  const IDLE_LIMIT_MS = 20_000;
   const openButton = '[data-testid="ai-chat-open"]:visible';
 
   /** The desktop sidebar starts collapsed; its AI button lives in the expanded overlay. */
@@ -15,7 +17,7 @@ test.describe("AI chat drawer", () => {
     await page.locator(openButton).first().click();
   }
 
-  test("password gate, encrypted key storage, and persistence across reload", async ({ page }) => {
+  test("password gate and a key that never touches the browser storage", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
 
@@ -39,28 +41,18 @@ test.describe("AI chat drawer", () => {
     await page.getByTestId("drawer-apikey-input").fill("sk-openai-drawer-secret");
     await page.getByTestId("drawer-save-key").click();
 
-    // The vault is session-scoped and encrypted: nothing about the key is
-    // persisted in localStorage, and the legacy plaintext slot must be empty.
-    const vault = await page.evaluate(() => window.sessionStorage.getItem("gitpagedocs:vault"));
-    expect(vault).toBeTruthy();
-    expect(vault).not.toContain("sk-openai-drawer-secret");
-    expect(await page.evaluate(() => window.localStorage.getItem("gitpagedocs:vault"))).toBeNull();
-    const legacy = await page.evaluate(() => window.localStorage.getItem("gitpagedocs_ai_key"));
-    expect(legacy).toBeFalsy();
-
-    // Reload → the session vault survives in this tab → reopening the drawer requires the password.
-    await page.reload();
-    await openAiChat(page);
-    await expect(page.getByTestId("drawer-password-input")).toBeVisible();
-
-    // Wrong password is rejected.
-    await page.getByTestId("drawer-password-input").fill("wrong");
-    await page.getByTestId("drawer-unlock-button").click();
-    await expect(page.getByText("Incorrect password.")).toBeVisible();
-
-    // Correct password decrypts → gate disappears (saved key is found).
-    await page.getByTestId("drawer-password-input").fill("hunter2");
-    await page.getByTestId("drawer-unlock-button").click();
     await expect(page.getByTestId("ai-chat-gate")).toHaveCount(0);
+    await expect(page.locator("textarea").last()).toBeVisible();
+
+    // The key lives only in the memory of the page.
+    const stored = await page.evaluate(() => JSON.stringify([{ ...window.localStorage }, { ...window.sessionStorage }, document.cookie]));
+    expect(stored).not.toContain("gitpagedocs:vault");
+    expect(stored).not.toContain("sk-openai-drawer-secret");
+
+    // Idle → a countdown → everything is erased.
+    await expect(page.getByTestId("ai-lock-dialog")).toBeVisible({ timeout: IDLE_LIMIT_MS });
+    await expect(page.getByTestId("ai-chat-erased")).toBeVisible({ timeout: IDLE_LIMIT_MS });
+    await expect(page.getByTestId("drawer-password-input")).toBeVisible();
+    await expect(page.getByTestId("drawer-reset-password")).toHaveCount(0);
   });
 });

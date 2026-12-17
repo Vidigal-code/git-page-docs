@@ -1,0 +1,40 @@
+.scroller {
+  max-height: 80vh;
+  max-height: 80dvh;
+  overflow-y: auto;
+  border-radius: 8px;
+}
+
+.pages {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+  /* The paper of the document, in any theme. */
+  background: #fff;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* For screen readers: the drawing has no text of its own. */
+.text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

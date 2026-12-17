@@ -28,7 +28,7 @@ export const docsEs = {
     home: HOME_DOCS.es,
     pdf: `# Documentos PDF
 
-PDF es un tipo de contenido propio junto con Markdown, HTML, código fuente, vídeo y audio. La vista previa utiliza el visor nativo de PDF del navegador. Las acciones de descarga y apertura en una pestaña nueva se configuran de forma independiente.
+PDF es un tipo de contenido propio junto con Markdown, HTML, código fuente, vídeo y audio. La vista previa utiliza el visor nativo de PDF del navegador; en pantallas estrechas o táctiles, el propio sitio dibuja las páginas, al ancho del contenedor. Las acciones de descarga y apertura en una pestaña nueva se configuran de forma independiente.
 
 ## Guía del proyecto en inglés
 
@@ -328,9 +328,109 @@ Los docs traen un asistente de IA en dos superficies: un **panel de chat** dentr
 - **14 proveedores** en un único core compartido: OpenAI, Anthropic, Gemini, OpenRouter, Ollama, Azure OpenAI, Mistral, DeepSeek, Cohere, Groq, xAI, Together, Fireworks, Perplexity.
 - **Elección de modelo** — desde el catálogo de cada proveedor (\`gitpagedocs models <proveedor>\`); un id de modelo guardado que el proveedor retiró se reemplaza por el predeterminado del proveedor automáticamente.
 - **Cifrado en reposo** — tu clave de API se sella con AES-256-GCM detrás de una **contraseña local** y nunca queda en texto plano ni en logs.
-- **Bloqueo por inactividad** — el panel de chat se bloquea solo tras \`site.aiChatAutoLockSeconds\` segundos sin uso (por defecto 30, \`0\` lo desactiva): un modal centrado con cuenta regresiva, en tu idioma, permite cancelar o bloquear ahora, y desbloquear pide la contraseña de nuevo.
+- **Borrado por defecto** — con \`site.aiChatEraseOnLock\` (por defecto \`true\`), \`site.aiChatAutoLockSeconds\` segundos sin uso (por defecto 10, \`0\` lo desactiva) borran la conversación, la clave, la contraseña y el proveedor elegido. Una cuenta regresiva permite mantener la sesión, el tiempo no cuenta mientras la IA responde, y la clave queda solo en la memoria de la página. Con \`false\`, el chat solo se bloquea: la clave cifrada queda en la pestaña hasta que se cierra, y se pide la contraseña de nuevo.
+- **Lo que un sitio no puede borrar** — la pestaña Red de las herramientas de desarrollador, el historial del navegador y lo que el proveedor ya recibió. Para que la clave nunca llegue al navegador, usa un servidor propio.
 - **Proveedores resilientes** — los errores transitorios del proveedor se reintentan (3 intentos) y un fallo final es un mensaje simple que termina en "¡Inténtalo de nuevo!".
 - **Generación de documentación con IA** — \`gitpagedocs ai\` recorre las rutas elegidas y escribe markdown multilingüe (pt/en/es); reutilizable vía \`.gitpagedocsconfig\`, que guarda solo la configuración: la clave de API viene de la variable de entorno del proveedor o de un prompt enmascarado, vive en memoria solo en esa ejecución y nunca se guarda. \`gitpagedocs chat\` lleva el mismo asistente a la terminal.
+
+### Tu propio servidor con JWT
+
+Con \`site.aiChatServer\`, el chat habla con tu servidor en lugar del proveedor de IA. La clave del proveedor se queda en el servidor, nadie tiene que introducir una clave, y el lector se reconoce por el inicio de sesión de tu sitio.
+
+\`\`\`json
+{
+  "site": {
+    "aiChatServer": {
+      "url": "https://ai.example.com/v1",
+      "loginUrl": "https://login.example.com"
+    }
+  }
+}
+\`\`\`
+
+| Clave | Qué hace |
+| --- | --- |
+| \`url\` | Dirección base del servidor; el chat envía a \`<url>/chat/completions\`. Debe ser \`https\`, o \`http\` en \`localhost\` |
+| \`model\` | Nombre del modelo enviado al servidor (por defecto \`default\`); el servidor puede ignorarlo |
+| \`loginUrl\` | Página donde el lector inicia sesión, mostrada cuando el servidor responde 401 |
+| \`tokenEndpoint\` | Dirección que responde \`{ "token": "<JWT>" }\` para la cookie de sesión. El token se lee en cada pregunta, se envía en \`Authorization: Bearer\` y nunca se guarda |
+| \`tokenStorageKey\` | Clave de \`sessionStorage\` o \`localStorage\` donde tu inicio de sesión guarda el JWT. Cualquier script de la página puede leerlo: úsalo solo cuando no sea posible usar una cookie |
+
+Solo con \`url\`, el JWT viaja en una cookie que tu servidor creó como \`HttpOnly; Secure; SameSite=Lax\`. Ningún script puede leerla, por eso es la forma recomendada. La cookie exige el sitio y el servidor en el mismo dominio, como \`docs.example.com\` y \`ai.example.com\`. Si otra dirección crea la cookie, como \`login.example.com\`, también necesita \`Domain=example.com\`. Un sitio en \`github.io\` necesita un dominio propio para eso, o \`tokenStorageKey\`.
+
+El servidor de un repositorio visitado se ignora: solo vale la configuración del propio sitio publicado. Las páginas HTML internas de un repositorio visitado se ejecutan aisladas de este sitio, sin acceso a su almacenamiento ni a la sesión del lector. Una configuración no válida se avisa en el chat, que nunca vuelve a pedir una clave.
+
+**Qué recibe el servidor.** \`POST <url>/chat/completions\` con \`{ "model", "messages", "stream": true }\`, en el formato chat-completions. El primer mensaje, con el rol \`system\`, lleva el texto de la página abierta.
+
+**Qué responde.** Un \`text/event-stream\` con los fragmentos de la respuesta:
+
+\`\`\`text
+data: {"choices":[{"delta":{"content":"Hello"}}]}
+
+data: [DONE]
+\`\`\`
+
+\`401\` y \`403\` piden al lector que inicie sesión. \`408\`, \`425\`, \`429\`, \`500\`, \`502\`, \`503\` y \`504\` se intentan hasta 3 veces. Los demás códigos muestran un error.
+
+**Ejemplo en Node.js**, con la biblioteca \`jose\`:
+
+\`\`\`js
+import { createServer } from "node:http";
+import { Readable } from "node:stream";
+import { json } from "node:stream/consumers";
+import { pipeline } from "node:stream/promises";
+import { jwtVerify } from "jose";
+
+const SITE = "https://docs.example.com";
+const MAX_BODY_BYTES = 10_000_000;
+const secret = new TextEncoder().encode(process.env.JWT_SECRET);
+const tokenRules = { algorithms: ["HS256"], issuer: "https://login.example.com", audience: "docs-ai", requiredClaims: ["sub", "exp"] };
+
+function readToken({ authorization = "", cookie = "" }) {
+  return /^Bearer (.+)$/.exec(authorization)?.[1] ?? /(?:^|; )session=([^;]+)/.exec(cookie)?.[1] ?? "";
+}
+
+createServer(async (request, response) => {
+  const answerWith = (status) => response.writeHead(status).end();
+  if (request.headers.origin !== SITE) return answerWith(403);
+  response.setHeader("Access-Control-Allow-Origin", SITE);
+  response.setHeader("Access-Control-Allow-Credentials", "true");
+  response.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  response.setHeader("Vary", "Origin");
+  if (request.method === "OPTIONS") return answerWith(204);
+  if (request.method !== "POST" || request.url !== "/v1/chat/completions") return answerWith(404);
+  if (request.headers["content-type"] !== "application/json") return answerWith(415);
+  if (!(Number(request.headers["content-length"]) <= MAX_BODY_BYTES)) return answerWith(413);
+
+  const session = await jwtVerify(readToken(request.headers), secret, tokenRules).catch(() => null);
+  if (!session) return answerWith(401);
+
+  const body = await json(request).catch(() => null);
+  if (!Array.isArray(body?.messages)) return answerWith(400);
+
+  const reader = new AbortController();
+  response.on("close", () => reader.abort());
+  const answer = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: \`Bearer \${process.env.OPENAI_API_KEY}\` },
+    body: JSON.stringify({ model: "gpt-4o-mini", messages: body.messages, stream: true, max_tokens: 1024 }),
+    signal: reader.signal,
+  }).catch(() => null);
+  if (!answer?.ok) return answerWith(answer?.status === 429 ? 429 : 502);
+
+  response.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store" });
+  await pipeline(Readable.fromWeb(answer.body), response).catch(() => response.destroy());
+}).listen(8080);
+\`\`\`
+
+**Antes de publicar el servidor:**
+
+1. Guarda la clave del proveedor en una variable de entorno o en un gestor de secretos, nunca en el repositorio ni en \`config.json\`.
+2. Comprueba la firma con un algoritmo fijo, y el emisor, la audiencia y la caducidad del JWT. Prefiere tokens que duren minutos.
+3. Acepta solo la dirección de tu sitio en \`Origin\` y en CORS, nunca \`*\`, y solo \`application/json\`.
+4. Elige el modelo y el tamaño de la respuesta en el servidor, y limita el tamaño de la solicitud y las preguntas de cada persona.
+5. No devuelvas los errores del proveedor ni registres tokens o conversaciones.
+6. Define un límite de gasto en el proveedor.
 
 ## Servidor MCP
 
@@ -384,7 +484,7 @@ Configura el grupo de botones al pie del documento en \`gitpagedocs/config.json\
 
 \`position\` admite \`left\`, \`center\` o \`right\`; el valor por defecto es \`center\` (centro). Los valores ausentes o no válidos usan ese valor. Anterior, Siguiente y Volver arriba permanecen juntos en este orden, con la misma alineación en escritorio y móvil. Esta opción posiciona el grupo; \`site.backToTop\` sigue determinando cuándo aparece la flecha. No cambia la posición de la flecha de la guía de introducción.
 
-Desde 0.0.29, el grupo queda dentro del contenedor Markdown, después de su contenido, con 8px de separación en el flujo normal para no cubrir texto, tablas ni código. Los botones con iconos siguen el estilo de copiar/descargar: 36 × 36 píxeles CSS en escritorio, con 6px entre botones. Los dispositivos con puntero táctil usan una altura mínima de 44px; las etiquetas de texto pueden ampliar los botones. En páginas con varios bloques Markdown, el grupo queda en el último bloque Markdown visible. Sin Markdown visible, los controles permanecen después del contenido de la página, en lugar de desaparecer.
+Desde 0.0.29, el grupo queda dentro del contenedor Markdown, después de su contenido, con 8px de separación en el flujo normal para no cubrir texto, tablas ni código. Los botones con iconos siguen el estilo de copiar/descargar: 36 × 36 píxeles CSS en escritorio y 44 × 44 en pantallas táctiles y en pantallas de hasta 640px de ancho, con 6px entre botones; las etiquetas de texto pueden ampliar los botones. En páginas con varios bloques Markdown, el grupo queda en el último bloque Markdown visible. Sin Markdown visible, los controles permanecen después del contenido de la página, en lugar de desaparecer.
 
 ## Volver arriba en páginas largas
 
@@ -586,7 +686,9 @@ Opciones por ruta en \`routesMd\`, \`routesHtml\` y \`routesVideo\`:
 | \`audioPopoverHideSource / audioPopoverShowMinutes\` | false / true; origen y duración de pistas nativas |
 | \`audioPopoverSourceCustomLabel\` | Texto opcional del origen por idioma |
 | \`mediaExclusivePlayback\` | true; un audio entre narración, radio, pistas y vídeo |
-| \`aiChatEnabled / aiChatAutoLockSeconds\` | true / 30; muestra chat y bloquea por inactividad (0 desactiva el temporizador) |
+| \`aiChatEnabled / aiChatAutoLockSeconds\` | true / 10; muestra chat y bloquea por inactividad (0 desactiva el temporizador) |
+| \`aiChatEraseOnLock\` | true; bloquear borra la conversación, la clave y la contraseña |
+| \`aiChatServer\` | Servidor del sitio que responde el chat: url, model, tokenEndpoint, tokenStorageKey y loginUrl |
 | \`docsAccess\` | enabled y publicKey configuran el acceso a documentación; los archivos públicos siguen siendo públicos |
 | \`routeGuideBrandPositionDefault / routeGuideBrandContainerTopDefault\` | center / false; posición del índice de títulos, separado de breadcrumbs |
 | \`tocScrollMaxHeightDesktop\` | min(65vh, 400px); límite configurado de desplazamiento del índice. Desde 0.0.25, las guías laterales en pantallas de más de 1024 píxeles CSS usan la altura disponible de la ventana; los demás diseños mantienen sus reglas anteriores |
@@ -661,7 +763,7 @@ El proyecto está organizado por fronteras de feature y responsabilidades de run
 
 ## Seguridad: credenciales de IA solo de sesión
 
-La consola \`/ai\` y el panel de chat exigen una contraseña local que deriva (PBKDF2) una clave AES-256-GCM; las claves quedan cifradas en el \`sessionStorage\` de la pestaña, solo se descifran en cada solicitud y se borran al cerrar la pestaña o el navegador (\`@gitpagedocs/tools/security\`). El panel se bloquea solo tras \`site.aiChatAutoLockSeconds\` segundos sin uso (por defecto 30; \`0\` lo desactiva): un modal centrado con cuenta regresiva, en el idioma seleccionado, permite cancelar o bloquear ahora, y volver exige la contraseña de nuevo. En la CLI, la clave nunca se escribe en disco: viene de la variable de entorno del proveedor o de un prompt enmascarado, queda sellada en memoria en esa ejecución y se destruye cuando el comando termina; las claves guardadas por versiones anteriores se borran en la siguiente ejecución. Todo proveedor recibe la clave en un encabezado de la solicitud, nunca en la URL.
+La consola \`/ai\` y el panel de chat exigen una contraseña local que deriva (PBKDF2) una clave AES-256-GCM; las claves quedan cifradas en la memoria de la página y solo se descifran en cada solicitud. Tras \`site.aiChatAutoLockSeconds\` segundos sin uso (por defecto 10; \`0\` lo desactiva), se borran la conversación, las claves y la contraseña. Con \`site.aiChatEraseOnLock: false\`, la bóveda cifrada queda en \`sessionStorage\` hasta que se cierra la pestaña y solo se pide la contraseña de nuevo. Con \`site.aiChatServer\`, la clave del proveedor se queda en tu servidor y nunca llega al navegador. En la CLI, la clave nunca se escribe en disco: viene de la variable de entorno del proveedor o de un prompt enmascarado, queda sellada en memoria en esa ejecución y se destruye cuando el comando termina; las claves guardadas por versiones anteriores se borran en la siguiente ejecución. Todo proveedor recibe la clave en un encabezado de la solicitud, nunca en la URL.
 
 ## Flujo de datos
 

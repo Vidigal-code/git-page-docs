@@ -19,12 +19,13 @@ import { useMmdDragEdit } from "../../model/use-mmd-drag-edit";
 import { useMmdHistory } from "../../model/use-mmd-history";
 import type { RouteContainerFrameProps } from "./container-wrapper-props";
 import { resolveContentHeaderText } from "./content-header-text";
-import { MmdDetailPanel } from "./mmd-detail-panel";
+import { MmdDetailDialog } from "./mmd-detail-dialog";
 import { MmdEditor, type MmdEditorMode } from "./mmd-editor";
 import { MmdScenarioControls } from "./mmd-scenario-controls";
 import { MmdZoomBar } from "./mmd-zoom-bar";
 import { MediaCard } from "./route-content-frame";
 import styles from "./mmd-container.module.css";
+import { ActionBar, ActionButton } from "@/shared/ui/action-bar";
 import shellStyles from "../../docs-shell.module.css";
 
 /** Pause in typing after which the edited diagram is drawn again. */
@@ -153,21 +154,17 @@ function MmdDiagram({ document, title, labels, isDarkMode, themeKey, editable, f
   };
 
   return <>
-    <div className={styles.toolbarFrame}>
-    <div className={styles.toolbar} data-testid="mmd-toolbar">
-      <div className={styles.group}>
-        {editable && <button type="button" className={shellStyles.fullscreenButton} onClick={() => setEditing((open) => !open)} aria-pressed={editing} aria-label={editLabel} title={editLabel} data-testid="mmd-edit"><FiEdit2 aria-hidden /></button>}
-        <button type="button" className={shellStyles.fullscreenButton} onClick={() => setSourceVisible((visible) => !visible)} aria-pressed={sourceVisible} aria-label={sourceLabel} title={sourceLabel}><FiCode aria-hidden /></button>
-        <button type="button" className={shellStyles.fullscreenButton} onClick={() => void copyFeedback.copy(source)} aria-label={copyLabel} title={copyLabel}>
-          {copyFeedback.state === "copied" ? <FiCheck aria-hidden /> : <FiCopy aria-hidden />}
-        </button>
-        <button type="button" className={shellStyles.fullscreenButton} onClick={() => downloadTextFile(source, { name: document.fileName, mimeType: SOURCE_MIME_TYPE })} aria-label={labels.downloadSource} title={labels.downloadSource}><FiDownload aria-hidden /></button>
-        <button type="button" className={shellStyles.fullscreenButton} onClick={downloadSvg} disabled={!diagram.svg} aria-label={labels.downloadSvg} title={labels.downloadSvg}><FiImage aria-hidden /></button>
-        {frameActions && <span className={styles.frameActions}>{frameActions}</span>}
-      </div>
+    <ActionBar data-testid="mmd-toolbar">
+      {editable && <ActionButton label={editLabel} onClick={() => setEditing((open) => !open)} aria-pressed={editing} data-testid="mmd-edit"><FiEdit2 aria-hidden /></ActionButton>}
+      <ActionButton label={sourceLabel} onClick={() => setSourceVisible((visible) => !visible)} aria-pressed={sourceVisible}><FiCode aria-hidden /></ActionButton>
+      <ActionButton label={copyLabel} onClick={() => void copyFeedback.copy(source)}>
+        {copyFeedback.state === "copied" ? <FiCheck aria-hidden /> : <FiCopy aria-hidden />}
+      </ActionButton>
+      <ActionButton label={labels.downloadSource} onClick={() => downloadTextFile(source, { name: document.fileName, mimeType: SOURCE_MIME_TYPE })}><FiDownload aria-hidden /></ActionButton>
+      <ActionButton label={labels.downloadSvg} onClick={downloadSvg} disabled={!diagram.svg}><FiImage aria-hidden /></ActionButton>
+      {frameActions}
       <output className={shellStyles.visuallyHidden} aria-live="polite">{copyFeedback.state === "idle" ? "" : copyLabel}</output>
-    </div>
-    </div>
+    </ActionBar>
     {editing && <MmdEditor history={history} original={document.source} labels={labels} mode={editorMode} onModeChange={setEditorMode} drag={drag} />}
     {scenario && <MmdScenarioControls
       key={scenario.id}
@@ -207,7 +204,7 @@ function MmdDiagram({ document, title, labels, isDarkMode, themeKey, editable, f
     <MmdZoomBar panZoom={panZoom} labels={labels} />
     </div>
     {(sourceVisible || (diagram.status === "error" && !editing)) && <pre className={styles.source}><code>{source}</code></pre>}
-    {openDetail && <MmdDetailPanel key={openDetail.node} detail={openDetail} closeLabel={labels.close} onClose={closeDetail} />}
+    {openDetail && <MmdDetailDialog key={openDetail.node} detail={openDetail} closeLabel={labels.close} onClose={closeDetail} />}
   </>;
 }
 
@@ -241,7 +238,7 @@ export function MmdContainer(props: Readonly<MmdContainerProps>) {
             themeKey={`${activeThemeId}:${isDarkMode ? "dark" : "light"}`}
             editable={config?.editable === true}
           />
-        : <>{frameActions}<output>{labels.unavailable}</output></>}
+        : <>{frameActions && <ActionBar>{frameActions}</ActionBar>}<output>{labels.unavailable}</output></>}
       </>}
     </MediaCard>
   );

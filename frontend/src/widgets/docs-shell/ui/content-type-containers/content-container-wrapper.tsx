@@ -5,6 +5,7 @@ import { FiX, MdFullscreen } from "@/shared/ui/fallback-icons";
 import { TocScrollContainerProvider } from "@/features/route-guide";
 import { PageContentBrowseNav, type BrowseNavConfig } from "../page-content-browse-nav";
 import { getFullscreenInnerClassName, type FullscreenAlign } from "./fullscreen-alignment";
+import { ActionBar, ActionButton } from "@/shared/ui/action-bar";
 import styles from "../../docs-shell.module.css";
 import type { ContainerPaginationSlot } from "./container-wrapper-props";
 import type { StandaloneLink } from "../../model/standalone-view";
@@ -16,10 +17,10 @@ export interface ResolveChildrenOptions {
   contentOnly?: boolean;
 }
 
-/** Content, or a function that places the fullscreen button inside it (e.g. TOC + markdown layout). */
+/** Content, or a function that places the container actions inside it (e.g. TOC + markdown layout). */
 export type ContentContainerChildren =
   | React.ReactNode
-  | ((fullscreenButton: React.ReactNode, options?: ResolveChildrenOptions) => React.ReactNode);
+  | ((actions: React.ReactNode, options?: ResolveChildrenOptions) => React.ReactNode);
 
 interface ContentContainerWrapperProps {
   pagination?: ContainerPaginationSlot;
@@ -79,46 +80,31 @@ export function ContentContainerWrapper({
       ? (children as (b: React.ReactNode, o?: ResolveChildrenOptions) => React.ReactNode)(btn, options)
       : children;
 
-  /** Places the container actions: handed to the content when it lays them out itself, else over its corner. */
-  const withActions = (actions: React.ReactNode | null) =>
-    typeof children === "function" ? resolveChildren(actions, { contentOnly: false }) : <>{actions}{children}</>;
-
-  if (!fullscreenEnabled) {
-    return (
-      <div className={styles.contentContainerWrapper} style={wrapperStyle}>
-        {header}
-        {paginationTop}
-        {showTopNav && browseNav && <PageContentBrowseNav browseNav={browseNav} />}
-        <div className={styles.contentContainerWithButton}>{withActions(standaloneLink ? <StandaloneLinkButton link={standaloneLink} alone /> : null)}</div>
-        {footer}
-        {paginationBottom}
-      </div>
-    );
-  }
-
-  const fullscreenButton = (
-    <button
-      type="button"
-      className={styles.fullscreenButtonInside}
-      onClick={() => {
-        onBeforeFullscreen?.();
-        setIsFullscreen(true);
-      }}
-      aria-label={fullscreenExpandLabel}
-      title={fullscreenExpandLabel}
-    >
-      <MdFullscreen aria-hidden />
-    </button>
-  );
-
-  const resolvedChildren = withActions(<>{standaloneLink && <StandaloneLinkButton link={standaloneLink} />}{fullscreenButton}</>);
+  const actions = (standaloneLink || fullscreenEnabled) ? <>
+    {standaloneLink && <StandaloneLinkButton link={standaloneLink} />}
+    {fullscreenEnabled && (
+      <ActionButton
+        label={fullscreenExpandLabel}
+        onClick={() => {
+          onBeforeFullscreen?.();
+          setIsFullscreen(true);
+        }}
+      >
+        <MdFullscreen aria-hidden />
+      </ActionButton>
+    )}
+  </> : null;
 
   return (
     <div className={styles.contentContainerWrapper} style={wrapperStyle}>
       {header}
       {paginationTop}
       {showTopNav && browseNav && <PageContentBrowseNav browseNav={browseNav} />}
-      <div className={styles.contentContainerWithButton}>{resolvedChildren}</div>
+      <div className={styles.contentContainerWithButton}>
+        {/* A content that lays its actions out itself takes these into its own bar. */}
+        {typeof children !== "function" && actions && <ActionBar>{actions}</ActionBar>}
+        {resolveChildren(actions, { contentOnly: false })}
+      </div>
       {footer}
       {paginationBottom}
       {isFullscreen && (

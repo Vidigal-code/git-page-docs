@@ -1,10 +1,14 @@
 "use client";
 
+import type { ReactNode } from "react";
 import type { LanguageCode, PdfOptions, SiteConfig } from "@/entities/docs";
 import { FiDownload } from "@react-icons/all-files/fi/FiDownload";
 import { FiExternalLink } from "@react-icons/all-files/fi/FiExternalLink";
 import { resolveControlIcon, type ControlIconSettings } from "@/shared/lib/icons/resolve-control-icon";
 import { ControlIcon, type ControlIconConfig } from "@/shared/ui/control-icon";
+import { PdfPages } from "@/features/pdf-pages";
+import { useMediaQuery } from "@/shared/lib/use-media-query";
+import { ActionBar, ActionButton } from "@/shared/ui/action-bar";
 import { resolvePdfSource } from "../../model/pdf-source";
 import { usePdfDocument } from "../../model/use-pdf-document";
 import { usePdfActions } from "../../model/use-pdf-actions";
@@ -24,6 +28,23 @@ interface PdfContainerProps extends RouteContainerFrameProps {
   langmenu?: SiteConfig["langmenu"];
 }
 
+/** Where the reader of the browser does not fit, shows only the first page, or does not exist. */
+const COMPACT_READER_QUERY = "(max-width: 767px), (pointer: coarse)";
+
+interface PdfPreviewProps {
+  document: { url: string; blob: Blob };
+  title: string;
+  labels: PdfLabels;
+}
+
+function PdfPreview({ document, title, labels }: Readonly<PdfPreviewProps>) {
+  const isCompact = useMediaQuery(COMPACT_READER_QUERY);
+  if (isCompact || navigator.pdfViewerEnabled === false) {
+    return <PdfPages blob={document.blob} title={title} labels={{ pages: labels.pages, loading: labels.downloading, unavailable: labels.unavailable }} />;
+  }
+  return <iframe className={styles.preview} title={title} src={document.url} />;
+}
+
 interface PdfDocumentProps {
   source: string;
   title: string;
@@ -34,34 +55,36 @@ interface PdfDocumentProps {
   icons: { download?: ControlIconConfig; openInNewTab?: ControlIconConfig };
 }
 
+interface PdfActionProps {
+  label: string;
+  /** The icon of the site for this action; without one the action is a button with its name. */
+  icon?: ControlIconConfig;
+  fallback: ReactNode;
+  busy: boolean;
+  onClick: () => void;
+}
+
+function PdfAction({ label, icon, fallback, busy, onClick }: Readonly<PdfActionProps>) {
+  const behavior = { onClick, disabled: busy, "aria-busy": busy };
+  return icon
+    ? <ActionButton label={label} {...behavior}><ControlIcon icon={icon} fallback={fallback} /></ActionButton>
+    : <button type="button" className={shellStyles.button} title={label} {...behavior}>{label}</button>;
+}
+
 function PdfDocument({ source, title, previewEnabled, downloadEnabled, openInNewTabEnabled, labels, icons }: Readonly<PdfDocumentProps>) {
   const resource = usePdfDocument(source, { previewEnabled });
   const actions = usePdfActions(source, resource);
   const downloadLabel = actions.downloading ? labels.downloading : labels.download;
   return <>
-    <div className={styles.actions}>
-      {downloadEnabled && <button
-        type="button"
-        className={shellStyles.button}
-        onClick={() => void actions.download()}
-        disabled={actions.downloading}
-        aria-busy={actions.downloading}
-        aria-label={downloadLabel}
-        title={downloadLabel}
-      >{icons.download ? <ControlIcon icon={icons.download} fallback={<FiDownload aria-hidden />} /> : downloadLabel}</button>}
-      {openInNewTabEnabled && <button
-        type="button"
-        className={shellStyles.button}
-        onClick={() => void actions.openInNewTab()}
-        disabled={actions.opening}
-        aria-busy={actions.opening}
-        aria-label={labels.openInNewTab}
-        title={labels.openInNewTab}
-      >{icons.openInNewTab ? <ControlIcon icon={icons.openInNewTab} fallback={<FiExternalLink aria-hidden />} /> : labels.openInNewTab}</button>}
-    </div>
+    <ActionBar>
+      {downloadEnabled && <PdfAction label={downloadLabel} icon={icons.download} fallback={<FiDownload aria-hidden />}
+        busy={actions.downloading} onClick={() => void actions.download()} />}
+      {openInNewTabEnabled && <PdfAction label={labels.openInNewTab} icon={icons.openInNewTab} fallback={<FiExternalLink aria-hidden />}
+        busy={actions.opening} onClick={() => void actions.openInNewTab()} />}
+    </ActionBar>
     {actions.downloadError && <p role="alert">{labels.downloadError}</p>}
     {actions.openError && <p role="alert">{labels.openError}</p>}
-    {previewEnabled && resource.document && <iframe className={styles.preview} title={title} src={resource.document.url} />}
+    {previewEnabled && resource.document && <PdfPreview document={resource.document} title={title} labels={labels} />}
     {(previewEnabled || actions.opening) && resource.state === "loading" && <output>{labels.downloading}</output>}
     {previewEnabled && resource.state === "error" && <output>{labels.unavailable}</output>}
   </>;

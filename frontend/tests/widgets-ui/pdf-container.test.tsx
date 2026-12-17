@@ -14,6 +14,7 @@ const fetchPdf = vi.fn();
 const revokeUrl = vi.fn();
 beforeEach(() => {
   fetchPdf.mockImplementation(() => Promise.resolve(new Response("%PDF-1.7 sample", { status: 200 })));
+  vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   vi.stubGlobal("fetch", fetchPdf);
   vi.stubGlobal("URL", class extends URL {
     static createObjectURL = vi.fn(() => previewUrl);

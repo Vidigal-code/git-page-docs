@@ -1,3 +1,4 @@
+import { STANDARD_PROJECT_FOLDERS, resolveProjectPath, type ProjectFolders } from "@gitpagedocs/tools/config-format";
 import { expandVersionConfig } from "../../lib/expand-version-config";
 import { findConfigError } from "../../lib/config-error";
 import type {
@@ -97,6 +98,8 @@ interface LoadVersionConfigOptions {
   source: "local" | "remote";
   owner?: string;
   repo?: string;
+  /** Folders of the remote repository; the standard ones when omitted. */
+  folders?: ProjectFolders;
 }
 
 /**
@@ -132,9 +135,9 @@ async function readVersionConfig(versionPath: string, options: LoadVersionConfig
     return readRemoteJson<VersionRoutesConfig>(versionPath);
   }
   const candidates = buildVersionPathCandidates(versionPath);
-  const { source, owner, repo } = options;
+  const { source, owner, repo, folders = STANDARD_PROJECT_FOLDERS } = options;
   if (source === "remote" && owner && repo) {
-    return readFirstAvailable(candidates, (candidate) => readRemoteJsonFromRepo<VersionRoutesConfig>(owner, repo, candidate));
+    return readFirstAvailable(candidates, (candidate) => readRemoteJsonFromRepo<VersionRoutesConfig>(owner, repo, resolveProjectPath(candidate, folders)));
   }
   return readFirstAvailable(candidates, (candidate) => tryReadJsonFile<VersionRoutesConfig>(candidate));
 }

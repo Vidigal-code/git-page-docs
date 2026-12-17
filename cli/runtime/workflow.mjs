@@ -28,6 +28,14 @@ export async function ensureGitHubPagesWorkflow(getCurrentGitBranch, writeText, 
   const pathSegment = sanitizeDocsPath(docsPath);
   const docsDir = sanitizeFolder(structure.docsDir, STANDARD_STRUCTURE.docsDir);
   const layoutsDir = sanitizeFolder(structure.layoutsDir, STANDARD_STRUCTURE.layoutsDir);
+  // A folder the project renamed has to exist: without it the build would show the files of the runtime as if they were the project's.
+  const missingDocsBranch = docsDir === STANDARD_STRUCTURE.docsDir ? "" : `          else
+            echo "::error::The documentation folder ${docsDir} was not found. Generate the documentation again if it was renamed."
+            exit 1
+`;
+  const missingLayoutsBranch = layoutsDir === STANDARD_STRUCTURE.layoutsDir ? "" : `          else
+            echo "::warning::The layouts folder ${layoutsDir} was not found. The official layouts are shown instead."
+`;
   const buildStepsBlock =
     pathSegment
       ? `      - name: Build static site with target repository path
@@ -101,11 +109,11 @@ jobs:
           if [ -d "${layoutsDir}" ]; then
             rm -rf .gitpagedocs-runtime/gitpagelayouts
             cp -R "${layoutsDir}" .gitpagedocs-runtime/gitpagelayouts
-          fi
+${missingLayoutsBranch}          fi
           if [ -d "${docsDir}" ]; then
             rm -rf .gitpagedocs-runtime/gitpagedocs
             cp -R "${docsDir}" .gitpagedocs-runtime/gitpagedocs
-          fi
+${missingDocsBranch}          fi
           mkdir -p .gitpagedocs-runtime/public
           if [ -f icon.svg ]; then
             cp icon.svg .gitpagedocs-runtime/public/icon.svg

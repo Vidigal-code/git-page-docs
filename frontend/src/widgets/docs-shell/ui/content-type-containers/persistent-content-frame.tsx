@@ -5,6 +5,7 @@ import { FiX, MdFullscreen } from "@/shared/ui/fallback-icons";
 import { PageContentBrowseNav } from "../page-content-browse-nav";
 import { getFullscreenInnerClassName, type FullscreenAlign } from "./fullscreen-alignment";
 import type { ContainerWrapperFrameProps } from "./container-wrapper-props";
+import { ActionBar, ActionButton } from "@/shared/ui/action-bar";
 import styles from "../../docs-shell.module.css";
 import { StandaloneLinkButton } from "./standalone-link-button";
 
@@ -93,13 +94,14 @@ export function PersistentContentFrame(props: Readonly<PersistentContentFramePro
       {props.browseNav && <PageContentBrowseNav browseNav={props.browseNav} />}
       <section ref={panelRef} id={panelId} aria-label={expanded ? label : undefined}
         className={mode === "fullscreen" ? styles.contentContainerFullscreen : styles.contentContainerWithButton}
-        style={mode === "expanded" ? { minHeight: EXPANDED_MIN_HEIGHT, paddingTop: "48px" } : undefined}>
-        {props.fullscreenEnabled && <button ref={buttonRef} type="button" onClick={expanded ? close : open}
-          className={expanded ? styles.fullscreenCloseButton : styles.fullscreenButtonInside}
-          aria-label={label} title={label} aria-expanded={expanded} aria-controls={panelId}>
-          {expanded ? <FiX aria-hidden /> : <MdFullscreen aria-hidden />}
-        </button>}
-        {props.standaloneLink && !expanded && <StandaloneLinkButton link={props.standaloneLink} alone={!props.fullscreenEnabled} />}
+        style={mode === "expanded" ? { minHeight: EXPANDED_MIN_HEIGHT } : undefined}>
+        {(props.fullscreenEnabled || props.standaloneLink) && <ActionBar>
+          {props.standaloneLink && !expanded && <StandaloneLinkButton link={props.standaloneLink} />}
+          {props.fullscreenEnabled && <ActionButton ref={buttonRef} label={label} onClick={expanded ? close : open}
+            aria-expanded={expanded} aria-controls={panelId}>
+            {expanded ? <FiX aria-hidden /> : <MdFullscreen aria-hidden />}
+          </ActionButton>}
+        </ActionBar>}
         <div className={mode === "fullscreen" ? getFullscreenInnerClassName(fullscreenAlign) : undefined}>
           {paginationTop}
           {props.children}

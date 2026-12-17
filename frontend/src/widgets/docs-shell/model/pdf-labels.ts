@@ -8,6 +8,7 @@ export interface PdfLabels {
   downloadError: string;
   openError: string;
   downloading: string;
+  pages: string;
 }
 
 export function resolvePdfLabels(langmenu: SiteConfig["langmenu"] | undefined, language: LanguageCode): PdfLabels {
@@ -20,5 +21,6 @@ export function resolvePdfLabels(langmenu: SiteConfig["langmenu"] | undefined, l
     downloadError: getLangMenuLabelFromMenu(menu, language, "pdfDownloadError", "Could not download PDF."),
     openError: getLangMenuLabelFromMenu(menu, language, "pdfOpenError", "Could not open PDF. Check the file and allow pop-ups, then try again."),
     downloading: getLangMenuLabelFromMenu(menu, language, "pdfDownloading", "Downloading PDF..."),
+    pages: getLangMenuLabelFromMenu(menu, language, "paginationPages", "Pages"),
   };
 }

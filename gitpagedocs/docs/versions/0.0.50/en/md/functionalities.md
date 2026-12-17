@@ -96,9 +96,109 @@ The docs ship an AI assistant in two surfaces: an in-docs **chat drawer** (the A
 - **14 providers** via one shared core: OpenAI, Anthropic, Gemini, OpenRouter, Ollama, Azure OpenAI, Mistral, DeepSeek, Cohere, Groq, xAI, Together, Fireworks, Perplexity.
 - **Model selection** — pick from each provider's catalog (`gitpagedocs models <provider>`); a stored model id the provider has retired is replaced by the provider default automatically.
 - **Encrypted at rest** — your API key is sealed with AES-256-GCM behind a **local password** and is never stored in plaintext or logged.
-- **Inactivity auto-lock** — the chat drawer locks itself after `site.aiChatAutoLockSeconds` idle seconds (default 30, `0` disables): a centered countdown modal in your language lets you cancel or lock now, and unlocking asks for the password again.
+- **Erased by default** — with `site.aiChatEraseOnLock` (default `true`), `site.aiChatAutoLockSeconds` idle seconds (default 10, `0` disables) erase the conversation, the key, the password and the chosen provider. A countdown lets the reader keep the session, the time does not count while the AI answers, and the key stays only in the memory of the page. With `false`, the chat only locks: the encrypted key stays in the tab until it closes and the password is asked again.
+- **What a site cannot erase** — the Network tab of the developer tools, the browser history and what the provider already received. For the key never to reach the browser, use a server of your own.
 - **Resilient providers** — transient provider errors are retried (3 attempts) and a final failure is a plain message ending with "Try again!".
 - **AI documentation generation** — `gitpagedocs ai` scans chosen paths and writes multilingual markdown (pt/en/es); reusable via `.gitpagedocsconfig`, which stores settings only: the API key comes from the provider's environment variable or a masked prompt, lives in memory for that run and is never saved. `gitpagedocs chat` brings the same assistant to the terminal.
+
+### A server of your own with JWT
+
+With `site.aiChatServer`, the chat talks to your server instead of the AI provider. The provider key stays on the server, nobody is asked for a key, and the reader is recognized by the login of your site.
+
+```json
+{
+  "site": {
+    "aiChatServer": {
+      "url": "https://ai.example.com/v1",
+      "loginUrl": "https://login.example.com"
+    }
+  }
+}
+```
+
+| Key | What it does |
+| --- | --- |
+| `url` | Base address of the server; the chat posts to `<url>/chat/completions`. It must be `https`, or `http` on `localhost` |
+| `model` | Model name sent to the server (default `default`); the server may ignore it |
+| `loginUrl` | Page where the reader signs in, shown when the server answers 401 |
+| `tokenEndpoint` | Address that answers `{ "token": "<JWT>" }` for the session cookie. The token is read for each question, sent as `Authorization: Bearer` and never stored |
+| `tokenStorageKey` | Key of `sessionStorage` or `localStorage` where your login keeps the JWT. Any script of the page can read it: use it only when a cookie is not possible |
+
+With only `url`, the JWT travels in a cookie your server created as `HttpOnly; Secure; SameSite=Lax`. No script can read it, so this is the recommended way. The cookie needs the site and the server under the same domain, such as `docs.example.com` and `ai.example.com`. When another address creates it, such as `login.example.com`, it also needs `Domain=example.com`. A site at `github.io` needs a custom domain for that, or `tokenStorageKey`.
+
+The server of a visited repository is ignored: only the configuration of the published site itself is used. The inline HTML pages of a visited repository run isolated from this site, without its storage or the session of the reader. A configuration that is not valid is reported in the chat, which never goes back to asking for a key.
+
+**What the server receives.** `POST <url>/chat/completions` with `{ "model", "messages", "stream": true }`, in the chat-completions format. The first message, with the role `system`, carries the text of the open page.
+
+**What it answers.** A `text/event-stream` with the pieces of the answer:
+
+```text
+data: {"choices":[{"delta":{"content":"Hello"}}]}
+
+data: [DONE]
+```
+
+`401` and `403` ask the reader to sign in. `408`, `425`, `429`, `500`, `502`, `503` and `504` are tried up to 3 times. Other statuses show an error.
+
+**Example in Node.js**, with the `jose` library:
+
+```js
+import { createServer } from "node:http";
+import { Readable } from "node:stream";
+import { json } from "node:stream/consumers";
+import { pipeline } from "node:stream/promises";
+import { jwtVerify } from "jose";
+
+const SITE = "https://docs.example.com";
+const MAX_BODY_BYTES = 10_000_000;
+const secret = new TextEncoder().encode(process.env.JWT_SECRET);
+const tokenRules = { algorithms: ["HS256"], issuer: "https://login.example.com", audience: "docs-ai", requiredClaims: ["sub", "exp"] };
+
+function readToken({ authorization = "", cookie = "" }) {
+  return /^Bearer (.+)$/.exec(authorization)?.[1] ?? /(?:^|; )session=([^;]+)/.exec(cookie)?.[1] ?? "";
+}
+
+createServer(async (request, response) => {
+  const answerWith = (status) => response.writeHead(status).end();
+  if (request.headers.origin !== SITE) return answerWith(403);
+  response.setHeader("Access-Control-Allow-Origin", SITE);
+  response.setHeader("Access-Control-Allow-Credentials", "true");
+  response.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  response.setHeader("Vary", "Origin");
+  if (request.method === "OPTIONS") return answerWith(204);
+  if (request.method !== "POST" || request.url !== "/v1/chat/completions") return answerWith(404);
+  if (request.headers["content-type"] !== "application/json") return answerWith(415);
+  if (!(Number(request.headers["content-length"]) <= MAX_BODY_BYTES)) return answerWith(413);
+
+  const session = await jwtVerify(readToken(request.headers), secret, tokenRules).catch(() => null);
+  if (!session) return answerWith(401);
+
+  const body = await json(request).catch(() => null);
+  if (!Array.isArray(body?.messages)) return answerWith(400);
+
+  const reader = new AbortController();
+  response.on("close", () => reader.abort());
+  const answer = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+    body: JSON.stringify({ model: "gpt-4o-mini", messages: body.messages, stream: true, max_tokens: 1024 }),
+    signal: reader.signal,
+  }).catch(() => null);
+  if (!answer?.ok) return answerWith(answer?.status === 429 ? 429 : 502);
+
+  response.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store" });
+  await pipeline(Readable.fromWeb(answer.body), response).catch(() => response.destroy());
+}).listen(8080);
+```
+
+**Before publishing the server:**
+
+1. Keep the provider key in an environment variable or a secret manager, never in the repository or in `config.json`.
+2. Check the signature with a fixed algorithm, and the issuer, the audience and the expiration of the JWT. Prefer tokens that last minutes.
+3. Accept only the address of your site in `Origin` and in CORS, never `*`, and only `application/json`.
+4. Choose the model and the size of the answer on the server, and limit the size of the request and the questions of each person.
+5. Do not return the errors of the provider, and do not record tokens or conversations.
+6. Set a spending limit at the provider.
 
 ## MCP server
 

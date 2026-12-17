@@ -14,7 +14,7 @@ import { BEFORE_FIRST_STEP, type DebuggerAction } from "../../model/code-debugge
 import type { CodeLabels } from "../../model/code-labels";
 import type { CodeDebugger } from "../../model/use-code-debugger";
 import styles from "./code-container.module.css";
-import shellStyles from "../../docs-shell.module.css";
+import { ActionButton } from "@/shared/ui/action-bar";
 
 interface CodeDebugBarProps {
   document: CodeDocument;
@@ -55,9 +55,9 @@ export function CodeDebugBar({ document, debug, labels, edited }: Readonly<CodeD
         : <>
           <div className={styles.transport}>
             {controls.map(({ action, label, icon: Icon, disabled }) => (
-              <button key={action} type="button" className={shellStyles.fullscreenButton} onClick={() => dispatch({ type: action })} disabled={disabled} aria-label={label} title={label} data-testid={`code-debug-${action}`}>
+              <ActionButton label={label} key={action} onClick={() => dispatch({ type: action })} disabled={disabled} data-testid={`code-debug-${action}`}>
                 <Icon aria-hidden />
-              </button>
+              </ActionButton>
             ))}
             <label className={styles.speed}>
               <span className={styles.speedLabel}>{labels.speed}</span>

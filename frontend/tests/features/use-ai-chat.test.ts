@@ -5,11 +5,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAiChat } from "@/features/ask-ai/model/use-ai-chat";
 import {
   AUTO_LOCK_WARNING_SECONDS,
-  DEFAULT_AUTO_LOCK_SECONDS,
-  normalizeAutoLockSeconds,
   resolveInactivityPhase,
   useInactivityLock,
-} from "@/features/ask-ai/model/inactivity-lock";
+} from "@/shared/lib/inactivity-lock";
+import { REPLY_STALL_MS } from "@/shared/lib/stall-timer";
+import { DEFAULT_AUTO_LOCK_SECONDS, normalizeAutoLockSeconds } from "@/shared/lib/auto-lock-seconds";
 import { InactivityLockDialog } from "@/widgets/ai-chat-drawer/ui/inactivity-lock-dialog";
 import { LlmError } from "@/features/ask-ai/api/llm-error";
 import type { LlmCompletionParams } from "@/features/ask-ai/api/llm-factory";
@@ -263,6 +263,49 @@ describe("useAiChat", () => {
     expect(result.current.messages.map((m) => m.content)).toEqual(["one", "", "two", "second reply"]);
   });
 
+  it("keeps the second question under control when the cancelled first one ends later", async () => {
+    let releaseFirst: (value: null) => void = () => {};
+    const resolveCredentials = vi
+      .fn<() => ReturnType<typeof CLOUD_CREDS> | Promise<null>>()
+      .mockImplementationOnce(() => new Promise<null>((resolve) => { releaseFirst = resolve; }))
+      .mockImplementation(CLOUD_CREDS);
+    let secondSignal: AbortSignal | undefined;
+    streamCompletion.mockImplementation(({ signal }) => {
+      secondSignal = signal;
+      return new Promise(() => {});
+    });
+    const { result } = renderHook(() => useAiChat({ resolveCredentials, labels: LABELS }));
+
+    act(() => void result.current.sendMessage("first"));
+    act(() => result.current.cancelMessage());
+    await act(async () => void result.current.sendMessage("second"));
+    await act(async () => releaseFirst(null));
+
+    expect(result.current.isLoading).toBe(true);
+    expect(JSON.stringify(result.current.messages)).not.toContain("Auth error");
+    act(() => result.current.cancelMessage());
+    expect(secondSignal?.aborted).toBe(true);
+  });
+
+  it("ends a reply that stopped arriving, so that the conversation can be erased", async () => {
+    vi.useFakeTimers();
+    try {
+      streamCompletion.mockImplementation(({ signal, onChunk }) => {
+        onChunk("half");
+        return new Promise((_, reject) => signal?.addEventListener("abort", () => reject(abortError())));
+      });
+      const { result } = renderHook(() => useAiChat({ resolveCredentials: CLOUD_CREDS, labels: { ...LABELS, aiChatErrorNetwork: "Offline" } }));
+      await act(async () => void result.current.sendMessage("hi"));
+      await act(() => vi.advanceTimersByTimeAsync(REPLY_STALL_MS - 1_000));
+      expect(result.current.isLoading).toBe(true);
+      await act(() => vi.advanceTimersByTimeAsync(1_000));
+      expect(result.current.isLoading).toBe(false);
+      expect(result.current.messages.at(-1)?.content).toMatch(/^half[^]*Offline/);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("clearMessages empties the log and cancels any pending request", async () => {
     echoStream("x");
     const { result } = renderHook(() => useAiChat({ labels: LABELS, resolveCredentials: CLOUD_CREDS }));
@@ -288,13 +331,13 @@ describe("useAiChat", () => {
 });
 
 describe("inactivity auto-lock", () => {
-  it("normalizes the configured seconds: default 30, 0 disables, rounds, rejects junk", () => {
-    expect(DEFAULT_AUTO_LOCK_SECONDS).toBe(30);
+  it("normalizes the configured seconds: default 10, 0 disables, rounds, rejects junk", () => {
+    expect(DEFAULT_AUTO_LOCK_SECONDS).toBe(10);
     expect(AUTO_LOCK_WARNING_SECONDS).toBe(10);
-    expect(normalizeAutoLockSeconds(undefined)).toBe(30);
-    expect(normalizeAutoLockSeconds("abc")).toBe(30);
-    expect(normalizeAutoLockSeconds(-5)).toBe(30);
-    expect(normalizeAutoLockSeconds(Number.NaN)).toBe(30);
+    expect(normalizeAutoLockSeconds(undefined)).toBe(10);
+    expect(normalizeAutoLockSeconds("abc")).toBe(10);
+    expect(normalizeAutoLockSeconds(-5)).toBe(10);
+    expect(normalizeAutoLockSeconds(Number.NaN)).toBe(10);
     expect(normalizeAutoLockSeconds(0)).toBe(0);
     expect(normalizeAutoLockSeconds(60)).toBe(60);
     expect(normalizeAutoLockSeconds("100")).toBe(100);
@@ -307,7 +350,9 @@ describe("inactivity auto-lock", () => {
     expect(resolveInactivityPhase(20_000, 30)).toEqual({ phase: "warning", remaining: 10 });
     expect(resolveInactivityPhase(25_500, 30)).toEqual({ phase: "warning", remaining: 5 });
     expect(resolveInactivityPhase(30_000, 30)).toEqual({ phase: "locked" });
-    expect(resolveInactivityPhase(1_000, 5)).toEqual({ phase: "warning", remaining: 4 });
+    // A limit too short for the whole countdown is half quiet, half countdown.
+    expect(resolveInactivityPhase(4_999, 10)).toEqual({ phase: "active" });
+    expect(resolveInactivityPhase(5_000, 10)).toEqual({ phase: "warning", remaining: 5 });
     expect(resolveInactivityPhase(1_000_000, 0)).toEqual({ phase: "active" });
   });
 
@@ -351,6 +396,13 @@ describe("inactivity auto-lock", () => {
       act(() => vi.advanceTimersByTime(3_000));
       expect(result.current.remaining).toBe(7);
       expect(onLock).not.toHaveBeenCalled();
+    });
+
+    it("activity after a sleep does not bring an expired session back", () => {
+      const { result, onLock } = setup();
+      vi.setSystemTime(Date.now() + 3_600_000);
+      act(() => result.current.registerActivity());
+      expect(onLock).toHaveBeenCalledTimes(1);
     });
 
     it("cancel keeps the session and restarts the period; confirm locks immediately", () => {

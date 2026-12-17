@@ -3,7 +3,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createDefaultFactory, PROVIDER_CATALOG, ALL_PROVIDER_IDS } from '@gitpagedocs/tools/ai';
 import type { AiProviderId, ProviderConfig } from '@gitpagedocs/tools/ports';
+import type { AiChatSettings } from '@/entities/docs';
 import { AiSecureStorage } from '@/shared/lib/ai-secure-storage';
+import { useInactivityLock } from '@/shared/lib/inactivity-lock';
+import { createMemoryStorage } from '@/shared/lib/memory-storage';
+import { startStallTimer } from '@/shared/lib/stall-timer';
 import { describeAiBrowserError } from '@/shared/lib/ai-error';
 
 export interface ConsoleMessage {
@@ -12,14 +16,18 @@ export interface ConsoleMessage {
 }
 
 const factory = createDefaultFactory();
+const ACTIVITY_EVENTS = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'] as const;
 
 /**
  * Secure AI console state machine. Credentials live encrypted in the vault
  * (AiSecureStorage); the password is held only in memory for the session and
- * is required before any provider call (the password gate).
+ * is required before any provider call (the password gate). With `eraseOnLock`
+ * the vault lives in memory, and everything is erased after the idle time.
  */
-export function useAiConsole() {
-  const storage = useMemo(() => new AiSecureStorage(), []);
+export function useAiConsole({ eraseOnLock, autoLockSeconds }: Pick<AiChatSettings, 'eraseOnLock' | 'autoLockSeconds'>) {
+  const storage = useMemo(() => new AiSecureStorage(eraseOnLock ? createMemoryStorage() : undefined), [eraseOnLock]);
+  /** A key was typed or saved, or a question was typed: from then on there is something to erase. */
+  const [hasTyped, setHasTyped] = useState(false);
   const [initialized, setInitialized] = useState<boolean | null>(null);
   const [password, setPassword] = useState<string | null>(null);
   const [providerId, setProviderId] = useState<AiProviderId>('openai');
@@ -60,6 +68,7 @@ export function useAiConsole() {
   const saveApiKey = useCallback(
     async (apiKey: string): Promise<void> => {
       if (!password) return;
+      setHasTyped(true);
       await storage.saveKey(password, providerId, apiKey.trim());
     },
     [password, providerId, storage],
@@ -70,8 +79,28 @@ export function useAiConsole() {
     await storage.reset();
     setPassword(null);
     setInitialized(false);
+    setHasTyped(false);
     setError(null);
   }, [storage]);
+
+  const eraseEverything = useCallback(() => {
+    setMessages([]);
+    selectProvider('openai');
+    void reset();
+  }, [reset, selectProvider]);
+
+  const noteTyping = useCallback(() => setHasTyped(true), []);
+
+  const eraseCountdown = useInactivityLock({
+    enabled: eraseOnLock && !busy && (hasTyped || messages.length > 0),
+    seconds: autoLockSeconds,
+    onLock: eraseEverything,
+  });
+  const { registerActivity } = eraseCountdown;
+  useEffect(() => {
+    ACTIVITY_EVENTS.forEach((name) => window.addEventListener(name, registerActivity, { passive: true }));
+    return () => ACTIVITY_EVENTS.forEach((name) => window.removeEventListener(name, registerActivity));
+  }, [registerActivity]);
 
   const config = useCallback(
     async (): Promise<ProviderConfig | null> => {
@@ -87,19 +116,22 @@ export function useAiConsole() {
   );
 
   const testConnection = useCallback(async (): Promise<void> => {
+    const controller = new AbortController();
+    const stallTimer = startStallTimer(() => controller.abort());
     setBusy(true);
     setError(null);
     try {
       const cfg = await config();
       if (!cfg) return;
       const res = await factory.create(providerId).generate(
-        { messages: [{ role: 'user', content: 'Reply with the single word: OK' }], maxTokens: 5 },
+        { messages: [{ role: 'user', content: 'Reply with the single word: OK' }], maxTokens: 5, signal: controller.signal },
         cfg,
       );
       setMessages((m) => [...m, { role: 'assistant', content: `Connection OK — ${res.text.trim().slice(0, 40)}` }]);
     } catch (e) {
       setError(describeAiBrowserError(providerId, e));
     } finally {
+      stallTimer.stop();
       setBusy(false);
     }
   }, [config, providerId]);
@@ -107,13 +139,16 @@ export function useAiConsole() {
   const send = useCallback(
     async (text: string): Promise<void> => {
       if (!text.trim()) return;
+      const controller = new AbortController();
+      const stallTimer = startStallTimer(() => controller.abort());
       setBusy(true);
       setError(null);
       setMessages((m) => [...m, { role: 'user', content: text }, { role: 'assistant', content: '' }]);
       try {
         const cfg = await config();
         if (!cfg) return;
-        for await (const delta of factory.create(providerId).stream({ messages: [{ role: 'user', content: text }] }, cfg)) {
+        for await (const delta of factory.create(providerId).stream({ messages: [{ role: 'user', content: text }], signal: controller.signal }, cfg)) {
+          stallTimer.restart();
           setMessages((m) => {
             const last = m.at(-1);
             if (!last) return m;
@@ -123,6 +158,7 @@ export function useAiConsole() {
       } catch (e) {
         setError(describeAiBrowserError(providerId, e));
       } finally {
+        stallTimer.stop();
         setBusy(false);
       }
     },
@@ -149,6 +185,8 @@ export function useAiConsole() {
     messages,
     busy,
     error,
+    eraseCountdown,
+    noteTyping,
     unlock,
     reset,
     saveApiKey,

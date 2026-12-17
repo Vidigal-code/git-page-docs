@@ -41,6 +41,7 @@ function stubRegistry(status: number, body: unknown = {}): ReturnType<typeof vi.
 
 beforeEach(() => {
   logged = [];
+  vi.stubEnv("GITPAGEDOCS_CONFIG_DIR", makeRoot());
   vi.spyOn(console, "log").mockImplementation((...parts: unknown[]) => {
     logged.push(parts.map(String).join(" "));
   });
@@ -119,6 +120,30 @@ describe("runDoctor", () => {
     expect(text).toContain(`[ok] ${"gitpagedocs config".padEnd(22)} ${path.join("gitpagedocs", "config.json")}`);
     expect(text).toContain(`[ok] ${"gitpagedocs/ directory".padEnd(22)} present`);
     expect(text).toContain("All required checks passed.");
+  });
+
+  it("checks the docs folder the project declares", async () => {
+    probeResults({ git: "git version 2.45.0", gh: "gh 2.0", pnpm: "10.0.0" });
+    const ctx = context();
+    writeFileSync(path.join(ctx.cwd, "gitpagedocsconfig.json"), '{ "gitpagedocs": "docs" }', "utf-8");
+    mkdirSync(path.join(ctx.cwd, "docs"));
+    writeFileSync(path.join(ctx.cwd, "docs", "config.json"), "{}", "utf-8");
+
+    await runDoctor(ctx);
+
+    expect(output()).toContain(`[ok] ${"docs/ directory".padEnd(22)} present`);
+    expect(output()).toContain("All required checks passed.");
+  });
+
+  it("reports a project file that cannot be used as a failed check", async () => {
+    probeResults({ git: "git version 2.45.0", gh: "gh 2.0", pnpm: "10.0.0" });
+    const ctx = context();
+    writeFileSync(path.join(ctx.cwd, "gitpagedocsconfig.json"), "{ broken", "utf-8");
+
+    await runDoctor(ctx);
+
+    expect(output()).toMatch(/\[x\] {2}project file +gitpagedocsconfig\.json: /);
+    expect(output()).toContain(`[ok] ${"git".padEnd(22)}`);
   });
 
   it("counts a missing git as a failure", async () => {

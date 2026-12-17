@@ -210,7 +210,10 @@ The first generation creates the file in the project root with the standard fold
 `{ "version": 1, "structure": { "docsDir": "gitpagedocs", "layoutsDir": "gitpagelayouts" } }`.
 `structure.docsDir` is the folder of `config.json`, `langs/` and the pages; `structure.layoutsDir`
 is the folder of the layouts. The Pages workflow copies both onto the folders the site build
-reads, so paths written inside a configuration keep the standard `gitpagedocs/` root. The `ai`
+reads, so paths written inside a configuration keep the standard `gitpagedocs/` root. Folders with
+other names are also declared to the official site in `gitpagedocsconfig.json`
+(`{ "gitpagedocs": "docs", "gitpagelayouts": "layouts" }`), which the CLI writes at the project root;
+a `gitpagedocsconfig.xml`, `.js` or `.ts` written by hand works as well and wins over `structure`. The `ai`
 section below is optional. A file in the project wins over the one in the per-user OS config
 directory, which is written with owner-only permissions on POSIX systems. Both hold settings only:
 

@@ -87,8 +87,8 @@ Steps already shown keep their mark, so the path walked stays visible. Node and 
 
 ## Information of a node
 
-A node named in `details` gets a question mark on its corner. A click, a touch or Enter on the mark opens a panel at the side of the
-window with the title and the text of that node; the X, Escape or a click outside closes it. Without a `title` the panel uses the text
+A node named in `details` gets a question mark on its corner. A click, a touch or Enter on the mark opens a dialog in the middle of the
+window with the title and the text of that node; the X, Escape or a click outside closes it. Without a `title` the dialog uses the text
 drawn in the node. A line break in `text` is kept, up to 5000 characters per node. The marks are hidden while the diagram is edited and
 are left out of the downloaded SVG.
 

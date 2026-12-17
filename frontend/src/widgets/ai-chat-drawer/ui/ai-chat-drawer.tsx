@@ -2,20 +2,24 @@
  * @file ai-chat-drawer.tsx
  * @description The floating/drawer chat interface widget supporting multimedia.
  */
-import React, { useState, useEffect, useRef, useCallback, useId } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback, useId } from 'react';
 import Image from 'next/image';
 import { BsRobot, FiAlertCircle } from '@/shared/ui/fallback-icons';
 import { ReactIconByTag } from "@/shared/ui/react-icon-by-tag";
 import { ApiKeyForm } from '../../../features/ask-ai/ui/api-key-form';
 import { aiStorage } from '../../../shared/lib/ai-storage';
-import { aiSecureStorage } from '../../../shared/lib/ai-secure-storage';
+import { AiSecureStorage, aiSecureStorage } from '../../../shared/lib/ai-secure-storage';
+import { createMemoryStorage } from '../../../shared/lib/memory-storage';
+import { renderChatMarkdown } from '../../../shared/lib/render-chat-markdown';
+import type { AiChatSettings } from '@/entities/docs';
 import { useAiChat } from '../../../features/ask-ai/model/use-ai-chat';
-import { normalizeAutoLockSeconds, useInactivityLock } from '../../../features/ask-ai/model/inactivity-lock';
+import { useInactivityLock } from '../../../shared/lib/inactivity-lock';
 import type { MultimodalAttachment } from '../../../features/ask-ai/api/providers/llm-types';
 import { ConfirmPopup } from '../../../shared/ui/confirm-popup/confirm-popup';
 import { InactivityLockDialog } from './inactivity-lock-dialog';
 import { AiChatInfoPanel } from './ai-chat-info-panel';
-import { marked } from 'marked';
+import { ServerNotice, type ServerAccess } from './server-gate';
+import { useServerAccess } from './use-server-access';
 import styles from './ai-chat.module.css';
 
 /** Width change (px) per arrow key on the resize handle; the handle sits on the left edge. */
@@ -31,8 +35,7 @@ interface AiChatDrawerProps {
     icons: any;
     labels: any;
     systemContext?: string;
-    /** `site.aiChatAutoLockSeconds`: idle seconds before the vault locks again (0 disables, default 30). */
-    autoLockSeconds?: number;
+    settings: AiChatSettings;
 }
 
 function renderIcon(config: any, defaultTag: string) {
@@ -53,6 +56,33 @@ function renderIcon(config: any, defaultTag: string) {
             style={{ objectFit: 'contain' }}
         />
     );
+}
+
+function eraseDialogLabels(labels: any) {
+    return {
+        title: labels.aiChatAutoEraseTitle || 'Are you still there?',
+        description: labels.aiChatAutoEraseDesc || 'The conversation and everything the chat keeps on this page will be erased in {seconds}s.',
+        confirm: labels.aiChatAutoEraseConfirmBtn || 'Erase now',
+        cancel: labels.aiChatAutoEraseCancelBtn || 'Keep using',
+    };
+}
+
+function lockDialogLabels(labels: any) {
+    return {
+        title: labels.aiChatAutoLockTitle || 'Inactivity lock',
+        description: labels.aiChatAutoLockDesc || 'You have not used the AI for a while. The chat locks and your keys stay encrypted in {seconds}s.',
+        confirm: labels.aiChatAutoLockConfirmBtn || 'OK',
+        cancel: labels.aiChatAutoLockCancelBtn || 'Cancel',
+    };
+}
+
+/** The server answers for a login, so its errors must not talk about API keys. */
+function resolveServerErrorLabels(labels: any) {
+    return {
+        ...labels,
+        aiChatError401: labels.aiChatServerError401 || 'You are not signed in, or your session has expired.',
+        aiChatErrorNetwork: labels.aiChatServerErrorNetwork || 'The server of this site could not be reached.',
+    };
 }
 
 function resolveResetPopupLabels(labels: any) {
@@ -148,6 +178,12 @@ function VaultGate({ vaultState, ...formProps }: Readonly<VaultGateProps>) {
     );
 }
 
+/** The text of one message; parsed again only when it changes, as every piece of a reply renders the whole list. */
+function MessageContent({ content }: Readonly<{ content: string }>) {
+    const html = useMemo(() => renderChatMarkdown(content), [content]);
+    return <div className={styles.markdownContent} dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
 interface ChatMessagesProps {
     messages: ChatMessage[];
     isLoading: boolean;
@@ -185,10 +221,7 @@ function ChatMessages({ messages, isLoading, labels, icons, endRef }: Readonly<C
                             {isUser ? (labels.aiChatUserLabel || 'You') : renderIcon(icons.open, "BsRobot")}
                         </div>
                         <div className={isUser ? styles.bubbleUser : styles.bubbleAi}>
-                            <div
-                                className={styles.markdownContent}
-                                dangerouslySetInnerHTML={{ __html: marked.parse(msg.content) as string }}
-                            />
+                            <MessageContent content={msg.content} />
                         </div>
                     </div>
                 );
@@ -294,8 +327,139 @@ function ChatComposer({
     );
 }
 
-export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, icons, labels, systemContext, autoLockSeconds }) => {
+interface HeaderActionsProps {
+    labels: any;
+    icons: any;
+    /** The reader brings the key, so there is one to change, erase or lock. */
+    usesOwnKey: boolean;
+    canLock: boolean;
+    isInfoOpen: boolean;
+    isExpanded: boolean;
+    onToggleInfo: () => void;
+    onClearChat: () => void;
+    onClearData: () => void;
+    onToggleSettings: () => void;
+    onLock: () => void;
+    onToggleExpanded: () => void;
+    onClose: () => void;
+}
+
+function HeaderActions({
+    labels,
+    icons,
+    usesOwnKey,
+    canLock,
+    isInfoOpen,
+    isExpanded,
+    onToggleInfo,
+    onClearChat,
+    onClearData,
+    onToggleSettings,
+    onLock,
+    onToggleExpanded,
+    onClose,
+}: Readonly<HeaderActionsProps>) {
+    return (
+        <div className={styles.headerActions}>
+            <button
+                type="button"
+                data-testid="ai-chat-info"
+                onClick={onToggleInfo}
+                aria-label={labels.aiChatInfoBtn || 'How to use and risks'}
+                aria-pressed={isInfoOpen}
+                title={labels.aiChatInfoBtn || 'How to use and risks'}
+                className={styles.closeButton}
+            >
+                <span style={icons.settings?.useReactIcon ? icons.settings.reactIconStyle : undefined}>
+                    <ReactIconByTag tag="FiAlertCircle" fallback={<FiAlertCircle />} />
+                </span>
+            </button>
+            <button
+                onClick={onClearChat}
+                aria-label={"Clear Chat"}
+                title={labels.aiChatClearChatPopupTitle}
+                className={styles.closeButton}
+            >
+                {renderIcon(icons.clearChat, "FiMessageSquare")}
+            </button>
+            {usesOwnKey && (
+                <>
+                    <button
+                        onClick={onClearData}
+                        aria-label={"Clear Data"}
+                        title={labels.aiChatClearDataPopupTitle}
+                        className={styles.closeButton}
+                    >
+                        {renderIcon(icons.clearData, "FiDatabase")}
+                    </button>
+                    <button
+                        onClick={onToggleSettings}
+                        aria-label={labels.aiChatConfigTitle}
+                        title={labels.aiChatConfigTitle}
+                        className={styles.closeButton}
+                    >
+                        {renderIcon(icons.settings, "FiSettings")}
+                    </button>
+                </>
+            )}
+            {canLock && (
+                <button
+                    onClick={onLock}
+                    aria-label={labels.aiChatLockBtn}
+                    title={labels.aiChatLockBtn}
+                    className={styles.closeButton}
+                >
+                    {renderIcon(icons.lock, "FiLock")}
+                </button>
+            )}
+            <button
+                onClick={onToggleExpanded}
+                aria-label={"Expand or Collapse"}
+                title={"Expand or Collapse"}
+                className={styles.closeButton}
+            >
+                {isExpanded ? renderIcon(icons.collapse, "FiMinimize2") : renderIcon(icons.expand, "FiMaximize2")}
+            </button>
+            <button
+                onClick={onClose}
+                aria-label={labels.aiChatCloseBtnAriaLabel}
+                title={labels.aiChatCloseBtnAriaLabel}
+                className={styles.closeButton}
+            >
+                {renderIcon(icons.close, "IoMdClose")}
+            </button>
+        </div>
+    );
+}
+
+type DrawerView = 'info' | 'server' | 'password' | 'key' | 'chat';
+
+interface DrawerState {
+    server: AiChatSettings['server'];
+    access: ServerAccess;
+    vaultState: VaultState;
+    hasKey: boolean;
+    isSettingsOpen: boolean;
+    isInfoOpen: boolean;
+}
+
+/** The guide is readable before a password exists, so it wins over every gate. */
+function resolveDrawerView({ server, access, vaultState, hasKey, isSettingsOpen, isInfoOpen }: DrawerState): DrawerView {
+    if (isInfoOpen) return 'info';
+    if (server) return access === 'signedIn' ? 'chat' : 'server';
+    if (vaultState !== 'unlocked') return 'password';
+    return hasKey && !isSettingsOpen ? 'chat' : 'key';
+}
+
+export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, icons, labels, systemContext, settings }) => {
+    const { eraseOnLock, server } = settings;
+    // A vault in memory leaves nothing behind when the page closes or reloads.
+    const vault = useMemo(() => (eraseOnLock ? new AiSecureStorage(createMemoryStorage()) : aiSecureStorage), [eraseOnLock]);
+    const { access, checkAgain, expireAccess, resolveServerCredentials } = useServerAccess(server, isOpen);
+    const [wasErased, setWasErased] = useState(false);
     const [hasKey, setHasKey] = useState<boolean>(false);
+    /** A key was typed or saved, for any provider: from then on there is something to erase. */
+    const [holdsKey, setHoldsKey] = useState(false);
     const [inputValue, setInputValue] = useState('');
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
     const [isInfoOpen, setIsInfoOpen] = useState(false);
@@ -318,40 +482,67 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, ico
     const refreshHasKey = useCallback(async (pw: string, providerAndModel: string) => {
         const bare = providerAndModel.split(':')[0];
         if (bare === 'ollama') { setHasKey(true); return; }
-        const key = await aiSecureStorage.getKey(pw, bare);
+        const key = await vault.getKey(pw, bare);
         setHasKey(!!key);
-    }, []);
+    }, [vault]);
 
-    const resolveCredentials = useCallback(async () => {
+    const resolveVaultCredentials = useCallback(async () => {
         if (!sessionPassword) return null;
         const providerAndModel = aiStorage.getProvider() || DEFAULT_PROVIDER_AND_MODEL;
         const bare = providerAndModel.split(':')[0];
         if (bare === 'ollama') {
-            const baseUrl = await aiSecureStorage.getKey(sessionPassword, 'ollama');
+            const baseUrl = await vault.getKey(sessionPassword, 'ollama');
             return { providerAndModel, baseUrl: baseUrl || undefined };
         }
-        const apiKey = await aiSecureStorage.getKey(sessionPassword, bare);
+        const apiKey = await vault.getKey(sessionPassword, bare);
         if (!apiKey) return null;
         return { providerAndModel, apiKey };
-    }, [sessionPassword]);
+    }, [sessionPassword, vault]);
 
-    const { messages, isLoading, sendMessage, cancelMessage, clearMessages } = useAiChat({ resolveCredentials, systemContext, labels });
+    const chatLabels = useMemo(() => (server ? resolveServerErrorLabels(labels) : labels), [server, labels]);
+    const { messages, isLoading, sendMessage, cancelMessage, clearMessages } = useAiChat({
+        resolveCredentials: server ? resolveServerCredentials : resolveVaultCredentials,
+        systemContext,
+        labels: chatLabels,
+        onUnauthorized: server ? expireAccess : undefined,
+    });
 
-    // Re-lock the vault: drop the in-memory session password so the password gate
-    // is shown again before the AI can be used. Stored keys and chat are preserved.
-    const lockVault = useCallback(() => {
+    const closeSession = useCallback((nextState: VaultState) => {
         setSessionPassword(null);
         setPasswordInput('');
         setGateError('');
-        setVaultState('locked');
+        setVaultState(nextState);
         setIsSettingsOpen(false);
     }, []);
 
-    // Inactivity auto-lock: a reply being streamed counts as activity.
+    const eraseEverything = useCallback(() => {
+        clearMessages();
+        setInputValue('');
+        setPendingAttachments([]);
+        void vault.reset();
+        aiStorage.clearProvider();
+        setProviderName('openai');
+        setHasKey(false);
+        setHoldsKey(false);
+        closeSession('create');
+        setWasErased(true);
+    }, [clearMessages, closeSession, vault]);
+
+    // Without erasing, the encrypted keys and the conversation stay for the next unlock.
+    const lockSession = useCallback(() => {
+        if (eraseOnLock) eraseEverything();
+        else closeSession('locked');
+    }, [closeSession, eraseEverything, eraseOnLock]);
+
+    // What is to be erased is watched with the drawer closed too; a reply being streamed counts as activity.
+    // A password alone protects nothing yet, and the reader needs time to fetch the key.
+    const hasDraft = inputValue !== '' || pendingAttachments.length > 0;
+    const hasDataToErase = messages.length > 0 || hasDraft || (!server && (hasKey || holdsKey));
+    const canLock = eraseOnLock ? hasDataToErase : isOpen && !server && vaultState === 'unlocked';
     const autoLock = useInactivityLock({
-        enabled: isOpen && vaultState === 'unlocked' && !isLoading,
-        seconds: normalizeAutoLockSeconds(autoLockSeconds),
-        onLock: lockVault,
+        enabled: canLock && !isLoading,
+        seconds: settings.autoLockSeconds,
+        onLock: lockSession,
     });
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -364,7 +555,7 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, ico
     useEffect(() => {
         const node = drawerContentRef.current;
         if (!node || !isOpen) return undefined;
-        const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
+        const events = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'] as const;
         events.forEach((name) => node.addEventListener(name, registerActivity, { passive: true }));
         return () => events.forEach((name) => node.removeEventListener(name, registerActivity));
     }, [isOpen, registerActivity]);
@@ -405,12 +596,12 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, ico
                 await refreshHasKey(sessionPassword, providerAndModel);
                 return;
             }
-            const initialized = await aiSecureStorage.isInitialized();
+            const initialized = await vault.isInitialized();
             if (cancelled) return;
             setVaultState(initialized ? 'locked' : 'create');
         })();
         return () => { cancelled = true; };
-    }, [isOpen, sessionPassword, refreshHasKey]);
+    }, [isOpen, sessionPassword, refreshHasKey, vault]);
 
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -423,10 +614,10 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, ico
         if (!pw) return;
         setGateError('');
         try {
-            const initialized = await aiSecureStorage.isInitialized();
+            const initialized = await vault.isInitialized();
             if (!initialized) {
-                await aiSecureStorage.setPassword(pw);
-            } else if (!(await aiSecureStorage.unlock(pw))) {
+                await vault.setPassword(pw);
+            } else if (!(await vault.unlock(pw))) {
                 setGateError(labels.aiChatWrongPassword || 'Incorrect password.');
                 return;
             }
@@ -434,35 +625,39 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, ico
             setSessionPassword(pw);
             setPasswordInput('');
             setVaultState('unlocked');
+            setWasErased(false);
             await refreshHasKey(pw, providerAndModel);
         } catch {
             setGateError(labels.aiChatWrongPassword || 'Incorrect password.');
         }
     };
 
-    const handleLockVault = lockVault;
-
     const handleResetPassword = async () => {
         // Forgot password: wipe the vault (all stored keys) and start over with
         // a fresh password.
-        await aiSecureStorage.reset();
+        await vault.reset();
         setSessionPassword(null);
         setPasswordInput('');
         setGateError('');
         setHasKey(false);
+        setHoldsKey(false);
         setIsResetPopupOpen(false);
         setVaultState('create');
     };
 
     const handleClearData = async () => {
+        setIsClearDataPopupOpen(false);
+        if (eraseOnLock) {
+            eraseEverything();
+            return;
+        }
         if (sessionPassword) {
             const bare = (aiStorage.getProvider() || DEFAULT_PROVIDER_AND_MODEL).split(':')[0];
-            try { await aiSecureStorage.removeKey(sessionPassword, bare); } catch { /* ignore */ }
+            try { await vault.removeKey(sessionPassword, bare); } catch { /* ignore */ }
         }
         setHasKey(false);
         setSessionPassword(null);
         setVaultState('locked');
-        setIsClearDataPopupOpen(false);
         clearMessages();
     };
 
@@ -472,7 +667,8 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, ico
         setProviderName(providerAndModel);
         const bare = providerAndModel.split(':')[0];
         if (key) {
-            await aiSecureStorage.saveKey(sessionPassword, bare, key);
+            setHoldsKey(true);
+            await vault.saveKey(sessionPassword, bare, key);
         }
         await refreshHasKey(sessionPassword, providerAndModel);
         setIsSettingsOpen(false);
@@ -517,6 +713,7 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, ico
         if (isLoading) {
             cancelMessage();
         } else {
+            setWasErased(false);
             sendMessage(inputValue, pendingAttachments);
             setInputValue('');
             setPendingAttachments([]);
@@ -531,17 +728,11 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, ico
     };
 
     const resetLabels = resolveResetPopupLabels(labels);
-    const expandIcon = isExpanded ? renderIcon(icons.collapse, "FiMinimize2") : renderIcon(icons.expand, "FiMaximize2");
-    const showComposer = vaultState === 'unlocked' && hasKey && !isSettingsOpen && !isInfoOpen;
-
-    let messagesArea: React.ReactNode;
-    if (isInfoOpen) {
-        // The guide is readable before a password exists, so it wins over the gate.
-        messagesArea = (
-            <AiChatInfoPanel labels={labels} autoLockSeconds={autoLockSeconds} onClose={() => setIsInfoOpen(false)} />
-        );
-    } else if (vaultState !== 'unlocked') {
-        messagesArea = (
+    const view = resolveDrawerView({ server, access, vaultState, hasKey, isSettingsOpen, isInfoOpen });
+    const views: Record<DrawerView, React.ReactNode> = {
+        info: <AiChatInfoPanel labels={labels} settings={settings} onClose={() => setIsInfoOpen(false)} />,
+        server: server && <ServerNotice server={server} access={access} labels={labels} onRetry={checkAgain} />,
+        password: vaultState !== 'unlocked' && (
             <VaultGate
                 vaultState={vaultState}
                 labels={labels}
@@ -551,24 +742,14 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, ico
                 onUnlock={() => void handleUnlock()}
                 onRequestReset={() => setIsResetPopupOpen(true)}
             />
-        );
-    } else if (!hasKey || isSettingsOpen) {
-        messagesArea = (
+        ),
+        key: (
             <div className={styles.formArea}>
-                <ApiKeyForm onSave={handleSaveKey} labels={labels} />
+                <ApiKeyForm onSave={handleSaveKey} onTyping={() => setHoldsKey(true)} labels={labels} />
             </div>
-        );
-    } else {
-        messagesArea = (
-            <ChatMessages
-                messages={messages}
-                isLoading={isLoading}
-                labels={labels}
-                icons={icons}
-                endRef={messagesEndRef}
-            />
-        );
-    }
+        ),
+        chat: <ChatMessages messages={messages} isLoading={isLoading} labels={labels} icons={icons} endRef={messagesEndRef} />,
+    };
 
     return (
         <div className={`${styles.drawerOverlay} ${isExpanded ? styles.drawerOverlayExpanded : ''}`}>
@@ -615,71 +796,21 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, ico
                         <h2 id={titleId} className={styles.titleText}>{labels.aiChatTitle}</h2>
                     </div>
 
-                    <div className={styles.headerActions}>
-                        <button
-                            type="button"
-                            data-testid="ai-chat-info"
-                            onClick={() => setIsInfoOpen(!isInfoOpen)}
-                            aria-label={labels.aiChatInfoBtn || 'How to use and risks'}
-                            aria-pressed={isInfoOpen}
-                            title={labels.aiChatInfoBtn || 'How to use and risks'}
-                            className={styles.closeButton}
-                        >
-                            <span style={icons.settings?.useReactIcon ? icons.settings.reactIconStyle : undefined}>
-                                <ReactIconByTag tag="FiAlertCircle" fallback={<FiAlertCircle />} />
-                            </span>
-                        </button>
-                        <button
-                            onClick={() => setIsClearChatPopupOpen(true)}
-                            aria-label={"Clear Chat"}
-                            title={labels.aiChatClearChatPopupTitle}
-                            className={styles.closeButton}
-                        >
-                            {renderIcon(icons.clearChat, "FiMessageSquare")}
-                        </button>
-                        <button
-                            onClick={() => setIsClearDataPopupOpen(true)}
-                            aria-label={"Clear Data"}
-                            title={labels.aiChatClearDataPopupTitle}
-                            className={styles.closeButton}
-                        >
-                            {renderIcon(icons.clearData, "FiDatabase")}
-                        </button>
-                        <button
-                            onClick={() => setIsSettingsOpen(!isSettingsOpen)}
-                            aria-label={labels.aiChatConfigTitle}
-                            title={labels.aiChatConfigTitle}
-                            className={styles.closeButton}
-                        >
-                            {renderIcon(icons.settings, "FiSettings")}
-                        </button>
-                        {vaultState === 'unlocked' && (
-                            <button
-                                onClick={handleLockVault}
-                                aria-label={labels.aiChatLockBtn}
-                                title={labels.aiChatLockBtn}
-                                className={styles.closeButton}
-                            >
-                                {renderIcon(icons.lock, "FiLock")}
-                            </button>
-                        )}
-                        <button
-                            onClick={() => setIsExpanded(!isExpanded)}
-                            aria-label={"Expand or Collapse"}
-                            title={"Expand or Collapse"}
-                            className={styles.closeButton}
-                        >
-                            {expandIcon}
-                        </button>
-                        <button
-                            onClick={onClose}
-                            aria-label={labels.aiChatCloseBtnAriaLabel}
-                            title={labels.aiChatCloseBtnAriaLabel}
-                            className={styles.closeButton}
-                        >
-                            {renderIcon(icons.close, "IoMdClose")}
-                        </button>
-                    </div>
+                    <HeaderActions
+                        labels={labels}
+                        icons={icons}
+                        usesOwnKey={!server}
+                        canLock={!server && vaultState === 'unlocked'}
+                        isInfoOpen={isInfoOpen}
+                        isExpanded={isExpanded}
+                        onToggleInfo={() => setIsInfoOpen(!isInfoOpen)}
+                        onClearChat={() => setIsClearChatPopupOpen(true)}
+                        onClearData={() => setIsClearDataPopupOpen(true)}
+                        onToggleSettings={() => setIsSettingsOpen(!isSettingsOpen)}
+                        onLock={lockSession}
+                        onToggleExpanded={() => setIsExpanded(!isExpanded)}
+                        onClose={onClose}
+                    />
                 </div>
 
                 <ConfirmPopup
@@ -714,10 +845,15 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, ico
                 />
 
                 <div className={styles.messagesArea}>
-                    {messagesArea}
+                    {wasErased && !isInfoOpen && (
+                        <output className={styles.erasedNotice} data-testid="ai-chat-erased">
+                            {labels.aiChatErasedNotice || 'The conversation and everything the chat kept on this page were erased.'}
+                        </output>
+                    )}
+                    {views[view]}
                 </div>
 
-                {showComposer && (
+                {view === 'chat' && (
                     <ChatComposer
                         inputValue={inputValue}
                         onInputChange={setInputValue}
@@ -738,12 +874,7 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, ico
             <InactivityLockDialog
                 open={autoLock.warningOpen}
                 remaining={autoLock.remaining}
-                labels={{
-                    title: labels.aiChatAutoLockTitle || 'Inactivity lock',
-                    description: labels.aiChatAutoLockDesc || 'You have not used the AI for a while. The chat locks and your keys stay encrypted in {seconds}s.',
-                    confirm: labels.aiChatAutoLockConfirmBtn || 'OK',
-                    cancel: labels.aiChatAutoLockCancelBtn || 'Cancel',
-                }}
+                labels={eraseOnLock ? eraseDialogLabels(labels) : lockDialogLabels(labels)}
                 onConfirm={autoLock.lockNow}
                 onCancel={autoLock.cancelWarning}
             />

@@ -24,3 +24,15 @@ export type { ContentTypeId, HierarchyKey, MenuListKey, RouteListKey } from "./c
 export { ConfigModuleError, parseConfigModule } from "./parse-config-module";
 export { parseConfigXml } from "./parse-config-xml";
 export type { XmlElement } from "./parse-config-xml";
+export {
+  PROJECT_FILE_NAMES,
+  STANDARD_DOCS_DIR,
+  STANDARD_LAYOUTS_DIR,
+  STANDARD_PROJECT_FOLDERS,
+  isRepositoryFolder,
+  locateProjectFolders,
+  parseProjectFile,
+  resolveProjectPath,
+  settlePathStyle,
+} from "./project-folders";
+export type { LocatedProjectFolders, ProjectFileName, ProjectFileReader, ProjectFolders } from "./project-folders";

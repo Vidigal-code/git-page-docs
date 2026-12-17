@@ -3,8 +3,6 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 const PLAIN_ROUTE = 70;
 /** Mouse and wheel behavior: the mobile project leaves these tests out. */
 const POINTER_ONLY = { tag: "@pointer" };
-/** Width, in rem, up to which the container stacks its controls. */
-const NARROW_CONTAINER_REM = 32;
 const SCENARIO_ROUTES = [
   { id: 71, format: "JSON", scenarios: ["Order paid", "Payment declined", "Out of stock"] },
   { id: 72, format: "JavaScript", scenarios: ["Everything passes", "Tests fail", "Health check fails"] },
@@ -215,7 +213,7 @@ for (const width of [390, 1280]) {
 }
 
 for (const routeId of [70, 71, 72, 73]) {
-  test(`diagram ${routeId} stays inside its container, with its toolbar on one row or stacked in a narrow one`, async ({ page }) => {
+  test(`diagram ${routeId} stays inside its container, with its toolbar of equal squares`, async ({ page }) => {
     const { main, viewport } = await openDiagram(page, routeId);
     const box = await viewport.evaluate((element) => {
       const parent = element.parentElement as HTMLElement;
@@ -232,23 +230,18 @@ for (const routeId of [70, 71, 72, 73]) {
     // Edit, source, copy, downloads, open on its own and fullscreen: none over another.
     const toolbar = main.getByTestId("mmd-toolbar");
     const boxes = await toolbar.locator("button, a").evaluateAll((elements) => elements.map((element) => {
-      const { top, bottom, left, right, width } = element.getBoundingClientRect();
-      return { top, bottom, left, right, width };
+      const { top, bottom, left, right, width, height } = element.getBoundingClientRect();
+      return { top, bottom, left, right, width, height };
     }));
     expect(boxes).toHaveLength(7);
-    const row = await toolbar.evaluate((element, narrowRem) => {
-      const { width } = element.getBoundingClientRect();
-      return { width, narrow: width <= narrowRem * Number.parseFloat(getComputedStyle(document.documentElement).fontSize) };
-    }, NARROW_CONTAINER_REM);
-    if (row.narrow) {
-      // A narrow container: every button as wide as the row, one below the other.
-      for (const item of boxes) expect(item.width).toBeGreaterThan(row.width - 12);
-      for (let index = 1; index < boxes.length; index += 1) expect(boxes[index].top).toBeGreaterThanOrEqual(boxes[index - 1].bottom);
-    } else {
-      // Side by side: one group on one side, with nothing drawn around the row.
-      for (const item of boxes) expect(Math.abs(item.top - boxes[0].top)).toBeLessThanOrEqual(1);
-      for (let index = 1; index < boxes.length; index += 1) expect(boxes[index].left).toBeGreaterThanOrEqual(boxes[index - 1].right);
-      for (let index = 1; index < boxes.length; index += 1) expect(boxes[index].left - boxes[index - 1].right).toBeLessThan(80);
+    for (const item of boxes) {
+      expect(Math.abs(item.width - item.height)).toBeLessThanOrEqual(1);
+      expect(Math.abs(item.width - boxes[0].width)).toBeLessThanOrEqual(1);
+    }
+    // Side by side, each beside the one before it or at the start of the next row.
+    for (let index = 1; index < boxes.length; index += 1) {
+      const [previous, item] = [boxes[index - 1], boxes[index]];
+      expect(item.left >= previous.right || item.top >= previous.bottom).toBe(true);
     }
     expect(await toolbar.evaluate((element) => getComputedStyle(element).borderTopWidth)).toBe("0px");
     await expect(toolbar.getByTestId("standalone-link")).toHaveCount(1);
@@ -277,25 +270,23 @@ for (const routeId of [70, 71, 72, 73]) {
   });
 }
 
-test("on a phone every button takes the row with its name and a select opens in a dialog at the center", async ({ page }) => {
+test("on a phone every button of the player takes the row with its name and a select opens in a dialog at the center", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   const { main } = await openDiagram(page, 73);
   const scenario = main.getByRole("region", { name: "Scenario" });
 
-  // Toolbar and player: one button below the other, as wide as its row, with its name written on it.
-  for (const group of [main.getByTestId("mmd-toolbar"), scenario]) {
-    const buttons = await group.locator("button:not([aria-hidden]), a").evaluateAll((elements) => elements.map((element) => {
-      const { top, bottom, width } = element.getBoundingClientRect();
-      const name = getComputedStyle(element, "::after").content;
-      return { top, bottom, width, named: name === JSON.stringify(element.getAttribute("aria-label")), row: (element.parentElement as HTMLElement).getBoundingClientRect().width };
-    }));
-    expect(buttons.length).toBeGreaterThanOrEqual(4);
-    for (const button of buttons) {
-      expect(button.named).toBe(true);
-      expect(button.width).toBeGreaterThan(button.row - 12);
-    }
-    for (let index = 1; index < buttons.length; index += 1) expect(buttons[index].top).toBeGreaterThanOrEqual(buttons[index - 1].bottom);
+  // One button below the other, as wide as its row, with its name written on it.
+  const buttons = await scenario.locator("button:not([aria-hidden]), a").evaluateAll((elements) => elements.map((element) => {
+    const { top, bottom, width } = element.getBoundingClientRect();
+    const name = getComputedStyle(element, "::after").content;
+    return { top, bottom, width, named: name === JSON.stringify(element.getAttribute("aria-label")), row: (element.parentElement as HTMLElement).getBoundingClientRect().width };
+  }));
+  expect(buttons.length).toBeGreaterThanOrEqual(4);
+  for (const button of buttons) {
+    expect(button.named).toBe(true);
+    expect(button.width).toBeGreaterThan(button.row - 12);
   }
+  for (let index = 1; index < buttons.length; index += 1) expect(buttons[index].top).toBeGreaterThanOrEqual(buttons[index - 1].bottom);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 
   // A press on a select opens its options in a dialog at the center of the screen.
@@ -374,13 +365,11 @@ for (const width of [320, 390]) {
     await expect(scenario.getByText("Scenario", { exact: true })).toBeVisible();
     await expect(scenario.getByText("Speed", { exact: true })).toBeVisible();
     await expect(scenario.getByText("Success", { exact: true })).toBeVisible();
-    // The toolbar above has the same edges as the panel of the player.
-    const toolbarBoxes = await controlBoxes(player.main.getByTestId("mmd-toolbar"), CONTROLS);
+    // The actions above end at the same edge as the panel of the player.
+    const toolbar = await player.main.getByTestId("mmd-toolbar").boundingBox();
     const panel = await scenario.boundingBox();
-    if (!panel) throw new Error("the player must be on screen");
-    expect(Math.abs(toolbarBoxes[0].left - panel.x)).toBeLessThanOrEqual(1);
-    expect(Math.abs(toolbarBoxes[0].right - (panel.x + panel.width))).toBeLessThanOrEqual(1);
-    expect(toolbarBoxes[0].radius).toBe(playerBoxes[0].radius);
+    if (!toolbar || !panel) throw new Error("the actions and the player must be on screen");
+    expect(Math.abs(toolbar.x + toolbar.width - (panel.x + panel.width))).toBeLessThanOrEqual(1);
 
     // Editor: modes, direction and actions of the bar in one column, every button starting from the same side.
     const { main } = await openDiagram(page, PLAIN_ROUTE);
@@ -796,7 +785,20 @@ test("a diagram is built by dragging on it", POINTER_ONLY, async ({ page }) => {
   await expect(main.getByRole("alert")).toHaveCount(0);
 });
 
-test("a node with information has a question mark that opens a panel at the side, closed by its X or by Escape", async ({ page }) => {
+/** From the narrowest phone, also on its side, to a desktop. */
+const DETAIL_SCREENS = [[320, 568], [360, 740], [414, 896], [667, 375], [768, 1024], [1024, 768], [1280, 800], [1920, 1080]] as const;
+
+/** How far (px) a dialog is from the middle of the window, and whether the window shows it whole. */
+function centerOffset(dialog: Locator): Promise<{ x: number; y: number; inside: boolean }> {
+  return dialog.evaluate((element) => {
+    const { left, right, top, bottom } = element.getBoundingClientRect();
+    const { clientWidth, clientHeight } = document.documentElement;
+    const offset = (start: number, end: number, size: number) => Math.trunc((start + end - size) / 2) + 0;
+    return { x: offset(left, right, clientWidth), y: offset(top, bottom, clientHeight), inside: left >= 0 && top >= 0 && right <= clientWidth && bottom <= clientHeight };
+  });
+}
+
+test("a node with information has a question mark that opens a dialog in the middle of the window, closed by its X, by Escape or by a click outside", async ({ page }) => {
   const { viewport } = await openDiagram(page, 71);
   const marks = viewport.locator("[data-mmd-detail]");
   await expect(marks).toHaveCount(3);
@@ -805,30 +807,46 @@ test("a node with information has a question mark that opens a panel at the side
   await expect(mark.locator("text")).toHaveText("?");
 
   await mark.click();
-  const panel = page.getByRole("dialog", { name: "Stock check", exact: true });
-  await expect(panel).toBeVisible();
-  await expect(panel.getByRole("paragraph")).toContainText("reserved for ten minutes");
-  await expect(panel.getByRole("paragraph")).toContainText("nothing is charged");
-  // At the right side of the window, as tall as it and never wider.
-  await expect.poll(() => panel.evaluate((element) => {
-    const { right, top, bottom, width } = element.getBoundingClientRect();
-    return Math.abs(right - innerWidth) <= 1 && top <= 1 && Math.abs(bottom - innerHeight) <= 1 && width <= innerWidth && width <= 420;
-  })).toBe(true);
+  const dialog = page.getByRole("dialog", { name: "Stock check", exact: true });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("paragraph")).toContainText("reserved for ten minutes");
+  await expect(dialog.getByRole("paragraph")).toContainText("nothing is charged");
+  for (const [width, height] of DETAIL_SCREENS) {
+    await page.setViewportSize({ width, height });
+    await expect.poll(() => centerOffset(dialog), { message: `at ${width}x${height}` }).toEqual({ x: 0, y: 0, inside: true });
+    await page.screenshot({ path: `test-results/detail-${test.info().project.name}-${width}.png` });
+  }
+  // The page is darker behind the dialog, which holds the focus, and does not scroll.
+  expect(await dialog.evaluate((element) => getComputedStyle(element, "::backdrop").backgroundColor)).toBe("rgba(0, 0, 0, 0.4)");
+  await expect(dialog.getByRole("button", { name: "Close", exact: true })).toBeFocused();
+  expect(await page.evaluate(() => getComputedStyle(document.body).overflowY)).toBe("hidden");
+  // A long text scrolls inside the dialog, under a heading that stays in sight.
+  await page.setViewportSize({ width: 320, height: 480 });
+  await dialog.getByRole("paragraph").evaluate((text) => { text.textContent = "A long explanation. ".repeat(200); });
+  await expect.poll(() => centerOffset(dialog)).toEqual({ x: 0, y: 0, inside: true });
+  expect(await dialog.getByRole("paragraph").evaluate((text) => text.scrollHeight > text.clientHeight && text.scrollWidth <= text.clientWidth)).toBe(true);
+  await expect(dialog.getByRole("button", { name: "Close", exact: true })).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 1280, height: 800 });
   // In the colors of the active layout.
-  const surfaces = await panel.evaluate((element) => {
+  const surfaces = await dialog.evaluate((element) => {
     const probe = document.createElement("span");
     probe.style.backgroundColor = "var(--card-background)";
     (document.querySelector('[data-testid="mmd-toolbar"]') as Element).append(probe);
     const themed = getComputedStyle(probe).backgroundColor;
     probe.remove();
-    return { panel: getComputedStyle(element).backgroundColor, themed };
+    return { dialog: getComputedStyle(element).backgroundColor, themed };
   });
-  expect(surfaces.panel).toBe(surfaces.themed);
+  expect(surfaces.dialog).toBe(surfaces.themed);
 
-  await panel.getByRole("button", { name: "Close", exact: true }).click();
-  await expect(panel).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
 
-  // The keyboard opens the mark, Escape closes the panel and the focus returns to the mark.
+  await mark.click();
+  await expect(dialog).toBeVisible();
+  await page.mouse.click(5, 5);
+  await expect(dialog).toHaveCount(0);
+
+  // The keyboard opens the mark, Escape closes the dialog and the focus returns to the mark.
   await viewport.locator('[data-mmd-detail="payment"]').focus();
   await page.keyboard.press("Enter");
   const payment = page.getByRole("dialog");

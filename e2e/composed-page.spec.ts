@@ -11,7 +11,8 @@ async function openComposition(page: Page, version: string): Promise<Locator> {
   await page.goto(`/v/${version}/?menu=en&id=${COMPOSED_PAGE_ID}`, { waitUntil: "domcontentloaded" });
   const main = page.getByRole("main");
   await expect(main.getByRole("button", { name: "Copy markdown", exact: true })).toHaveCount(3);
-  await expect(main.locator('iframe[title="Project guide PDF (English)"]')).toHaveCount(3);
+  // The browser of these tests has no reader for PDF, so the site draws the pages.
+  await expect(main.getByRole("region", { name: "Project guide PDF (English)", exact: true })).toHaveCount(3, { timeout: 30_000 });
   await expect.poll(() => {
     const url = new URL(page.url());
     return url.pathname.includes(`/v/${version}`) && url.searchParams.get("id") === COMPOSED_PAGE_ID;

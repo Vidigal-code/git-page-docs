@@ -16,7 +16,7 @@ import type {
 } from "../application/ports/cli-runtime-ports";
 // @ts-expect-error .mjs modules are runtime-only in this package.
 import { buildConfigArtifacts } from "../builders/config-orchestrator.mjs";
-import { createDefaultProjectSettings } from "../settings/project-settings";
+import { ProjectFoldersFile } from "../settings/project-folders-file";
 import { ProjectSettingsStore } from "../settings/project-settings-store";
 // @ts-expect-error .mjs modules are runtime-only in this package.
 import { createThemeTemplate } from "../builders/theme-template.mjs";
@@ -26,7 +26,7 @@ import { LAYOUTS } from "../data/layouts.mjs";
 import { executeConfigOnly, publishGeneratedArtifacts } from "../application/config-only/handler.mjs";
 // @ts-expect-error .mjs modules are runtime-only in this package.
 import { detectRepoFromGit } from "../runtime/git-ops.mjs";
-import { toErrorMessage } from "@gitpagedocs/tools";
+import { ConfigurationError, toErrorMessage } from "@gitpagedocs/tools";
 import { isUsageError } from "./options/usage-error";
 // @ts-expect-error .mjs modules are runtime-only in this package.
 import { executeHome } from "../application/home/handler.mjs";
@@ -52,12 +52,23 @@ const params: CliRuntimeParams = {
   layouts: LAYOUTS,
 };
 
-/** A project always carries its settings file: the first generation records the folders it used. */
-async function rememberStructure(options: { outputDir: string; layoutsDir: string }): Promise<void> {
+/** Tells the site where the documentation is when its folders are not the standard ones; before a push, which publishes the file. */
+async function declareFolders(options: { outputDir: string; layoutsDir: string }): Promise<void> {
+  const declaration = await new ProjectFoldersFile(root).declare({ docsDir: options.outputDir, layoutsDir: options.layoutsDir });
+  if (!declaration) return;
+  const { file, created, structure } = declaration;
+  if (created) {
+    console.log(`[gitpagedocs] Folders declared in ${file}: commit it, the site reads it to find the documentation.`);
+  } else if (structure.docsDir !== options.outputDir) {
+    console.log(`[gitpagedocs] ${file} points the site to ${structure.docsDir}/, not to ${options.outputDir}/: change it to show this documentation.`);
+  }
+}
+
+/** A project always carries its settings file: the first generation records the folders in use. */
+async function rememberStructure(): Promise<void> {
   const store = new ProjectSettingsStore();
   if (await store.locate()) return;
-  const structure = { docsDir: options.outputDir, layoutsDir: options.layoutsDir };
-  const location = await store.write({ ...createDefaultProjectSettings(), structure }, "project");
+  const location = await store.ensure();
   console.log(`[gitpagedocs] Settings saved to ${path.basename(location.path)} (edit them with "gitpagedocs config").`);
 }
 
@@ -86,6 +97,7 @@ async function main(): Promise<void> {
         typeof context.prebuiltDir === "string"
           ? context.prebuiltDir
           : path.join(String(context.pkgRoot ?? process.cwd()), "prebuilt");
+      await declareFolders(context.options);
       await executeConfigOnly(
         {
           ...context,
@@ -93,7 +105,7 @@ async function main(): Promise<void> {
         },
         configOnlyRuntime,
       );
-      await rememberStructure(context.options);
+      await rememberStructure();
     },
     runHome: async (context) => {
       await executeHome(context, homeRuntime);
@@ -113,6 +125,7 @@ async function main(): Promise<void> {
         detectRepository: () => knownRepository(context.options),
         answered: context.options.aiAnswers,
         onScaffold: async (target?: PublishTarget) => {
+          await declareFolders(context.options);
           await executeConfigOnly({ ...context, options: publishOptions(context.options, target), prebuiltDir: safePrebuiltDir }, configOnlyRuntime);
         },
       });
@@ -181,7 +194,7 @@ async function publishDocumentation(
 
 main().catch((err: unknown) => {
   // What the user can put right is said in one line; anything else keeps its stack to be reported.
-  if (isUsageError(err)) console.error(`[gitpagedocs] ${err.message}`);
+  if (isUsageError(err) || err instanceof ConfigurationError) console.error(`[gitpagedocs] ${err.message}`);
   else console.error("Failed to create Git Page Docs scaffold.", err);
   process.exitCode = 1;
 });

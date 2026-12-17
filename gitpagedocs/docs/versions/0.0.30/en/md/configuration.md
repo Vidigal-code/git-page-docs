@@ -32,7 +32,7 @@ Configure the document-footer group in `gitpagedocs/config.json`:
 
 `position` accepts `left`, `center` or `right`; the default is `center`. Omitted or invalid values use that default. Previous, Next and Back to top stay together in this order, with the same alignment on desktop and mobile. This setting positions the group; `site.backToTop` still determines whether the top arrow is visible. It does not reposition the introduction-guide arrow.
 
-Since 0.0.29, the group sits inside the Markdown container after its content, with 8px of separation in normal flow so text, tables and code remain unobstructed. Icon buttons share the copy/download styling: 36 × 36 CSS pixels on desktop, with 6px between buttons. Coarse-pointer devices use a minimum button height of 44px; text labels can expand the buttons. Pages with multiple Markdown blocks place the group in the last visible Markdown block. If no Markdown is visible, the controls remain after the page content instead of disappearing.
+Since 0.0.29, the group sits inside the Markdown container after its content, with 8px of separation in normal flow so text, tables and code remain unobstructed. Icon buttons share the copy/download styling: 36 × 36 CSS pixels on desktop and 44 × 44 on touch screens and on screens up to 640px wide, with 6px between buttons; text labels can expand the buttons. Pages with multiple Markdown blocks place the group in the last visible Markdown block. If no Markdown is visible, the controls remain after the page content instead of disappearing.
 
 ## Back to top on long pages
 
@@ -54,8 +54,10 @@ The default enables the arrow only on a scrollable page whose total height is at
 
 Behavior:
 
-- If `layoutsConfigPathOfficial=true`, runtime prefers official layout/template sources.
-- If `layoutsConfigPathOfficial=false`, runtime prefers repository-local/custom layout sources.
+- The layouts of the project (`gitpagelayouts/` or the folder named in `gitpagedocsconfig`) are shown before the official ones.
+- If `layoutsConfigPathOfficial=true`, a project without layouts of its own shows the official ones.
+- If `layoutsConfigPathOfficial=false`, `layoutsConfigPath` is read before `gitpagelayouts/`.
+- When a file of the project's layouts is missing or broken, the official layouts are shown and a message names the file.
 
 ## Language, theme, focus, quick navigation, PDF and document controls
 
@@ -250,7 +252,9 @@ Per-route options for `routesMd`, `routesHtml`, `routesVideo`, and `routesAudio`
 | `audioPopoverHideSource / audioPopoverShowMinutes` | false / true; source label and native-track duration |
 | `audioPopoverSourceCustomLabel` | Optional localized source label |
 | `mediaExclusivePlayback` | true; only one audible source among narration, radio, audio and video |
-| `aiChatEnabled / aiChatAutoLockSeconds` | true / 30; show the chat and lock after inactivity (0 disables the timer) |
+| `aiChatEnabled / aiChatAutoLockSeconds` | true / 10; show the chat and lock after inactivity (0 disables the timer) |
+| `aiChatEraseOnLock` | true; locking erases the conversation, the key and the password |
+| `aiChatServer` | Server of the site that answers the chat: url, model, tokenEndpoint, tokenStorageKey and loginUrl |
 | `docsAccess` | enabled and publicKey configure the documentation gate; public files remain public |
 | `routeGuideBrandPositionDefault / routeGuideBrandContainerTopDefault` | center / false; heading-outline layout, distinct from breadcrumbs |
 | `tocScrollMaxHeightDesktop` | min(65vh, 400px); configured outline scroll limit. Since 0.0.25, side guides on screens wider than 1024 CSS pixels use the available viewport height instead; other layouts keep their previous sizing rules |

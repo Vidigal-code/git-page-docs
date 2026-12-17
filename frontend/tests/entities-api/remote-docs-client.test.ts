@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { STANDARD_PROJECT_FOLDERS } from "@gitpagedocs/tools/config-format";
 import {
-  checkRepositoryHasGitPageDocs,
   fetchOfficialSiteConfig,
+  findRepositoryDocs,
   loadLayoutsAndThemes,
   loadRemoteDocsData,
   loadStandaloneLayoutsAndThemes,
@@ -11,6 +12,7 @@ import type { GitPageDocsConfig } from "@/entities/docs/model/types";
 import { buildVersionLinkOptions } from "@/entities/docs/lib/version-links";
 import { minimalConfig, requestedUrls, stubFetch, stubRepoFetch } from "./test-helpers";
 
+const REPOSITORY = { owner: "o", repo: "r", folders: STANDARD_PROJECT_FOLDERS };
 const FALLBACK_ID = "gitpagedocs-fallback-dark";
 const OFFICIAL = "Vidigal-code/git-page-docs";
 
@@ -55,12 +57,12 @@ describe("parseSupportedLanguage", () => {
   });
 });
 
-describe("checkRepositoryHasGitPageDocs", () => {
+describe("findRepositoryDocs", () => {
   it("is true as soon as a branch candidate serves parseable JSON", async () => {
     const fetchSpy = stubFetch([["/o/r/master/gitpagedocs/config.json", { site: {} }]]);
 
-    await expect(checkRepositoryHasGitPageDocs("o", "r")).resolves.toBe(true);
-    expect(requestedUrls(fetchSpy)).toEqual([
+    await expect(findRepositoryDocs("o", "r")).resolves.toEqual({ installed: true });
+    expect(requestedUrls(fetchSpy).filter((url) => url.endsWith("/config.json"))).toEqual([
       "https://raw.githubusercontent.com/o/r/HEAD/gitpagedocs/config.json",
       "https://raw.githubusercontent.com/o/r/main/gitpagedocs/config.json",
       "https://raw.githubusercontent.com/o/r/master/gitpagedocs/config.json",
@@ -69,13 +71,13 @@ describe("checkRepositoryHasGitPageDocs", () => {
 
   it("is false when every candidate is missing, broken or unreachable", async () => {
     stubFetch([]);
-    await expect(checkRepositoryHasGitPageDocs("o", "r")).resolves.toBe(false);
+    await expect(findRepositoryDocs("o", "r")).resolves.toEqual({ installed: false });
 
     stubFetch([["gitpagedocs/config.json", "{ not json"]]);
-    await expect(checkRepositoryHasGitPageDocs("o", "r")).resolves.toBe(false);
+    await expect(findRepositoryDocs("o", "r")).resolves.toEqual({ installed: false });
 
     vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("offline"); }));
-    await expect(checkRepositoryHasGitPageDocs("o", "r")).resolves.toBe(false);
+    await expect(findRepositoryDocs("o", "r")).resolves.toEqual({ installed: false });
   });
 });
 
@@ -159,7 +161,7 @@ describe("loadLayoutsAndThemes for a remote repository", () => {
       ],
     );
 
-    const { themes } = await loadLayoutsAndThemes(siteConfig({ layoutsConfigPath: "https://cfg.example/layouts/config.json" }), "o", "r");
+    const { themes } = await loadLayoutsAndThemes(siteConfig({ layoutsConfigPath: "https://cfg.example/layouts/config.json" }), REPOSITORY);
 
     expect(themes.alpha.colors.background).toBe("#cfg");
     expect(themes.beta.colors.background).toBe("#repo");
@@ -173,8 +175,7 @@ describe("loadLayoutsAndThemes for a remote repository", () => {
 
     const { themes } = await loadLayoutsAndThemes(
       siteConfig({ layoutsConfigPath: "https://cfg.example/config.json", layoutsConfigPathTemplates: "https://tpl.example" }),
-      "o",
-      "r",
+      REPOSITORY,
     );
 
     expect(themes.alpha.colors.background).toBe("#tpl");
@@ -186,22 +187,21 @@ describe("loadLayoutsAndThemes for a remote repository", () => {
       "o/r/gitpagelayouts/templates/alpha.json": template("alpha", "#repo"),
     });
 
-    const { layoutsConfig, themes } = await loadLayoutsAndThemes(siteConfig({}), "o", "r");
+    const { layoutsConfig, themes } = await loadLayoutsAndThemes(siteConfig({}), REPOSITORY);
 
     expect(layoutsConfig).toEqual(INDEX);
     expect(themes.alpha.colors.background).toBe("#repo");
   });
 
   it("defaults official layouts to the canonical official index and templates", async () => {
-    const fetchSpy = stubRepoFetch({
+    stubRepoFetch({
       [`${OFFICIAL}/gitpagelayouts/config.json`]: INDEX,
       [`${OFFICIAL}/gitpagelayouts/templates/alpha.json`]: template("alpha", "#official"),
     });
 
-    const { themes } = await loadLayoutsAndThemes(siteConfig({ layoutsConfigPathOfficial: true }), "o", "r");
+    const { themes } = await loadLayoutsAndThemes(siteConfig({ layoutsConfigPathOfficial: true }), REPOSITORY);
 
     expect(themes.alpha.colors.background).toBe("#official");
-    expect(requestedUrls(fetchSpy).some((url) => url.includes("/o/r/"))).toBe(false);
   });
 
   it("recovers through the official candidates when the configured official index is stale", async () => {
@@ -216,33 +216,35 @@ describe("loadLayoutsAndThemes for a remote repository", () => {
         layoutsConfigPathOfficialUrl: "https://stale.example/config.json",
         layoutsConfigPathTemplatesOfficial: "https://stale.example/templates",
       }),
-      "o",
-      "r",
+      REPOSITORY,
     );
 
     expect(themes.alpha.colors.background).toBe("#official");
   });
 
-  it("skips a layout whose template is missing next to the index and in every repository folder", async () => {
-    const fetchSpy = stubRepoFetch({}, [
-      ["cfg.example/layouts/config.json", { layouts: [layoutItem("alpha"), layoutItem("beta")] }],
-      ["cfg.example/layouts/templates/alpha.json", template("alpha", "#cfg")],
-    ]);
+  it("shows the official layouts when a template is missing next to the configured index and in the repository", async () => {
+    stubRepoFetch(
+      {
+        [`${OFFICIAL}/gitpagelayouts/config.json`]: { layouts: [layoutItem("published")] },
+        [`${OFFICIAL}/gitpagelayouts/templates/published.json`]: template("published", "#official"),
+      },
+      [
+        ["cfg.example/layouts/config.json", { layouts: [layoutItem("alpha"), layoutItem("beta")] }],
+        ["cfg.example/layouts/templates/alpha.json", template("alpha", "#cfg")],
+      ],
+    );
 
-    const { layoutsConfig, themes } = await loadLayoutsAndThemes(siteConfig({ layoutsConfigPath: "https://cfg.example/layouts/config.json" }), "o", "r");
+    const { themes, layoutsIssues } = await loadLayoutsAndThemes(siteConfig({ layoutsConfigPath: "https://cfg.example/layouts/config.json" }), REPOSITORY);
 
-    expect(layoutsConfig.layouts.map((layout) => layout.id)).toEqual(["alpha", "beta"]);
-    expect(Object.keys(themes)).toEqual(["alpha"]);
-    const betaRequests = requestedUrls(fetchSpy).filter((url) => url.endsWith("templates/beta.json"));
-    expect(betaRequests[0]).toContain("cfg.example/layouts/templates/beta.json");
-    expect(betaRequests.some((url) => url.includes("/o/r/"))).toBe(true);
+    expect(Object.keys(themes)).toEqual(["published"]);
+    expect(layoutsIssues).toEqual([{ kind: "missing", file: "https://cfg.example/layouts/templates/beta.json" }]);
   });
 
-  it("throws when no index can be found anywhere", async () => {
+  it("ships the built-in fallback and names the configured index when no index can be found anywhere", async () => {
     stubRepoFetch({});
-    await expect(loadLayoutsAndThemes(siteConfig({ layoutsConfigPath: "https://cfg.example/x.json" }), "o", "r")).rejects.toThrow(
-      "Could not load layouts configuration.",
-    );
+    const { themes, layoutsIssues } = await loadLayoutsAndThemes(siteConfig({ layoutsConfigPath: "https://cfg.example/x.json" }), REPOSITORY);
+    expect(Object.keys(themes)).toEqual([FALLBACK_ID]);
+    expect(layoutsIssues).toEqual([{ kind: "missing", file: "https://cfg.example/x.json" }]);
   });
 });
 

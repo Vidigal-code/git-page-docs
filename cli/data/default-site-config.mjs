@@ -240,7 +240,8 @@ export function getDefaultSiteConfig(projectLink, languageToggles = buildLanguag
         audioPopoverHideSource: false,
         audioPopoverShowMinutes: true,
         mediaExclusivePlayback: true,
-        aiChatAutoLockSeconds: 30,
+        aiChatAutoLockSeconds: 10,
+        aiChatEraseOnLock: true,
         audioTracks: [
             {
                 url: "https://www.youtube.com/watch?v=xAR6N9N8e6U",

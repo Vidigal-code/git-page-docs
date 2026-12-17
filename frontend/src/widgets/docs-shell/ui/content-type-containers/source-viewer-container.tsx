@@ -59,7 +59,7 @@ export function SourceViewerContainer({
           initialRoute={resolveInitialRoute(sourceViewerPath)}
           labels={buildSourceViewerLabels(site.langmenu, language)}
           showSearchForm={false}
-          actions={standaloneLink && <StandaloneLinkButton link={standaloneLink} inline />}
+          actions={standaloneLink && <StandaloneLinkButton link={standaloneLink} />}
           themeId={activeThemeId}
           themeMode={activeThemeMode ?? (isDarkMode ? "dark" : "light")}
         />

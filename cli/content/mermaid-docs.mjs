@@ -115,8 +115,8 @@ Steps already shown keep their mark, so the path walked stays visible. Node and 
 
 ## Information of a node
 
-A node named in ${T}details${T} gets a question mark on its corner. A click, a touch or Enter on the mark opens a panel at the side of the
-window with the title and the text of that node; the X, Escape or a click outside closes it. Without a ${T}title${T} the panel uses the text
+A node named in ${T}details${T} gets a question mark on its corner. A click, a touch or Enter on the mark opens a dialog in the middle of the
+window with the title and the text of that node; the X, Escape or a click outside closes it. Without a ${T}title${T} the dialog uses the text
 drawn in the node. A line break in ${T}text${T} is kept, up to 5000 characters per node. The marks are hidden while the diagram is edited and
 are left out of the downloaded SVG.
 
@@ -221,8 +221,8 @@ Os passos já exibidos mantêm a marcação, de modo que o caminho percorrido co
 
 ## Informações de um nó
 
-Um nó citado em ${T}details${T} ganha uma interrogação no canto. Um clique, um toque ou Enter na marca abre um painel na lateral da janela
-com o título e o texto daquele nó; o X, Esc ou um clique fora o fecham. Sem ${T}title${T}, o painel usa o texto desenhado no nó. Uma quebra
+Um nó citado em ${T}details${T} ganha uma interrogação no canto. Um clique, um toque ou Enter na marca abre uma caixa de diálogo no centro da janela
+com o título e o texto daquele nó; o X, Esc ou um clique fora a fecham. Sem ${T}title${T}, ela usa o texto desenhado no nó. Uma quebra
 de linha em ${T}text${T} é mantida, até 5000 caracteres por nó. As marcas ficam ocultas enquanto o diagrama é editado e não entram no SVG
 baixado.
 
@@ -327,8 +327,8 @@ Los pasos ya mostrados conservan su marca, de modo que el camino recorrido sigue
 
 ## Información de un nodo
 
-Un nodo nombrado en ${T}details${T} recibe un signo de interrogación en su esquina. Un clic, un toque o Enter sobre la marca abre un panel
-en el lateral de la ventana con el título y el texto de ese nodo; la X, Escape o un clic fuera lo cierran. Sin ${T}title${T}, el panel usa
+Un nodo nombrado en ${T}details${T} recibe un signo de interrogación en su esquina. Un clic, un toque o Enter sobre la marca abre un cuadro de diálogo
+en el centro de la ventana con el título y el texto de ese nodo; la X, Escape o un clic fuera lo cierran. Sin ${T}title${T}, el cuadro usa
 el texto dibujado en el nodo. Un salto de línea en ${T}text${T} se conserva, hasta 5000 caracteres por nodo. Las marcas se ocultan mientras
 se edita el diagrama y no entran en el SVG descargado.
 

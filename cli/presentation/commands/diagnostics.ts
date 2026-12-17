@@ -1,6 +1,8 @@
 import path from "node:path";
 import { readFileSync, existsSync } from "node:fs";
-import { defaultConfigLoader } from "@gitpagedocs/tools";
+import { ConfigurationError, STANDARD_DOCS_DIR, defaultConfigLoader } from "@gitpagedocs/tools";
+import { ProjectSettingsStore } from "../../settings/project-settings-store";
+import { SITE_CONFIG_FILENAME } from "../../settings/site-config-file";
 import type { CommandContext } from "./run-command";
 // @ts-expect-error .mjs runtime module is type-less in this package.
 import { runExecutableCapture } from "../../runtime/exec.mjs";
@@ -35,21 +37,44 @@ function probe(label: string, program: string): DoctorCheck {
   }
 }
 
+/** The site configuration of the docs folder in use, relative to the project; null when it does not exist. */
+async function findSiteConfig(cwd: string, docsDir: string): Promise<string | null> {
+  if (docsDir === STANDARD_DOCS_DIR) {
+    const configPath = await defaultConfigLoader.resolveConfigPath(cwd);
+    return configPath ? path.relative(cwd, configPath) : null;
+  }
+  const customPath = path.join(docsDir, SITE_CONFIG_FILENAME);
+  return existsSync(path.join(cwd, customPath)) ? customPath : null;
+}
+
+/** The docs folder in use, and a failed check when the file that declares it cannot be used. */
+async function checkProjectFile(cwd: string): Promise<{ docsDir: string; problems: DoctorCheck[] }> {
+  try {
+    const { structure } = await new ProjectSettingsStore({ projectDir: cwd }).read();
+    return { docsDir: structure.docsDir, problems: [] };
+  } catch (error) {
+    if (!(error instanceof ConfigurationError)) throw error;
+    return { docsDir: STANDARD_DOCS_DIR, problems: [{ label: "project file", ok: false, detail: error.message }] };
+  }
+}
+
 export async function runDoctor(ctx: CommandContext): Promise<void> {
-  const configPath = await defaultConfigLoader.resolveConfigPath(ctx.cwd);
-  const hasDocsDirectory = existsSync(path.join(ctx.cwd, "gitpagedocs"));
+  const { docsDir, problems } = await checkProjectFile(ctx.cwd);
+  const configPath = await findSiteConfig(ctx.cwd, docsDir);
+  const hasDocsDirectory = existsSync(path.join(ctx.cwd, docsDir));
   const checks: DoctorCheck[] = [
     { label: "node", ok: true, detail: process.version },
     probe("git", "git"),
     probe("gh (GitHub CLI)", "gh"),
     probe("pnpm", "pnpm"),
+    ...problems,
     {
       label: "gitpagedocs config",
       ok: Boolean(configPath),
-      detail: configPath ? path.relative(ctx.cwd, configPath) : "not found (run `gitpagedocs init`)",
+      detail: configPath ?? "not found (run `gitpagedocs init`)",
     },
     {
-      label: "gitpagedocs/ directory",
+      label: `${docsDir}/ directory`,
       ok: hasDocsDirectory,
       detail: hasDocsDirectory ? "present" : "missing",
     },

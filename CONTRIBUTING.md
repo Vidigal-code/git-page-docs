@@ -94,7 +94,7 @@ Configure `site.pdf` with `enabled`, `previewEnabled`, `downloadEnabled` and `op
 { "id": 23, "pdf": { "pathPdf": { "en": "gitpagedocs/docs/versions/0.0.58/en/pdfs/gitpagedocs-project-guide.pdf", "pt": "gitpagedocs/docs/versions/0.0.58/en/pdfs/gitpagedocs-project-guide.pdf", "es": "gitpagedocs/docs/versions/0.0.58/en/pdfs/gitpagedocs-project-guide.pdf" }, "previewEnabled": true, "downloadEnabled": true, "openInNewTabEnabled": true } }
 ```
 
-The native browser viewer handles PDF previews and new tabs through validated `application/pdf` Blob URLs. Preview, download and new-tab actions all require CORS permission for external files. Opening a new tab does not navigate to the raw repository URL, so that server's Content-Type/Content-Disposition does not force a download. Browser PDF support and user preferences still apply. With preview disabled, the first download or new-tab action loads the PDF; cached bytes are reused. File/network errors and blocked pop-ups are reported without silently falling back to the raw URL.
+On narrow and touch screens the site draws the pages of a PDF itself, at the width of the container. Elsewhere, and in new tabs, the native browser viewer shows it through validated `application/pdf` Blob URLs. Preview, download and new-tab actions all require CORS permission for external files. Opening a new tab does not navigate to the raw repository URL, so that server's Content-Type/Content-Disposition does not force a download. Browser PDF support and user preferences still apply. With preview disabled, the first download or new-tab action loads the PDF; cached bytes are reused. File/network errors and blocked pop-ups are reported without silently falling back to the raw URL.
 
 PDF action icons are independent: `site.icons.pdfDownload` defaults to `LuDownload`, and `site.icons.pdfOpenInNewTab` defaults to `LuExternalLink`. For example, `"PdfDownload": { "reactIcon": false }` shows download text while the new-tab control remains an icon. The `site.pdf` and route `pdf` action flags control availability separately from appearance.
 
@@ -184,7 +184,7 @@ A scenario file names the diagram and the steps of each scenario by the node ids
 }
 ```
 
-A node named in `details` gets a question mark on its corner: a click, a touch or Enter opens a panel at the side of the window with the title and the text of that node, closed by its X, by Escape or by a click outside. A detail is a text, or a `title` with its `text`.
+A node named in `details` gets a question mark on its corner: a click, a touch or Enter opens a dialog in the middle of the window with the title and the text of that node, closed by its X, by Escape or by a click outside. A detail is a text, or a `title` with its `text`.
 
 `outcome` is `success`, `failure` or `neutral`; a step `status` is `active`, `success`, `failure` or `warning`. Use `source` instead of `diagram` to write the diagram inside the file. Values outside the accepted ranges are reported in the container instead of being applied silently.
 
@@ -395,5 +395,40 @@ gitpagedocs info                                     # everything the tool does 
 gitpagedocs info commands --json                     # one topic, machine-readable
 ```
 
-The standard folders (`gitpagedocs/` with `config.json`) are what https://vidigal-code.github.io/git-page-docs/ renders from any repository. With other folder names, the generated files follow them and the project is rendered by its own deploy.
+### Documentation in another folder: `gitpagedocsconfig`
+
+https://vidigal-code.github.io/git-page-docs/ renders any repository that has the standard folders, `gitpagedocs/` (with `config.json`) and, for its own layouts, `gitpagelayouts/`. A repository that uses other names points to them in one file at its root: `gitpagedocsconfig.json`, `gitpagedocsconfig.xml`, `gitpagedocsconfig.js` or `gitpagedocsconfig.ts`. When there is more than one, the first in this order is used.
+
+```json
+{ "gitpagedocs": "docs", "gitpagelayouts": "layouts" }
+```
+
+```xml
+<gitpagedocsconfig>
+  <gitpagedocs>docs</gitpagedocs>
+  <gitpagelayouts>layouts</gitpagelayouts>
+</gitpagedocsconfig>
+```
+
+```js
+// gitpagedocsconfig.js or gitpagedocsconfig.ts: read as data, never executed
+export default { gitpagedocs: "docs", gitpagelayouts: "layouts" };
+```
+
+- `gitpagedocs` is the folder of `config.json`, `langs/` and the pages; left out, it is `gitpagedocs`.
+- `gitpagelayouts` is the folder of the layouts `config.json` and `templates/`; left out, it is `gitpagelayouts`.
+- The two are independent: rename both, only one, or neither. A project without layouts of its own shows the official ones.
+- The layouts of the project are shown before the official ones. When one of their files is missing or broken, none is rendered: the [official layouts](https://github.com/Vidigal-code/git-page-docs/tree/main/gitpagelayouts) are shown and a message names the file.
+
+| Documentation | Layouts | `gitpagedocsconfig.json` |
+| --- | --- | --- |
+| `gitpagedocs/config.json` | official, or `gitpagelayouts/` | not needed |
+| `gitpagedocs/config.json` | `layouts/` | `{ "gitpagelayouts": "layouts" }` |
+| `docs/config.json` | official, or `gitpagelayouts/` | `{ "gitpagedocs": "docs" }` |
+| `docs/config.json` | `layouts/` | `{ "gitpagedocs": "docs", "gitpagelayouts": "layouts" }` |
+| `gitpagedocs/docs/config.json` | official, or `gitpagelayouts/` | `{ "gitpagedocs": "gitpagedocs/docs" }` |
+
+- Both are folders inside the repository, such as `docs` or `site/docs`. A path inside the documentation that starts with `gitpagedocs/` is read from the docs folder, whatever its name; any other path is read from the root of the repository. In a docs folder inside `gitpagedocs/`, such as `gitpagedocs/docs`, the paths can also say where the files really are.
+- Without the file and without `gitpagedocs/config.json`, the site says that GitPageDocs is not installed. A file that cannot be used is reported with its problem.
+- The CLI writes `gitpagedocsconfig.json` when the folders are set to other names, follows the file in every command and commits it on `gitpagedocs deploy`.
 <!-- gitpagedocs:end -->

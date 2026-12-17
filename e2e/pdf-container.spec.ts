@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 
 test.use({ channel: "chromium" });
 
-test("the English PDF example previews, downloads unchanged and opens a separate tab", async ({ page }) => {
+test("the English PDF example previews, downloads unchanged and opens a separate tab", async ({ page, hasTouch }) => {
   const original = await readFile("cli/content/assets/gitpagedocs-project-guide.pdf");
   await page.route("**/gitpagedocs-project-guide.pdf", (route) => route.fulfill({
     status: 200,
@@ -16,10 +16,14 @@ test("the English PDF example previews, downloads unchanged and opens a separate
   await page.goto("/?menu=en&id=23");
   const main = page.getByRole("main");
   await expect(main).toBeVisible();
-  const preview = main.locator("iframe");
-  await expect(preview).toBeVisible();
-  await expect(preview).toHaveAttribute("src", /^blob:/);
-  await expect(preview).toHaveAttribute("title", /guide/i);
+  if (hasTouch) {
+    await expect(main.getByRole("region", { name: /guide/i })).toBeVisible();
+  } else {
+    const preview = main.locator("iframe");
+    await expect(preview).toBeVisible();
+    await expect(preview).toHaveAttribute("src", /^blob:/);
+    await expect(preview).toHaveAttribute("title", /guide/i);
+  }
 
   const downloadButton = main.getByRole("button", { name: "Download PDF", exact: true });
   await expect(downloadButton).toHaveText("");

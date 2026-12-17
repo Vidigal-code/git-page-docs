@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { BackgroundAnimationControl, useThemeBackgroundPlayback } from "@/features/theme-background";
+import { LayoutsFallbackNotice } from "@/features/layouts-fallback";
 import { resolveControlIcon } from "@/shared/lib/icons/resolve-control-icon";
 import { useSearchParams } from "next/navigation";
 import { getBasePath, toFullPath } from "@/shared/lib/base-path";
@@ -13,6 +14,7 @@ import {
   buildContainerSearchEntries,
   usePageMarkdownHtml,
   resolvePageMarkdownSource,
+  resolveAiChatSettings,
   resolveThemeBackground,
   toDocsShellCssVars,
   type LoadedDocsData,
@@ -505,6 +507,7 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
     [data.config.site, activeLayout?.mode]
   );
 
+  const aiChatSettings = useMemo(() => resolveAiChatSettings(data.config.site, data.activeRepository), [data.config.site, data.activeRepository]);
   const isAiChatEnabledGlobal = data.config.site.aiChatEnabled !== false;
 
   // Warm the code-split drawer chunk off the critical path (idle time after
@@ -712,6 +715,8 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
           footerConfig={footerConfig}
         />
 
+        <LayoutsFallbackNotice issues={data.layoutsIssues} langmenu={data.config.site.langmenu} language={language} />
+
         <DocsShellOverlays
           activeLayoutMode={activeLayout?.mode as ThemeMode | undefined}
           blockMenuOnNav={blockMenuOnNav}
@@ -796,7 +801,7 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
             icons={aiChatIconConfig}
             labels={labels}
             systemContext={aiContext}
-            autoLockSeconds={data.config.site.aiChatAutoLockSeconds}
+            settings={aiChatSettings}
           />
         )}
         <DocsShellAudioSurface {...controlsProps} />

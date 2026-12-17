@@ -1,6 +1,6 @@
 # PDF documents
 
-PDF is a first-class content type alongside Markdown, HTML, source code, video and audio. The viewer uses the browser's native PDF preview. Download and open-in-new-tab actions remain independently configurable.
+PDF is a first-class content type alongside Markdown, HTML, source code, video and audio. The viewer uses the browser's native PDF preview; on narrow and touch screens it draws the pages itself, at the width of the container. Download and open-in-new-tab actions remain independently configurable.
 
 ## Included English project guide
 

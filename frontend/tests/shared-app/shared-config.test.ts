@@ -19,8 +19,7 @@ import {
   THEME_URL_PARAM,
 } from "@/shared/config/constants";
 import {
-  LAYOUTS_CONFIG_FILENAME,
-  LAYOUTS_DIR_CANDIDATES,
+  layoutsConfigCandidates,
   OFFICIAL_LAYOUTS_CONFIG_URL,
   OFFICIAL_LAYOUTS_CONFIG_URLS,
   OFFICIAL_LAYOUTS_TEMPLATES_URL,
@@ -80,9 +79,8 @@ describe("remote-urls", () => {
     expect(OFFICIAL_LAYOUTS_TEMPLATES_URL).toContain("gitpagelayouts/templates");
   });
 
-  it("checks the legacy repo folder before the standalone layouts folder", () => {
-    expect(LAYOUTS_DIR_CANDIDATES).toEqual(["gitpagelayouts/"]);
-    expect(LAYOUTS_CONFIG_FILENAME).toBe("config.json");
+  it("looks for the canonical index of a layouts folder before the legacy one", () => {
+    expect(layoutsConfigCandidates("layouts/")).toEqual(["layouts/config.json", "layouts/layoutsConfig.json"]);
     expect(REMOTE_FETCH_TIMEOUT_MS).toBeGreaterThan(0);
   });
 });

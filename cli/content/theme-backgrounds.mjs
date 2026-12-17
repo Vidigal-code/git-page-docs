@@ -113,7 +113,7 @@ In this repository, add a preset to the \`layouts\` array in \`gitpagelayouts/co
 
 The official catalog and \`npx @gitpagedocs/cli --layoutconfig\` expose the same 174 themes, including all 110 animated presets. Existing configurations and all 124 previously shipped themes keep working. Older viewers without background support still use the template's ordinary colors and components.
 
-For an unpublished source-checkout preview, set \`GITPAGEDOCS_LAYOUTS_SOURCE=local\` before starting the development server. Only \`NODE_ENV=development\` honors this switch: it reads the local \`gitpagelayouts/\` catalog without changing the saved configuration. Production and an unset/unknown value continue following JSON configuration. To use local templates in production, configure \`site.layoutsConfigPathOfficial: false\` and the appropriate local/custom layout paths instead.
+The development server and the build show the \`gitpagelayouts/\` of the checkout before the official layouts, so a change can be previewed before it is published. When one of those files is missing or broken, the official layouts are shown and a message names the file.
 `,
   pt: `## Fundos animados e 45 famílias com paralaxe em dois modos
 
@@ -191,7 +191,7 @@ Neste repositório, adicione o preset ao array \`layouts\` em \`gitpagelayouts/c
 
 O catálogo oficial e \`npx @gitpagedocs/cli --layoutconfig\` oferecem os mesmos 174 temas, incluindo os 110 presets animados. Configurações antigas e todos os 124 temas já publicados continuam funcionando. Visualizadores antigos sem suporte aos fundos continuam usando as cores e os componentes normais do template.
 
-Para visualizar alterações ainda não publicadas neste checkout, defina \`GITPAGEDOCS_LAYOUTS_SOURCE=local\` antes de iniciar o servidor de desenvolvimento. Somente \`NODE_ENV=development\` aceita essa opção: o catálogo local \`gitpagelayouts/\` é lido sem alterar a configuração salva. Produção e valores ausentes/desconhecidos continuam seguindo o JSON. Para usar templates locais em produção, configure \`site.layoutsConfigPathOfficial: false\` e os caminhos locais/personalizados correspondentes.
+O servidor de desenvolvimento e o build exibem o \`gitpagelayouts/\` do checkout antes dos layouts oficiais, então uma alteração pode ser vista antes de ser publicada. Quando um desses arquivos está faltando ou quebrado, os layouts oficiais são exibidos e uma mensagem informa o arquivo.
 `,
   es: `## Fondos animados y 45 familias con paralaje en dos modos
 
@@ -269,6 +269,6 @@ En este repositorio, añade el preset al array \`layouts\` de \`gitpagelayouts/c
 
 El catálogo oficial y \`npx @gitpagedocs/cli --layoutconfig\` ofrecen los mismos 174 temas, incluidos los 110 presets animados. Las configuraciones antiguas y los 124 temas ya publicados siguen funcionando. Los visores antiguos sin soporte para fondos siguen utilizando los colores y componentes normales de la plantilla.
 
-Para previsualizar cambios aún no publicados en este checkout, define \`GITPAGEDOCS_LAYOUTS_SOURCE=local\` antes de iniciar el servidor de desarrollo. Solo \`NODE_ENV=development\` acepta esta opción: lee el catálogo local \`gitpagelayouts/\` sin modificar la configuración guardada. Producción y valores ausentes/desconocidos siguen respetando el JSON. Para utilizar plantillas locales en producción, configura \`site.layoutsConfigPathOfficial: false\` y las rutas locales/personalizadas correspondientes.
+El servidor de desarrollo y el build muestran el \`gitpagelayouts/\` del checkout antes que los layouts oficiales, así que un cambio se puede ver antes de publicarlo. Cuando falta uno de esos archivos o está dañado, se muestran los layouts oficiales y un mensaje indica el archivo.
 `,
 };

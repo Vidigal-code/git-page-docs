@@ -3,7 +3,6 @@ import path from "node:path";
 import { defaultConfigLoader, loadRootConfig, resolveConfigPath } from "@/entities/docs/api/io/config-loader";
 import { defaultFileReader, readJsonFile, readLocalText, tryReadJsonFile } from "@/entities/docs/api/io/file-reader";
 import {
-  buildRepoRawBase,
   defaultRemoteFetcher,
   readRemoteJson,
   readRemoteJsonFromRepo,
@@ -179,11 +178,6 @@ describe("remote-fetcher", () => {
     expect(requestedUrls(fetchSpy)[0]).toBe("https://raw.githubusercontent.com/o/r/main/dir/good.json");
     await expect(readRemoteJson("https://example.com/bad.json")).resolves.toBeNull();
     await expect(readRemoteJson("https://example.com/missing.json")).resolves.toBeNull();
-  });
-
-  it("buildRepoRawBase points at HEAD and always ends with a slash", () => {
-    expect(buildRepoRawBase("o", "r", "gitpagelayouts")).toBe("https://raw.githubusercontent.com/o/r/HEAD/gitpagelayouts/");
-    expect(buildRepoRawBase("o", "r", "gitpagelayouts/")).toBe("https://raw.githubusercontent.com/o/r/HEAD/gitpagelayouts/");
   });
 
   it("readRemoteText walks raw HEAD/main/master then the jsDelivr mirrors and stops at the first hit", async () => {

@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback } from 'react';
-import { getLlmService, BaseChatMessage, MultimodalAttachment } from '../api/llm-factory';
+import { startStallTimer } from '@/shared/lib/stall-timer';
+import { getLlmService, BaseChatMessage, LlmCredentials, MultimodalAttachment } from '../api/llm-factory';
 
 export interface ChatMessage extends BaseChatMessage {
     id: string;
@@ -8,10 +9,8 @@ export interface ChatMessage extends BaseChatMessage {
 /** Credentials + provider the resolver hands back at send time. Returning
  * null means "locked or no key for this provider" → the chat surfaces the
  * same auth error as a 401 instead of calling the provider. */
-export interface ResolvedChatCredentials {
+export interface ResolvedChatCredentials extends LlmCredentials {
     providerAndModel: string;
-    apiKey?: string;
-    baseUrl?: string;
 }
 
 export type ResolveChatCredentials = () => Promise<ResolvedChatCredentials | null>;
@@ -32,7 +31,7 @@ function describeChatError(error: any, labels?: any): string | undefined {
     if (error?.name !== 'LlmError') return generic;
 
     const status = error.statusCode;
-    if (status === 0) return error.message;
+    if (status === 0) return labels?.aiChatErrorNetwork || error.message;
     if (status === 401 || status === 403) return labels?.aiChatError401;
     if (status === 429) return labels?.aiChatError429;
     if (status && status >= 500) return labels?.aiChatError500;
@@ -62,9 +61,13 @@ export interface UseAiChatOptions {
     resolveCredentials: ResolveChatCredentials;
     systemContext?: string;
     labels?: any;
+    /** Nobody is signed in, or the credentials were refused. */
+    onUnauthorized?: () => void;
 }
 
-export function useAiChat({ resolveCredentials, systemContext, labels }: UseAiChatOptions) {
+const UNAUTHORIZED_STATUSES: ReadonlySet<number> = new Set([401, 403]);
+
+export function useAiChat({ resolveCredentials, systemContext, labels, onUnauthorized }: UseAiChatOptions) {
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const abortControllerRef = useRef<AbortController | null>(null);
@@ -88,32 +91,47 @@ export function useAiChat({ resolveCredentials, systemContext, labels }: UseAiCh
         abortControllerRef.current = controller;
 
         const appendReply = (text: string) => setMessages(prev => appendToMessage(prev, aiMsgId, text));
+        const stallTimer = startStallTimer(() => {
+            appendReply(`\n\n${labels?.aiChatErrorNetwork || labels?.aiChatErrorGeneric || 'The answer stopped arriving.'} ${retryHint(labels)}`);
+            controller.abort();
+        });
 
         try {
             // Credentials are resolved (decrypted) at send time, never kept in state.
             const creds = await resolveCredentials();
+            if (controller.signal.aborted) return;
             if (!creds) {
                 const lockedError = labels?.aiChatError401 || labels?.aiChatErrorGeneric || 'Authentication error';
                 appendReply(`${lockedError} ${retryHint(labels)}`);
+                onUnauthorized?.();
                 return;
             }
 
-            const llmService = getLlmService(creds.providerAndModel, { apiKey: creds.apiKey, baseUrl: creds.baseUrl });
+            const { providerAndModel, ...credentials } = creds;
+            const llmService = getLlmService(providerAndModel, credentials);
 
             await llmService.streamCompletion({
                 messages: buildContextMessages(messages, systemContext, content, attachments),
                 signal: controller.signal,
-                onChunk: appendReply,
+                onChunk: (text) => {
+                    stallTimer.restart();
+                    appendReply(text);
+                },
             });
         } catch (error: any) {
             if (error?.name !== 'AbortError') {
                 appendReply(`\n\n${describeChatError(error, labels)} ${retryHint(labels)}`);
+                if (UNAUTHORIZED_STATUSES.has(error?.statusCode)) onUnauthorized?.();
             }
         } finally {
-            setIsLoading(false);
-            abortControllerRef.current = null;
+            stallTimer.stop();
+            // A cancelled question may end after the next one started, which is not its to close.
+            if (abortControllerRef.current === controller) {
+                setIsLoading(false);
+                abortControllerRef.current = null;
+            }
         }
-    }, [messages, systemContext, labels, resolveCredentials]);
+    }, [messages, systemContext, labels, resolveCredentials, onUnauthorized]);
 
     const cancelMessage = useCallback(() => {
         if (abortControllerRef.current) {

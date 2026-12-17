@@ -87,8 +87,8 @@ Los pasos ya mostrados conservan su marca, de modo que el camino recorrido sigue
 
 ## Información de un nodo
 
-Un nodo nombrado en `details` recibe un signo de interrogación en su esquina. Un clic, un toque o Enter sobre la marca abre un panel
-en el lateral de la ventana con el título y el texto de ese nodo; la X, Escape o un clic fuera lo cierran. Sin `title`, el panel usa
+Un nodo nombrado en `details` recibe un signo de interrogación en su esquina. Un clic, un toque o Enter sobre la marca abre un cuadro de diálogo
+en el centro de la ventana con el título y el texto de ese nodo; la X, Escape o un clic fuera lo cierran. Sin `title`, el cuadro usa
 el texto dibujado en el nodo. Un salto de línea en `text` se conserva, hasta 5000 caracteres por nodo. Las marcas se ocultan mientras
 se edita el diagrama y no entran en el SVG descargado.
 

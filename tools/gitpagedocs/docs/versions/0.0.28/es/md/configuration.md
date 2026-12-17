@@ -46,7 +46,7 @@ Configura el grupo de botones al pie del documento en `gitpagedocs/config.json`:
 
 `position` admite `left`, `center` o `right`; el valor por defecto es `center` (centro). Los valores ausentes o no válidos usan ese valor. Anterior, Siguiente y Volver arriba permanecen juntos en este orden, con la misma alineación en escritorio y móvil. Esta opción posiciona el grupo; `site.backToTop` sigue determinando cuándo aparece la flecha. No cambia la posición de la flecha de la guía de introducción.
 
-Desde 0.0.29, el grupo queda dentro del contenedor Markdown, después de su contenido, con 8px de separación en el flujo normal para no cubrir texto, tablas ni código. Los botones con iconos siguen el estilo de copiar/descargar: 36 × 36 píxeles CSS en escritorio, con 6px entre botones. Los dispositivos con puntero táctil usan una altura mínima de 44px; las etiquetas de texto pueden ampliar los botones. En páginas con varios bloques Markdown, el grupo queda en el último bloque Markdown visible. Sin Markdown visible, los controles permanecen después del contenido de la página, en lugar de desaparecer.
+Desde 0.0.29, el grupo queda dentro del contenedor Markdown, después de su contenido, con 8px de separación en el flujo normal para no cubrir texto, tablas ni código. Los botones con iconos siguen el estilo de copiar/descargar: 36 × 36 píxeles CSS en escritorio y 44 × 44 en pantallas táctiles y en pantallas de hasta 640px de ancho, con 6px entre botones; las etiquetas de texto pueden ampliar los botones. En páginas con varios bloques Markdown, el grupo queda en el último bloque Markdown visible. Sin Markdown visible, los controles permanecen después del contenido de la página, en lugar de desaparecer.
 
 ## Volver arriba en páginas largas
 
@@ -248,7 +248,9 @@ Opciones por ruta en `routesMd`, `routesHtml` y `routesVideo`:
 | `audioPopoverHideSource / audioPopoverShowMinutes` | false / true; origen y duración de pistas nativas |
 | `audioPopoverSourceCustomLabel` | Texto opcional del origen por idioma |
 | `mediaExclusivePlayback` | true; un audio entre narración, radio, pistas y vídeo |
-| `aiChatEnabled / aiChatAutoLockSeconds` | true / 30; muestra chat y bloquea por inactividad (0 desactiva el temporizador) |
+| `aiChatEnabled / aiChatAutoLockSeconds` | true / 10; muestra chat y bloquea por inactividad (0 desactiva el temporizador) |
+| `aiChatEraseOnLock` | true; bloquear borra la conversación, la clave y la contraseña |
+| `aiChatServer` | Servidor del sitio que responde el chat: url, model, tokenEndpoint, tokenStorageKey y loginUrl |
 | `docsAccess` | enabled y publicKey configuran el acceso a documentación; los archivos públicos siguen siendo públicos |
 | `routeGuideBrandPositionDefault / routeGuideBrandContainerTopDefault` | center / false; posición del índice de títulos, separado de breadcrumbs |
 | `tocScrollMaxHeightDesktop` | min(65vh, 400px); límite configurado de desplazamiento del índice. Desde 0.0.25, las guías laterales en pantallas de más de 1024 píxeles CSS usan la altura disponible de la ventana; los demás diseños mantienen sus reglas anteriores |

@@ -72,3 +72,11 @@ export function buildGithubRawCandidates(owner: string, repo: string, relativePa
     `https://cdn.jsdelivr.net/gh/${owner}/${repo}@master/${safePath}`,
   ];
 }
+
+/** The same file of the default branch on each host, for a file that may not exist. */
+export function buildGithubHeadCandidates(owner: string, repo: string, relativePath: string): string[] {
+  return [
+    `https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${relativePath}`,
+    `https://cdn.jsdelivr.net/gh/${owner}/${repo}@HEAD/${relativePath}`,
+  ];
+}

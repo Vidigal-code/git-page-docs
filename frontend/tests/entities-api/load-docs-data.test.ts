@@ -31,7 +31,6 @@ beforeEach(() => {
   vi.stubEnv("GITHUB_ACTIONS", "");
   vi.stubEnv("GITPAGEDOCS_REPOSITORY_SEARCH", "");
   vi.stubEnv("GITHUB_REPOSITORY", "");
-  vi.stubEnv("GITPAGEDOCS_LAYOUTS_SOURCE", "");
   workspace = createTempWorkspace();
 });
 
@@ -81,33 +80,30 @@ describe("loadDocsData on a local workspace", () => {
     });
   }
 
-  it("uses the local layout catalog when development explicitly requests a local preview", async () => {
-    vi.stubEnv("NODE_ENV", "development");
-    vi.stubEnv("GITPAGEDOCS_LAYOUTS_SOURCE", "local");
+  it.each(["development", "production"])("shows the layouts of the workspace before the official ones in %s", async (environment) => {
+    vi.stubEnv("NODE_ENV", environment);
     const fetchSpy = writeOfficialLayoutWorkspace();
 
     const data = await loadDocsData(undefined);
 
-    expect(data.layoutsConfig.layouts.map(({ id }) => id)).toEqual(["alpha"]);
-    expect(data.themes.alpha).toEqual(ALPHA_TEMPLATE);
+    expect(data.themes).toEqual({ alpha: ALPHA_TEMPLATE });
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(data.config.site.layoutsConfigPathOfficial).toBe(true);
   });
 
   it.each([
-    { environment: "development", source: "" },
-    { environment: "development", source: "unknown" },
-    { environment: "production", source: "local" },
-    { environment: "test", source: "local" },
-  ])("preserves configured official layouts in $environment with source '$source'", async ({ environment, source }) => {
+    { environment: "development", shown: "#alpha" },
+    { environment: "production", shown: "#published" },
+  ])("previews the workspace instead of the published copy only while developing ($environment)", async ({ environment, shown }) => {
     vi.stubEnv("NODE_ENV", environment);
-    vi.stubEnv("GITPAGEDOCS_LAYOUTS_SOURCE", source);
-    const fetchSpy = writeOfficialLayoutWorkspace();
+    writeVersionedWorkspace();
+    workspace.write("gitpagedocs/config.json", {
+      site: baseSite({ layoutsConfigPathOfficial: false, layoutsConfigPath: "https://github.com/o/r/blob/HEAD/gitpagelayouts/config.json", layoutsConfigPathTemplates: "https://github.com/o/r/blob/HEAD/gitpagelayouts/templates" }),
+      routes: [],
+    });
+    stubRepoFetch({ "o/r/gitpagelayouts/config.json": LAYOUT_INDEX, "o/r/gitpagelayouts/templates/alpha.json": { ...ALPHA_TEMPLATE, colors: { background: "#published" } } });
 
-    const data = await loadDocsData(undefined);
-
-    expect(data.layoutsConfig.layouts.map(({ id }) => id)).toEqual(["published"]);
-    expect(fetchSpy).toHaveBeenCalled();
+    expect((await loadDocsData(undefined)).themes.alpha.colors.background).toBe(shown);
   });
 
   it("assembles the active version's routes, pages, languages, layouts and defaults", async () => {

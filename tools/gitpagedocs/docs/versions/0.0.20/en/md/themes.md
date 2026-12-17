@@ -294,6 +294,6 @@ In this repository, add a preset to the `layouts` array in `gitpagelayouts/confi
 
 The official catalog and `npx @gitpagedocs/cli --layoutconfig` expose the same 174 themes, including all 110 animated presets. Existing configurations and all 124 previously shipped themes keep working. Older viewers without background support still use the template's ordinary colors and components.
 
-For an unpublished source-checkout preview, set `GITPAGEDOCS_LAYOUTS_SOURCE=local` before starting the development server. Only `NODE_ENV=development` honors this switch: it reads the local `gitpagelayouts/` catalog without changing the saved configuration. Production and an unset/unknown value continue following JSON configuration. To use local templates in production, configure `site.layoutsConfigPathOfficial: false` and the appropriate local/custom layout paths instead.
+The development server and the build show the `gitpagelayouts/` of the checkout before the official layouts, so a change can be previewed before it is published. When one of those files is missing or broken, the official layouts are shown and a message names the file.
 
 > Version: 0.0.20

@@ -34,7 +34,7 @@ describe("MdSourceActions", () => {
   });
 
   it("can disable copying while keeping the original file available to download", () => {
-    render(<MdSourceActions source="# Document" fileName="document.md" labels={labels} copyEnabled={false} placement="inline" />);
+    render(<MdSourceActions source="# Document" fileName="document.md" labels={labels} copyEnabled={false} />);
     expect(screen.queryByTestId("md-copy")).toBeNull();
     expect(screen.getByTestId("md-download")).toBeTruthy();
   });

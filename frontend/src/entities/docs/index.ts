@@ -1,5 +1,5 @@
 export {
-  checkRepositoryHasGitPageDocs,
+  findRepositoryDocs,
   loadRemoteDocsData,
   parseSupportedLanguage,
   loadStandaloneLayoutsAndThemes,
@@ -13,6 +13,7 @@ export { markdownToHtml } from "./api/utils/markdown";
 export { SITE_CONFIG_DEFAULTS } from "./lib/with-config-defaults";
 export { getLanguageLabelFromMenu, getLangMenuLabelFromMenu } from "./lib/i18n/lang-menu";
 export { findConfigError } from "./lib/config-error";
+export { resolveAiChatSettings, type AiChatServer, type AiChatSettings, type ReadyAiChatServer } from "./lib/ai-chat-settings";
 export { resolveTranslation } from "./lib/i18n/resolve-translation";
 export { extractHeadingsFromHtml, type HeadingItem } from "./lib/markdown/extract-headings";
 export { hasMarkdownDocument, resolvePageMarkdownHtml, resolvePageMarkdownSource } from "./lib/markdown/resolve-page-markdown";

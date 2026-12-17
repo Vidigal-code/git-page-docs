@@ -1,0 +1,96 @@
+import { buildFallbackLayoutsAndThemes } from "@/entities/docs/lib/fallback-layouts";
+import { WEB_ADDRESS } from "@/entities/docs/lib/config/read-config-file";
+import { isRecord } from "@/entities/docs/lib/config/config-value-reader";
+import type { LayoutsConfig, LayoutsIssue, ThemeTemplate } from "@/entities/docs/model/types";
+import { parseJsonSafely } from "@/shared/lib/parse-json-safely";
+import type { LayoutsPlan, LayoutsSource } from "./plan-layouts";
+
+/** How the files are read; null when one is not there or cannot be reached. */
+export interface LayoutsReader {
+  readAddress: (url: string) => Promise<string | null>;
+  /** Reads a path of the project. */
+  readPath: (path: string) => Promise<string | null>;
+}
+
+export interface LoadedLayouts {
+  layoutsConfig: LayoutsConfig;
+  themes: Record<string, ThemeTemplate>;
+  /** Why the layouts of the project were replaced by the official ones. */
+  layoutsIssues?: readonly LayoutsIssue[];
+}
+
+interface FoundFile {
+  location: string;
+  text: string;
+}
+
+const hasText = (value: unknown): boolean => typeof value === "string" && value.trim().length > 0;
+const isOptionalText = (value: unknown): boolean => value === undefined || typeof value === "string";
+
+function isLayoutsConfig(value: unknown): value is LayoutsConfig {
+  return isRecord(value) && Array.isArray(value.layouts) && value.layouts.length > 0
+    && value.layouts.every((layout) => isRecord(layout) && hasText(layout.id) && hasText(layout.file)
+      && [layout.name, layout.author, layout.mode].every(isOptionalText));
+}
+
+/** The page is drawn with the colors and the components of a template; the rest has defaults. */
+function isThemeTemplate(value: unknown): value is ThemeTemplate {
+  return isRecord(value) && isRecord(value.colors) && Object.values(value.colors).every(isOptionalText)
+    && isRecord(value.components) && Object.values(value.components).every(isRecord);
+}
+
+async function readFirst(locations: readonly string[], reader: LayoutsReader): Promise<FoundFile | null> {
+  for (const location of locations) {
+    const text = await (WEB_ADDRESS.test(location) ? reader.readAddress(location) : reader.readPath(location));
+    if (text !== null) return { location, text };
+  }
+  return null;
+}
+
+async function readTemplate(locations: readonly string[], reader: LayoutsReader): Promise<{ template: ThemeTemplate } | { issue: LayoutsIssue }> {
+  const found = await readFirst(locations, reader);
+  if (!found) return { issue: { kind: "missing", file: locations[0] } };
+  const template = parseJsonSafely<unknown>(found.text);
+  return isThemeTemplate(template) ? { template } : { issue: { kind: "invalid", file: found.location } };
+}
+
+/** Everything a source has, with what is wrong in it; null when it has no index. */
+async function readSource(source: LayoutsSource, reader: LayoutsReader): Promise<(LoadedLayouts & { layoutsIssues: LayoutsIssue[] }) | null> {
+  const index = await readFirst(source.indexes, reader);
+  if (!index) return null;
+  const layoutsConfig = parseJsonSafely<unknown>(index.text);
+  if (!isLayoutsConfig(layoutsConfig)) {
+    return { layoutsConfig: { layouts: [] }, themes: {}, layoutsIssues: [{ kind: "invalid", file: index.location }] };
+  }
+  const templates = await Promise.all(layoutsConfig.layouts.map(({ file }) => readTemplate(source.templates(file), reader)));
+  const themes: Record<string, ThemeTemplate> = {};
+  const layoutsIssues: LayoutsIssue[] = [];
+  templates.forEach((result, position) => {
+    if ("issue" in result) layoutsIssues.push(result.issue);
+    else themes[layoutsConfig.layouts[position].id] = result.template;
+  });
+  return { layoutsConfig, themes, layoutsIssues };
+}
+
+/** The official layouts; a template that cannot be read is left out, since there is nothing better to show. */
+async function readOfficialLayouts(sources: readonly LayoutsSource[], reader: LayoutsReader): Promise<LoadedLayouts> {
+  for (const source of sources) {
+    const official = await readSource(source, reader);
+    if (official && Object.keys(official.themes).length > 0) {
+      return { layoutsConfig: official.layoutsConfig, themes: official.themes };
+    }
+  }
+  return buildFallbackLayoutsAndThemes();
+}
+
+/** The layouts of the project when every file of them can be used, or else the official ones and the reason. */
+export async function readLayouts({ project, absence, official }: LayoutsPlan, reader: LayoutsReader): Promise<LoadedLayouts> {
+  for (const source of project) {
+    const own = await readSource(source, reader);
+    if (!own) continue;
+    const { layoutsIssues, ...layouts } = own;
+    return layoutsIssues.length === 0 ? layouts : { ...await readOfficialLayouts(official, reader), layoutsIssues };
+  }
+  const layouts = await readOfficialLayouts(official, reader);
+  return absence ? { ...layouts, layoutsIssues: [absence] } : layouts;
+}

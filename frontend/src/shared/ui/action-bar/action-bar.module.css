@@ -1,0 +1,51 @@
+.bar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+  /* Keeps to the end of a row it shares. */
+  margin-inline-start: auto;
+  /* A bar inside a row of its owner sets it to none. */
+  margin-bottom: var(--action-bar-space, 12px);
+}
+
+.action {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--document-action-size);
+  height: var(--document-action-size);
+  /* The size is the one of the token, not the floor the page gives to the buttons of a touch screen. */
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--card-background) 95%, transparent);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 1.2rem;
+  line-height: 1;
+  text-decoration: none;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.action:hover,
+.action:focus-visible {
+  border-color: var(--secondary);
+  color: var(--secondary);
+}
+
+.action[aria-pressed="true"],
+.action[data-done] {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

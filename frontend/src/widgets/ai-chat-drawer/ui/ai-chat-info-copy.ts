@@ -1,48 +1,39 @@
 /**
  * @file ai-chat-info-copy.ts
- * @description English copy of the AI chat "How it works" tab. It is the
- * fallback when a langmenu key is missing and the source of the `en` bundle.
+ * @description English copy of the AI chat "How it works" tab: the fallback when a
+ * langmenu key is missing, with the same text as the `en` bundle.
  */
-export interface AiChatInfoLabels {
-    aiChatInfoTitle?: string;
-    aiChatInfoIntro?: string;
-    aiChatInfoWorksTitle?: string;
-    aiChatInfoWorksItems?: string;
-    aiChatInfoHowTitle?: string;
-    aiChatInfoHowItems?: string;
-    aiChatInfoFlowTitle?: string;
-    aiChatInfoFlowItems?: string;
-    aiChatInfoRisksTitle?: string;
-    aiChatInfoRisksItems?: string;
-    aiChatInfoBackBtn?: string;
-}
-
-export const AI_CHAT_INFO_FALLBACK: Required<AiChatInfoLabels> = {
+export const AI_CHAT_INFO_FALLBACK = {
     aiChatInfoTitle: 'How the AI Assistant works',
-    aiChatInfoIntro:
-        'The assistant answers questions about this documentation using an AI provider you choose (OpenAI, Anthropic Claude, Google Gemini or a local Ollama). This site has no server of its own: your browser talks directly to the provider with your own API key. Read the risks before using it.',
+    aiChatInfoIntro: 'The assistant answers questions about this documentation using an AI provider you choose (OpenAI, Anthropic Claude, Google Gemini or a local Ollama). This site has no server of its own: your browser talks directly to the provider with your own API key. Read the risks before using it.',
     aiChatInfoWorksTitle: 'How it works',
     aiChatInfoWorksItems: [
         'Local password: the first time, you create a password. It never leaves this browser and is never stored; it only derives the encryption key (PBKDF2-SHA-256, 210,000 iterations).',
-        'Encrypted session vault: your API keys are kept encrypted with AES-256-GCM in this tab\'s sessionStorage and erased when the tab or the browser closes; nothing stays saved on the computer. Without the password the data is unreadable.',
+        'Encrypted session vault: your API keys are kept encrypted with AES-256-GCM in this tab only and erased when the tab or the browser closes; nothing stays saved on the computer. Without the password the data is unreadable.',
         'Unlocking: while the chat is unlocked, the password is kept only in this page\'s memory. The API key itself is not kept decrypted.',
         'Each question: the key is decrypted at the moment you send, used for that single request and released when the answer ends.',
         'Request: the question, the recent conversation and the text of the page you are reading are sent over HTTPS directly to the chosen provider, which streams the answer back.',
-        'Locking: the lock button, or the inactivity timer, removes the password from the page and brings back the password screen. The session keys stay encrypted.',
+    ].join('\n'),
+    aiChatInfoEraseItems: [
+        'Erase everything: after {seconds}s without use, the page erases the conversation, the attachments, the key, the password and the chosen provider. The time does not count while the AI answers.',
+        'Nothing on disk: the key stays only in the memory of this page, so reloading or closing the page erases it too. You enter the key again in every session.',
+    ].join('\n'),
+    aiChatInfoLockItems: [
+        'Locking: the lock button, or {seconds}s without use, removes the password from the page and brings back the password screen. The session keys stay encrypted.',
     ].join('\n'),
     aiChatInfoHowTitle: 'How to use',
     aiChatInfoHowItems: [
         'Create a local password (at least 4 characters; a long, unique password is safer). Write it down: it cannot be recovered.',
         'Pick the provider and model, then paste your API key. For Ollama, enter the address of your local server (for example http://localhost:11434).',
         'Ask about the page you are reading; the answer appears in real time. You can attach images to providers that support them.',
-        'When you finish, press the lock button. To come back, type the password again.',
+        'When you finish, press the lock button to end the session.',
         'Header buttons: gear changes provider or key; speech bubble clears the conversation; database erases the saved keys; exclamation mark opens this guide.',
     ].join('\n'),
     aiChatInfoFlowTitle: 'What can happen',
     aiChatInfoFlowItems: [
         'Wrong password: the vault does not open and nothing is erased. You can try again as many times as you want.',
         'Forgot the password: "Reset password" erases every saved key and the password; then you create a new password and paste the keys again.',
-        'Inactivity: after {seconds}s without using the chat, a countdown appears. Cancel keeps the session; otherwise the chat locks and asks for the password.',
+        'Inactivity: a countdown appears before {seconds}s without using the chat are over. One button keeps the session; otherwise it ends.',
         'Temporary provider error (rate limit, busy or unavailable server): the request is retried automatically up to 3 times. If it keeps failing, a message ending in "Try again!" appears.',
         'Invalid, expired or unfunded key: the provider refuses the request and an authentication error appears. Update the key with the gear button.',
         'Model retired by the provider: the chat switches automatically to that provider\'s default model.',
@@ -53,6 +44,7 @@ export const AI_CHAT_INFO_FALLBACK: Required<AiChatInfoLabels> = {
     aiChatInfoRisksTitle: 'Risks you take',
     aiChatInfoRisksItems: [
         'The key travels in every request. Anyone using this computer with the developer tools open (Network tab) can see it while you chat. It always goes in a request header, never in the URL.',
+        'No site can erase the Network tab, the browser history or what the provider already received. To clear the Network tab, close the developer tools.',
         'A weak password can be guessed by someone who copies this tab\'s storage while it is open. Use a long password you do not use anywhere else.',
         'Locking removes the password from the page, but the browser frees that memory only later. Do not use the assistant on shared or public computers.',
         'Browser extensions with access to this site can read what the page sees, including the key while it is decrypted. Use a browser profile without unknown extensions.',
@@ -60,6 +52,35 @@ export const AI_CHAT_INFO_FALLBACK: Required<AiChatInfoLabels> = {
         'Usage is billed to your provider account. Set spending limits in the provider\'s dashboard and revoke the key right away if you suspect a leak.',
         'AI answers can be wrong or invented. Check important information in the documentation itself.',
     ].join('\n'),
+    aiChatInfoServerIntro: 'The assistant answers questions about this documentation through the server of this site. You do not need an API key: the key of the AI provider stays on the server and never reaches your browser. Read the risks before using it.',
+    aiChatInfoServerWorksItems: [
+        'Identification: the chat uses the access token (JWT) that the login of this site gave you.',
+        'Each question: the question, the recent conversation and the text of the page you are reading are sent over HTTPS to the server of this site, with the token in a cookie or in a header.',
+        'Server: it checks the token, asks the AI provider with its own key and returns the answer.',
+    ].join('\n'),
+    aiChatInfoServerEraseItems: [
+        'Erasing the conversation: after {seconds}s without use, the page erases the conversation and the attachments. The time does not count while the AI answers. Your login on the site does not change.',
+    ].join('\n'),
+    aiChatInfoServerHowItems: [
+        'Sign in to this site.',
+        'Open the chat and ask about the page you are reading; the answer appears in real time.',
+        'Header buttons: speech bubble clears the conversation; exclamation mark opens this guide.',
+    ].join('\n'),
+    aiChatInfoServerFlowItems: [
+        'Signed out: the chat asks you to sign in to the site before asking.',
+        'Expired session: the server refuses the token and the chat asks you to sign in again.',
+        'Too many questions or a busy server: the request is retried automatically up to 3 times; after that, a message ending in "Try again!" appears.',
+        'Server down: a connection error appears and nothing is lost.',
+    ].join('\n'),
+    aiChatInfoServerRisksItems: [
+        'The token (JWT) travels in every request. Anyone using this computer with the developer tools open (Network tab) can see it and use it until it expires. The key of the provider does not appear there.',
+        'No site can erase the Network tab, the browser history or what the server already received. To clear the Network tab, close the developer tools.',
+        'Browser extensions with access to this site can read the conversation and the token. Use a browser profile without unknown extensions.',
+        'Your questions, the conversation and the text of the current page go through the server of this site, which may record them, and through the AI provider it uses. Do not send passwords, personal data or confidential information.',
+        'Sign out when you finish on shared or public computers: the chat erases the conversation, but does not end your login.',
+        'AI answers can be wrong or invented. Check important information in the documentation itself.',
+    ].join('\n'),
     aiChatInfoBackBtn: 'Back to chat',
 };
 
+export type AiChatInfoLabels = Partial<typeof AI_CHAT_INFO_FALLBACK>;

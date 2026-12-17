@@ -1,4 +1,4 @@
-import { DEFAULT_LAYOUTS_DIR } from "../contracts/layouts-paths.mjs";
+import { STANDARD_DOCS_DIR, STANDARD_LAYOUTS_DIR, isRepositoryFolder } from "@gitpagedocs/tools";
 import type { AiCliConfig } from "../ai/core/models/ai-cli-config";
 import { parseAiCliConfig } from "../ai/core/models/parse-ai-cli-config";
 
@@ -21,25 +21,17 @@ export interface ProjectSettings {
   ai?: AiCliConfig["ai"];
 }
 
-/** The structure the official site renders from any repository. */
+/** The structure the official site renders from any repository without a declaration. */
 export const DEFAULT_PROJECT_STRUCTURE: Readonly<ProjectStructure> = Object.freeze({
-  docsDir: "gitpagedocs",
-  layoutsDir: DEFAULT_LAYOUTS_DIR as string,
+  docsDir: STANDARD_DOCS_DIR,
+  layoutsDir: STANDARD_LAYOUTS_DIR,
 });
 
 /** Folder of the generated pages inside the docs folder; the default AI output. */
 const DOCS_SUBFOLDER = "docs";
-const DIR_SEGMENT = /^[A-Za-z0-9._-]+$/;
-const PARENT_OR_SELF: ReadonlySet<string> = new Set([".", ".."]);
 
 export function defaultAiOutputDir(docsDir: string): string {
   return `${docsDir}/${DOCS_SUBFOLDER}`;
-}
-
-/** A folder inside the project: relative, forward slashes, no `.` or `..` segments. */
-export function isProjectRelativeDir(value: unknown): value is string {
-  if (typeof value !== "string" || value.length === 0) return false;
-  return value.split("/").every((segment) => DIR_SEGMENT.test(segment) && !PARENT_OR_SELF.has(segment));
 }
 
 export function createDefaultProjectSettings(): ProjectSettings {
@@ -53,8 +45,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function parseStructure(raw: unknown): ProjectStructure {
   const structure = isRecord(raw) ? raw : {};
   return {
-    docsDir: isProjectRelativeDir(structure.docsDir) ? structure.docsDir : DEFAULT_PROJECT_STRUCTURE.docsDir,
-    layoutsDir: isProjectRelativeDir(structure.layoutsDir) ? structure.layoutsDir : DEFAULT_PROJECT_STRUCTURE.layoutsDir,
+    docsDir: isRepositoryFolder(structure.docsDir) ? structure.docsDir : DEFAULT_PROJECT_STRUCTURE.docsDir,
+    layoutsDir: isRepositoryFolder(structure.layoutsDir) ? structure.layoutsDir : DEFAULT_PROJECT_STRUCTURE.layoutsDir,
   };
 }
 

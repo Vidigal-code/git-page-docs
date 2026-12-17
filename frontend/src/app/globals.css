@@ -23,6 +23,16 @@
   --scrollbar-thumb-hover: color-mix(in srgb, var(--text-secondary) 85%, transparent);
   --header-background: #0f172a;
   --header-border: 1px solid #334155;
+
+  /* Side of the square icon actions of a content: copy, download, open on its own, fullscreen. */
+  --document-action-size: 36px;
+}
+
+/* Small and touch screens get actions a finger can hit. */
+@media (max-width: 640px), (pointer: coarse) {
+  :root {
+    --document-action-size: 44px;
+  }
 }
 
 /* Every scroll surface follows the active theme. Declared per element (not

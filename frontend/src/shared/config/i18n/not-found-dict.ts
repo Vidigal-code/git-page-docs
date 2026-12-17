@@ -4,6 +4,19 @@ export const NOT_INSTALLED = {
     es: "GitPageDocs no está instalado.",
 } as const;
 
+/** What the site looks for in a repository, so its author can put it right. */
+export const NOT_INSTALLED_HINT = {
+    en: "The repository needs a gitpagedocs/ folder with config.json, or a gitpagedocsconfig file (.json, .xml, .js or .ts) at its root that points to another folder.",
+    pt: "O repositório precisa da pasta gitpagedocs/ com config.json, ou de um arquivo gitpagedocsconfig (.json, .xml, .js ou .ts) na raiz que aponte para outra pasta.",
+    es: "El repositorio necesita la carpeta gitpagedocs/ con config.json, o un archivo gitpagedocsconfig (.json, .xml, .js o .ts) en la raíz que apunte a otra carpeta.",
+} as const;
+
+export const PROJECT_FILE_PROBLEM = {
+    en: "The project file could not be used:",
+    pt: "O arquivo do projeto não pôde ser usado:",
+    es: "El archivo del proyecto no se pudo usar:",
+} as const;
+
 export const INSTALLED_NOT_PRERENDERED = {
     en: "GitPageDocs is installed in this repository.",
     pt: "GitPageDocs esta instalado neste repositorio.",

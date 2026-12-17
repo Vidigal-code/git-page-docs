@@ -1,11 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { ConfigurationError, LANGS_DIRNAME, type LanguageEntries } from "@gitpagedocs/tools";
+import { ConfigurationError, LANGS_DIRNAME, STANDARD_DOCS_DIR, resolveProjectPath, type LanguageEntries } from "@gitpagedocs/tools";
+import { isMissingFileError } from "./missing-file-error";
 import { listSiteLanguages, type SiteLanguage } from "./site-languages";
 
-/** Folder name the paths written in a configuration start with, whatever the docs folder is called. */
-const STANDARD_DOCS_DIR = "gitpagedocs";
-const SITE_CONFIG_FILENAME = "config.json";
+export const SITE_CONFIG_FILENAME = "config.json";
 const JSON_EXTENSION = ".json";
 
 type JsonObject = Record<string, unknown>;
@@ -20,10 +19,6 @@ export interface SiteConfigFile {
 
 function isObject(value: unknown): value is JsonObject {
   return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isMissingFileError(error: unknown): boolean {
-  return error instanceof Error && (error as NodeJS.ErrnoException).code === "ENOENT";
 }
 
 async function readJsonObject(filePath: string, label: string): Promise<JsonObject | null> {
@@ -51,11 +46,9 @@ export class SiteConfigRepository {
     this.relativePath = `${docsDir}/${SITE_CONFIG_FILENAME}`;
   }
 
-  /** Where a path written in the configuration is on disk: the standard folder name stands for the docs folder. */
+  /** Where a path written in the configuration is on disk. */
   private resolve(configPath: string): string {
-    const prefix = `${STANDARD_DOCS_DIR}/`;
-    const relative = configPath.startsWith(prefix) ? `${this.docsDir}/${configPath.slice(prefix.length)}` : configPath;
-    return path.join(this.projectDir, relative);
+    return path.join(this.projectDir, resolveProjectPath(configPath, { docsDir: this.docsDir }));
   }
 
   /** Null when the project has no site configuration yet. */

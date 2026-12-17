@@ -1,25 +1,17 @@
 /**
  * @file inactivity-lock.ts
- * @description Auto-lock of the AI chat: after `aiChatAutoLockSeconds` without
- * any interaction the session password is dropped again, leaving the stored
- * keys encrypted at rest. The last seconds are announced by a countdown the
- * reader can cancel (keep the session) or confirm (lock right away).
+ * @description Auto-lock of the AI chat after `aiChatAutoLockSeconds` without
+ * any interaction. The last seconds are announced by a countdown the reader can
+ * cancel (keep the session) or confirm (lock right away).
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-/** `site.aiChatAutoLockSeconds` default; 0 disables the auto-lock. */
-export const DEFAULT_AUTO_LOCK_SECONDS = 30;
-
-/** How long before the limit the countdown dialog appears. */
+/** How long before the limit the countdown appears, when the limit leaves room for it. */
 export const AUTO_LOCK_WARNING_SECONDS = 10;
 
-/** Config values are untrusted: anything that is not a finite number >= 0 means the default. */
-export function normalizeAutoLockSeconds(value: unknown): number {
-    const candidate = typeof value === 'string' ? Number(value) : value;
-    if (typeof candidate !== 'number' || !Number.isFinite(candidate) || candidate < 0) {
-        return DEFAULT_AUTO_LOCK_SECONDS;
-    }
-    return Math.round(candidate);
+/** A short limit is half quiet, half countdown: otherwise the countdown would open at once. */
+function resolveWarningSeconds(totalSeconds: number, warningSeconds: number): number {
+    return Math.min(warningSeconds, totalSeconds / 2);
 }
 
 export type InactivityPhase =
@@ -36,7 +28,7 @@ export function resolveInactivityPhase(
     if (totalSeconds <= 0) return { phase: 'active' };
     const totalMs = totalSeconds * 1000;
     if (idleMs >= totalMs) return { phase: 'locked' };
-    const warningStartMs = Math.max(totalMs - warningSeconds * 1000, 0);
+    const warningStartMs = totalMs - resolveWarningSeconds(totalSeconds, warningSeconds) * 1000;
     if (idleMs < warningStartMs) return { phase: 'active' };
     return { phase: 'warning', remaining: Math.ceil((totalMs - idleMs) / 1000) };
 }
@@ -91,8 +83,14 @@ export function useInactivityLock({
 
     const registerActivity = useCallback(() => {
         if (warningRef.current) return;
+        // After a sleep the first movement can come before the clock that would have locked.
+        const isExpired = resolveInactivityPhase(Date.now() - lastActivityRef.current, seconds).phase === 'locked';
+        if (enabled && isExpired) {
+            lockNow();
+            return;
+        }
         lastActivityRef.current = Date.now();
-    }, []);
+    }, [enabled, seconds, lockNow]);
 
     const cancelWarning = useCallback(() => {
         warningRef.current = false;

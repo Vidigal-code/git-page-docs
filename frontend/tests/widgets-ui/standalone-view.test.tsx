@@ -83,12 +83,5 @@ describe("StandaloneLinkButton", () => {
     expect(link.getAttribute("href")).toBe("/?menu=en&id=12&only=audio");
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toBe("noopener");
-    expect(link.dataset.alone).toBeUndefined();
-  });
-
-  it("marks itself when it is the only action of the container", () => {
-    render(<StandaloneLinkButton alone link={{ href: "/?only=md", label: "Open" }} />);
-
-    expect(screen.getByRole("link").dataset.alone).toBe("true");
   });
 });

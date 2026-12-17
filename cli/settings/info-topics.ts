@@ -1,4 +1,5 @@
-import { CONTENT_TYPE_IDS, LANGS_DIRNAME, MENU_LIST_KEYS, ROUTE_LIST_KEYS } from "@gitpagedocs/tools";
+import { CONTENT_TYPE_IDS, LANGS_DIRNAME, MENU_LIST_KEYS, PROJECT_FILE_NAMES, ROUTE_LIST_KEYS, STANDARD_DOCS_DIR } from "@gitpagedocs/tools";
+import type { ProjectFileName } from "@gitpagedocs/tools";
 import { PROJECT_SETTINGS_FILENAME, type ProjectSettings } from "./project-settings";
 import { SETTING_DESCRIPTIONS, SETTING_KEYS } from "./setting-keys";
 
@@ -12,23 +13,30 @@ export interface InfoContext {
   settings: ProjectSettings;
   /** Path of the settings file in use; null when the defaults apply. */
   settingsPath: string | null;
+  /** File that declares the folders to the site; null when the project has none. */
+  projectFile: ProjectFileName | null;
   /** Whether the site configuration of the project exists. */
   siteConfigured: boolean;
   officialSiteUrl: string;
 }
 
-const STANDARD_DOCS_DIR = "gitpagedocs";
+/** Who renders the project: a folder with another name is found only through the file that declares it. */
+function renderingLine({ settings, projectFile, officialSiteUrl }: InfoContext): string {
+  if (projectFile) return `declared in ${projectFile} - ${officialSiteUrl} renders this repository, and so does its own GitHub Pages deploy`;
+  if (settings.structure.docsDir === STANDARD_DOCS_DIR) {
+    return `standard structure - ${officialSiteUrl} renders this repository, and so does its own GitHub Pages deploy`;
+  }
+  return `custom structure - only the GitHub Pages deploy of this repository renders it; declare the folders in ${PROJECT_FILE_NAMES[0]} for ${officialSiteUrl} to find them`;
+}
 
-function structureLines({ settings, settingsPath, siteConfigured, officialSiteUrl }: InfoContext): string[] {
+function structureLines(context: InfoContext): string[] {
+  const { settings, settingsPath, siteConfigured } = context;
   const { docsDir, layoutsDir } = settings.structure;
-  const standard = docsDir === STANDARD_DOCS_DIR;
   return [
     `Settings file : ${settingsPath ?? NO_SETTINGS_FILE}`,
     `Docs folder   : ${docsDir}/  (config.json, ${LANGS_DIRNAME}/, docs/, icon.svg)${siteConfigured ? "" : "  - not generated yet, run `gitpagedocs`"}`,
     `Layouts folder: ${layoutsDir}/  (config.json, templates/) when the project ships its own layouts`,
-    standard
-      ? `Rendering     : standard structure - ${officialSiteUrl} renders this repository, and so does its own GitHub Pages deploy`
-      : `Rendering     : custom structure - only the GitHub Pages deploy of this repository renders it; ${officialSiteUrl} reads ${STANDARD_DOCS_DIR}/config.json only`,
+    `Rendering     : ${renderingLine(context)}`,
   ];
 }
 
@@ -53,6 +61,8 @@ export function buildInfoTopics(context: InfoContext): InfoTopic[] {
         `${docsDir}/docs/versions/<version>/config.json lists the routes and menus of one version.`,
         `${docsDir}/docs/versions/<version>/<language>/ holds the pages of that version in one language.`,
         "Folder names are free: set them with `gitpagedocs config` or with --output and --layouts-dir.",
+        `Folders with other names are declared to the site in one file at the root: ${PROJECT_FILE_NAMES.join(", ")}.`,
+        '  { "gitpagedocs": "docs", "gitpagelayouts": "layouts" }',
       ],
     },
     {

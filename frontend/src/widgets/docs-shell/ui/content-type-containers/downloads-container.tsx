@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionBar } from "@/shared/ui/action-bar";
 import type { CSSProperties, ReactNode } from "react";
 import { FiChevronLeft } from "@react-icons/all-files/fi/FiChevronLeft";
 import { FiChevronRight } from "@react-icons/all-files/fi/FiChevronRight";
@@ -122,7 +123,7 @@ export function DownloadsContainer(props: Readonly<DownloadsContainerProps>) {
       {(frameActions: ReactNode) => (
         <article className={shellStyles.card}>
           {/* The buttons of the frame get a row of their own, so they never cover the title. */}
-          {frameActions && <div className={styles.frameActions}>{frameActions}</div>}
+          {frameActions && <ActionBar>{frameActions}</ActionBar>}
           {metadata({ placement: "inside", position: "before" })}
           <div className={styles.downloads} data-testid="downloads-container">
             <ConfigIssues heading={labels.issues} issues={document?.issues ?? []} />

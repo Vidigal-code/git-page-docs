@@ -217,8 +217,17 @@ describe("gitpagedocs info", () => {
     expect(text).toContain("gitpagedocs config language <name>");
   });
 
-  it("says that a custom structure is rendered only by the project's own deploy", async () => {
+  it("declares a custom structure when it is set, so the official site renders it", async () => {
     await runConfig(context("config", "set", "structure.docsDir", "docs"));
+    expect(readJson("gitpagedocsconfig.json")).toEqual({ gitpagedocs: "docs" });
+    logged = [];
+    await runInfo(context("info", "project"));
+    expect(output()).toContain("declared in gitpagedocsconfig.json - ");
+    expect(output()).toContain("renders this repository");
+  });
+
+  it("says that an undeclared custom structure is rendered only by the project's own deploy", async () => {
+    writeFileSync(settingsFile(), JSON.stringify({ version: 1, structure: { docsDir: "docs" } }));
     writeSite("docs");
     logged = [];
     await runInfo(context("info", "project"));

@@ -17,7 +17,7 @@ A pnpm + turborepo monorepo where all business logic lives in one shared core (`
 
 ## Security: session-only AI credentials
 
-The `/ai` console and the chat drawer gate access behind a local password that derives (PBKDF2) an AES-256-GCM key; keys stay encrypted in the tab's `sessionStorage`, are decrypted only for each request and are erased when the tab or the browser closes (`@gitpagedocs/tools/security`). In the CLI the key is never written to disk: it comes from the provider's environment variable or a masked prompt, is sealed in memory for that run and destroyed when the command ends; keys stored by earlier versions are erased on the next run. Every provider receives the key in a request header, never in the URL.
+The `/ai` console and the chat drawer gate access behind a local password that derives (PBKDF2) an AES-256-GCM key; keys stay encrypted in the memory of the page and are decrypted only for each request. After `site.aiChatAutoLockSeconds` idle seconds (default 10; `0` disables), the conversation, the keys and the password are erased. With `site.aiChatEraseOnLock: false`, the encrypted vault stays in `sessionStorage` until the tab closes and only the password is asked again. With `site.aiChatServer`, the provider key stays on your server and never reaches the browser. In the CLI the key is never written to disk: it comes from the provider's environment variable or a masked prompt, is sealed in memory for that run and destroyed when the command ends; keys stored by earlier versions are erased on the next run. Every provider receives the key in a request header, never in the URL.
 
 ## Data flow
 

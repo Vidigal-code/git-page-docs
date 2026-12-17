@@ -43,8 +43,8 @@ export async function writeText(root, relativePath, data) {
  * folder can hold hand-edited templates and the viewer still reads it, so
  * relocating it is an explicit, confirmed migration rather than a side effect of
  * generating. Switching back to official layouts likewise leaves an existing
- * layouts home in place: `layoutsConfigPathOfficial` already decides which source
- * the viewer uses, so the files are inert rather than harmful.
+ * layouts home in place. The viewer shows the layouts of a project before the
+ * official ones, so the folder has to be removed to see the official ones.
  */
 async function writeLayoutArtifacts(options) {
   const { root, layoutsDir, useLocalLayoutConfig, layouts, artifacts, createThemeTemplate } = options;

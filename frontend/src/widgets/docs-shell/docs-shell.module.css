@@ -557,68 +557,6 @@
   max-width: 100%;
 }
 
-.fullscreenButtonInside,
-.standaloneLinkInside,
-.fullscreenButton,
-.documentActionButton {
-  --document-action-size: 36px;
-}
-
-.fullscreenButtonInside,
-.standaloneLinkInside {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  z-index: 5;
-  width: var(--document-action-size);
-  height: var(--document-action-size);
-  padding: 0;
-  border: 1px solid var(--card-border);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--card-background) 95%, transparent);
-  color: var(--text-secondary);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.2rem;
-  transition: border-color 0.2s, color 0.2s;
-}
-
-/* Sits beside the fullscreen button, or in its place when the container has none. */
-.standaloneLinkInside {
-  right: calc(16px + var(--document-action-size));
-  text-decoration: none;
-}
-
-.standaloneLinkInside[data-alone] {
-  right: 8px;
-}
-
-/* In a row of actions the container lays out itself. */
-.standaloneLinkInline {
-  --document-action-size: 36px;
-  flex: 0 0 auto;
-  width: var(--document-action-size);
-  height: var(--document-action-size);
-  border: 1px solid var(--card-border);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--card-background) 95%, transparent);
-  color: var(--text-secondary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.2rem;
-  text-decoration: none;
-  transition: border-color 0.2s, color 0.2s;
-}
-
-.standaloneLinkInline:hover,
-.standaloneLinkInline:focus-visible {
-  border-color: var(--primary);
-  color: var(--primary);
-}
-
 /*
  * One content on its own: the whole viewport, with nothing of the documentation
  * around it. A content shorter than the viewport stands in its middle; a taller
@@ -644,31 +582,6 @@
   color: var(--text-secondary);
 }
 
-.fullscreenButton,
-.documentActionButton {
-  width: var(--document-action-size);
-  height: var(--document-action-size);
-  padding: 0;
-  border: 1px solid var(--card-border);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--card-background) 95%, transparent);
-  color: var(--text-secondary);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.2rem;
-  transition: border-color 0.2s, color 0.2s;
-}
-
-.fullscreenButton:hover,
-.documentActionButton:hover,
-.standaloneLinkInside:hover,
-.fullscreenButtonInside:hover {
-  border-color: var(--secondary);
-  color: var(--secondary);
-}
-
 .contentContainerFullscreen {
   position: fixed;
   inset: 0;
@@ -676,7 +589,13 @@
   background: var(--background);
   display: flex;
   flex-direction: column;
-  padding: 48px 16px 16px;
+  /* Over the content: the close button, 44px tall and 12px from the top, and some room after it. */
+  padding: 64px 16px 16px;
+}
+
+/* The player keeps its action bar, with the close button, in the panel itself: no room to reserve for one over the corner. */
+section.contentContainerFullscreen {
+  padding-top: 12px;
 }
 
 /* Native <dialog> reset: the panel is opened with the `open` attribute (non-modal,
@@ -761,8 +680,12 @@ dialog.contentContainerFullscreen {
   overflow-x: auto;
 }
 
-.htmlWrapper,
 .videoWrapper {
+  width: 100%;
+  max-width: 100%;
+}
+
+.htmlWrapper {
   width: 100%;
   max-width: 100%;
   min-height: 320px;
@@ -793,11 +716,19 @@ dialog.contentContainerFullscreen {
   }
 }
 
-.htmlIframe,
-.videoIframe {
+.htmlIframe {
   width: 100%;
   height: 100%;
   min-height: 320px;
+  border: none;
+  border-radius: 8px;
+}
+
+/* The height follows the width, so that no screen leaves an empty space under the video. */
+.videoIframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
   border: none;
   border-radius: 8px;
 }
@@ -842,10 +773,17 @@ dialog.contentContainerFullscreen {
 }
 
 .videoNative {
+  display: block;
   width: 100%;
   max-width: 100%;
-  height: auto;
   border-radius: 8px;
+}
+
+video.videoNative {
+  height: auto;
+  max-height: 80vh;
+  /* The shape of the file once it is known. */
+  aspect-ratio: auto 16 / 9;
 }
 
 /* Audio-only: compact container, no video/thumbnail */
@@ -894,9 +832,8 @@ dialog.contentContainerFullscreen {
 
 .audioRouteControlButton {
   position: relative;
-  width: 36px;
-  min-width: 36px;
-  height: 36px;
+  width: var(--document-action-size);
+  height: var(--document-action-size);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -999,6 +936,21 @@ dialog.contentContainerFullscreen {
   padding: 6px 8px;
   white-space: normal;
   overflow-wrap: anywhere;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--card-background) 95%, transparent);
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.documentActionButton:hover {
+  border-color: var(--secondary);
+  color: var(--secondary);
 }
 
 .documentActionIcon {
@@ -1472,8 +1424,14 @@ dialog.versionLinksCard {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  flex: 1 1 0;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+/* The title wraps; the buttons beside it stay on one line. */
+.focusModeTitle + * {
+  flex-shrink: 0;
 }
 
 .focusModeTitle > span {
@@ -1552,14 +1510,19 @@ dialog.versionLinksCard {
 }
 
 .focusModeHeader {
+  --action-bar-space: 0;
   display: flex;
   flex-shrink: 0;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
   padding-top: 4px;
-  padding-right: 56px;
   margin-bottom: 8px;
+}
+
+/* Room for a close button that stands in the corner of the panel instead of in the row. */
+.focusModeHeader:has(> .focusModeCloseButton) {
+  padding-right: 56px;
 }
 
 .focusModeCloseButton {
@@ -1922,7 +1885,6 @@ dialog.versionLinksCard {
 
   .focusModeHeader {
     justify-content: flex-start;
-    padding-right: 52px;
   }
 
   .audioPlayerPopoverFooter {
@@ -2025,47 +1987,6 @@ dialog.versionLinksCard {
   cursor: default;
 }
 
-/* Markdown page actions (copy / download .md) beside the fullscreen button:
-   same size and look, placed to its left. */
-.mdSourceActions {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  z-index: 5;
-  display: inline-flex;
-  gap: 6px;
-}
-
-.mdSourceActionsBesideFullscreen {
-  right: 50px;
-}
-
-.mdSourceActionsInline {
-  position: static;
-}
-
-.markdownActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-  margin-bottom: 12px;
-  min-width: 0;
-}
-
-.markdownActions > .fullscreenButtonInside,
-.markdownActions > .standaloneLinkInside {
-  position: static;
-  flex-shrink: 0;
-}
-
-.mdSourceActionDone,
-.mdSourceActionDone:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-}
-
 .visuallyHidden {
   position: absolute;
   width: 1px;
@@ -2088,20 +2009,6 @@ dialog.versionLinksCard {
 
 .markdown [data-markdown-marker]:target {
   outline-width: 2px;
-}
-
-/*
- * The actions a container shows over its corner get a strip of their own above
- * the content, on every screen and for every kind of content, so they never
- * cover a title or a text however long it is.
- */
-.contentContainerWithButton:has(> :is(.fullscreenButtonInside, .standaloneLinkInside)) {
-  --container-actions-gap: 8px;
-  padding-top: calc(var(--document-action-size, 36px) + var(--container-actions-gap));
-}
-
-.contentContainerWithButton > :is(.fullscreenButtonInside, .standaloneLinkInside) {
-  top: 0;
 }
 
 /* The playlist is short: on a narrow screen it stays in the middle, and at the top only when it is taller than the screen. */

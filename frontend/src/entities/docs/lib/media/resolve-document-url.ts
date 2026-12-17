@@ -1,9 +1,12 @@
+import { STANDARD_PROJECT_FOLDERS, resolveProjectPath, type ProjectFolders } from "@gitpagedocs/tools/config-format";
 import { toFullPath } from "@/shared/lib/base-path";
 
 export interface DocumentUrlContext {
   source: "local" | "remote";
   owner?: string;
   repo?: string;
+  /** Folders of a remote repository; the standard ones when omitted. */
+  folders?: ProjectFolders;
 }
 
 const LOCAL_URL_BASE = "https://gitpagedocs.local/";
@@ -16,7 +19,8 @@ function resolveSafePath(path: string, context: DocumentUrlContext): string {
   if (/^https?:\/\//i.test(path)) return url.href;
   if (context.source === "remote") {
     if (!context.owner || !context.repo) return "";
-    return new URL(path.replace(/^\//, ""), `https://raw.githubusercontent.com/${encodeURIComponent(context.owner)}/${encodeURIComponent(context.repo)}/HEAD/`).href;
+    const repositoryPath = resolveProjectPath(path, context.folders ?? STANDARD_PROJECT_FOLDERS);
+    return new URL(repositoryPath.replace(/^\//, ""), `https://raw.githubusercontent.com/${encodeURIComponent(context.owner)}/${encodeURIComponent(context.repo)}/HEAD/`).href;
   }
   return toFullPath(`${url.pathname}${url.search}${url.hash}`);
 }

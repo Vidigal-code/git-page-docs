@@ -42,6 +42,8 @@ vi.mock("@gitpagedocs/tools/ai", async (importOriginal) => {
   return { ...actual, createDefaultFactory: () => ({ create }) };
 });
 
+const KEEP = { eraseOnLock: false, autoLockSeconds: 10 };
+
 const MISSING_KEY = "No saved key for openai. Add one above.";
 
 beforeEach(() => {
@@ -54,7 +56,7 @@ beforeEach(() => {
 });
 
 async function unlockedConsole(password = "pw") {
-  const hook = renderHook(() => useAiConsole());
+  const hook = renderHook(() => useAiConsole(KEEP));
   await act(async () => {
     await hook.result.current.unlock(password);
   });
@@ -65,7 +67,7 @@ afterEach(cleanup);
 
 describe("useAiConsole", () => {
   it("reports the vault status and the provider catalog after mount", async () => {
-    const { result } = renderHook(() => useAiConsole());
+    const { result } = renderHook(() => useAiConsole(KEEP));
     await waitFor(() => expect(result.current.initialized).toBe(false));
     expect(result.current.unlocked).toBe(false);
     expect(result.current.providerId).toBe("openai");
@@ -77,7 +79,7 @@ describe("useAiConsole", () => {
   });
 
   it("creates the vault password on the first unlock", async () => {
-    const { result } = renderHook(() => useAiConsole());
+    const { result } = renderHook(() => useAiConsole(KEEP));
     let ok = false;
     await act(async () => {
       ok = await result.current.unlock("first-pw");
@@ -91,7 +93,7 @@ describe("useAiConsole", () => {
   it("verifies the password on later runs", async () => {
     vault.initialized = true;
     vault.password = "right";
-    const { result } = renderHook(() => useAiConsole());
+    const { result } = renderHook(() => useAiConsole(KEEP));
 
     let ok = true;
     await act(async () => {
@@ -110,7 +112,7 @@ describe("useAiConsole", () => {
   });
 
   it("switches the model with the provider and lets the user override it", () => {
-    const { result } = renderHook(() => useAiConsole());
+    const { result } = renderHook(() => useAiConsole(KEEP));
     act(() => result.current.selectProvider("gemini"));
     expect(result.current.providerId).toBe("gemini");
     expect(result.current.model).toBe(PROVIDER_CATALOG.gemini.defaultModel);
@@ -119,7 +121,7 @@ describe("useAiConsole", () => {
   });
 
   it("ignores saveApiKey while locked and stores the trimmed key once unlocked", async () => {
-    const locked = renderHook(() => useAiConsole());
+    const locked = renderHook(() => useAiConsole(KEEP));
     await act(async () => {
       await locked.result.current.saveApiKey("  sk-locked ");
     });
@@ -152,7 +154,7 @@ describe("useAiConsole", () => {
     });
     expect(create).toHaveBeenCalledWith("openai");
     expect(provider.generate).toHaveBeenCalledWith(
-      { messages: [{ role: "user", content: "Reply with the single word: OK" }], maxTokens: 5 },
+      { messages: [{ role: "user", content: "Reply with the single word: OK" }], maxTokens: 5, signal: expect.any(AbortSignal) },
       { providerId: "openai", model: PROVIDER_CATALOG.openai.defaultModel, apiKey: "sk-1", baseUrl: undefined },
     );
     expect(result.current.messages).toEqual([{ role: "assistant", content: "Connection OK — OK" }]);
@@ -217,7 +219,7 @@ describe("useAiConsole", () => {
       await result.current.send("hi");
     });
     expect(provider.stream).toHaveBeenCalledWith(
-      { messages: [{ role: "user", content: "hi" }] },
+      { messages: [{ role: "user", content: "hi" }], signal: expect.any(AbortSignal) },
       { providerId: "openai", model: PROVIDER_CATALOG.openai.defaultModel, apiKey: "sk-1", baseUrl: undefined },
     );
     expect(result.current.messages).toEqual([
@@ -268,5 +270,40 @@ describe("useAiConsole", () => {
     expect(result.current.initialized).toBe(false);
     expect(result.current.error).toBeNull();
     expect(result.current.savedProviders).toEqual([]);
+  });
+
+  it("erases the key, the password and the conversation after the idle time", async () => {
+    vi.useFakeTimers();
+    try {
+      const { result } = renderHook(() => useAiConsole({ eraseOnLock: true, autoLockSeconds: 10 }));
+      await act(async () => void (await result.current.unlock("pw")));
+      await act(() => vi.advanceTimersByTimeAsync(30_000));
+      expect(result.current.unlocked).toBe(true);
+
+      await act(() => result.current.saveApiKey("sk-secret"));
+      await act(() => vi.advanceTimersByTimeAsync(6_000));
+      expect(result.current.eraseCountdown.warningOpen).toBe(true);
+      await act(() => vi.advanceTimersByTimeAsync(5_000));
+      expect(result.current.unlocked).toBe(false);
+      expect(result.current.initialized).toBe(false);
+      expect(vault.keys.size).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("erases a key that was typed but never saved, and goes back to the first provider", async () => {
+    vi.useFakeTimers();
+    try {
+      const { result } = renderHook(() => useAiConsole({ eraseOnLock: true, autoLockSeconds: 10 }));
+      await act(async () => void (await result.current.unlock("pw")));
+      act(() => result.current.selectProvider("gemini"));
+      act(() => result.current.noteTyping());
+      await act(() => vi.advanceTimersByTimeAsync(11_000));
+      expect(result.current.unlocked).toBe(false);
+      expect(result.current.providerId).toBe("openai");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

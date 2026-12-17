@@ -3,6 +3,36 @@
 All notable changes to Git Page Docs are documented here. Versions follow semver and count from the
 0.0.1 baseline below.
 
+## Unreleased
+
+- Official site: a repository can keep its documentation in folders with any name. `gitpagedocsconfig.json`, `.xml`, `.js` or `.ts` at its root points to them (`{ "gitpagedocs": "docs", "gitpagelayouts": "layouts" }`); script files are read as data. Without the file, `gitpagedocs/` and `gitpagelayouts/` are read as before.
+- Official site: the page of a repository that is not installed says what the site looks for, and why a `gitpagedocsconfig` file could not be used.
+- Viewer: the layouts of a project, in `gitpagelayouts/` or in the folder named in `gitpagedocsconfig`, are shown before the official ones, also when `layoutsConfigPathOfficial` is `true`. Remove the folder to see the official ones.
+- Viewer: when a file of the project's layouts is missing or broken, none of them is rendered: the official layouts are shown and a message names the file.
+- Viewer: `GITPAGEDOCS_LAYOUTS_SOURCE` is gone; the development server always shows the layouts of the checkout.
+- Official site: the docs folder and the layouts folder are independent, so either can be renamed, and the docs folder can be inside `gitpagedocs/`, such as `gitpagedocs/docs`.
+- CLI: the Pages workflow of a project with a renamed docs folder stops when that folder is missing, instead of publishing the documentation of the viewer.
+- CLI: other folder names are declared in `gitpagedocsconfig.json`, and every command follows the folders that file names. `doctor` checks the docs folder in use.
+- CLI: `deploy` commits the docs folder of the project instead of always `gitpagedocs/`, together with the file that declares it and the layouts folder it may name.
+- Containers: the buttons over a content (copy, download, open on its own, fullscreen) are squares of one size in every container: 44px on small and touch screens, 36px elsewhere. They take a row of their own above the content, so they never cover it, and wrap where they do not fit.
+- Containers: the icon buttons of the audio and PDF containers have that size too. On a phone the actions of the code and Mermaid containers are icons side by side instead of a column; the debugger and the scenario player keep theirs.
+- Focus mode: copy, download and close stand on one line, with one size, and a long title wraps beside them.
+- Fullscreen: the close button no longer covers the corner of the content.
+- Markdown documents: the previous, next and back to top buttons grow with the actions over the document on small and touch screens.
+- Markdown container: the link that opens a page on its own is shown also when fullscreen is turned off.
+- AI chat: `site.aiChatEraseOnLock` (default `true`) erases the conversation, the attachments, the key, the password and the chosen provider after the idle time, in the drawer and in the `/ai` console. The key then lives only in the memory of the page. With `false`, the chat only locks, as before.
+- AI chat: `site.aiChatAutoLockSeconds` is now 10 by default instead of 30. A limit under twenty seconds is half quiet, half countdown.
+- AI chat: `site.aiChatServer` sends the questions to a server of your own, so that no provider key reaches the browser. The reader is recognized by an `HttpOnly` cookie, or by a JWT from `tokenEndpoint` or `tokenStorageKey`. Only the configuration of the site itself is used, never the one of a visited repository, which cannot turn the erasing off either. The documentation explains how to write the server.
+- AI chat: the guide tells the risks of each mode, in Portuguese, English and Spanish, and what a site cannot erase.
+- AI chat: answers are cleaned before they are shown, so that scripts, forms, frames and images in them do not run or load.
+- PDF container: on narrow and touch screens the site draws the pages itself, at the width of the container and with a text for screen readers. The reader of the browser did not fit there, and many phones do not have one. Wider screens keep it, with its search, zoom and printing.
+- PDF container: its buttons stay on the same side as the ones of every other container.
+- Video container: the height follows the width, so that a small screen has no empty space under the video.
+- Mermaid container: the question mark of a node opens a dialog in the middle of the window, over a darker page, on any screen. It was a panel at the side.
+- Security: the inline HTML pages of a visited repository run isolated from the site that shows them, so they cannot read its storage, a key being typed or the session of the reader. Pages of the site itself keep working as before; a visited page that uses `localStorage` no longer can.
+- AI chat: a reply that stops arriving for two minutes ends with an error instead of waiting forever.
+- Official site: "Try again", and searching the same repository again, look at the repository again instead of loading forever.
+
 ## 0.0.58 - 2026-12-14 - Cover links that open in place, in the tab or in a new tab
 
 - Cover container: `open` says how a call to action, a link of the navigation, a link of a section and a card open. `direct` shows the page in place, without loading the site again, as the previous and next buttons of the documentation do; `sameTab` loads the address in the tab; `newTab` opens a new tab.

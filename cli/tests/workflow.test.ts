@@ -49,6 +49,13 @@ describe("project folders", () => {
     expect(content).not.toContain('cp -R "gitpagedocs"');
   });
 
+  it("stops the publication without a renamed docs folder, and warns without a renamed layouts folder", async () => {
+    const content = await renderWithStructure({ docsDir: "site/docs", layoutsDir: "themes" });
+    expect(content).toMatch(/else\n +echo "::error::The documentation folder site\/docs was not found\..*"\n +exit 1\n +fi/);
+    expect(content).toMatch(/else\n +echo "::warning::The layouts folder themes was not found\..*"\n +fi/);
+    expect((await renderWorkflow()).content).not.toContain("was not found");
+  });
+
   it.each(["../outside", "docs; rm -rf /", "$(whoami)", "a/./b", "", "docs dir"])("falls back to the standard folder for %j", async (docsDir) => {
     const content = await renderWithStructure({ docsDir, layoutsDir: docsDir });
     expect(content).toContain('cp -R "gitpagedocs" .gitpagedocs-runtime/gitpagedocs');

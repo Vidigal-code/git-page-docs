@@ -7,6 +7,7 @@ import type { FocusModeOptions } from "@/entities/docs";
 import type { FocusNavigationTarget } from "../model/focus-navigation";
 import { FocusNavigationGroup } from "./focus-navigation-group";
 import { MdSourceActions, type MdSourceActionLabels } from "./content-type-containers/md-source-actions";
+import { ActionBar, ActionButton } from "@/shared/ui/action-bar";
 import styles from "../docs-shell.module.css";
 
 export interface FocusDocumentView {
@@ -106,12 +107,12 @@ export function DocsShellFocusOverlay({
             <strong>{focusDocument.title}</strong>
             {focusDocument.description && <p>{focusDocument.description}</p>}
           </div>
-          {focusDocument.source !== undefined && <MdSourceActions key={focusDocument.id}
-            source={focusDocument.source} fileName={focusDocument.fileName} labels={sourceActionLabels}
-            placement="inline" copyEnabled={options?.copyEnabled} downloadEnabled={options?.downloadEnabled} />}
-          <button type="button" className={`${styles.button} ${styles.focusModeCloseButton}`} onClick={onClose} aria-label={menuCloseLabel} title={menuCloseLabel}>
-            <FiX aria-hidden />
-          </button>
+          <ActionBar>
+            {focusDocument.source !== undefined && <MdSourceActions key={focusDocument.id}
+              source={focusDocument.source} fileName={focusDocument.fileName} labels={sourceActionLabels}
+              copyEnabled={options?.copyEnabled} downloadEnabled={options?.downloadEnabled} />}
+            <ActionButton label={menuCloseLabel} onClick={onClose}><FiX aria-hidden /></ActionButton>
+          </ActionBar>
         </div>
         <div ref={bodyRef} className={styles.focusModeBody}>
           {accessibilityControls}
