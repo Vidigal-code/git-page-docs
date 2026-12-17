@@ -253,7 +253,7 @@ Per-route options for `routesMd`, `routesHtml`, `routesVideo`, and `routesAudio`
 | `audioPopoverSourceCustomLabel` | Optional localized source label |
 | `mediaExclusivePlayback` | true; only one audible source among narration, radio, audio and video |
 | `aiChatEnabled / aiChatAutoLockSeconds` | true / 10; show the chat and lock after inactivity (0 disables the timer) |
-| `aiChatEraseOnLock` | true; locking erases the conversation, the key and the password |
+| `aiChatEraseOnLock` | true; the idle time erases the conversations, the keys and the password; the padlock only locks |
 | `aiChatServer` | Server of the site that answers the chat: url, model, tokenEndpoint, tokenStorageKey and loginUrl |
 | `docsAccess` | enabled and publicKey configure the documentation gate; public files remain public |
 | `routeGuideBrandPositionDefault / routeGuideBrandContainerTopDefault` | center / false; heading-outline layout, distinct from breadcrumbs |

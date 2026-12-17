@@ -1,0 +1,276 @@
+/* Tabs of the open conversations, under the header of the chat. */
+.tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--card-border);
+    background: color-mix(in srgb, var(--background) 50%, var(--card-background));
+}
+
+.tabList {
+    display: flex;
+    gap: 4px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: thin;
+}
+
+.tab {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    max-width: min(180px, 55vw);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: var(--text-secondary);
+}
+
+.tab[data-active="true"] {
+    border-color: var(--card-border);
+    background: var(--card-background);
+    color: var(--text);
+}
+
+.tabTitle,
+.tabClose,
+.tabAdd {
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.tabTitle {
+    min-width: 0;
+    padding: 6px 2px 6px 10px;
+    overflow: hidden;
+    font-size: 0.85rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tabClose,
+.tabAdd {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+}
+
+.tabAdd {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+}
+
+.tabClose:hover,
+.tabAdd:hover {
+    background: color-mix(in srgb, var(--text) 10%, transparent);
+    color: var(--text);
+}
+
+.tabTitle:focus-visible,
+.tabClose:focus-visible,
+.tabAdd:focus-visible,
+.historyOpen:focus-visible,
+.historyStart:focus-visible,
+.historySearch:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+}
+
+/* History: a dialog in the middle of the window whose list is what scrolls. */
+.history {
+    --history-gutter: 24px;
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    width: min(40rem, calc(100% - var(--history-gutter) * 2 - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+    max-width: none;
+    height: fit-content;
+    max-height: calc(100dvh - var(--history-gutter) * 2 - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--card-border);
+    /* A surface, not a control: the radius of the theme, up to a limit. */
+    border-radius: min(var(--card-radius, 12px), 16px);
+    background: var(--card-background, var(--background));
+    color: var(--text);
+    box-shadow: var(--card-shadow, 0 18px 60px rgb(0 0 0 / 35%));
+}
+
+.history[open] {
+    display: flex;
+}
+
+.history::backdrop {
+    background: rgb(0 0 0 / 40%);
+    backdrop-filter: blur(3px);
+}
+
+/* Fills the dialog, so that only the backdrop is a press on the dialog itself. */
+.historySurface {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+.historyHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--card-border);
+}
+
+.historyTitle {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.historyTools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex-shrink: 0;
+    padding: 12px 16px;
+}
+
+.historySearch,
+.historyStart {
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.historySearch {
+    flex: 1 1 200px;
+    min-width: 0;
+    border: 1px solid var(--card-border);
+    background: color-mix(in srgb, var(--background) 80%, var(--card-background));
+    color: var(--text);
+}
+
+.historyStart {
+    display: inline-flex;
+    flex: 0 1 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.historyList {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0 16px 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.historyEmpty {
+    margin: 24px 0;
+    color: var(--text-secondary);
+    text-align: center;
+}
+
+.historyDay {
+    margin: 12px 0 8px;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.historyEntries {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.historyEntry {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.historyOpen {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.historyOpen:hover {
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.historyOpen[aria-current] {
+    border-color: var(--primary);
+}
+
+.historyEntryTitle,
+.historyEntryDetails {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.historyEntryDetails {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+}
+
+@media (max-width: 480px) {
+    .history {
+        --history-gutter: 12px;
+    }
+
+    .tabs {
+        padding: 4px 8px;
+    }
+
+    .historyHeader,
+    .historyTools {
+        padding: 10px 12px;
+    }
+
+    .historyList {
+        padding: 0 12px 12px;
+    }
+
+    .historyStart {
+        flex: 1 1 100%;
+    }
+}

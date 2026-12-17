@@ -863,8 +863,8 @@ the key on a server of yours. These `site` keys in `gitpagedocs/config.json` con
 | Key | Default | Description |
 | --- | --- | --- |
 | `aiChatEnabled` | `true` (anything but `false`) | Shows the AI chat button in the sidebar and mounts the drawer |
-| `aiChatAutoLockSeconds` | `10` | Idle seconds before the drawer locks itself (`60`, `100`, …; `0` disables; a non-numeric or negative value falls back to `10`) |
-| `aiChatEraseOnLock` | `true` (anything but `false`) | Locking erases the conversation, the attachments, the key, the password and the chosen provider. The vault then lives only in the memory of the page, so a reload erases it too |
+| `aiChatAutoLockSeconds` | `10` | Idle seconds before the chat is erased, or locked with `aiChatEraseOnLock: false` (`60`, `100`, …; `0` disables; a non-numeric or negative value falls back to `10`) |
+| `aiChatEraseOnLock` | `true` (anything but `false`) | The idle time erases every conversation, the attachments, the keys, the password and the chosen provider. The vault then lives only in the memory of the page, so a reload erases it too. The padlock only locks |
 | `aiChatServer` | not set | Server of yours that answers the chat, so that no provider key reaches the browser — see [A server of your own with JWT](#a-server-of-your-own-with-jwt) |
 
 Behavior:
@@ -872,12 +872,23 @@ Behavior:
 - Any pointer, key, wheel or touch event inside the drawer counts as activity. Ten seconds before
   the limit, or halfway through a limit under twenty seconds, a **centered modal** shows a countdown
   in the selected language. One button keeps the session; the other, or the countdown reaching zero,
-  **locks the drawer**.
-- Locking erases everything the chat keeps and says so. The time runs with the drawer closed too, only
+  ends it.
+- The end of the idle time erases everything the chat keeps and says so. The time runs with the drawer closed too, only
   while there is a key or a conversation to erase, and stops while a reply is streaming. The `/ai`
   console follows the same rule.
-- With `aiChatEraseOnLock: false`, locking only drops the in-memory password: the keys stay encrypted
-  in the tab's `sessionStorage` until it closes, and the password gate is shown again. The `/ai` console does not lock then.
+- The **padlock** locks without erasing, whatever `aiChatEraseOnLock` says: the keys and the conversations
+  are encrypted with the password, which the page forgets, and come back when it is typed. A locked chat
+  is not erased by the idle time. **Reset password**, under the button of the password, erases everything
+  for who forgot it.
+- **Several conversations**: each one has a tab and a draft of its own, and goes on receiving its answer
+  while another is read. The **history** lists them by day with a search, and opens or deletes each one.
+  It lasts for the session: in the memory of the page, or encrypted in the tab with
+  `aiChatEraseOnLock: false`.
+- **An AI per conversation**: the settings apply the provider and the model to every conversation or only
+  to the current one. The composer shows which AI answers.
+- With `aiChatEraseOnLock: false`, the idle time only drops the in-memory password: the keys and the
+  conversations stay encrypted in the tab's `sessionStorage` until it closes, and the password gate is
+  shown again. The `/ai` console does not lock then.
 - No site can erase the Network tab of the developer tools, the browser history or what the provider
   already received.
 - Answers are cleaned before they are shown: scripts, forms, frames and images are removed.
@@ -885,7 +896,7 @@ Behavior:
   the active theme (light or dark) and is responsive down to phone widths. Its strings come from
   `langmenu`: `aiChatAutoLockTitle`, `aiChatAutoLockDesc` (with `{seconds}`),
   `aiChatAutoLockConfirmBtn`, `aiChatAutoLockCancelBtn`, and the `aiChatAutoErase*` ones when
-  locking erases.
+  the idle time erases.
 - The provider/model picker is generated from the shared catalog (`gitpagedocs models <id>`). A
   stored model missing from that catalog is replaced by the provider default; the catalog does not verify live provider availability. Every
   option reads `Provider · Model` (`OpenAI · GPT-4o mini`, `Anthropic Claude · Sonnet 4.6`,

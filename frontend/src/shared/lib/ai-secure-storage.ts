@@ -28,6 +28,8 @@ function resolveSessionStorage(injected?: WebStorageLike): WebStorageLike | null
 
 export class AiSecureStorage {
     private readonly vault: EncryptedCredentialVault | null;
+    /** Each operation reads the whole vault and writes it back, so they run one after the other. */
+    private lastOperation: Promise<unknown> = Promise.resolve();
 
     constructor(storage?: WebStorageLike) {
         const backing = resolveSessionStorage(storage);
@@ -36,42 +38,48 @@ export class AiSecureStorage {
             : null;
     }
 
+    private inOrder<T>(withoutVault: T, operation: (vault: EncryptedCredentialVault) => Promise<T>): Promise<T> {
+        const { vault } = this;
+        if (!vault) return Promise.resolve(withoutVault);
+        const run = () => operation(vault);
+        const result = this.lastOperation.then(run, run);
+        this.lastOperation = result;
+        return result;
+    }
+
     /** True when a vault exists in this session (a password has been set). */
-    async isInitialized(): Promise<boolean> {
-        return this.vault ? this.vault.isInitialized() : false;
+    isInitialized(): Promise<boolean> {
+        return this.inOrder(false, (vault) => vault.isInitialized());
     }
 
-    async setPassword(password: string): Promise<void> {
-        if (this.vault && !(await this.vault.isInitialized())) {
-            await this.vault.initialize(password);
-        }
+    setPassword(password: string): Promise<void> {
+        return this.inOrder(undefined, async (vault) => {
+            if (!(await vault.isInitialized())) await vault.initialize(password);
+        });
     }
 
-    async unlock(password: string): Promise<boolean> {
-        return this.vault ? this.vault.unlock(password) : false;
+    unlock(password: string): Promise<boolean> {
+        return this.inOrder(false, (vault) => vault.unlock(password));
     }
 
-    async saveKey(password: string, provider: string, key: string): Promise<void> {
-        if (this.vault) await this.vault.setCredential(password, provider, key);
+    saveKey(password: string, provider: string, key: string): Promise<void> {
+        return this.inOrder(undefined, (vault) => vault.setCredential(password, provider, key));
     }
 
-    async getKey(password: string, provider: string): Promise<string | undefined> {
-        return this.vault ? this.vault.getCredential(password, provider) : undefined;
+    getKey(password: string, provider: string): Promise<string | undefined> {
+        return this.inOrder<string | undefined>(undefined, (vault) => vault.getCredential(password, provider));
     }
 
-    /** Remove a single provider's key from the vault (used by "Clear Data"). */
-    async removeKey(password: string, provider: string): Promise<void> {
-        if (this.vault) await this.vault.removeCredential(password, provider);
+    /** Names of what is saved, which are not encrypted. */
+    listSaved(): Promise<readonly string[]> {
+        return this.inOrder<readonly string[]>([], (vault) => vault.listProviders());
     }
 
     /**
      * Forgot-password reset: wipe the whole vault (all keys + the password
      * verifier) so the user can set a brand-new password. No password needed.
      */
-    async reset(): Promise<void> {
-        if (this.vault) await this.vault.reset();
+    reset(): Promise<void> {
+        return this.inOrder(undefined, (vault) => vault.reset());
     }
-
 }
-
-export const aiSecureStorage = new AiSecureStorage();

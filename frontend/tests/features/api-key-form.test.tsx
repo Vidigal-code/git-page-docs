@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { ApiKeyForm } from "@/features/ask-ai/ui/api-key-form";
+import { ApiKeyForm, type AiChoice } from "@/features/ask-ai/ui/api-key-form";
+
+const DEFAULT_CHOICE: AiChoice = { providerAndModel: "openai:gpt-4o-mini", scope: "all" };
 
 /** jsdom has no matchMedia; the dropdown asks it for hover support and screen size. */
 function stubMatchMedia(): void {
@@ -34,7 +36,7 @@ afterEach(() => {
 
 describe("ApiKeyForm provider picker", () => {
   it("renders the themed dropdown with the default option and switches to the Ollama URL field", () => {
-    render(<ApiKeyForm onSave={vi.fn()} labels={{ aiChatProviderLabel: "Provedor:" }} />);
+    render(<ApiKeyForm initialChoice={DEFAULT_CHOICE} onSave={vi.fn()} labels={{ aiChatProviderLabel: "Provedor:" }} />);
     const picker = screen.getByTestId("drawer-provider-select");
     // The native <select> popup ignores the theme; the shared dropdown replaces it.
     expect(picker.querySelector("select")).toBeNull();
@@ -51,10 +53,10 @@ describe("ApiKeyForm provider picker", () => {
 
   it("reports the chosen provider:model on save", () => {
     const onSave = vi.fn();
-    render(<ApiKeyForm onSave={onSave} />);
+    render(<ApiKeyForm initialChoice={DEFAULT_CHOICE} onSave={onSave} />);
     fireEvent.change(screen.getByTestId("drawer-apikey-input"), { target: { value: "sk-1" } });
     fireEvent.click(screen.getByTestId("drawer-save-key"));
-    expect(onSave).toHaveBeenCalledWith("openai:gpt-4o-mini", "sk-1");
+    expect(onSave).toHaveBeenCalledWith(DEFAULT_CHOICE, "sk-1");
   });
 
   it("closes the mobile provider dialog with its configured Portuguese action and restores focus", () => {
@@ -62,7 +64,7 @@ describe("ApiKeyForm provider picker", () => {
       matches: query.includes("max-width"), media: query, addEventListener: vi.fn(), removeEventListener: vi.fn(),
     }));
     const onSave = vi.fn();
-    render(<ApiKeyForm onSave={onSave} labels={{
+    render(<ApiKeyForm initialChoice={DEFAULT_CHOICE} onSave={onSave} labels={{
       aiChatProviderLabel: "Provedor:", aiChatCloseBtnAriaLabel: "Fechar configuração",
     }} />);
     const trigger = screen.getByRole("button", { name: "Provedor" });

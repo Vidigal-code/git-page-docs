@@ -4,36 +4,54 @@
  */
 import React, { useState, useEffect, useMemo, useRef, useCallback, useId } from 'react';
 import Image from 'next/image';
+import { FiClock } from '@react-icons/all-files/fi/FiClock';
+import { FiMessageCircle } from '@react-icons/all-files/fi/FiMessageCircle';
 import { BsRobot, FiAlertCircle } from '@/shared/ui/fallback-icons';
 import { ReactIconByTag } from "@/shared/ui/react-icon-by-tag";
-import { ApiKeyForm } from '../../../features/ask-ai/ui/api-key-form';
+import { ApiKeyForm, type AiChoice } from '../../../features/ask-ai/ui/api-key-form';
 import { aiStorage } from '../../../shared/lib/ai-storage';
-import { AiSecureStorage, aiSecureStorage } from '../../../shared/lib/ai-secure-storage';
-import { createMemoryStorage } from '../../../shared/lib/memory-storage';
 import { renderChatMarkdown } from '../../../shared/lib/render-chat-markdown';
+import { describeProviderAndModel, OLLAMA_DEFAULT_BASE_URL } from '../../../shared/config/ai-config';
 import type { AiChatSettings } from '@/entities/docs';
+import { hasDraft, type ChatMessage, type Conversation } from '../../../features/ask-ai/model/conversations';
+import { readAttachment } from '../../../features/ask-ai/model/read-attachment';
 import { useAiChat } from '../../../features/ask-ai/model/use-ai-chat';
-import { useInactivityLock } from '../../../shared/lib/inactivity-lock';
+import { useConversations } from '../../../features/ask-ai/model/use-conversations';
 import type { MultimodalAttachment } from '../../../features/ask-ai/api/providers/llm-types';
 import { ConfirmPopup } from '../../../shared/ui/confirm-popup/confirm-popup';
+import { DrawerFrame } from './drawer-frame';
 import { InactivityLockDialog } from './inactivity-lock-dialog';
 import { AiChatInfoPanel } from './ai-chat-info-panel';
+import { useChatVault, type VaultState } from '../model/use-chat-vault';
+import { useDrawerWidth } from '../model/use-drawer-width';
+import { useIdleProtection } from '../model/use-idle-protection';
+import { resolveConversationCopy } from './ai-chat-conversation-copy';
+import { ChatHistoryDialog } from './chat-history-dialog';
+import { ChatTabs } from './chat-tabs';
 import { ServerNotice, type ServerAccess } from './server-gate';
 import { useServerAccess } from './use-server-access';
 import styles from './ai-chat.module.css';
 
-/** Width change (px) per arrow key on the resize handle; the handle sits on the left edge. */
-const RESIZE_KEY_DELTAS: Record<string, number> = { ArrowLeft: 24, ArrowRight: -24 };
 const DEFAULT_PROVIDER_AND_MODEL = 'openai:gpt-4o-mini';
+/** Runs on the computer of the reader: what is saved for it is an address, and only when it is not the usual one. */
+const KEYLESS_PROVIDER = 'ollama';
 
-type VaultState = 'loading' | 'create' | 'locked' | 'unlocked';
-type ChatMessage = ReturnType<typeof useAiChat>['messages'][number];
+/** "openai:gpt-4o" -> "openai" */
+function providerOf(providerAndModel: string): string {
+    return providerAndModel.split(':')[0];
+}
+
+
+/** How long the conversations stay still before they are written to the encrypted vault of the tab. */
+const SAVE_DELAY_MS = 800;
 
 interface AiChatDrawerProps {
     isOpen: boolean;
     onClose: () => void;
     icons: any;
     labels: any;
+    /** Language of the dates in the history. */
+    language: string;
     systemContext?: string;
     settings: AiChatSettings;
 }
@@ -88,7 +106,7 @@ function resolveServerErrorLabels(labels: any) {
 function resolveResetPopupLabels(labels: any) {
     return {
         title: labels.aiChatResetPopupTitle || 'Reset password?',
-        description: labels.aiChatResetPopupDesc || 'This erases all saved API keys and the local password. You will then create a new password. This cannot be undone.',
+        description: labels.aiChatResetPopupDesc || 'This erases the saved API keys, every conversation and the local password. You will then create a new password. This cannot be undone.',
         confirmText: labels.aiChatResetConfirmBtn || 'Reset and erase',
         cancelText: labels.aiChatResetCancelBtn || 'Cancel',
     };
@@ -99,6 +117,7 @@ interface VaultGateProps {
     labels: any;
     passwordInput: string;
     gateError: string;
+    isUnlocking: boolean;
     onPasswordChange: (value: string) => void;
     onUnlock: () => void;
     onRequestReset: () => void;
@@ -110,6 +129,7 @@ function VaultGateForm({
     labels,
     passwordInput,
     gateError,
+    isUnlocking,
     onPasswordChange,
     onUnlock,
     onRequestReset,
@@ -146,20 +166,19 @@ function VaultGateForm({
                 <button
                     type="submit"
                     data-testid="drawer-unlock-button"
+                    aria-busy={isUnlocking}
                     className={styles.btnPrimary}
                 >
                     {unlockLabel}
                 </button>
-                {vaultState === 'locked' && (
-                    <button
-                        type="button"
-                        data-testid="drawer-reset-password"
-                        onClick={onRequestReset}
-                        className={styles.linkButton}
-                    >
-                        {labels.aiChatResetBtn || 'Forgot password? Reset (erases saved keys)'}
-                    </button>
-                )}
+                <button
+                    type="button"
+                    data-testid="drawer-reset-password"
+                    onClick={onRequestReset}
+                    className={styles.btnSecondary}
+                >
+                    {labels.aiChatResetBtn || 'Reset password'}
+                </button>
             </div>
         </form>
     );
@@ -185,7 +204,7 @@ function MessageContent({ content }: Readonly<{ content: string }>) {
 }
 
 interface ChatMessagesProps {
-    messages: ChatMessage[];
+    messages: readonly ChatMessage[];
     isLoading: boolean;
     labels: any;
     icons: any;
@@ -196,7 +215,7 @@ interface ChatMessagesProps {
 function ChatMessages({ messages, isLoading, labels, icons, endRef }: Readonly<ChatMessagesProps>) {
     const awaitingReply = isLoading && messages.at(-1)?.role === 'user';
     return (
-        <>
+        <div className={styles.transcript} data-testid="ai-chat-messages">
             {messages.length === 0 && (
                 <div className={styles.messageRow}>
                     <div className={styles.avatarAi}>
@@ -242,7 +261,7 @@ function ChatMessages({ messages, isLoading, labels, icons, endRef }: Readonly<C
                 </div>
             )}
             <div ref={endRef} />
-        </>
+        </div>
     );
 }
 
@@ -255,7 +274,9 @@ interface ChatComposerProps {
     labels: any;
     icons: any;
     providerName: string;
-    pendingAttachments: MultimodalAttachment[];
+    /** Name of the AI that answers, when the reader chooses it. */
+    modelName?: string;
+    pendingAttachments: readonly MultimodalAttachment[];
     onClearAttachments: () => void;
     onFileAttachment: (e: React.ChangeEvent<HTMLInputElement>) => void;
     fileInputRef: React.RefObject<HTMLInputElement | null>;
@@ -271,6 +292,7 @@ function ChatComposer({
     labels,
     icons,
     providerName,
+    modelName,
     pendingAttachments,
     onClearAttachments,
     onFileAttachment,
@@ -304,9 +326,10 @@ function ChatComposer({
                             type="file"
                             ref={fileInputRef}
                             style={{ display: 'none' }}
-                            accept={providerName === 'gemini' ? 'image/*, audio/*' : 'image/*'}
+                            accept={providerName.startsWith('gemini') ? 'image/*, audio/*' : 'image/*'}
                             onChange={onFileAttachment}
                         />
+                        {modelName && <span className={styles.modelName} title={modelName}>{modelName}</span>}
                     </div>
 
                     <button
@@ -333,8 +356,13 @@ interface HeaderActionsProps {
     /** The reader brings the key, so there is one to change, erase or lock. */
     usesOwnKey: boolean;
     canLock: boolean;
+    /** The conversations are there to be read: nobody has to unlock them or sign in first. */
+    canReadConversations: boolean;
+    isChatVisible: boolean;
     isInfoOpen: boolean;
     isExpanded: boolean;
+    onShowChat: () => void;
+    onShowHistory: () => void;
     onToggleInfo: () => void;
     onClearChat: () => void;
     onClearData: () => void;
@@ -349,8 +377,12 @@ function HeaderActions({
     icons,
     usesOwnKey,
     canLock,
+    canReadConversations,
+    isChatVisible,
     isInfoOpen,
     isExpanded,
+    onShowChat,
+    onShowHistory,
     onToggleInfo,
     onClearChat,
     onClearData,
@@ -359,8 +391,38 @@ function HeaderActions({
     onToggleExpanded,
     onClose,
 }: Readonly<HeaderActionsProps>) {
+    const backLabel = labels.aiChatInfoBackBtn || 'Back to chat';
+    const historyLabel = resolveConversationCopy(labels).aiChatHistoryTitle;
+    const iconStyle = icons.settings?.useReactIcon ? icons.settings.reactIconStyle : undefined;
     return (
         <div className={styles.headerActions}>
+            <button
+                type="button"
+                data-testid="ai-chat-back"
+                onClick={onShowChat}
+                aria-label={backLabel}
+                aria-pressed={isChatVisible}
+                title={backLabel}
+                className={styles.closeButton}
+            >
+                <span style={iconStyle}>
+                    <FiMessageCircle aria-hidden />
+                </span>
+            </button>
+            {canReadConversations && (
+                <button
+                    type="button"
+                    data-testid="ai-chat-history-button"
+                    onClick={onShowHistory}
+                    aria-label={historyLabel}
+                    title={historyLabel}
+                    className={styles.closeButton}
+                >
+                    <span style={iconStyle}>
+                        <FiClock aria-hidden />
+                    </span>
+                </button>
+            )}
             <button
                 type="button"
                 data-testid="ai-chat-info"
@@ -370,18 +432,20 @@ function HeaderActions({
                 title={labels.aiChatInfoBtn || 'How to use and risks'}
                 className={styles.closeButton}
             >
-                <span style={icons.settings?.useReactIcon ? icons.settings.reactIconStyle : undefined}>
+                <span style={iconStyle}>
                     <ReactIconByTag tag="FiAlertCircle" fallback={<FiAlertCircle />} />
                 </span>
             </button>
-            <button
-                onClick={onClearChat}
-                aria-label={"Clear Chat"}
-                title={labels.aiChatClearChatPopupTitle}
-                className={styles.closeButton}
-            >
-                {renderIcon(icons.clearChat, "FiMessageSquare")}
-            </button>
+            {canReadConversations && (
+                <button
+                    onClick={onClearChat}
+                    aria-label={"Clear Chat"}
+                    title={labels.aiChatClearChatPopupTitle}
+                    className={styles.closeButton}
+                >
+                    {renderIcon(icons.clearChat, "FiMessageSquare")}
+                </button>
+            )}
             {usesOwnKey && (
                 <>
                     <button
@@ -451,99 +515,95 @@ function resolveDrawerView({ server, access, vaultState, hasKey, isSettingsOpen,
     return hasKey && !isSettingsOpen ? 'chat' : 'key';
 }
 
-export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, icons, labels, systemContext, settings }) => {
+export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, icons, labels, language, systemContext, settings }) => {
     const { eraseOnLock, server } = settings;
-    // A vault in memory leaves nothing behind when the page closes or reloads.
-    const vault = useMemo(() => (eraseOnLock ? new AiSecureStorage(createMemoryStorage()) : aiSecureStorage), [eraseOnLock]);
+    const { vaultState, savedProviders, unlock, save, lock, erase, saveKey, readKey } = useChatVault({ eraseOnLock, isOpen });
     const { access, checkAgain, expireAccess, resolveServerCredentials } = useServerAccess(server, isOpen);
+    const chats = useConversations();
+    const { active, state: chatsState } = chats;
     const [wasErased, setWasErased] = useState(false);
-    const [hasKey, setHasKey] = useState<boolean>(false);
-    /** A key was typed or saved, for any provider: from then on there is something to erase. */
-    const [holdsKey, setHoldsKey] = useState(false);
-    const [inputValue, setInputValue] = useState('');
+    /** A key was typed, even if it was not saved: from then on there is something to erase. */
+    const [hasTypedKey, setHasTypedKey] = useState(false);
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
     const [isInfoOpen, setIsInfoOpen] = useState(false);
+    const [isHistoryOpen, setIsHistoryOpen] = useState(false);
     const [isClearChatPopupOpen, setIsClearChatPopupOpen] = useState(false);
     const [isClearDataPopupOpen, setIsClearDataPopupOpen] = useState(false);
+    const [isResetPopupOpen, setIsResetPopupOpen] = useState(false);
     const [isExpanded, setIsExpanded] = useState(false);
-    const [drawerWidth, setDrawerWidth] = useState(400);
-    const [isDragging, setIsDragging] = useState(false);
-    const [providerName, setProviderName] = useState<string>('openai');
-    const [pendingAttachments, setPendingAttachments] = useState<MultimodalAttachment[]>([]);
-
-    // Encrypted-vault password gate (same vault the /ai console uses). The
-    // session password lives only in memory; keys are stored AES-256-GCM.
-    const [vaultState, setVaultState] = useState<VaultState>('loading');
-    const [sessionPassword, setSessionPassword] = useState<string | null>(null);
+    const size = useDrawerWidth();
     const [passwordInput, setPasswordInput] = useState('');
     const [gateError, setGateError] = useState('');
-    const [isResetPopupOpen, setIsResetPopupOpen] = useState(false);
-
-    const refreshHasKey = useCallback(async (pw: string, providerAndModel: string) => {
-        const bare = providerAndModel.split(':')[0];
-        if (bare === 'ollama') { setHasKey(true); return; }
-        const key = await vault.getKey(pw, bare);
-        setHasKey(!!key);
-    }, [vault]);
+    /** The password is being checked, which takes a moment on purpose. */
+    const [isUnlocking, setIsUnlocking] = useState(false);
+    /** The AI of every conversation that did not choose one of its own. */
+    const [sharedModel, setSharedModel] = useState(() => aiStorage.getProvider() || DEFAULT_PROVIDER_AND_MODEL);
+    const providerAndModel = active.providerAndModel ?? sharedModel;
+    const provider = providerOf(providerAndModel);
+    const hasKey = provider === KEYLESS_PROVIDER || savedProviders.includes(provider);
 
     const resolveVaultCredentials = useCallback(async () => {
-        if (!sessionPassword) return null;
-        const providerAndModel = aiStorage.getProvider() || DEFAULT_PROVIDER_AND_MODEL;
-        const bare = providerAndModel.split(':')[0];
-        if (bare === 'ollama') {
-            const baseUrl = await vault.getKey(sessionPassword, 'ollama');
-            return { providerAndModel, baseUrl: baseUrl || undefined };
-        }
-        const apiKey = await vault.getKey(sessionPassword, bare);
-        if (!apiKey) return null;
-        return { providerAndModel, apiKey };
-    }, [sessionPassword, vault]);
+        const saved = await readKey(provider);
+        if (provider === KEYLESS_PROVIDER) return { providerAndModel, baseUrl: saved };
+        return saved ? { providerAndModel, apiKey: saved } : null;
+    }, [provider, providerAndModel, readKey]);
 
     const chatLabels = useMemo(() => (server ? resolveServerErrorLabels(labels) : labels), [server, labels]);
-    const { messages, isLoading, sendMessage, cancelMessage, clearMessages } = useAiChat({
+    const { isLoading, isAnyLoading, sendMessage, cancelMessage, cancelAll, clearMessages } = useAiChat({
+        conversation: active,
+        updateMessages: chats.updateMessages,
         resolveCredentials: server ? resolveServerCredentials : resolveVaultCredentials,
         systemContext,
         labels: chatLabels,
         onUnauthorized: server ? expireAccess : undefined,
     });
 
-    const closeSession = useCallback((nextState: VaultState) => {
-        setSessionPassword(null);
+    /** Takes the conversations off the page, whatever happens to them next. */
+    const leaveSession = () => {
+        cancelAll();
+        chats.eraseAll();
+        setHasTypedKey(false);
         setPasswordInput('');
         setGateError('');
-        setVaultState(nextState);
         setIsSettingsOpen(false);
-    }, []);
+        setIsHistoryOpen(false);
+    };
 
-    const eraseEverything = useCallback(() => {
-        clearMessages();
-        setInputValue('');
-        setPendingAttachments([]);
-        void vault.reset();
+    const eraseEverything = () => {
+        leaveSession();
+        erase();
         aiStorage.clearProvider();
-        setProviderName('openai');
-        setHasKey(false);
-        setHoldsKey(false);
-        closeSession('create');
+        setSharedModel(DEFAULT_PROVIDER_AND_MODEL);
         setWasErased(true);
-    }, [clearMessages, closeSession, vault]);
+    };
 
-    // Without erasing, the encrypted keys and the conversation stay for the next unlock.
-    const lockSession = useCallback(() => {
-        if (eraseOnLock) eraseEverything();
-        else closeSession('locked');
-    }, [closeSession, eraseEverything, eraseOnLock]);
+    /** The password brings the keys and the conversations back, encrypted until then. */
+    const lockSession = () => {
+        leaveSession();
+        setIsInfoOpen(false);
+        lock(chatsState);
+    };
 
-    // What is to be erased is watched with the drawer closed too; a reply being streamed counts as activity.
-    // A password alone protects nothing yet, and the reader needs time to fetch the key.
-    const hasDraft = inputValue !== '' || pendingAttachments.length > 0;
-    const hasDataToErase = messages.length > 0 || hasDraft || (!server && (hasKey || holdsKey));
-    const canLock = eraseOnLock ? hasDataToErase : isOpen && !server && vaultState === 'unlocked';
-    const autoLock = useInactivityLock({
-        enabled: canLock && !isLoading,
-        seconds: settings.autoLockSeconds,
+    const isUnlocked = !server && vaultState === 'unlocked';
+    const autoLock = useIdleProtection({
+        isOpen,
+        isUnlocked,
+        isAnswering: isAnyLoading,
+        hasConversation: chatsState.conversations.some((item) => item.messages.length > 0 || hasDraft(item)),
+        hasKey: savedProviders.length > 0 || hasTypedKey,
+        settings,
+        onErase: eraseEverything,
         onLock: lockSession,
     });
+
+    // A vault in memory has nothing to gain from it: there the conversations are encrypted when the chat locks.
+    const isSavedAsItChanges = isUnlocked && !eraseOnLock;
+    useEffect(() => {
+        if (!isSavedAsItChanges) return undefined;
+        const timer = setTimeout(() => void save(chatsState), SAVE_DELAY_MS);
+        return () => clearTimeout(timer);
+    }, [isSavedAsItChanges, chatsState, save]);
+
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const drawerContentRef = useRef<HTMLDivElement>(null);
@@ -560,151 +620,77 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, ico
         return () => events.forEach((name) => node.removeEventListener(name, registerActivity));
     }, [isOpen, registerActivity]);
 
-    const handleMouseDown = useCallback((e: React.MouseEvent) => {
-        if (isExpanded) return;
-        e.preventDefault();
-        setIsDragging(true);
-
-        const startX = e.clientX;
-        const startWidth = drawerWidth;
-
-        const handleMouseMove = (moveEvent: MouseEvent) => {
-            const delta = startX - moveEvent.clientX;
-            const newWidth = Math.max(300, Math.min(800, startWidth + delta));
-            setDrawerWidth(newWidth);
-        };
-
-        const handleMouseUp = () => {
-            setIsDragging(false);
-            document.removeEventListener('mousemove', handleMouseMove);
-            document.removeEventListener('mouseup', handleMouseUp);
-        };
-
-        document.addEventListener('mousemove', handleMouseMove);
-        document.addEventListener('mouseup', handleMouseUp);
-    }, [drawerWidth, isExpanded]);
-
-    useEffect(() => {
-        if (!isOpen) return;
-        let cancelled = false;
-        const providerAndModel = aiStorage.getProvider() || DEFAULT_PROVIDER_AND_MODEL;
-        setProviderName(providerAndModel);
-        (async () => {
-            if (sessionPassword) {
-                if (cancelled) return;
-                setVaultState('unlocked');
-                await refreshHasKey(sessionPassword, providerAndModel);
-                return;
-            }
-            const initialized = await vault.isInitialized();
-            if (cancelled) return;
-            setVaultState(initialized ? 'locked' : 'create');
-        })();
-        return () => { cancelled = true; };
-    }, [isOpen, sessionPassword, refreshHasKey, vault]);
-
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, [messages, isLoading]);
+    }, [active.messages, isLoading]);
+
+    const closeHistory = useCallback(() => setIsHistoryOpen(false), []);
 
     if (!isOpen) return null;
 
     const handleUnlock = async () => {
-        const pw = passwordInput;
-        if (!pw) return;
+        if (!passwordInput || isUnlocking) return;
         setGateError('');
+        setIsUnlocking(true);
         try {
-            const initialized = await vault.isInitialized();
-            if (!initialized) {
-                await vault.setPassword(pw);
-            } else if (!(await vault.unlock(pw))) {
+            const result = await unlock(passwordInput);
+            if (result.outcome === 'unlocked') {
+                if (result.saved) chats.restore(result.saved);
+                setPasswordInput('');
+                setWasErased(false);
+            } else if (result.outcome === 'wrongPassword') {
                 setGateError(labels.aiChatWrongPassword || 'Incorrect password.');
-                return;
             }
-            const providerAndModel = aiStorage.getProvider() || DEFAULT_PROVIDER_AND_MODEL;
-            setSessionPassword(pw);
-            setPasswordInput('');
-            setVaultState('unlocked');
-            setWasErased(false);
-            await refreshHasKey(pw, providerAndModel);
         } catch {
-            setGateError(labels.aiChatWrongPassword || 'Incorrect password.');
+            // The vault cannot be read, or the browser does not encrypt on a page without HTTPS.
+            setGateError(labels.aiChatErrorGeneric || 'An unexpected error occurred.');
+        } finally {
+            setIsUnlocking(false);
         }
     };
 
-    const handleResetPassword = async () => {
-        // Forgot password: wipe the vault (all stored keys) and start over with
-        // a fresh password.
-        await vault.reset();
-        setSessionPassword(null);
-        setPasswordInput('');
-        setGateError('');
-        setHasKey(false);
-        setHoldsKey(false);
-        setIsResetPopupOpen(false);
-        setVaultState('create');
-    };
-
-    const handleClearData = async () => {
-        setIsClearDataPopupOpen(false);
-        if (eraseOnLock) {
-            eraseEverything();
-            return;
+    const handleSaveSettings = async (choice: AiChoice, key: string) => {
+        if (choice.scope === 'conversation') {
+            chats.chooseModel(active.id, choice.providerAndModel);
+        } else {
+            aiStorage.saveProvider(choice.providerAndModel);
+            setSharedModel(choice.providerAndModel);
+            chats.dropOwnModels();
         }
-        if (sessionPassword) {
-            const bare = (aiStorage.getProvider() || DEFAULT_PROVIDER_AND_MODEL).split(':')[0];
-            try { await vault.removeKey(sessionPassword, bare); } catch { /* ignore */ }
+        const chosenProvider = providerOf(choice.providerAndModel);
+        const credential = key || (chosenProvider === KEYLESS_PROVIDER ? OLLAMA_DEFAULT_BASE_URL : '');
+        if (credential) {
+            setHasTypedKey(true);
+            await saveKey(chosenProvider, credential);
         }
-        setHasKey(false);
-        setSessionPassword(null);
-        setVaultState('locked');
-        clearMessages();
-    };
-
-    const handleSaveKey = async (providerAndModel: string, key: string) => {
-        if (!sessionPassword) return;
-        aiStorage.saveProvider(providerAndModel);
-        setProviderName(providerAndModel);
-        const bare = providerAndModel.split(':')[0];
-        if (key) {
-            setHoldsKey(true);
-            await vault.saveKey(sessionPassword, bare, key);
-        }
-        await refreshHasKey(sessionPassword, providerAndModel);
         setIsSettingsOpen(false);
     };
 
-    const getBase64 = (file: File): Promise<string> => {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.readAsDataURL(file);
-            reader.onload = () => resolve(reader.result as string);
-            reader.onerror = () => reject(reader.error ?? new Error('Failed to read the attached file'));
-        });
+    const showChat = () => {
+        setIsInfoOpen(false);
+        setIsSettingsOpen(false);
+        setIsHistoryOpen(false);
     };
 
-    // Keyboard counterpart of the drag handle: arrows move the left edge.
-    const handleResizeKeyDown = (e: React.KeyboardEvent) => {
-        const delta = RESIZE_KEY_DELTAS[e.key];
-        if (isExpanded || !delta) return;
-        e.preventDefault();
-        setDrawerWidth((width) => Math.max(300, Math.min(800, width + delta)));
+    const openConversation = (id: string) => {
+        chats.open(id);
+        showChat();
+    };
+
+    const startConversation = () => {
+        chats.start();
+        showChat();
+    };
+
+    const deleteConversation = (id: string) => {
+        cancelMessage(id);
+        chats.remove(id);
     };
 
     const handleFileAttachment = async (e: React.ChangeEvent<HTMLInputElement>) => {
-        const files = e.target.files;
-        if (!files || files.length === 0) return;
-
-        const file = files[0];
-        const type = file.type.startsWith('audio/') ? 'audio' : 'image';
-        const base64Str = await getBase64(file);
-        const base64Data = base64Str.includes(',') ? base64Str.split(',')[1] : base64Str;
-        const newAttachment: MultimodalAttachment = {
-            type: type as 'audio' | 'image',
-            mimeType: file.type,
-            base64: base64Data
-        };
-        setPendingAttachments(prev => [...prev, newAttachment]);
+        const file = e.target.files?.[0];
+        if (!file) return;
+        chats.attach(active.id, await readAttachment(file));
         if (fileInputRef.current) fileInputRef.current.value = '';
     };
 
@@ -714,9 +700,8 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, ico
             cancelMessage();
         } else {
             setWasErased(false);
-            sendMessage(inputValue, pendingAttachments);
-            setInputValue('');
-            setPendingAttachments([]);
+            void sendMessage(active.draft.text, [...active.draft.attachments]);
+            chats.changeDraft(active.id, { text: '', attachments: [] });
         }
     };
 
@@ -727,10 +712,12 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, ico
         }
     };
 
+    const describeModel = (conversation: Conversation) => describeProviderAndModel(conversation.providerAndModel ?? sharedModel, labels);
+
     const resetLabels = resolveResetPopupLabels(labels);
     const view = resolveDrawerView({ server, access, vaultState, hasKey, isSettingsOpen, isInfoOpen });
     const views: Record<DrawerView, React.ReactNode> = {
-        info: <AiChatInfoPanel labels={labels} settings={settings} onClose={() => setIsInfoOpen(false)} />,
+        info: <AiChatInfoPanel labels={labels} settings={settings} onClose={showChat} />,
         server: server && <ServerNotice server={server} access={access} labels={labels} onRetry={checkAgain} />,
         password: vaultState !== 'unlocked' && (
             <VaultGate
@@ -738,6 +725,7 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, ico
                 labels={labels}
                 passwordInput={passwordInput}
                 gateError={gateError}
+                isUnlocking={isUnlocking}
                 onPasswordChange={setPasswordInput}
                 onUnlock={() => void handleUnlock()}
                 onRequestReset={() => setIsResetPopupOpen(true)}
@@ -745,139 +733,141 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, ico
         ),
         key: (
             <div className={styles.formArea}>
-                <ApiKeyForm onSave={handleSaveKey} onTyping={() => setHoldsKey(true)} labels={labels} />
+                <ApiKeyForm
+                    key={active.id}
+                    initialChoice={{ providerAndModel, scope: active.providerAndModel ? 'conversation' : 'all' }}
+                    savedProviders={savedProviders}
+                    onSave={(choice, key) => void handleSaveSettings(choice, key)}
+                    onTyping={() => setHasTypedKey(true)}
+                    labels={labels}
+                />
             </div>
         ),
-        chat: <ChatMessages messages={messages} isLoading={isLoading} labels={labels} icons={icons} endRef={messagesEndRef} />,
+        chat: <ChatMessages messages={active.messages} isLoading={isLoading} labels={labels} icons={icons} endRef={messagesEndRef} />,
     };
 
     return (
-        <div className={`${styles.drawerOverlay} ${isExpanded ? styles.drawerOverlayExpanded : ''}`}>
-            <button type="button" className={styles.drawerBackdrop} onClick={onClose} aria-label={labels.aiChatCloseBtnAriaLabel} tabIndex={-1} />
-            <div
-                ref={drawerContentRef}
-                className={`${styles.drawerContent} ${isExpanded ? styles.drawerExpanded : ''}`}
-                style={{
-                    width: isExpanded ? undefined : `${drawerWidth}px`,
-                    transition: isDragging ? 'none' : undefined
-                }}
-            >
-                {!isExpanded && (
-                    <button
-                        type="button"
-                        aria-labelledby={titleId}
-                        tabIndex={-1}
-                        onMouseDown={handleMouseDown}
-                        onKeyDown={handleResizeKeyDown}
-                        style={{
-                            position: 'absolute',
-                            left: 0,
-                            top: 0,
-                            bottom: 0,
-                            width: '6px',
-                            margin: 0,
-                            padding: 0,
-                            border: 0,
-                            borderRadius: 0,
-                            appearance: 'none',
-                            cursor: 'ew-resize',
-                            zIndex: 10,
-                            backgroundColor: 'transparent'
-                        }}
-                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgba(59, 130, 246, 0.5)'}
-                        onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-                    />
-                )}
-                <div className={styles.header}>
-                    <div className={styles.headerTitle}>
-                        <div className={styles.aiIcon}>
-                            {renderIcon(icons.open, "BsRobot")}
-                        </div>
-                        <h2 id={titleId} className={styles.titleText}>{labels.aiChatTitle}</h2>
+        <DrawerFrame
+            contentRef={drawerContentRef}
+            titleId={titleId}
+            size={size}
+            isExpanded={isExpanded}
+            closeLabel={labels.aiChatCloseBtnAriaLabel}
+            onClose={onClose}
+            dialog={
+                <InactivityLockDialog
+                    open={autoLock.warningOpen}
+                    remaining={autoLock.remaining}
+                    labels={eraseOnLock ? eraseDialogLabels(labels) : lockDialogLabels(labels)}
+                    onConfirm={autoLock.lockNow}
+                    onCancel={autoLock.cancelWarning}
+                />
+            }
+        >
+            <div className={styles.header}>
+                <div className={styles.headerTitle}>
+                    <div className={styles.aiIcon}>
+                        {renderIcon(icons.open, "BsRobot")}
                     </div>
-
-                    <HeaderActions
-                        labels={labels}
-                        icons={icons}
-                        usesOwnKey={!server}
-                        canLock={!server && vaultState === 'unlocked'}
-                        isInfoOpen={isInfoOpen}
-                        isExpanded={isExpanded}
-                        onToggleInfo={() => setIsInfoOpen(!isInfoOpen)}
-                        onClearChat={() => setIsClearChatPopupOpen(true)}
-                        onClearData={() => setIsClearDataPopupOpen(true)}
-                        onToggleSettings={() => setIsSettingsOpen(!isSettingsOpen)}
-                        onLock={lockSession}
-                        onToggleExpanded={() => setIsExpanded(!isExpanded)}
-                        onClose={onClose}
-                    />
+                    <h2 id={titleId} className={styles.titleText}>{labels.aiChatTitle}</h2>
                 </div>
 
-                <ConfirmPopup
-                    isOpen={isClearChatPopupOpen}
-                    title={labels.aiChatClearChatPopupTitle}
-                    description={labels.aiChatClearChatPopupDesc}
-                    confirmText={labels.aiChatClearChatConfirmBtn}
-                    cancelText={labels.aiChatClearChatCancelBtn}
-                    onConfirm={() => clearMessages()}
-                    onCancel={() => setIsClearChatPopupOpen(false)}
+                <HeaderActions
+                    labels={labels}
+                    icons={icons}
+                    usesOwnKey={!server}
+                    canLock={isUnlocked}
+                    canReadConversations={server ? access === 'signedIn' : isUnlocked}
+                    isChatVisible={view === 'chat'}
+                    isInfoOpen={isInfoOpen}
+                    isExpanded={isExpanded}
+                    onShowChat={showChat}
+                    onShowHistory={() => setIsHistoryOpen(true)}
+                    onToggleInfo={() => setIsInfoOpen(!isInfoOpen)}
+                    onClearChat={() => setIsClearChatPopupOpen(true)}
+                    onClearData={() => setIsClearDataPopupOpen(true)}
+                    onToggleSettings={() => setIsSettingsOpen(!isSettingsOpen)}
+                    onLock={lockSession}
+                    onToggleExpanded={() => setIsExpanded(!isExpanded)}
+                    onClose={onClose}
                 />
-
-                <ConfirmPopup
-                    isOpen={isClearDataPopupOpen}
-                    title={labels.aiChatClearDataPopupTitle}
-                    description={labels.aiChatClearDataPopupDesc}
-                    confirmText={labels.aiChatClearDataConfirmBtn}
-                    cancelText={labels.aiChatClearDataCancelBtn}
-                    onConfirm={handleClearData}
-                    onCancel={() => setIsClearDataPopupOpen(false)}
-                />
-
-                <ConfirmPopup
-                    isOpen={isResetPopupOpen}
-                    title={resetLabels.title}
-                    description={resetLabels.description}
-                    confirmText={resetLabels.confirmText}
-                    cancelText={resetLabels.cancelText}
-                    isDestructive
-                    onConfirm={() => void handleResetPassword()}
-                    onCancel={() => setIsResetPopupOpen(false)}
-                />
-
-                <div className={styles.messagesArea}>
-                    {wasErased && !isInfoOpen && (
-                        <output className={styles.erasedNotice} data-testid="ai-chat-erased">
-                            {labels.aiChatErasedNotice || 'The conversation and everything the chat kept on this page were erased.'}
-                        </output>
-                    )}
-                    {views[view]}
-                </div>
-
-                {view === 'chat' && (
-                    <ChatComposer
-                        inputValue={inputValue}
-                        onInputChange={setInputValue}
-                        onKeyDown={handleKeyDown}
-                        onSend={handleSend}
-                        isLoading={isLoading}
-                        labels={labels}
-                        icons={icons}
-                        providerName={providerName}
-                        pendingAttachments={pendingAttachments}
-                        onClearAttachments={() => setPendingAttachments([])}
-                        onFileAttachment={handleFileAttachment}
-                        fileInputRef={fileInputRef}
-                    />
-                )}
             </div>
 
-            <InactivityLockDialog
-                open={autoLock.warningOpen}
-                remaining={autoLock.remaining}
-                labels={eraseOnLock ? eraseDialogLabels(labels) : lockDialogLabels(labels)}
-                onConfirm={autoLock.lockNow}
-                onCancel={autoLock.cancelWarning}
+            <ConfirmPopup
+                isOpen={isClearChatPopupOpen}
+                title={labels.aiChatClearChatPopupTitle}
+                description={labels.aiChatClearChatPopupDesc}
+                confirmText={labels.aiChatClearChatConfirmBtn}
+                cancelText={labels.aiChatClearChatCancelBtn}
+                onConfirm={() => clearMessages()}
+                onCancel={() => setIsClearChatPopupOpen(false)}
             />
-        </div>
+
+            <ConfirmPopup
+                isOpen={isClearDataPopupOpen}
+                title={labels.aiChatClearDataPopupTitle}
+                description={labels.aiChatClearDataPopupDesc}
+                confirmText={labels.aiChatClearDataConfirmBtn}
+                cancelText={labels.aiChatClearDataCancelBtn}
+                onConfirm={eraseEverything}
+                onCancel={() => setIsClearDataPopupOpen(false)}
+            />
+
+            <ConfirmPopup
+                isOpen={isResetPopupOpen}
+                title={resetLabels.title}
+                description={resetLabels.description}
+                confirmText={resetLabels.confirmText}
+                cancelText={resetLabels.cancelText}
+                isDestructive
+                onConfirm={eraseEverything}
+                onCancel={() => setIsResetPopupOpen(false)}
+            />
+
+            {(view === 'chat' || view === 'key') && (
+                <ChatTabs state={chatsState} labels={labels} onOpen={openConversation} onClose={chats.close} onStart={startConversation} />
+            )}
+
+            {isHistoryOpen && !autoLock.warningOpen && (
+                <ChatHistoryDialog
+                    conversations={chatsState.conversations}
+                    activeId={active.id}
+                    language={language}
+                    labels={labels}
+                    describeModel={server ? undefined : describeModel}
+                    onOpen={openConversation}
+                    onDelete={deleteConversation}
+                    onStart={startConversation}
+                    onClose={closeHistory}
+                />
+            )}
+
+            <div className={styles.messagesArea}>
+                {wasErased && !isInfoOpen && (
+                    <output className={styles.erasedNotice} data-testid="ai-chat-erased">
+                        {labels.aiChatErasedNotice || 'The conversation and everything the chat kept on this page were erased.'}
+                    </output>
+                )}
+                {views[view]}
+            </div>
+
+            {view === 'chat' && (
+                <ChatComposer
+                    inputValue={active.draft.text}
+                    onInputChange={(text) => chats.changeDraft(active.id, { text })}
+                    onKeyDown={handleKeyDown}
+                    onSend={handleSend}
+                    isLoading={isLoading}
+                    labels={labels}
+                    icons={icons}
+                    providerName={providerAndModel}
+                    modelName={server ? undefined : describeModel(active)}
+                    pendingAttachments={active.draft.attachments}
+                    onClearAttachments={() => chats.changeDraft(active.id, { attachments: [] })}
+                    onFileAttachment={handleFileAttachment}
+                    fileInputRef={fileInputRef}
+                />
+            )}
+        </DrawerFrame>
     );
 };

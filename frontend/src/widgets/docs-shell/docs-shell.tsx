@@ -800,6 +800,7 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
             onClose={() => setAiChatOpen(false)}
             icons={aiChatIconConfig}
             labels={labels}
+            language={language}
             systemContext={aiContext}
             settings={aiChatSettings}
           />

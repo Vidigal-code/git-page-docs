@@ -20,7 +20,9 @@
     inset: auto;
     margin: 0;
     width: min(100%, 440px);
-    max-height: none;
+    /* Taller than a phone on its side: it then scrolls. */
+    max-height: 100%;
+    overflow-y: auto;
     box-sizing: border-box;
     padding: clamp(20px, 4vw, 32px);
     border: 1px solid var(--card-border, #334155);

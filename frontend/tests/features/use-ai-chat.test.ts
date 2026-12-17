@@ -2,7 +2,8 @@
 import { createElement } from "react";
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useAiChat } from "@/features/ask-ai/model/use-ai-chat";
+import { useAiChat, type UseAiChatOptions } from "@/features/ask-ai/model/use-ai-chat";
+import { useConversations } from "@/features/ask-ai/model/use-conversations";
 import {
   AUTO_LOCK_WARNING_SECONDS,
   resolveInactivityPhase,
@@ -51,9 +52,15 @@ afterEach(cleanup);
 /** A resolver for tests that never reach the provider. */
 const NO_CREDENTIALS = async () => null;
 
+/** The chat with the conversation on the screen. */
+function useActiveChat(options: Omit<UseAiChatOptions, "conversation" | "updateMessages">) {
+  const { active, updateMessages } = useConversations();
+  return { ...useAiChat({ ...options, conversation: active, updateMessages }), messages: active.messages };
+}
+
 describe("useAiChat", () => {
   it("ignores blank messages without attachments", async () => {
-    const { result } = renderHook(() => useAiChat({ resolveCredentials: NO_CREDENTIALS }));
+    const { result } = renderHook(() => useActiveChat({ resolveCredentials: NO_CREDENTIALS }));
     await act(async () => {
       await result.current.sendMessage("   ");
     });
@@ -64,7 +71,7 @@ describe("useAiChat", () => {
   it("streams the reply into the assistant placeholder using resolved credentials", async () => {
     echoStream("Hel", "lo");
     const resolveCredentials = vi.fn(async () => ({ providerAndModel: "gemini:flash", apiKey: "k-1" }));
-    const { result } = renderHook(() => useAiChat({ systemContext: "You are docs.", labels: LABELS, resolveCredentials }));
+    const { result } = renderHook(() => useActiveChat({ systemContext: "You are docs.", labels: LABELS, resolveCredentials }));
 
     await act(async () => {
       await result.current.sendMessage("Hi");
@@ -87,7 +94,7 @@ describe("useAiChat", () => {
 
   it("carries the conversation history into the next request", async () => {
     echoStream("A");
-    const { result } = renderHook(() => useAiChat({ labels: LABELS, resolveCredentials: CLOUD_CREDS }));
+    const { result } = renderHook(() => useActiveChat({ labels: LABELS, resolveCredentials: CLOUD_CREDS }));
 
     await act(async () => {
       await result.current.sendMessage("first");
@@ -107,7 +114,7 @@ describe("useAiChat", () => {
 
   it("accepts attachment-only messages", async () => {
     echoStream("seen");
-    const { result } = renderHook(() => useAiChat({ labels: LABELS, resolveCredentials: CLOUD_CREDS }));
+    const { result } = renderHook(() => useActiveChat({ labels: LABELS, resolveCredentials: CLOUD_CREDS }));
     const attachments = [{ type: "image" as const, mimeType: "image/png", base64: "abc" }];
 
     await act(async () => {
@@ -120,7 +127,7 @@ describe("useAiChat", () => {
 
 
   it("surfaces a locked vault as the 401 label without calling the provider", async () => {
-    const { result } = renderHook(() => useAiChat({ labels: LABELS, resolveCredentials: async () => null }));
+    const { result } = renderHook(() => useActiveChat({ labels: LABELS, resolveCredentials: async () => null }));
     await act(async () => {
       await result.current.sendMessage("Hi");
     });
@@ -130,13 +137,13 @@ describe("useAiChat", () => {
   });
 
   it("falls back to the generic then hard-coded label when the vault is locked", async () => {
-    const generic = renderHook(() => useAiChat({ labels: { aiChatErrorGeneric: "Generic" }, resolveCredentials: async () => null }));
+    const generic = renderHook(() => useActiveChat({ labels: { aiChatErrorGeneric: "Generic" }, resolveCredentials: async () => null }));
     await act(async () => {
       await generic.result.current.sendMessage("Hi");
     });
     expect(generic.result.current.messages[1].content).toBe("Generic Try again!");
 
-    const bare = renderHook(() => useAiChat({ resolveCredentials: async () => null }));
+    const bare = renderHook(() => useActiveChat({ resolveCredentials: async () => null }));
     await act(async () => {
       await bare.result.current.sendMessage("Hi");
     });
@@ -153,7 +160,7 @@ describe("useAiChat", () => {
       [404, "Generic"],
     ])("maps LlmError %s to its label", async (status, label) => {
       streamCompletion.mockRejectedValue(new LlmError("provider said no", status));
-      const { result } = renderHook(() => useAiChat({ labels: LABELS, resolveCredentials: CLOUD_CREDS }));
+      const { result } = renderHook(() => useActiveChat({ labels: LABELS, resolveCredentials: CLOUD_CREDS }));
       await act(async () => {
         await result.current.sendMessage("Hi");
       });
@@ -163,7 +170,7 @@ describe("useAiChat", () => {
 
     it("shows the raw message for status-less (network/CORS) LlmErrors", async () => {
       streamCompletion.mockRejectedValue(new LlmError("Could not reach openai.", 0));
-      const { result } = renderHook(() => useAiChat({ labels: LABELS, resolveCredentials: CLOUD_CREDS }));
+      const { result } = renderHook(() => useActiveChat({ labels: LABELS, resolveCredentials: CLOUD_CREDS }));
       await act(async () => {
         await result.current.sendMessage("Hi");
       });
@@ -172,7 +179,7 @@ describe("useAiChat", () => {
 
     it("keeps the generic label for LlmErrors without a status code", async () => {
       streamCompletion.mockRejectedValue(new LlmError("unknown"));
-      const { result } = renderHook(() => useAiChat({ labels: LABELS, resolveCredentials: CLOUD_CREDS }));
+      const { result } = renderHook(() => useActiveChat({ labels: LABELS, resolveCredentials: CLOUD_CREDS }));
       await act(async () => {
         await result.current.sendMessage("Hi");
       });
@@ -181,13 +188,13 @@ describe("useAiChat", () => {
 
     it("uses the generic label for non-LlmError failures and a hard-coded default without labels", async () => {
       streamCompletion.mockRejectedValue(new Error("boom"));
-      const labelled = renderHook(() => useAiChat({ labels: LABELS, resolveCredentials: CLOUD_CREDS }));
+      const labelled = renderHook(() => useActiveChat({ labels: LABELS, resolveCredentials: CLOUD_CREDS }));
       await act(async () => {
         await labelled.result.current.sendMessage("Hi");
       });
       expect(labelled.result.current.messages[1].content).toBe("\n\nGeneric Try again!");
 
-      const bare = renderHook(() => useAiChat({ resolveCredentials: CLOUD_CREDS }));
+      const bare = renderHook(() => useActiveChat({ resolveCredentials: CLOUD_CREDS }));
       await act(async () => {
         await bare.result.current.sendMessage("Hi");
       });
@@ -199,7 +206,7 @@ describe("useAiChat", () => {
         onChunk("partial");
         throw abortError();
       });
-      const { result } = renderHook(() => useAiChat({ labels: LABELS, resolveCredentials: CLOUD_CREDS }));
+      const { result } = renderHook(() => useActiveChat({ labels: LABELS, resolveCredentials: CLOUD_CREDS }));
       await act(async () => {
         await result.current.sendMessage("Hi");
       });
@@ -215,7 +222,7 @@ describe("useAiChat", () => {
           signal?.addEventListener("abort", () => reject(abortError()));
         }),
     );
-    const { result } = renderHook(() => useAiChat({ labels: LABELS, resolveCredentials: CLOUD_CREDS }));
+    const { result } = renderHook(() => useActiveChat({ labels: LABELS, resolveCredentials: CLOUD_CREDS }));
 
     let pending: Promise<void> = Promise.resolve();
     act(() => {
@@ -246,7 +253,7 @@ describe("useAiChat", () => {
         }
       });
     });
-    const { result } = renderHook(() => useAiChat({ labels: LABELS, resolveCredentials: CLOUD_CREDS }));
+    const { result } = renderHook(() => useActiveChat({ labels: LABELS, resolveCredentials: CLOUD_CREDS }));
 
     let first: Promise<void> = Promise.resolve();
     act(() => {
@@ -274,7 +281,7 @@ describe("useAiChat", () => {
       secondSignal = signal;
       return new Promise(() => {});
     });
-    const { result } = renderHook(() => useAiChat({ resolveCredentials, labels: LABELS }));
+    const { result } = renderHook(() => useActiveChat({ resolveCredentials, labels: LABELS }));
 
     act(() => void result.current.sendMessage("first"));
     act(() => result.current.cancelMessage());
@@ -294,7 +301,7 @@ describe("useAiChat", () => {
         onChunk("half");
         return new Promise((_, reject) => signal?.addEventListener("abort", () => reject(abortError())));
       });
-      const { result } = renderHook(() => useAiChat({ resolveCredentials: CLOUD_CREDS, labels: { ...LABELS, aiChatErrorNetwork: "Offline" } }));
+      const { result } = renderHook(() => useActiveChat({ resolveCredentials: CLOUD_CREDS, labels: { ...LABELS, aiChatErrorNetwork: "Offline" } }));
       await act(async () => void result.current.sendMessage("hi"));
       await act(() => vi.advanceTimersByTimeAsync(REPLY_STALL_MS - 1_000));
       expect(result.current.isLoading).toBe(true);
@@ -308,7 +315,7 @@ describe("useAiChat", () => {
 
   it("clearMessages empties the log and cancels any pending request", async () => {
     echoStream("x");
-    const { result } = renderHook(() => useAiChat({ labels: LABELS, resolveCredentials: CLOUD_CREDS }));
+    const { result } = renderHook(() => useActiveChat({ labels: LABELS, resolveCredentials: CLOUD_CREDS }));
     await act(async () => {
       await result.current.sendMessage("Hi");
     });
@@ -321,7 +328,7 @@ describe("useAiChat", () => {
   it("closes provider errors with the localized retry hint and no brackets", async () => {
     streamCompletion.mockRejectedValue(new LlmError("upstream", 500));
     const labels = { aiChatError500: "Ocorreu um erro interno no servidor do modelo de IA.", aiChatRetryHint: "Tente novamente!" };
-    const { result } = renderHook(() => useAiChat({ labels, resolveCredentials: CLOUD_CREDS }));
+    const { result } = renderHook(() => useActiveChat({ labels, resolveCredentials: CLOUD_CREDS }));
     await act(async () => {
       await result.current.sendMessage("Oi");
     });

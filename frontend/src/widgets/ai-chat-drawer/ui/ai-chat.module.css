@@ -76,8 +76,9 @@
 .headerActions {
     display: flex;
     align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 2px;
     margin-left: auto;
 }
 
@@ -111,11 +112,18 @@
     color: var(--text-secondary);
     cursor: pointer;
     padding: 8px;
-    border-radius: 50%;
+    border-radius: 10px;
+    /* Size of an icon whose configuration does not give one. */
+    font-size: 22px;
     display: flex;
     align-items: center;
     justify-content: center;
     transition: all 0.2s;
+}
+
+.closeButton[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--primary) 18%, transparent);
+    color: var(--text);
 }
 
 .closeButton:hover {
@@ -133,11 +141,16 @@
     }
 
     .headerActions {
+        flex-wrap: nowrap;
         gap: 0;
+        width: 100%;
     }
 
+    /* Every action in one row, whatever the width. */
     .headerActions .closeButton {
-        padding: 6px;
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 6px 0;
     }
 
     .aiIcon {
@@ -148,6 +161,12 @@
     .titleText {
         font-size: 0.95rem;
     }
+}
+
+.transcript {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
 }
 
 .messagesArea {
@@ -207,7 +226,17 @@
 
 .actionButtons {
     display: flex;
+    align-items: center;
     gap: 4px;
+    min-width: 0;
+}
+
+.modelName {
+    overflow: hidden;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .actionButton {
@@ -403,7 +432,8 @@
 
 /* API Key Form and vault gate: one centered, theme-painted card. */
 .formArea {
-    height: 100%;
+    /* Grows with a form taller than the chat, which then scrolls from its first line. */
+    flex: 1 0 auto;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -537,6 +567,42 @@
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary, #3b82f6) 28%, transparent);
 }
 
+.formHint {
+    margin-top: -8px;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.scopeField {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--text);
+    font-size: 0.9rem;
+}
+
+.scopeField legend {
+    margin-bottom: 4px;
+    padding: 0;
+    font-weight: 500;
+}
+
+.scopeOption {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    cursor: pointer;
+}
+
+.scopeOption input {
+    accent-color: var(--primary);
+}
+
 .formActions {
     display: flex;
     flex-direction: column;
@@ -557,6 +623,23 @@
     box-shadow: 0 4px 12px color-mix(in srgb, var(--primary, #2563eb) 25%, transparent);
 }
 
+/* Same size as the primary action it stands under. */
+.btnSecondary {
+    min-height: 44px;
+    padding: 12px 16px;
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btnSecondary:hover {
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
 a.btnPrimary {
     text-align: center;
     text-decoration: none;
@@ -566,7 +649,8 @@ a.btnPrimary {
     filter: brightness(1.08);
 }
 
-.btnPrimary:focus-visible {
+.btnPrimary:focus-visible,
+.btnSecondary:focus-visible {
     outline: none;
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary, #2563eb) 35%, transparent);
 }
@@ -705,5 +789,45 @@ a.btnPrimary {
     .infoContainer {
         padding: 16px;
         border-radius: 12px;
+    }
+}
+
+/* A phone on its side: the width goes to the chat, so that the height is left to the conversation. */
+@media (max-width: 1024px) and (max-height: 500px) {
+    .drawerOverlay {
+        padding: 8px;
+    }
+
+    .drawerContent {
+        /* Over the width the reader dragged, which is set on the element. */
+        width: 100% !important;
+        max-width: 900px;
+        max-height: calc(100dvh - 16px);
+    }
+
+    .header {
+        padding: 2px 12px;
+    }
+
+    .messagesArea {
+        padding: 12px;
+    }
+
+    .inputArea {
+        padding: 8px;
+    }
+
+    .inputContainer {
+        flex-direction: row;
+        align-items: center;
+    }
+
+    .inputActions {
+        gap: 8px;
+        padding: 4px 8px;
+    }
+
+    .disclaimer {
+        margin-top: 4px;
     }
 }

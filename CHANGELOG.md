@@ -25,6 +25,11 @@ All notable changes to Git Page Docs are documented here. Versions follow semver
 - AI chat: `site.aiChatServer` sends the questions to a server of your own, so that no provider key reaches the browser. The reader is recognized by an `HttpOnly` cookie, or by a JWT from `tokenEndpoint` or `tokenStorageKey`. Only the configuration of the site itself is used, never the one of a visited repository, which cannot turn the erasing off either. The documentation explains how to write the server.
 - AI chat: the guide tells the risks of each mode, in Portuguese, English and Spanish, and what a site cannot erase.
 - AI chat: answers are cleaned before they are shown, so that scripts, forms, frames and images in them do not run or load.
+- AI chat: the padlock locks without erasing, also with `aiChatEraseOnLock: true`. The keys and the conversations stay encrypted until the password brings them back, and the idle time does not erase a locked chat.
+- AI chat: "Reset password" is a button under the one that creates the password or unlocks, with the same size.
+- AI chat: several conversations at once, each one in a tab with its own draft, and a history by day, with a search, in a dialog in the middle of the window. The history lasts for the session.
+- AI chat: the settings choose the AI of every conversation or only of the current one, and the composer shows which one answers.
+- AI chat: a button of the header goes back to the chat from the guide and from the settings. "Erase all data" erases every key and conversation with `aiChatEraseOnLock: false` too, as its text says.
 - PDF container: on narrow and touch screens the site draws the pages itself, at the width of the container and with a text for screen readers. The reader of the browser did not fit there, and many phones do not have one. Wider screens keep it, with its search, zoom and printing.
 - PDF container: its buttons stay on the same side as the ones of every other container.
 - Video container: the height follows the width, so that a small screen has no empty space under the video.

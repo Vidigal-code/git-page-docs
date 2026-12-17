@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { WebStorageLike } from "@gitpagedocs/tools/cache/web";
 import { aiStorage } from "@/shared/lib/ai-storage";
-import { AiSecureStorage, aiSecureStorage } from "@/shared/lib/ai-secure-storage";
+import { AiSecureStorage } from "@/shared/lib/ai-secure-storage";
 
 function memoryStorage(): WebStorageLike & { dump(): Record<string, string> } {
   const map = new Map<string, string>();
@@ -45,9 +45,8 @@ describe("AiSecureStorage", () => {
     expect(await storage.getKey("pw", "openai")).toBeUndefined();
     await expect(storage.setPassword("pw")).resolves.toBeUndefined();
     await expect(storage.saveKey("pw", "openai", "sk")).resolves.toBeUndefined();
-    await expect(storage.removeKey("pw", "openai")).resolves.toBeUndefined();
+    expect(await storage.listSaved()).toEqual([]);
     await expect(storage.reset()).resolves.toBeUndefined();
-    expect(await aiSecureStorage.isInitialized()).toBe(false);
   });
 
   it("keeps the vault in sessionStorage and erases the one earlier versions left in localStorage", async () => {
@@ -83,11 +82,22 @@ describe("AiSecureStorage", () => {
     expect(await storage.getKey("hunter2", "openai")).toBe("sk-secret");
     expect(JSON.stringify(backing.dump())).not.toContain("sk-secret");
 
-    await storage.removeKey("hunter2", "openai");
-    expect(await storage.getKey("hunter2", "openai")).toBeUndefined();
+    expect(await storage.listSaved()).toEqual(["openai"]);
 
     await storage.reset();
     expect(await storage.isInitialized()).toBe(false);
+    expect(backing).toHaveLength(0);
+  }, 60_000);
+
+  it("keeps everything that is saved at the same time, and nothing that a reset came after", async () => {
+    const backing = memoryStorage();
+    const storage = new AiSecureStorage(backing);
+    await storage.setPassword("hunter2");
+    await Promise.all([storage.saveKey("hunter2", "openai", "sk-1"), storage.saveKey("hunter2", "gemini", "sk-2")]);
+    expect(await storage.listSaved()).toEqual(["openai", "gemini"]);
+
+    const lateSave = storage.saveKey("hunter2", "claude", "sk-3");
+    await Promise.all([lateSave, storage.reset()]);
     expect(backing).toHaveLength(0);
   }, 60_000);
 });

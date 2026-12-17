@@ -33,6 +33,20 @@ const AI_CHAT_COMPONENT_LABELS = [
   "aiChatInfoServerFlowItems",
   "aiChatInfoServerRisksItems",
   "aiChatInfoBackBtn",
+  "aiChatNewChatBtn",
+  "aiChatUntitledChat",
+  "aiChatTabsLabel",
+  "aiChatCloseChatBtn",
+  "aiChatHistoryTitle",
+  "aiChatHistorySearch",
+  "aiChatHistoryEmpty",
+  "aiChatHistoryToday",
+  "aiChatHistoryYesterday",
+  "aiChatHistoryDeleteBtn",
+  "aiChatScopeLabel",
+  "aiChatScopeAll",
+  "aiChatScopeConversation",
+  "aiChatSavedKeyHint",
 ] as const;
 
 type AiChatComponentLabels = Record<(typeof AI_CHAT_COMPONENT_LABELS)[number], string>;
@@ -245,11 +259,11 @@ export function useDocsShellLabels(data: LoadedDocsData, language: string): Docs
 
     // Popups
     const aiChatClearChatPopupTitle = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatClearChatPopupTitle", "Clear conversation?");
-    const aiChatClearChatPopupDesc = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatClearChatPopupDesc", "This will delete all current chat history. This action cannot be undone.");
+    const aiChatClearChatPopupDesc = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatClearChatPopupDesc", "This will delete the messages of this conversation. The other ones stay in the history. This action cannot be undone.");
     const aiChatClearChatConfirmBtn = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatClearChatConfirmBtn", "Yes, delete");
     const aiChatClearChatCancelBtn = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatClearChatCancelBtn", "Cancel");
     const aiChatClearDataPopupTitle = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatClearDataPopupTitle", "Erase all data?");
-    const aiChatClearDataPopupDesc = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatClearDataPopupDesc", "This will delete all chats and local API keys. The AI chat will be closed.");
+    const aiChatClearDataPopupDesc = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatClearDataPopupDesc", "This will delete every conversation of the history, the API keys and the local password. This action cannot be undone.");
     const aiChatClearDataConfirmBtn = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatClearDataConfirmBtn", "Yes, erase everything");
     const aiChatClearDataCancelBtn = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatClearDataCancelBtn", "Cancel");
     const aiChatUserLabel = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatUserLabel", "You");
@@ -264,9 +278,9 @@ export function useDocsShellLabels(data: LoadedDocsData, language: string): Docs
     const aiChatAttachedFilesLabel = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatAttachedFilesLabel", "file(s) attached");
     const aiChatRemoveAttachmentBtn = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatRemoveAttachmentBtn", "Remove");
     const aiChatCancelResponseLabel = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatCancelResponseLabel", "Cancel response");
-    const aiChatResetBtn = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatResetBtn", "Forgot password?");
+    const aiChatResetBtn = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatResetBtn", "Reset password");
     const aiChatResetPopupTitle = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatResetPopupTitle", "Reset password?");
-    const aiChatResetPopupDesc = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatResetPopupDesc", "This erases all saved API keys and the local password. You'll create a new password next time.");
+    const aiChatResetPopupDesc = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatResetPopupDesc", "This erases the saved API keys, every conversation and the local password. You will then create a new password. This cannot be undone.");
     const aiChatResetConfirmBtn = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatResetConfirmBtn", "Yes, reset");
     const aiChatResetCancelBtn = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatResetCancelBtn", "Cancel");
     const aiChatRetryHint = getLangMenuLabelFromMenu(data.config.site.langmenu, language, "aiChatRetryHint", "Try again!");

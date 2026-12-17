@@ -120,14 +120,18 @@ export function modelDisplayName(provider: AiProviderId, model: string): string 
  * list reads the same for defaults and alternatives.
  */
 export function buildProviderModelOptions(labels: ProviderOptionLabels = {}): ProviderModelOption[] {
-  return PROVIDER_IDS.flatMap((provider) => {
-    const providerName = providerDisplayName(provider, labels);
-    return listProviderModels(provider).map((model) => ({
-      provider,
-      value: `${provider}:${model}`,
-      label: `${providerName} · ${modelDisplayName(provider, model)}`,
-    }));
-  });
+  return PROVIDER_IDS.flatMap((provider) =>
+    listProviderModels(provider).map((model) => {
+      const value = `${provider}:${model}`;
+      return { provider, value, label: describeProviderAndModel(value, labels) };
+    }),
+  );
+}
+
+/** "<Provider> · <Model>" of a stored choice, as the picker shows it. */
+export function describeProviderAndModel(providerAndModel: string, labels: ProviderOptionLabels = {}): string {
+  const { provider, model } = normalizeProviderAndModel(providerAndModel);
+  return `${providerDisplayName(provider, labels)} · ${modelDisplayName(provider, model)}`;
 }
 
 export function getProviderInputPlaceholder(providerAndModel: string): string {

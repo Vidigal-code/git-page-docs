@@ -1,10 +1,7 @@
 import { useState, useRef, useCallback } from 'react';
 import { startStallTimer } from '@/shared/lib/stall-timer';
 import { getLlmService, BaseChatMessage, LlmCredentials, MultimodalAttachment } from '../api/llm-factory';
-
-export interface ChatMessage extends BaseChatMessage {
-    id: string;
-}
+import { createId, type ChatMessage, type Conversation, type UpdateMessages } from './conversations';
 
 /** Credentials + provider the resolver hands back at send time. Returning
  * null means "locked or no key for this provider" → the chat surfaces the
@@ -16,7 +13,7 @@ export interface ResolvedChatCredentials extends LlmCredentials {
 export type ResolveChatCredentials = () => Promise<ResolvedChatCredentials | null>;
 
 /** Appends `text` to the message with `id`, leaving every other message untouched. */
-function appendToMessage(messages: ChatMessage[], id: string, text: string): ChatMessage[] {
+function appendToMessage(messages: readonly ChatMessage[], id: string, text: string): ChatMessage[] {
     return messages.map(m => m.id === id ? { ...m, content: m.content + text } : m);
 }
 
@@ -41,7 +38,7 @@ function describeChatError(error: any, labels?: any): string | undefined {
 
 /** History + (one) system prompt + the new user turn, in provider order. */
 function buildContextMessages(
-    history: ChatMessage[],
+    history: readonly ChatMessage[],
     systemContext: string | undefined,
     content: string,
     attachments?: MultimodalAttachment[],
@@ -57,6 +54,9 @@ function buildContextMessages(
 }
 
 export interface UseAiChatOptions {
+    /** The conversation on the screen, the one a question is sent in. */
+    conversation: Pick<Conversation, 'id' | 'messages'>;
+    updateMessages: (conversationId: string, update: UpdateMessages) => void;
     /** Decrypts the credentials at send time (the drawer reads them from the vault). */
     resolveCredentials: ResolveChatCredentials;
     systemContext?: string;
@@ -67,30 +67,30 @@ export interface UseAiChatOptions {
 
 const UNAUTHORIZED_STATUSES: ReadonlySet<number> = new Set([401, 403]);
 
-export function useAiChat({ resolveCredentials, systemContext, labels, onUnauthorized }: UseAiChatOptions) {
-    const [messages, setMessages] = useState<ChatMessage[]>([]);
-    const [isLoading, setIsLoading] = useState(false);
-    const abortControllerRef = useRef<AbortController | null>(null);
+export function useAiChat({ conversation, updateMessages, resolveCredentials, systemContext, labels, onUnauthorized }: UseAiChatOptions) {
+    const { id: conversationId, messages } = conversation;
+    /** Conversations waiting for an answer: each one has its own request. */
+    const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(new Set());
+    const requestsRef = useRef(new Map<string, AbortController>());
+
+    const endRequest = useCallback((id: string) => {
+        requestsRef.current.delete(id);
+        setPendingIds(prev => new Set([...prev].filter(pendingId => pendingId !== id)));
+    }, []);
 
     const sendMessage = useCallback(async (content: string, attachments?: MultimodalAttachment[]) => {
         if (!content.trim() && (!attachments || attachments.length === 0)) return;
 
-        const userMsg: ChatMessage = { id: Date.now().toString(), role: 'user', content, attachments };
+        const question: ChatMessage = { id: createId(), role: 'user', content, attachments };
+        const reply: ChatMessage = { id: createId(), role: 'assistant', content: '' };
+        updateMessages(conversationId, prev => [...prev, question, reply]);
 
-        setMessages(prev => [...prev, userMsg]);
-        setIsLoading(true);
-
-        const aiMsgId = (Date.now() + 1).toString();
-        const aiMsgEmpty: ChatMessage = { id: aiMsgId, role: 'assistant', content: '' };
-
-        setMessages(prev => [...prev, aiMsgEmpty]);
-
-        abortControllerRef.current?.abort();
-
+        requestsRef.current.get(conversationId)?.abort();
         const controller = new AbortController();
-        abortControllerRef.current = controller;
+        requestsRef.current.set(conversationId, controller);
+        setPendingIds(prev => new Set([...prev, conversationId]));
 
-        const appendReply = (text: string) => setMessages(prev => appendToMessage(prev, aiMsgId, text));
+        const appendReply = (text: string) => updateMessages(conversationId, prev => appendToMessage(prev, reply.id, text));
         const stallTimer = startStallTimer(() => {
             appendReply(`\n\n${labels?.aiChatErrorNetwork || labels?.aiChatErrorGeneric || 'The answer stopped arriving.'} ${retryHint(labels)}`);
             controller.abort();
@@ -126,31 +126,30 @@ export function useAiChat({ resolveCredentials, systemContext, labels, onUnautho
         } finally {
             stallTimer.stop();
             // A cancelled question may end after the next one started, which is not its to close.
-            if (abortControllerRef.current === controller) {
-                setIsLoading(false);
-                abortControllerRef.current = null;
-            }
+            if (requestsRef.current.get(conversationId) === controller) endRequest(conversationId);
         }
-    }, [messages, systemContext, labels, resolveCredentials, onUnauthorized]);
+    }, [conversationId, messages, updateMessages, systemContext, labels, resolveCredentials, onUnauthorized, endRequest]);
 
-    const cancelMessage = useCallback(() => {
-        if (abortControllerRef.current) {
-            abortControllerRef.current.abort();
-            abortControllerRef.current = null;
-            setIsLoading(false);
-        }
-    }, []);
+    const cancelMessage = useCallback((id: string = conversationId) => {
+        requestsRef.current.get(id)?.abort();
+        endRequest(id);
+    }, [conversationId, endRequest]);
 
-    const clearMessages = useCallback(() => {
-        setMessages([]);
-        cancelMessage();
+    const cancelAll = useCallback(() => {
+        for (const id of requestsRef.current.keys()) cancelMessage(id);
     }, [cancelMessage]);
 
+    const clearMessages = useCallback(() => {
+        cancelMessage();
+        updateMessages(conversationId, () => []);
+    }, [cancelMessage, conversationId, updateMessages]);
+
     return {
-        messages,
-        isLoading,
+        isLoading: pendingIds.has(conversationId),
+        isAnyLoading: pendingIds.size > 0,
         sendMessage,
         cancelMessage,
-        clearMessages
+        cancelAll,
+        clearMessages,
     };
 }

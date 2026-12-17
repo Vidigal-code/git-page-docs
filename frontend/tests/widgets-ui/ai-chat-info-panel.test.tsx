@@ -43,8 +43,9 @@ describe("AiChatInfoPanel", () => {
       return screen.getByTestId("ai-chat-info-works").textContent;
     };
     expect(worksOf(true)).toContain("Erase everything");
-    expect(worksOf(true)).not.toContain("stay encrypted");
+    expect(worksOf(true)).toContain("locks without erasing");
     expect(worksOf(false)).toContain("stay encrypted");
+    expect(worksOf(false, 0)).toContain("stay encrypted");
     expect(worksOf(false)).not.toContain("Erase everything");
     expect(worksOf(false, 0)).not.toContain("0s");
   });

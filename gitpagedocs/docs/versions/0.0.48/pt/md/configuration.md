@@ -249,7 +249,7 @@ Opções por rota em `routesMd`, `routesHtml` e `routesVideo`:
 | `audioPopoverSourceCustomLabel` | Texto opcional da origem por idioma |
 | `mediaExclusivePlayback` | true; um áudio entre narração, rádio, faixas e vídeo |
 | `aiChatEnabled / aiChatAutoLockSeconds` | true / 10; exibe chat e bloqueia por inatividade (0 desativa temporizador) |
-| `aiChatEraseOnLock` | true; bloquear apaga a conversa, a chave e a senha |
+| `aiChatEraseOnLock` | true; o tempo sem uso apaga as conversas, as chaves e a senha; o cadeado só bloqueia |
 | `aiChatServer` | Servidor do site que responde o chat: url, model, tokenEndpoint, tokenStorageKey e loginUrl |
 | `docsAccess` | enabled e publicKey configuram o bloqueio da documentação; arquivos públicos continuam públicos |
 | `routeGuideBrandPositionDefault / routeGuideBrandContainerTopDefault` | center / false; posição do sumário de títulos, separado dos breadcrumbs |

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AiChatSettings, ReadyAiChatServer } from "@/entities/docs";
 import { AiChatDrawer } from "@/widgets/ai-chat-drawer/ui/ai-chat-drawer";
@@ -19,7 +19,7 @@ function answer(content: string): Response {
 
 function openDrawer(settings: AiChatSettings) {
   const drawer = (isOpen: boolean) => (
-    <AiChatDrawer isOpen={isOpen} onClose={() => {}} icons={ICONS} labels={LABELS} settings={settings} />
+    <AiChatDrawer isOpen={isOpen} onClose={() => {}} icons={ICONS} labels={LABELS} language="en" settings={settings} />
   );
   const view = render(drawer(true));
   return { close: () => view.rerender(drawer(false)), reopen: () => view.rerender(drawer(true)) };
@@ -39,7 +39,7 @@ async function configureKey() {
 async function askQuestion(question: string) {
   fireEvent.change(screen.getByPlaceholderText("Ask"), { target: { value: question } });
   fireEvent.click(screen.getByTitle("Send"));
-  await screen.findByText(question);
+  await within(screen.getByTestId("ai-chat-messages")).findByText(question);
 }
 
 /** Lets the page stay idle; the lock measures time with the clock, not with its ticks. */
@@ -126,13 +126,6 @@ describe("chat that erases everything", () => {
     await stayIdle(11);
     expect(screen.getByPlaceholderText<HTMLTextAreaElement>("Ask").value).toBe("");
   });
-
-  it("erases at once with the lock button", async () => {
-    openDrawer(ERASE);
-    await configureKey();
-    fireEvent.click(screen.getByLabelText("Lock"));
-    expect(await screen.findByText(/Create a local password/)).toBeTruthy();
-  });
 });
 
 describe("chat that only locks", () => {
@@ -195,7 +188,7 @@ describe("chat with the server of the site", () => {
     expect((await screen.findByRole("status")).textContent).toMatch(/session has expired/i);
     expect(screen.getByTestId("ai-chat-sign-in").getAttribute("href")).toBe("/login");
     fireEvent.click(screen.getByTestId("ai-chat-server-retry"));
-    expect(await screen.findByText("Hello?")).toBeTruthy();
+    expect(await within(await screen.findByTestId("ai-chat-messages")).findByText("Hello?")).toBeTruthy();
   });
 });
 
