@@ -568,7 +568,8 @@
   align-content: safe center;
   min-height: 100vh;
   min-height: 100dvh;
-  padding: 16px;
+  /* The sides keep a small share of the width: the least on a phone, a little more on a wide screen. */
+  padding: 16px clamp(16px, 3vw, 48px);
   box-sizing: border-box;
   background: var(--background);
   color: var(--text);

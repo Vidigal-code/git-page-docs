@@ -16,6 +16,8 @@ const CONTENT = [
 const CENTER_TOLERANCE = 2;
 /** Space the view keeps around its content. */
 const VIEW_PADDING = 16;
+/** Space kept at the left and at the right: a share of the width, never under the least nor over the most. */
+const SIDE_SPACE = { least: 16, share: 0.03, most: 48 };
 
 /** Where the content of the view stands in the viewport: its edges, and the size of the viewport. */
 function contentPlacement(view: Element) {
@@ -67,6 +69,9 @@ for (const { type, routeId } of CONTENT) {
     await expect(async () => {
       const placement = await view.evaluate(contentPlacement);
       expect(Math.abs((placement.left + placement.right) / 2 - placement.viewportWidth / 2)).toBeLessThanOrEqual(CENTER_TOLERANCE);
+      const sideSpace = Math.min(SIDE_SPACE.most, Math.max(SIDE_SPACE.least, placement.viewportWidth * SIDE_SPACE.share));
+      expect(placement.left).toBeGreaterThanOrEqual(sideSpace - CENTER_TOLERANCE);
+      expect(placement.right).toBeLessThanOrEqual(placement.viewportWidth - sideSpace + CENTER_TOLERANCE);
       const fits = placement.bottom - placement.top <= placement.viewportHeight - 2 * VIEW_PADDING;
       // A content taller than the screen starts at the top, so its beginning is never cut.
       if (fits) expect(Math.abs((placement.top + placement.bottom) / 2 - placement.viewportHeight / 2)).toBeLessThanOrEqual(CENTER_TOLERANCE);
