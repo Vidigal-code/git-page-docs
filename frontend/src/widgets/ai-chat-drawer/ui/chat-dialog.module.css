@@ -1,0 +1,64 @@
+.dialog {
+    --dialog-gutter: 24px;
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    width: min(40rem, calc(100% - var(--dialog-gutter) * 2 - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+    max-width: none;
+    height: fit-content;
+    max-height: calc(100dvh - var(--dialog-gutter) * 2 - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--card-border);
+    /* A surface, not a control: the radius of the theme, up to a limit. */
+    border-radius: min(var(--card-radius, 12px), 16px);
+    background: var(--card-background, var(--background));
+    color: var(--text);
+    box-shadow: var(--card-shadow, 0 18px 60px rgb(0 0 0 / 35%));
+}
+
+.dialog[open] {
+    display: flex;
+}
+
+.dialog::backdrop {
+    background: rgb(0 0 0 / 40%);
+    backdrop-filter: blur(3px);
+}
+
+/* Fills the dialog, so that only the backdrop is a press on the dialog itself. */
+.surface {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--card-border);
+}
+
+.title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px), (max-height: 500px) {
+    .dialog {
+        --dialog-gutter: 12px;
+    }
+
+    .header {
+        padding: 8px 12px;
+    }
+}

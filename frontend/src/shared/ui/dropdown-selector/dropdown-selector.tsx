@@ -33,6 +33,8 @@ interface DropdownSelectorProps {
   onSelect: (id: string) => void;
   className?: string;
   triggerIcon?: ReactNode;
+  /** Lists the options in the modal on every screen, for a place that would cut the dropdown. */
+  alwaysModal?: boolean;
   /** Theme CSS variables forwarded to the small-screen modal (portaled to <body>). */
   themeVarsStyle?: React.CSSProperties;
 }
@@ -55,6 +57,7 @@ export function DropdownSelector({
   onSelect,
   className,
   triggerIcon,
+  alwaysModal = false,
   themeVarsStyle,
 }: Readonly<DropdownSelectorProps>) {
   const [isOpen, setIsOpen] = useState(false);
@@ -63,22 +66,22 @@ export function DropdownSelector({
   const listRef = useRef<HTMLUListElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const hoverDismissedRef = useRef(false);
-  const isSmallScreen = useMediaQuery(SMALL_SCREEN_MEDIA_QUERY);
+  const usesModal = useMediaQuery(SMALL_SCREEN_MEDIA_QUERY) || alwaysModal;
 
   useLayoutEffect(() => {
     const menu = menuRef.current;
-    if (!isOpen || isSmallScreen || !menu) return;
+    if (!isOpen || usesModal || !menu) return;
     const fit = () => fitMenuToViewport(menu);
     fit();
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
-  }, [isOpen, isSmallScreen]);
+  }, [isOpen, usesModal]);
 
   // Dropdown only: close on outside interaction (covers touch, where mouseleave
   // never fires) and on Escape, returning focus to the trigger for keyboard
   // users. The small-screen modal owns its own dismissal (backdrop + Escape).
   useEffect(() => {
-    if (!isOpen || isSmallScreen) return;
+    if (!isOpen || usesModal) return;
     const handlePointerDown = (event: PointerEvent) => {
       if (!containerRef.current?.contains(event.target as Node)) {
         setIsOpen(false);
@@ -102,26 +105,26 @@ export function DropdownSelector({
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown, true);
     };
-  }, [isOpen, isSmallScreen]);
+  }, [isOpen, usesModal]);
 
   // Long option sets scroll inside the panel; bring the current choice into
   // view on open without stealing focus (hover must not hijack the keyboard).
   useEffect(() => {
-    if (!isOpen || isSmallScreen) return;
+    if (!isOpen || usesModal) return;
     listRef.current
       ?.querySelector("[aria-current]")
       ?.scrollIntoView({ block: "nearest" });
-  }, [isOpen, isSmallScreen]);
+  }, [isOpen, usesModal]);
 
   const handleMouseEnter = () => {
-    if (!isSmallScreen && supportsHover() && !hoverDismissedRef.current) {
+    if (!usesModal && supportsHover() && !hoverDismissedRef.current) {
       setIsOpen(true);
     }
   };
 
   const handleMouseLeave = () => {
     hoverDismissedRef.current = false;
-    if (!isSmallScreen && supportsHover()) {
+    if (!usesModal && supportsHover()) {
       setIsOpen(false);
     }
   };
@@ -131,13 +134,13 @@ export function DropdownSelector({
     // On hover-capable desktop screens hover already opened the dropdown, so a
     // click must keep it open (a toggle would close it under the pointer);
     // small screens and touch toggle the modal.
-    setIsOpen((prev) => (!isSmallScreen && supportsHover() ? true : !prev));
+    setIsOpen((prev) => (!usesModal && supportsHover() ? true : !prev));
   };
 
   const handleFocusOut = (event: React.FocusEvent<HTMLDivElement>) => {
     // The modal lives in a portal outside this container; leaving the trigger
     // to enter it must not close the selection.
-    if (isSmallScreen) return;
+    if (usesModal) return;
     const next = event.relatedTarget as Node | null;
     if (!containerRef.current?.contains(next)) {
       setIsOpen(false);
@@ -171,14 +174,14 @@ export function DropdownSelector({
         onClick={handleTriggerClick}
         aria-label={label}
         aria-expanded={isOpen}
-        aria-haspopup={isSmallScreen ? "dialog" : undefined}
-        aria-controls={isOpen && !isSmallScreen ? listId : undefined}
+        aria-haspopup={usesModal ? "dialog" : undefined}
+        aria-controls={isOpen && !usesModal ? listId : undefined}
         title={triggerIcon ? `${label}: ${selectedLabel}` : label}
       >
         {triggerIcon ?? <><span className={styles.label}>{selectedLabel}</span><FiChevronDown className={styles.arrow} aria-hidden="true" focusable="false" /></>}
       </button>
 
-      {isOpen && !isSmallScreen && (
+      {isOpen && !usesModal && (
         <div ref={menuRef} className={styles.menu}>
           <ul id={listId} ref={listRef} className={styles.list} aria-label={label}>
             {options.map((option) => {
@@ -200,7 +203,7 @@ export function DropdownSelector({
         </div>
       )}
 
-      {isOpen && isSmallScreen && (
+      {isOpen && usesModal && (
         <SelectionDialog
           title={dialogTitle ?? label}
           closeLabel={closeLabel}

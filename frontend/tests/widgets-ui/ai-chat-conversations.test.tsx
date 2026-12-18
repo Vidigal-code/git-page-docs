@@ -284,8 +284,10 @@ describe("history", () => {
     openHistory();
     await stayIdle(6);
     expect(screen.getByTestId("ai-lock-dialog")).toBeTruthy();
-    expect(screen.queryByTestId("ai-chat-history")).toBeNull();
+    // The warning has to be over it.
+    expect(screen.getByTestId("ai-chat-history").hasAttribute("open")).toBe(false);
     await stayIdle(5);
+    expect(screen.queryByTestId("ai-chat-history")).toBeNull();
     openHistory();
     expect(history().getByText("No conversation found.")).toBeTruthy();
   });

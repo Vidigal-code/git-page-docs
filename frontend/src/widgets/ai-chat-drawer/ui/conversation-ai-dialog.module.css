@@ -1,0 +1,23 @@
+/* The form of a dialog, which scrolls under the title when it does not fit. */
+.form {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+    padding: 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.form > * {
+    flex-shrink: 0;
+}
+
+.subject {
+    margin: 0;
+    overflow: hidden;
+    color: var(--text-secondary);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

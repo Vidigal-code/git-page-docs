@@ -45,7 +45,8 @@
   color: var(--primary);
 }
 
-.action:disabled {
+.action:disabled,
+.action[aria-disabled="true"] {
   opacity: 0.45;
   cursor: not-allowed;
 }

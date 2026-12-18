@@ -601,6 +601,7 @@ it("marks a node that has information and opens it in a dialog that the X closes
 
   // The keyboard opens it too, and a click outside closes it.
   fireEvent.keyDown(marks[0], { key: "Enter" });
+  fireEvent.pointerDown(screen.getByTestId("mmd-detail-dialog"));
   fireEvent.click(screen.getByTestId("mmd-detail-dialog"));
   expect(screen.queryByTestId("mmd-detail-dialog")).toBeNull();
 });

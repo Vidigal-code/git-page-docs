@@ -881,11 +881,14 @@ Behavior:
   is not erased by the idle time. **Reset password**, under the button of the password, erases everything
   for who forgot it.
 - **Several conversations**: each one has a tab and a draft of its own, and goes on receiving its answer
-  while another is read. The **history** lists them by day with a search, and opens or deletes each one.
+  while another is read. The **history** lists them by day, in pages and with a search, and opens or deletes
+  each one.
   It lasts for the session: in the memory of the page, or encrypted in the tab with
   `aiChatEraseOnLock: false`.
 - **An AI per conversation**: the settings apply the provider and the model to every conversation or only
-  to the current one. The composer shows which AI answers.
+  to the current one. The **gear** of each tab and of each entry of the history changes the AI of that
+  conversation at any time, or gives it back the one of all. The AI that answers receives the whole
+  conversation, with what another one said. The composer shows which AI answers.
 - With `aiChatEraseOnLock: false`, the idle time only drops the in-memory password: the keys and the
   conversations stay encrypted in the tab's `sessionStorage` until it closes, and the password gate is
   shown again. The `/ai` console does not lock then.

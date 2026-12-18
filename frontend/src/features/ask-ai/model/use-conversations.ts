@@ -21,7 +21,7 @@ export function useConversations() {
         remove: (id: string) => dispatch({ type: 'deleted', id, blank: createConversation() }),
         changeDraft: (id: string, draft: Partial<ChatDraft>) => dispatch({ type: 'drafted', id, draft }),
         attach: (id: string, attachment: MultimodalAttachment) => dispatch({ type: 'attached', id, attachment }),
-        chooseModel: (id: string, providerAndModel: string) => dispatch({ type: 'modelChosen', id, providerAndModel }),
+        chooseModel: (id: string, providerAndModel: string | undefined) => dispatch({ type: 'modelChosen', id, providerAndModel }),
         dropOwnModels: () => dispatch({ type: 'ownModelsDropped' }),
         updateMessages: (id: string, update: UpdateMessages) => dispatch({ type: 'messagesChanged', id, update, at: Date.now() }),
         restore: (saved: ConversationsState) => dispatch({ type: 'replaced', state: saved }),

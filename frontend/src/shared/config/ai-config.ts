@@ -134,6 +134,11 @@ export function describeProviderAndModel(providerAndModel: string, labels: Provi
   return `${providerDisplayName(provider, labels)} · ${modelDisplayName(provider, model)}`;
 }
 
+/** Gemini is the only one that hears an attached audio; the others receive images. */
+export function acceptsAudio(providerAndModel: string): boolean {
+  return normalizeProviderAndModel(providerAndModel).provider === "gemini";
+}
+
 export function getProviderInputPlaceholder(providerAndModel: string): string {
   return providerAndModel.startsWith('ollama') ? OLLAMA_DEFAULT_BASE_URL : 'sk-...';
 }

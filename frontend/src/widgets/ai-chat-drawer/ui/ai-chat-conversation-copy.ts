@@ -14,6 +14,16 @@ export const AI_CHAT_CONVERSATION_FALLBACK = {
     aiChatHistoryToday: 'Today',
     aiChatHistoryYesterday: 'Yesterday',
     aiChatHistoryDeleteBtn: 'Delete conversation',
+    aiChatConversationAiBtn: 'Choose the AI of the conversation',
+    aiChatConversationAiTitle: 'AI of this conversation',
+    aiChatConversationAiLabel: 'Who answers the next questions:',
+    aiChatConversationAiShared: 'Use the AI of all conversations',
+    aiChatConversationAiOwn: 'Choose an AI only for this conversation',
+    aiChatConversationAiHint: 'You can change it at any time. The AI that answers receives the whole conversation, with what another one said.',
+    aiChatConversationAiSaveBtn: 'Save',
+    paginationPages: 'Pages',
+    paginationPrevious: 'Previous page',
+    paginationNext: 'Next page',
 };
 
 export type AiChatConversationLabels = Partial<typeof AI_CHAT_CONVERSATION_FALLBACK>;

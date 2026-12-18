@@ -29,6 +29,10 @@ All notable changes to Git Page Docs are documented here. Versions follow semver
 - AI chat: "Reset password" is a button under the one that creates the password or unlocks, with the same size.
 - AI chat: several conversations at once, each one in a tab with its own draft, and a history by day, with a search, in a dialog in the middle of the window. The history lasts for the session.
 - AI chat: the settings choose the AI of every conversation or only of the current one, and the composer shows which one answers.
+- AI chat: a gear in each tab and in each entry of the history chooses the AI of that conversation. It can begin with one provider and go on with another, which receives what was said, or go back to the AI of all.
+- AI chat: the history has pages, and its entries have the same buttons in the same place on every screen.
+- AI chat: a reply cancelled before its first word is no longer sent with the next question, which some providers refused.
+- AI chat: an audio sent to Gemini is no longer left as an empty question when another provider goes on with the conversation.
 - AI chat: a button of the header goes back to the chat from the guide and from the settings. "Erase all data" erases every key and conversation with `aiChatEraseOnLock: false` too, as its text says.
 - PDF container: on narrow and touch screens the site draws the pages itself, at the width of the container and with a text for screen readers. The reader of the browser did not fit there, and many phones do not have one. Wider screens keep it, with its search, zoom and printing.
 - PDF container: its buttons stay on the same side as the ones of every other container.

@@ -1,5 +1,6 @@
 import React from 'react';
 import type { AiChatServer } from '@/entities/docs';
+import formStyles from '../../../features/ask-ai/ui/ask-ai-form.module.css';
 import styles from './ai-chat.module.css';
 
 /** Whether the server of the site can be asked by this reader. */
@@ -19,7 +20,7 @@ function InvalidServerNotice({ field, labels }: Readonly<{ field: string; labels
     const text = labels.aiChatServerInvalid || 'The assistant is unavailable: {field} is not valid in the configuration of this site.';
     return (
         <div className={styles.formArea}>
-            <p className={styles.formError} role="alert">{text.replace('{field}', `site.aiChatServer.${field}`)}</p>
+            <p className={formStyles.formError} role="alert">{text.replace('{field}', `site.aiChatServer.${field}`)}</p>
         </div>
     );
 }
@@ -47,10 +48,10 @@ function ServerGate({ access, loginUrl, labels, onRetry }: Readonly<ServerGatePr
     if (access === 'checking') return <div className={styles.formArea} aria-busy="true">…</div>;
     return (
         <div className={styles.formArea} data-testid="ai-chat-server-gate">
-            <div className={styles.formContainer}>
+            <div className={formStyles.formContainer}>
                 <output>{resolveMessage(access, labels)}</output>
                 {access !== 'unreachable' && loginUrl && (
-                    <a className={styles.btnPrimary} href={loginUrl} target="_blank" rel="noopener noreferrer" data-testid="ai-chat-sign-in">
+                    <a className={formStyles.btnPrimary} href={loginUrl} target="_blank" rel="noopener noreferrer" data-testid="ai-chat-sign-in">
                         {labels.aiChatServerSignInBtn || 'Sign in'}
                     </a>
                 )}

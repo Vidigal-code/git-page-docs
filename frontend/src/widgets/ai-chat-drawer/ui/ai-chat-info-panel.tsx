@@ -8,6 +8,7 @@
 import React from 'react';
 import { FiAlertCircle } from '@/shared/ui/fallback-icons';
 import type { AiChatSettings } from '@/entities/docs';
+import formStyles from '../../../features/ask-ai/ui/ask-ai-form.module.css';
 import styles from './ai-chat.module.css';
 import { AI_CHAT_INFO_FALLBACK as FALLBACK, type AiChatInfoLabels } from './ai-chat-info-copy';
 
@@ -120,7 +121,7 @@ export function AiChatInfoPanel({ labels, settings, onClose }: Readonly<AiChatIn
                         items={spec.itemKeys.flatMap((key) => toItems(pick(labels, key), settings.autoLockSeconds))}
                     />
                 ))}
-                <button type="button" className={styles.btnPrimary} onClick={onClose}>
+                <button type="button" className={formStyles.btnPrimary} onClick={onClose}>
                     {pick(labels, 'aiChatInfoBackBtn')}
                 </button>
             </article>

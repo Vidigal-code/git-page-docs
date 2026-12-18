@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback } from 'react';
+import { acceptsAudio } from '@/shared/config/ai-config';
 import { startStallTimer } from '@/shared/lib/stall-timer';
 import { getLlmService, BaseChatMessage, LlmCredentials, MultimodalAttachment } from '../api/llm-factory';
 import { createId, type ChatMessage, type Conversation, type UpdateMessages } from './conversations';
@@ -36,14 +37,27 @@ function describeChatError(error: any, labels?: any): string | undefined {
     return generic;
 }
 
+/** Not so for a reply cancelled before its first word, which some providers refuse. */
+function hasContent({ content, attachments = [] }: BaseChatMessage): boolean {
+    return content.trim() !== '' || attachments.length > 0;
+}
+
+/** What was said so far, as the AI that answers now can receive it: another one may have heard an audio. */
+function readableHistory(history: readonly ChatMessage[], providerAndModel: string): BaseChatMessage[] {
+    const canHear = acceptsAudio(providerAndModel);
+    return history
+        .map(({ role, content, attachments }) => ({ role, content, attachments: attachments?.filter(({ type }) => canHear || type !== 'audio') }))
+        .filter(hasContent);
+}
+
 /** History + (one) system prompt + the new user turn, in provider order. */
 function buildContextMessages(
-    history: readonly ChatMessage[],
+    history: BaseChatMessage[],
     systemContext: string | undefined,
     content: string,
     attachments?: MultimodalAttachment[],
 ): BaseChatMessage[] {
-    const contextMsg: BaseChatMessage[] = history.map(m => ({ role: m.role, content: m.content, attachments: m.attachments }));
+    const contextMsg = [...history];
 
     if (systemContext && !contextMsg.some(m => m.role === 'system')) {
         contextMsg.unshift({ role: 'system', content: systemContext, attachments: undefined });
@@ -111,7 +125,7 @@ export function useAiChat({ conversation, updateMessages, resolveCredentials, sy
             const llmService = getLlmService(providerAndModel, credentials);
 
             await llmService.streamCompletion({
-                messages: buildContextMessages(messages, systemContext, content, attachments),
+                messages: buildContextMessages(readableHistory(messages, providerAndModel), systemContext, content, attachments),
                 signal: controller.signal,
                 onChunk: (text) => {
                     stallTimer.restart();

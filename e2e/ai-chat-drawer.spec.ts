@@ -6,6 +6,111 @@ import { test, expect, type Page } from "@playwright/test";
  * the sidebar's AI button is reachable under both the desktop and mobile
  * projects — the gate/vault logic is viewport-independent.
  */
+test.describe("AI chat history", () => {
+  const CONVERSATIONS = 8;
+  const SCREENS = [
+    { width: 320, height: 568 },
+    { width: 390, height: 844 },
+    { width: 844, height: 390 },
+    { width: 1440, height: 900 },
+  ];
+
+  for (const screen of SCREENS) {
+    test(`pages, standard entries and an AI per conversation in ${screen.width}x${screen.height}`, async ({ page }, testInfo) => {
+      const shot = (name: string) => page.screenshot({ path: testInfo.outputPath(`${name}.png`) });
+      await page.route("https://api.openai.com/**", (route) =>
+        route.fulfill({ contentType: "text/event-stream", body: 'data: {"choices":[{"delta":{"content":"Da OpenAI"}}]}\n\ndata: [DONE]\n\n' }));
+      await page.route("https://api.anthropic.com/**", (route) =>
+        route.fulfill({ contentType: "text/event-stream", body: 'data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"Da Anthropic"}}\n\n' }));
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.goto("/?lang=pt&menu=pt&id=1");
+      await page.locator('[data-testid="sidebar-expand"]:visible').first().click();
+      await page.locator('[data-testid="ai-chat-open"]:visible').first().click();
+      await page.setViewportSize(screen);
+      await page.getByTestId("drawer-password-input").fill("senha-longa");
+      await page.getByTestId("drawer-unlock-button").click();
+      // The list of providers opens under a mouse at rest where the button was, and closes when the mouse leaves.
+      await page.mouse.move(0, 0);
+      await page.getByTestId("drawer-apikey-input").fill("sk-teste");
+      await page.getByTestId("drawer-save-key").click();
+
+      const question = page.getByPlaceholder("Pergunte sobre a documentação...");
+      const messages = page.getByTestId("ai-chat-messages");
+      const tabs = page.getByTestId("ai-chat-tabs");
+      for (let index = 1; index <= CONVERSATIONS; index += 1) {
+        if (index > 1) await tabs.getByRole("button", { name: "Nova conversa" }).click();
+        await question.fill(`Pergunta ${index} sobre a instalação e a configuração do projeto`);
+        await question.press("Enter");
+        await expect(messages).toContainText("Da OpenAI");
+      }
+
+      // From here on the scenario mostly looks: with the clock stopped, a busy machine does not count as idle time.
+      await page.clock.setFixedTime(new Date());
+      await page.getByTestId("ai-chat-history-button").click();
+      const history = page.getByTestId("ai-chat-history");
+      const entries = history.getByTestId("ai-chat-history-entry");
+      await expect(entries).toHaveCount(6);
+      const box = (await history.boundingBox())!;
+      expect(Math.abs(box.x + box.width / 2 - screen.width / 2)).toBeLessThan(2);
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.y + box.height).toBeLessThanOrEqual(screen.height);
+      const columns = new Set<string>();
+      for (const entry of await entries.all()) {
+        const row = (await entry.boundingBox())!;
+        const actions = entry.getByRole("button", { name: /^(Escolher a IA|Apagar)/ });
+        await expect(actions).toHaveCount(2);
+        const [gear, trash] = [(await actions.nth(0).boundingBox())!, (await actions.nth(1).boundingBox())!];
+        for (const action of [gear, trash]) {
+          expect(Math.abs(action.y + action.height / 2 - row.y - row.height / 2)).toBeLessThan(1);
+          expect(action.width).toBe(action.height);
+        }
+        expect(gear.width).toBe(trash.width);
+        expect(trash.x + trash.width).toBeLessThanOrEqual(row.x + row.width);
+        columns.add(`${Math.round(gear.x)}-${Math.round(trash.x)}`);
+      }
+      expect(columns.size).toBe(1);
+      await shot("history");
+      const next = history.getByRole("button", { name: "Próxima página" });
+      await expect(next).toBeInViewport({ ratio: 1 });
+      await next.click();
+      await expect(entries).toHaveCount(2);
+      await expect(history.getByRole("status")).toHaveText("Páginas 2 / 2");
+
+      await entries.last().getByRole("button", { name: /^Escolher a IA/ }).click();
+      const choice = page.getByTestId("ai-chat-conversation-ai");
+      // The keyboard goes back to the gear that opened the dialog.
+      await page.keyboard.press("Escape");
+      await expect(choice).toHaveCount(0);
+      const gear = entries.last().getByRole("button", { name: /^Escolher a IA/ });
+      await expect(gear).toBeFocused();
+      await gear.click();
+      await choice.getByRole("radio", { name: "Escolher uma IA só para esta conversa" }).check();
+      await shot("conversation-ai");
+      const provider = choice.getByTestId("drawer-provider-select").getByRole("button");
+      const press = async (target: typeof provider) => testInfo.project.use.hasTouch ? target.tap() : target.click();
+      await press(provider);
+      const providers = page.getByRole("dialog", { name: "Provedor" });
+      const list = (await providers.boundingBox())!;
+      expect(list.y).toBeGreaterThanOrEqual(0);
+      expect(list.y + list.height).toBeLessThanOrEqual(screen.height);
+      await shot("providers");
+      await press(providers.getByRole("button", { name: "Anthropic Claude · Sonnet 4.6" }));
+      await expect(provider).toContainText("Anthropic");
+      await choice.getByTestId("drawer-apikey-input").fill("sk-ant-teste");
+      await choice.getByRole("button", { name: "Salvar" }).click();
+      await expect(choice).toHaveCount(0);
+      await expect(entries.last()).toContainText("Anthropic");
+
+      await entries.last().getByRole("button", { name: /^Pergunta 1/ }).click();
+      await expect(messages).toContainText("Da OpenAI");
+      await question.fill("Continue com a outra");
+      await question.press("Enter");
+      await expect(messages).toContainText("Da Anthropic");
+      await shot("switched");
+    });
+  }
+});
+
 test.describe("AI chat drawer", () => {
   /** The site erases after ten idle seconds; the rest is margin for a busy machine. */
   const IDLE_LIMIT_MS = 20_000;

@@ -11,7 +11,7 @@ import { ReactIconByTag } from "@/shared/ui/react-icon-by-tag";
 import { ApiKeyForm, type AiChoice } from '../../../features/ask-ai/ui/api-key-form';
 import { aiStorage } from '../../../shared/lib/ai-storage';
 import { renderChatMarkdown } from '../../../shared/lib/render-chat-markdown';
-import { describeProviderAndModel, OLLAMA_DEFAULT_BASE_URL } from '../../../shared/config/ai-config';
+import { acceptsAudio, describeProviderAndModel, OLLAMA_DEFAULT_BASE_URL } from '../../../shared/config/ai-config';
 import type { AiChatSettings } from '@/entities/docs';
 import { hasDraft, type ChatMessage, type Conversation } from '../../../features/ask-ai/model/conversations';
 import { readAttachment } from '../../../features/ask-ai/model/read-attachment';
@@ -26,10 +26,12 @@ import { useChatVault, type VaultState } from '../model/use-chat-vault';
 import { useDrawerWidth } from '../model/use-drawer-width';
 import { useIdleProtection } from '../model/use-idle-protection';
 import { resolveConversationCopy } from './ai-chat-conversation-copy';
+import { ConversationAiDialog } from './conversation-ai-dialog';
 import { ChatHistoryDialog } from './chat-history-dialog';
 import { ChatTabs } from './chat-tabs';
 import { ServerNotice, type ServerAccess } from './server-gate';
 import { useServerAccess } from './use-server-access';
+import formStyles from '../../../features/ask-ai/ui/ask-ai-form.module.css';
 import styles from './ai-chat.module.css';
 
 const DEFAULT_PROVIDER_AND_MODEL = 'openai:gpt-4o-mini';
@@ -143,13 +145,13 @@ function VaultGateForm({
         : (labels.aiChatUnlockBtn || 'Unlock');
     return (
         <form
-            className={styles.formContainer}
+            className={formStyles.formContainer}
             onSubmit={e => { e.preventDefault(); onUnlock(); }}
         >
-            <div className={styles.formHeader}>
+            <div className={formStyles.formHeader}>
                 <p>{description}</p>
             </div>
-            <label className={styles.formGroup}>
+            <label className={formStyles.formGroup}>
                 {labels.aiChatPasswordPlaceholder || 'Local password'}
                 <input
                     data-testid="drawer-password-input"
@@ -157,17 +159,17 @@ function VaultGateForm({
                     value={passwordInput}
                     onChange={e => onPasswordChange(e.target.value)}
                     placeholder={labels.aiChatPasswordPlaceholder || 'Local password'}
-                    className={styles.formInput}
+                    className={formStyles.formInput}
                     autoComplete={isCreate ? 'new-password' : 'current-password'}
                 />
             </label>
-            {gateError && <p data-testid="drawer-gate-error" className={styles.formError} role="alert">{gateError}</p>}
-            <div className={styles.formActions}>
+            {gateError && <p data-testid="drawer-gate-error" className={formStyles.formError} role="alert">{gateError}</p>}
+            <div className={formStyles.formActions}>
                 <button
                     type="submit"
                     data-testid="drawer-unlock-button"
                     aria-busy={isUnlocking}
-                    className={styles.btnPrimary}
+                    className={formStyles.btnPrimary}
                 >
                     {unlockLabel}
                 </button>
@@ -175,7 +177,7 @@ function VaultGateForm({
                     type="button"
                     data-testid="drawer-reset-password"
                     onClick={onRequestReset}
-                    className={styles.btnSecondary}
+                    className={formStyles.btnSecondary}
                 >
                     {labels.aiChatResetBtn || 'Reset password'}
                 </button>
@@ -326,7 +328,7 @@ function ChatComposer({
                             type="file"
                             ref={fileInputRef}
                             style={{ display: 'none' }}
-                            accept={providerName.startsWith('gemini') ? 'image/*, audio/*' : 'image/*'}
+                            accept={acceptsAudio(providerName) ? 'image/*, audio/*' : 'image/*'}
                             onChange={onFileAttachment}
                         />
                         {modelName && <span className={styles.modelName} title={modelName}>{modelName}</span>}
@@ -515,6 +517,16 @@ function resolveDrawerView({ server, access, vaultState, hasKey, isSettingsOpen,
     return hasKey && !isSettingsOpen ? 'chat' : 'key';
 }
 
+interface ConversationAiControls {
+    describeModel: (conversation: Conversation) => string;
+    configureConversation: (id: string) => void;
+}
+
+/** With a server of the site there is no AI to choose, so nothing names or changes the one of a conversation. */
+function conversationAiControls(hasServer: boolean, controls: ConversationAiControls): Partial<ConversationAiControls> {
+    return hasServer ? {} : controls;
+}
+
 export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, icons, labels, language, systemContext, settings }) => {
     const { eraseOnLock, server } = settings;
     const { vaultState, savedProviders, unlock, save, lock, erase, saveKey, readKey } = useChatVault({ eraseOnLock, isOpen });
@@ -527,6 +539,8 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, ico
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
     const [isInfoOpen, setIsInfoOpen] = useState(false);
     const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+    /** The conversation whose AI is being chosen. */
+    const [configuredId, setConfiguredId] = useState<string>();
     const [isClearChatPopupOpen, setIsClearChatPopupOpen] = useState(false);
     const [isClearDataPopupOpen, setIsClearDataPopupOpen] = useState(false);
     const [isResetPopupOpen, setIsResetPopupOpen] = useState(false);
@@ -567,6 +581,7 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, ico
         setGateError('');
         setIsSettingsOpen(false);
         setIsHistoryOpen(false);
+        setConfiguredId(undefined);
     };
 
     const eraseEverything = () => {
@@ -613,11 +628,14 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, ico
     // Native listeners (not JSX handlers) keep the wrapper a plain container.
     const { registerActivity } = autoLock;
     useEffect(() => {
-        const node = drawerContentRef.current;
-        if (!node || !isOpen) return undefined;
+        if (!isOpen) return undefined;
+        // A list of options is a dialog at the end of the page, outside of the drawer.
+        const register = ({ target }: Event) => {
+            if (target instanceof Element && (drawerContentRef.current?.contains(target) || target.closest('dialog'))) registerActivity();
+        };
         const events = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'] as const;
-        events.forEach((name) => node.addEventListener(name, registerActivity, { passive: true }));
-        return () => events.forEach((name) => node.removeEventListener(name, registerActivity));
+        events.forEach((name) => document.addEventListener(name, register, { passive: true }));
+        return () => events.forEach((name) => document.removeEventListener(name, register));
     }, [isOpen, registerActivity]);
 
     useEffect(() => {
@@ -625,6 +643,7 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, ico
     }, [active.messages, isLoading]);
 
     const closeHistory = useCallback(() => setIsHistoryOpen(false), []);
+    const closeConversationAi = useCallback(() => setConfiguredId(undefined), []);
 
     if (!isOpen) return null;
 
@@ -649,6 +668,14 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, ico
         }
     };
 
+    const saveCredential = async (providerAndModel: string, key: string) => {
+        const chosenProvider = providerOf(providerAndModel);
+        const credential = key || (chosenProvider === KEYLESS_PROVIDER ? OLLAMA_DEFAULT_BASE_URL : '');
+        if (!credential) return;
+        setHasTypedKey(true);
+        await saveKey(chosenProvider, credential);
+    };
+
     const handleSaveSettings = async (choice: AiChoice, key: string) => {
         if (choice.scope === 'conversation') {
             chats.chooseModel(active.id, choice.providerAndModel);
@@ -657,13 +684,15 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, ico
             setSharedModel(choice.providerAndModel);
             chats.dropOwnModels();
         }
-        const chosenProvider = providerOf(choice.providerAndModel);
-        const credential = key || (chosenProvider === KEYLESS_PROVIDER ? OLLAMA_DEFAULT_BASE_URL : '');
-        if (credential) {
-            setHasTypedKey(true);
-            await saveKey(chosenProvider, credential);
-        }
+        await saveCredential(choice.providerAndModel, key);
         setIsSettingsOpen(false);
+    };
+
+    /** The dialog closes at once, free for another conversation; the AI changes when its key is stored. */
+    const saveConversationAi = async (id: string, ownModel: string | undefined, key: string) => {
+        closeConversationAi();
+        if (ownModel) await saveCredential(ownModel, key);
+        chats.chooseModel(id, ownModel);
     };
 
     const showChat = () => {
@@ -712,7 +741,11 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, ico
         }
     };
 
-    const describeModel = (conversation: Conversation) => describeProviderAndModel(conversation.providerAndModel ?? sharedModel, labels);
+    const { describeModel, configureConversation } = conversationAiControls(Boolean(server), {
+        describeModel: (conversation: Conversation) => describeProviderAndModel(conversation.providerAndModel ?? sharedModel, labels),
+        configureConversation: setConfiguredId,
+    });
+    const configured = chatsState.conversations.find(({ id }) => id === configuredId);
 
     const resetLabels = resolveResetPopupLabels(labels);
     const view = resolveDrawerView({ server, access, vaultState, hasKey, isSettingsOpen, isInfoOpen });
@@ -734,7 +767,8 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, ico
         key: (
             <div className={styles.formArea}>
                 <ApiKeyForm
-                    key={active.id}
+                    // Another conversation, or another AI for this one, is another form.
+                    key={`${active.id} ${active.providerAndModel}`}
                     initialChoice={{ providerAndModel, scope: active.providerAndModel ? 'conversation' : 'all' }}
                     savedProviders={savedProviders}
                     onSave={(choice, key) => void handleSaveSettings(choice, key)}
@@ -825,20 +859,35 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, ico
             />
 
             {(view === 'chat' || view === 'key') && (
-                <ChatTabs state={chatsState} labels={labels} onOpen={openConversation} onClose={chats.close} onStart={startConversation} />
+                <ChatTabs state={chatsState} labels={labels} onOpen={openConversation} onClose={chats.close} onStart={startConversation} onConfigure={configureConversation} />
             )}
 
-            {isHistoryOpen && !autoLock.warningOpen && (
+            {isHistoryOpen && (
                 <ChatHistoryDialog
                     conversations={chatsState.conversations}
                     activeId={active.id}
                     language={language}
                     labels={labels}
-                    describeModel={server ? undefined : describeModel}
+                    describeModel={describeModel}
                     onOpen={openConversation}
                     onDelete={deleteConversation}
+                    onConfigure={configureConversation}
                     onStart={startConversation}
+                    isHidden={autoLock.warningOpen}
                     onClose={closeHistory}
+                />
+            )}
+
+            {configured && (
+                <ConversationAiDialog
+                    conversation={configured}
+                    sharedModel={sharedModel}
+                    savedProviders={savedProviders}
+                    labels={labels}
+                    onSave={(ownModel, key) => void saveConversationAi(configured.id, ownModel, key)}
+                    onTyping={() => setHasTypedKey(true)}
+                    isHidden={autoLock.warningOpen}
+                    onClose={closeConversationAi}
                 />
             )}
 
@@ -861,7 +910,7 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ isOpen, onClose, ico
                     labels={labels}
                     icons={icons}
                     providerName={providerAndModel}
-                    modelName={server ? undefined : describeModel(active)}
+                    modelName={describeModel?.(active)}
                     pendingAttachments={active.draft.attachments}
                     onClearAttachments={() => chats.changeDraft(active.id, { attachments: [] })}
                     onFileAttachment={handleFileAttachment}

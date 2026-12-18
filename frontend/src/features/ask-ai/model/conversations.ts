@@ -42,7 +42,8 @@ export type ConversationsAction =
     | { type: 'deleted'; id: string; blank: Conversation }
     | { type: 'drafted'; id: string; draft: Partial<ChatDraft> }
     | { type: 'attached'; id: string; attachment: MultimodalAttachment }
-    | { type: 'modelChosen'; id: string; providerAndModel: string }
+    /** Without a model, the conversation goes back to the one of all. */
+    | { type: 'modelChosen'; id: string; providerAndModel: string | undefined }
     | { type: 'ownModelsDropped' }
     | { type: 'messagesChanged'; id: string; update: UpdateMessages; at: number }
     | { type: 'replaced'; state: ConversationsState };

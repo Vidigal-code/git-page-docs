@@ -59,6 +59,30 @@ function useActiveChat(options: Omit<UseAiChatOptions, "conversation" | "updateM
 }
 
 describe("useAiChat", () => {
+  it("sends the audio of the conversation only to who hears it", async () => {
+    echoStream("ok");
+    const audio = { type: "audio" as const, mimeType: "audio/mp3", base64: "AAAA" };
+    const provider = { current: "gemini:gemini-2.5-flash" };
+    const resolveCredentials = async () => ({ providerAndModel: provider.current, apiKey: "k" });
+    const { result } = renderHook(() => useActiveChat({ labels: LABELS, resolveCredentials }));
+    await act(() => result.current.sendMessage("", [audio]));
+    await act(() => result.current.sendMessage("again"));
+    provider.current = "anthropic:claude-sonnet-4-6";
+    await act(() => result.current.sendMessage("now you"));
+    const attachmentsOf = (call: number) => streamCompletion.mock.calls[call][0].messages.flatMap(({ attachments = [] }) => attachments);
+    expect(attachmentsOf(1)).toEqual([audio]);
+    expect(attachmentsOf(2)).toEqual([]);
+    expect(streamCompletion.mock.calls[2][0].messages.every(({ content }) => content !== "")).toBe(true);
+  });
+
+  it("leaves out of the next question a reply that was cancelled before its first word", async () => {
+    echoStream();
+    const { result } = renderHook(() => useActiveChat({ labels: LABELS, resolveCredentials: CLOUD_CREDS }));
+    await act(() => result.current.sendMessage("first"));
+    await act(() => result.current.sendMessage("second"));
+    expect(streamCompletion.mock.calls[1][0].messages.map(({ role, content }) => [role, content])).toEqual([["user", "first"], ["user", "second"]]);
+  });
+
   it("ignores blank messages without attachments", async () => {
     const { result } = renderHook(() => useActiveChat({ resolveCredentials: NO_CREDENTIALS }));
     await act(async () => {
