@@ -13,6 +13,8 @@ export interface SourceViewerLabels {
   submit: string;
   filter: string;
   clear: string;
+  /** Draws the next results of a search over the files. */
+  moreResults: string;
   loadingTree: string;
   loadingFile: string;
   notFound: string;
@@ -53,6 +55,7 @@ export function buildSourceViewerLabels(
     submit: label("searchButtonLabel", "Search"),
     filter: label("sourceViewerFilterLabel", "Filter files"),
     clear: label("sourceViewerClearLabel", "Clear"),
+    moreResults: label("sourceViewerMoreResultsLabel", "Show more results"),
     loadingTree: label("sourceViewerLoadingTree", "Loading source tree..."),
     loadingFile: label("sourceViewerLoadingFile", "Loading file..."),
     notFound: label("sourceViewerNotFound", "Repository, branch, or source tree was not found."),

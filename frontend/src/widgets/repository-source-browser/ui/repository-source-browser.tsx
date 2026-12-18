@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useId, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { memo, useDeferredValue, useEffect, useId, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
 import Link from "next/link";
 import { markdownToHtml } from "@/entities/docs";
 import { FiAlertCircle, FiArrowLeft, FiChevronDown, FiChevronRight, FiCode, FiExternalLink, FiFile, FiFolder, FiRefreshCw, FiX } from "@/shared/ui/fallback-icons";
@@ -16,19 +16,13 @@ import {
   type SourceViewerRoute,
 } from "@/entities/source-viewer";
 import { SourceViewerSearchForm } from "@/features/source-viewer-search";
-import {
-  HighlightedMarkdown,
-  toTokenStyle,
-  useHighlightedLines,
-  type HighlightedCode,
-  type HighlightThemeMode,
-} from "@/features/source-code-highlight";
+import { HighlightedMarkdown, type HighlightThemeMode } from "@/features/source-code-highlight";
+import { searchTreeEntries } from "../model/search-tree-entries";
 import type { SourceViewerLabels } from "../model/source-viewer-labels";
+import { CodeViewer, type CodeViewerProps } from "./code-viewer";
 import styles from "./repository-source-browser.module.css";
 
 type ViewMode = "code" | "preview";
-
-type LineTokens = HighlightedCode["lines"][number];
 
 interface SourceSelection {
   path: string;
@@ -72,6 +66,8 @@ interface RepositorySourceBrowserProps {
 const SKELETON_ROW_WIDTHS = ["72%", "58%", "84%", "64%", "48%", "76%"];
 const TREE_BASE_PADDING = 8;
 const TREE_LEVEL_INDENT = 16;
+/** Results of a search drawn at a time; the reader asks for the next ones. */
+const TREE_RESULTS_PAGE = 200;
 
 function normalizeInput(value: string): string {
   return trimSlashes(value.trim());
@@ -110,12 +106,6 @@ function getDirectoryEntries(entries: SourceTreeEntry[], directoryPath: string):
 function sortEntries(a: SourceTreeEntry, b: SourceTreeEntry): number {
   if (a.type !== b.type) return a.type === "tree" ? -1 : 1;
   return a.name.localeCompare(b.name);
-}
-
-function filterEntries(entries: SourceTreeEntry[], query: string): SourceTreeEntry[] {
-  const normalized = query.trim().toLowerCase();
-  if (!normalized) return entries;
-  return entries.filter((entry) => entry.path.toLowerCase().includes(normalized)).sort(sortEntries);
 }
 
 function buildTree(entries: SourceTreeEntry[]): TreeNode[] {
@@ -193,79 +183,6 @@ async function resolveTreeForRoute(route: SourceViewerRoute): Promise<ResolvedTr
   }
   return { repository: resolved.repository, effectivePath: resolved.route.path };
 }
-
-function normalizeLineEndings(content: string): string {
-  return content.replaceAll("\r\n", "\n").replaceAll("\r", "\n");
-}
-
-interface CodeViewerProps {
-  content: string;
-  filePath: string;
-  themeId: string | undefined;
-  themeMode: HighlightThemeMode;
-}
-
-/**
- * Repaints the editor surface (background, gutter, rules) with the resolved
- * Shiki theme's own palette, so tokens sit on the background they were
- * designed for while the rest of the browser chrome keeps the site theme.
- */
-function buildEditorSurfaceStyle(highlighted: ReturnType<typeof useHighlightedLines>): React.CSSProperties | undefined {
-  if (!highlighted?.background) return undefined;
-  const foreground = highlighted.foreground ?? "currentColor";
-  return {
-    "--source-browser-editor": highlighted.background,
-    "--source-browser-editor-rail": highlighted.background,
-    "--source-browser-line": `color-mix(in srgb, ${foreground} 16%, transparent)`,
-    "--source-browser-muted": `color-mix(in srgb, ${foreground} 45%, transparent)`,
-    color: foreground,
-  } as React.CSSProperties;
-}
-
-/** Keys each token by its start column: stable within the line, unique for non-empty tokens. */
-function renderLineTokens(tokens: LineTokens): React.ReactNode {
-  let column = 0;
-  return tokens.map((token) => {
-    const start = column;
-    column += token.content.length;
-    return (
-      <span key={start} style={toTokenStyle(token)}>
-        {token.content}
-      </span>
-    );
-  });
-}
-
-const CodeViewer = memo(function CodeViewer({ content, filePath, themeId, themeMode }: Readonly<CodeViewerProps>) {
-  // Both the plain split and the tokenizer receive the same normalized text
-  // so token rows stay aligned with line numbers on CRLF files.
-  const normalizedContent = useMemo(() => normalizeLineEndings(content), [content]);
-  // A file's lines are a fixed, ordered list: the line number is the row's identity.
-  const rows = useMemo(
-    () => normalizedContent.split("\n").map((text, index) => ({ number: index + 1, text })),
-    [normalizedContent],
-  );
-  // VS Code-grade tokens (Shiki); null while loading or unsupported, in which
-  // case each row falls back to the plain text it already renders today.
-  const highlighted = useHighlightedLines(normalizedContent, filePath, { id: themeId, mode: themeMode });
-  return (
-    <div className={styles.codeScroll} style={buildEditorSurfaceStyle(highlighted)}>
-      <table className={styles.codeTable}>
-        <tbody>
-          {rows.map((row) => {
-            const tokens = highlighted?.lines[row.number - 1];
-            return (
-              <tr key={row.number}>
-                <td className={styles.lineNumber}>{row.number}</td>
-                <td className={styles.lineCode}>{tokens ? renderLineTokens(tokens) : row.text}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
-});
 
 const MarkdownPreview = memo(function MarkdownPreview({ content, themeId, themeMode }: Readonly<Omit<CodeViewerProps, "filePath">>) {
   const html = useMemo(() => markdownToHtml(content), [content]);
@@ -426,7 +343,13 @@ export function RepositorySourceBrowser({
   // re-entry, so a slashed-branch URL does not fetch the same tree twice.
   const correctionCacheRef = useRef<CorrectionCache | null>(null);
 
-  const filteredEntries = useMemo(() => filterEntries(repository?.entries ?? [], treeQuery), [repository?.entries, treeQuery]);
+  const [treeResultPages, setTreeResultPages] = useState(1);
+  // The field answers each key at once; the results follow when the page is free.
+  const deferredTreeQuery = useDeferredValue(treeQuery);
+  const treeResults = useMemo(
+    () => searchTreeEntries(repository?.entries ?? [], deferredTreeQuery, treeResultPages * TREE_RESULTS_PAGE),
+    [repository?.entries, deferredTreeQuery, treeResultPages],
+  );
   const treeNodes = useMemo(() => buildTree(repository?.entries ?? []), [repository?.entries]);
   const activeEntry = useMemo(() => repository?.entries.find((entry) => entry.path === activePath), [repository?.entries, activePath]);
   const isFileView = activeEntry?.type === "blob";
@@ -537,6 +460,12 @@ export function RepositorySourceBrowser({
     updateRoute(nextRoute);
   }
 
+  /** A new search begins again from its first results. */
+  function changeTreeQuery(query: string) {
+    setTreeQuery(query);
+    setTreeResultPages(1);
+  }
+
   function toggleTreeDirectory(path: string) {
     setExpanded((previous) => {
       const isOpen = previous[path] ?? (activePath === path || activePath.startsWith(`${path}/`));
@@ -581,19 +510,32 @@ export function RepositorySourceBrowser({
       );
     }
     if (treeQuery) {
-      return filteredEntries.map((entry) => (
-        <button
-          key={entry.path}
-          type="button"
-          className={`${styles.treeItem} ${selectedFile?.path === entry.path ? styles.treeItemActive : ""}`}
-          aria-current={activePath === entry.path ? "page" : undefined}
-          onClick={() => (entry.type === "tree" ? selectDirectory(entry.path) : selectFile(entry))}
-        >
-          <span className={styles.treeChevron} />
-          {entry.type === "tree" ? <FiFolder className={styles.folderIcon} aria-hidden /> : <FiFile aria-hidden />}
-          <span className={styles.fileName}>{entry.path}</span>
-        </button>
-      ));
+      const { matches, total } = treeResults;
+      return (
+        <>
+          {matches.map((entry) => (
+            <button
+              key={entry.path}
+              type="button"
+              className={`${styles.treeItem} ${selectedFile?.path === entry.path ? styles.treeItemActive : ""}`}
+              aria-current={activePath === entry.path ? "page" : undefined}
+              onClick={() => (entry.type === "tree" ? selectDirectory(entry.path) : selectFile(entry))}
+            >
+              <span className={styles.treeChevron} />
+              {entry.type === "tree" ? <FiFolder className={styles.folderIcon} aria-hidden /> : <FiFile aria-hidden />}
+              <span className={styles.fileName}>{entry.path}</span>
+            </button>
+          ))}
+          {matches.length < total ? (
+            <>
+              <p className={styles.treeCount} aria-live="polite">{`${matches.length} / ${total}`}</p>
+              <button type="button" className={`${styles.button} ${styles.treeMore}`} onClick={() => setTreeResultPages((pages) => pages + 1)}>
+                {labels.moreResults}
+              </button>
+            </>
+          ) : null}
+        </>
+      );
     }
     return treeNodes.map(renderNode);
   }
@@ -656,8 +598,8 @@ export function RepositorySourceBrowser({
           <div className={styles.sidebarHeader}>
             <strong className={styles.sidebarTitle}>{labels.files}</strong>
             <div className={styles.filterRow}>
-              <input className={styles.input} value={treeQuery} onChange={(event) => setTreeQuery(event.target.value)} placeholder={labels.filter} aria-label={labels.filter} />
-              <button type="button" className={styles.treeButton} aria-label={labels.clear} title={labels.clear} onClick={() => setTreeQuery("")}><FiX aria-hidden /></button>
+              <input className={styles.input} value={treeQuery} onChange={(event) => changeTreeQuery(event.target.value)} placeholder={labels.filter} aria-label={labels.filter} />
+              <button type="button" className={styles.treeButton} aria-label={labels.clear} title={labels.clear} onClick={() => changeTreeQuery("")}><FiX aria-hidden /></button>
             </div>
           </div>
           <div className={styles.tree}>
@@ -668,7 +610,7 @@ export function RepositorySourceBrowser({
           {!isFileView && !isLoadingTree && repository ? (
             <section className={styles.panel}>
               <div className={styles.fileList}>
-                <DirectoryListing entries={directoryEntries} currentDirectory={currentDirectory} labels={labels} treeQuery={treeQuery} onClearQuery={() => setTreeQuery("")} onSelectDirectory={selectDirectory} onSelectFile={selectFile} />
+                <DirectoryListing entries={directoryEntries} currentDirectory={currentDirectory} labels={labels} treeQuery={treeQuery} onClearQuery={() => changeTreeQuery("")} onSelectDirectory={selectDirectory} onSelectFile={selectFile} />
               </div>
             </section>
           ) : null}

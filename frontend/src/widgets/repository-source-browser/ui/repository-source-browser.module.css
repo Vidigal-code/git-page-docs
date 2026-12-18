@@ -426,41 +426,86 @@
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
-.codeTable {
+/* Takes the height of the whole file; only the rows on screen are inside it. */
+.codeCanvas {
+  --source-browser-gutter-padding: 10px;
+  --source-browser-code-padding: 16px;
+  --source-browser-gutter: max(48px, calc(var(--source-browser-gutter-digits, 2) * 1ch + 2 * var(--source-browser-gutter-padding)));
+
+  position: relative;
+  box-sizing: border-box;
+  /* The width of the widest row, known before any row is drawn, so the horizontal scroll does not jump. */
   width: max-content;
-  min-width: 100%;
-  border-collapse: collapse;
+  min-width: max(100%, calc(var(--source-browser-code-columns, 0) * 1ch + var(--source-browser-gutter) + 2 * var(--source-browser-code-padding)));
+  overflow: hidden;
   font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
   font-size: 0.86rem;
   line-height: 1.55;
+  tab-size: 4;
   background: var(--source-browser-editor);
 }
 
-.codeTable td {
-  vertical-align: top;
+.codeRows {
+  position: absolute;
+  inset: 0 0 auto;
+  min-width: 100%;
+  width: max-content;
+  will-change: transform;
+}
+
+/* Every row has one height: the place of a row is its index times that height. */
+.codeRow {
+  display: flex;
+  height: 1.55em;
+  /* A row is laid out and painted on its own, whatever the others hold. */
+  contain: layout paint style;
+}
+
+.codeRowProbe {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .lineNumber {
   position: sticky;
   left: 0;
   z-index: 1;
-  width: 1%;
-  min-width: 48px;
+  flex: 0 0 var(--source-browser-gutter);
+  box-sizing: border-box;
   user-select: none;
   color: var(--source-browser-muted);
   text-align: right;
-  padding: 0 10px;
+  padding: 0 var(--source-browser-gutter-padding);
   background: var(--source-browser-editor-rail);
 }
 
+/* A row that continues the line above has a mark instead of a number. */
+.lineContinuation::before {
+  content: "↳";
+}
+
 .lineCode {
-  min-width: max-content;
+  flex: 1 0 auto;
   white-space: pre;
   overflow-wrap: normal;
   word-break: normal;
   hyphens: none;
-  padding: 0 16px;
+  padding: 0 var(--source-browser-code-padding);
   color: var(--text);
+}
+
+.treeMore {
+  width: 100%;
+  min-height: 36px;
+  margin-top: 4px;
+}
+
+.treeCount {
+  margin: 0;
+  padding: 6px 8px;
+  color: var(--source-browser-muted);
+  font-size: 0.8rem;
 }
 
 .markdownPreview {
@@ -560,8 +605,11 @@ output.state {
   .viewerHeader { align-items: stretch; flex-direction: column; }
   .modeGroup { width: 100%; }
   .modeButton { flex: 1; min-width: 0; }
-  .lineNumber { min-width: 36px; padding-inline: 6px; }
-  .lineCode { padding-inline: 10px; }
+  .codeCanvas {
+    --source-browser-gutter-padding: 6px;
+    --source-browser-code-padding: 10px;
+    --source-browser-gutter: max(36px, calc(var(--source-browser-gutter-digits, 2) * 1ch + 2 * var(--source-browser-gutter-padding)));
+  }
 }
 
 @media (pointer: coarse) {

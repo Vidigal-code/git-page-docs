@@ -245,6 +245,7 @@
     "sourceViewerSizeLabel": "Tamaño",
     "sourceViewerParentLabel": "Carpeta superior",
     "sourceViewerClearLabel": "Limpiar",
+    "sourceViewerMoreResultsLabel": "Mostrar más resultados",
     "sourceViewerLoadingTree": "Cargando árbol del repositorio...",
     "sourceViewerLoadingFile": "Cargando archivo...",
     "sourceViewerNotFound": "Repositorio, branch o árbol de código no encontrado.",

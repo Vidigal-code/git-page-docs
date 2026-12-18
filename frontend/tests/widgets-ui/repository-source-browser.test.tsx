@@ -113,3 +113,26 @@ it("keeps directory navigation available through filtered sidebar results", asyn
   expect(within(files).getByRole("button", { name: "hidden.txt" })).toBeTruthy();
   expect(within(files).queryByRole("button", { name: "guide.txt" })).toBeNull();
 });
+
+it("draws the first results of a search over thousands of files, and more when the reader asks", async () => {
+  const many = Array.from({ length: 1000 }, (_, index) => ({ path: `pkg/module-${String(index).padStart(4, "0")}.ts`, type: "blob", size: 1 }));
+  vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json({ tree: [{ path: "pkg", type: "tree" }, ...many] })));
+  render(<RepositorySourceBrowser initialRoute={{ ...INITIAL_ROUTE, path: "" }} labels={buildSourceViewerLabels({}, "en")} />);
+
+  await screen.findByRole("table", { name: "Files" });
+  const tree = screen.getByRole("complementary", { name: "Files" });
+  fireEvent.change(within(tree).getByRole("textbox", { name: "Filter files" }), { target: { value: "MODULE" } });
+
+  const results = () => within(tree).getAllByRole("button").filter((button) => button.textContent?.startsWith("pkg/module-"));
+  expect(results()).toHaveLength(200);
+  expect(results()[0].textContent).toBe("pkg/module-0000.ts");
+  expect(within(tree).getByText("200 / 1000")).toBeTruthy();
+
+  fireEvent.click(within(tree).getByRole("button", { name: "Show more results" }));
+  expect(results()).toHaveLength(400);
+  expect(within(tree).getByText("400 / 1000")).toBeTruthy();
+
+  fireEvent.change(within(tree).getByRole("textbox", { name: "Filter files" }), { target: { value: "module-099" } });
+  expect(results()).toHaveLength(10);
+  expect(within(tree).queryByRole("button", { name: "Show more results" })).toBeNull();
+});

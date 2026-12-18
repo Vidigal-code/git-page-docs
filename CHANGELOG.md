@@ -5,6 +5,9 @@ All notable changes to Git Page Docs are documented here. Versions follow semver
 
 ## Unreleased
 
+- Source viewer: only the lines on screen are in the page, whatever the size of the file, so a large file opens and scrolls without holding the page on a slow computer or a phone. A line too long for one row, as in a minified bundle, continues on the rows below with a mark instead of a number, and no character is left out.
+- Source viewer: a file is colored block by block while it is already readable, files of any size are colored, and a line over 2,000 characters stays plain text.
+- Source viewer: the search over the files answers each key at once and draws 200 results at a time, with a button for the next ones.
 - Themes: 80 new themes, the Horizon collection: 40 parallax families, each with a dark and a light variant of the same animated composition. The catalog now has 254 themes, 190 of them animated. Their text keeps a contrast of at least 7:1 over the page and the cards, and accents at least 4.5:1.
 - Configuration: any configuration file can name other files in `extends`, so a large file can be kept as several small ones: the site configuration, the configuration of a version, a language file and the index of the layouts. The files can be `.json`, `.xml`, `.js`, `.mjs`, `.ts` or `.txt`, are read as data, and must be inside the folder of the file that names them. A file that cannot be used is named on an error page, and stops the build of your own site. A file without `extends` is read as before.
 - Official site: the search screen has an "Introduction" entry that opens `/introduction-guide`. The three entries have one size: side by side on a wide screen, one under the other on a narrow one.

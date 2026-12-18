@@ -245,6 +245,7 @@
     "sourceViewerSizeLabel": "Size",
     "sourceViewerParentLabel": "Parent directory",
     "sourceViewerClearLabel": "Clear",
+    "sourceViewerMoreResultsLabel": "Show more results",
     "sourceViewerLoadingTree": "Loading source tree...",
     "sourceViewerLoadingFile": "Loading file...",
     "sourceViewerNotFound": "Repository, branch, or source tree was not found.",

@@ -43,15 +43,14 @@ test("repository source files decode UTF-16 BOMs without corrupting Unicode", as
       await directory.getByRole("button", { name: segment, exact: true }).click();
     }
     await expect(directory).toHaveCount(0);
-    const code = main.getByRole("table");
     for (const line of file.lines) {
-      await expect(code.getByRole("cell").filter({ hasText: line })).toHaveText(line);
+      await expect(main.locator("[data-line-text]").filter({ hasText: line })).toHaveText(line);
     }
-    const renderedCode = await code.textContent();
+    const renderedCode = await main.getByTestId("code-canvas").textContent();
     expect(renderedCode).not.toContain("\u0000");
     expect(renderedCode).not.toContain("\uFFFD");
     expect(renderedCode).not.toContain("\uFEFF");
-    await code.screenshot({ path: test.info().outputPath(`source-encoding-${file.path.split("/").at(-1)}.png`) });
+    await main.getByTestId("code-scroll").screenshot({ path: test.info().outputPath(`source-encoding-${file.path.split("/").at(-1)}.png`) });
     await breadcrumb.getByRole("button", { name: "git-page-docs", exact: true }).click();
     await expect(directory).toBeVisible();
   }
@@ -189,7 +188,7 @@ test("source tree scrolls in both directions and toggles folders without truncat
   const tree = main.getByRole("complementary", { name: "Files", exact: true });
   if (!(await tree.isVisible())) await main.getByRole("button", { name: "Files", exact: true }).click();
   await tree.getByRole("button", { name: "keep-open.ts", exact: true }).click();
-  const openFile = main.getByRole("cell").filter({ hasText: OPEN_FILE_CODE });
+  const openFile = main.locator("[data-line-text]").filter({ hasText: OPEN_FILE_CODE });
   await expect(openFile).toHaveText(OPEN_FILE_CODE);
 
   const firstFolder = tree.getByRole("button", { name: TREE_FOLDERS[0], exact: true });
@@ -222,7 +221,7 @@ test("source tree scrolls in both directions and toggles folders without truncat
   expect(scroll!.contentWidth).toBeGreaterThan(scroll!.width);
   expect(scroll!.contentHeight).toBeGreaterThan(scroll!.height);
   await tree.getByRole("button", { name: TREE_FILE_NAME, exact: true }).click();
-  await expect(main.getByRole("cell").filter({ hasText: DEEP_FILE_CODE })).toHaveText(DEEP_FILE_CODE);
+  await expect(main.locator("[data-line-text]").filter({ hasText: DEEP_FILE_CODE })).toHaveText(DEEP_FILE_CODE);
 
   await fullName.scrollIntoViewIfNeeded();
   await tree.hover();
@@ -241,7 +240,7 @@ test("source tree scrolls in both directions and toggles folders without truncat
   await expect(lastFile).toBeInViewport();
   await tree.screenshot({ path: test.info().outputPath("source-tree-vertical-bottom.png") });
   await tree.getByText(LAST_TREE_FILE, { exact: true }).click();
-  await expect(main.getByRole("cell").filter({ hasText: FINAL_FILE_CODE })).toHaveText(FINAL_FILE_CODE);
+  await expect(main.locator("[data-line-text]").filter({ hasText: FINAL_FILE_CODE })).toHaveText(FINAL_FILE_CODE);
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
   await page.screenshot({ path: test.info().outputPath("source-tree-scroll-and-folders.png") });
 });
@@ -261,7 +260,7 @@ for (const mode of ["dark", "light"]) {
       await expect(directory).toHaveCount(0);
       const breadcrumb = page.getByRole("navigation", { name: "Repository path", exact: true });
       await expect(breadcrumb).toContainText(SOURCE_FILE_NAME);
-      await expect(page.getByRole("main").getByRole("cell").filter({ hasText: "export const repositoryPath" })).toBeVisible();
+      await expect(page.getByRole("main").locator("[data-line-text]").filter({ hasText: "export const repositoryPath" })).toBeVisible();
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
       await page.screenshot({ path: test.info().outputPath(`source-viewer-${mode}-${width}.png`), fullPage: true });
       await breadcrumb.getByRole("button", { name: "nested", exact: true }).click();
