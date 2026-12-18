@@ -1775,6 +1775,25 @@
       "blockLink": true
     },
     {
+      "id": 94,
+      "title": {
+        "pt": "Página externa: exemplo HTML",
+        "en": "External page: HTML example",
+        "es": "Página externa: ejemplo HTML"
+      },
+      "description": {
+        "pt": "Uma página inteira de outro endereço dentro de um container HTML, como um console de API.",
+        "en": "A whole page of another address inside an HTML container, such as an API console.",
+        "es": "Una página entera de otra dirección dentro de un contenedor HTML, como una consola de API."
+      },
+      "url": {
+        "en": "https://vidigal-code.github.io/git-page-docs/introduction-guide/",
+        "pt": "https://vidigal-code.github.io/git-page-docs/introduction-guide/",
+        "es": "https://vidigal-code.github.io/git-page-docs/introduction-guide/"
+      },
+      "fullscreenEnabled": true
+    },
+    {
       "id": 52,
       "title": {
         "en": "HTML: first file",
@@ -3582,6 +3601,21 @@
       "es": {
         "title": "DOOM: ejemplo HTML",
         "pathClick": "gitpagedocs/docs/versions/0.0.25/es/html/doom.html"
+      }
+    },
+    {
+      "id": 94,
+      "en": {
+        "title": "External page: HTML example",
+        "pathClick": "url:https://vidigal-code.github.io/git-page-docs/introduction-guide/"
+      },
+      "pt": {
+        "title": "Página externa: exemplo HTML",
+        "pathClick": "url:https://vidigal-code.github.io/git-page-docs/introduction-guide/"
+      },
+      "es": {
+        "title": "Página externa: ejemplo HTML",
+        "pathClick": "url:https://vidigal-code.github.io/git-page-docs/introduction-guide/"
       }
     }
   ],

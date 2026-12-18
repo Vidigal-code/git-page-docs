@@ -357,6 +357,11 @@ describe("buildVersionConfig", () => {
     expect(viewer.sourceViewerPath).toBe(`${DEFAULT_PROJECT_LINK}/tree/main`);
     expect(viewer.path).toBeUndefined();
     expect(config.routesHtml[0]).toMatchObject({ id: 29, path: { en: `${base}/en/html/doom.html` } });
+    // The second example frames a whole page of another address, and its menu entry opens it.
+    const framed = "https://vidigal-code.github.io/git-page-docs/introduction-guide/";
+    expect(config.routesHtml[1]).toMatchObject({ id: 94, url: { en: framed, pt: framed, es: framed } });
+    expect(config.routesHtml[1]).not.toHaveProperty("path");
+    expect(config.menusHeaderHtml[1]).toMatchObject({ id: 94, en: { pathClick: `url:${framed}` } });
 
     expect(config.menusHeaderHtml[0]).toMatchObject({ id: 29, en: { pathClick: `${base}/en/html/doom.html` } });
     expect(config.menusHeaderMd.map((entry) => entry.id)).toEqual([1, 2, 1000, 1100, 1200]);

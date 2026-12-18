@@ -251,7 +251,16 @@ Per-route options for `routesMd`, `routesHtml`, `routesVideo`, and `routesAudio`
 ## Content types: path vs url (HTML)
 
 - **Markdown (`routesMd`)**: always uses `path` pointing to local `.md` files.
-- **HTML (`routesHtml`)**: uses `path` for local HTML files (no `.html` extension in config) or `url` for external URLs. When `url` is set, the iframe loads the external page; no local file is generated.
+- **HTML (`routesHtml`)**: uses `path` for local HTML files (no `.html` extension in config) or `url` for external URLs. When `url` is set, the iframe loads the external page; no local file is generated. The page is shown whole and works as it does on its own (scripts, forms, dialogs and downloads), which suits an API console such as Swagger running on your own server. Only `http` and `https` addresses are framed. The site of the page decides whether it may be framed: one that sends `X-Frame-Options` or a `frame-ancestors` policy (GitHub does) stays blank, so a link under the frame always opens the page in a new tab. The frame is as tall as the screen unless the route sets `container`.
+
+```json
+{
+  "routesHtml": [
+    { "id": 94, "url": { "en": "https://api.example.com/swagger/", "pt": "https://api.example.com/swagger/" }, "fullscreenEnabled": true }
+  ]
+}
+```
+
 - **Video (`routesVideo`)**: uses `video.pathVideo` and `video.videoType` (youtube, vimeo, mp4, etc.).
 - **Audio (`routesAudio`)**: uses `audio.pathAudio` and `audio.audioType` (youtube, mp3, etc.). No autoplay by default.
 

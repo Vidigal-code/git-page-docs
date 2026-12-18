@@ -248,7 +248,16 @@ Opciones por ruta en `routesMd`, `routesHtml` y `routesVideo`:
 ## Tipos de contenido: path vs url (HTML)
 
 - **Markdown (`routesMd`)**: usa `path` apuntando a archivos `.md` locales.
-- **HTML (`routesHtml`)**: usa `path` para archivos HTML locales (sin extensión .html en config) o `url` para URLs externas. Con `url`, el iframe carga la página externa; no se genera archivo local.
+- **HTML (`routesHtml`)**: usa `path` para archivos HTML locales (sin extensión .html en config) o `url` para URLs externas. Con `url`, el iframe carga la página externa; no se genera archivo local. La página se muestra entera y funciona como fuera de la documentación (scripts, formularios, diálogos y descargas), lo que sirve para una consola de API como Swagger en tu propio servidor. Solo se enmarcan direcciones `http` y `https`. El sitio de la página decide si puede incrustarse: uno que envía `X-Frame-Options` o una política `frame-ancestors` (GitHub lo hace) queda en blanco, por eso un enlace bajo el marco siempre abre la página en una pestaña nueva. El marco tiene la altura de la pantalla, salvo que la ruta defina `container`.
+
+```json
+{
+  "routesHtml": [
+    { "id": 94, "url": { "en": "https://api.example.com/swagger/", "pt": "https://api.example.com/swagger/" }, "fullscreenEnabled": true }
+  ]
+}
+```
+
 - **Vídeo (`routesVideo`)**: usa `video.pathVideo` y `video.videoType` (youtube, vimeo, mp4, etc.).
 
 ## Variables de entorno

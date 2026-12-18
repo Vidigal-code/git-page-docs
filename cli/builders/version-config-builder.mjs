@@ -28,6 +28,7 @@ import {
   DOWNLOADS_ROUTE_METAS,
   HOME_ROUTE_METAS,
   HTML_DOOM_META,
+  HTML_PAGE_META,
   SOURCE_VIEWER_META,
   DEFAULT_HIERARCHY,
   VIDEO_FIRST_HIERARCHY,
@@ -37,7 +38,7 @@ import { MERMAID_CONFIG_FILENAMES, MERMAID_DIAGRAM_FILENAME } from "../content/m
 import { codeConfigFileName } from "../content/code-examples.mjs";
 import { downloadsConfigFileName } from "../content/downloads-examples.mjs";
 import { HOME_CONFIG_FILE } from "../content/home-examples.mjs";
-import { resolveSourceViewerPath } from "./project-links.mjs";
+import { DEFAULT_RENDERING_URL, resolveSourceViewerPath } from "./project-links.mjs";
 import { MARKDOWN_MENU_SECTIONS } from "../data/menu-sections.mjs";
 import { SUPPORTED_LANGUAGES } from "../contracts/languages.mjs";
 import { COMPOSED_PAGES } from "../data/composed-pages.mjs";
@@ -181,6 +182,9 @@ function buildMarkdownMenus(entries, versionId) {
   });
 }
 
+/** A page that lets itself be framed: the introduction guide of the project. */
+const HTML_PAGE_EXAMPLE_URL = `${DEFAULT_RENDERING_URL}introduction-guide/`;
+
 function htmlExamplePaths(versionId) {
   return Object.fromEntries(SUPPORTED_LANGUAGES.map((language) => [
     language, versionDocPath(versionId, language, "html", HTML_DOOM_FILENAME),
@@ -197,6 +201,14 @@ function buildVersionHtmlRoutes(versionId) {
     path: htmlExamplePaths(versionId),
     fullscreenEnabled: true,
     blockLink: true,
+  }, {
+    id: HTML_PAGE_META.id,
+    title: HTML_PAGE_META.titles,
+    description: HTML_PAGE_META.descriptions,
+    titleIsVisible: true,
+    descriptionIsVisible: true,
+    url: Object.fromEntries(SUPPORTED_LANGUAGES.map((language) => [language, HTML_PAGE_EXAMPLE_URL])),
+    fullscreenEnabled: true,
   }];
 }
 
@@ -293,6 +305,11 @@ function buildVersionMenus(versionId) {
     id: HTML_DOOM_META.id,
     ...Object.fromEntries(SUPPORTED_LANGUAGES.map((language) => [language, {
       title: HTML_DOOM_META.titles[language], pathClick: htmlPaths[language],
+    }])),
+  }, {
+    id: HTML_PAGE_META.id,
+    ...Object.fromEntries(SUPPORTED_LANGUAGES.map((language) => [language, {
+      title: HTML_PAGE_META.titles[language], pathClick: `url:${HTML_PAGE_EXAMPLE_URL}`,
     }])),
   }];
   return { md: menuMd, sourceViewer: menuSourceViewer, html: menuHtml, video: menuVideo, audio: menuAudio, pdf: menuPdf, mmd: menuMmd, code: menuCode, downloads: menuDownloads, home: menuHome };

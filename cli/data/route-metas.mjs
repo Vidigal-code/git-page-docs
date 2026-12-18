@@ -187,6 +187,17 @@ export const HTML_DOOM_META = {
   },
 };
 
+/** A whole page of another address, shown inside an HTML container. */
+export const HTML_PAGE_META = {
+  id: 94,
+  titles: { pt: "Página externa: exemplo HTML", en: "External page: HTML example", es: "Página externa: ejemplo HTML" },
+  descriptions: {
+    pt: "Uma página inteira de outro endereço dentro de um container HTML, como um console de API.",
+    en: "A whole page of another address inside an HTML container, such as an API console.",
+    es: "Una página entera de otra dirección dentro de un contenedor HTML, como una consola de API.",
+  },
+};
+
 export const SOURCE_VIEWER_META = {
   id: 7,
   titles: { pt: "Código fonte", en: "Source code", es: "Código fuente" },

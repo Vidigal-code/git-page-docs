@@ -102,7 +102,10 @@ function assertGeneratedMenuContract(): void {
           const routeKey = key.replace("menusHeader", "routes");
           const routeExists = asArray(config[routeKey]).some((route) => {
             const paths = route.path as Record<string, unknown> | undefined;
-            return paths?.[lang] === pathClick;
+            // A route that frames a page of another address is opened by that address.
+            const address = route.url as Record<string, string> | undefined;
+            const framed = address ? `url:${address.en ?? Object.values(address)[0]}` : undefined;
+            return paths?.[lang] === pathClick || framed === pathClick;
           });
           check(`generated ${key} ${lang} points to a localized route`, routeExists, pathClick);
         }

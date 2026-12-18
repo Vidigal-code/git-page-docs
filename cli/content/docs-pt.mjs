@@ -689,7 +689,16 @@ Opções por rota em \`routesMd\`, \`routesHtml\` e \`routesVideo\`:
 ## Tipos de conteúdo: path vs url (HTML)
 
 - **Markdown (\`routesMd\`)**: usa \`path\` apontando para arquivos \`.md\` locais.
-- **HTML (\`routesHtml\`)**: usa \`path\` para arquivos HTML locais (sem extensão .html no config) ou \`url\` para URLs externas. Com \`url\`, o iframe carrega a página externa; nenhum arquivo local é gerado.
+- **HTML (\`routesHtml\`)**: usa \`path\` para arquivos HTML locais (sem extensão .html no config) ou \`url\` para URLs externas. Com \`url\`, o iframe carrega a página externa; nenhum arquivo local é gerado. A página aparece inteira e funciona como fora da documentação (scripts, formulários, diálogos e downloads), o que serve para um console de API como o Swagger rodando no seu próprio servidor. Só endereços \`http\` e \`https\` são renderizados. Quem decide se a página pode ser incorporada é o site dela: um que envia \`X-Frame-Options\` ou uma política \`frame-ancestors\` (o GitHub envia) fica em branco, por isso um link abaixo do quadro sempre abre a página em nova aba. O quadro tem a altura da tela, a menos que a rota defina \`container\`.
+
+\`\`\`json
+{
+  "routesHtml": [
+    { "id": 94, "url": { "en": "https://api.example.com/swagger/", "pt": "https://api.example.com/swagger/" }, "fullscreenEnabled": true }
+  ]
+}
+\`\`\`
+
 - **Vídeo (\`routesVideo\`)**: usa \`video.pathVideo\` e \`video.videoType\` (youtube, vimeo, mp4, etc.).
 
 ## Variáveis de ambiente

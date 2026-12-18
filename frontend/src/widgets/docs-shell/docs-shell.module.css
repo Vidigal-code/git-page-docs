@@ -706,6 +706,27 @@ dialog.contentContainerFullscreen {
   aspect-ratio: unset;
 }
 
+/* A whole page of another address: tall enough to be used as it is on its own, on every screen. */
+.htmlWrapperPage {
+  height: clamp(480px, 85vh, 1400px);
+  aspect-ratio: unset;
+}
+
+.framedPageLink {
+  display: flex;
+  justify-content: flex-end;
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+}
+
+.framedPageLink a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--primary);
+}
+
 @media (max-width: 767px) {
   .htmlWrapper {
     overflow-x: auto;
@@ -713,6 +734,10 @@ dialog.contentContainerFullscreen {
     -webkit-overflow-scrolling: touch;
     min-height: 280px;
     max-height: 70vh;
+  }
+
+  .htmlWrapperPage {
+    max-height: none;
   }
 
   .htmlWrapperExternalLink {
