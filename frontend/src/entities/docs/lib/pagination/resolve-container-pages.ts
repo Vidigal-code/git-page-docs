@@ -41,6 +41,7 @@ export function getPageContentBlocks(page: LoadedPage): LoadedContentBlock[] {
   if (page.code) blocks.push({ id: "code", type: "code", content: page.code });
   if (page.downloads) blocks.push({ id: "downloads", type: "downloads", content: page.downloads });
   if (page.home) blocks.push({ id: "home", type: "home", content: page.home });
+  if (page.links) blocks.push({ id: "links", type: "links", content: page.links });
   return blocks;
 }
 

@@ -143,7 +143,7 @@ it("opens the file in a new tab and says so when it cannot be downloaded in the 
 
 it("lays the cards out in the columns the configuration asks for, never more than the files", () => {
   const { rerender } = show({ ...DOCUMENT, columns: 3 });
-  const columns = () => (screen.getByRole("list") as HTMLElement).style.getPropertyValue("--downloads-columns");
+  const columns = () => (screen.getByRole("list") as HTMLElement).style.getPropertyValue("--card-list-columns");
 
   expect(columns()).toBe("3");
 

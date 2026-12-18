@@ -261,6 +261,7 @@ export function useRouteAuthorization(data: LoadedDocsData, language: LanguageCo
         page.code ? `page:${page.code.routeId}` : undefined,
         page.downloads ? `page:${page.downloads.routeId}` : undefined,
         page.home ? `page:${page.home.routeId}` : undefined,
+        page.links ? `page:${page.links.routeId}` : undefined,
       ].filter((candidate): candidate is string => Boolean(candidate));
 
       if (!candidates.length) return true;

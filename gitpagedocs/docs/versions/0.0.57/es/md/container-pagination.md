@@ -1,6 +1,6 @@
 # Contenedores paginados
 
-Muestra varios archivos en un único contenedor de cualquier tipo: Markdown, HTML, vídeo, audio, PDF, Mermaid, código, descargas o portada. Cambiar la página de un contenedor lo mantiene en su lugar: cuando su inicio está por encima de la pantalla, vuelve a mostrarse; en otro caso, el sitio no se mueve. Registra los archivos en la colección de rutas correspondiente y añade sus IDs, en orden, a `pagination.items` en la ruta del contenedor. Cada contenedor conserva su propia selección. Usa bloques de contenido ordenados para combinar varios contenedores y tipos en una página.
+Muestra varios archivos en un único contenedor de cualquier tipo: Markdown, HTML, vídeo, audio, PDF, Mermaid, código, descargas, enlaces o portada. Cambiar la página de un contenedor lo mantiene en su lugar: cuando su inicio está por encima de la pantalla, vuelve a mostrarse; en otro caso, el sitio no se mueve. Registra los archivos en la colección de rutas correspondiente y añade sus IDs, en orden, a `pagination.items` en la ruta del contenedor. Cada contenedor conserva su propia selección. Usa bloques de contenido ordenados para combinar varios contenedores y tipos en una página.
 
 ## Valores del sitio
 
@@ -35,7 +35,7 @@ Configura `site.containerPagination` en `gitpagedocs/config.json`. Los cuatro co
 
 ## Archivos y metadatos por ruta
 
-Añade este ejemplo a `routesMd` en la configuración de la versión. La ruta 1 debe existir. El primer elemento puede apuntar a la propia ruta. Todos los demás tipos de contenedor usan la misma estructura en su propia colección (`routesHtml`, `routesVideo`, `routesAudio`, `routesPdf`, `routesMmd`, `routesCode`, `routesDownloads`, `routesHome`). Una portada con `pagination.items` muestra varias portadas, una a la vez; sin eso, sigue siendo una sola portada.
+Añade este ejemplo a `routesMd` en la configuración de la versión. La ruta 1 debe existir. El primer elemento puede apuntar a la propia ruta. Todos los demás tipos de contenedor usan la misma estructura en su propia colección (`routesHtml`, `routesVideo`, `routesAudio`, `routesPdf`, `routesMmd`, `routesCode`, `routesDownloads`, `routesLinks`, `routesHome`). Una portada con `pagination.items` muestra varias portadas, una a la vez; sin eso, sigue siendo una sola portada.
 
 ```json
 {

@@ -31,6 +31,7 @@ export interface VersionRoutesConfig {
   routesMmd?: ContentTypeRouteConfig[];
   routesCode?: ContentTypeRouteConfig[];
   routesDownloads?: ContentTypeRouteConfig[];
+  routesLinks?: ContentTypeRouteConfig[];
   routesHome?: ContentTypeRouteConfig[];
   menusHeaderMd?: GitPageDocsConfig["menusHeader"];
   menusHeaderSourceViewer?: GitPageDocsConfig["menusHeader"];
@@ -41,6 +42,7 @@ export interface VersionRoutesConfig {
   menusHeaderMmd?: GitPageDocsConfig["menusHeader"];
   menusHeaderCode?: GitPageDocsConfig["menusHeader"];
   menusHeaderDownloads?: GitPageDocsConfig["menusHeader"];
+  menusHeaderLinks?: GitPageDocsConfig["menusHeader"];
   menusHeaderHome?: GitPageDocsConfig["menusHeader"];
   hierarchyPage?: HierarchyConfig;
   hierarchyMenu?: HierarchyConfig;
@@ -59,6 +61,7 @@ const ROUTE_LIST_KEYS: readonly VersionListKey[] = [
   "routesMmd",
   "routesCode",
   "routesDownloads",
+  "routesLinks",
   "routesHome",
 ];
 
@@ -73,6 +76,7 @@ const MENU_LIST_KEYS: readonly VersionListKey[] = [
   "menusHeaderMmd",
   "menusHeaderCode",
   "menusHeaderDownloads",
+  "menusHeaderLinks",
   "menusHeaderHome",
 ];
 

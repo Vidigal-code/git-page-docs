@@ -155,6 +155,7 @@ export function buildUnifiedHeaderMenuTree(
     { type: "code", menus: data.config.menusHeaderCode ?? [], labelKey: "titleHeaderMenuCode" },
     { type: "downloads", menus: data.config.menusHeaderDownloads ?? [], labelKey: "titleHeaderMenuDownloads" },
     { type: "home", menus: data.config.menusHeaderHome ?? [], labelKey: "titleHeaderMenuHome" },
+    { type: "links", menus: data.config.menusHeaderLinks ?? [], labelKey: "titleHeaderMenuLinks" },
   ];
   const sections = candidates.filter(({ type, menus }) => menus.length > 0 && (type !== "pdf" || data.config.site.pdf?.enabled !== false));
 

@@ -280,6 +280,41 @@ Each file has `file` (a path inside the folder of the configuration) or `url` (a
 | `.xml` | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=93) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=93&only=downloads) | [downloads.xml](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.58/en/downloads/downloads.xml) |
 | Guide | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=47) | [downloads.md](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.58/en/md/downloads.md) |
 
+### Links container
+
+A `routesLinks` route shows a title, a description and one card for each link: what it leads to, its address and a button that follows it. A link opens in a new tab (`"target": "newTab"`, the default) or in place of the documentation (`"target": "sameTab"`); it is never framed. Only `http` and `https` addresses are accepted. The cards follow the same layout as the downloads ones: columns on a wide screen, one under the other and a page at a time on a narrow one.
+
+```json
+{
+  "routesLinks": [
+    { "id": 110, "path": { "en": "docs/en/links/links.json" }, "title": { "en": "Useful links" }, "titleIsVisible": true }
+  ],
+  "menusHeaderLinks": [{ "id": 110, "en": { "title": "Links", "pathClick": "page:110" } }]
+}
+```
+
+The `path` names a configuration (`.json`, `.xml`, `.config.js` or `.config.ts`) kept in the `links` folder of each language:
+
+```json
+{
+  "title": "Useful links",
+  "columns": 2,
+  "target": "newTab",
+  "items": [
+    { "title": "Repository", "description": "The source code.", "url": "https://github.com/me/project" },
+    { "title": "API reference", "url": "https://api.example.com/docs", "target": "sameTab", "button": { "label": "Go to the API", "icon": "FiArrowRight" } }
+  ]
+}
+```
+
+| Configuration | Example |
+| --- | --- |
+| `.json` | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=110) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=110&only=links) |
+| `.config.js` | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=111) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=111&only=links) |
+| `.config.ts` | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=112) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=112&only=links) |
+| `.xml` | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=113) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=113&only=links) |
+| Guide | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=49) |
+
 ### Cover container
 
 A `routesHome` route is the cover of a documentation: a short line, a title, a subtitle, an introduction, a command ready to copy, calls to action that open a page or an address, a video or an image and a row of highlights. Under them, `sections` adds as many parts as the cover needs, in the order they are written: a text, images, a video, links and cards that open a page or an address, each with its own CSS. A `video` or an `audio` is a file or an address of a platform (YouTube, Vimeo, Spotify, SoundCloud and others, or any player with `provider` set to `iframe`), and `motion` is `true`, `false` or an object with the effect, the pace and the distance of the entrance, for the cover and for each section. `navigation` adds a link back and a link forward with the look of the previous and next buttons of the documentation, each to a page or to an address. `align`, `mediaPosition` and `fullHeight` choose how the introduction is laid out. Everything it shows comes from one configuration file. The introduction is as tall as the screen, its parts fade and rise into place with a light entrance that respects the reduced-motion preference of the reader, and on a narrow screen the video opens in fullscreen as soon as it plays.
@@ -318,7 +353,7 @@ Every key is optional. An action has `route` (the id of a page, opened in the la
 
 ### Content-only links
 
-Every container (Markdown, source viewer, HTML, video, audio, PDF, Mermaid, code, downloads and cover) has a link beside its fullscreen button that opens that content on its own in a new tab: no header, menu or footer around it, in the middle of the screen when it is shorter than the screen. The address can be shared; it is the page address plus `only=<type>`, where the type is `md`, `source-viewer`, `html`, `video`, `audio`, `pdf`, `mmd`, `code` or `downloads`. Access rules still apply, and fullscreen keeps working as before.
+Every container (Markdown, source viewer, HTML, video, audio, PDF, Mermaid, code, downloads, cover and links) has a link beside its fullscreen button that opens that content on its own in a new tab: no header, menu or footer around it, in the middle of the screen when it is shorter than the screen. The address can be shared; it is the page address plus `only=<type>`, where the type is `md`, `source-viewer`, `html`, `video`, `audio`, `pdf`, `mmd`, `code` or `downloads`. Access rules still apply, and fullscreen keeps working as before.
 
 | Content | Page | Content only |
 | --- | --- | --- |

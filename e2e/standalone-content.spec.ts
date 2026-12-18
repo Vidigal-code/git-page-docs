@@ -10,6 +10,7 @@ const CONTENT = [
   { type: "mmd", routeId: 71 },
   { type: "code", routeId: 82 },
   { type: "downloads", routeId: 90 },
+  { type: "links", routeId: 110 },
   { type: "home", routeId: 100 },
 ] as const;
 /** Room for rounding when a middle is compared. */

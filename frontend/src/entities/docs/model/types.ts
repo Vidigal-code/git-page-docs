@@ -51,6 +51,7 @@ export type {
   LoadedPdfContent,
   LoadedCodeContent,
   LoadedDownloadsContent,
+  LoadedLinksContent,
   LoadedHomeContent,
   LoadedMmdContent,
   LoadedPage,
@@ -69,9 +70,13 @@ export type {
 } from "./types/mermaid";
 export { CODE_LANGUAGES } from "./types/code";
 export { DOWNLOAD_BUTTON_WIDTHS } from "./types/downloads";
+export { CARD_BUTTON_WIDTHS } from "./types/card-button";
+export { LINK_TARGETS } from "./types/links";
 export { DEFAULT_HOME_MOTION, DEFAULT_HOME_SIDE_MARGIN, HOME_ACTION_STYLES } from "./types/home";
 export type { HomeAction, HomeActionStyle, HomeAudio, HomeCard, HomeDocument, HomeFeature, HomeImage, HomeLinkOpen, HomeMotion, HomeNavigation, HomeSideMargin, HomeSection, HomeVideo } from "./types/home";
 export type { DownloadButton, DownloadButtonWidth, DownloadItem, DownloadsDocument } from "./types/downloads";
+export type { CardButton, CardButtonWidth, CardListDocument } from "./types/card-button";
+export type { LinkItem, LinksDocument, LinkTarget } from "./types/links";
 export type { CodeDebugStep, CodeDocument, CodeLanguage, CodePlayback, CodeVariable } from "./types/code";
 export type { MarkdownMarker, MarkdownMarkerText, MarkdownMarkerStyle, MarkdownMarkersConfig, MarkdownMarkersOptions } from "./types/markdown-markers";
 export type { ContainerPageAction, ContainerPageSelection, ContainerPaginationConfig, ContainerPaginationItem, ContainerPaginationOptions } from "./types/container-pagination";

@@ -43,6 +43,8 @@ import { loadCodeDocument } from "../lib/code/load-code-document";
 import { getCodeRoutes, isCodeRoute } from "../lib/code/validate-code-route";
 import { loadDownloadsDocument } from "../lib/downloads/load-downloads-document";
 import { getDownloadsRoutes, isDownloadsRoute } from "../lib/downloads/validate-downloads-route";
+import { loadLinksDocument } from "../lib/links/load-links-document";
+import { getLinksRoutes, isLinksRoute } from "../lib/links/validate-links-route";
 import { resolveHomeEmbedUrl } from "../lib/home/home-embed-url";
 import { loadHomeDocument } from "../lib/home/load-home-document";
 import { getHomeRoutes, isHomeRoute } from "../lib/home/validate-home-route";
@@ -64,6 +66,7 @@ type VersionConfig = {
   routesMmd?: ContentTypeRouteConfig[];
   routesCode?: ContentTypeRouteConfig[];
   routesDownloads?: ContentTypeRouteConfig[];
+  routesLinks?: ContentTypeRouteConfig[];
   routesHome?: ContentTypeRouteConfig[];
   menusHeaderMd?: HeaderMenuItem[];
   menusHeaderSourceViewer?: HeaderMenuItem[];
@@ -74,6 +77,7 @@ type VersionConfig = {
   menusHeaderMmd?: HeaderMenuItem[];
   menusHeaderCode?: HeaderMenuItem[];
   menusHeaderDownloads?: HeaderMenuItem[];
+  menusHeaderLinks?: HeaderMenuItem[];
   menusHeaderHome?: HeaderMenuItem[];
   hierarchyPage?: HierarchyConfig;
   hierarchyMenu?: HierarchyConfig;
@@ -167,7 +171,7 @@ function getAvailableLanguagesFromContent(
   sections: ContentSections,
   fallbackLanguage: LanguageCode,
 ): LanguageCode[] {
-  const { routesMd, routesSourceViewer, routesHtml, routesVideo, routesAudio, routesPdf, routesMmd, routesCode, routesDownloads, routesHome } = sections;
+  const { routesMd, routesSourceViewer, routesHtml, routesVideo, routesAudio, routesPdf, routesMmd, routesCode, routesDownloads, routesHome, routesLinks } = sections;
   const mdPath = routesMd.find((route) => route.path && Object.keys(route.path).length > 0)?.path;
   if (mdPath) return getLanguagesFromRecord(mdPath);
 
@@ -197,7 +201,9 @@ function getAvailableLanguagesFromContent(
   const codePath = routesCode.find((route) => route.path)?.path;
   if (codePath) return getLanguagesFromRecord(codePath);
   const downloadsPath = routesDownloads.find((route) => route.path)?.path;
+  const linksPath = routesLinks.find((route) => route.path)?.path;
   if (downloadsPath) return getLanguagesFromRecord(downloadsPath);
+  if (linksPath) return getLanguagesFromRecord(linksPath);
   const homePath = routesHome.find((route) => route.path)?.path;
   if (homePath) return getLanguagesFromRecord(homePath);
 
@@ -319,6 +325,7 @@ type ContentSections = {
   routesMmd: ContentTypeRouteConfig[];
   routesCode: ContentTypeRouteConfig[];
   routesDownloads: ContentTypeRouteConfig[];
+  routesLinks: ContentTypeRouteConfig[];
   routesHome: ContentTypeRouteConfig[];
   menusHeaderMd: HeaderMenuItem[];
   menusHeaderSourceViewer: HeaderMenuItem[];
@@ -329,6 +336,7 @@ type ContentSections = {
   menusHeaderMmd: HeaderMenuItem[];
   menusHeaderCode: HeaderMenuItem[];
   menusHeaderDownloads: HeaderMenuItem[];
+  menusHeaderLinks: HeaderMenuItem[];
   menusHeaderHome: HeaderMenuItem[];
   hierarchyPage: HierarchyConfig;
   hierarchyMenu: HierarchyConfig;
@@ -378,6 +386,7 @@ function resolveContentSections(config: GitPageDocsConfig, versionConfig: Versio
     routesMmd: getMmdRoutes(pickSection([version.routesMmd], [config.routesMmd])),
     routesCode: getCodeRoutes(pickSection([version.routesCode], [config.routesCode])),
     routesDownloads: getDownloadsRoutes(pickSection([version.routesDownloads], [config.routesDownloads])),
+    routesLinks: getLinksRoutes(pickSection([version.routesLinks], [config.routesLinks])),
     routesHome: getHomeRoutes(pickSection([version.routesHome], [config.routesHome])),
     menusHeaderMd: pickSection([version.menusHeaderMd, version.menusHeader], [config.menusHeaderMd, config.menusHeader]),
     menusHeaderSourceViewer: pickSection([version.menusHeaderSourceViewer], [config.menusHeaderSourceViewer]),
@@ -388,6 +397,7 @@ function resolveContentSections(config: GitPageDocsConfig, versionConfig: Versio
     menusHeaderMmd: pickSection([version.menusHeaderMmd], [config.menusHeaderMmd]),
     menusHeaderCode: pickSection([version.menusHeaderCode], [config.menusHeaderCode]),
     menusHeaderDownloads: pickSection([version.menusHeaderDownloads], [config.menusHeaderDownloads]),
+    menusHeaderLinks: pickSection([version.menusHeaderLinks], [config.menusHeaderLinks]),
     menusHeaderHome: pickSection([version.menusHeaderHome], [config.menusHeaderHome]),
     hierarchyPage: overrideWhenSet(version.hierarchyPage, config.hierarchyPage ?? defaultHierarchy),
     hierarchyMenu: overrideWhenSet(version.hierarchyMenu, config.hierarchyMenu ?? defaultHierarchy),
@@ -429,6 +439,7 @@ function buildEffectiveConfig(config: GitPageDocsConfig, sections: ContentSectio
     routesMmd: sections.routesMmd,
     routesCode: sections.routesCode,
     routesDownloads: sections.routesDownloads,
+    routesLinks: sections.routesLinks,
     routesHome: sections.routesHome,
     menusHeaderMd: sections.menusHeaderMd,
     menusHeaderSourceViewer: sections.menusHeaderSourceViewer,
@@ -439,6 +450,7 @@ function buildEffectiveConfig(config: GitPageDocsConfig, sections: ContentSectio
     menusHeaderMmd: sections.menusHeaderMmd,
     menusHeaderCode: sections.menusHeaderCode,
     menusHeaderDownloads: sections.menusHeaderDownloads,
+    menusHeaderLinks: sections.menusHeaderLinks,
     menusHeaderHome: sections.menusHeaderHome,
     hierarchyPage: sections.hierarchyPage,
     hierarchyMenu: sections.hierarchyMenu,
@@ -456,6 +468,7 @@ function collectSortedRouteIds(sections: ContentSections): number[] {
     sections.routesMmd,
     sections.routesCode,
     sections.routesDownloads,
+    sections.routesLinks,
     sections.routesHome,
   ];
   const allIds = new Set<number>();
@@ -674,7 +687,7 @@ function resolvePdfSection(ctx: PageBuildContext, route: ContentTypeRouteConfig 
 }
 
 interface FileSection<T> {
-  contentType: "mmd" | "code" | "downloads" | "home";
+  contentType: "mmd" | "code" | "downloads" | "home" | "links";
   load: (path: string, readText: (path: string) => Promise<string | null>) => Promise<T>;
 }
 
@@ -702,6 +715,10 @@ async function loadDownloadsSection(ctx: PageBuildContext, route: ContentTypeRou
   if (!isDownloadsRoute(route)) return undefined;
   const resolveUrl = (file: string) => resolveDocumentUrl(file, remoteDocument(ctx));
   return loadFileSection(ctx, route, pageIndex, { contentType: "downloads", load: (path, readText) => loadDownloadsDocument(path, readText, resolveUrl) });
+}
+
+async function loadLinksSection(ctx: PageBuildContext, route: ContentTypeRouteConfig | undefined, pageIndex: number): Promise<LoadedPage["links"]> {
+  return isLinksRoute(route) ? loadFileSection(ctx, route, pageIndex, { contentType: "links", load: loadLinksDocument }) : undefined;
 }
 
 async function loadHomeSection(ctx: PageBuildContext, route: ContentTypeRouteConfig | undefined, pageIndex: number): Promise<LoadedPage["home"]> {
@@ -734,6 +751,8 @@ async function buildPage(ctx: PageBuildContext, sections: ContentSections, selec
   if (downloads) page.downloads = downloads;
   const home = await loadHomeSection(ctx, sections.routesHome.find((route) => route.id === id), pageIndex);
   if (home) page.home = home;
+  const links = await loadLinksSection(ctx, sections.routesLinks.find((route) => route.id === id), pageIndex);
+  if (links) page.links = links;
   return page;
 }
 

@@ -30,6 +30,7 @@ export const ROUTE_PATHS = {
   46: { pt: "code.md", en: "code.md", es: "code.md" },
   47: { pt: "downloads.md", en: "downloads.md", es: "downloads.md" },
   48: { pt: "home.md", en: "home.md", es: "home.md" },
+  49: { pt: "links.md", en: "links.md", es: "links.md" },
   25: { pt: "configuration-recipes.md", en: "configuration-recipes.md", es: "configuration-recipes.md" },
   26: { pt: "migration.md", en: "migration.md", es: "migration.md" },
   27: { pt: "troubleshooting.md", en: "troubleshooting.md", es: "troubleshooting.md" },

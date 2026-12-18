@@ -5,6 +5,7 @@ import { CONTENT_BLOCKS_DOCS } from "./content-blocks.mjs";
 import { MERMAID_DOCS } from "./mermaid-docs.mjs";
 import { CODE_DOCS } from "./code-docs.mjs";
 import { DOWNLOADS_DOCS } from "./downloads-docs.mjs";
+import { LINKS_DOCS } from "./links-docs.mjs";
 import { HOME_DOCS } from "./home-docs.mjs";
 import { PARENT_MENU_JSON } from "./configuration-examples.mjs";
 import { THEME_BACKGROUND_DOCS } from "./theme-backgrounds.mjs";
@@ -26,6 +27,7 @@ export const docsEs = {
     code: CODE_DOCS.es,
     downloads: DOWNLOADS_DOCS.es,
     home: HOME_DOCS.es,
+    links: LINKS_DOCS.es,
     pdf: `# Documentos PDF
 
 PDF es un tipo de contenido propio junto con Markdown, HTML, código fuente, vídeo y audio. La vista previa utiliza el visor nativo de PDF del navegador; en pantallas estrechas o táctiles, el propio sitio dibuja las páginas, al ancho del contenedor. Las acciones de descarga y apertura en una pestaña nueva se configuran de forma independiente.

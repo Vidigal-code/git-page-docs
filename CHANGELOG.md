@@ -5,6 +5,7 @@ All notable changes to Git Page Docs are documented here. Versions follow semver
 
 ## Unreleased
 
+- Links container: a `routesLinks` route shows one card for each link, which opens in a new tab or in place of the documentation, never in a frame. Its configuration is a `.json`, `.xml`, `.config.js` or `.config.ts` file in the `links` folder of each language, and only `http` and `https` addresses are accepted. Its cards follow the layout of the downloads ones, which now share the same list of cards. Menu list `menusHeaderLinks`, hierarchy key `links`, content-only view `only=links`.
 - HTML container: a route with `url` shows a whole page of another address, with its scripts, forms, dialogs and downloads, as tall as the screen; a link under the frame always opens the page in a new tab, since its site decides whether it may be framed. Only `http` and `https` addresses are framed, and a page of the site's own origin named by a visited repository is given no origin. A new example route (94) frames the introduction guide.
 - Paginated containers: changing the page of a container keeps it in place. The site no longer moves when the start of the container is on screen, and a container whose start is above the screen is brought back into view. While a new page loads, the container keeps the height it had. Every kind of container can be paginated, a cover included.
 - Introduction guide: a button with an icon copies the install command.

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<links columns="2" target="newTab">
+  <title>Enlaces útiles</title>
+  <description>Cuatro enlaces. Dos se abren en una pestaña nueva y dos se abren aquí, en lugar de la documentación.</description>
+  <button icon="FiExternalLink" iconVisible="true" width="full"/>
+  <item url="https://github.com/Vidigal-code/git-page-docs">
+    <title>Repositorio</title>
+    <description>El código fuente de Git Page Docs, sus issues y sus versiones.</description>
+  </item>
+  <item url="https://www.npmjs.com/package/@gitpagedocs/cli">
+    <title>Línea de comandos</title>
+    <description>El paquete que crea un sitio de documentación.</description>
+    <button label="Ver el paquete" icon="FiPackage"/>
+  </item>
+  <item url="https://vidigal-code.github.io/git-page-docs/" target="sameTab">
+    <title>Sitio publicado</title>
+    <description>La documentación del proyecto, leída por el visor.</description>
+    <button label="Ir al sitio" icon="FiArrowRight"/>
+  </item>
+  <item url="https://vidigal-code.github.io/git-page-docs/introduction-guide/" target="sameTab">
+    <title>Guía de introducción</title>
+    <description>Un recorrido por el sitio, paso a paso.</description>
+    <button label="Empezar la guía" icon="FiBookOpen"/>
+  </item>
+</links>

@@ -1,12 +1,13 @@
 import { CODE_EXAMPLE_LANGUAGES, codeExampleText } from "../content/code-examples.mjs";
 import { DOWNLOADS_CONFIG_FORMATS, downloadsExampleText } from "../content/downloads-examples.mjs";
+import { LINKS_CONFIG_FORMATS, linksExampleText } from "../content/links-examples.mjs";
 import { homeExampleText } from "../content/home-examples.mjs";
 
 /** Route and video metadata for doc versions */
 
-export const DEFAULT_HIERARCHY = { home: 0, md: 1, sourceViewer: 2, html: 3, video: 4, audio: 5, pdf: 6, mmd: 7, code: 8, downloads: 9 };
+export const DEFAULT_HIERARCHY = { home: 0, md: 1, sourceViewer: 2, html: 3, video: 4, audio: 5, pdf: 6, mmd: 7, code: 8, downloads: 9, links: 10 };
 /** Page order that puts the video container above the markdown. */
-export const VIDEO_FIRST_HIERARCHY = { video: 0, home: 1, md: 2, sourceViewer: 3, html: 4, audio: 5, pdf: 6, mmd: 7, code: 8, downloads: 9 };
+export const VIDEO_FIRST_HIERARCHY = { video: 0, home: 1, md: 2, sourceViewer: 3, html: 4, audio: 5, pdf: 6, mmd: 7, code: 8, downloads: 9, links: 10 };
 
 export const ROUTE_META_ID1 = {
   titles: { pt: "Primeiros passos", en: "Getting Started", es: "Primeros pasos" },
@@ -114,6 +115,10 @@ export const REFERENCE_ROUTE_METAS = {
   47: {
     titles: { pt: "Contêiner de downloads", en: "Downloads container", es: "Contenedor de descargas" },
     descriptions: { pt: "Arquivos de qualquer formato para baixar, com título, descrição e botão configurável", en: "Files of any format to download, with a title, a description and a configurable button", es: "Archivos de cualquier formato para descargar, con título, descripción y botón configurable" },
+  },
+  49: {
+    titles: { pt: "Contêiner de links", en: "Links container", es: "Contenedor de enlaces" },
+    descriptions: { pt: "Links que abrem em nova aba ou no lugar da documentação, com título, descrição e botão configurável", en: "Links that open in a new tab or in place of the documentation, with a title, a description and a configurable button", es: "Enlaces que se abren en una pestaña nueva o en lugar de la documentación, con título, descripción y botón configurable" },
   },
   48: {
     titles: { pt: "Contêiner de capa", en: "Cover container", es: "Contenedor de portada" },
@@ -321,3 +326,13 @@ export const VIDEO_META_ID4 = {
     es: "Una breve introducción a Git para principiantes.",
   },
 };
+
+/** First route id of the links examples; the others follow it, one per format of the configuration. */
+const LINKS_ROUTE_ID_START = 110;
+
+/** Links routes of the examples: the same four links, listed by a configuration of each format. */
+export const LINKS_ROUTE_METAS = LINKS_CONFIG_FORMATS.map((format, index) => {
+  const text = (field) => Object.fromEntries(SITE_LANGUAGES.map((siteLanguage) => [siteLanguage, linksExampleText(siteLanguage)[field]]));
+  const titles = Object.fromEntries(Object.entries(text("title")).map(([siteLanguage, title]) => [siteLanguage, `${title} (.${format})`]));
+  return { id: LINKS_ROUTE_ID_START + index, format, titles, descriptions: text("description") };
+});

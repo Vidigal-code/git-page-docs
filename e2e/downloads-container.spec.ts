@@ -127,7 +127,7 @@ async function showCards(container: Locator, count: number, columns: number) {
     const cards = [...list.children];
     for (const card of cards.slice(count)) card.remove();
     for (let index = cards.length; index < count; index += 1) list.append(cards[index % cards.length].cloneNode(true));
-    (list as HTMLElement).style.setProperty("--downloads-columns", String(columns));
+    (list as HTMLElement).style.setProperty("--card-list-columns", String(columns));
   }, { count, columns });
   return boxesOf(container.getByTestId("download-item"));
 }

@@ -1,0 +1,193 @@
+.cardList {
+  /* Narrowest card before a row drops a column. */
+  --card-list-card-min: 15rem;
+  --card-list-gap: 1rem;
+  /* Height of a button: a comfortable touch target. */
+  --card-list-button-size: 44px;
+
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--card-list-gap);
+  width: 100%;
+  min-width: 0;
+  /* Room between the description and the first row of cards. */
+  margin-block: 1rem 0.25rem;
+}
+
+/*
+ * As many cards in a row as the columns ask for, while every card keeps its
+ * smallest width. The cards of a row that is not full grow to fill it: three
+ * files in two columns are two above and one below, as wide as both.
+ */
+.list {
+  /* Width of one column; half a pixel less, so rounding never drops a card to the next row. */
+  --card-list-column: calc((100% - (var(--card-list-columns) - 1) * var(--card-list-gap)) / var(--card-list-columns) - 0.5px);
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--card-list-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Every card of a row has the same height, with its button on the same line. */
+.item {
+  flex: 1 1 max(var(--card-list-card-min), var(--card-list-column));
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--card-border);
+  border-radius: 0.75rem;
+  background: var(--background);
+  text-align: center;
+}
+
+.itemTitle {
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.3;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.itemDescription {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0.6rem;
+  /* Pushed down, so the names and the buttons of a row stand on one line. */
+  margin: auto 0 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.detailName {
+  font-family: var(--font-mono, ui-monospace), monospace;
+  overflow-wrap: anywhere;
+}
+
+.size {
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  min-height: var(--card-list-button-size);
+  max-width: 100%;
+  padding: 0 1.25rem;
+  border: 1px solid var(--primary);
+  border-radius: 0.5rem;
+  background: var(--primary);
+  color: var(--primary-foreground, var(--background));
+  font: inherit;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  /* The button of a link is an anchor: it looks as the one of a download does. */
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button[data-width="full"] {
+  width: 100%;
+}
+
+.button:hover {
+  filter: brightness(1.08);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.status {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.status:empty {
+  display: none;
+}
+
+.pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.pageButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--card-list-button-size);
+  height: var(--card-list-button-size);
+  padding: 0;
+  border: 1px solid var(--card-border);
+  border-radius: 0.5rem;
+  background: var(--background);
+  color: var(--text);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.pageButton:hover:not(:disabled),
+.pageButton:focus-visible {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.pageButton:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.pageStatus {
+  min-width: 6rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.empty {
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* A narrow container: one card under the other, each as wide as the container, with a full-width button. */
+@container (max-width: 34rem) {
+  .item {
+    flex-basis: 100%;
+  }
+
+  .button {
+    width: 100%;
+  }
+}

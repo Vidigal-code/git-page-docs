@@ -26,6 +26,7 @@ import {
   MERMAID_ROUTE_METAS,
   CODE_ROUTE_METAS,
   DOWNLOADS_ROUTE_METAS,
+  LINKS_ROUTE_METAS,
   HOME_ROUTE_METAS,
   HTML_DOOM_META,
   HTML_PAGE_META,
@@ -33,10 +34,11 @@ import {
   DEFAULT_HIERARCHY,
   VIDEO_FIRST_HIERARCHY,
 } from "../data/route-metas.mjs";
-import { buildAudioRoute, buildCodeRoute, buildDownloadsRoute, buildHomeRoute, buildMdRoute, buildMmdRoute, buildPdfRoute, buildSourceViewerRoute, buildVideoRoute } from "./route-builders.mjs";
+import { buildAudioRoute, buildCodeRoute, buildDownloadsRoute, buildHomeRoute, buildLinksRoute, buildMdRoute, buildMmdRoute, buildPdfRoute, buildSourceViewerRoute, buildVideoRoute } from "./route-builders.mjs";
 import { MERMAID_CONFIG_FILENAMES, MERMAID_DIAGRAM_FILENAME } from "../content/mermaid-examples.mjs";
 import { codeConfigFileName } from "../content/code-examples.mjs";
 import { downloadsConfigFileName } from "../content/downloads-examples.mjs";
+import { linksConfigFileName } from "../content/links-examples.mjs";
 import { HOME_CONFIG_FILE } from "../content/home-examples.mjs";
 import { DEFAULT_RENDERING_URL, resolveSourceViewerPath } from "./project-links.mjs";
 import { MARKDOWN_MENU_SECTIONS } from "../data/menu-sections.mjs";
@@ -233,6 +235,16 @@ function buildVersionCodeRoutes(versionId) {
   });
 }
 
+/** One links route per format a configuration can be written in: the same links in each. */
+function buildVersionLinksRoutes(versionId) {
+  return LINKS_ROUTE_METAS.map((meta) => {
+    const paths = Object.fromEntries(SUPPORTED_LANGUAGES.map((language) => [
+      language, versionDocPath(versionId, language, "links", linksConfigFileName(meta.format)),
+    ]));
+    return buildLinksRoute(meta, paths);
+  });
+}
+
 /** One downloads route per format a configuration can be written in: the same files in each. */
 function buildVersionDownloadsRoutes(versionId) {
   return DOWNLOADS_ROUTE_METAS.map((meta) => {
@@ -300,6 +312,7 @@ function buildVersionMenus(versionId) {
   const menuCode = pageMenus(CODE_ROUTE_METAS);
   const menuDownloads = pageMenus(DOWNLOADS_ROUTE_METAS);
   const menuHome = pageMenus(HOME_ROUTE_METAS);
+  const menuLinks = pageMenus(LINKS_ROUTE_METAS);
   const htmlPaths = htmlExamplePaths(versionId);
   const menuHtml = [{
     id: HTML_DOOM_META.id,
@@ -312,7 +325,7 @@ function buildVersionMenus(versionId) {
       title: HTML_PAGE_META.titles[language], pathClick: `url:${HTML_PAGE_EXAMPLE_URL}`,
     }])),
   }];
-  return { md: menuMd, sourceViewer: menuSourceViewer, html: menuHtml, video: menuVideo, audio: menuAudio, pdf: menuPdf, mmd: menuMmd, code: menuCode, downloads: menuDownloads, home: menuHome };
+  return { md: menuMd, sourceViewer: menuSourceViewer, html: menuHtml, video: menuVideo, audio: menuAudio, pdf: menuPdf, mmd: menuMmd, code: menuCode, downloads: menuDownloads, home: menuHome, links: menuLinks };
 }
 
 /**
@@ -349,6 +362,7 @@ export function buildVersionConfig(versionId, options = {}) {
     routesCode: buildVersionCodeRoutes(versionId),
     routesDownloads: buildVersionDownloadsRoutes(versionId),
     routesHome: buildVersionHomeRoutes(versionId),
+    routesLinks: buildVersionLinksRoutes(versionId),
     pages: structuredClone([...COMPOSED_PAGES, PAGINATED_PAGE]),
     menusHeaderMd: menus.md,
     menusHeaderSourceViewer: menus.sourceViewer,
@@ -360,6 +374,7 @@ export function buildVersionConfig(versionId, options = {}) {
     menusHeaderCode: menus.code,
     menusHeaderDownloads: menus.downloads,
     menusHeaderHome: menus.home,
+    menusHeaderLinks: menus.links,
     hierarchyPage: DEFAULT_HIERARCHY,
     hierarchyMenu: DEFAULT_HIERARCHY,
   };

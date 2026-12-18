@@ -10,6 +10,7 @@ import type { VersionRoutesConfig } from "../version/resolve-version";
 import { getPdfRoutes } from "../../lib/pdf/validate-pdf-route";
 import { getCodeRoutes } from "../../lib/code/validate-code-route";
 import { getDownloadsRoutes } from "../../lib/downloads/validate-downloads-route";
+import { getLinksRoutes } from "../../lib/links/validate-links-route";
 import { getHomeRoutes } from "../../lib/home/validate-home-route";
 import { getMmdRoutes } from "../../lib/mermaid/validate-mmd-route";
 
@@ -25,6 +26,7 @@ export interface MergedRoutesConfig {
   routesMmd: ContentTypeRouteConfig[];
   routesCode: ContentTypeRouteConfig[];
   routesDownloads: ContentTypeRouteConfig[];
+  routesLinks: ContentTypeRouteConfig[];
   routesHome: ContentTypeRouteConfig[];
   menusHeaderMd: GitPageDocsConfig["menusHeader"];
   menusHeaderSourceViewer: GitPageDocsConfig["menusHeader"];
@@ -35,6 +37,7 @@ export interface MergedRoutesConfig {
   menusHeaderMmd: GitPageDocsConfig["menusHeader"];
   menusHeaderCode: GitPageDocsConfig["menusHeader"];
   menusHeaderDownloads: GitPageDocsConfig["menusHeader"];
+  menusHeaderLinks: GitPageDocsConfig["menusHeader"];
   menusHeaderHome: GitPageDocsConfig["menusHeader"];
   hierarchyPage: HierarchyConfig;
   hierarchyMenu: HierarchyConfig;
@@ -55,6 +58,7 @@ function readBaseRoutesConfig(baseConfig: GitPageDocsConfig): MergedRoutesConfig
     routesMmd: getMmdRoutes(baseConfig.routesMmd),
     routesCode: getCodeRoutes(baseConfig.routesCode),
     routesDownloads: getDownloadsRoutes(baseConfig.routesDownloads),
+    routesLinks: getLinksRoutes(baseConfig.routesLinks),
     routesHome: getHomeRoutes(baseConfig.routesHome),
     menusHeaderMd: baseConfig.menusHeaderMd ?? baseConfig.menusHeader ?? [],
     menusHeaderSourceViewer: baseConfig.menusHeaderSourceViewer ?? [],
@@ -65,6 +69,7 @@ function readBaseRoutesConfig(baseConfig: GitPageDocsConfig): MergedRoutesConfig
     menusHeaderMmd: baseConfig.menusHeaderMmd ?? [],
     menusHeaderCode: baseConfig.menusHeaderCode ?? [],
     menusHeaderDownloads: baseConfig.menusHeaderDownloads ?? [],
+    menusHeaderLinks: baseConfig.menusHeaderLinks ?? [],
     menusHeaderHome: baseConfig.menusHeaderHome ?? [],
     hierarchyPage: baseConfig.hierarchyPage ?? defaultHierarchy,
     hierarchyMenu: baseConfig.hierarchyMenu ?? defaultHierarchy,
@@ -90,6 +95,7 @@ function applyVersionOverrides(base: MergedRoutesConfig, versionConfig: VersionR
     routesMmd: getMmdRoutes(pickNonEmpty(base.routesMmd, versionConfig.routesMmd)),
     routesCode: getCodeRoutes(pickNonEmpty(base.routesCode, versionConfig.routesCode)),
     routesDownloads: getDownloadsRoutes(pickNonEmpty(base.routesDownloads, versionConfig.routesDownloads)),
+    routesLinks: getLinksRoutes(pickNonEmpty(base.routesLinks, versionConfig.routesLinks)),
     routesHome: getHomeRoutes(pickNonEmpty(base.routesHome, versionConfig.routesHome)),
     menusHeaderMd: pickNonEmpty(base.menusHeaderMd, versionConfig.menusHeaderMd, versionConfig.menusHeader),
     menusHeaderSourceViewer: pickNonEmpty(base.menusHeaderSourceViewer, versionConfig.menusHeaderSourceViewer),
@@ -100,6 +106,7 @@ function applyVersionOverrides(base: MergedRoutesConfig, versionConfig: VersionR
     menusHeaderMmd: pickNonEmpty(base.menusHeaderMmd, versionConfig.menusHeaderMmd),
     menusHeaderCode: pickNonEmpty(base.menusHeaderCode, versionConfig.menusHeaderCode),
     menusHeaderDownloads: pickNonEmpty(base.menusHeaderDownloads, versionConfig.menusHeaderDownloads),
+    menusHeaderLinks: pickNonEmpty(base.menusHeaderLinks, versionConfig.menusHeaderLinks),
     menusHeaderHome: pickNonEmpty(base.menusHeaderHome, versionConfig.menusHeaderHome),
     hierarchyPage: versionConfig.hierarchyPage ?? base.hierarchyPage,
     hierarchyMenu: versionConfig.hierarchyMenu ?? base.hierarchyMenu,

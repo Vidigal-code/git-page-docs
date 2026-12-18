@@ -1,6 +1,6 @@
 # Paginated containers
 
-Show several files in one container of any kind: Markdown, HTML, video, audio, PDF, Mermaid, code, downloads or a cover. Changing the page of a container keeps it in place: when its start is above the screen it is brought back into view, and otherwise the site does not move. Add the files to the matching route collection, then reference their IDs in an ordered `pagination.items` array on the container's route. Each container has an independent selection. Use ordered content blocks when one page needs several containers or different content types.
+Show several files in one container of any kind: Markdown, HTML, video, audio, PDF, Mermaid, code, downloads, links or a cover. Changing the page of a container keeps it in place: when its start is above the screen it is brought back into view, and otherwise the site does not move. Add the files to the matching route collection, then reference their IDs in an ordered `pagination.items` array on the container's route. Each container has an independent selection. Use ordered content blocks when one page needs several containers or different content types.
 
 ## Site defaults
 
@@ -35,7 +35,7 @@ Configure `site.containerPagination` in `gitpagedocs/config.json`. All four cont
 
 ## Per-route files and metadata
 
-Add the following to `routesMd` in the version configuration. Route 1 must already exist. The first item may reference the owner route itself. Every other kind of container uses the same pagination structure inside its own collection (`routesHtml`, `routesVideo`, `routesAudio`, `routesPdf`, `routesMmd`, `routesCode`, `routesDownloads`, `routesHome`). A cover with `pagination.items` shows several covers one at a time; without it, it stays one cover.
+Add the following to `routesMd` in the version configuration. Route 1 must already exist. The first item may reference the owner route itself. Every other kind of container uses the same pagination structure inside its own collection (`routesHtml`, `routesVideo`, `routesAudio`, `routesPdf`, `routesMmd`, `routesCode`, `routesDownloads`, `routesLinks`, `routesHome`). A cover with `pagination.items` shows several covers one at a time; without it, it stays one cover.
 
 ```json
 {

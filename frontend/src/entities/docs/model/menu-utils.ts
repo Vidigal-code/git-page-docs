@@ -9,7 +9,7 @@ import { HIERARCHY_KEY } from "@gitpagedocs/tools/config-format";
 import { CONTENT_TYPES } from "./types/config";
 
 /** Config sections whose routes resolve to a `page:<id>` path click. */
-type PageRoutesKey = "routesSourceViewer" | "routesVideo" | "routesAudio" | "routesPdf" | "routesMmd" | "routesCode" | "routesDownloads" | "routesHome";
+type PageRoutesKey = "routesSourceViewer" | "routesVideo" | "routesAudio" | "routesPdf" | "routesMmd" | "routesCode" | "routesDownloads" | "routesHome" | "routesLinks";
 
 const PAGE_ROUTES_KEY_BY_CONTENT_TYPE: Partial<Record<ContentType, PageRoutesKey>> = {
   "source-viewer": "routesSourceViewer",
@@ -20,6 +20,7 @@ const PAGE_ROUTES_KEY_BY_CONTENT_TYPE: Partial<Record<ContentType, PageRoutesKey
   code: "routesCode",
   downloads: "routesDownloads",
   home: "routesHome",
+  links: "routesLinks",
 };
 
 export function getRouteIndexByPath(data: LoadedDocsData, language: LanguageCode, filePath: string): number {
@@ -61,7 +62,7 @@ function findPathInRoutes(
 }
 
 /** Field of a page that holds the content of each type opened by its route id. */
-const ROUTE_ID_CONTENT_FIELDS: Partial<Record<ContentType, "sourceViewer" | "video" | "audio" | "pdf" | "mmd" | "code" | "downloads" | "home">> = {
+const ROUTE_ID_CONTENT_FIELDS: Partial<Record<ContentType, "sourceViewer" | "video" | "audio" | "pdf" | "mmd" | "code" | "downloads" | "home" | "links">> = {
   "source-viewer": "sourceViewer",
   video: "video",
   audio: "audio",
@@ -70,6 +71,7 @@ const ROUTE_ID_CONTENT_FIELDS: Partial<Record<ContentType, "sourceViewer" | "vid
   code: "code",
   downloads: "downloads",
   home: "home",
+  links: "links",
 };
 
 function findPathClickByPageAndType(
@@ -164,7 +166,8 @@ export function getPageIndexByPathClick(data: LoadedDocsData, pathClick: string)
     const codePath = page.code ? [...Object.values(page.code.config.path ?? {}), `page:${page.code.routeId}`] : [];
     const downloadsPath = page.downloads ? [...Object.values(page.downloads.config.path ?? {}), `page:${page.downloads.routeId}`] : [];
     const homePath = page.home ? [...Object.values(page.home.config.path ?? {}), `page:${page.home.routeId}`] : [];
-    return [...mdPath, ...sourceViewerPath, ...htmlPath, ...htmlUrl, ...videoPath, ...audioPath, ...pdfPath, ...mmdPath, ...codePath, ...downloadsPath, ...homePath].includes(normalizedPathClick);
+    const linksPath = page.links ? [...Object.values(page.links.config.path ?? {}), `page:${page.links.routeId}`] : [];
+    return [...mdPath, ...sourceViewerPath, ...htmlPath, ...htmlUrl, ...videoPath, ...audioPath, ...pdfPath, ...mmdPath, ...codePath, ...downloadsPath, ...homePath, ...linksPath].includes(normalizedPathClick);
   }) ?? -1;
   if (pageIdx >= 0) return pageIdx;
 

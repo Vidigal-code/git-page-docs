@@ -6,6 +6,7 @@ import { CONTENT_BLOCKS_DOCS } from "./content-blocks.mjs";
 import { MERMAID_DOCS } from "./mermaid-docs.mjs";
 import { CODE_DOCS } from "./code-docs.mjs";
 import { DOWNLOADS_DOCS } from "./downloads-docs.mjs";
+import { LINKS_DOCS } from "./links-docs.mjs";
 import { HOME_DOCS } from "./home-docs.mjs";
 import { PARENT_MENU_JSON } from "./configuration-examples.mjs";
 import { THEME_BACKGROUND_DOCS } from "./theme-backgrounds.mjs";
@@ -27,6 +28,7 @@ export const docsEn = {
     code: CODE_DOCS.en,
     downloads: DOWNLOADS_DOCS.en,
     home: HOME_DOCS.en,
+    links: LINKS_DOCS.en,
     pdf: `# PDF documents
 
 PDF is a first-class content type alongside Markdown, HTML, source code, video and audio. The viewer uses the browser's native PDF preview; on narrow and touch screens it draws the pages itself, at the width of the container. Download and open-in-new-tab actions remain independently configurable.

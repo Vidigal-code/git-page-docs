@@ -2,6 +2,7 @@ import type { ContentType, ContentTypeRouteConfig, RouteAuthorizationConfig, Rou
 import type { LanguageCode } from "./site";
 import type { CodeDocument } from "./code";
 import type { DownloadsDocument } from "./downloads";
+import type { LinksDocument } from "./links";
 import type { HomeDocument } from "./home";
 import type { MermaidDocument } from "./mermaid";
 
@@ -77,6 +78,7 @@ export interface LoadedPage {
   code?: LoadedCodeContent;
   downloads?: LoadedDownloadsContent;
   home?: LoadedHomeContent;
+  links?: LoadedLinksContent;
 }
 
 export type LoadedContentBlock =
@@ -88,7 +90,8 @@ export type LoadedContentBlock =
   | { id: string; type: "mmd"; content: LoadedMmdContent }
   | { id: string; type: "code"; content: LoadedCodeContent }
   | { id: string; type: "downloads"; content: LoadedDownloadsContent }
-  | { id: string; type: "home"; content: LoadedHomeContent };
+  | { id: string; type: "home"; content: LoadedHomeContent }
+  | { id: string; type: "links"; content: LoadedLinksContent };
 
 export interface LoadedPdfContent {
   routeId: number;
@@ -101,6 +104,13 @@ export interface LoadedHomeContent {
   routeId: number;
   config: ContentTypeRouteConfig;
   documentByLanguage: Record<LanguageCode, HomeDocument>;
+  fullscreenEnabled?: boolean;
+}
+
+export interface LoadedLinksContent {
+  routeId: number;
+  config: ContentTypeRouteConfig;
+  documentByLanguage: Record<LanguageCode, LinksDocument>;
   fullscreenEnabled?: boolean;
 }
 

@@ -26,4 +26,4 @@ export const CONFIG_EXTENSIONS = [".json", ".js", ".ts"] as const;
 export const DEFAULT_CONFIG_PATH = "gitpagedocs/config.json";
 
 /** Default content hierarchy. */
-export const DEFAULT_HIERARCHY = { home: 0, md: 1, sourceViewer: 2, html: 3, video: 4, audio: 5, pdf: 6, mmd: 7, code: 8, downloads: 9 } as const;
+export const DEFAULT_HIERARCHY = { home: 0, md: 1, sourceViewer: 2, html: 3, video: 4, audio: 5, pdf: 6, mmd: 7, code: 8, downloads: 9, links: 10 } as const;

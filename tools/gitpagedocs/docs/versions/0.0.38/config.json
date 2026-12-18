@@ -265,7 +265,8 @@
         "pdf": 6,
         "mmd": 7,
         "code": 8,
-        "downloads": 9
+        "downloads": 9,
+        "links": 10
       }
     },
     {
@@ -1642,6 +1643,46 @@
       "routeGuideBrandContainerTop": false
     },
     {
+      "id": 49,
+      "title": {
+        "pt": "Contêiner de links",
+        "en": "Links container",
+        "es": "Contenedor de enlaces"
+      },
+      "description": {
+        "pt": "Links que abrem em nova aba ou no lugar da documentação, com título, descrição e botão configurável",
+        "en": "Links that open in a new tab or in place of the documentation, with a title, a description and a configurable button",
+        "es": "Enlaces que se abren en una pestaña nueva o en lugar de la documentación, con título, descripción y botón configurable"
+      },
+      "titleCss": "font-size: 1.85rem; font-weight: 700;",
+      "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titlePosition": "center",
+      "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+      "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionPosition": "center",
+      "path": {
+        "en": "gitpagedocs/docs/versions/0.0.38/en/md/links.md",
+        "pt": "gitpagedocs/docs/versions/0.0.38/pt/md/links.md",
+        "es": "gitpagedocs/docs/versions/0.0.38/es/md/links.md"
+      },
+      "fullscreenEnabled": true,
+      "marginTop": "",
+      "marginBottom": "",
+      "blockLink": true,
+      "browseAll": false,
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
+        "h1",
+        "h2",
+        "h3"
+      ],
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
+    },
+    {
       "id": 51,
       "title": {
         "en": "Paginated Markdown",
@@ -2840,6 +2881,128 @@
       "blockLink": true
     }
   ],
+  "routesLinks": [
+    {
+      "id": 110,
+      "title": {
+        "pt": "Links úteis (.json)",
+        "en": "Useful links (.json)",
+        "es": "Enlaces útiles (.json)"
+      },
+      "description": {
+        "pt": "Quatro links. Dois abrem em uma nova aba e dois abrem aqui, no lugar da documentação.",
+        "en": "Four links. Two open in a new tab and two open here, in place of the documentation.",
+        "es": "Cuatro enlaces. Dos se abren en una pestaña nueva y dos se abren aquí, en lugar de la documentación."
+      },
+      "titleCss": "font-size: 1.85rem; font-weight: 700;",
+      "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titlePosition": "center",
+      "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+      "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionPosition": "center",
+      "path": {
+        "en": "gitpagedocs/docs/versions/0.0.38/en/links/links.json",
+        "pt": "gitpagedocs/docs/versions/0.0.38/pt/links/links.json",
+        "es": "gitpagedocs/docs/versions/0.0.38/es/links/links.json"
+      },
+      "fullscreenEnabled": true,
+      "marginTop": "",
+      "marginBottom": "",
+      "blockLink": true
+    },
+    {
+      "id": 111,
+      "title": {
+        "pt": "Links úteis (.config.js)",
+        "en": "Useful links (.config.js)",
+        "es": "Enlaces útiles (.config.js)"
+      },
+      "description": {
+        "pt": "Quatro links. Dois abrem em uma nova aba e dois abrem aqui, no lugar da documentação.",
+        "en": "Four links. Two open in a new tab and two open here, in place of the documentation.",
+        "es": "Cuatro enlaces. Dos se abren en una pestaña nueva y dos se abren aquí, en lugar de la documentación."
+      },
+      "titleCss": "font-size: 1.85rem; font-weight: 700;",
+      "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titlePosition": "center",
+      "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+      "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionPosition": "center",
+      "path": {
+        "en": "gitpagedocs/docs/versions/0.0.38/en/links/links.config.js",
+        "pt": "gitpagedocs/docs/versions/0.0.38/pt/links/links.config.js",
+        "es": "gitpagedocs/docs/versions/0.0.38/es/links/links.config.js"
+      },
+      "fullscreenEnabled": true,
+      "marginTop": "",
+      "marginBottom": "",
+      "blockLink": true
+    },
+    {
+      "id": 112,
+      "title": {
+        "pt": "Links úteis (.config.ts)",
+        "en": "Useful links (.config.ts)",
+        "es": "Enlaces útiles (.config.ts)"
+      },
+      "description": {
+        "pt": "Quatro links. Dois abrem em uma nova aba e dois abrem aqui, no lugar da documentação.",
+        "en": "Four links. Two open in a new tab and two open here, in place of the documentation.",
+        "es": "Cuatro enlaces. Dos se abren en una pestaña nueva y dos se abren aquí, en lugar de la documentación."
+      },
+      "titleCss": "font-size: 1.85rem; font-weight: 700;",
+      "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titlePosition": "center",
+      "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+      "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionPosition": "center",
+      "path": {
+        "en": "gitpagedocs/docs/versions/0.0.38/en/links/links.config.ts",
+        "pt": "gitpagedocs/docs/versions/0.0.38/pt/links/links.config.ts",
+        "es": "gitpagedocs/docs/versions/0.0.38/es/links/links.config.ts"
+      },
+      "fullscreenEnabled": true,
+      "marginTop": "",
+      "marginBottom": "",
+      "blockLink": true
+    },
+    {
+      "id": 113,
+      "title": {
+        "pt": "Links úteis (.xml)",
+        "en": "Useful links (.xml)",
+        "es": "Enlaces útiles (.xml)"
+      },
+      "description": {
+        "pt": "Quatro links. Dois abrem em uma nova aba e dois abrem aqui, no lugar da documentação.",
+        "en": "Four links. Two open in a new tab and two open here, in place of the documentation.",
+        "es": "Cuatro enlaces. Dos se abren en una pestaña nueva y dos se abren aquí, en lugar de la documentación."
+      },
+      "titleCss": "font-size: 1.85rem; font-weight: 700;",
+      "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titlePosition": "center",
+      "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+      "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionPosition": "center",
+      "path": {
+        "en": "gitpagedocs/docs/versions/0.0.38/en/links/links.xml",
+        "pt": "gitpagedocs/docs/versions/0.0.38/pt/links/links.xml",
+        "es": "gitpagedocs/docs/versions/0.0.38/es/links/links.xml"
+      },
+      "fullscreenEnabled": true,
+      "marginTop": "",
+      "marginBottom": "",
+      "blockLink": true
+    }
+  ],
   "pages": [
     {
       "id": 39,
@@ -3208,6 +3371,21 @@
               "es": {
                 "title": "Contenedor de portada",
                 "pathClick": "gitpagedocs/docs/versions/0.0.38/es/md/home.md"
+              }
+            },
+            {
+              "id": 49,
+              "pt": {
+                "title": "Contêiner de links",
+                "pathClick": "gitpagedocs/docs/versions/0.0.38/pt/md/links.md"
+              },
+              "en": {
+                "title": "Links container",
+                "pathClick": "gitpagedocs/docs/versions/0.0.38/en/md/links.md"
+              },
+              "es": {
+                "title": "Contenedor de enlaces",
+                "pathClick": "gitpagedocs/docs/versions/0.0.38/es/md/links.md"
               }
             },
             {
@@ -3993,6 +4171,68 @@
       }
     }
   ],
+  "menusHeaderLinks": [
+    {
+      "id": 110,
+      "en": {
+        "title": "Useful links (.json)",
+        "pathClick": "page:110"
+      },
+      "pt": {
+        "title": "Links úteis (.json)",
+        "pathClick": "page:110"
+      },
+      "es": {
+        "title": "Enlaces útiles (.json)",
+        "pathClick": "page:110"
+      }
+    },
+    {
+      "id": 111,
+      "en": {
+        "title": "Useful links (.config.js)",
+        "pathClick": "page:111"
+      },
+      "pt": {
+        "title": "Links úteis (.config.js)",
+        "pathClick": "page:111"
+      },
+      "es": {
+        "title": "Enlaces útiles (.config.js)",
+        "pathClick": "page:111"
+      }
+    },
+    {
+      "id": 112,
+      "en": {
+        "title": "Useful links (.config.ts)",
+        "pathClick": "page:112"
+      },
+      "pt": {
+        "title": "Links úteis (.config.ts)",
+        "pathClick": "page:112"
+      },
+      "es": {
+        "title": "Enlaces útiles (.config.ts)",
+        "pathClick": "page:112"
+      }
+    },
+    {
+      "id": 113,
+      "en": {
+        "title": "Useful links (.xml)",
+        "pathClick": "page:113"
+      },
+      "pt": {
+        "title": "Links úteis (.xml)",
+        "pathClick": "page:113"
+      },
+      "es": {
+        "title": "Enlaces útiles (.xml)",
+        "pathClick": "page:113"
+      }
+    }
+  ],
   "hierarchyPage": {
     "home": 0,
     "md": 1,
@@ -4003,7 +4243,8 @@
     "pdf": 6,
     "mmd": 7,
     "code": 8,
-    "downloads": 9
+    "downloads": 9,
+    "links": 10
   },
   "hierarchyMenu": {
     "home": 0,
@@ -4015,6 +4256,7 @@
     "pdf": 6,
     "mmd": 7,
     "code": 8,
-    "downloads": 9
+    "downloads": 9,
+    "links": 10
   }
 }

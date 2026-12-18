@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<links columns="2" target="newTab">
+  <title>Useful links</title>
+  <description>Four links. Two open in a new tab and two open here, in place of the documentation.</description>
+  <button icon="FiExternalLink" iconVisible="true" width="full"/>
+  <item url="https://github.com/Vidigal-code/git-page-docs">
+    <title>Repository</title>
+    <description>The source code of Git Page Docs, its issues and its releases.</description>
+  </item>
+  <item url="https://www.npmjs.com/package/@gitpagedocs/cli">
+    <title>Command line</title>
+    <description>The package that creates a documentation site.</description>
+    <button label="See the package" icon="FiPackage"/>
+  </item>
+  <item url="https://vidigal-code.github.io/git-page-docs/" target="sameTab">
+    <title>Published site</title>
+    <description>The documentation of the project, read by the viewer.</description>
+    <button label="Go to the site" icon="FiArrowRight"/>
+  </item>
+  <item url="https://vidigal-code.github.io/git-page-docs/introduction-guide/" target="sameTab">
+    <title>Introduction guide</title>
+    <description>A walk through the site, step by step.</description>
+    <button label="Start the guide" icon="FiBookOpen"/>
+  </item>
+</links>

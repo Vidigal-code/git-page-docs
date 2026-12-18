@@ -19,7 +19,7 @@ import { canAccessPdfContent, resolvePdfBrowseState } from "../model/pdf-browse"
 import { evaluateRouteAccess } from "@/features/route-authorization";
 import { SourceBrowserSkeleton } from "@/widgets/repository-source-browser/ui/source-browser-skeleton";
 import { isBrowseAllEnabled, buildBrowseNavConfig } from "./page-content-browse-nav";
-import { HtmlContainer, MdContainer, VideoContainer, AudioContainer, PdfContainer, MmdContainer, CodeContainer, DownloadsContainer, HomeContainer } from "./content-type-containers";
+import { HtmlContainer, MdContainer, VideoContainer, AudioContainer, PdfContainer, MmdContainer, CodeContainer, DownloadsContainer, HomeContainer, LinksContainer } from "./content-type-containers";
 import { ContainerPagination } from "./content-type-containers/container-pagination";
 import type { ContainerPaginationSlot } from "./content-type-containers/container-wrapper-props";
 import { resolveContainerFullscreenRequest } from "../model/use-docs-shell-fullscreen.helpers";
@@ -199,6 +199,7 @@ function LegacyPageContentArea({
   const currentCode = accessibleContent(currentPage?.code, canAccessFile);
   const currentDownloads = accessibleContent(currentPage?.downloads, canAccessFile);
   const currentHome = accessibleContent(currentPage?.home, canAccessFile);
+  const currentLinks = accessibleContent(currentPage?.links, canAccessFile);
 
   const openFullscreen = useCallback((request: FullscreenParams) => {
     const key = instanceId ?? `page-${currentPage?.id}-${request.type}`;
@@ -471,6 +472,19 @@ function LegacyPageContentArea({
         onOpenRoute={navigation.openRoute}
         fullscreenEnabled={resolveInlineFullscreen({ isUrlFullscreen, enabled: currentHome.fullscreenEnabled })}
         {...frameLabelsFor("home")}
+      />
+    ) : null,
+    links: currentLinks ? (
+      <LinksContainer
+        key="links"
+        pagination={paginationFor("links")}
+        document={currentLinks.documentByLanguage[language] ?? currentLinks.documentByLanguage.en}
+        language={language}
+        config={currentLinks.config}
+        isDarkMode={isDarkMode}
+        langmenu={langmenu}
+        fullscreenEnabled={resolveInlineFullscreen({ isUrlFullscreen, enabled: currentLinks.fullscreenEnabled })}
+        {...frameLabelsFor("links")}
       />
     ) : null,
   };
