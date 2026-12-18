@@ -1,0 +1,282 @@
+{
+  "layouts": [
+    {
+      "id": "nebula-reef-dark",
+      "name": "Nebula Reef Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/nebula-reef-dark.json",
+      "preview": "Reef teal crossed by a pink nebula (dark)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "nebula-reef",
+      "mode": "dark",
+      "colors": {
+        "background": "#0F1D1D",
+        "primary": "#5EEAD4",
+        "secondary": "#F9A8D4",
+        "text": "#F1F9F9",
+        "textSecondary": "#BED0D0",
+        "cardBackground": "#1E2F2F",
+        "cardBorder": "#465959",
+        "error": "#FDA4AF",
+        "success": "#86EFAC"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 68% 14%, #1E2F2F 0%, #0F1D1D 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.63
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 15,
+            "scroll": 0.047
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "nebula-reef-orbs-1",
+              "kind": "orbs",
+              "count": 2,
+              "colors": [
+                "#5EEAD4",
+                "#F9A8D4"
+              ],
+              "opacity": 0.18,
+              "size": {
+                "min": 208,
+                "max": 427
+              },
+              "duration": {
+                "min": 47,
+                "max": 72
+              },
+              "travel": {
+                "x": 11,
+                "y": -10
+              },
+              "position": {
+                "x": 17,
+                "y": 21
+              },
+              "blur": 46,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 1.03,
+              "seed": 206300
+            },
+            {
+              "id": "nebula-reef-waves-2",
+              "kind": "waves",
+              "count": 4,
+              "colors": [
+                "#5EEAD4",
+                "#F9A8D4"
+              ],
+              "opacity": 0.19,
+              "size": {
+                "min": 337,
+                "max": 620
+              },
+              "duration": {
+                "min": 48,
+                "max": 86
+              },
+              "travel": {
+                "x": 18,
+                "y": 8
+              },
+              "position": {
+                "x": -8,
+                "y": 1
+              },
+              "blur": 0,
+              "glow": 2,
+              "rotation": -7,
+              "depth": 1.12,
+              "seed": 206319
+            },
+            {
+              "id": "nebula-reef-stars-3",
+              "kind": "stars",
+              "count": 15,
+              "colors": [
+                "#5EEAD4",
+                "#F9A8D4"
+              ],
+              "opacity": 0.41,
+              "size": {
+                "min": 1,
+                "max": 4
+              },
+              "duration": {
+                "min": 57,
+                "max": 85
+              },
+              "travel": {
+                "x": 23,
+                "y": -8
+              },
+              "position": {
+                "x": 14,
+                "y": 9
+              },
+              "blur": 0,
+              "glow": 4,
+              "rotation": 0,
+              "depth": 0.51,
+              "seed": 206338
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "nebula-reef-light",
+      "name": "Nebula Reef Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/nebula-reef-light.json",
+      "preview": "Reef teal crossed by a pink nebula (light)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "nebula-reef",
+      "mode": "light",
+      "colors": {
+        "background": "#F5FBFB",
+        "primary": "#1D7C6D",
+        "secondary": "#AE2971",
+        "text": "#1A2E2E",
+        "textSecondary": "#4A5E5E",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#D4E8E8",
+        "error": "#B91C1C",
+        "success": "#157E3C"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 68% 14%, #FFFFFF 0%, #F5FBFB 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.63
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 15,
+            "scroll": 0.047
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "nebula-reef-orbs-1",
+              "kind": "orbs",
+              "count": 2,
+              "colors": [
+                "#1D7C6D",
+                "#AE2971"
+              ],
+              "opacity": 0.115,
+              "size": {
+                "min": 208,
+                "max": 427
+              },
+              "duration": {
+                "min": 47,
+                "max": 72
+              },
+              "travel": {
+                "x": 11,
+                "y": -10
+              },
+              "position": {
+                "x": 17,
+                "y": 21
+              },
+              "blur": 46,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 1.03,
+              "seed": 206300
+            },
+            {
+              "id": "nebula-reef-waves-2",
+              "kind": "waves",
+              "count": 4,
+              "colors": [
+                "#1D7C6D",
+                "#AE2971"
+              ],
+              "opacity": 0.122,
+              "size": {
+                "min": 337,
+                "max": 620
+              },
+              "duration": {
+                "min": 48,
+                "max": 86
+              },
+              "travel": {
+                "x": 18,
+                "y": 8
+              },
+              "position": {
+                "x": -8,
+                "y": 1
+              },
+              "blur": 0,
+              "glow": 2,
+              "rotation": -7,
+              "depth": 1.12,
+              "seed": 206319
+            },
+            {
+              "id": "nebula-reef-stars-3",
+              "kind": "stars",
+              "count": 15,
+              "colors": [
+                "#1D7C6D",
+                "#AE2971"
+              ],
+              "opacity": 0.262,
+              "size": {
+                "min": 1,
+                "max": 4
+              },
+              "duration": {
+                "min": 57,
+                "max": 85
+              },
+              "travel": {
+                "x": 23,
+                "y": -8
+              },
+              "position": {
+                "x": 14,
+                "y": 9
+              },
+              "blur": 0,
+              "glow": 4,
+              "rotation": 0,
+              "depth": 0.51,
+              "seed": 206338
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

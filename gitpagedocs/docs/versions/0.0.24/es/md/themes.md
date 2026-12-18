@@ -42,7 +42,7 @@ Usa un ID de tema instalado y un par claro/oscuro compatible. Un valor predeterm
 
 En tu repositorio, ejecuta la CLI con `--layoutconfig`, edita la plantilla generada y conserva el ID coherente con `gitpagelayouts/config.json`. El contenido de ruta y `site.icons` son independientes del catálogo de temas. Usa `currentColor` para iconos que heredan el color de texto o configura colores claros/oscuros con contraste suficiente.
 
-Al contribuir en Git Page Docs, la fuente es `gitpagelayouts/config.json`: `base` define valores compartidos, `layouts` reúne metadatos, colores y overrides, y `fallbackLayoutIds` identifica los temas de respaldo. Ejecuta `pnpm layouts:sync` para generar plantillas y documentación. La sincronización puede sobrescribir las ediciones directas de plantillas generadas.
+Al contribuir en Git Page Docs, la fuente es la carpeta `gitpagelayouts/source/`, una configuración en varios archivos unidos por `extends`: `base.json` define valores compartidos, cada `layouts/<familia>.json` guarda los layouts de una familia de temas, y `config.json` indica esos archivos y guarda `fallbackLayoutIds`. Ejecuta `pnpm layouts:sync` para generar `gitpagelayouts/config.json`, las plantillas y la documentación. La sincronización puede sobrescribir las ediciones directas de plantillas generadas.
 
 ## Fondos animados y 85 familias con paralaje en dos modos
 

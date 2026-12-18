@@ -1,0 +1,282 @@
+{
+  "layouts": [
+    {
+      "id": "velour-night-dark",
+      "name": "Velour Night Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/velour-night-dark.json",
+      "preview": "Velour purple night with rose glow (dark)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "velour-night",
+      "mode": "dark",
+      "colors": {
+        "background": "#180F1D",
+        "primary": "#D8B4FE",
+        "secondary": "#FDA4AF",
+        "text": "#F6F1F9",
+        "textSecondary": "#C9BED0",
+        "cardBackground": "#281E2F",
+        "cardBorder": "#524659",
+        "error": "#FDA4AF",
+        "success": "#86EFAC"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 68% 18%, #281E2F 0%, #180F1D 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.63
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 20,
+            "scroll": 0.051
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "velour-night-orbs-1",
+              "kind": "orbs",
+              "count": 3,
+              "colors": [
+                "#D8B4FE",
+                "#FDA4AF"
+              ],
+              "opacity": 0.19,
+              "size": {
+                "min": 221,
+                "max": 465
+              },
+              "duration": {
+                "min": 49,
+                "max": 76
+              },
+              "travel": {
+                "x": 12,
+                "y": 2
+              },
+              "position": {
+                "x": -12,
+                "y": -1
+              },
+              "blur": 54,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 0.74,
+              "seed": 206000
+            },
+            {
+              "id": "velour-night-waves-2",
+              "kind": "waves",
+              "count": 5,
+              "colors": [
+                "#D8B4FE",
+                "#FDA4AF"
+              ],
+              "opacity": 0.19,
+              "size": {
+                "min": 367,
+                "max": 617
+              },
+              "duration": {
+                "min": 48,
+                "max": 80
+              },
+              "travel": {
+                "x": 12,
+                "y": 11
+              },
+              "position": {
+                "x": 7,
+                "y": 21
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": -2,
+              "depth": 1.04,
+              "seed": 206019
+            },
+            {
+              "id": "velour-night-stars-3",
+              "kind": "stars",
+              "count": 28,
+              "colors": [
+                "#D8B4FE",
+                "#FDA4AF"
+              ],
+              "opacity": 0.4,
+              "size": {
+                "min": 1,
+                "max": 4
+              },
+              "duration": {
+                "min": 64,
+                "max": 85
+              },
+              "travel": {
+                "x": 27,
+                "y": -8
+              },
+              "position": {
+                "x": -10,
+                "y": 18
+              },
+              "blur": 0,
+              "glow": 4,
+              "rotation": 0,
+              "depth": 0.69,
+              "seed": 206038
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "velour-night-light",
+      "name": "Velour Night Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/velour-night-light.json",
+      "preview": "Velour purple night with rose glow (light)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "velour-night",
+      "mode": "light",
+      "colors": {
+        "background": "#F9F5FB",
+        "primary": "#6929AE",
+        "secondary": "#AE2939",
+        "text": "#261A2E",
+        "textSecondary": "#574A5E",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#E1D4E8",
+        "error": "#B91C1C",
+        "success": "#147C3B"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 68% 18%, #FFFFFF 0%, #F9F5FB 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.63
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 20,
+            "scroll": 0.051
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "velour-night-orbs-1",
+              "kind": "orbs",
+              "count": 3,
+              "colors": [
+                "#6929AE",
+                "#AE2939"
+              ],
+              "opacity": 0.122,
+              "size": {
+                "min": 221,
+                "max": 465
+              },
+              "duration": {
+                "min": 49,
+                "max": 76
+              },
+              "travel": {
+                "x": 12,
+                "y": 2
+              },
+              "position": {
+                "x": -12,
+                "y": -1
+              },
+              "blur": 54,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 0.74,
+              "seed": 206000
+            },
+            {
+              "id": "velour-night-waves-2",
+              "kind": "waves",
+              "count": 5,
+              "colors": [
+                "#6929AE",
+                "#AE2939"
+              ],
+              "opacity": 0.122,
+              "size": {
+                "min": 367,
+                "max": 617
+              },
+              "duration": {
+                "min": 48,
+                "max": 80
+              },
+              "travel": {
+                "x": 12,
+                "y": 11
+              },
+              "position": {
+                "x": 7,
+                "y": 21
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": -2,
+              "depth": 1.04,
+              "seed": 206019
+            },
+            {
+              "id": "velour-night-stars-3",
+              "kind": "stars",
+              "count": 28,
+              "colors": [
+                "#6929AE",
+                "#AE2939"
+              ],
+              "opacity": 0.256,
+              "size": {
+                "min": 1,
+                "max": 4
+              },
+              "duration": {
+                "min": 64,
+                "max": 85
+              },
+              "travel": {
+                "x": 27,
+                "y": -8
+              },
+              "position": {
+                "x": -10,
+                "y": 18
+              },
+              "blur": 0,
+              "glow": 4,
+              "rotation": 0,
+              "depth": 0.69,
+              "seed": 206038
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

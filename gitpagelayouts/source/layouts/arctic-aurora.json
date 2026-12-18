@@ -1,0 +1,282 @@
+{
+  "layouts": [
+    {
+      "id": "arctic-aurora-dark",
+      "name": "Arctic Aurora Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/arctic-aurora-dark.json",
+      "preview": "Teal and violet curtains over arctic ice (dark)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "arctic-aurora",
+      "mode": "dark",
+      "colors": {
+        "background": "#0F1D1C",
+        "primary": "#5EEAD4",
+        "secondary": "#C4B5FD",
+        "text": "#F1F9F8",
+        "textSecondary": "#BED0CF",
+        "cardBackground": "#1E2F2E",
+        "cardBorder": "#465957",
+        "error": "#FDA4AF",
+        "success": "#86EFAC"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 30% 10%, #1E2F2E 0%, #0F1D1C 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.61
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 11,
+            "scroll": 0.039
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "arctic-aurora-waves-1",
+              "kind": "waves",
+              "count": 3,
+              "colors": [
+                "#5EEAD4",
+                "#C4B5FD"
+              ],
+              "opacity": 0.2,
+              "size": {
+                "min": 310,
+                "max": 612
+              },
+              "duration": {
+                "min": 52,
+                "max": 89
+              },
+              "travel": {
+                "x": 19,
+                "y": 7
+              },
+              "position": {
+                "x": 35,
+                "y": 3
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": 21,
+              "depth": 0.93,
+              "seed": 204500
+            },
+            {
+              "id": "arctic-aurora-orbs-2",
+              "kind": "orbs",
+              "count": 4,
+              "colors": [
+                "#5EEAD4",
+                "#C4B5FD"
+              ],
+              "opacity": 0.1,
+              "size": {
+                "min": 207,
+                "max": 440
+              },
+              "duration": {
+                "min": 46,
+                "max": 73
+              },
+              "travel": {
+                "x": 12,
+                "y": -2
+              },
+              "position": {
+                "x": 28,
+                "y": 16
+              },
+              "blur": 50,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 1.34,
+              "seed": 204519
+            },
+            {
+              "id": "arctic-aurora-stars-3",
+              "kind": "stars",
+              "count": 14,
+              "colors": [
+                "#5EEAD4",
+                "#C4B5FD"
+              ],
+              "opacity": 0.42,
+              "size": {
+                "min": 1,
+                "max": 3
+              },
+              "duration": {
+                "min": 44,
+                "max": 91
+              },
+              "travel": {
+                "x": 27,
+                "y": -5
+              },
+              "position": {
+                "x": 26,
+                "y": 3
+              },
+              "blur": 0,
+              "glow": 4,
+              "rotation": 0,
+              "depth": 0.91,
+              "seed": 204538
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "arctic-aurora-light",
+      "name": "Arctic Aurora Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/arctic-aurora-light.json",
+      "preview": "Teal and violet curtains over arctic ice (light)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "arctic-aurora",
+      "mode": "light",
+      "colors": {
+        "background": "#F5FBFB",
+        "primary": "#1D7C6D",
+        "secondary": "#4429AE",
+        "text": "#1A2E2C",
+        "textSecondary": "#4A5E5D",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#D4E8E6",
+        "error": "#B91C1C",
+        "success": "#157E3C"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 30% 10%, #FFFFFF 0%, #F5FBFB 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.61
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 11,
+            "scroll": 0.039
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "arctic-aurora-waves-1",
+              "kind": "waves",
+              "count": 3,
+              "colors": [
+                "#1D7C6D",
+                "#4429AE"
+              ],
+              "opacity": 0.128,
+              "size": {
+                "min": 310,
+                "max": 612
+              },
+              "duration": {
+                "min": 52,
+                "max": 89
+              },
+              "travel": {
+                "x": 19,
+                "y": 7
+              },
+              "position": {
+                "x": 35,
+                "y": 3
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": 21,
+              "depth": 0.93,
+              "seed": 204500
+            },
+            {
+              "id": "arctic-aurora-orbs-2",
+              "kind": "orbs",
+              "count": 4,
+              "colors": [
+                "#1D7C6D",
+                "#4429AE"
+              ],
+              "opacity": 0.064,
+              "size": {
+                "min": 207,
+                "max": 440
+              },
+              "duration": {
+                "min": 46,
+                "max": 73
+              },
+              "travel": {
+                "x": 12,
+                "y": -2
+              },
+              "position": {
+                "x": 28,
+                "y": 16
+              },
+              "blur": 50,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 1.34,
+              "seed": 204519
+            },
+            {
+              "id": "arctic-aurora-stars-3",
+              "kind": "stars",
+              "count": 14,
+              "colors": [
+                "#1D7C6D",
+                "#4429AE"
+              ],
+              "opacity": 0.269,
+              "size": {
+                "min": 1,
+                "max": 3
+              },
+              "duration": {
+                "min": 44,
+                "max": 91
+              },
+              "travel": {
+                "x": 27,
+                "y": -5
+              },
+              "position": {
+                "x": 26,
+                "y": 3
+              },
+              "blur": 0,
+              "glow": 4,
+              "rotation": 0,
+              "depth": 0.91,
+              "seed": 204538
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

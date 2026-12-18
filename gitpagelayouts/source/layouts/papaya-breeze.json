@@ -1,0 +1,282 @@
+{
+  "layouts": [
+    {
+      "id": "papaya-breeze-dark",
+      "name": "Papaya Breeze Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/papaya-breeze-dark.json",
+      "preview": "Papaya glow with a fresh green breeze (dark)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "papaya-breeze",
+      "mode": "dark",
+      "colors": {
+        "background": "#1D150F",
+        "primary": "#FDBA74",
+        "secondary": "#BEF264",
+        "text": "#F9F4F1",
+        "textSecondary": "#D0C6BE",
+        "cardBackground": "#2F251E",
+        "cardBorder": "#594E46",
+        "error": "#FDA4AF",
+        "success": "#86EFAC"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 74% 22%, #2F251E 0%, #1D150F 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.58
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 22,
+            "scroll": 0.038
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "papaya-breeze-orbs-1",
+              "kind": "orbs",
+              "count": 4,
+              "colors": [
+                "#FDBA74",
+                "#BEF264"
+              ],
+              "opacity": 0.15,
+              "size": {
+                "min": 234,
+                "max": 404
+              },
+              "duration": {
+                "min": 42,
+                "max": 72
+              },
+              "travel": {
+                "x": 14,
+                "y": 7
+              },
+              "position": {
+                "x": 22,
+                "y": -3
+              },
+              "blur": 51,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 0.7,
+              "seed": 206800
+            },
+            {
+              "id": "papaya-breeze-stars-2",
+              "kind": "stars",
+              "count": 26,
+              "colors": [
+                "#FDBA74",
+                "#BEF264"
+              ],
+              "opacity": 0.43,
+              "size": {
+                "min": 1,
+                "max": 4
+              },
+              "duration": {
+                "min": 65,
+                "max": 89
+              },
+              "travel": {
+                "x": 15,
+                "y": -8
+              },
+              "position": {
+                "x": 24,
+                "y": 15
+              },
+              "blur": 0,
+              "glow": 4,
+              "rotation": 0,
+              "depth": 0.46,
+              "seed": 206819
+            },
+            {
+              "id": "papaya-breeze-waves-3",
+              "kind": "waves",
+              "count": 3,
+              "colors": [
+                "#FDBA74",
+                "#BEF264"
+              ],
+              "opacity": 0.18,
+              "size": {
+                "min": 334,
+                "max": 646
+              },
+              "duration": {
+                "min": 55,
+                "max": 76
+              },
+              "travel": {
+                "x": 17,
+                "y": 8
+              },
+              "position": {
+                "x": 36,
+                "y": 4
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": -2,
+              "depth": 0.69,
+              "seed": 206838
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "papaya-breeze-light",
+      "name": "Papaya Breeze Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/papaya-breeze-light.json",
+      "preview": "Papaya glow with a fresh green breeze (light)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "papaya-breeze",
+      "mode": "light",
+      "colors": {
+        "background": "#FBF7F5",
+        "primary": "#996024",
+        "secondary": "#56781C",
+        "text": "#2E221A",
+        "textSecondary": "#5E534A",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#E8DDD4",
+        "error": "#B91C1C",
+        "success": "#157E3C"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 74% 22%, #FFFFFF 0%, #FBF7F5 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.58
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 22,
+            "scroll": 0.038
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "papaya-breeze-orbs-1",
+              "kind": "orbs",
+              "count": 4,
+              "colors": [
+                "#996024",
+                "#56781C"
+              ],
+              "opacity": 0.096,
+              "size": {
+                "min": 234,
+                "max": 404
+              },
+              "duration": {
+                "min": 42,
+                "max": 72
+              },
+              "travel": {
+                "x": 14,
+                "y": 7
+              },
+              "position": {
+                "x": 22,
+                "y": -3
+              },
+              "blur": 51,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 0.7,
+              "seed": 206800
+            },
+            {
+              "id": "papaya-breeze-stars-2",
+              "kind": "stars",
+              "count": 26,
+              "colors": [
+                "#996024",
+                "#56781C"
+              ],
+              "opacity": 0.275,
+              "size": {
+                "min": 1,
+                "max": 4
+              },
+              "duration": {
+                "min": 65,
+                "max": 89
+              },
+              "travel": {
+                "x": 15,
+                "y": -8
+              },
+              "position": {
+                "x": 24,
+                "y": 15
+              },
+              "blur": 0,
+              "glow": 4,
+              "rotation": 0,
+              "depth": 0.46,
+              "seed": 206819
+            },
+            {
+              "id": "papaya-breeze-waves-3",
+              "kind": "waves",
+              "count": 3,
+              "colors": [
+                "#996024",
+                "#56781C"
+              ],
+              "opacity": 0.115,
+              "size": {
+                "min": 334,
+                "max": 646
+              },
+              "duration": {
+                "min": 55,
+                "max": 76
+              },
+              "travel": {
+                "x": 17,
+                "y": 8
+              },
+              "position": {
+                "x": 36,
+                "y": 4
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": -2,
+              "depth": 0.69,
+              "seed": 206838
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

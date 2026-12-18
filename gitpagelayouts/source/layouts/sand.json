@@ -1,0 +1,24 @@
+{
+  "layouts": [
+    {
+      "id": "sand-light",
+      "name": "Sand",
+      "author": "Kauan Vidigal",
+      "file": "templates/sand-light.json",
+      "preview": "Warm desert sand and beige on light canvas",
+      "supportsLightAndDarkModes": false,
+      "mode": "light",
+      "colors": {
+        "background": "#FBF7F0",
+        "primary": "#B45309",
+        "secondary": "#D97706",
+        "text": "#332814",
+        "textSecondary": "#786A4D",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#ECE0C8",
+        "error": "#DC2626",
+        "success": "#4D7C4F"
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "layouts": [
+    {
+      "id": "lava-dark",
+      "name": "Lava Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/lava-dark.json",
+      "preview": "Bold dark magma palette with hot orange accents",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "lava-1",
+      "mode": "dark",
+      "colors": {
+        "background": "#1A0D08",
+        "primary": "#F97316",
+        "secondary": "#FB923C",
+        "text": "#FFE7D5",
+        "textSecondary": "#FDBA74",
+        "cardBackground": "#2B1610",
+        "cardBorder": "#7C2D12",
+        "error": "#FB7185",
+        "success": "#4ADE80"
+      }
+    },
+    {
+      "id": "lava-light",
+      "name": "Lava Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/lava-light.json",
+      "preview": "Warm light lava palette with energetic contrast",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "lava-1",
+      "mode": "light",
+      "colors": {
+        "background": "#FFF7ED",
+        "primary": "#EA580C",
+        "secondary": "#F97316",
+        "text": "#7C2D12",
+        "textSecondary": "#9A3412",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#FED7AA",
+        "error": "#DC2626",
+        "success": "#16A34A"
+      }
+    }
+  ]
+}

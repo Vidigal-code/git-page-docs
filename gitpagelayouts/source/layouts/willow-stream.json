@@ -1,0 +1,284 @@
+{
+  "layouts": [
+    {
+      "id": "willow-stream-dark",
+      "name": "Willow Stream Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/willow-stream-dark.json",
+      "preview": "Willow greens over a running stream (dark)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "willow-stream",
+      "mode": "dark",
+      "colors": {
+        "background": "#151D0F",
+        "primary": "#BEF264",
+        "secondary": "#5EEAD4",
+        "text": "#F4F9F1",
+        "textSecondary": "#C5D0BE",
+        "cardBackground": "#252F1E",
+        "cardBorder": "#4D5946",
+        "error": "#FDA4AF",
+        "success": "#86EFAC"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 22% 14%, #252F1E 0%, #151D0F 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.61
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 22,
+            "scroll": 0.039
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "willow-stream-waves-1",
+              "kind": "waves",
+              "count": 4,
+              "colors": [
+                "#BEF264",
+                "#5EEAD4"
+              ],
+              "opacity": 0.17,
+              "size": {
+                "min": 330,
+                "max": 612
+              },
+              "duration": {
+                "min": 47,
+                "max": 79
+              },
+              "travel": {
+                "x": 18,
+                "y": 8
+              },
+              "position": {
+                "x": 32,
+                "y": -5
+              },
+              "blur": 0,
+              "glow": 2,
+              "rotation": 2,
+              "depth": 1.19,
+              "seed": 205800
+            },
+            {
+              "id": "willow-stream-streaks-2",
+              "kind": "streaks",
+              "count": 8,
+              "colors": [
+                "#BEF264",
+                "#5EEAD4"
+              ],
+              "opacity": 0.26,
+              "size": {
+                "min": 2,
+                "max": 4
+              },
+              "duration": {
+                "min": 55,
+                "max": 84
+              },
+              "travel": {
+                "x": -9,
+                "y": 13
+              },
+              "position": {
+                "x": 10,
+                "y": 17
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": -16,
+              "depth": 0.59,
+              "seed": 205819,
+              "length": 117
+            },
+            {
+              "id": "willow-stream-orbs-3",
+              "kind": "orbs",
+              "count": 2,
+              "colors": [
+                "#BEF264",
+                "#5EEAD4"
+              ],
+              "opacity": 0.14,
+              "size": {
+                "min": 197,
+                "max": 462
+              },
+              "duration": {
+                "min": 47,
+                "max": 71
+              },
+              "travel": {
+                "x": 15,
+                "y": 8
+              },
+              "position": {
+                "x": 20,
+                "y": 11
+              },
+              "blur": 45,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 0.66,
+              "seed": 205838
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "willow-stream-light",
+      "name": "Willow Stream Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/willow-stream-light.json",
+      "preview": "Willow greens over a running stream (light)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "willow-stream",
+      "mode": "light",
+      "colors": {
+        "background": "#F7FBF5",
+        "primary": "#56781C",
+        "secondary": "#1D7C6D",
+        "text": "#222E1A",
+        "textSecondary": "#525E4A",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#DCE8D4",
+        "error": "#B91C1C",
+        "success": "#157E3C"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 22% 14%, #FFFFFF 0%, #F7FBF5 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.61
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 22,
+            "scroll": 0.039
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "willow-stream-waves-1",
+              "kind": "waves",
+              "count": 4,
+              "colors": [
+                "#56781C",
+                "#1D7C6D"
+              ],
+              "opacity": 0.109,
+              "size": {
+                "min": 330,
+                "max": 612
+              },
+              "duration": {
+                "min": 47,
+                "max": 79
+              },
+              "travel": {
+                "x": 18,
+                "y": 8
+              },
+              "position": {
+                "x": 32,
+                "y": -5
+              },
+              "blur": 0,
+              "glow": 2,
+              "rotation": 2,
+              "depth": 1.19,
+              "seed": 205800
+            },
+            {
+              "id": "willow-stream-streaks-2",
+              "kind": "streaks",
+              "count": 8,
+              "colors": [
+                "#56781C",
+                "#1D7C6D"
+              ],
+              "opacity": 0.166,
+              "size": {
+                "min": 2,
+                "max": 4
+              },
+              "duration": {
+                "min": 55,
+                "max": 84
+              },
+              "travel": {
+                "x": -9,
+                "y": 13
+              },
+              "position": {
+                "x": 10,
+                "y": 17
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": -16,
+              "depth": 0.59,
+              "seed": 205819,
+              "length": 117
+            },
+            {
+              "id": "willow-stream-orbs-3",
+              "kind": "orbs",
+              "count": 2,
+              "colors": [
+                "#56781C",
+                "#1D7C6D"
+              ],
+              "opacity": 0.09,
+              "size": {
+                "min": 197,
+                "max": 462
+              },
+              "duration": {
+                "min": 47,
+                "max": 71
+              },
+              "travel": {
+                "x": 15,
+                "y": 8
+              },
+              "position": {
+                "x": 20,
+                "y": 11
+              },
+              "blur": 45,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 0.66,
+              "seed": 205838
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

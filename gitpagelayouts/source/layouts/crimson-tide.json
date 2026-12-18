@@ -1,0 +1,284 @@
+{
+  "layouts": [
+    {
+      "id": "crimson-tide-dark",
+      "name": "Crimson Tide Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/crimson-tide-dark.json",
+      "preview": "Crimson swells with fine red spray (dark)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "crimson-tide",
+      "mode": "dark",
+      "colors": {
+        "background": "#1D0F10",
+        "primary": "#FCA5A5",
+        "secondary": "#FDA4AF",
+        "text": "#F9F1F1",
+        "textSecondary": "#D0BEBF",
+        "cardBackground": "#2F1E1F",
+        "cardBorder": "#594647",
+        "error": "#FDA4AF",
+        "success": "#86EFAC"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 30% 14%, #2F1E1F 0%, #1D0F10 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.49
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 18,
+            "scroll": 0.04
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "crimson-tide-waves-1",
+              "kind": "waves",
+              "count": 3,
+              "colors": [
+                "#FCA5A5",
+                "#FDA4AF"
+              ],
+              "opacity": 0.22,
+              "size": {
+                "min": 358,
+                "max": 617
+              },
+              "duration": {
+                "min": 47,
+                "max": 84
+              },
+              "travel": {
+                "x": 12,
+                "y": 7
+              },
+              "position": {
+                "x": 11,
+                "y": 6
+              },
+              "blur": 0,
+              "glow": 1,
+              "rotation": -8,
+              "depth": 1.1,
+              "seed": 205200
+            },
+            {
+              "id": "crimson-tide-streaks-2",
+              "kind": "streaks",
+              "count": 9,
+              "colors": [
+                "#FCA5A5",
+                "#FDA4AF"
+              ],
+              "opacity": 0.32,
+              "size": {
+                "min": 2,
+                "max": 4
+              },
+              "duration": {
+                "min": 55,
+                "max": 83
+              },
+              "travel": {
+                "x": -7,
+                "y": 18
+              },
+              "position": {
+                "x": 16,
+                "y": -3
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": -18,
+              "depth": 0.73,
+              "seed": 205219,
+              "length": 138
+            },
+            {
+              "id": "crimson-tide-stars-3",
+              "kind": "stars",
+              "count": 19,
+              "colors": [
+                "#FCA5A5",
+                "#FDA4AF"
+              ],
+              "opacity": 0.44,
+              "size": {
+                "min": 1,
+                "max": 3
+              },
+              "duration": {
+                "min": 50,
+                "max": 79
+              },
+              "travel": {
+                "x": 9,
+                "y": -9
+              },
+              "position": {
+                "x": 27,
+                "y": 13
+              },
+              "blur": 0,
+              "glow": 4,
+              "rotation": 0,
+              "depth": 0.97,
+              "seed": 205238
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "crimson-tide-light",
+      "name": "Crimson Tide Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/crimson-tide-light.json",
+      "preview": "Crimson swells with fine red spray (light)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "crimson-tide",
+      "mode": "light",
+      "colors": {
+        "background": "#FBF5F5",
+        "primary": "#AE2929",
+        "secondary": "#AE2939",
+        "text": "#2E1A1B",
+        "textSecondary": "#5E4A4B",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#E8D4D5",
+        "error": "#B91C1C",
+        "success": "#147C3B"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 30% 14%, #FFFFFF 0%, #FBF5F5 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.49
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 18,
+            "scroll": 0.04
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "crimson-tide-waves-1",
+              "kind": "waves",
+              "count": 3,
+              "colors": [
+                "#AE2929",
+                "#AE2939"
+              ],
+              "opacity": 0.141,
+              "size": {
+                "min": 358,
+                "max": 617
+              },
+              "duration": {
+                "min": 47,
+                "max": 84
+              },
+              "travel": {
+                "x": 12,
+                "y": 7
+              },
+              "position": {
+                "x": 11,
+                "y": 6
+              },
+              "blur": 0,
+              "glow": 1,
+              "rotation": -8,
+              "depth": 1.1,
+              "seed": 205200
+            },
+            {
+              "id": "crimson-tide-streaks-2",
+              "kind": "streaks",
+              "count": 9,
+              "colors": [
+                "#AE2929",
+                "#AE2939"
+              ],
+              "opacity": 0.205,
+              "size": {
+                "min": 2,
+                "max": 4
+              },
+              "duration": {
+                "min": 55,
+                "max": 83
+              },
+              "travel": {
+                "x": -7,
+                "y": 18
+              },
+              "position": {
+                "x": 16,
+                "y": -3
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": -18,
+              "depth": 0.73,
+              "seed": 205219,
+              "length": 138
+            },
+            {
+              "id": "crimson-tide-stars-3",
+              "kind": "stars",
+              "count": 19,
+              "colors": [
+                "#AE2929",
+                "#AE2939"
+              ],
+              "opacity": 0.282,
+              "size": {
+                "min": 1,
+                "max": 3
+              },
+              "duration": {
+                "min": 50,
+                "max": 79
+              },
+              "travel": {
+                "x": 9,
+                "y": -9
+              },
+              "position": {
+                "x": 27,
+                "y": 13
+              },
+              "blur": 0,
+              "glow": 4,
+              "rotation": 0,
+              "depth": 0.97,
+              "seed": 205238
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

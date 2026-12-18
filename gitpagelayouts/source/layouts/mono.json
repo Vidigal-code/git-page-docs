@@ -1,0 +1,46 @@
+{
+  "layouts": [
+    {
+      "id": "mono-dark",
+      "name": "Mono Pro Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/mono-dark.json",
+      "preview": "Minimal dark theme with lime accent and high readability",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "mono-1",
+      "mode": "dark",
+      "colors": {
+        "background": "#0B0F0C",
+        "primary": "#A3E635",
+        "secondary": "#65A30D",
+        "text": "#ECFCCB",
+        "textSecondary": "#BEF264",
+        "cardBackground": "#141A16",
+        "cardBorder": "#365314",
+        "error": "#F87171",
+        "success": "#84CC16"
+      }
+    },
+    {
+      "id": "mono-light",
+      "name": "Mono Pro Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/mono-light.json",
+      "preview": "Minimal light theme with lime accent and clean surfaces",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "mono-1",
+      "mode": "light",
+      "colors": {
+        "background": "#F7FEE7",
+        "primary": "#4D7C0F",
+        "secondary": "#65A30D",
+        "text": "#1A2E05",
+        "textSecondary": "#3F6212",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#D9F99D",
+        "error": "#DC2626",
+        "success": "#4D7C0F"
+      }
+    }
+  ]
+}

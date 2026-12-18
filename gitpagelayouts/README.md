@@ -10,19 +10,24 @@ consume these layouts:
   the official source in your site config. If copying this folder manually, set
   `site.layoutsConfigPathOfficial: false` and the corresponding local paths.
 
-The source of truth is `config.json`. Its `base` object holds shared values,
-dark/light defaults and palette rules. Each entry in `layouts` combines catalog
-metadata, colors and optional overrides; `fallbackLayoutIds` identifies the
-minimal fallback selection without duplicating those entries. Run
-`pnpm run layouts:sync` after editing the configuration to regenerate
-`templates/<id>.json`, this catalog and the per-layout documentation. The full
-template format remains compatible with existing viewers.
+The source of truth is the `source/` folder, a configuration kept in several
+small files: `source/config.json` names the others in `extends` and holds
+`fallbackLayoutIds`, the minimal fallback selection; `source/base.json` holds
+shared values, dark/light defaults and palette rules; and each
+`source/layouts/<family>.json` holds the layouts of one theme family, each
+combining catalog metadata, colors and optional overrides. To add a family,
+create its file and name it in `extends`, in the place it takes in the catalog.
+
+Run `pnpm run layouts:sync` after editing the source to regenerate
+`config.json` (the source files joined into the one index every site reads),
+`templates/<id>.json`, this catalog and the per-layout documentation. The index
+and the full template format remain compatible with existing viewers.
 
 ## Animated presets
 
 The additional animated themes combine stars, meteor streaks, falling Matrix
 characters, orbs, grids and waves. Each preset defines
-`overrides.backgroundEffects` in its `config.json` entry; expansion places
+`overrides.backgroundEffects` in its `source/layouts` entry; expansion places
 `backgroundEffects` at the template root. Synchronization also compiles these
 presets into `cli/data/animated-layouts.mjs`, so local CLI generation offers the
 same palettes and backgrounds without reading files outside its package.
@@ -35,9 +40,9 @@ Resolution order is template, global overrides, then per-theme overrides;
 false` disables every background. All new presets honor reduced motion and
 include a pause control. Existing themes retain their original appearance.
 
-The catalog combines 174 themes: 64 original themes, 20 standalone animated
-presets and 45 paired parallax families (90 entries). The 25 new families are
-2027-inspired design studies. Paired entries use
+The catalog combines 254 themes: 64 original themes, 20 standalone animated
+presets and 85 paired parallax families (170 entries), the last 40 of them the
+Horizon collection. Paired entries use
 the same `supportsLightAndDarkModesReference`, allowing the mode toggle to switch
 within the family. For example, choose `aurora-borealis-dark` or
 `aurora-borealis-light`; customize either ID independently through `themes`.
@@ -52,7 +57,8 @@ the search-page header. A manual pause survives menu and theme changes.
 
 ## Files
 
-- [`config.json`](config.json) — shared defaults, layout definitions and fallback IDs (source).
+- [`source/`](source) — shared defaults, one file of layout definitions per family and the fallback IDs (source).
+- [`config.json`](config.json) — the source files joined into the index sites read (generated).
 - [`templates/`](templates) — one full JSON theme template per layout (generated).
 - [`docs/`](docs) — one markdown page per layout (generated).
 

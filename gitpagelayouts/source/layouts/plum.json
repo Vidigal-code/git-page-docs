@@ -1,0 +1,24 @@
+{
+  "layouts": [
+    {
+      "id": "plum-dark",
+      "name": "Plum",
+      "author": "Kauan Vidigal",
+      "file": "templates/plum-dark.json",
+      "preview": "Dark plum canvas with violet and rose accents",
+      "supportsLightAndDarkModes": false,
+      "mode": "dark",
+      "colors": {
+        "background": "#15091F",
+        "primary": "#A855F7",
+        "secondary": "#F472B6",
+        "text": "#F0E4FA",
+        "textSecondary": "#B294C9",
+        "cardBackground": "#221033",
+        "cardBorder": "#3F1D5C",
+        "error": "#FB7185",
+        "success": "#4ADE80"
+      }
+    }
+  ]
+}

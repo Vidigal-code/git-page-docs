@@ -1,0 +1,46 @@
+{
+  "layouts": [
+    {
+      "id": "slate-dark",
+      "name": "Slate Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/slate-dark.json",
+      "preview": "Professional slate dark theme for technical docs",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "slate-1",
+      "mode": "dark",
+      "colors": {
+        "background": "#0B1120",
+        "primary": "#64748B",
+        "secondary": "#94A3B8",
+        "text": "#E2E8F0",
+        "textSecondary": "#CBD5E1",
+        "cardBackground": "#111827",
+        "cardBorder": "#334155",
+        "error": "#F87171",
+        "success": "#34D399"
+      }
+    },
+    {
+      "id": "slate-light",
+      "name": "Slate Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/slate-light.json",
+      "preview": "Professional slate light theme with neutral tones",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "slate-1",
+      "mode": "light",
+      "colors": {
+        "background": "#F8FAFC",
+        "primary": "#475569",
+        "secondary": "#64748B",
+        "text": "#1E293B",
+        "textSecondary": "#334155",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#CBD5E1",
+        "error": "#DC2626",
+        "success": "#16A34A"
+      }
+    }
+  ]
+}

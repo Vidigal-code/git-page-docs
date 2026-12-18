@@ -1,0 +1,24 @@
+{
+  "layouts": [
+    {
+      "id": "mint-light",
+      "name": "Mint",
+      "author": "Kauan Vidigal",
+      "file": "templates/mint-light.json",
+      "preview": "Fresh mint greens on a clean light canvas",
+      "supportsLightAndDarkModes": false,
+      "mode": "light",
+      "colors": {
+        "background": "#F0FBF6",
+        "primary": "#10B981",
+        "secondary": "#34D399",
+        "text": "#0F3326",
+        "textSecondary": "#4D7A66",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#C8EDDB",
+        "error": "#DC2626",
+        "success": "#10B981"
+      }
+    }
+  ]
+}

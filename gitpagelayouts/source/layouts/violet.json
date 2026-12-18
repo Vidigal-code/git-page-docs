@@ -1,0 +1,46 @@
+{
+  "layouts": [
+    {
+      "id": "violet-dark",
+      "name": "Violet Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/violet-dark.json",
+      "preview": "Modern violet dark gradient with vivid contrast",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "violet-1",
+      "mode": "dark",
+      "colors": {
+        "background": "#12081F",
+        "primary": "#8B5CF6",
+        "secondary": "#A78BFA",
+        "text": "#EDE9FE",
+        "textSecondary": "#C4B5FD",
+        "cardBackground": "#1E1033",
+        "cardBorder": "#4C1D95",
+        "error": "#FB7185",
+        "success": "#34D399"
+      }
+    },
+    {
+      "id": "violet-light",
+      "name": "Violet Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/violet-light.json",
+      "preview": "Violet light palette with smooth, modern highlights",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "violet-1",
+      "mode": "light",
+      "colors": {
+        "background": "#F5F3FF",
+        "primary": "#7C3AED",
+        "secondary": "#8B5CF6",
+        "text": "#4C1D95",
+        "textSecondary": "#5B21B6",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#DDD6FE",
+        "error": "#DC2626",
+        "success": "#059669"
+      }
+    }
+  ]
+}

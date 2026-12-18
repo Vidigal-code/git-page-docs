@@ -1,0 +1,24 @@
+{
+  "layouts": [
+    {
+      "id": "verdant-dark",
+      "name": "Verdant",
+      "author": "Kauan Vidigal",
+      "file": "templates/verdant-dark.json",
+      "preview": "Rich emerald greens on a dark canvas",
+      "supportsLightAndDarkModes": false,
+      "mode": "dark",
+      "colors": {
+        "background": "#04140D",
+        "primary": "#10B981",
+        "secondary": "#34D399",
+        "text": "#DCF5E8",
+        "textSecondary": "#84B89E",
+        "cardBackground": "#07241A",
+        "cardBorder": "#0F3D2C",
+        "error": "#FB7185",
+        "success": "#10B981"
+      }
+    }
+  ]
+}

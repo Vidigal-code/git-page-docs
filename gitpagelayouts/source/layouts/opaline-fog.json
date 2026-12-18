@@ -1,0 +1,278 @@
+{
+  "layouts": [
+    {
+      "id": "opaline-fog-dark",
+      "name": "Opaline Fog Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/opaline-fog-dark.json",
+      "preview": "Soft opal layers in a drifting mist (dark; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "opaline-fog",
+      "mode": "dark",
+      "colors": {
+        "background": "#0B1220",
+        "primary": "#7DD3FC",
+        "secondary": "#D8B4FE",
+        "text": "#EAF2FA",
+        "textSecondary": "#B8C8D5",
+        "cardBackground": "#212734",
+        "cardBorder": "#32546B",
+        "error": "#FDA4AF",
+        "success": "#86EFAC"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 20% 14%, #28293F 0%, #0B1220 78%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.55
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 14,
+            "scroll": 0.045
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "opaline-fog-orbs-1",
+              "kind": "orbs",
+              "count": 4,
+              "colors": [
+                "#7DD3FC",
+                "#D8B4FE"
+              ],
+              "opacity": 0.22,
+              "size": {
+                "min": 260,
+                "max": 480
+              },
+              "duration": {
+                "min": 48,
+                "max": 74
+              },
+              "travel": {
+                "x": 14,
+                "y": -8
+              },
+              "position": {
+                "x": -4,
+                "y": -4
+              },
+              "blur": 54,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 0.6,
+              "seed": 202700
+            },
+            {
+              "id": "opaline-fog-waves-2",
+              "kind": "waves",
+              "count": 3,
+              "colors": [
+                "#7DD3FC"
+              ],
+              "opacity": 0.18,
+              "size": {
+                "min": 380,
+                "max": 620
+              },
+              "duration": {
+                "min": 58,
+                "max": 90
+              },
+              "travel": {
+                "x": 9,
+                "y": 6
+              },
+              "position": {
+                "x": 3,
+                "y": 6
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": -12,
+              "depth": 1.25,
+              "seed": 202719
+            },
+            {
+              "id": "opaline-fog-stars-3",
+              "kind": "stars",
+              "count": 10,
+              "colors": [
+                "#D8B4FE"
+              ],
+              "opacity": 0.38,
+              "size": {
+                "min": 1,
+                "max": 3
+              },
+              "duration": {
+                "min": 66,
+                "max": 96
+              },
+              "travel": {
+                "x": 3,
+                "y": -4
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "blur": 0,
+              "glow": 4,
+              "rotation": 0,
+              "depth": 0.35,
+              "seed": 202738
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "opaline-fog-light",
+      "name": "Opaline Fog Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/opaline-fog-light.json",
+      "preview": "Soft opal layers in a drifting mist (light; 2027-inspired)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "opaline-fog",
+      "mode": "light",
+      "colors": {
+        "background": "#F6F8FC",
+        "primary": "#2563A6",
+        "secondary": "#8454B3",
+        "text": "#17283A",
+        "textSecondary": "#526478",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#CBDAEA",
+        "error": "#B91C1C",
+        "success": "#15803D"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 20% 14%, #F1F1F9 0%, #F6F8FC 78%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.55
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 14,
+            "scroll": 0.045
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "opaline-fog-orbs-1",
+              "kind": "orbs",
+              "count": 4,
+              "colors": [
+                "#2563A6",
+                "#8454B3"
+              ],
+              "opacity": 0.136,
+              "size": {
+                "min": 260,
+                "max": 480
+              },
+              "duration": {
+                "min": 48,
+                "max": 74
+              },
+              "travel": {
+                "x": 14,
+                "y": -8
+              },
+              "position": {
+                "x": -4,
+                "y": -4
+              },
+              "blur": 54,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 0.6,
+              "seed": 202700
+            },
+            {
+              "id": "opaline-fog-waves-2",
+              "kind": "waves",
+              "count": 3,
+              "colors": [
+                "#2563A6"
+              ],
+              "opacity": 0.112,
+              "size": {
+                "min": 380,
+                "max": 620
+              },
+              "duration": {
+                "min": 58,
+                "max": 90
+              },
+              "travel": {
+                "x": 9,
+                "y": 6
+              },
+              "position": {
+                "x": 3,
+                "y": 6
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": -12,
+              "depth": 1.25,
+              "seed": 202719
+            },
+            {
+              "id": "opaline-fog-stars-3",
+              "kind": "stars",
+              "count": 10,
+              "colors": [
+                "#8454B3"
+              ],
+              "opacity": 0.236,
+              "size": {
+                "min": 1,
+                "max": 3
+              },
+              "duration": {
+                "min": 66,
+                "max": 96
+              },
+              "travel": {
+                "x": 3,
+                "y": -4
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "blur": 0,
+              "glow": 4,
+              "rotation": 0,
+              "depth": 0.35,
+              "seed": 202738
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

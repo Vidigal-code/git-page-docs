@@ -1,0 +1,46 @@
+{
+  "layouts": [
+    {
+      "id": "oceanic-dark",
+      "name": "Oceanic Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/oceanic-dark.json",
+      "preview": "Deep ocean dark UI with cyan and blue accents",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "oceanic-1",
+      "mode": "dark",
+      "colors": {
+        "background": "#06121A",
+        "primary": "#0EA5E9",
+        "secondary": "#22D3EE",
+        "text": "#DDF6FF",
+        "textSecondary": "#9CC5D8",
+        "cardBackground": "#0C1C27",
+        "cardBorder": "#1E3A4B",
+        "error": "#F87171",
+        "success": "#34D399"
+      }
+    },
+    {
+      "id": "oceanic-light",
+      "name": "Oceanic Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/oceanic-light.json",
+      "preview": "Clean ocean light UI with soft aqua accents",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "oceanic-1",
+      "mode": "light",
+      "colors": {
+        "background": "#F0F9FF",
+        "primary": "#0284C7",
+        "secondary": "#0891B2",
+        "text": "#0C4A6E",
+        "textSecondary": "#1D4E89",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#BAE6FD",
+        "error": "#DC2626",
+        "success": "#0F766E"
+      }
+    }
+  ]
+}

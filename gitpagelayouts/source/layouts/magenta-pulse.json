@@ -1,0 +1,284 @@
+{
+  "layouts": [
+    {
+      "id": "magenta-pulse-dark",
+      "name": "Magenta Pulse Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/magenta-pulse-dark.json",
+      "preview": "Magenta pulses across a warm grid (dark)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "magenta-pulse",
+      "mode": "dark",
+      "colors": {
+        "background": "#1D0F1B",
+        "primary": "#F0ABFC",
+        "secondary": "#FDBA74",
+        "text": "#F9F1F8",
+        "textSecondary": "#D0BECE",
+        "cardBackground": "#2F1E2D",
+        "cardBorder": "#594657",
+        "error": "#FDA4AF",
+        "success": "#86EFAC"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 74% 14%, #2F1E2D 0%, #1D0F1B 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.64
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 17,
+            "scroll": 0.05
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "magenta-pulse-streaks-1",
+              "kind": "streaks",
+              "count": 7,
+              "colors": [
+                "#F0ABFC",
+                "#FDBA74"
+              ],
+              "opacity": 0.26,
+              "size": {
+                "min": 2,
+                "max": 5
+              },
+              "duration": {
+                "min": 57,
+                "max": 81
+              },
+              "travel": {
+                "x": -8,
+                "y": 17
+              },
+              "position": {
+                "x": 2,
+                "y": 9
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": -14,
+              "depth": 0.53,
+              "seed": 205600,
+              "length": 105
+            },
+            {
+              "id": "magenta-pulse-grid-2",
+              "kind": "grid",
+              "count": 1,
+              "colors": [
+                "#F0ABFC",
+                "#FDBA74"
+              ],
+              "opacity": 0.09,
+              "size": {
+                "min": 52,
+                "max": 66
+              },
+              "duration": {
+                "min": 78,
+                "max": 106
+              },
+              "travel": {
+                "x": 7,
+                "y": 4
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": 4,
+              "depth": 0.47,
+              "seed": 205619
+            },
+            {
+              "id": "magenta-pulse-orbs-3",
+              "kind": "orbs",
+              "count": 2,
+              "colors": [
+                "#F0ABFC",
+                "#FDBA74"
+              ],
+              "opacity": 0.15,
+              "size": {
+                "min": 206,
+                "max": 464
+              },
+              "duration": {
+                "min": 44,
+                "max": 74
+              },
+              "travel": {
+                "x": 15,
+                "y": 2
+              },
+              "position": {
+                "x": 8,
+                "y": 12
+              },
+              "blur": 53,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 1.02,
+              "seed": 205638
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "magenta-pulse-light",
+      "name": "Magenta Pulse Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/magenta-pulse-light.json",
+      "preview": "Magenta pulses across a warm grid (light)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "magenta-pulse",
+      "mode": "light",
+      "colors": {
+        "background": "#FBF5FB",
+        "primary": "#9A29AE",
+        "secondary": "#996024",
+        "text": "#2E1A2C",
+        "textSecondary": "#5E4A5D",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#E8D4E6",
+        "error": "#B91C1C",
+        "success": "#147C3B"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 74% 14%, #FFFFFF 0%, #FBF5FB 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.64
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 17,
+            "scroll": 0.05
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "magenta-pulse-streaks-1",
+              "kind": "streaks",
+              "count": 7,
+              "colors": [
+                "#9A29AE",
+                "#996024"
+              ],
+              "opacity": 0.166,
+              "size": {
+                "min": 2,
+                "max": 5
+              },
+              "duration": {
+                "min": 57,
+                "max": 81
+              },
+              "travel": {
+                "x": -8,
+                "y": 17
+              },
+              "position": {
+                "x": 2,
+                "y": 9
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": -14,
+              "depth": 0.53,
+              "seed": 205600,
+              "length": 105
+            },
+            {
+              "id": "magenta-pulse-grid-2",
+              "kind": "grid",
+              "count": 1,
+              "colors": [
+                "#9A29AE",
+                "#996024"
+              ],
+              "opacity": 0.058,
+              "size": {
+                "min": 52,
+                "max": 66
+              },
+              "duration": {
+                "min": 78,
+                "max": 106
+              },
+              "travel": {
+                "x": 7,
+                "y": 4
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": 4,
+              "depth": 0.47,
+              "seed": 205619
+            },
+            {
+              "id": "magenta-pulse-orbs-3",
+              "kind": "orbs",
+              "count": 2,
+              "colors": [
+                "#9A29AE",
+                "#996024"
+              ],
+              "opacity": 0.096,
+              "size": {
+                "min": 206,
+                "max": 464
+              },
+              "duration": {
+                "min": 44,
+                "max": 74
+              },
+              "travel": {
+                "x": 15,
+                "y": 2
+              },
+              "position": {
+                "x": 8,
+                "y": 12
+              },
+              "blur": 53,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 1.02,
+              "seed": 205638
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

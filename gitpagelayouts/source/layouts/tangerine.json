@@ -1,0 +1,24 @@
+{
+  "layouts": [
+    {
+      "id": "tangerine-light",
+      "name": "Tangerine",
+      "author": "Kauan Vidigal",
+      "file": "templates/tangerine-light.json",
+      "preview": "Bright tangerine orange on a light canvas",
+      "supportsLightAndDarkModes": false,
+      "mode": "light",
+      "colors": {
+        "background": "#FFF7F0",
+        "primary": "#EA580C",
+        "secondary": "#FB923C",
+        "text": "#3D2410",
+        "textSecondary": "#8A6240",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#FBDCC0",
+        "error": "#DC2626",
+        "success": "#059669"
+      }
+    }
+  ]
+}

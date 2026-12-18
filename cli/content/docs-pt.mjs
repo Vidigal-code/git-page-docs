@@ -935,7 +935,7 @@ Use o ID de um tema instalado e um par claro/escuro compatível. Um padrão ause
 
 No seu repositório, execute a CLI com \`--layoutconfig\`, edite o template gerado e mantenha o ID coerente com \`gitpagelayouts/config.json\`. O conteúdo da rota e \`site.icons\` são independentes do catálogo de temas. Use \`currentColor\` para ícones que herdam a cor do texto ou configure cores claras/escuras com contraste suficiente.
 
-Ao contribuir no Git Page Docs, a fonte autoral é \`gitpagelayouts/config.json\`: \`base\` define valores compartilhados, \`layouts\` reúne metadados, cores e overrides, e \`fallbackLayoutIds\` identifica os temas de fallback. Execute \`pnpm layouts:sync\` para gerar templates e documentação. Edições diretas nos templates gerados podem ser substituídas pela sincronização.
+Ao contribuir no Git Page Docs, a fonte autoral é a pasta \`gitpagelayouts/source/\`, uma configuração em vários arquivos unidos por \`extends\`: \`base.json\` define valores compartilhados, cada \`layouts/<família>.json\` guarda os layouts de uma família de temas, e \`config.json\` indica esses arquivos e guarda \`fallbackLayoutIds\`. Execute \`pnpm layouts:sync\` para gerar \`gitpagelayouts/config.json\`, os templates e a documentação. Edições diretas nos templates gerados podem ser substituídas pela sincronização.
 
 ${THEME_BACKGROUND_DOCS.pt}
 `,

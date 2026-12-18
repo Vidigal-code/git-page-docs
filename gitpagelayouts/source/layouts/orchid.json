@@ -1,0 +1,24 @@
+{
+  "layouts": [
+    {
+      "id": "orchid-dark",
+      "name": "Orchid",
+      "author": "Kauan Vidigal",
+      "file": "templates/orchid-dark.json",
+      "preview": "Dark canvas with orchid purple and pink",
+      "supportsLightAndDarkModes": false,
+      "mode": "dark",
+      "colors": {
+        "background": "#1A0B1E",
+        "primary": "#D946EF",
+        "secondary": "#F0ABFC",
+        "text": "#F7E6FA",
+        "textSecondary": "#C792D0",
+        "cardBackground": "#2A1230",
+        "cardBorder": "#4C2256",
+        "error": "#FB7185",
+        "success": "#4ADE80"
+      }
+    }
+  ]
+}

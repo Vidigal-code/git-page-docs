@@ -1,0 +1,282 @@
+{
+  "layouts": [
+    {
+      "id": "honey-dusk-dark",
+      "name": "Honey Dusk Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/honey-dusk-dark.json",
+      "preview": "Honey light fading into violet dusk (dark)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "honey-dusk",
+      "mode": "dark",
+      "colors": {
+        "background": "#1D180F",
+        "primary": "#FCD34D",
+        "secondary": "#C4B5FD",
+        "text": "#F9F6F1",
+        "textSecondary": "#D0CABE",
+        "cardBackground": "#2F291E",
+        "cardBorder": "#595246",
+        "error": "#FDA4AF",
+        "success": "#86EFAC"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 74% 22%, #2F291E 0%, #1D180F 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.68
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 13,
+            "scroll": 0.04
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "honey-dusk-orbs-1",
+              "kind": "orbs",
+              "count": 2,
+              "colors": [
+                "#FCD34D",
+                "#C4B5FD"
+              ],
+              "opacity": 0.1,
+              "size": {
+                "min": 187,
+                "max": 406
+              },
+              "duration": {
+                "min": 45,
+                "max": 74
+              },
+              "travel": {
+                "x": 16,
+                "y": -9
+              },
+              "position": {
+                "x": 18,
+                "y": -2
+              },
+              "blur": 54,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 1.03,
+              "seed": 205400
+            },
+            {
+              "id": "honey-dusk-waves-2",
+              "kind": "waves",
+              "count": 3,
+              "colors": [
+                "#FCD34D",
+                "#C4B5FD"
+              ],
+              "opacity": 0.18,
+              "size": {
+                "min": 369,
+                "max": 655
+              },
+              "duration": {
+                "min": 51,
+                "max": 79
+              },
+              "travel": {
+                "x": 18,
+                "y": 6
+              },
+              "position": {
+                "x": 22,
+                "y": 20
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 1.22,
+              "seed": 205419
+            },
+            {
+              "id": "honey-dusk-stars-3",
+              "kind": "stars",
+              "count": 15,
+              "colors": [
+                "#FCD34D",
+                "#C4B5FD"
+              ],
+              "opacity": 0.46,
+              "size": {
+                "min": 1,
+                "max": 3
+              },
+              "duration": {
+                "min": 60,
+                "max": 95
+              },
+              "travel": {
+                "x": 15,
+                "y": -6
+              },
+              "position": {
+                "x": -3,
+                "y": 13
+              },
+              "blur": 0,
+              "glow": 4,
+              "rotation": 0,
+              "depth": 0.93,
+              "seed": 205438
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "honey-dusk-light",
+      "name": "Honey Dusk Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/honey-dusk-light.json",
+      "preview": "Honey light fading into violet dusk (light)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "honey-dusk",
+      "mode": "light",
+      "colors": {
+        "background": "#FBF9F5",
+        "primary": "#836B1F",
+        "secondary": "#4429AE",
+        "text": "#2E271A",
+        "textSecondary": "#5E584A",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#E8E1D4",
+        "error": "#B91C1C",
+        "success": "#157E3C"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 74% 22%, #FFFFFF 0%, #FBF9F5 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.68
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 13,
+            "scroll": 0.04
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "honey-dusk-orbs-1",
+              "kind": "orbs",
+              "count": 2,
+              "colors": [
+                "#836B1F",
+                "#4429AE"
+              ],
+              "opacity": 0.064,
+              "size": {
+                "min": 187,
+                "max": 406
+              },
+              "duration": {
+                "min": 45,
+                "max": 74
+              },
+              "travel": {
+                "x": 16,
+                "y": -9
+              },
+              "position": {
+                "x": 18,
+                "y": -2
+              },
+              "blur": 54,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 1.03,
+              "seed": 205400
+            },
+            {
+              "id": "honey-dusk-waves-2",
+              "kind": "waves",
+              "count": 3,
+              "colors": [
+                "#836B1F",
+                "#4429AE"
+              ],
+              "opacity": 0.115,
+              "size": {
+                "min": 369,
+                "max": 655
+              },
+              "duration": {
+                "min": 51,
+                "max": 79
+              },
+              "travel": {
+                "x": 18,
+                "y": 6
+              },
+              "position": {
+                "x": 22,
+                "y": 20
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 1.22,
+              "seed": 205419
+            },
+            {
+              "id": "honey-dusk-stars-3",
+              "kind": "stars",
+              "count": 15,
+              "colors": [
+                "#836B1F",
+                "#4429AE"
+              ],
+              "opacity": 0.294,
+              "size": {
+                "min": 1,
+                "max": 3
+              },
+              "duration": {
+                "min": 60,
+                "max": 95
+              },
+              "travel": {
+                "x": 15,
+                "y": -6
+              },
+              "position": {
+                "x": -3,
+                "y": 13
+              },
+              "blur": 0,
+              "glow": 4,
+              "rotation": 0,
+              "depth": 0.93,
+              "seed": 205438
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

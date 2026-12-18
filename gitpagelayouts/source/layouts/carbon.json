@@ -1,0 +1,24 @@
+{
+  "layouts": [
+    {
+      "id": "carbon-dark",
+      "name": "Carbon",
+      "author": "Kauan Vidigal",
+      "file": "templates/carbon-dark.json",
+      "preview": "Near-black graphite with crisp white accents",
+      "supportsLightAndDarkModes": false,
+      "mode": "dark",
+      "colors": {
+        "background": "#0A0A0A",
+        "primary": "#FFFFFF",
+        "secondary": "#A3A3A3",
+        "text": "#EDEDED",
+        "textSecondary": "#8A8A8A",
+        "cardBackground": "#161616",
+        "cardBorder": "#2E2E2E",
+        "error": "#FF6B6B",
+        "success": "#5EEAD4"
+      }
+    }
+  ]
+}

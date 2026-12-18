@@ -1,0 +1,282 @@
+{
+  "layouts": [
+    {
+      "id": "lilac-harbor-dark",
+      "name": "Lilac Harbor Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/lilac-harbor-dark.json",
+      "preview": "Lilac water with a pale morning sky (dark)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "lilac-harbor",
+      "mode": "dark",
+      "colors": {
+        "background": "#120F1D",
+        "primary": "#C4B5FD",
+        "secondary": "#7DD3FC",
+        "text": "#F3F1F9",
+        "textSecondary": "#C2BED0",
+        "cardBackground": "#221E2F",
+        "cardBorder": "#4A4659",
+        "error": "#FDA4AF",
+        "success": "#86EFAC"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 74% 10%, #221E2F 0%, #120F1D 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.67
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 19,
+            "scroll": 0.038
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "lilac-harbor-waves-1",
+              "kind": "waves",
+              "count": 4,
+              "colors": [
+                "#C4B5FD",
+                "#7DD3FC"
+              ],
+              "opacity": 0.22,
+              "size": {
+                "min": 321,
+                "max": 606
+              },
+              "duration": {
+                "min": 47,
+                "max": 80
+              },
+              "travel": {
+                "x": 21,
+                "y": 11
+              },
+              "position": {
+                "x": 17,
+                "y": 15
+              },
+              "blur": 0,
+              "glow": 1,
+              "rotation": 16,
+              "depth": 0.93,
+              "seed": 204900
+            },
+            {
+              "id": "lilac-harbor-stars-2",
+              "kind": "stars",
+              "count": 17,
+              "colors": [
+                "#C4B5FD",
+                "#7DD3FC"
+              ],
+              "opacity": 0.36,
+              "size": {
+                "min": 1,
+                "max": 4
+              },
+              "duration": {
+                "min": 46,
+                "max": 81
+              },
+              "travel": {
+                "x": 16,
+                "y": -6
+              },
+              "position": {
+                "x": -6,
+                "y": 9
+              },
+              "blur": 0,
+              "glow": 4,
+              "rotation": 0,
+              "depth": 0.89,
+              "seed": 204919
+            },
+            {
+              "id": "lilac-harbor-orbs-3",
+              "kind": "orbs",
+              "count": 3,
+              "colors": [
+                "#C4B5FD",
+                "#7DD3FC"
+              ],
+              "opacity": 0.15,
+              "size": {
+                "min": 250,
+                "max": 477
+              },
+              "duration": {
+                "min": 50,
+                "max": 72
+              },
+              "travel": {
+                "x": 11,
+                "y": 2
+              },
+              "position": {
+                "x": 29,
+                "y": -6
+              },
+              "blur": 51,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 1.07,
+              "seed": 204938
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lilac-harbor-light",
+      "name": "Lilac Harbor Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/lilac-harbor-light.json",
+      "preview": "Lilac water with a pale morning sky (light)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "lilac-harbor",
+      "mode": "light",
+      "colors": {
+        "background": "#F6F5FB",
+        "primary": "#4429AE",
+        "secondary": "#247399",
+        "text": "#1F1A2E",
+        "textSecondary": "#4F4A5E",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#D9D4E8",
+        "error": "#B91C1C",
+        "success": "#147C3B"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 74% 10%, #FFFFFF 0%, #F6F5FB 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.67
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 19,
+            "scroll": 0.038
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "lilac-harbor-waves-1",
+              "kind": "waves",
+              "count": 4,
+              "colors": [
+                "#4429AE",
+                "#247399"
+              ],
+              "opacity": 0.141,
+              "size": {
+                "min": 321,
+                "max": 606
+              },
+              "duration": {
+                "min": 47,
+                "max": 80
+              },
+              "travel": {
+                "x": 21,
+                "y": 11
+              },
+              "position": {
+                "x": 17,
+                "y": 15
+              },
+              "blur": 0,
+              "glow": 1,
+              "rotation": 16,
+              "depth": 0.93,
+              "seed": 204900
+            },
+            {
+              "id": "lilac-harbor-stars-2",
+              "kind": "stars",
+              "count": 17,
+              "colors": [
+                "#4429AE",
+                "#247399"
+              ],
+              "opacity": 0.23,
+              "size": {
+                "min": 1,
+                "max": 4
+              },
+              "duration": {
+                "min": 46,
+                "max": 81
+              },
+              "travel": {
+                "x": 16,
+                "y": -6
+              },
+              "position": {
+                "x": -6,
+                "y": 9
+              },
+              "blur": 0,
+              "glow": 4,
+              "rotation": 0,
+              "depth": 0.89,
+              "seed": 204919
+            },
+            {
+              "id": "lilac-harbor-orbs-3",
+              "kind": "orbs",
+              "count": 3,
+              "colors": [
+                "#4429AE",
+                "#247399"
+              ],
+              "opacity": 0.096,
+              "size": {
+                "min": 250,
+                "max": 477
+              },
+              "duration": {
+                "min": 50,
+                "max": 72
+              },
+              "travel": {
+                "x": 11,
+                "y": 2
+              },
+              "position": {
+                "x": 29,
+                "y": -6
+              },
+              "blur": 51,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 1.07,
+              "seed": 204938
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

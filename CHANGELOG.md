@@ -5,6 +5,8 @@ All notable changes to Git Page Docs are documented here. Versions follow semver
 
 ## Unreleased
 
+- Layouts: the official catalog is written as small files under `gitpagelayouts/source/`, one with the shared values and one per theme family, joined through `extends`. `pnpm run layouts:sync` joins them into `gitpagelayouts/config.json`, which stays the one complete index sites read, so a site already published is not affected.
+- Configuration in several files: a tool that reads its own files from disk can raise the limits of `extends` (128 files and 4 levels by default).
 - Content-only view (`only=`): every container keeps a small space at its left and at its right, 16px on a phone and up to 48px on a wide screen.
 - Source viewer: only the lines on screen are in the page, whatever the size of the file, so a large file opens and scrolls without holding the page on a slow computer or a phone. A line too long for one row, as in a minified bundle, continues on the rows below with a mark instead of a number, and no character is left out.
 - Source viewer: a file is colored block by block while it is already readable, files of any size are colored, and a line over 2,000 characters stays plain text.

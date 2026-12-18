@@ -1,0 +1,46 @@
+{
+  "layouts": [
+    {
+      "id": "vscode-dark",
+      "name": "VSCode Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/vscode-dark.json",
+      "preview": "Visual Studio Code Dark+ theme with editor blue accents",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "vscode-1",
+      "mode": "dark",
+      "colors": {
+        "background": "#1E1E1E",
+        "primary": "#007ACC",
+        "secondary": "#4EC9B0",
+        "text": "#D4D4D4",
+        "textSecondary": "#858585",
+        "cardBackground": "#252526",
+        "cardBorder": "#3C3C3C",
+        "error": "#F14C4C",
+        "success": "#4EC9B0"
+      }
+    },
+    {
+      "id": "vscode-light",
+      "name": "VSCode Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/vscode-light.json",
+      "preview": "Visual Studio Code Light+ theme with clean editor tones",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "vscode-1",
+      "mode": "light",
+      "colors": {
+        "background": "#FFFFFF",
+        "primary": "#005FB8",
+        "secondary": "#267F99",
+        "text": "#1E1E1E",
+        "textSecondary": "#6E6E6E",
+        "cardBackground": "#F3F3F3",
+        "cardBorder": "#E5E5E5",
+        "error": "#CD3131",
+        "success": "#098658"
+      }
+    }
+  ]
+}

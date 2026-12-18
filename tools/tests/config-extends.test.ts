@@ -242,4 +242,13 @@ describe("resolveConfigExtends", () => {
     const wide = Object.fromEntries(many.map((name) => [name, "{}"]));
     await expect(resolveConfigExtends({ extends: many }, "config.json", filesOf(wide).readText)).rejects.toThrow(/more than 128 files/);
   });
+
+  it("joins as many files and levels as the caller allows, for a tool that reads its own files", async () => {
+    const many = Array.from({ length: 129 }, (_, index) => `p${index}.json`);
+    const wide = Object.fromEntries(many.map((name, index) => [name, JSON.stringify({ items: [index] })]));
+    const { config, files } = await resolveConfigExtends<{ items?: number[] }>({ extends: many }, "config.json", filesOf(wide).readText, { maxFiles: 200 });
+    expect(config.items).toHaveLength(129);
+    expect(files).toHaveLength(129);
+    await expect(resolveConfigExtends({ extends: many }, "config.json", filesOf(wide).readText, { maxFiles: 100 })).rejects.toThrow(/more than 100 files/);
+  });
 });

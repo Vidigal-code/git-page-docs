@@ -1,0 +1,46 @@
+{
+  "layouts": [
+    {
+      "id": "nord-dark",
+      "name": "Nord Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/nord-dark.json",
+      "preview": "Calm Nord-inspired dark theme (icy blues, low contrast glare)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "nord-1",
+      "mode": "dark",
+      "colors": {
+        "background": "#2E3440",
+        "primary": "#88C0D0",
+        "secondary": "#81A1C1",
+        "text": "#ECEFF4",
+        "textSecondary": "#D8DEE9",
+        "cardBackground": "#3B4252",
+        "cardBorder": "#4C566A",
+        "error": "#BF616A",
+        "success": "#A3BE8C"
+      }
+    },
+    {
+      "id": "nord-light",
+      "name": "Nord Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/nord-light.json",
+      "preview": "Calm Nord-inspired light theme (clean, readable, modern)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "nord-1",
+      "mode": "light",
+      "colors": {
+        "background": "#ECEFF4",
+        "primary": "#5E81AC",
+        "secondary": "#81A1C1",
+        "text": "#2E3440",
+        "textSecondary": "#4C566A",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#D8DEE9",
+        "error": "#BF616A",
+        "success": "#5E81AC"
+      }
+    }
+  ]
+}

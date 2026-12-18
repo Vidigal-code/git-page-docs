@@ -1,0 +1,46 @@
+{
+  "layouts": [
+    {
+      "id": "forest-dark",
+      "name": "Forest Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/forest-dark.json",
+      "preview": "Moody forest dark theme with green accents",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "forest-1",
+      "mode": "dark",
+      "colors": {
+        "background": "#0A140F",
+        "primary": "#22C55E",
+        "secondary": "#4ADE80",
+        "text": "#DCFCE7",
+        "textSecondary": "#86EFAC",
+        "cardBackground": "#122017",
+        "cardBorder": "#275A3F",
+        "error": "#F87171",
+        "success": "#22C55E"
+      }
+    },
+    {
+      "id": "forest-light",
+      "name": "Forest Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/forest-light.json",
+      "preview": "Fresh forest light theme with natural greens",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "forest-1",
+      "mode": "light",
+      "colors": {
+        "background": "#F3FFF5",
+        "primary": "#15803D",
+        "secondary": "#16A34A",
+        "text": "#14532D",
+        "textSecondary": "#166534",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#BBF7D0",
+        "error": "#DC2626",
+        "success": "#15803D"
+      }
+    }
+  ]
+}

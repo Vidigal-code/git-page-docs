@@ -1,0 +1,24 @@
+{
+  "layouts": [
+    {
+      "id": "cobalt-dark",
+      "name": "Cobalt",
+      "author": "Kauan Vidigal",
+      "file": "templates/cobalt-dark.json",
+      "preview": "Deep blue canvas with vivid cobalt highlights",
+      "supportsLightAndDarkModes": false,
+      "mode": "dark",
+      "colors": {
+        "background": "#021024",
+        "primary": "#2563EB",
+        "secondary": "#38BDF8",
+        "text": "#DCE7FF",
+        "textSecondary": "#8FA8D6",
+        "cardBackground": "#061A3A",
+        "cardBorder": "#14315E",
+        "error": "#FB7185",
+        "success": "#34D399"
+      }
+    }
+  ]
+}

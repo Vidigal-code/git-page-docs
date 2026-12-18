@@ -1,0 +1,282 @@
+{
+  "layouts": [
+    {
+      "id": "brass-orbit-dark",
+      "name": "Brass Orbit Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/brass-orbit-dark.json",
+      "preview": "Brass rings and sparks in slow orbit (dark)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "brass-orbit",
+      "mode": "dark",
+      "colors": {
+        "background": "#1D190F",
+        "primary": "#FDE047",
+        "secondary": "#FDBA74",
+        "text": "#F9F7F1",
+        "textSecondary": "#D0CBBE",
+        "cardBackground": "#2F2A1E",
+        "cardBorder": "#595446",
+        "error": "#FDA4AF",
+        "success": "#86EFAC"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 74% 14%, #2F2A1E 0%, #1D190F 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.54
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 21,
+            "scroll": 0.056
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "brass-orbit-orbs-1",
+              "kind": "orbs",
+              "count": 4,
+              "colors": [
+                "#FDE047",
+                "#FDBA74"
+              ],
+              "opacity": 0.12,
+              "size": {
+                "min": 209,
+                "max": 456
+              },
+              "duration": {
+                "min": 45,
+                "max": 72
+              },
+              "travel": {
+                "x": 15,
+                "y": -5
+              },
+              "position": {
+                "x": -6,
+                "y": 0
+              },
+              "blur": 49,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 0.69,
+              "seed": 205000
+            },
+            {
+              "id": "brass-orbit-stars-2",
+              "kind": "stars",
+              "count": 23,
+              "colors": [
+                "#FDE047",
+                "#FDBA74"
+              ],
+              "opacity": 0.45,
+              "size": {
+                "min": 1,
+                "max": 4
+              },
+              "duration": {
+                "min": 52,
+                "max": 88
+              },
+              "travel": {
+                "x": 25,
+                "y": -4
+              },
+              "position": {
+                "x": 0,
+                "y": 12
+              },
+              "blur": 0,
+              "glow": 4,
+              "rotation": 0,
+              "depth": 0.37,
+              "seed": 205019
+            },
+            {
+              "id": "brass-orbit-grid-3",
+              "kind": "grid",
+              "count": 1,
+              "colors": [
+                "#FDE047",
+                "#FDBA74"
+              ],
+              "opacity": 0.09,
+              "size": {
+                "min": 50,
+                "max": 67
+              },
+              "duration": {
+                "min": 74,
+                "max": 100
+              },
+              "travel": {
+                "x": 7,
+                "y": 3
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": 2,
+              "depth": 0.44,
+              "seed": 205038
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "brass-orbit-light",
+      "name": "Brass Orbit Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/brass-orbit-light.json",
+      "preview": "Brass rings and sparks in slow orbit (light)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "brass-orbit",
+      "mode": "light",
+      "colors": {
+        "background": "#FBF9F5",
+        "primary": "#7C6D1D",
+        "secondary": "#9B6125",
+        "text": "#2E291A",
+        "textSecondary": "#5E594A",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#E8E3D4",
+        "error": "#B91C1C",
+        "success": "#157E3C"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 74% 14%, #FFFFFF 0%, #FBF9F5 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.54
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 21,
+            "scroll": 0.056
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "brass-orbit-orbs-1",
+              "kind": "orbs",
+              "count": 4,
+              "colors": [
+                "#7C6D1D",
+                "#9B6125"
+              ],
+              "opacity": 0.077,
+              "size": {
+                "min": 209,
+                "max": 456
+              },
+              "duration": {
+                "min": 45,
+                "max": 72
+              },
+              "travel": {
+                "x": 15,
+                "y": -5
+              },
+              "position": {
+                "x": -6,
+                "y": 0
+              },
+              "blur": 49,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 0.69,
+              "seed": 205000
+            },
+            {
+              "id": "brass-orbit-stars-2",
+              "kind": "stars",
+              "count": 23,
+              "colors": [
+                "#7C6D1D",
+                "#9B6125"
+              ],
+              "opacity": 0.288,
+              "size": {
+                "min": 1,
+                "max": 4
+              },
+              "duration": {
+                "min": 52,
+                "max": 88
+              },
+              "travel": {
+                "x": 25,
+                "y": -4
+              },
+              "position": {
+                "x": 0,
+                "y": 12
+              },
+              "blur": 0,
+              "glow": 4,
+              "rotation": 0,
+              "depth": 0.37,
+              "seed": 205019
+            },
+            {
+              "id": "brass-orbit-grid-3",
+              "kind": "grid",
+              "count": 1,
+              "colors": [
+                "#7C6D1D",
+                "#9B6125"
+              ],
+              "opacity": 0.058,
+              "size": {
+                "min": 50,
+                "max": 67
+              },
+              "duration": {
+                "min": 74,
+                "max": 100
+              },
+              "travel": {
+                "x": 7,
+                "y": 3
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": 2,
+              "depth": 0.44,
+              "seed": 205038
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

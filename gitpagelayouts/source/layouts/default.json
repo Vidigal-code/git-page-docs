@@ -1,0 +1,24 @@
+{
+  "layouts": [
+    {
+      "id": "default",
+      "name": "Default Theme",
+      "author": "Kauan Vidigal",
+      "file": "templates/default.json",
+      "preview": "Clean and minimal default theme",
+      "supportsLightAndDarkModes": false,
+      "mode": "light",
+      "colors": {
+        "background": "#FFFFFF",
+        "primary": "#0EA5E9",
+        "secondary": "#2563EB",
+        "text": "#0F172A",
+        "textSecondary": "#334155",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#E2E8F0",
+        "error": "#DC2626",
+        "success": "#16A34A"
+      }
+    }
+  ]
+}

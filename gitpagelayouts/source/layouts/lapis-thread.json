@@ -1,0 +1,284 @@
+{
+  "layouts": [
+    {
+      "id": "lapis-thread-dark",
+      "name": "Lapis Thread Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/lapis-thread-dark.json",
+      "preview": "Lapis threads woven through fine light (dark)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "lapis-thread",
+      "mode": "dark",
+      "colors": {
+        "background": "#0F111D",
+        "primary": "#A5B4FC",
+        "secondary": "#93C5FD",
+        "text": "#F1F2F9",
+        "textSecondary": "#BEC0D0",
+        "cardBackground": "#1E202F",
+        "cardBorder": "#464859",
+        "error": "#FDA4AF",
+        "success": "#86EFAC"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 30% 18%, #1E202F 0%, #0F111D 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.57
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 14,
+            "scroll": 0.041
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "lapis-thread-grid-1",
+              "kind": "grid",
+              "count": 1,
+              "colors": [
+                "#A5B4FC",
+                "#93C5FD"
+              ],
+              "opacity": 0.08,
+              "size": {
+                "min": 53,
+                "max": 65
+              },
+              "duration": {
+                "min": 76,
+                "max": 105
+              },
+              "travel": {
+                "x": 4,
+                "y": 6
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": 6,
+              "depth": 0.51,
+              "seed": 206900
+            },
+            {
+              "id": "lapis-thread-streaks-2",
+              "kind": "streaks",
+              "count": 7,
+              "colors": [
+                "#A5B4FC",
+                "#93C5FD"
+              ],
+              "opacity": 0.24,
+              "size": {
+                "min": 2,
+                "max": 4
+              },
+              "duration": {
+                "min": 52,
+                "max": 87
+              },
+              "travel": {
+                "x": -10,
+                "y": 18
+              },
+              "position": {
+                "x": 30,
+                "y": 0
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": -19,
+              "depth": 0.74,
+              "seed": 206919,
+              "length": 132
+            },
+            {
+              "id": "lapis-thread-stars-3",
+              "kind": "stars",
+              "count": 26,
+              "colors": [
+                "#A5B4FC",
+                "#93C5FD"
+              ],
+              "opacity": 0.42,
+              "size": {
+                "min": 1,
+                "max": 4
+              },
+              "duration": {
+                "min": 53,
+                "max": 85
+              },
+              "travel": {
+                "x": 5,
+                "y": -13
+              },
+              "position": {
+                "x": 7,
+                "y": 1
+              },
+              "blur": 0,
+              "glow": 4,
+              "rotation": 0,
+              "depth": 0.95,
+              "seed": 206938
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lapis-thread-light",
+      "name": "Lapis Thread Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/lapis-thread-light.json",
+      "preview": "Lapis threads woven through fine light (light)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "lapis-thread",
+      "mode": "light",
+      "colors": {
+        "background": "#F5F6FB",
+        "primary": "#2940AE",
+        "secondary": "#2967AE",
+        "text": "#1A1C2E",
+        "textSecondary": "#4A4D5E",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#D4D7E8",
+        "error": "#B91C1C",
+        "success": "#147C3B"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 30% 18%, #FFFFFF 0%, #F5F6FB 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.57
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 14,
+            "scroll": 0.041
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "lapis-thread-grid-1",
+              "kind": "grid",
+              "count": 1,
+              "colors": [
+                "#2940AE",
+                "#2967AE"
+              ],
+              "opacity": 0.051,
+              "size": {
+                "min": 53,
+                "max": 65
+              },
+              "duration": {
+                "min": 76,
+                "max": 105
+              },
+              "travel": {
+                "x": 4,
+                "y": 6
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": 6,
+              "depth": 0.51,
+              "seed": 206900
+            },
+            {
+              "id": "lapis-thread-streaks-2",
+              "kind": "streaks",
+              "count": 7,
+              "colors": [
+                "#2940AE",
+                "#2967AE"
+              ],
+              "opacity": 0.154,
+              "size": {
+                "min": 2,
+                "max": 4
+              },
+              "duration": {
+                "min": 52,
+                "max": 87
+              },
+              "travel": {
+                "x": -10,
+                "y": 18
+              },
+              "position": {
+                "x": 30,
+                "y": 0
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": -19,
+              "depth": 0.74,
+              "seed": 206919,
+              "length": 132
+            },
+            {
+              "id": "lapis-thread-stars-3",
+              "kind": "stars",
+              "count": 26,
+              "colors": [
+                "#2940AE",
+                "#2967AE"
+              ],
+              "opacity": 0.269,
+              "size": {
+                "min": 1,
+                "max": 4
+              },
+              "duration": {
+                "min": 53,
+                "max": 85
+              },
+              "travel": {
+                "x": 5,
+                "y": -13
+              },
+              "position": {
+                "x": 7,
+                "y": 1
+              },
+              "blur": 0,
+              "glow": 4,
+              "rotation": 0,
+              "depth": 0.95,
+              "seed": 206938
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

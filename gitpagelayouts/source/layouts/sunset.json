@@ -1,0 +1,46 @@
+{
+  "layouts": [
+    {
+      "id": "sunset-dark",
+      "name": "Sunset Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/sunset-dark.json",
+      "preview": "Warm dark theme with orange + pink accents (sunset vibe)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "sunset-1",
+      "mode": "dark",
+      "colors": {
+        "background": "#1A0F0C",
+        "primary": "#FB923C",
+        "secondary": "#F472B6",
+        "text": "#FFE4D6",
+        "textSecondary": "#FDBA74",
+        "cardBackground": "#2A1611",
+        "cardBorder": "#7C2D12",
+        "error": "#FB7185",
+        "success": "#4ADE80"
+      }
+    },
+    {
+      "id": "sunset-light",
+      "name": "Sunset Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/sunset-light.json",
+      "preview": "Warm light theme with orange + rose accents (soft, modern UI)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "sunset-1",
+      "mode": "light",
+      "colors": {
+        "background": "#FFF7ED",
+        "primary": "#EA580C",
+        "secondary": "#DB2777",
+        "text": "#431407",
+        "textSecondary": "#9A3412",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#FED7AA",
+        "error": "#E11D48",
+        "success": "#16A34A"
+      }
+    }
+  ]
+}

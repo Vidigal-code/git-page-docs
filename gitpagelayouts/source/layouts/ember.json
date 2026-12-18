@@ -1,0 +1,24 @@
+{
+  "layouts": [
+    {
+      "id": "ember-dark",
+      "name": "Ember",
+      "author": "Kauan Vidigal",
+      "file": "templates/ember-dark.json",
+      "preview": "Charcoal canvas glowing with warm ember orange",
+      "supportsLightAndDarkModes": false,
+      "mode": "dark",
+      "colors": {
+        "background": "#1A0F0A",
+        "primary": "#FF7A18",
+        "secondary": "#FFB347",
+        "text": "#FBE8DC",
+        "textSecondary": "#C99A82",
+        "cardBackground": "#261610",
+        "cardBorder": "#4A2A1A",
+        "error": "#FF5252",
+        "success": "#74D680"
+      }
+    }
+  ]
+}

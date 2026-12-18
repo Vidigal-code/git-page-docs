@@ -1,0 +1,46 @@
+{
+  "layouts": [
+    {
+      "id": "github-dark",
+      "name": "GitHub Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/github-dark.json",
+      "preview": "GitHub-inspired dark theme",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "github-1",
+      "mode": "dark",
+      "colors": {
+        "background": "#0D1117",
+        "primary": "#58A6FF",
+        "secondary": "#2EA043",
+        "text": "#E6EDF3",
+        "textSecondary": "#8B949E",
+        "cardBackground": "#161B22",
+        "cardBorder": "#30363D",
+        "error": "#F85149",
+        "success": "#3FB950"
+      }
+    },
+    {
+      "id": "github-light",
+      "name": "GitHub Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/github-light.json",
+      "preview": "GitHub-inspired light theme",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "github-1",
+      "mode": "light",
+      "colors": {
+        "background": "#FFFFFF",
+        "primary": "#0969DA",
+        "secondary": "#1A7F37",
+        "text": "#1F2328",
+        "textSecondary": "#57606A",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#D0D7DE",
+        "error": "#D1242F",
+        "success": "#1A7F37"
+      }
+    }
+  ]
+}

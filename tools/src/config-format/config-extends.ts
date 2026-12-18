@@ -19,8 +19,13 @@ export interface ResolvedConfig<T = unknown> {
 }
 
 /** How far a file can lead to other files, and how many files one configuration can name in all. */
-const MAX_DEPTH = 4;
-const MAX_FILES = 128;
+export interface ExtendsLimits {
+  maxDepth: number;
+  maxFiles: number;
+}
+
+/** The limits of a configuration read by a browser, where every file is a request. */
+export const DEFAULT_EXTENDS_LIMITS: Readonly<ExtendsLimits> = Object.freeze({ maxDepth: 4, maxFiles: 128 });
 const ANY_SCHEME = /^[a-z][a-z\d+.-]*:/i;
 
 /**
@@ -54,7 +59,7 @@ interface JoinedPart {
 class ExtendsResolver {
   private named = 0;
 
-  constructor(private readonly readText: ConfigPartReader) {}
+  constructor(private readonly readText: ConfigPartReader, private readonly limits: ExtendsLimits) {}
 
   /** `chain` is the way from the first file down to this one. */
   async resolve(record: ConfigRecord, configPath: string, chain: readonly string[]): Promise<JoinedPart> {
@@ -74,9 +79,10 @@ class ExtendsResolver {
     if (!path) throw new ConfigModuleError(`"${name}", named in "${EXTENDS_KEY}" of ${configPath}, must be a file inside the folder of ${configPath}`);
     const start = chain.indexOf(path);
     if (start !== -1) throw new ConfigModuleError(`${path} extends itself (${[...chain.slice(start), path].join(" → ")})`);
-    if (chain.length > MAX_DEPTH) throw new ConfigModuleError(`${chain[0]} leads to other files through more than ${MAX_DEPTH} levels of "${EXTENDS_KEY}"`);
+    const { maxDepth, maxFiles } = this.limits;
+    if (chain.length > maxDepth) throw new ConfigModuleError(`${chain[0]} leads to other files through more than ${maxDepth} levels of "${EXTENDS_KEY}"`);
     this.named += 1;
-    if (this.named > MAX_FILES) throw new ConfigModuleError(`${chain[0]} names more than ${MAX_FILES} files in "${EXTENDS_KEY}"`);
+    if (this.named > maxFiles) throw new ConfigModuleError(`${chain[0]} names more than ${maxFiles} files in "${EXTENDS_KEY}"`);
     return path;
   }
 
@@ -102,9 +108,16 @@ class ExtendsResolver {
  * of the configuration as `readText` understands it; the named files are
  * resolved against its folder. A configuration that names none is returned as
  * it is. Throws `ConfigModuleError` naming the file that could not be used.
+ * `limits` replaces the default ones, for a tool that reads its own files from disk.
  */
-export async function resolveConfigExtends<T = unknown>(config: T, configPath: string, readText: ConfigPartReader): Promise<ResolvedConfig<T>> {
+export async function resolveConfigExtends<T = unknown>(
+  config: T,
+  configPath: string,
+  readText: ConfigPartReader,
+  limits: Partial<ExtendsLimits> = {},
+): Promise<ResolvedConfig<T>> {
   if (!isConfigRecord(config) || !Object.hasOwn(config, EXTENDS_KEY)) return { config, files: [] };
-  const { record, files } = await new ExtendsResolver(readText).resolve(config, configPath, [configPath]);
+  const resolver = new ExtendsResolver(readText, { ...DEFAULT_EXTENDS_LIMITS, ...limits });
+  const { record, files } = await resolver.resolve(config, configPath, [configPath]);
   return { config: record as T, files };
 }

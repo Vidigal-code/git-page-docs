@@ -42,7 +42,7 @@ Use an installed theme ID and a supported light/dark pair. An absent or invalid 
 
 For your own repository, run the CLI with `--layoutconfig`, then edit the generated template and keep its ID consistent with `gitpagelayouts/config.json`. A route's content and `site.icons` remain independent of the theme catalog. Use `currentColor` for icons that should inherit the active text color, or configure separate dark/light colors with sufficient contrast.
 
-When contributing to Git Page Docs itself, the authoring source is `gitpagelayouts/config.json`: `base` defines shared values, `layouts` combines catalog metadata with colors and overrides, and `fallbackLayoutIds` identifies fallback themes. Run `pnpm layouts:sync` to regenerate templates and documentation. Direct edits to generated templates can be overwritten by that synchronization.
+When contributing to Git Page Docs itself, the authoring source is the `gitpagelayouts/source/` folder, a configuration in several files joined through `extends`: `base.json` defines shared values, each `layouts/<family>.json` holds the layouts of one theme family, and `config.json` names those files and holds `fallbackLayoutIds`. Run `pnpm layouts:sync` to regenerate `gitpagelayouts/config.json`, the templates and the documentation. Direct edits to generated templates can be overwritten by that synchronization.
 
 ## Animated backgrounds and 85 paired parallax families
 

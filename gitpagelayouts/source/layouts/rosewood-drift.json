@@ -1,0 +1,282 @@
+{
+  "layouts": [
+    {
+      "id": "rosewood-drift-dark",
+      "name": "Rosewood Drift Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/rosewood-drift-dark.json",
+      "preview": "Rosewood ribbons with amber highlights (dark)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "rosewood-drift",
+      "mode": "dark",
+      "colors": {
+        "background": "#1D0F11",
+        "primary": "#FDA4AF",
+        "secondary": "#FCD34D",
+        "text": "#F9F1F2",
+        "textSecondary": "#D0BEC1",
+        "cardBackground": "#2F1E21",
+        "cardBorder": "#594649",
+        "error": "#FDA4AF",
+        "success": "#86EFAC"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 68% 10%, #2F1E21 0%, #1D0F11 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.58
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 20,
+            "scroll": 0.035
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "rosewood-drift-waves-1",
+              "kind": "waves",
+              "count": 3,
+              "colors": [
+                "#FDA4AF",
+                "#FCD34D"
+              ],
+              "opacity": 0.18,
+              "size": {
+                "min": 308,
+                "max": 637
+              },
+              "duration": {
+                "min": 57,
+                "max": 82
+              },
+              "travel": {
+                "x": 16,
+                "y": 9
+              },
+              "position": {
+                "x": 21,
+                "y": 18
+              },
+              "blur": 0,
+              "glow": 1,
+              "rotation": 7,
+              "depth": 0.58,
+              "seed": 204000
+            },
+            {
+              "id": "rosewood-drift-orbs-2",
+              "kind": "orbs",
+              "count": 2,
+              "colors": [
+                "#FDA4AF",
+                "#FCD34D"
+              ],
+              "opacity": 0.16,
+              "size": {
+                "min": 240,
+                "max": 479
+              },
+              "duration": {
+                "min": 42,
+                "max": 76
+              },
+              "travel": {
+                "x": 14,
+                "y": -5
+              },
+              "position": {
+                "x": -1,
+                "y": 19
+              },
+              "blur": 51,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 0.62,
+              "seed": 204019
+            },
+            {
+              "id": "rosewood-drift-stars-3",
+              "kind": "stars",
+              "count": 21,
+              "colors": [
+                "#FDA4AF",
+                "#FCD34D"
+              ],
+              "opacity": 0.47,
+              "size": {
+                "min": 1,
+                "max": 4
+              },
+              "duration": {
+                "min": 56,
+                "max": 96
+              },
+              "travel": {
+                "x": 23,
+                "y": -6
+              },
+              "position": {
+                "x": -1,
+                "y": -3
+              },
+              "blur": 0,
+              "glow": 4,
+              "rotation": 0,
+              "depth": 0.41,
+              "seed": 204038
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "rosewood-drift-light",
+      "name": "Rosewood Drift Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/rosewood-drift-light.json",
+      "preview": "Rosewood ribbons with amber highlights (light)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "rosewood-drift",
+      "mode": "light",
+      "colors": {
+        "background": "#FBF5F6",
+        "primary": "#AE2939",
+        "secondary": "#81691E",
+        "text": "#2E1A1D",
+        "textSecondary": "#5E4A4D",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#E8D4D7",
+        "error": "#B91C1C",
+        "success": "#147C3B"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 68% 10%, #FFFFFF 0%, #FBF5F6 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.58
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 20,
+            "scroll": 0.035
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "rosewood-drift-waves-1",
+              "kind": "waves",
+              "count": 3,
+              "colors": [
+                "#AE2939",
+                "#81691E"
+              ],
+              "opacity": 0.115,
+              "size": {
+                "min": 308,
+                "max": 637
+              },
+              "duration": {
+                "min": 57,
+                "max": 82
+              },
+              "travel": {
+                "x": 16,
+                "y": 9
+              },
+              "position": {
+                "x": 21,
+                "y": 18
+              },
+              "blur": 0,
+              "glow": 1,
+              "rotation": 7,
+              "depth": 0.58,
+              "seed": 204000
+            },
+            {
+              "id": "rosewood-drift-orbs-2",
+              "kind": "orbs",
+              "count": 2,
+              "colors": [
+                "#AE2939",
+                "#81691E"
+              ],
+              "opacity": 0.102,
+              "size": {
+                "min": 240,
+                "max": 479
+              },
+              "duration": {
+                "min": 42,
+                "max": 76
+              },
+              "travel": {
+                "x": 14,
+                "y": -5
+              },
+              "position": {
+                "x": -1,
+                "y": 19
+              },
+              "blur": 51,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 0.62,
+              "seed": 204019
+            },
+            {
+              "id": "rosewood-drift-stars-3",
+              "kind": "stars",
+              "count": 21,
+              "colors": [
+                "#AE2939",
+                "#81691E"
+              ],
+              "opacity": 0.301,
+              "size": {
+                "min": 1,
+                "max": 4
+              },
+              "duration": {
+                "min": 56,
+                "max": 96
+              },
+              "travel": {
+                "x": 23,
+                "y": -6
+              },
+              "position": {
+                "x": -1,
+                "y": -3
+              },
+              "blur": 0,
+              "glow": 4,
+              "rotation": 0,
+              "depth": 0.41,
+              "seed": 204038
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

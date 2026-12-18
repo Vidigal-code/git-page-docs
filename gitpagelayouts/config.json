@@ -17526,7 +17526,7 @@
               "blur": 53,
               "glow": 0,
               "rotation": 0,
-              "depth": 1.0,
+              "depth": 1,
               "seed": 203519
             },
             {
@@ -17665,7 +17665,7 @@
               "blur": 53,
               "glow": 0,
               "rotation": 0,
-              "depth": 1.0,
+              "depth": 1,
               "seed": 203519
             },
             {
@@ -17836,7 +17836,7 @@
               "blur": 0,
               "glow": 4,
               "rotation": 0,
-              "depth": 1.0,
+              "depth": 1,
               "seed": 203638
             }
           ]
@@ -17976,7 +17976,7 @@
               "blur": 0,
               "glow": 4,
               "rotation": 0,
-              "depth": 1.0,
+              "depth": 1,
               "seed": 203638
             }
           ]

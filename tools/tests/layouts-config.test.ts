@@ -5,7 +5,50 @@ import { describe, expect, it } from "vitest";
 // @ts-expect-error .mjs module without type declarations
 import { expandLayout, hexToRgba, readLayoutsConfig, resolveRule, writeExpandedTemplates } from "../layouts-config.mjs";
 
+// @ts-expect-error .mjs module without type declarations
+import { LAYOUTS_SOURCE_DIRNAME, joinLayoutsSource } from "../layouts-source.mjs";
+
 const LAYOUTS_ROOT = path.resolve(__dirname, "../../gitpagelayouts");
+/** No source file grows past this: the reason the catalog is kept in several files. */
+const MAX_SOURCE_FILE_BYTES = 16 * 1024;
+
+describe("gitpagelayouts source files", () => {
+  const sourceDir = path.join(LAYOUTS_ROOT, LAYOUTS_SOURCE_DIRNAME);
+  const readSource = (file: string) => JSON.parse(fs.readFileSync(path.join(sourceDir, file), "utf8"));
+  const named: string[] = readSource("config.json").extends;
+
+  it("join to exactly the committed index (run `pnpm run layouts:sync` after editing the source)", async () => {
+    const committed = fs.readFileSync(path.join(LAYOUTS_ROOT, "config.json"), "utf8").replace(/\r\n/g, "\n");
+    expect(`${JSON.stringify(await joinLayoutsSource(LAYOUTS_ROOT), null, 2)}\n`).toBe(committed);
+  });
+
+  it("are all named in extends, and every named file exists", () => {
+    const onDisk = fs.readdirSync(path.join(sourceDir, "layouts")).map((name) => `layouts/${name}`).sort();
+    expect([...named].sort()).toEqual(["base.json", ...onDisk].sort());
+  });
+
+  it("hold one theme family each, in the file named after it", () => {
+    for (const file of named.filter((name) => name.startsWith("layouts/"))) {
+      const family = path.basename(file, ".json");
+      const { layouts } = readSource(file) as { layouts: Array<{ id: string; supportsLightAndDarkModesReference?: string }> };
+      expect(layouts.length, file).toBeGreaterThan(0);
+      for (const layout of layouts) {
+        const own = (layout.supportsLightAndDarkModesReference ?? layout.id.replace(/-(?:dark|light)$/, "")).replace(/-1$/, "");
+        expect(own, `${layout.id} in ${file}`).toBe(family);
+      }
+    }
+  });
+
+  it("stay small", () => {
+    for (const file of ["config.json", ...named]) {
+      expect(fs.statSync(path.join(sourceDir, file)).size, file).toBeLessThanOrEqual(MAX_SOURCE_FILE_BYTES);
+    }
+  });
+
+  it("refuses a source without its first file", async () => {
+    await expect(joinLayoutsSource(path.join(LAYOUTS_ROOT, "templates"))).rejects.toThrow(/was not found/);
+  });
+});
 
 describe("gitpagelayouts configuration source", () => {
   const { base, layouts } = readLayoutsConfig(LAYOUTS_ROOT);

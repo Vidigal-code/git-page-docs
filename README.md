@@ -199,9 +199,9 @@ docker run -p 3000:80 gitpagedocshome
 
 ### Authoring the official catalog
 
-All official layout configuration lives in [`gitpagelayouts/config.json`](gitpagelayouts/config.json). Its `base` object holds shared values, mode defaults and palette rules; each `layouts` entry combines catalog metadata with colors and optional overrides. `fallbackLayoutIds` references entries in that same catalog.
+All official layout configuration lives in [`gitpagelayouts/source/`](gitpagelayouts/source), a configuration kept in several small files: `config.json` names the others in `extends` and holds `fallbackLayoutIds`; `base.json` holds shared values, mode defaults and palette rules; and each `layouts/<family>.json` holds the layouts of one theme family, each entry combining catalog metadata with colors and optional overrides.
 
-Run `pnpm run layouts:sync` after editing this file. It regenerates `gitpagelayouts/templates/`, the per-layout guides in `gitpagelayouts/docs/`, the catalog README and the packaged animated preset data. The template format remains unchanged. Local CLI generation writes its catalog to `gitpagelayouts/config.json` alongside the editable templates.
+Run `pnpm run layouts:sync` after editing these files. It regenerates [`gitpagelayouts/config.json`](gitpagelayouts/config.json), the one index every site reads, as well as `gitpagelayouts/templates/`, the per-layout guides in `gitpagelayouts/docs/`, the catalog README and the packaged animated preset data. The template format remains unchanged. Local CLI generation writes its catalog to `gitpagelayouts/config.json` alongside the editable templates.
 
 ## Use Official Site or Your Own GitHub Pages
 
@@ -1144,7 +1144,7 @@ Customize `site.backgroundEffects` in `gitpagedocs/config.json`: `enabled: false
 `backgroundEffects.performance.mode` accepts `auto` or `full` through the same override hierarchy. Presets use `auto`: the whole background shares a budget of 8 visible particles at widths of at least 768 CSS pixels, or 4 below 768. Each nonempty layer retains at least one particle, so that minimum takes precedence when there are more layers than the budget. The remaining budget is allocated deterministically by layer count. `full` displays every configured particle. Explicit custom `layers` without a performance mode retain their counts with `full`; opt into `auto` to adapt them. Omitted particles stay mounted, hidden and paused for phase-preserving resizing. Colors, geometry, trajectories, blur/glow, speed and seed stay unchanged. Pointer, scroll and resize events share at most one pending animation-frame update for parallax; idle input does not start a polling loop.
 Pause/resume sits beside the navigation lock in the documentation menu (expanded, collapsed and mobile), or in the search-page header. A manual pause survives menu and theme changes until Resume is selected. `site.backgroundEffects.overrides.accessibility.showPauseButton` defaults to `true`; `false` hides only the control. Configure `site.icons.backgroundAnimationPause` (`FiPause`) and `BackgroundAnimationResume` (`FiPlay`) with `reactIcon`, `tag`, `size`, `colorDark` and `colorLight`. Defaults are icons, 22px and `currentColor`; `reactIcon: false` shows localized text. Use the background master switch to disable the effect itself.
 
-Preset sources live in the `layouts` array of `gitpagelayouts/config.json`, with metadata, colors and `overrides.backgroundEffects` in each entry. `pnpm run layouts:sync` expands templates and compiles the same presets into the CLI package; existing themes do not acquire an animation implicitly.
+Preset sources live in `gitpagelayouts/source/layouts/`, one file per theme family, with metadata, colors and `overrides.backgroundEffects` in each entry. `pnpm run layouts:sync` joins them into `gitpagelayouts/config.json`, expands templates and compiles the same presets into the CLI package; existing themes do not acquire an animation implicitly.
 
 ### PDF documents
 

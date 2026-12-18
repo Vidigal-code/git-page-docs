@@ -1,0 +1,46 @@
+{
+  "layouts": [
+    {
+      "id": "skyline-dark",
+      "name": "Skyline Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/skyline-dark.json",
+      "preview": "Night skyline dark blue palette with neon cyan",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "skyline-1",
+      "mode": "dark",
+      "colors": {
+        "background": "#080E1E",
+        "primary": "#3B82F6",
+        "secondary": "#22D3EE",
+        "text": "#E0E7FF",
+        "textSecondary": "#93C5FD",
+        "cardBackground": "#101A2F",
+        "cardBorder": "#2B3A67",
+        "error": "#F87171",
+        "success": "#34D399"
+      }
+    },
+    {
+      "id": "skyline-light",
+      "name": "Skyline Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/skyline-light.json",
+      "preview": "Airy skyline light palette with cool blue accents",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "skyline-1",
+      "mode": "light",
+      "colors": {
+        "background": "#EFF6FF",
+        "primary": "#2563EB",
+        "secondary": "#0EA5E9",
+        "text": "#1E3A8A",
+        "textSecondary": "#1D4ED8",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#BFDBFE",
+        "error": "#DC2626",
+        "success": "#059669"
+      }
+    }
+  ]
+}

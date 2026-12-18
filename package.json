@@ -41,7 +41,7 @@
     "smoke:docs": "node --import tsx tools/smoke/docs-selftest.ts",
     "smoke:all": "npm run smoke:cli && npm run smoke:commands && npm run smoke:flags && npm run smoke:core && npm run smoke:ai && npm run smoke:secweb && npm run smoke:mcp && npm run smoke:docs && npm run baseline:check",
     "test": "npm run smoke:all",
-    "layouts:sync": "node tools/gen-gitpagelayouts.mjs",
+    "layouts:sync": "node --import tsx tools/gen-gitpagelayouts.mjs",
     "baseline:site": "node --import tsx tools/gen-site-baseline.mjs",
     "baseline:create": "node --import tsx tools/gen-site-baseline.mjs && node --import tsx tools/smoke/create-baseline.mjs",
     "baseline:check": "node --import tsx tools/smoke/check-baseline.mjs",

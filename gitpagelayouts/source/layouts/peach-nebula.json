@@ -1,0 +1,282 @@
+{
+  "layouts": [
+    {
+      "id": "peach-nebula-dark",
+      "name": "Peach Nebula Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/peach-nebula-dark.json",
+      "preview": "Peach clouds and pale stars in slow drift (dark)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "peach-nebula",
+      "mode": "dark",
+      "colors": {
+        "background": "#1D120F",
+        "primary": "#FDC9A8",
+        "secondary": "#F9A8D4",
+        "text": "#F9F2F1",
+        "textSecondary": "#D0C2BE",
+        "cardBackground": "#2F211E",
+        "cardBorder": "#594946",
+        "error": "#FDA4AF",
+        "success": "#86EFAC"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 30% 18%, #2F211E 0%, #1D120F 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.5
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 17,
+            "scroll": 0.047
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "peach-nebula-orbs-1",
+              "kind": "orbs",
+              "count": 2,
+              "colors": [
+                "#FDC9A8",
+                "#F9A8D4"
+              ],
+              "opacity": 0.14,
+              "size": {
+                "min": 225,
+                "max": 460
+              },
+              "duration": {
+                "min": 49,
+                "max": 75
+              },
+              "travel": {
+                "x": 13,
+                "y": -3
+              },
+              "position": {
+                "x": 14,
+                "y": 3
+              },
+              "blur": 54,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 1.04,
+              "seed": 203400
+            },
+            {
+              "id": "peach-nebula-stars-2",
+              "kind": "stars",
+              "count": 17,
+              "colors": [
+                "#FDC9A8",
+                "#F9A8D4"
+              ],
+              "opacity": 0.47,
+              "size": {
+                "min": 1,
+                "max": 3
+              },
+              "duration": {
+                "min": 58,
+                "max": 80
+              },
+              "travel": {
+                "x": 23,
+                "y": -10
+              },
+              "position": {
+                "x": 32,
+                "y": 16
+              },
+              "blur": 0,
+              "glow": 4,
+              "rotation": 0,
+              "depth": 0.61,
+              "seed": 203419
+            },
+            {
+              "id": "peach-nebula-waves-3",
+              "kind": "waves",
+              "count": 3,
+              "colors": [
+                "#FDC9A8",
+                "#F9A8D4"
+              ],
+              "opacity": 0.2,
+              "size": {
+                "min": 366,
+                "max": 605
+              },
+              "duration": {
+                "min": 54,
+                "max": 78
+              },
+              "travel": {
+                "x": 21,
+                "y": 12
+              },
+              "position": {
+                "x": 2,
+                "y": 17
+              },
+              "blur": 0,
+              "glow": 1,
+              "rotation": 15,
+              "depth": 0.81,
+              "seed": 203438
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "peach-nebula-light",
+      "name": "Peach Nebula Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/peach-nebula-light.json",
+      "preview": "Peach clouds and pale stars in slow drift (light)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "peach-nebula",
+      "mode": "light",
+      "colors": {
+        "background": "#FBF6F5",
+        "primary": "#A65827",
+        "secondary": "#AE2971",
+        "text": "#2E1E1A",
+        "textSecondary": "#5E4E4A",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#E8D8D4",
+        "error": "#B91C1C",
+        "success": "#157E3C"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 30% 18%, #FFFFFF 0%, #FBF6F5 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.5
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 17,
+            "scroll": 0.047
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "peach-nebula-orbs-1",
+              "kind": "orbs",
+              "count": 2,
+              "colors": [
+                "#A65827",
+                "#AE2971"
+              ],
+              "opacity": 0.09,
+              "size": {
+                "min": 225,
+                "max": 460
+              },
+              "duration": {
+                "min": 49,
+                "max": 75
+              },
+              "travel": {
+                "x": 13,
+                "y": -3
+              },
+              "position": {
+                "x": 14,
+                "y": 3
+              },
+              "blur": 54,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 1.04,
+              "seed": 203400
+            },
+            {
+              "id": "peach-nebula-stars-2",
+              "kind": "stars",
+              "count": 17,
+              "colors": [
+                "#A65827",
+                "#AE2971"
+              ],
+              "opacity": 0.301,
+              "size": {
+                "min": 1,
+                "max": 3
+              },
+              "duration": {
+                "min": 58,
+                "max": 80
+              },
+              "travel": {
+                "x": 23,
+                "y": -10
+              },
+              "position": {
+                "x": 32,
+                "y": 16
+              },
+              "blur": 0,
+              "glow": 4,
+              "rotation": 0,
+              "depth": 0.61,
+              "seed": 203419
+            },
+            {
+              "id": "peach-nebula-waves-3",
+              "kind": "waves",
+              "count": 3,
+              "colors": [
+                "#A65827",
+                "#AE2971"
+              ],
+              "opacity": 0.128,
+              "size": {
+                "min": 366,
+                "max": 605
+              },
+              "duration": {
+                "min": 54,
+                "max": 78
+              },
+              "travel": {
+                "x": 21,
+                "y": 12
+              },
+              "position": {
+                "x": 2,
+                "y": 17
+              },
+              "blur": 0,
+              "glow": 1,
+              "rotation": 15,
+              "depth": 0.81,
+              "seed": 203438
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

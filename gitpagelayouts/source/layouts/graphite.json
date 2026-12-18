@@ -1,0 +1,46 @@
+{
+  "layouts": [
+    {
+      "id": "graphite-dark",
+      "name": "Graphite Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/graphite-dark.json",
+      "preview": "Premium graphite dark interface with blue glow",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "graphite-1",
+      "mode": "dark",
+      "colors": {
+        "background": "#0B0F14",
+        "primary": "#60A5FA",
+        "secondary": "#93C5FD",
+        "text": "#E5E7EB",
+        "textSecondary": "#9CA3AF",
+        "cardBackground": "#141A22",
+        "cardBorder": "#2A3442",
+        "error": "#F87171",
+        "success": "#34D399"
+      }
+    },
+    {
+      "id": "graphite-light",
+      "name": "Graphite Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/graphite-light.json",
+      "preview": "Minimal graphite light interface with calm contrast",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "graphite-1",
+      "mode": "light",
+      "colors": {
+        "background": "#F8FAFC",
+        "primary": "#2563EB",
+        "secondary": "#3B82F6",
+        "text": "#0F172A",
+        "textSecondary": "#475569",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#CBD5E1",
+        "error": "#DC2626",
+        "success": "#059669"
+      }
+    }
+  ]
+}

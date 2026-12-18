@@ -1,0 +1,46 @@
+{
+  "layouts": [
+    {
+      "id": "emerald-dark",
+      "name": "Emerald Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/emerald-dark.json",
+      "preview": "Dark emerald style with refined green contrast",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "emerald-1",
+      "mode": "dark",
+      "colors": {
+        "background": "#07150F",
+        "primary": "#10B981",
+        "secondary": "#34D399",
+        "text": "#D1FAE5",
+        "textSecondary": "#6EE7B7",
+        "cardBackground": "#10231A",
+        "cardBorder": "#1F6A4C",
+        "error": "#F87171",
+        "success": "#10B981"
+      }
+    },
+    {
+      "id": "emerald-light",
+      "name": "Emerald Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/emerald-light.json",
+      "preview": "Elegant emerald light style for readable docs",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "emerald-1",
+      "mode": "light",
+      "colors": {
+        "background": "#ECFDF5",
+        "primary": "#059669",
+        "secondary": "#10B981",
+        "text": "#064E3B",
+        "textSecondary": "#065F46",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#A7F3D0",
+        "error": "#DC2626",
+        "success": "#059669"
+      }
+    }
+  ]
+}

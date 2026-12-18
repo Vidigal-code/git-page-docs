@@ -1,0 +1,284 @@
+{
+  "layouts": [
+    {
+      "id": "pine-smoke-dark",
+      "name": "Pine Smoke Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/pine-smoke-dark.json",
+      "preview": "Pine shadows and drifting grey smoke (dark)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "pine-smoke",
+      "mode": "dark",
+      "colors": {
+        "background": "#0F1D16",
+        "primary": "#6EE7B7",
+        "secondary": "#CBD5E1",
+        "text": "#F1F9F5",
+        "textSecondary": "#BED0C7",
+        "cardBackground": "#1E2F26",
+        "cardBorder": "#46594F",
+        "error": "#FDA4AF",
+        "success": "#86EFAC"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 30% 10%, #1E2F26 0%, #0F1D16 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.64
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 16,
+            "scroll": 0.041
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "pine-smoke-streaks-1",
+              "kind": "streaks",
+              "count": 9,
+              "colors": [
+                "#6EE7B7",
+                "#CBD5E1"
+              ],
+              "opacity": 0.27,
+              "size": {
+                "min": 2,
+                "max": 5
+              },
+              "duration": {
+                "min": 52,
+                "max": 88
+              },
+              "travel": {
+                "x": -6,
+                "y": 16
+              },
+              "position": {
+                "x": 14,
+                "y": 16
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": -20,
+              "depth": 0.77,
+              "seed": 204800,
+              "length": 112
+            },
+            {
+              "id": "pine-smoke-orbs-2",
+              "kind": "orbs",
+              "count": 3,
+              "colors": [
+                "#6EE7B7",
+                "#CBD5E1"
+              ],
+              "opacity": 0.2,
+              "size": {
+                "min": 228,
+                "max": 407
+              },
+              "duration": {
+                "min": 50,
+                "max": 70
+              },
+              "travel": {
+                "x": 13,
+                "y": 6
+              },
+              "position": {
+                "x": 16,
+                "y": -5
+              },
+              "blur": 49,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 1.32,
+              "seed": 204819
+            },
+            {
+              "id": "pine-smoke-waves-3",
+              "kind": "waves",
+              "count": 3,
+              "colors": [
+                "#6EE7B7",
+                "#CBD5E1"
+              ],
+              "opacity": 0.19,
+              "size": {
+                "min": 361,
+                "max": 615
+              },
+              "duration": {
+                "min": 53,
+                "max": 81
+              },
+              "travel": {
+                "x": 21,
+                "y": 12
+              },
+              "position": {
+                "x": 9,
+                "y": 7
+              },
+              "blur": 0,
+              "glow": 2,
+              "rotation": 8,
+              "depth": 0.95,
+              "seed": 204838
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "pine-smoke-light",
+      "name": "Pine Smoke Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/pine-smoke-light.json",
+      "preview": "Pine shadows and drifting grey smoke (light)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "pine-smoke",
+      "mode": "light",
+      "colors": {
+        "background": "#F5FBF8",
+        "primary": "#1D7C57",
+        "secondary": "#4E6888",
+        "text": "#1A2E24",
+        "textSecondary": "#4A5E54",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#D4E8DE",
+        "error": "#B91C1C",
+        "success": "#157E3C"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 30% 10%, #FFFFFF 0%, #F5FBF8 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.64
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 16,
+            "scroll": 0.041
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "pine-smoke-streaks-1",
+              "kind": "streaks",
+              "count": 9,
+              "colors": [
+                "#1D7C57",
+                "#4E6888"
+              ],
+              "opacity": 0.173,
+              "size": {
+                "min": 2,
+                "max": 5
+              },
+              "duration": {
+                "min": 52,
+                "max": 88
+              },
+              "travel": {
+                "x": -6,
+                "y": 16
+              },
+              "position": {
+                "x": 14,
+                "y": 16
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": -20,
+              "depth": 0.77,
+              "seed": 204800,
+              "length": 112
+            },
+            {
+              "id": "pine-smoke-orbs-2",
+              "kind": "orbs",
+              "count": 3,
+              "colors": [
+                "#1D7C57",
+                "#4E6888"
+              ],
+              "opacity": 0.128,
+              "size": {
+                "min": 228,
+                "max": 407
+              },
+              "duration": {
+                "min": 50,
+                "max": 70
+              },
+              "travel": {
+                "x": 13,
+                "y": 6
+              },
+              "position": {
+                "x": 16,
+                "y": -5
+              },
+              "blur": 49,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 1.32,
+              "seed": 204819
+            },
+            {
+              "id": "pine-smoke-waves-3",
+              "kind": "waves",
+              "count": 3,
+              "colors": [
+                "#1D7C57",
+                "#4E6888"
+              ],
+              "opacity": 0.122,
+              "size": {
+                "min": 361,
+                "max": 615
+              },
+              "duration": {
+                "min": 53,
+                "max": 81
+              },
+              "travel": {
+                "x": 21,
+                "y": 12
+              },
+              "position": {
+                "x": 9,
+                "y": 7
+              },
+              "blur": 0,
+              "glow": 2,
+              "rotation": 8,
+              "depth": 0.95,
+              "seed": 204838
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

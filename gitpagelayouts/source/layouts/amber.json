@@ -1,0 +1,46 @@
+{
+  "layouts": [
+    {
+      "id": "amber-dark",
+      "name": "Amber Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/amber-dark.json",
+      "preview": "Dark amber interface with rich golden accents",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "amber-1",
+      "mode": "dark",
+      "colors": {
+        "background": "#1A1306",
+        "primary": "#F59E0B",
+        "secondary": "#FBBF24",
+        "text": "#FEF3C7",
+        "textSecondary": "#FCD34D",
+        "cardBackground": "#2A1E0D",
+        "cardBorder": "#7C5B13",
+        "error": "#FB7185",
+        "success": "#4ADE80"
+      }
+    },
+    {
+      "id": "amber-light",
+      "name": "Amber Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/amber-light.json",
+      "preview": "Warm amber light interface with soft gold tones",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "amber-1",
+      "mode": "light",
+      "colors": {
+        "background": "#FFFBEB",
+        "primary": "#D97706",
+        "secondary": "#F59E0B",
+        "text": "#78350F",
+        "textSecondary": "#92400E",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#FDE68A",
+        "error": "#DC2626",
+        "success": "#16A34A"
+      }
+    }
+  ]
+}

@@ -1,0 +1,282 @@
+{
+  "layouts": [
+    {
+      "id": "plasma-veil-dark",
+      "name": "Plasma Veil Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/plasma-veil-dark.json",
+      "preview": "Pink plasma veil over a cyan lattice (dark)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "plasma-veil",
+      "mode": "dark",
+      "colors": {
+        "background": "#1D0F18",
+        "primary": "#F9A8D4",
+        "secondary": "#67E8F9",
+        "text": "#F9F1F6",
+        "textSecondary": "#D0BECA",
+        "cardBackground": "#2F1E29",
+        "cardBorder": "#594652",
+        "error": "#FDA4AF",
+        "success": "#86EFAC"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 68% 22%, #2F1E29 0%, #1D0F18 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.67
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 16,
+            "scroll": 0.042
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "plasma-veil-orbs-1",
+              "kind": "orbs",
+              "count": 4,
+              "colors": [
+                "#F9A8D4",
+                "#67E8F9"
+              ],
+              "opacity": 0.13,
+              "size": {
+                "min": 260,
+                "max": 478
+              },
+              "duration": {
+                "min": 49,
+                "max": 76
+              },
+              "travel": {
+                "x": 13,
+                "y": 3
+              },
+              "position": {
+                "x": -12,
+                "y": 2
+              },
+              "blur": 45,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 0.78,
+              "seed": 204700
+            },
+            {
+              "id": "plasma-veil-grid-2",
+              "kind": "grid",
+              "count": 1,
+              "colors": [
+                "#F9A8D4",
+                "#67E8F9"
+              ],
+              "opacity": 0.1,
+              "size": {
+                "min": 54,
+                "max": 69
+              },
+              "duration": {
+                "min": 76,
+                "max": 105
+              },
+              "travel": {
+                "x": 5,
+                "y": 6
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": 4,
+              "depth": 0.52,
+              "seed": 204719
+            },
+            {
+              "id": "plasma-veil-stars-3",
+              "kind": "stars",
+              "count": 23,
+              "colors": [
+                "#F9A8D4",
+                "#67E8F9"
+              ],
+              "opacity": 0.38,
+              "size": {
+                "min": 1,
+                "max": 3
+              },
+              "duration": {
+                "min": 45,
+                "max": 80
+              },
+              "travel": {
+                "x": 25,
+                "y": -11
+              },
+              "position": {
+                "x": 24,
+                "y": 2
+              },
+              "blur": 0,
+              "glow": 4,
+              "rotation": 0,
+              "depth": 0.72,
+              "seed": 204738
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "plasma-veil-light",
+      "name": "Plasma Veil Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/plasma-veil-light.json",
+      "preview": "Pink plasma veil over a cyan lattice (light)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "plasma-veil",
+      "mode": "light",
+      "colors": {
+        "background": "#FBF5F9",
+        "primary": "#AE2971",
+        "secondary": "#1F7783",
+        "text": "#2E1A27",
+        "textSecondary": "#5E4A58",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#E8D4E1",
+        "error": "#B91C1C",
+        "success": "#147C3B"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 68% 22%, #FFFFFF 0%, #FBF5F9 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.67
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 16,
+            "scroll": 0.042
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "plasma-veil-orbs-1",
+              "kind": "orbs",
+              "count": 4,
+              "colors": [
+                "#AE2971",
+                "#1F7783"
+              ],
+              "opacity": 0.083,
+              "size": {
+                "min": 260,
+                "max": 478
+              },
+              "duration": {
+                "min": 49,
+                "max": 76
+              },
+              "travel": {
+                "x": 13,
+                "y": 3
+              },
+              "position": {
+                "x": -12,
+                "y": 2
+              },
+              "blur": 45,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 0.78,
+              "seed": 204700
+            },
+            {
+              "id": "plasma-veil-grid-2",
+              "kind": "grid",
+              "count": 1,
+              "colors": [
+                "#AE2971",
+                "#1F7783"
+              ],
+              "opacity": 0.064,
+              "size": {
+                "min": 54,
+                "max": 69
+              },
+              "duration": {
+                "min": 76,
+                "max": 105
+              },
+              "travel": {
+                "x": 5,
+                "y": 6
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": 4,
+              "depth": 0.52,
+              "seed": 204719
+            },
+            {
+              "id": "plasma-veil-stars-3",
+              "kind": "stars",
+              "count": 23,
+              "colors": [
+                "#AE2971",
+                "#1F7783"
+              ],
+              "opacity": 0.243,
+              "size": {
+                "min": 1,
+                "max": 3
+              },
+              "duration": {
+                "min": 45,
+                "max": 80
+              },
+              "travel": {
+                "x": 25,
+                "y": -11
+              },
+              "position": {
+                "x": 24,
+                "y": 2
+              },
+              "blur": 0,
+              "glow": 4,
+              "rotation": 0,
+              "depth": 0.72,
+              "seed": 204738
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

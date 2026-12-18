@@ -1,0 +1,284 @@
+{
+  "layouts": [
+    {
+      "id": "cobalt-circuit-dark",
+      "name": "Cobalt Circuit Dark",
+      "author": "Kauan Vidigal",
+      "file": "templates/cobalt-circuit-dark.json",
+      "preview": "Cobalt circuitry with fast cyan traces (dark)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "cobalt-circuit",
+      "mode": "dark",
+      "colors": {
+        "background": "#0F141D",
+        "primary": "#93C5FD",
+        "secondary": "#67E8F9",
+        "text": "#F1F4F9",
+        "textSecondary": "#BEC5D0",
+        "cardBackground": "#1E242F",
+        "cardBorder": "#464D59",
+        "error": "#FDA4AF",
+        "success": "#86EFAC"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 55% 22%, #1E242F 0%, #0F141D 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.59
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 20,
+            "scroll": 0.04
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "cobalt-circuit-grid-1",
+              "kind": "grid",
+              "count": 1,
+              "colors": [
+                "#93C5FD",
+                "#67E8F9"
+              ],
+              "opacity": 0.08,
+              "size": {
+                "min": 50,
+                "max": 68
+              },
+              "duration": {
+                "min": 73,
+                "max": 104
+              },
+              "travel": {
+                "x": 8,
+                "y": 5
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": -6,
+              "depth": 0.54,
+              "seed": 204100
+            },
+            {
+              "id": "cobalt-circuit-streaks-2",
+              "kind": "streaks",
+              "count": 7,
+              "colors": [
+                "#93C5FD",
+                "#67E8F9"
+              ],
+              "opacity": 0.32,
+              "size": {
+                "min": 2,
+                "max": 4
+              },
+              "duration": {
+                "min": 55,
+                "max": 84
+              },
+              "travel": {
+                "x": -10,
+                "y": 15
+              },
+              "position": {
+                "x": 4,
+                "y": 8
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": -17,
+              "depth": 0.55,
+              "seed": 204119,
+              "length": 113
+            },
+            {
+              "id": "cobalt-circuit-orbs-3",
+              "kind": "orbs",
+              "count": 4,
+              "colors": [
+                "#93C5FD",
+                "#67E8F9"
+              ],
+              "opacity": 0.12,
+              "size": {
+                "min": 250,
+                "max": 462
+              },
+              "duration": {
+                "min": 49,
+                "max": 68
+              },
+              "travel": {
+                "x": 13,
+                "y": -1
+              },
+              "position": {
+                "x": 3,
+                "y": 16
+              },
+              "blur": 52,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 0.95,
+              "seed": 204138
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cobalt-circuit-light",
+      "name": "Cobalt Circuit Light",
+      "author": "Kauan Vidigal",
+      "file": "templates/cobalt-circuit-light.json",
+      "preview": "Cobalt circuitry with fast cyan traces (light)",
+      "supportsLightAndDarkModes": true,
+      "supportsLightAndDarkModesReference": "cobalt-circuit",
+      "mode": "light",
+      "colors": {
+        "background": "#F5F7FB",
+        "primary": "#2967AE",
+        "secondary": "#1F7783",
+        "text": "#1A212E",
+        "textSecondary": "#4A515E",
+        "cardBackground": "#FFFFFF",
+        "cardBorder": "#D4DBE8",
+        "error": "#B91C1C",
+        "success": "#147C3B"
+      },
+      "overrides": {
+        "backgroundEffects": {
+          "enabled": true,
+          "surface": "radial-gradient(ellipse at 55% 22%, #FFFFFF 0%, #F5F7FB 82%)",
+          "opacity": 1,
+          "animation": {
+            "enabled": true,
+            "speed": 0.59
+          },
+          "parallax": {
+            "enabled": true,
+            "pointer": 20,
+            "scroll": 0.04
+          },
+          "performance": {
+            "mode": "auto"
+          },
+          "accessibility": {
+            "reducedMotion": "static",
+            "showPauseButton": true
+          },
+          "layers": [
+            {
+              "id": "cobalt-circuit-grid-1",
+              "kind": "grid",
+              "count": 1,
+              "colors": [
+                "#2967AE",
+                "#1F7783"
+              ],
+              "opacity": 0.051,
+              "size": {
+                "min": 50,
+                "max": 68
+              },
+              "duration": {
+                "min": 73,
+                "max": 104
+              },
+              "travel": {
+                "x": 8,
+                "y": 5
+              },
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": -6,
+              "depth": 0.54,
+              "seed": 204100
+            },
+            {
+              "id": "cobalt-circuit-streaks-2",
+              "kind": "streaks",
+              "count": 7,
+              "colors": [
+                "#2967AE",
+                "#1F7783"
+              ],
+              "opacity": 0.205,
+              "size": {
+                "min": 2,
+                "max": 4
+              },
+              "duration": {
+                "min": 55,
+                "max": 84
+              },
+              "travel": {
+                "x": -10,
+                "y": 15
+              },
+              "position": {
+                "x": 4,
+                "y": 8
+              },
+              "blur": 0,
+              "glow": 0,
+              "rotation": -17,
+              "depth": 0.55,
+              "seed": 204119,
+              "length": 113
+            },
+            {
+              "id": "cobalt-circuit-orbs-3",
+              "kind": "orbs",
+              "count": 4,
+              "colors": [
+                "#2967AE",
+                "#1F7783"
+              ],
+              "opacity": 0.077,
+              "size": {
+                "min": 250,
+                "max": 462
+              },
+              "duration": {
+                "min": 49,
+                "max": 68
+              },
+              "travel": {
+                "x": 13,
+                "y": -1
+              },
+              "position": {
+                "x": 3,
+                "y": 16
+              },
+              "blur": 52,
+              "glow": 0,
+              "rotation": 0,
+              "depth": 0.95,
+              "seed": 204138
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
