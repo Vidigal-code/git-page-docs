@@ -122,6 +122,34 @@ test.describe("AI chat drawer", () => {
     await page.locator(openButton).first().click();
   }
 
+  const KEYLESS_TITLES = {
+    pt: "Sem chave no navegador: o servidor do site",
+    en: "Without a key in the browser: the server of the site",
+    es: "Sin clave en el navegador: el servidor del sitio",
+  };
+
+  for (const [language, title] of Object.entries(KEYLESS_TITLES)) {
+    test(`the guide tells in ${language} how the site answers without a key in the browser, on a small screen`, async ({ page }, testInfo) => {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.goto(`/?lang=${language}&menu=${language}&id=1`);
+      await openAiChat(page);
+      await page.setViewportSize({ width: 320, height: 568 });
+      await page.getByTestId("ai-chat-info").click();
+      const section = page.getByTestId("ai-chat-info-keyless");
+      await section.scrollIntoViewIfNeeded();
+      await expect(section.getByRole("heading")).toHaveText(title);
+      await expect(section.getByRole("listitem")).toHaveCount(5);
+      await expect(section).toContainText("site.aiChatServer");
+      // It comes after the risks, and a long address does not widen the guide.
+      const [risks, keyless] = [(await page.getByTestId("ai-chat-info-risks").boundingBox())!, (await section.boundingBox())!];
+      expect(keyless.y).toBeGreaterThanOrEqual(risks.y + risks.height);
+      expect(keyless.x).toBeGreaterThanOrEqual(0);
+      expect(keyless.x + keyless.width).toBeLessThanOrEqual(320);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+      await page.screenshot({ path: testInfo.outputPath("guide.png") });
+    });
+  }
+
   test("password gate and a key that never touches the browser storage", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");

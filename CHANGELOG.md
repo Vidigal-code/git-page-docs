@@ -32,6 +32,7 @@ All notable changes to Git Page Docs are documented here. Versions follow semver
 - AI chat: a gear in each tab and in each entry of the history chooses the AI of that conversation. It can begin with one provider and go on with another, which receives what was said, or go back to the AI of all.
 - AI chat: the history has pages, and its entries have the same buttons in the same place on every screen.
 - AI chat: a reply cancelled before its first word is no longer sent with the next question, which some providers refused.
+- AI chat: the guide of the chat that asks for a key tells who publishes the site how to answer through `site.aiChatServer`, without a key in the browser, in Portuguese, English and Spanish.
 - AI chat: an audio sent to Gemini is no longer left as an empty question when another provider goes on with the conversation.
 - AI chat: a button of the header goes back to the chat from the guide and from the settings. "Erase all data" erases every key and conversation with `aiChatEraseOnLock: false` too, as its text says.
 - PDF container: on narrow and touch screens the site draws the pages itself, at the width of the container and with a text for screen readers. The reader of the browser did not fit there, and many phones do not have one. Wider screens keep it, with its search, zoom and printing.

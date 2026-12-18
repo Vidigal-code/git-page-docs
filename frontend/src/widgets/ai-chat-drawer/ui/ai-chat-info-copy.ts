@@ -84,6 +84,14 @@ export const AI_CHAT_INFO_FALLBACK = {
         'Sign out when you finish on shared or public computers: the chat erases the conversation, but does not end your login.',
         'AI answers can be wrong or invented. Check important information in the documentation itself.',
     ].join('\n'),
+    aiChatInfoKeylessTitle: 'Without a key in the browser: the server of the site',
+    aiChatInfoKeylessItems: [
+        'For who publishes this site: the chat can also answer through a server of yours, which keeps the key of the AI provider. No key reaches the browser of the reader, and nobody types one.',
+        'How to turn it on: in the configuration of the site, set site.aiChatServer with the url of the server. The chat sends each question to <url>/chat/completions, in the chat-completions format.',
+        'Who asks: the server recognizes the reader by the session cookie of the site (the recommended way, HttpOnly) or by a token (JWT) found through tokenEndpoint or tokenStorageKey. loginUrl is the page where the reader signs in.',
+        'On the server: check the cookie or the token, call the provider with your key (for example in the x-api-key or Authorization header) and stream the answer back. Allow requests (CORS) only from the address of this site.',
+        'With the server on, the chat asks for no local password and no API key, and this guide describes that mode instead. Only the configuration of the published site counts; the one of a visited repository is ignored.',
+    ].join('\n'),
     aiChatInfoBackBtn: 'Back to chat',
 };
 

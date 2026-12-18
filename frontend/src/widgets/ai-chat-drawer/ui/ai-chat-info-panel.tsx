@@ -2,7 +2,8 @@
  * @file ai-chat-info-panel.tsx
  * @description "How it works" tab of the AI chat drawer: how the assistant
  * protects the API key, how to use it, every event of the flow the user may
- * run into, and the risks that remain. All copy comes from the langmenu
+ * run into, the risks that remain and, for a reader who types a key, how the
+ * site can answer without one in the browser. All copy comes from the langmenu
  * (`aiChatInfo*` keys, one list item per line) with English fallbacks.
  */
 import React from 'react';
@@ -46,15 +47,25 @@ function resolveItemKeys({ server, eraseOnLock }: AiChatSettings): ItemKeys {
     };
 }
 
+/** Closes the guide of a reader who types a key: how the site can answer without one in the browser. */
+const KEYLESS_SECTION: InfoSectionSpec = {
+    testId: 'ai-chat-info-keyless',
+    titleKey: 'aiChatInfoKeylessTitle',
+    itemKeys: ['aiChatInfoKeylessItems'],
+    listStyle: 'bulleted',
+    tone: 'neutral',
+};
+
 /** The guide's sections, in reading order; each list is one or more langmenu values, one item per line. */
 function resolveSections(settings: AiChatSettings): readonly InfoSectionSpec[] {
     const items = resolveItemKeys(settings);
-    return [
+    const ownSections: readonly InfoSectionSpec[] = [
         { testId: 'ai-chat-info-works', titleKey: 'aiChatInfoWorksTitle', itemKeys: items.works, listStyle: 'bulleted', tone: 'neutral' },
         { testId: 'ai-chat-info-how', titleKey: 'aiChatInfoHowTitle', itemKeys: items.how, listStyle: 'numbered', tone: 'neutral' },
         { testId: 'ai-chat-info-flow', titleKey: 'aiChatInfoFlowTitle', itemKeys: items.flow, listStyle: 'bulleted', tone: 'neutral' },
         { testId: 'ai-chat-info-risks', titleKey: 'aiChatInfoRisksTitle', itemKeys: items.risks, listStyle: 'bulleted', tone: 'warning' },
     ];
+    return settings.server ? ownSections : [...ownSections, KEYLESS_SECTION];
 }
 
 /** Placeholder in the copy replaced by the configured auto-lock time. */

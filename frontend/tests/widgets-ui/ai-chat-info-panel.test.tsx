@@ -57,6 +57,29 @@ describe("AiChatInfoPanel", () => {
     expect(screen.getByTestId("ai-chat-info-panel").textContent).not.toContain("paste your API key");
   });
 
+  it("tells who publishes the site how to answer without a key in the browser", () => {
+    render(<AiChatInfoPanel labels={{}} settings={ERASE} onClose={vi.fn()} />);
+    const section = screen.getByTestId("ai-chat-info-keyless");
+    expect(section.querySelector("h4")?.textContent).toBe("Without a key in the browser: the server of the site");
+    expect(section.textContent).toContain("aiChatServer");
+    expect(section.textContent).toContain("/chat/completions");
+    expect(section.querySelectorAll("li")).toHaveLength(5);
+    // It closes the guide, after the risks it answers.
+    expect(screen.getByTestId("ai-chat-info-risks").compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("takes the text of that section from the language of the reader", () => {
+    render(<AiChatInfoPanel labels={{ aiChatInfoKeylessTitle: "Sem chave", aiChatInfoKeylessItems: "Um\nDois" }} settings={ERASE} onClose={vi.fn()} />);
+    const section = screen.getByTestId("ai-chat-info-keyless");
+    expect(section.querySelector("h4")?.textContent).toBe("Sem chave");
+    expect(section.querySelectorAll("li")).toHaveLength(2);
+  });
+
+  it("leaves that section out when the server of the site already answers", () => {
+    render(<AiChatInfoPanel labels={{}} settings={{ ...ERASE, server: SERVER }} onClose={vi.fn()} />);
+    expect(screen.queryByTestId("ai-chat-info-keyless")).toBeNull();
+  });
+
   it("returns to the chat from the back button", () => {
     const onClose = vi.fn();
     render(<AiChatInfoPanel labels={labels} settings={ERASE} onClose={onClose} />);

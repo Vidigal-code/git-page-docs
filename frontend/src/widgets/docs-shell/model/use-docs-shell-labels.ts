@@ -32,6 +32,8 @@ const AI_CHAT_COMPONENT_LABELS = [
   "aiChatInfoServerHowItems",
   "aiChatInfoServerFlowItems",
   "aiChatInfoServerRisksItems",
+  "aiChatInfoKeylessTitle",
+  "aiChatInfoKeylessItems",
   "aiChatInfoBackBtn",
   "aiChatNewChatBtn",
   "aiChatUntitledChat",
