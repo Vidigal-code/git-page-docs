@@ -1,9 +1,9 @@
-import { STANDARD_PROJECT_FOLDERS, resolveProjectPath, settlePathStyle, type ProjectFolders } from "@gitpagedocs/tools/config-format";
+import { STANDARD_PROJECT_FOLDERS, findMainConfigFile, resolveProjectPath, settlePathStyle, type ProjectFolders } from "@gitpagedocs/tools/config-format";
 import type { ConfigError, GitPageDocsConfig } from "@/entities/docs/model/types";
 import { readRemoteJsonFromRepo, readRemoteText } from "./io/remote-fetcher";
 import { locateRepositoryFolders, readRepositoryFile, type ProjectRepository } from "./io/project-repository";
 import { parseOwnerRepoFromRenderingUrl } from "./utils/url-utils";
-import { DEFAULT_CONFIG_PATH } from "@/shared/config/constants";
+import { CONFIG_BASE, DEFAULT_CONFIG_PATH } from "@/shared/config/constants";
 import { withConfigDefaults } from "../lib/with-config-defaults";
 import { keepOwnAiChatSettings } from "../lib/ai-chat-settings";
 import { findConfigError } from "../lib/config-error";
@@ -36,9 +36,11 @@ const request = (url: string): Promise<Response> => fetch(url);
 
 /** The configuration of a repository, and its folders with the way its paths are read settled. */
 async function readRemoteConfig({ owner, repo, folders: named }: ProjectRepository): Promise<RequestedDocs> {
-  const stored = await readRemoteJsonFromRepo<GitPageDocsConfig>(owner, repo, resolveProjectPath(DEFAULT_CONFIG_PATH, named));
-  if (!stored) return { folders: named, config: null };
-  const { config: remoteConfig, configError } = await joinConfigParts(stored, DEFAULT_CONFIG_PATH, (path) => readRemoteText(owner, repo, resolveProjectPath(path, named)));
+  // The main file can be written in any accepted format; the JSON one is asked for first.
+  const found = await findMainConfigFile(CONFIG_BASE, (path) => readRemoteText(owner, repo, resolveProjectPath(path, named)));
+  const stored = found?.config as GitPageDocsConfig | null | undefined;
+  if (!found || !stored) return { folders: named, config: null };
+  const { config: remoteConfig, configError } = await joinConfigParts(stored, found.path, (path) => readRemoteText(owner, repo, resolveProjectPath(path, named)));
   const folders = await settlePathStyle(named, remoteConfig, (path) => readRepositoryFile({ owner, repo }, path, request));
   const config = await localizeConfig(remoteConfig, {
     readJson: (path) => readRemoteJsonFromRepo(owner, repo, resolveProjectPath(path, folders)),

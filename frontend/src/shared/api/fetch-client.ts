@@ -1,5 +1,5 @@
 import { REMOTE_FETCH_TIMEOUT_MS } from "../config/remote-urls";
-import { parseJsonSafely } from "@/shared/lib/parse-json-safely";
+import { readConfigFile } from "@gitpagedocs/tools/config-format";
 import { buildGithubRawCandidates, parseGithubResource, toRawGithubUrl } from "@/shared/lib/remote/github-url";
 
 export async function fetchWithTimeout(
@@ -62,10 +62,10 @@ export async function fetchUrlText(url: string): Promise<string | null> {
 
 export async function fetchRepoJson<T>(owner: string, repo: string, relativePath: string): Promise<T | null> {
   const text = await fetchRepoText(owner, repo, relativePath);
-  return text ? parseJsonSafely<T>(text) : null;
+  return text ? readConfigFile(text, relativePath) as T | null : null;
 }
 
 export async function fetchUrlJson<T>(url: string): Promise<T | null> {
   const text = await fetchUrlText(url);
-  return text ? parseJsonSafely<T>(text) : null;
+  return text ? readConfigFile(text, url) as T | null : null;
 }

@@ -2,7 +2,7 @@ import path from "node:path";
 import { existsSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { readFile } from "node:fs/promises";
-import { resolveConfigExtends } from "@gitpagedocs/tools/config-format";
+import { parseConfigPart, resolveConfigExtends } from "@gitpagedocs/tools/config-format";
 import { CONFIG_BASE, CONFIG_EXTENSIONS } from "@/shared/config/constants";
 import type { ConfigLoader } from "./types";
 
@@ -30,7 +30,8 @@ async function loadLocalConfig<T>(resolvedPath: string): Promise<T> {
     }
     return value as T;
   }
-  throw new Error(`Unsupported config extension: ${ext}`);
+  // A configuration written as data: `.xml`, `.txt` or `.ini`.
+  return parseConfigPart(await readFile(resolvedPath, "utf-8"), path.basename(resolvedPath)) as T;
 }
 
 export async function loadRootConfig<T>(cwd: string = process.cwd()): Promise<T> {

@@ -3,7 +3,7 @@
  * logic currently in src/entities/docs/api/io/config-loader.ts. Must preserve
  * the legacy CONFIG_EXTENSIONS = [".json", ".js", ".ts"] contract.
  */
-export type ConfigExtension = ".json" | ".js" | ".ts";
+export type ConfigExtension = ".json" | ".js" | ".ts" | ".xml" | ".txt" | ".ini";
 
 export interface LoadedConfig<TConfig = Record<string, unknown>> {
   readonly config: TConfig;

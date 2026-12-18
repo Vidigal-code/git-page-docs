@@ -1,6 +1,9 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { isConfigFilePath, readConfigFile } from "@gitpagedocs/tools/config-format";
 import type { FileReader } from "./types";
+
+const JSON_FILE = /\.json$/i;
 
 function isBrowser(): boolean {
   return typeof window !== "undefined";
@@ -33,7 +36,11 @@ export async function readJsonFile<T>(filePath: string): Promise<T> {
   if (text === null) {
     throw new Error(`Failed to read local file: ${filePath}`);
   }
-  return JSON.parse(text.trimStart()) as T;
+  // A JSON file that is broken says where, as it always did; the other formats are read as data.
+  if (JSON_FILE.test(filePath) || !isConfigFilePath(filePath)) return JSON.parse(text.trimStart()) as T;
+  const value = readConfigFile(text, filePath);
+  if (value === null) throw new Error(`Failed to read local file: ${filePath}`);
+  return value as T;
 }
 
 export async function tryReadJsonFile<T>(filePath: string): Promise<T | null> {

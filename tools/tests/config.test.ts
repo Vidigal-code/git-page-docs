@@ -23,6 +23,24 @@ describe("GitPageDocsConfigLoader", () => {
     expect(config.site.name).toBe("X");
   });
 
+  it.each([
+    [".xml", '<config><site name="X" docsVersion="1.0"/></config>'],
+    [".txt", "site.name = X\nsite.docsVersion = 1.0"],
+    [".ini", "[site]\nname = X\ndocsVersion = 1.0"],
+  ])("loads a config%s as data, into the same keys", async (extension, text) => {
+    writeFileSync(path.join(dir, "gitpagedocs", `config${extension}`), text, "utf8");
+    const loaded = await loader.loadGitPageDocsConfig<{ site: { name: string; docsVersion: number } }>(dir);
+    expect(loaded.extension).toBe(extension);
+    expect(loaded.config).toEqual({ site: { name: "X", docsVersion: 1 } });
+  });
+
+  it("prefers the JSON file when several formats exist, and names what is wrong in a file read as data", async () => {
+    writeFileSync(path.join(dir, "gitpagedocs", "config.ini"), "[site\nname = X", "utf8");
+    await expect(loader.loadGitPageDocsConfig(dir)).rejects.toThrow(/line 1/);
+    writeFileSync(path.join(dir, "gitpagedocs", "config.json"), JSON.stringify({ site: { name: "Json" } }), "utf8");
+    expect((await loader.loadGitPageDocsConfig<{ site: { name: string } }>(dir)).config.site.name).toBe("Json");
+  });
+
   it("returns undefined when no config exists and throws on load", async () => {
     expect(await loader.resolveConfigPath(dir)).toBeUndefined();
     await expect(loader.loadGitPageDocsConfig(dir)).rejects.toBeInstanceOf(ConfigurationError);

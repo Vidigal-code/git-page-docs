@@ -65,7 +65,7 @@ describe("constants", () => {
     expect(THEME_URL_PARAM).toBe("theme");
     expect(SMALL_SCREEN_MEDIA_QUERY).toBe("(max-width: 768px)");
     expect(CONFIG_BASE).toBe("gitpagedocs/config");
-    expect(CONFIG_EXTENSIONS).toEqual([".json", ".js", ".ts"]);
+    expect(CONFIG_EXTENSIONS).toEqual([".json", ".js", ".ts", ".xml", ".txt", ".ini"]);
     expect(DEFAULT_CONFIG_PATH).toBe(`${CONFIG_BASE}.json`);
     expect(DEFAULT_HIERARCHY).toEqual({ home: 0, md: 1, sourceViewer: 2, html: 3, video: 4, audio: 5, pdf: 6, mmd: 7, code: 8, downloads: 9, links: 10 });
     expect(DEFAULT_ICON_FALLBACK_URL).toMatch(/^https:\/\//);

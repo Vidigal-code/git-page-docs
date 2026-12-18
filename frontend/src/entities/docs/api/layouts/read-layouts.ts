@@ -2,7 +2,7 @@ import { buildFallbackLayoutsAndThemes } from "@/entities/docs/lib/fallback-layo
 import { WEB_ADDRESS } from "@/entities/docs/lib/config/read-config-file";
 import { isRecord } from "@/entities/docs/lib/config/config-value-reader";
 import type { LayoutsConfig, LayoutsIssue, ThemeTemplate } from "@/entities/docs/model/types";
-import { parseJsonSafely } from "@/shared/lib/parse-json-safely";
+import { readConfigFile } from "@gitpagedocs/tools/config-format";
 import { joinConfigParts } from "../config/join-config-parts";
 import type { LayoutsPlan, LayoutsSource } from "./plan-layouts";
 
@@ -51,7 +51,7 @@ async function readFirst(locations: readonly string[], reader: LayoutsReader): P
 async function readTemplate(locations: readonly string[], reader: LayoutsReader): Promise<{ template: ThemeTemplate } | { issue: LayoutsIssue }> {
   const found = await readFirst(locations, reader);
   if (!found) return { issue: { kind: "missing", file: locations[0] } };
-  const template = parseJsonSafely<unknown>(found.text);
+  const template = readConfigFile(found.text, found.location);
   return isThemeTemplate(template) ? { template } : { issue: { kind: "invalid", file: found.location } };
 }
 
@@ -61,7 +61,7 @@ async function readSource(source: LayoutsSource, reader: LayoutsReader): Promise
   if (!index) return null;
   const readText = (location: string) => (WEB_ADDRESS.test(location) ? reader.readAddress(location) : reader.readPath(location));
   // An index can keep its layouts in other files; one that cannot be used leaves the index invalid.
-  const { config: layoutsConfig, configError } = await joinConfigParts(parseJsonSafely<unknown>(index.text), index.location, readText);
+  const { config: layoutsConfig, configError } = await joinConfigParts(readConfigFile(index.text, index.location), index.location, readText);
   if (configError || !isLayoutsConfig(layoutsConfig)) {
     return { layoutsConfig: { layouts: [] }, themes: {}, layoutsIssues: [{ kind: "invalid", file: index.location }] };
   }

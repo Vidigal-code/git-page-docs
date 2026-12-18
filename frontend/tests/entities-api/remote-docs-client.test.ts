@@ -301,6 +301,35 @@ describe("loadRemoteDocsData", () => {
     { routes: [{ id: 9, path: { en: "docs/v2/en/c.md" } }], menusHeaderMd: [{ id: 9 }], hierarchyMenu: { md: 1, html: 0, video: 2 } },
   ];
 
+  it("reads a documentation whose main file, version and language are written in other formats", async () => {
+    stubRepoFetch({
+      "o/r/gitpagedocs/config.ini": [
+        "[site]", "name = Ini docs", "defaultLanguage = en", "defaultTheme = alpha", "docsVersion = v1",
+        "[site.languages.en]", "enabled = true", "path = gitpagedocs/langs/en.txt",
+        "[versionControl]", 'versions = [{ "id": "v1", "path": "gitpagedocs/docs/v1/config.xml" }]',
+      ].join("\n"),
+      "o/r/gitpagedocs/langs/en.txt": "langmenu.menuOpen = Open from text",
+      "o/r/gitpagedocs/docs/v1/config.xml": '<config><routesMd><item id="2"><path en="docs/v1/en/b.md"/></item></routesMd><menusHeaderMd><item id="2"/></menusHeaderMd></config>',
+      "o/r/docs/v1/en/b.md": "# From XML",
+    });
+
+    const data = await loadRemoteDocsData("o", "r");
+
+    expect(data?.configError).toBeUndefined();
+    expect(data?.config.site.name).toBe("Ini docs");
+    expect(data?.config.site.langmenu?.en?.menuOpen).toBe("Open from text");
+    expect(data?.pages.map((page) => page.id)).toEqual([2]);
+    expect(data?.pages[0]?.md?.markdownByLanguage.en).toContain("From XML");
+  });
+
+  it("asks only for the JSON main file when a documentation has it", async () => {
+    const spy = stubRepoFetch({ "o/r/gitpagedocs/config.json": { site: remoteSite(), versionControl: { versions: [] } } });
+
+    await loadRemoteDocsData("o", "r");
+
+    expect(requestedUrls(spy).filter((url) => /gitpagedocs\/config\.(?!json)/.test(url))).toEqual([]);
+  });
+
   it("reports a root configuration in an outdated format", async () => {
     stubRepoFetch({
       "o/r/gitpagedocs/config.json": { site: remoteSite({ SiteHeaderName: "Old" }), VersionControl: { versions: [] } },

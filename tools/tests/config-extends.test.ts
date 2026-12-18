@@ -114,7 +114,7 @@ describe("parseConfigPart", () => {
   });
 
   it.each([
-    ["part.yaml", "a: 1", /part\.yaml.*\.json, \.xml, \.js, \.mjs, \.ts or \.txt/],
+    ["part.yaml", "a: 1", /part\.yaml.*\.json, \.xml, \.js, \.mjs, \.ts, \.txt or \.ini/],
     ["part.json", "[1, 2]", /part\.json must hold keys/],
     ["part.json", "{", /JSON/i],
     ["part.js", "module.exports = {}", /export default/],

@@ -23,8 +23,8 @@ export {
 export type { ContentTypeId, HierarchyKey, MenuListKey, RouteListKey } from "./content-keys";
 export { ConfigModuleError, parseConfigModule } from "./parse-config-module";
 export { parseConfigXml } from "./parse-config-xml";
-export { isConfigRecord, mergeConfigParts, parseConfigPart } from "./config-part";
-export type { ConfigRecord } from "./config-part";
+export { MAIN_CONFIG_EXTENSIONS, findMainConfigFile, isConfigFilePath, isConfigRecord, mergeConfigParts, parseConfigPart, readConfigFile } from "./config-part";
+export type { ConfigRecord, FoundConfigFile, MainConfigExtension } from "./config-part";
 export { DEFAULT_EXTENDS_LIMITS, EXTENDS_KEY, resolveConfigExtends, resolveConfigRelativePath } from "./config-extends";
 export type { ConfigPartReader, ExtendsLimits, ResolvedConfig } from "./config-extends";
 export type { XmlElement } from "./parse-config-xml";

@@ -1,4 +1,4 @@
-import { parseJsonSafely } from "@/shared/lib/parse-json-safely";
+import { readConfigFile } from "@gitpagedocs/tools/config-format";
 import { buildGithubRawCandidates, toRawGithubUrl } from "@/shared/lib/remote/github-url";
 import type { RemoteFetcher } from "./types";
 
@@ -21,7 +21,7 @@ export async function tryFetchText(url: string): Promise<string | null> {
 export async function readRemoteJson<T>(url: string): Promise<T | null> {
   const rawUrl = toRawGithubUrl(url);
   const text = await tryFetchText(rawUrl);
-  return text ? parseJsonSafely<T>(text) : null;
+  return text ? readConfigFile(text, rawUrl) as T | null : null;
 }
 
 export async function readRemoteText(owner: string, repo: string, relativePath: string): Promise<string | null> {
@@ -37,7 +37,7 @@ export async function readRemoteText(owner: string, repo: string, relativePath: 
 
 export async function readRemoteJsonFromRepo<T>(owner: string, repo: string, relativePath: string): Promise<T | null> {
   const text = await readRemoteText(owner, repo, relativePath);
-  return text ? parseJsonSafely<T>(text) : null;
+  return text ? readConfigFile(text, relativePath) as T | null : null;
 }
 
 export const defaultRemoteFetcher: RemoteFetcher = {

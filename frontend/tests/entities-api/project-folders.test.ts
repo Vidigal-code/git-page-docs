@@ -47,7 +47,7 @@ describe("findRepositoryDocs", () => {
 
   it("does not show the standard folder when the project file points to an empty one", async () => {
     stubRepoFetch({ "o/r/gitpagedocs/config.json": { site: SITE }, "o/r/gitpagedocsconfig.json": { gitpagedocs: "nowhere" } });
-    expect(await findRepositoryDocs("o", "r")).toEqual({ installed: false, issue: "gitpagedocsconfig.json: nowhere/config.json was not found or is not valid JSON" });
+    expect(await findRepositoryDocs("o", "r")).toEqual({ installed: false, issue: "gitpagedocsconfig.json: nowhere/config.json was not found or is not a valid configuration" });
   });
 
   it("says why a project file cannot be used", async () => {

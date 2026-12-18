@@ -19,7 +19,8 @@
  * shape every consumer reads.
  */
 import { resolveConfigExtends } from "../config-format/config-extends";
-import { ConfigModuleError, parseConfigModule } from "../config-format/parse-config-module";
+import { readConfigFile } from "../config-format/config-part";
+import { ConfigModuleError } from "../config-format/parse-config-module";
 
 export const LANGS_DIRNAME = "langs";
 export const DEFAULT_LANGS_DIR = `gitpagedocs/${LANGS_DIRNAME}`;
@@ -28,8 +29,8 @@ export const DEFAULT_LANGS_DIR = `gitpagedocs/${LANGS_DIRNAME}`;
 const LANGUAGE_CODE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,30}[A-Za-z0-9]$/;
 /** Names that would collide with object internals when used as a key. */
 const RESERVED_LANGUAGE_CODES: ReadonlySet<string> = new Set(["__proto__", "constructor", "prototype"]);
-/** Bundle files: JSON, or a script module whose default export is read as data. */
-const BUNDLE_SCRIPT_EXTENSIONS = [".js", ".mjs", ".ts"] as const;
+/** Bundle files: JSON, or another format read as data: a script module, XML, or lines of `key = value`. */
+const BUNDLE_TEXT_EXTENSIONS = [".js", ".mjs", ".ts", ".xml", ".txt", ".ini"] as const;
 const BUNDLE_JSON_EXTENSION = ".json";
 const URL_SCHEME_OR_DRIVE = /^[A-Za-z][A-Za-z0-9+.-]*:/;
 
@@ -43,7 +44,7 @@ export type LanguageToggles = Record<string, boolean>;
 export interface LanguageSettings {
   /** Defaults to true. */
   enabled?: boolean;
-  /** Repository-relative path of the bundle (`.json`, `.js`, `.mjs` or `.ts`); defaults to `<langs dir>/<language>.json`. */
+  /** Repository-relative path of the bundle (`.json`, `.js`, `.mjs`, `.ts`, `.xml`, `.txt` or `.ini`); defaults to `<langs dir>/<language>.json`. */
   path?: string;
 }
 
@@ -95,8 +96,8 @@ export function isLanguageCode(value: unknown): value is string {
   return typeof value === "string" && LANGUAGE_CODE_PATTERN.test(value) && !RESERVED_LANGUAGE_CODES.has(value);
 }
 
-function isScriptBundlePath(path: string): boolean {
-  return BUNDLE_SCRIPT_EXTENSIONS.some((extension) => path.endsWith(extension));
+function isTextBundlePath(path: string): boolean {
+  return BUNDLE_TEXT_EXTENSIONS.some((extension) => path.endsWith(extension));
 }
 
 /** A bundle path stays inside the repository: relative, forward slashes, no `..`, a supported extension. */
@@ -104,7 +105,7 @@ export function isLanguageBundlePath(value: unknown): value is string {
   if (typeof value !== "string" || value.length === 0) return false;
   if (value.startsWith("/") || value.includes("\\") || URL_SCHEME_OR_DRIVE.test(value)) return false;
   if (value.split("/").some((segment) => segment === ".." || segment === "")) return false;
-  return value.endsWith(BUNDLE_JSON_EXTENSION) || isScriptBundlePath(value);
+  return value.endsWith(BUNDLE_JSON_EXTENSION) || isTextBundlePath(value);
 }
 
 export function getLanguageBundlePath(language: string, langsDir: string = DEFAULT_LANGS_DIR): string {
@@ -223,15 +224,10 @@ export interface LoadLanguageBundlesOptions {
 }
 
 /** A script bundle is parsed as data, never executed; one that cannot be parsed is skipped like a missing file. */
-async function readScriptBundle(path: string, readText: TextReader | undefined): Promise<unknown> {
+async function readTextBundle(path: string, readText: TextReader | undefined): Promise<unknown> {
   const text = await readText?.(path);
   if (typeof text !== "string") return null;
-  try {
-    return parseConfigModule(text, path);
-  } catch (error) {
-    if (error instanceof ConfigModuleError) return null;
-    throw error;
-  }
+  return readConfigFile(text, path);
 }
 
 /** A bundle with the files it names in `extends` joined in; one whose files cannot be used is skipped like a malformed bundle. */
@@ -259,7 +255,7 @@ export async function loadLanguageBundles(
   const entries = await Promise.all(
     languages.filter(isLanguageCode).map(async (language) => {
       const path = options.paths?.[language] ?? getLanguageBundlePath(language, options.langsDir);
-      const stored = isScriptBundlePath(path) ? await readScriptBundle(path, options.readText) : await readJson(path);
+      const stored = isTextBundlePath(path) ? await readTextBundle(path, options.readText) : await readJson(path);
       return [language, parseLanguageBundle(await joinBundleParts(stored, path, options.readText))] as const;
     }),
   );

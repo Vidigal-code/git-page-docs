@@ -1,4 +1,4 @@
-import { STANDARD_PROJECT_FOLDERS, expandSiteIcons, resolveProjectPath, settlePathStyle } from "@gitpagedocs/tools/config-format";
+import { STANDARD_PROJECT_FOLDERS, expandSiteIcons, findMainConfigFile, resolveProjectPath, settlePathStyle } from "@gitpagedocs/tools/config-format";
 import type { ControlIconSettings } from "@/shared/lib/icons/resolve-control-icon";
 import type {
   AuthConfig,
@@ -20,7 +20,7 @@ import type {
 import { dedupeVersionEntriesById } from "../lib/dedupe-version-entries";
 import { planLayouts } from "./layouts/plan-layouts";
 import { readLayouts, type LoadedLayouts } from "./layouts/read-layouts";
-import { DEFAULT_CONFIG_PATH, DEFAULT_HIERARCHY } from "@/shared/config/constants";
+import { CONFIG_BASE, DEFAULT_CONFIG_PATH, DEFAULT_HIERARCHY } from "@/shared/config/constants";
 import {
   fetchRepoText,
   fetchRepoJson,
@@ -136,11 +136,13 @@ interface LocalizedRepoConfig {
 
 /** Reads a repo's config.json and folds its language bundles in, and settles how its paths are read (null when the repo has none). */
 async function fetchLocalizedRepoConfig(located: ProjectRepository): Promise<LocalizedRepoConfig | null> {
-  const stored = await fetchProjectJson<GitPageDocsConfig>(located, DEFAULT_CONFIG_PATH);
-  if (!stored) {
+  // The main file can be written in any accepted format; the JSON one is asked for first.
+  const found = await findMainConfigFile(CONFIG_BASE, (path) => fetchProjectText(located, path));
+  const stored = found?.config as GitPageDocsConfig | null | undefined;
+  if (!found || !stored) {
     return null;
   }
-  const { config: rawConfig, configError } = await joinConfigParts(stored, DEFAULT_CONFIG_PATH, (path) => fetchProjectText(located, path));
+  const { config: rawConfig, configError } = await joinConfigParts(stored, found.path, (path) => fetchProjectText(located, path));
   const folders = await settlePathStyle(located.folders, rawConfig, (path) => readRepositoryFile(located, path, requestFresh));
   const repository = { ...located, folders };
   const config = await localizeConfig(rawConfig, {
@@ -307,10 +309,11 @@ export async function findRepositoryDocs(owner: string, repo: string): Promise<R
     return { installed: false, issue: located.issue };
   }
   const configPath = resolveProjectPath(DEFAULT_CONFIG_PATH, located.folders);
-  if (await fetchRepoJson(owner, repo, configPath)) {
+  const found = await findMainConfigFile(resolveProjectPath(CONFIG_BASE, located.folders), (path) => fetchRepoText(owner, repo, path));
+  if (found?.config) {
     return { installed: true };
   }
-  return located.file ? { installed: false, issue: `${located.file}: ${configPath} was not found or is not valid JSON` } : { installed: false };
+  return located.file ? { installed: false, issue: `${located.file}: ${found?.path ?? configPath} was not found or is not a valid configuration` } : { installed: false };
 }
 
 type ContentSections = {

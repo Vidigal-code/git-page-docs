@@ -6,6 +6,7 @@ import {
   getEnabledLanguages,
   getLanguageBundlePath,
   getSiteLanguageToggles,
+  isLanguageBundlePath,
   isLanguageCode,
   isLanguageEnabled,
   loadConfigLanguageBundles,
@@ -44,6 +45,11 @@ describe("language codes and paths", () => {
     expect(isLanguageCode("en/../x")).toBe(false);
     expect(isLanguageCode("")).toBe(false);
     expect(isLanguageCode(7)).toBe(false);
+  });
+
+  it("accepts a bundle path in every configuration format, and no other", () => {
+    for (const extension of ["json", "js", "mjs", "ts", "xml", "txt", "ini"]) expect(isLanguageBundlePath(`gitpagedocs/langs/en.${extension}`), extension).toBe(true);
+    for (const path of ["gitpagedocs/langs/en.yaml", "../en.ini", "/abs/en.ini", "https://x/en.ini"]) expect(isLanguageBundlePath(path), path).toBe(false);
   });
 
   it("builds bundle paths under the langs dir", () => {

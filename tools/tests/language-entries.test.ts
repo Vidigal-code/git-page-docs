@@ -57,7 +57,7 @@ describe("site.languages entries", () => {
     ]) {
       expect(isLanguageBundlePath(path)).toBe(false);
     }
-    expect(parseLanguageBundlePaths({ en: { path: "../en.json" }, pt: { path: "pt.xml" } })).toEqual({});
+    expect(parseLanguageBundlePaths({ en: { path: "../en.json" }, pt: { path: "pt.yaml" } })).toEqual({});
   });
 
   it("builds the generated entries with the path of every bundle", () => {

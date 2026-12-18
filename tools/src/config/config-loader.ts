@@ -6,13 +6,14 @@ import type { ConfigExtension, ConfigLoader, LoadedConfig } from "../ports/confi
 import { CONFIG_BASE, CONFIG_EXTENSIONS } from "../constants/config";
 import { ConfigurationError } from "../errors/app-error";
 import { resolveConfigExtends } from "../config-format/config-extends";
+import { parseConfigPart } from "../config-format/config-part";
 import { ConfigModuleError } from "../config-format/parse-config-module";
 
 /**
- * Node config loader for gitpagedocs/config.{json,js,ts}. Behaviour mirrors the
- * frontend loader (src/entities/docs/api/io/config-loader.ts) so the contract
- * is identical: JSON is parsed, JS/TS are dynamically imported (default export
- * or module namespace). The files the configuration names in `extends` are
+ * Node config loader for gitpagedocs/config.{json,js,ts,xml,txt,ini}. Behaviour
+ * mirrors the frontend loader (src/entities/docs/api/io/config-loader.ts) so
+ * the contract is identical: JSON is parsed, JS/TS are dynamically imported
+ * (default export or module namespace), and XML, TXT and INI are read as data. The files the configuration names in `extends` are
  * joined in; they are read as data, never executed.
  */
 export class GitPageDocsConfigLoader implements ConfigLoader {
@@ -67,7 +68,18 @@ export class GitPageDocsConfigLoader implements ConfigLoader {
       }
       return value;
     }
-    throw new ConfigurationError(`Unsupported config extension: ${ext}`);
+    return this.parseData<TConfig>(resolvedPath);
+  }
+
+  /** A configuration written as data: `.xml`, `.txt` or `.ini`. */
+  private async parseData<TConfig>(resolvedPath: string): Promise<TConfig> {
+    const text = await readFile(resolvedPath, "utf8");
+    try {
+      return parseConfigPart(text, path.basename(resolvedPath)) as TConfig;
+    } catch (error) {
+      if (!(error instanceof ConfigModuleError)) throw error;
+      throw new ConfigurationError(error.message, { cause: error });
+    }
   }
 }
 
