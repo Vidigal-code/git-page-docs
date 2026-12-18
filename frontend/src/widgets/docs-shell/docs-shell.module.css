@@ -568,8 +568,8 @@
   align-content: safe center;
   min-height: 100vh;
   min-height: 100dvh;
-  /* The sides keep a small share of the width: the least on a phone, a little more on a wide screen. */
-  padding: 16px clamp(16px, 3vw, 48px);
+  /* The sides keep a share of the width between a least and a most, which the view sets from the configuration. */
+  padding: 16px clamp(var(--standalone-side-min), var(--standalone-side-fluid), var(--standalone-side-max));
   box-sizing: border-box;
   background: var(--background);
   color: var(--text);

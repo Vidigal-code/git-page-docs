@@ -90,6 +90,22 @@ export interface HomeMotion {
   pressScale: number;
 }
 
+/**
+ * Space kept at the left and at the right of a content opened on its own (`only=`):
+ * a share of the width of the screen, never under `min` nor over `max`.
+ */
+export interface HomeSideMargin {
+  /** Least space, in pixels: the one of a narrow screen. */
+  min: number;
+  /** Most space, in pixels: the one of a wide screen. */
+  max: number;
+  /** Share of the width of the screen taken between the two, in percent. */
+  fluid: number;
+}
+
+/** The side margin of a content that says nothing about it. */
+export const DEFAULT_HOME_SIDE_MARGIN: Readonly<HomeSideMargin> = Object.freeze({ min: 20, max: 64, fluid: 4 });
+
 /** The motion of a cover that says nothing about it. */
 export const DEFAULT_HOME_MOTION: HomeMotion = {
   enabled: true,
@@ -229,6 +245,8 @@ export interface HomeDocument {
   mediaPosition: HomeMediaPosition;
   /** Whether the cover is at least as tall as the screen. */
   fullHeight: boolean;
+  /** Space at the sides of the cover when it is opened on its own; the default one when absent. */
+  sideMargin?: HomeSideMargin;
   /** How the cover animates its entrance. */
   motion: HomeMotion;
   /** CSS declarations applied to the cover, in both modes. */

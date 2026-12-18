@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { resolveHomeEmbedUrl } from "@/entities/docs/lib/home/home-embed-url";
 import { loadHomeDocument } from "@/entities/docs/lib/home/load-home-document";
 import { DEFAULT_HOME_MOTION, MAX_HOME_ACTIONS, MAX_HOME_FEATURES, parseHomeConfig } from "@/entities/docs/lib/home/parse-home-config";
+import { DEFAULT_HOME_SIDE_MARGIN } from "@/entities/docs/model/types/home";
 
 const FOLDER = "docs/en/home";
 const resolveUrl = (path: string) => (/^https?:/.test(path) ? path : `https://files.example.com/${path}`);
@@ -236,5 +237,38 @@ describe("cover document", () => {
     expect(document.actions).toEqual([]);
     expect(document.issues).toHaveLength(1);
     expect(document.issues[0]).toMatch(/^home\.json: /);
+  });
+});
+
+describe("side margin of a cover opened on its own", () => {
+  it("is left to the default of the view when the configuration says nothing", () => {
+    const config = parseHomeConfig({ title: "My project" });
+    expect(config.sideMargin).toBeUndefined();
+    expect(config.issues).toEqual([]);
+  });
+
+  it("takes the values the configuration names and keeps the default of the others", () => {
+    expect(parseHomeConfig({ sideMargin: { max: 120 } }).sideMargin).toEqual({ ...DEFAULT_HOME_SIDE_MARGIN, max: 120 });
+    expect(parseHomeConfig({ sideMargin: { min: 0, max: 0, fluid: 0 } }).sideMargin).toEqual({ min: 0, max: 0, fluid: 0 });
+  });
+
+  it("reports a value out of its range, an order that cannot be and a value that is not an object", () => {
+    const wrong = parseHomeConfig({ sideMargin: { min: -1, max: 9000, fluid: "4" } });
+    expect(wrong.sideMargin).toEqual(DEFAULT_HOME_SIDE_MARGIN);
+    expect(wrong.issues).toEqual([
+      '"sideMargin.min" must be a number from 0 to 200',
+      '"sideMargin.max" must be a number from 0 to 400',
+      '"sideMargin.fluid" must be a number from 0 to 25',
+    ]);
+    const inverted = parseHomeConfig({ sideMargin: { min: 80, max: 40 } });
+    expect(inverted.sideMargin).toBeUndefined();
+    expect(inverted.issues).toEqual(['"sideMargin.min" must not be over "sideMargin.max"']);
+    expect(parseHomeConfig({ sideMargin: 24 }).issues).toEqual(['"sideMargin" must be an object']);
+  });
+
+  it("is read from an .xml cover as from a .json one", async () => {
+    const document = await load("home.xml", '<home title="My project"><sideMargin min="8" max="96" fluid="6"/></home>');
+    expect(document.sideMargin).toEqual({ min: 8, max: 96, fluid: 6 });
+    expect(document.issues).toEqual([]);
   });
 });

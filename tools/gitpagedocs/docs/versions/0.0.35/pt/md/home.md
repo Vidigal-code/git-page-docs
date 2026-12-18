@@ -69,6 +69,7 @@ O `path` de uma rota aponta para uma configuração: `.json`, `.xml`, `.config.j
 | `align` | `start` ou `center`: como a introdução é alinhada. `auto` (o padrão) centraliza uma capa sem mídia e alinha ao início uma capa com mídia |
 | `mediaPosition` | `start` coloca o vídeo ou a imagem antes da introdução; `end` (o padrão), depois |
 | `fullHeight` | `false` deixa a capa da altura do que ela mostra, em vez da altura da tela (padrão `true`) |
+| `sideMargin` | Espaço à esquerda e à direita da capa aberta sozinha (`?only=home`): `{ "min": 20, "max": 64, "fluid": 4 }`. `min` (0 a 200) e `max` (0 a 400) são pixels, o menor em tela estreita e o maior em tela larga; `fluid` (0 a 25) é a parte da largura da tela, em porcentagem, usada entre os dois. O que não é informado mantém o padrão, os valores mostrados aqui; em `.xml`, `<sideMargin min="20" max="64" fluid="4"/>` |
 | `sections` | As partes da capa abaixo dos destaques, na ordem em que aparecem (até 12) |
 | `navigation` | Um link para trás e um para a frente, com a aparência dos botões anterior e próximo da documentação |
 

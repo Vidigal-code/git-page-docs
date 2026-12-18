@@ -69,6 +69,7 @@ El `path` de una ruta apunta a una configuración: `.json`, `.xml`, `.config.js`
 | `align` | `start` o `center`: cómo se alinea la introducción. `auto` (el valor por defecto) centra una portada sin medios y alinea al inicio una con medios |
 | `mediaPosition` | `start` pone el video o la imagen antes de la introducción; `end` (el valor por defecto), después |
 | `fullHeight` | `false` deja la portada tan alta como lo que muestra, en vez de tan alta como la pantalla (por defecto `true`) |
+| `sideMargin` | Espacio a la izquierda y a la derecha de la portada abierta sola (`?only=home`): `{ "min": 20, "max": 64, "fluid": 4 }`. `min` (0 a 200) y `max` (0 a 400) son píxeles, el menor en pantalla estrecha y el mayor en pantalla ancha; `fluid` (0 a 25) es la parte del ancho de la pantalla, en porcentaje, usada entre los dos. Lo que no se indica conserva su valor por defecto, los que se muestran aquí; en `.xml`, `<sideMargin min="20" max="64" fluid="4"/>` |
 | `sections` | Las partes de la portada debajo de los destacados, en el orden en que se muestran (hasta 12) |
 | `navigation` | Un enlace hacia atrás y uno hacia adelante, con el aspecto de los botones anterior y siguiente de la documentación |
 

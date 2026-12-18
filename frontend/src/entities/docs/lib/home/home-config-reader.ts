@@ -13,6 +13,7 @@ import {
   type HomeMediaProvider,
   type HomeMotion,
   type HomeNavigation,
+  type HomeSideMargin,
 } from "../../model/types/home";
 import { ConfigValueReader, isRecord, type ConfigRecord } from "../config/config-value-reader";
 import { isHomeMediaProvider } from "./home-media-provider";
@@ -87,6 +88,13 @@ const MOTION_RANGES = {
   amount: { min: 0, max: 1 },
   hoverLift: { min: 0, max: 20 },
   pressScale: { min: 0.5, max: 1 },
+} as const;
+
+/** The values a side margin may take: pixels for its least and its most, a percentage of the width between them. */
+const SIDE_MARGIN_RANGES = {
+  min: { min: 0, max: 200 },
+  max: { min: 0, max: 400 },
+  fluid: { min: 0, max: 25 },
 } as const;
 
 /** Reads what a cover is made of: where an entry goes, a call to action, a highlight, a video and an image. */
@@ -234,6 +242,21 @@ export class HomeConfigReader extends ConfigValueReader {
   /** The audio under `audio`; `name` is how a problem names it. */
   audio(record: ConfigRecord, name = "audio"): ParsedHomeAudio | undefined {
     return this.media(record, "audio", [], name);
+  }
+
+  /**
+   * The side margin under `sideMargin`: what it leaves out, or gets wrong, comes
+   * from `base`. Nothing when it is absent or cannot be used.
+   */
+  sideMargin(record: ConfigRecord, base: HomeSideMargin, name = "sideMargin"): HomeSideMargin | undefined {
+    if (record.sideMargin === undefined) return undefined;
+    const value = this.object(record.sideMargin, name);
+    if (!value) return undefined;
+    const number = (key: keyof HomeSideMargin) => this.number(value, key, SIDE_MARGIN_RANGES[key], base[key], `${name}.${key}`);
+    const margin: HomeSideMargin = { min: number("min"), max: number("max"), fluid: number("fluid") };
+    if (margin.min <= margin.max) return margin;
+    this.issues.push(`"${name}.min" must not be over "${name}.max"`);
+    return undefined;
   }
 
   /**

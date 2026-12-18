@@ -1,6 +1,7 @@
 "use client";
 
-import { resolvePageHierarchy, type LoadedDocsData, type LoadedPage } from "@/entities/docs";
+import type { CSSProperties } from "react";
+import { DEFAULT_HOME_SIDE_MARGIN, resolvePageHierarchy, type HomeSideMargin, type LoadedDocsData, type LoadedPage } from "@/entities/docs";
 import type { BrowseNavigationProps, BrowseState, ContentLabels } from "../model/content-browse-props";
 import type { StandaloneType } from "../model/standalone-view";
 import { PageContentArea } from "./page-content-area";
@@ -28,6 +29,17 @@ function hasContent(page: LoadedPage | undefined, data: LoadedDocsData, type: St
   return resolvePageHierarchy(page, data.config, type).length > 0;
 }
 
+/** The side margin of the view: the one its cover configures, or the default one for any other content. */
+function sideMarginOf(type: StandaloneType, page: LoadedPage | undefined, language: string): HomeSideMargin {
+  const documents = type === "home" ? page?.home?.documentByLanguage : undefined;
+  return (documents?.[language] ?? documents?.en)?.sideMargin ?? DEFAULT_HOME_SIDE_MARGIN;
+}
+
+/** The side margin as the values the style sheet builds its padding from. */
+function sideMarginStyle({ min, max, fluid }: HomeSideMargin): CSSProperties {
+  return { "--standalone-side-min": `${min}px`, "--standalone-side-fluid": `${fluid}vw`, "--standalone-side-max": `${max}px` } as CSSProperties;
+}
+
 /**
  * One content of a page, filling the viewport, without the header, the menu
  * or the footer of the documentation. Access rules still apply: the content
@@ -35,7 +47,7 @@ function hasContent(page: LoadedPage | undefined, data: LoadedDocsData, type: St
  */
 export function DocsShellStandaloneView({ type, currentPage, data, unavailableLabel, ...content }: Readonly<DocsShellStandaloneViewProps>) {
   return (
-    <main className={styles.standaloneView} data-testid="standalone-view" data-content-type={type}>
+    <main className={styles.standaloneView} style={sideMarginStyle(sideMarginOf(type, currentPage, content.language))} data-testid="standalone-view" data-content-type={type}>
       {hasContent(currentPage, data, type)
         ? <PageContentArea {...content} currentPage={currentPage} data={data} contentTypeFilter={type} isUrlFullscreen />
         : <output className={styles.standaloneNotice} data-testid="standalone-unavailable">{unavailableLabel}</output>}

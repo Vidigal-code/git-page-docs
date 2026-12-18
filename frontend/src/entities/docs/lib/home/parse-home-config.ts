@@ -1,4 +1,4 @@
-import { DEFAULT_HOME_MOTION, HOME_ALIGNMENTS, HOME_MEDIA_POSITIONS, type HomeAlignment, type HomeFeature, type HomeMediaPosition, type HomeMotion } from "../../model/types/home";
+import { DEFAULT_HOME_MOTION, DEFAULT_HOME_SIDE_MARGIN, HOME_ALIGNMENTS, HOME_MEDIA_POSITIONS, type HomeAlignment, type HomeFeature, type HomeMediaPosition, type HomeMotion, type HomeSideMargin } from "../../model/types/home";
 import { isRecord } from "../config/config-value-reader";
 import type { ParsedHomeAction, ParsedHomeAudio, ParsedHomeImage, ParsedHomeNavigation, ParsedHomeVideo } from "./home-config-reader";
 import { HomeSectionReader, type ParsedHomeSection } from "./home-section-reader";
@@ -35,6 +35,7 @@ export interface ParsedHomeConfig extends HomeLayout {
   features: HomeFeature[];
   sections: ParsedHomeSection[];
   navigation?: ParsedHomeNavigation;
+  sideMargin?: HomeSideMargin;
   issues: string[];
 }
 
@@ -73,6 +74,8 @@ export function readHomeConfig(raw: unknown): ReadHomeConfig {
   const navigation = reader.navigation(raw);
   if (image) config.image = image;
   if (navigation) config.navigation = navigation;
+  const sideMargin = reader.sideMargin(raw, DEFAULT_HOME_SIDE_MARGIN);
+  if (sideMargin) config.sideMargin = sideMargin;
   return { config, nameOf };
 }
 

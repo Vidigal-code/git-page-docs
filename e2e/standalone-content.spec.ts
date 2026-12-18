@@ -17,7 +17,7 @@ const CENTER_TOLERANCE = 2;
 /** Space the view keeps around its content. */
 const VIEW_PADDING = 16;
 /** Space kept at the left and at the right: a share of the width, never under the least nor over the most. */
-const SIDE_SPACE = { least: 16, share: 0.03, most: 48 };
+const SIDE_SPACE = { least: 20, share: 0.04, most: 64 };
 
 /** Where the content of the view stands in the viewport: its edges, and the size of the viewport. */
 function contentPlacement(view: Element) {

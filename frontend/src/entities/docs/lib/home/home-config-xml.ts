@@ -8,6 +8,7 @@ const AUDIO_TEXT_KEYS = ["file", "url", "provider", "title"] as const;
 const MOTION_TEXT_KEYS = ["effect", "ease"] as const;
 const MOTION_NUMBER_KEYS = ["duration", "delay", "stagger", "distance", "amount", "hoverLift", "pressScale"] as const;
 const MOTION_FLAG_KEYS = ["enabled", "once"] as const;
+const SIDE_MARGIN_NUMBER_KEYS = ["min", "max", "fluid"] as const;
 const IMAGE_TEXT_KEYS = ["file", "url", "alt", "caption"] as const;
 const FEATURE_TEXT_KEYS = ["title", "description", "icon"] as const;
 const SECTION_TEXT_KEYS = ["type", "title", "text", "css", "darkCss", "lightCss"] as const;
@@ -54,6 +55,12 @@ function motionOf(element: XmlElement): unknown {
   });
 }
 
+/** The side margin a `<sideMargin>` element gives in its attributes, when it is there. */
+function sideMarginOf(root: XmlElement): XmlRecord | undefined {
+  const margin = child(root, "sideMargin");
+  return margin && withDefined(Object.fromEntries(SIDE_MARGIN_NUMBER_KEYS.map((key) => [key, numberOf(margin.attributes[key])])));
+}
+
 /** An action written as the child of `element` named `name`, when it is there. */
 function actionOfChild(element: XmlElement, name: string): XmlRecord | undefined {
   const action = child(element, name);
@@ -89,6 +96,7 @@ export function homeConfigFromXml(root: XmlElement): XmlRecord {
     ...textsOf(root, ROOT_TEXT_KEYS),
     motion: motionOf(root),
     fullHeight: booleanOf(valueOf(root, "fullHeight")),
+    sideMargin: sideMarginOf(root),
     actions: childrenOf(root, "action").map(actionOf),
     video: textsOfChild(child(root, "video"), VIDEO_TEXT_KEYS),
     audio: textsOfChild(child(root, "audio"), AUDIO_TEXT_KEYS),
