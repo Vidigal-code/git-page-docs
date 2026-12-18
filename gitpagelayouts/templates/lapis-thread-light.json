@@ -1,0 +1,194 @@
+{
+  "id": "lapis-thread-light",
+  "name": "Lapis Thread Light",
+  "author": "Kauan Vidigal",
+  "version": "1.0.0",
+  "mode": "light",
+  "supportsLightAndDarkModes": true,
+  "colors": {
+    "background": "#F5F6FB",
+    "primary": "#2940AE",
+    "secondary": "#2967AE",
+    "text": "#1A1C2E",
+    "textSecondary": "#4A4D5E",
+    "cardBackground": "#FFFFFF",
+    "cardBorder": "#D4D7E8",
+    "error": "#B91C1C",
+    "success": "#147C3B"
+  },
+  "typography": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif",
+    "fontSize": {
+      "small": "0.875rem",
+      "base": "1rem",
+      "medium": "1.125rem",
+      "large": "1.25rem",
+      "xlarge": "2rem"
+    }
+  },
+  "components": {
+    "header": {
+      "height": "80px",
+      "backgroundColor": "#FFFFFF",
+      "borderBottom": "1px solid #E2E8F0"
+    },
+    "footer": {
+      "height": "60px",
+      "backgroundColor": "#FFFFFF",
+      "borderTop": "1px solid #E2E8F0"
+    },
+    "card": {
+      "borderRadius": "16px",
+      "padding": "24px",
+      "boxShadow": "0 18px 50px rgba(15, 23, 42, 0.08)"
+    },
+    "button": {
+      "borderRadius": "12px",
+      "padding": "10px 18px",
+      "border": "1px solid #D4D7E8",
+      "hoverGlow": "0 0 0 3px rgba(41, 64, 174, 0.18)"
+    },
+    "select": {
+      "borderRadius": "12px",
+      "padding": "10px 40px 10px 16px",
+      "border": "1px solid #D4D7E8",
+      "backgroundColor": "#FFFFFF",
+      "textAlign": "center",
+      "iconColor": "#2967AE",
+      "hoverBorderColor": "rgba(41, 64, 174, 0.7)",
+      "focusBorderColor": "rgba(41, 64, 174, 0.85)",
+      "focusGlow": "0 0 0 4px rgba(41, 64, 174, 0.18)"
+    },
+    "checkbox": {
+      "width": "20px",
+      "height": "20px",
+      "accentColor": "#2940AE",
+      "borderColor": "#CBD5E1",
+      "hoverBorderColor": "rgba(8, 145, 178, 0.7)",
+      "checkMarkColor": "#F5F6FB",
+      "borderRadius": "6px"
+    }
+  },
+  "animations": {
+    "enableTypingEffect": false,
+    "enableGlow": false,
+    "transitionDuration": "0.22s"
+  },
+  "backgroundEffects": {
+    "enabled": true,
+    "surface": "radial-gradient(ellipse at 30% 18%, #FFFFFF 0%, #F5F6FB 82%)",
+    "opacity": 1,
+    "animation": {
+      "enabled": true,
+      "speed": 0.57
+    },
+    "parallax": {
+      "enabled": true,
+      "pointer": 14,
+      "scroll": 0.041
+    },
+    "performance": {
+      "mode": "auto"
+    },
+    "accessibility": {
+      "reducedMotion": "static",
+      "showPauseButton": true
+    },
+    "layers": [
+      {
+        "id": "lapis-thread-grid-1",
+        "kind": "grid",
+        "count": 1,
+        "colors": [
+          "#2940AE",
+          "#2967AE"
+        ],
+        "opacity": 0.051,
+        "size": {
+          "min": 53,
+          "max": 65
+        },
+        "duration": {
+          "min": 76,
+          "max": 105
+        },
+        "travel": {
+          "x": 4,
+          "y": 6
+        },
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "blur": 0,
+        "glow": 0,
+        "rotation": 6,
+        "depth": 0.51,
+        "seed": 206900
+      },
+      {
+        "id": "lapis-thread-streaks-2",
+        "kind": "streaks",
+        "count": 7,
+        "colors": [
+          "#2940AE",
+          "#2967AE"
+        ],
+        "opacity": 0.154,
+        "size": {
+          "min": 2,
+          "max": 4
+        },
+        "duration": {
+          "min": 52,
+          "max": 87
+        },
+        "travel": {
+          "x": -10,
+          "y": 18
+        },
+        "position": {
+          "x": 30,
+          "y": 0
+        },
+        "blur": 0,
+        "glow": 0,
+        "rotation": -19,
+        "depth": 0.74,
+        "seed": 206919,
+        "length": 132
+      },
+      {
+        "id": "lapis-thread-stars-3",
+        "kind": "stars",
+        "count": 26,
+        "colors": [
+          "#2940AE",
+          "#2967AE"
+        ],
+        "opacity": 0.269,
+        "size": {
+          "min": 1,
+          "max": 4
+        },
+        "duration": {
+          "min": 53,
+          "max": 85
+        },
+        "travel": {
+          "x": 5,
+          "y": -13
+        },
+        "position": {
+          "x": 7,
+          "y": 1
+        },
+        "blur": 0,
+        "glow": 4,
+        "rotation": 0,
+        "depth": 0.95,
+        "seed": 206938
+      }
+    ]
+  }
+}

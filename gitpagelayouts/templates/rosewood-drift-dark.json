@@ -1,0 +1,193 @@
+{
+  "id": "rosewood-drift-dark",
+  "name": "Rosewood Drift Dark",
+  "author": "Kauan Vidigal",
+  "version": "1.0.0",
+  "mode": "dark",
+  "supportsLightAndDarkModes": true,
+  "colors": {
+    "background": "#1D0F11",
+    "primary": "#FDA4AF",
+    "secondary": "#FCD34D",
+    "text": "#F9F1F2",
+    "textSecondary": "#D0BEC1",
+    "cardBackground": "#2F1E21",
+    "cardBorder": "#594649",
+    "error": "#FDA4AF",
+    "success": "#86EFAC"
+  },
+  "typography": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif",
+    "fontSize": {
+      "small": "0.875rem",
+      "base": "1rem",
+      "medium": "1.125rem",
+      "large": "1.25rem",
+      "xlarge": "2rem"
+    }
+  },
+  "components": {
+    "header": {
+      "height": "80px",
+      "backgroundColor": "#0B1220",
+      "borderBottom": "1px solid #334155"
+    },
+    "footer": {
+      "height": "60px",
+      "backgroundColor": "#0B1220",
+      "borderTop": "1px solid #334155"
+    },
+    "card": {
+      "borderRadius": "16px",
+      "padding": "24px",
+      "boxShadow": "0 18px 60px rgba(0, 0, 0, 0.45)"
+    },
+    "button": {
+      "borderRadius": "12px",
+      "padding": "10px 18px",
+      "border": "1px solid #594649",
+      "hoverGlow": "0 0 0 3px rgba(253, 164, 175, 0.18)"
+    },
+    "select": {
+      "borderRadius": "12px",
+      "padding": "10px 40px 10px 16px",
+      "border": "1px solid #594649",
+      "backgroundColor": "#2F1E21",
+      "textAlign": "center",
+      "iconColor": "#FCD34D",
+      "hoverBorderColor": "rgba(253, 164, 175, 0.7)",
+      "focusBorderColor": "rgba(253, 164, 175, 0.85)",
+      "focusGlow": "0 0 0 4px rgba(253, 164, 175, 0.18)"
+    },
+    "checkbox": {
+      "width": "20px",
+      "height": "20px",
+      "accentColor": "#FDA4AF",
+      "borderColor": "#475569",
+      "hoverBorderColor": "rgba(34, 211, 238, 0.75)",
+      "checkMarkColor": "#1D0F11",
+      "borderRadius": "6px"
+    }
+  },
+  "animations": {
+    "enableTypingEffect": false,
+    "enableGlow": true,
+    "transitionDuration": "0.22s"
+  },
+  "backgroundEffects": {
+    "enabled": true,
+    "surface": "radial-gradient(ellipse at 68% 10%, #2F1E21 0%, #1D0F11 82%)",
+    "opacity": 1,
+    "animation": {
+      "enabled": true,
+      "speed": 0.58
+    },
+    "parallax": {
+      "enabled": true,
+      "pointer": 20,
+      "scroll": 0.035
+    },
+    "performance": {
+      "mode": "auto"
+    },
+    "accessibility": {
+      "reducedMotion": "static",
+      "showPauseButton": true
+    },
+    "layers": [
+      {
+        "id": "rosewood-drift-waves-1",
+        "kind": "waves",
+        "count": 3,
+        "colors": [
+          "#FDA4AF",
+          "#FCD34D"
+        ],
+        "opacity": 0.18,
+        "size": {
+          "min": 308,
+          "max": 637
+        },
+        "duration": {
+          "min": 57,
+          "max": 82
+        },
+        "travel": {
+          "x": 16,
+          "y": 9
+        },
+        "position": {
+          "x": 21,
+          "y": 18
+        },
+        "blur": 0,
+        "glow": 1,
+        "rotation": 7,
+        "depth": 0.58,
+        "seed": 204000
+      },
+      {
+        "id": "rosewood-drift-orbs-2",
+        "kind": "orbs",
+        "count": 2,
+        "colors": [
+          "#FDA4AF",
+          "#FCD34D"
+        ],
+        "opacity": 0.16,
+        "size": {
+          "min": 240,
+          "max": 479
+        },
+        "duration": {
+          "min": 42,
+          "max": 76
+        },
+        "travel": {
+          "x": 14,
+          "y": -5
+        },
+        "position": {
+          "x": -1,
+          "y": 19
+        },
+        "blur": 51,
+        "glow": 0,
+        "rotation": 0,
+        "depth": 0.62,
+        "seed": 204019
+      },
+      {
+        "id": "rosewood-drift-stars-3",
+        "kind": "stars",
+        "count": 21,
+        "colors": [
+          "#FDA4AF",
+          "#FCD34D"
+        ],
+        "opacity": 0.47,
+        "size": {
+          "min": 1,
+          "max": 4
+        },
+        "duration": {
+          "min": 56,
+          "max": 96
+        },
+        "travel": {
+          "x": 23,
+          "y": -6
+        },
+        "position": {
+          "x": -1,
+          "y": -3
+        },
+        "blur": 0,
+        "glow": 4,
+        "rotation": 0,
+        "depth": 0.41,
+        "seed": 204038
+      }
+    ]
+  }
+}

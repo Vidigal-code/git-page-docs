@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-const CATALOG_SIZE = 174;
+const CATALOG_SIZE = 254;
 const MOBILE_WIDTH = 320;
 const SELECTOR_DIALOG_MAX_WIDTH = 768;
 const MAX_OVERFLOW_PX = 2;

@@ -5,6 +5,7 @@ All notable changes to Git Page Docs are documented here. Versions follow semver
 
 ## Unreleased
 
+- Themes: 80 new themes, the Horizon collection: 40 parallax families, each with a dark and a light variant of the same animated composition. The catalog now has 254 themes, 190 of them animated. Their text keeps a contrast of at least 7:1 over the page and the cards, and accents at least 4.5:1.
 - Configuration: any configuration file can name other files in `extends`, so a large file can be kept as several small ones: the site configuration, the configuration of a version, a language file and the index of the layouts. The files can be `.json`, `.xml`, `.js`, `.mjs`, `.ts` or `.txt`, are read as data, and must be inside the folder of the file that names them. A file that cannot be used is named on an error page, and stops the build of your own site. A file without `extends` is read as before.
 - Official site: the search screen has an "Introduction" entry that opens `/introduction-guide`. The three entries have one size: side by side on a wide screen, one under the other on a narrow one.
 - Official site: a repository can keep its documentation in folders with any name. `gitpagedocsconfig.json`, `.xml`, `.js` or `.ts` at its root points to them (`{ "gitpagedocs": "docs", "gitpagelayouts": "layouts" }`); script files are read as data. Without the file, `gitpagedocs/` and `gitpagelayouts/` are read as before.

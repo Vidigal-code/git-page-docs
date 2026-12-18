@@ -1,0 +1,194 @@
+{
+  "id": "rust-mesa-dark",
+  "name": "Rust Mesa Dark",
+  "author": "Kauan Vidigal",
+  "version": "1.0.0",
+  "mode": "dark",
+  "supportsLightAndDarkModes": true,
+  "colors": {
+    "background": "#1D140F",
+    "primary": "#FDBA74",
+    "secondary": "#5EEAD4",
+    "text": "#F9F4F1",
+    "textSecondary": "#D0C5BE",
+    "cardBackground": "#2F241E",
+    "cardBorder": "#594D46",
+    "error": "#FDA4AF",
+    "success": "#86EFAC"
+  },
+  "typography": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif",
+    "fontSize": {
+      "small": "0.875rem",
+      "base": "1rem",
+      "medium": "1.125rem",
+      "large": "1.25rem",
+      "xlarge": "2rem"
+    }
+  },
+  "components": {
+    "header": {
+      "height": "80px",
+      "backgroundColor": "#0B1220",
+      "borderBottom": "1px solid #334155"
+    },
+    "footer": {
+      "height": "60px",
+      "backgroundColor": "#0B1220",
+      "borderTop": "1px solid #334155"
+    },
+    "card": {
+      "borderRadius": "16px",
+      "padding": "24px",
+      "boxShadow": "0 18px 60px rgba(0, 0, 0, 0.45)"
+    },
+    "button": {
+      "borderRadius": "12px",
+      "padding": "10px 18px",
+      "border": "1px solid #594D46",
+      "hoverGlow": "0 0 0 3px rgba(253, 186, 116, 0.18)"
+    },
+    "select": {
+      "borderRadius": "12px",
+      "padding": "10px 40px 10px 16px",
+      "border": "1px solid #594D46",
+      "backgroundColor": "#2F241E",
+      "textAlign": "center",
+      "iconColor": "#5EEAD4",
+      "hoverBorderColor": "rgba(253, 186, 116, 0.7)",
+      "focusBorderColor": "rgba(253, 186, 116, 0.85)",
+      "focusGlow": "0 0 0 4px rgba(253, 186, 116, 0.18)"
+    },
+    "checkbox": {
+      "width": "20px",
+      "height": "20px",
+      "accentColor": "#FDBA74",
+      "borderColor": "#475569",
+      "hoverBorderColor": "rgba(34, 211, 238, 0.75)",
+      "checkMarkColor": "#1D140F",
+      "borderRadius": "6px"
+    }
+  },
+  "animations": {
+    "enableTypingEffect": false,
+    "enableGlow": true,
+    "transitionDuration": "0.22s"
+  },
+  "backgroundEffects": {
+    "enabled": true,
+    "surface": "radial-gradient(ellipse at 40% 22%, #2F241E 0%, #1D140F 82%)",
+    "opacity": 1,
+    "animation": {
+      "enabled": true,
+      "speed": 0.6
+    },
+    "parallax": {
+      "enabled": true,
+      "pointer": 17,
+      "scroll": 0.041
+    },
+    "performance": {
+      "mode": "auto"
+    },
+    "accessibility": {
+      "reducedMotion": "static",
+      "showPauseButton": true
+    },
+    "layers": [
+      {
+        "id": "rust-mesa-waves-1",
+        "kind": "waves",
+        "count": 5,
+        "colors": [
+          "#FDBA74",
+          "#5EEAD4"
+        ],
+        "opacity": 0.18,
+        "size": {
+          "min": 323,
+          "max": 628
+        },
+        "duration": {
+          "min": 48,
+          "max": 77
+        },
+        "travel": {
+          "x": 11,
+          "y": 11
+        },
+        "position": {
+          "x": 28,
+          "y": 3
+        },
+        "blur": 0,
+        "glow": 2,
+        "rotation": 11,
+        "depth": 0.92,
+        "seed": 204600
+      },
+      {
+        "id": "rust-mesa-streaks-2",
+        "kind": "streaks",
+        "count": 7,
+        "colors": [
+          "#FDBA74",
+          "#5EEAD4"
+        ],
+        "opacity": 0.3,
+        "size": {
+          "min": 2,
+          "max": 4
+        },
+        "duration": {
+          "min": 53,
+          "max": 88
+        },
+        "travel": {
+          "x": -7,
+          "y": 16
+        },
+        "position": {
+          "x": 2,
+          "y": -3
+        },
+        "blur": 0,
+        "glow": 0,
+        "rotation": -19,
+        "depth": 0.75,
+        "seed": 204619,
+        "length": 103
+      },
+      {
+        "id": "rust-mesa-orbs-3",
+        "kind": "orbs",
+        "count": 4,
+        "colors": [
+          "#FDBA74",
+          "#5EEAD4"
+        ],
+        "opacity": 0.15,
+        "size": {
+          "min": 188,
+          "max": 462
+        },
+        "duration": {
+          "min": 47,
+          "max": 74
+        },
+        "travel": {
+          "x": 16,
+          "y": -3
+        },
+        "position": {
+          "x": -1,
+          "y": -2
+        },
+        "blur": 56,
+        "glow": 0,
+        "rotation": 0,
+        "depth": 0.95,
+        "seed": 204638
+      }
+    ]
+  }
+}

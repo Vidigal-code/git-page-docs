@@ -22,6 +22,6 @@ Git Page Docs es un monorepo pnpm + turborepo que convierte la carpeta `gitpaged
 - Sistema de IA con 14 proveedores (OpenAI, Anthropic, Gemini, Ollama, Mistral, DeepSeek, Cohere, Groq, xAI y más) con streaming
 - Claves de IA mantenidas **solo durante la sesión**, cifradas (AES-256-GCM) — nunca guardadas en la computadora, nunca en texto plano
 - **Panel de chat de IA** en los docs + una **consola `/ai`** dedicada
-- Sistema de 174 temas (variantes oscuras y claras); ejecución local y en GitHub Pages
+- Sistema de 254 temas (variantes oscuras y claras); ejecución local y en GitHub Pages
 
 > Versión: 0.0.24

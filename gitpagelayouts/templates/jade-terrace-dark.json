@@ -1,0 +1,193 @@
+{
+  "id": "jade-terrace-dark",
+  "name": "Jade Terrace Dark",
+  "author": "Kauan Vidigal",
+  "version": "1.0.0",
+  "mode": "dark",
+  "supportsLightAndDarkModes": true,
+  "colors": {
+    "background": "#0F1D18",
+    "primary": "#6EE7B7",
+    "secondary": "#5EEAD4",
+    "text": "#F1F9F6",
+    "textSecondary": "#BED0CA",
+    "cardBackground": "#1E2F29",
+    "cardBorder": "#465952",
+    "error": "#FDA4AF",
+    "success": "#86EFAC"
+  },
+  "typography": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif",
+    "fontSize": {
+      "small": "0.875rem",
+      "base": "1rem",
+      "medium": "1.125rem",
+      "large": "1.25rem",
+      "xlarge": "2rem"
+    }
+  },
+  "components": {
+    "header": {
+      "height": "80px",
+      "backgroundColor": "#0B1220",
+      "borderBottom": "1px solid #334155"
+    },
+    "footer": {
+      "height": "60px",
+      "backgroundColor": "#0B1220",
+      "borderTop": "1px solid #334155"
+    },
+    "card": {
+      "borderRadius": "16px",
+      "padding": "24px",
+      "boxShadow": "0 18px 60px rgba(0, 0, 0, 0.45)"
+    },
+    "button": {
+      "borderRadius": "12px",
+      "padding": "10px 18px",
+      "border": "1px solid #465952",
+      "hoverGlow": "0 0 0 3px rgba(110, 231, 183, 0.18)"
+    },
+    "select": {
+      "borderRadius": "12px",
+      "padding": "10px 40px 10px 16px",
+      "border": "1px solid #465952",
+      "backgroundColor": "#1E2F29",
+      "textAlign": "center",
+      "iconColor": "#5EEAD4",
+      "hoverBorderColor": "rgba(110, 231, 183, 0.7)",
+      "focusBorderColor": "rgba(110, 231, 183, 0.85)",
+      "focusGlow": "0 0 0 4px rgba(110, 231, 183, 0.18)"
+    },
+    "checkbox": {
+      "width": "20px",
+      "height": "20px",
+      "accentColor": "#6EE7B7",
+      "borderColor": "#475569",
+      "hoverBorderColor": "rgba(34, 211, 238, 0.75)",
+      "checkMarkColor": "#0F1D18",
+      "borderRadius": "6px"
+    }
+  },
+  "animations": {
+    "enableTypingEffect": false,
+    "enableGlow": true,
+    "transitionDuration": "0.22s"
+  },
+  "backgroundEffects": {
+    "enabled": true,
+    "surface": "radial-gradient(ellipse at 30% 14%, #1E2F29 0%, #0F1D18 82%)",
+    "opacity": 1,
+    "animation": {
+      "enabled": true,
+      "speed": 0.57
+    },
+    "parallax": {
+      "enabled": true,
+      "pointer": 20,
+      "scroll": 0.047
+    },
+    "performance": {
+      "mode": "auto"
+    },
+    "accessibility": {
+      "reducedMotion": "static",
+      "showPauseButton": true
+    },
+    "layers": [
+      {
+        "id": "jade-terrace-waves-1",
+        "kind": "waves",
+        "count": 3,
+        "colors": [
+          "#6EE7B7",
+          "#5EEAD4"
+        ],
+        "opacity": 0.18,
+        "size": {
+          "min": 334,
+          "max": 607
+        },
+        "duration": {
+          "min": 57,
+          "max": 76
+        },
+        "travel": {
+          "x": 21,
+          "y": 9
+        },
+        "position": {
+          "x": 31,
+          "y": 21
+        },
+        "blur": 0,
+        "glow": 1,
+        "rotation": 1,
+        "depth": 0.62,
+        "seed": 203300
+      },
+      {
+        "id": "jade-terrace-grid-2",
+        "kind": "grid",
+        "count": 1,
+        "colors": [
+          "#6EE7B7",
+          "#5EEAD4"
+        ],
+        "opacity": 0.09,
+        "size": {
+          "min": 54,
+          "max": 69
+        },
+        "duration": {
+          "min": 76,
+          "max": 101
+        },
+        "travel": {
+          "x": 7,
+          "y": 6
+        },
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "blur": 0,
+        "glow": 0,
+        "rotation": 6,
+        "depth": 0.49,
+        "seed": 203319
+      },
+      {
+        "id": "jade-terrace-orbs-3",
+        "kind": "orbs",
+        "count": 3,
+        "colors": [
+          "#6EE7B7",
+          "#5EEAD4"
+        ],
+        "opacity": 0.19,
+        "size": {
+          "min": 204,
+          "max": 468
+        },
+        "duration": {
+          "min": 44,
+          "max": 68
+        },
+        "travel": {
+          "x": 13,
+          "y": 12
+        },
+        "position": {
+          "x": -12,
+          "y": -5
+        },
+        "blur": 44,
+        "glow": 0,
+        "rotation": 0,
+        "depth": 1.11,
+        "seed": 203338
+      }
+    ]
+  }
+}

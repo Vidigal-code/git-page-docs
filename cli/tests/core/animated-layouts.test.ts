@@ -37,11 +37,11 @@ interface Template {
 const { LAYOUTS } = layoutsData as { LAYOUTS: Layout[] };
 const { createThemeTemplate } = themeBuilder as { createThemeTemplate(layout: Layout): Template };
 const EXPECTED_LEGACY_COUNT = 64;
-const EXPECTED_ANIMATED_COUNT = 110;
+const EXPECTED_ANIMATED_COUNT = 190;
 const LAYOUTS_ROOT = path.resolve(__dirname, "../../../gitpagelayouts");
 
 describe("animated theme catalog", () => {
-  it("ships 110 animated themes while leaving all sixty-four legacy themes static", () => {
+  it("ships 190 animated themes while leaving all sixty-four legacy themes static", () => {
     const templates = LAYOUTS.map((layout) => createThemeTemplate(layout));
     const animated = templates.filter((template) => template.backgroundEffects);
     const legacy = templates.filter((template) => !template.backgroundEffects);

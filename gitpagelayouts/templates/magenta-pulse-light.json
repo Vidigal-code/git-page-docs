@@ -1,0 +1,194 @@
+{
+  "id": "magenta-pulse-light",
+  "name": "Magenta Pulse Light",
+  "author": "Kauan Vidigal",
+  "version": "1.0.0",
+  "mode": "light",
+  "supportsLightAndDarkModes": true,
+  "colors": {
+    "background": "#FBF5FB",
+    "primary": "#9A29AE",
+    "secondary": "#996024",
+    "text": "#2E1A2C",
+    "textSecondary": "#5E4A5D",
+    "cardBackground": "#FFFFFF",
+    "cardBorder": "#E8D4E6",
+    "error": "#B91C1C",
+    "success": "#147C3B"
+  },
+  "typography": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif",
+    "fontSize": {
+      "small": "0.875rem",
+      "base": "1rem",
+      "medium": "1.125rem",
+      "large": "1.25rem",
+      "xlarge": "2rem"
+    }
+  },
+  "components": {
+    "header": {
+      "height": "80px",
+      "backgroundColor": "#FFFFFF",
+      "borderBottom": "1px solid #E2E8F0"
+    },
+    "footer": {
+      "height": "60px",
+      "backgroundColor": "#FFFFFF",
+      "borderTop": "1px solid #E2E8F0"
+    },
+    "card": {
+      "borderRadius": "16px",
+      "padding": "24px",
+      "boxShadow": "0 18px 50px rgba(15, 23, 42, 0.08)"
+    },
+    "button": {
+      "borderRadius": "12px",
+      "padding": "10px 18px",
+      "border": "1px solid #E8D4E6",
+      "hoverGlow": "0 0 0 3px rgba(154, 41, 174, 0.18)"
+    },
+    "select": {
+      "borderRadius": "12px",
+      "padding": "10px 40px 10px 16px",
+      "border": "1px solid #E8D4E6",
+      "backgroundColor": "#FFFFFF",
+      "textAlign": "center",
+      "iconColor": "#996024",
+      "hoverBorderColor": "rgba(154, 41, 174, 0.7)",
+      "focusBorderColor": "rgba(154, 41, 174, 0.85)",
+      "focusGlow": "0 0 0 4px rgba(154, 41, 174, 0.18)"
+    },
+    "checkbox": {
+      "width": "20px",
+      "height": "20px",
+      "accentColor": "#9A29AE",
+      "borderColor": "#CBD5E1",
+      "hoverBorderColor": "rgba(8, 145, 178, 0.7)",
+      "checkMarkColor": "#FBF5FB",
+      "borderRadius": "6px"
+    }
+  },
+  "animations": {
+    "enableTypingEffect": false,
+    "enableGlow": false,
+    "transitionDuration": "0.22s"
+  },
+  "backgroundEffects": {
+    "enabled": true,
+    "surface": "radial-gradient(ellipse at 74% 14%, #FFFFFF 0%, #FBF5FB 82%)",
+    "opacity": 1,
+    "animation": {
+      "enabled": true,
+      "speed": 0.64
+    },
+    "parallax": {
+      "enabled": true,
+      "pointer": 17,
+      "scroll": 0.05
+    },
+    "performance": {
+      "mode": "auto"
+    },
+    "accessibility": {
+      "reducedMotion": "static",
+      "showPauseButton": true
+    },
+    "layers": [
+      {
+        "id": "magenta-pulse-streaks-1",
+        "kind": "streaks",
+        "count": 7,
+        "colors": [
+          "#9A29AE",
+          "#996024"
+        ],
+        "opacity": 0.166,
+        "size": {
+          "min": 2,
+          "max": 5
+        },
+        "duration": {
+          "min": 57,
+          "max": 81
+        },
+        "travel": {
+          "x": -8,
+          "y": 17
+        },
+        "position": {
+          "x": 2,
+          "y": 9
+        },
+        "blur": 0,
+        "glow": 0,
+        "rotation": -14,
+        "depth": 0.53,
+        "seed": 205600,
+        "length": 105
+      },
+      {
+        "id": "magenta-pulse-grid-2",
+        "kind": "grid",
+        "count": 1,
+        "colors": [
+          "#9A29AE",
+          "#996024"
+        ],
+        "opacity": 0.058,
+        "size": {
+          "min": 52,
+          "max": 66
+        },
+        "duration": {
+          "min": 78,
+          "max": 106
+        },
+        "travel": {
+          "x": 7,
+          "y": 4
+        },
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "blur": 0,
+        "glow": 0,
+        "rotation": 4,
+        "depth": 0.47,
+        "seed": 205619
+      },
+      {
+        "id": "magenta-pulse-orbs-3",
+        "kind": "orbs",
+        "count": 2,
+        "colors": [
+          "#9A29AE",
+          "#996024"
+        ],
+        "opacity": 0.096,
+        "size": {
+          "min": 206,
+          "max": 464
+        },
+        "duration": {
+          "min": 44,
+          "max": 74
+        },
+        "travel": {
+          "x": 15,
+          "y": 2
+        },
+        "position": {
+          "x": 8,
+          "y": 12
+        },
+        "blur": 53,
+        "glow": 0,
+        "rotation": 0,
+        "depth": 1.02,
+        "seed": 205638
+      }
+    ]
+  }
+}

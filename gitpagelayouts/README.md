@@ -56,7 +56,7 @@ the search-page header. A manual pause survives menu and theme changes.
 - [`templates/`](templates) — one full JSON theme template per layout (generated).
 - [`docs/`](docs) — one markdown page per layout (generated).
 
-## Layouts (174)
+## Layouts (254)
 
 | Id | Name | Mode | Pair | Description |
 | --- | --- | --- | --- | --- |
@@ -234,3 +234,83 @@ the search-page header. A manual pause survives menu and theme changes.
 | [`warm-clay-light`](docs/warm-clay-light.md) | Warm Clay Light | `light` | `warm-clay` | Tactile earth layers in gentle parallax (light; 2027-inspired) |
 | [`velvet-spectrum-dark`](docs/velvet-spectrum-dark.md) | Velvet Spectrum Dark | `dark` | `velvet-spectrum` | Low-light color sweep with scattered glints (dark; 2027-inspired) |
 | [`velvet-spectrum-light`](docs/velvet-spectrum-light.md) | Velvet Spectrum Light | `light` | `velvet-spectrum` | Low-light color sweep with scattered glints (light; 2027-inspired) |
+| [`tidal-glass-dark`](docs/tidal-glass-dark.md) | Tidal Glass Dark | `dark` | `tidal-glass` | Clear tidal swells under drifting glass light (dark) |
+| [`tidal-glass-light`](docs/tidal-glass-light.md) | Tidal Glass Light | `light` | `tidal-glass` | Clear tidal swells under drifting glass light (light) |
+| [`ember-orchard-dark`](docs/ember-orchard-dark.md) | Ember Orchard Dark | `dark` | `ember-orchard` | Warm orchard dusk with slow embers (dark) |
+| [`ember-orchard-light`](docs/ember-orchard-light.md) | Ember Orchard Light | `light` | `ember-orchard` | Warm orchard dusk with slow embers (light) |
+| [`nordic-dusk-dark`](docs/nordic-dusk-dark.md) | Nordic Dusk Dark | `dark` | `nordic-dusk` | Cold blue twilight with soft northern haze (dark) |
+| [`nordic-dusk-light`](docs/nordic-dusk-light.md) | Nordic Dusk Light | `light` | `nordic-dusk` | Cold blue twilight with soft northern haze (light) |
+| [`jade-terrace-dark`](docs/jade-terrace-dark.md) | Jade Terrace Dark | `dark` | `jade-terrace` | Layered jade terraces over a fine lattice (dark) |
+| [`jade-terrace-light`](docs/jade-terrace-light.md) | Jade Terrace Light | `light` | `jade-terrace` | Layered jade terraces over a fine lattice (light) |
+| [`peach-nebula-dark`](docs/peach-nebula-dark.md) | Peach Nebula Dark | `dark` | `peach-nebula` | Peach clouds and pale stars in slow drift (dark) |
+| [`peach-nebula-light`](docs/peach-nebula-light.md) | Peach Nebula Light | `light` | `peach-nebula` | Peach clouds and pale stars in slow drift (light) |
+| [`graphite-bloom-dark`](docs/graphite-bloom-dark.md) | Graphite Bloom Dark | `dark` | `graphite-bloom` | Graphite mesh with quiet rose blooms (dark) |
+| [`graphite-bloom-light`](docs/graphite-bloom-light.md) | Graphite Bloom Light | `light` | `graphite-bloom` | Graphite mesh with quiet rose blooms (light) |
+| [`polar-neon-dark`](docs/polar-neon-dark.md) | Polar Neon Dark | `dark` | `polar-neon` | Icy neon traces over a polar grid (dark) |
+| [`polar-neon-light`](docs/polar-neon-light.md) | Polar Neon Light | `light` | `polar-neon` | Icy neon traces over a polar grid (light) |
+| [`amethyst-rain-dark`](docs/amethyst-rain-dark.md) | Amethyst Rain Dark | `dark` | `amethyst-rain` | Violet rain through a crystal glow (dark) |
+| [`amethyst-rain-light`](docs/amethyst-rain-light.md) | Amethyst Rain Light | `light` | `amethyst-rain` | Violet rain through a crystal glow (light) |
+| [`harbor-fog-dark`](docs/harbor-fog-dark.md) | Harbor Fog Dark | `dark` | `harbor-fog` | Harbor mist with slow teal currents (dark) |
+| [`harbor-fog-light`](docs/harbor-fog-light.md) | Harbor Fog Light | `light` | `harbor-fog` | Harbor mist with slow teal currents (light) |
+| [`citrus-grove-dark`](docs/citrus-grove-dark.md) | Citrus Grove Dark | `dark` | `citrus-grove` | Bright citrus sparks over leafy waves (dark) |
+| [`citrus-grove-light`](docs/citrus-grove-light.md) | Citrus Grove Light | `light` | `citrus-grove` | Bright citrus sparks over leafy waves (light) |
+| [`rosewood-drift-dark`](docs/rosewood-drift-dark.md) | Rosewood Drift Dark | `dark` | `rosewood-drift` | Rosewood ribbons with amber highlights (dark) |
+| [`rosewood-drift-light`](docs/rosewood-drift-light.md) | Rosewood Drift Light | `light` | `rosewood-drift` | Rosewood ribbons with amber highlights (light) |
+| [`cobalt-circuit-dark`](docs/cobalt-circuit-dark.md) | Cobalt Circuit Dark | `dark` | `cobalt-circuit` | Cobalt circuitry with fast cyan traces (dark) |
+| [`cobalt-circuit-light`](docs/cobalt-circuit-light.md) | Cobalt Circuit Light | `light` | `cobalt-circuit` | Cobalt circuitry with fast cyan traces (light) |
+| [`mossy-stone-dark`](docs/mossy-stone-dark.md) | Mossy Stone Dark | `dark` | `mossy-stone` | Moss light over calm stone contours (dark) |
+| [`mossy-stone-light`](docs/mossy-stone-light.md) | Mossy Stone Light | `light` | `mossy-stone` | Moss light over calm stone contours (light) |
+| [`sunlit-linen-dark`](docs/sunlit-linen-dark.md) | Sunlit Linen Dark | `dark` | `sunlit-linen` | Sunlit linen folds with warm dust (dark) |
+| [`sunlit-linen-light`](docs/sunlit-linen-light.md) | Sunlit Linen Light | `light` | `sunlit-linen` | Sunlit linen folds with warm dust (light) |
+| [`midnight-orchid-dark`](docs/midnight-orchid-dark.md) | Midnight Orchid Dark | `dark` | `midnight-orchid` | Deep orchid glow under a midnight sky (dark) |
+| [`midnight-orchid-light`](docs/midnight-orchid-light.md) | Midnight Orchid Light | `light` | `midnight-orchid` | Deep orchid glow under a midnight sky (light) |
+| [`arctic-aurora-dark`](docs/arctic-aurora-dark.md) | Arctic Aurora Dark | `dark` | `arctic-aurora` | Teal and violet curtains over arctic ice (dark) |
+| [`arctic-aurora-light`](docs/arctic-aurora-light.md) | Arctic Aurora Light | `light` | `arctic-aurora` | Teal and violet curtains over arctic ice (light) |
+| [`rust-mesa-dark`](docs/rust-mesa-dark.md) | Rust Mesa Dark | `dark` | `rust-mesa` | Rust mesas with a cool desert wind (dark) |
+| [`rust-mesa-light`](docs/rust-mesa-light.md) | Rust Mesa Light | `light` | `rust-mesa` | Rust mesas with a cool desert wind (light) |
+| [`plasma-veil-dark`](docs/plasma-veil-dark.md) | Plasma Veil Dark | `dark` | `plasma-veil` | Pink plasma veil over a cyan lattice (dark) |
+| [`plasma-veil-light`](docs/plasma-veil-light.md) | Plasma Veil Light | `light` | `plasma-veil` | Pink plasma veil over a cyan lattice (light) |
+| [`pine-smoke-dark`](docs/pine-smoke-dark.md) | Pine Smoke Dark | `dark` | `pine-smoke` | Pine shadows and drifting grey smoke (dark) |
+| [`pine-smoke-light`](docs/pine-smoke-light.md) | Pine Smoke Light | `light` | `pine-smoke` | Pine shadows and drifting grey smoke (light) |
+| [`lilac-harbor-dark`](docs/lilac-harbor-dark.md) | Lilac Harbor Dark | `dark` | `lilac-harbor` | Lilac water with a pale morning sky (dark) |
+| [`lilac-harbor-light`](docs/lilac-harbor-light.md) | Lilac Harbor Light | `light` | `lilac-harbor` | Lilac water with a pale morning sky (light) |
+| [`brass-orbit-dark`](docs/brass-orbit-dark.md) | Brass Orbit Dark | `dark` | `brass-orbit` | Brass rings and sparks in slow orbit (dark) |
+| [`brass-orbit-light`](docs/brass-orbit-light.md) | Brass Orbit Light | `light` | `brass-orbit` | Brass rings and sparks in slow orbit (light) |
+| [`sea-glass-dark`](docs/sea-glass-dark.md) | Sea Glass Dark | `dark` | `sea-glass` | Polished sea glass in green shallows (dark) |
+| [`sea-glass-light`](docs/sea-glass-light.md) | Sea Glass Light | `light` | `sea-glass` | Polished sea glass in green shallows (light) |
+| [`crimson-tide-dark`](docs/crimson-tide-dark.md) | Crimson Tide Dark | `dark` | `crimson-tide` | Crimson swells with fine red spray (dark) |
+| [`crimson-tide-light`](docs/crimson-tide-light.md) | Crimson Tide Light | `light` | `crimson-tide` | Crimson swells with fine red spray (light) |
+| [`ink-lagoon-dark`](docs/ink-lagoon-dark.md) | Ink Lagoon Dark | `dark` | `ink-lagoon` | Ink blue lagoon with teal undertow (dark) |
+| [`ink-lagoon-light`](docs/ink-lagoon-light.md) | Ink Lagoon Light | `light` | `ink-lagoon` | Ink blue lagoon with teal undertow (light) |
+| [`honey-dusk-dark`](docs/honey-dusk-dark.md) | Honey Dusk Dark | `dark` | `honey-dusk` | Honey light fading into violet dusk (dark) |
+| [`honey-dusk-light`](docs/honey-dusk-light.md) | Honey Dusk Light | `light` | `honey-dusk` | Honey light fading into violet dusk (light) |
+| [`frost-fern-dark`](docs/frost-fern-dark.md) | Frost Fern Dark | `dark` | `frost-fern` | Frosted ferns and cold bright specks (dark) |
+| [`frost-fern-light`](docs/frost-fern-light.md) | Frost Fern Light | `light` | `frost-fern` | Frosted ferns and cold bright specks (light) |
+| [`magenta-pulse-dark`](docs/magenta-pulse-dark.md) | Magenta Pulse Dark | `dark` | `magenta-pulse` | Magenta pulses across a warm grid (dark) |
+| [`magenta-pulse-light`](docs/magenta-pulse-light.md) | Magenta Pulse Light | `light` | `magenta-pulse` | Magenta pulses across a warm grid (light) |
+| [`dune-sapphire-dark`](docs/dune-sapphire-dark.md) | Dune Sapphire Dark | `dark` | `dune-sapphire` | Sapphire night over amber dunes (dark) |
+| [`dune-sapphire-light`](docs/dune-sapphire-light.md) | Dune Sapphire Light | `light` | `dune-sapphire` | Sapphire night over amber dunes (light) |
+| [`willow-stream-dark`](docs/willow-stream-dark.md) | Willow Stream Dark | `dark` | `willow-stream` | Willow greens over a running stream (dark) |
+| [`willow-stream-light`](docs/willow-stream-light.md) | Willow Stream Light | `light` | `willow-stream` | Willow greens over a running stream (light) |
+| [`opal-ember-dark`](docs/opal-ember-dark.md) | Opal Ember Dark | `dark` | `opal-ember` | Opal haze warmed by distant embers (dark) |
+| [`opal-ember-light`](docs/opal-ember-light.md) | Opal Ember Light | `light` | `opal-ember` | Opal haze warmed by distant embers (light) |
+| [`velour-night-dark`](docs/velour-night-dark.md) | Velour Night Dark | `dark` | `velour-night` | Velour purple night with rose glow (dark) |
+| [`velour-night-light`](docs/velour-night-light.md) | Velour Night Light | `light` | `velour-night` | Velour purple night with rose glow (light) |
+| [`basalt-spark-dark`](docs/basalt-spark-dark.md) | Basalt Spark Dark | `dark` | `basalt-spark` | Basalt columns lit by yellow sparks (dark) |
+| [`basalt-spark-light`](docs/basalt-spark-light.md) | Basalt Spark Light | `light` | `basalt-spark` | Basalt columns lit by yellow sparks (light) |
+| [`clover-field-dark`](docs/clover-field-dark.md) | Clover Field Dark | `dark` | `clover-field` | Clover field with drifting pollen (dark) |
+| [`clover-field-light`](docs/clover-field-light.md) | Clover Field Light | `light` | `clover-field` | Clover field with drifting pollen (light) |
+| [`nebula-reef-dark`](docs/nebula-reef-dark.md) | Nebula Reef Dark | `dark` | `nebula-reef` | Reef teal crossed by a pink nebula (dark) |
+| [`nebula-reef-light`](docs/nebula-reef-light.md) | Nebula Reef Light | `light` | `nebula-reef` | Reef teal crossed by a pink nebula (light) |
+| [`quartz-dawn-dark`](docs/quartz-dawn-dark.md) | Quartz Dawn Dark | `dark` | `quartz-dawn` | Rose quartz dawn over a pale sky (dark) |
+| [`quartz-dawn-light`](docs/quartz-dawn-light.md) | Quartz Dawn Light | `light` | `quartz-dawn` | Rose quartz dawn over a pale sky (light) |
+| [`storm-lantern-dark`](docs/storm-lantern-dark.md) | Storm Lantern Dark | `dark` | `storm-lantern` | Storm rain around a steady amber light (dark) |
+| [`storm-lantern-light`](docs/storm-lantern-light.md) | Storm Lantern Light | `light` | `storm-lantern` | Storm rain around a steady amber light (light) |
+| [`mulberry-silk-dark`](docs/mulberry-silk-dark.md) | Mulberry Silk Dark | `dark` | `mulberry-silk` | Mulberry silk in long slow folds (dark) |
+| [`mulberry-silk-light`](docs/mulberry-silk-light.md) | Mulberry Silk Light | `light` | `mulberry-silk` | Mulberry silk in long slow folds (light) |
+| [`tundra-light-dark`](docs/tundra-light-dark.md) | Tundra Light Dark | `dark` | `tundra-light` | Low tundra light over a frozen grid (dark) |
+| [`tundra-light-light`](docs/tundra-light-light.md) | Tundra Light Light | `light` | `tundra-light` | Low tundra light over a frozen grid (light) |
+| [`papaya-breeze-dark`](docs/papaya-breeze-dark.md) | Papaya Breeze Dark | `dark` | `papaya-breeze` | Papaya glow with a fresh green breeze (dark) |
+| [`papaya-breeze-light`](docs/papaya-breeze-light.md) | Papaya Breeze Light | `light` | `papaya-breeze` | Papaya glow with a fresh green breeze (light) |
+| [`lapis-thread-dark`](docs/lapis-thread-dark.md) | Lapis Thread Dark | `dark` | `lapis-thread` | Lapis threads woven through fine light (dark) |
+| [`lapis-thread-light`](docs/lapis-thread-light.md) | Lapis Thread Light | `light` | `lapis-thread` | Lapis threads woven through fine light (light) |

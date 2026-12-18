@@ -85,7 +85,7 @@ describe("E2E: CLI bin in a temp project", () => {
     expect(existsSync(path.join(dir, "gitpagelayouts", "config.json"))).toBe(true);
     expect(existsSync(path.join(dir, "gitpagelayouts", "templates"))).toBe(true);
     const catalog = JSON.parse(readFileSync(path.join(dir, "gitpagelayouts/config.json"), "utf8"));
-    expect(catalog.layouts).toHaveLength(174);
+    expect(catalog.layouts).toHaveLength(254);
     expect(catalog.fallbackLayoutIds).toEqual(["aurora-dark", "aurora-light"]);
     expect(existsSync(path.join(dir, "gitpagelayouts/layoutsFallbackConfig.json"))).toBe(false);
     // The legacy folder is no longer generated.

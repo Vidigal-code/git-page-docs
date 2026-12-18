@@ -37,9 +37,9 @@ function catalogRows() {
 const CATALOG_ROWS = catalogRows();
 
 export const THEME_BACKGROUND_DOCS = {
-  en: `## Animated backgrounds and 45 paired parallax families
+  en: `## Animated backgrounds and 85 paired parallax families
 
-The catalog contains 174 themes: 64 original themes, 20 standalone animated presets and 45 paired parallax families with dark and light variants (90 entries). Earlier themes retain their palettes and components. Existing Matrix Dark and Matrix Light remain unchanged; select **Matrix Rain** for falling characters. The 110 animated presets use native Web Animations for particles and Motion for layer parallax, with no extra runtime dependency.
+The catalog contains 254 themes: 64 original themes, 20 standalone animated presets and 85 paired parallax families with dark and light variants (170 entries). Earlier themes retain their palettes and components. Existing Matrix Dark and Matrix Light remain unchanged; select **Matrix Rain** for falling characters. The 190 animated presets use native Web Animations for particles and Motion for layer parallax, with no extra runtime dependency.
 
 | ID | Name | Mode | Layers |
 | --- | --- | --- | --- |
@@ -111,13 +111,13 @@ Colors accept CSS values such as hex, \`rgb(...)\` or \`var(--primary)\`. An omi
 
 In this repository, add a preset to the \`layouts\` array in \`gitpagelayouts/config.json\`, including its metadata, colors and \`overrides.backgroundEffects\`. \`pnpm run layouts:sync\` expands the template, documents the preset and compiles the same background/palette into package-local CLI data. Do not edit \`cli/data/animated-layouts.mjs\` directly. The generated template uses top-level \`backgroundEffects\`, not a field inside \`animations\`.
 
-The official catalog and \`npx @gitpagedocs/cli --layoutconfig\` expose the same 174 themes, including all 110 animated presets. Existing configurations and all 124 previously shipped themes keep working. Older viewers without background support still use the template's ordinary colors and components.
+The official catalog and \`npx @gitpagedocs/cli --layoutconfig\` expose the same 254 themes, including all 190 animated presets. Existing configurations and all 174 previously shipped themes keep working. Older viewers without background support still use the template's ordinary colors and components.
 
 The development server and the build show the \`gitpagelayouts/\` of the checkout before the official layouts, so a change can be previewed before it is published. When one of those files is missing or broken, the official layouts are shown and a message names the file.
 `,
-  pt: `## Fundos animados e 45 famílias com paralaxe em dois modos
+  pt: `## Fundos animados e 85 famílias com paralaxe em dois modos
 
-O catálogo contém 174 temas: 64 originais, 20 presets animados independentes e 45 famílias pareadas com versões escura e clara (90 entradas). Os temas anteriores preservam suas paletas e componentes. Matrix Dark e Matrix Light continuam iguais; escolha **Matrix Rain** para letras caindo. Os 110 presets animados usam Web Animations nativo nas partículas e Motion na paralaxe das camadas, sem dependência adicional em tempo de execução.
+O catálogo contém 254 temas: 64 originais, 20 presets animados independentes e 85 famílias pareadas com versões escura e clara (170 entradas). Os temas anteriores preservam suas paletas e componentes. Matrix Dark e Matrix Light continuam iguais; escolha **Matrix Rain** para letras caindo. Os 190 presets animados usam Web Animations nativo nas partículas e Motion na paralaxe das camadas, sem dependência adicional em tempo de execução.
 
 | ID | Nome | Modo | Camadas |
 | --- | --- | --- | --- |
@@ -171,7 +171,7 @@ O controle de pausar/retomar fica junto do cadeado de navegação no menu da doc
 | \`parallax.enabled\` | Profundidade pelo ponteiro/rolagem, independente do movimento automático |
 | \`parallax.pointer\`, \`parallax.scroll\` | Deslocamento pelo ponteiro de 0 a 80 px; razão da rolagem de 0 a 0,3 |
 | \`accessibility.reducedMotion\` | \`static\` mantém a composição parada; \`hide\` oculta o fundo quando o usuário pede movimento reduzido |
-| \`accessibility.showPauseButton\` | Mostra o controle de pausar/retomar; habilitado nos 110 presets animados |
+| \`accessibility.showPauseButton\` | Mostra o controle de pausar/retomar; habilitado nos 190 presets animados |
 | \`layers[].id\`, \`kind\` | ID único e tipo \`stars\`, \`streaks\`, \`matrix\`, \`orbs\`, \`grid\` ou \`waves\` |
 | \`count\`, \`colors\`, \`opacity\` | 0–80 elementos, até 8 cores CSS e opacidade da camada de 0 a 1 |
 | \`size.min/max\`, \`duration.min/max\` | Tamanho em px (0,5–800) e duração em segundos (2–120) |
@@ -189,13 +189,13 @@ As cores aceitam valores CSS como hexadecimal, \`rgb(...)\` ou \`var(--primary)\
 
 Neste repositório, adicione o preset ao array \`layouts\` em \`gitpagelayouts/config.json\`, incluindo metadados, cores e \`overrides.backgroundEffects\`. \`pnpm run layouts:sync\` expande o template, documenta o tema e compila o mesmo fundo/paleta nos dados empacotados da CLI. Não edite \`cli/data/animated-layouts.mjs\` diretamente. O template gerado usa \`backgroundEffects\` na raiz, separado de \`animations\`.
 
-O catálogo oficial e \`npx @gitpagedocs/cli --layoutconfig\` oferecem os mesmos 174 temas, incluindo os 110 presets animados. Configurações antigas e todos os 124 temas já publicados continuam funcionando. Visualizadores antigos sem suporte aos fundos continuam usando as cores e os componentes normais do template.
+O catálogo oficial e \`npx @gitpagedocs/cli --layoutconfig\` oferecem os mesmos 254 temas, incluindo os 190 presets animados. Configurações antigas e todos os 174 temas já publicados continuam funcionando. Visualizadores antigos sem suporte aos fundos continuam usando as cores e os componentes normais do template.
 
 O servidor de desenvolvimento e o build exibem o \`gitpagelayouts/\` do checkout antes dos layouts oficiais, então uma alteração pode ser vista antes de ser publicada. Quando um desses arquivos está faltando ou quebrado, os layouts oficiais são exibidos e uma mensagem informa o arquivo.
 `,
-  es: `## Fondos animados y 45 familias con paralaje en dos modos
+  es: `## Fondos animados y 85 familias con paralaje en dos modos
 
-El catálogo contiene 174 temas: 64 originales, 20 presets animados independientes y 45 familias emparejadas con versiones oscura y clara (90 entradas). Los temas anteriores conservan sus paletas y componentes. Matrix Dark y Matrix Light no cambian; elige **Matrix Rain** para caracteres que caen. Los 110 presets animados usan Web Animations nativo para las partículas y Motion para el paralaje de las capas, sin otra dependencia en tiempo de ejecución.
+El catálogo contiene 254 temas: 64 originales, 20 presets animados independientes y 85 familias emparejadas con versiones oscura y clara (170 entradas). Los temas anteriores conservan sus paletas y componentes. Matrix Dark y Matrix Light no cambian; elige **Matrix Rain** para caracteres que caen. Los 190 presets animados usan Web Animations nativo para las partículas y Motion para el paralaje de las capas, sin otra dependencia en tiempo de ejecución.
 
 | ID | Nombre | Modo | Capas |
 | --- | --- | --- | --- |
@@ -249,7 +249,7 @@ El control de pausa/reanudación aparece junto al candado de navegación en el m
 | \`parallax.enabled\` | Profundidad con el puntero/desplazamiento, independiente del movimiento automático |
 | \`parallax.pointer\`, \`parallax.scroll\` | Desplazamiento del puntero de 0 a 80 px; proporción de desplazamiento de 0 a 0,3 |
 | \`accessibility.reducedMotion\` | \`static\` mantiene una composición inmóvil; \`hide\` la oculta cuando se solicita movimiento reducido |
-| \`accessibility.showPauseButton\` | Muestra el control de pausa/reanudación; habilitado en los 110 presets animados |
+| \`accessibility.showPauseButton\` | Muestra el control de pausa/reanudación; habilitado en los 190 presets animados |
 | \`layers[].id\`, \`kind\` | ID único y tipo \`stars\`, \`streaks\`, \`matrix\`, \`orbs\`, \`grid\` o \`waves\` |
 | \`count\`, \`colors\`, \`opacity\` | 0–80 elementos, hasta 8 colores CSS y opacidad de capa de 0 a 1 |
 | \`size.min/max\`, \`duration.min/max\` | Tamaño en px (0,5–800) y duración en segundos (2–120) |
@@ -267,7 +267,7 @@ Los colores aceptan valores CSS como hexadecimal, \`rgb(...)\` o \`var(--primary
 
 En este repositorio, añade el preset al array \`layouts\` de \`gitpagelayouts/config.json\`, incluyendo sus metadatos, colores y \`overrides.backgroundEffects\`. \`pnpm run layouts:sync\` expande la plantilla, documenta el tema y compila el mismo fondo/paleta en los datos incluidos en la CLI. No edites \`cli/data/animated-layouts.mjs\` directamente. La plantilla generada usa \`backgroundEffects\` en su raíz, separado de \`animations\`.
 
-El catálogo oficial y \`npx @gitpagedocs/cli --layoutconfig\` ofrecen los mismos 174 temas, incluidos los 110 presets animados. Las configuraciones antiguas y los 124 temas ya publicados siguen funcionando. Los visores antiguos sin soporte para fondos siguen utilizando los colores y componentes normales de la plantilla.
+El catálogo oficial y \`npx @gitpagedocs/cli --layoutconfig\` ofrecen los mismos 254 temas, incluidos los 190 presets animados. Las configuraciones antiguas y los 174 temas ya publicados siguen funcionando. Los visores antiguos sin soporte para fondos siguen utilizando los colores y componentes normales de la plantilla.
 
 El servidor de desarrollo y el build muestran el \`gitpagelayouts/\` del checkout antes que los layouts oficiales, así que un cambio se puede ver antes de publicarlo. Cuando falta uno de esos archivos o está dañado, se muestran los layouts oficiales y un mensaje indica el archivo.
 `,

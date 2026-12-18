@@ -1,0 +1,193 @@
+{
+  "id": "frost-fern-light",
+  "name": "Frost Fern Light",
+  "author": "Kauan Vidigal",
+  "version": "1.0.0",
+  "mode": "light",
+  "supportsLightAndDarkModes": true,
+  "colors": {
+    "background": "#F5F9FB",
+    "primary": "#25759B",
+    "secondary": "#1D7C40",
+    "text": "#1A292E",
+    "textSecondary": "#4A595E",
+    "cardBackground": "#FFFFFF",
+    "cardBorder": "#D4E3E8",
+    "error": "#B91C1C",
+    "success": "#157E3C"
+  },
+  "typography": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif",
+    "fontSize": {
+      "small": "0.875rem",
+      "base": "1rem",
+      "medium": "1.125rem",
+      "large": "1.25rem",
+      "xlarge": "2rem"
+    }
+  },
+  "components": {
+    "header": {
+      "height": "80px",
+      "backgroundColor": "#FFFFFF",
+      "borderBottom": "1px solid #E2E8F0"
+    },
+    "footer": {
+      "height": "60px",
+      "backgroundColor": "#FFFFFF",
+      "borderTop": "1px solid #E2E8F0"
+    },
+    "card": {
+      "borderRadius": "16px",
+      "padding": "24px",
+      "boxShadow": "0 18px 50px rgba(15, 23, 42, 0.08)"
+    },
+    "button": {
+      "borderRadius": "12px",
+      "padding": "10px 18px",
+      "border": "1px solid #D4E3E8",
+      "hoverGlow": "0 0 0 3px rgba(37, 117, 155, 0.18)"
+    },
+    "select": {
+      "borderRadius": "12px",
+      "padding": "10px 40px 10px 16px",
+      "border": "1px solid #D4E3E8",
+      "backgroundColor": "#FFFFFF",
+      "textAlign": "center",
+      "iconColor": "#1D7C40",
+      "hoverBorderColor": "rgba(37, 117, 155, 0.7)",
+      "focusBorderColor": "rgba(37, 117, 155, 0.85)",
+      "focusGlow": "0 0 0 4px rgba(37, 117, 155, 0.18)"
+    },
+    "checkbox": {
+      "width": "20px",
+      "height": "20px",
+      "accentColor": "#25759B",
+      "borderColor": "#CBD5E1",
+      "hoverBorderColor": "rgba(8, 145, 178, 0.7)",
+      "checkMarkColor": "#F5F9FB",
+      "borderRadius": "6px"
+    }
+  },
+  "animations": {
+    "enableTypingEffect": false,
+    "enableGlow": false,
+    "transitionDuration": "0.22s"
+  },
+  "backgroundEffects": {
+    "enabled": true,
+    "surface": "radial-gradient(ellipse at 55% 10%, #FFFFFF 0%, #F5F9FB 82%)",
+    "opacity": 1,
+    "animation": {
+      "enabled": true,
+      "speed": 0.53
+    },
+    "parallax": {
+      "enabled": true,
+      "pointer": 15,
+      "scroll": 0.051
+    },
+    "performance": {
+      "mode": "auto"
+    },
+    "accessibility": {
+      "reducedMotion": "static",
+      "showPauseButton": true
+    },
+    "layers": [
+      {
+        "id": "frost-fern-stars-1",
+        "kind": "stars",
+        "count": 21,
+        "colors": [
+          "#25759B",
+          "#1D7C40"
+        ],
+        "opacity": 0.256,
+        "size": {
+          "min": 1,
+          "max": 3
+        },
+        "duration": {
+          "min": 44,
+          "max": 81
+        },
+        "travel": {
+          "x": 21,
+          "y": -12
+        },
+        "position": {
+          "x": -9,
+          "y": -5
+        },
+        "blur": 0,
+        "glow": 4,
+        "rotation": 0,
+        "depth": 0.5,
+        "seed": 205500
+      },
+      {
+        "id": "frost-fern-waves-2",
+        "kind": "waves",
+        "count": 3,
+        "colors": [
+          "#25759B",
+          "#1D7C40"
+        ],
+        "opacity": 0.128,
+        "size": {
+          "min": 316,
+          "max": 602
+        },
+        "duration": {
+          "min": 48,
+          "max": 87
+        },
+        "travel": {
+          "x": 22,
+          "y": 7
+        },
+        "position": {
+          "x": 28,
+          "y": 7
+        },
+        "blur": 0,
+        "glow": 0,
+        "rotation": -8,
+        "depth": 1.07,
+        "seed": 205519
+      },
+      {
+        "id": "frost-fern-orbs-3",
+        "kind": "orbs",
+        "count": 4,
+        "colors": [
+          "#25759B",
+          "#1D7C40"
+        ],
+        "opacity": 0.09,
+        "size": {
+          "min": 221,
+          "max": 416
+        },
+        "duration": {
+          "min": 50,
+          "max": 76
+        },
+        "travel": {
+          "x": 10,
+          "y": 10
+        },
+        "position": {
+          "x": 0,
+          "y": 7
+        },
+        "blur": 43,
+        "glow": 0,
+        "rotation": 0,
+        "depth": 0.65,
+        "seed": 205538
+      }
+    ]
+  }
+}

@@ -1,0 +1,194 @@
+{
+  "id": "polar-neon-dark",
+  "name": "Polar Neon Dark",
+  "author": "Kauan Vidigal",
+  "version": "1.0.0",
+  "mode": "dark",
+  "supportsLightAndDarkModes": true,
+  "colors": {
+    "background": "#0F1B1D",
+    "primary": "#67E8F9",
+    "secondary": "#BEF264",
+    "text": "#F1F8F9",
+    "textSecondary": "#BECDD0",
+    "cardBackground": "#1E2C2F",
+    "cardBorder": "#465659",
+    "error": "#FDA4AF",
+    "success": "#86EFAC"
+  },
+  "typography": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif",
+    "fontSize": {
+      "small": "0.875rem",
+      "base": "1rem",
+      "medium": "1.125rem",
+      "large": "1.25rem",
+      "xlarge": "2rem"
+    }
+  },
+  "components": {
+    "header": {
+      "height": "80px",
+      "backgroundColor": "#0B1220",
+      "borderBottom": "1px solid #334155"
+    },
+    "footer": {
+      "height": "60px",
+      "backgroundColor": "#0B1220",
+      "borderTop": "1px solid #334155"
+    },
+    "card": {
+      "borderRadius": "16px",
+      "padding": "24px",
+      "boxShadow": "0 18px 60px rgba(0, 0, 0, 0.45)"
+    },
+    "button": {
+      "borderRadius": "12px",
+      "padding": "10px 18px",
+      "border": "1px solid #465659",
+      "hoverGlow": "0 0 0 3px rgba(103, 232, 249, 0.18)"
+    },
+    "select": {
+      "borderRadius": "12px",
+      "padding": "10px 40px 10px 16px",
+      "border": "1px solid #465659",
+      "backgroundColor": "#1E2C2F",
+      "textAlign": "center",
+      "iconColor": "#BEF264",
+      "hoverBorderColor": "rgba(103, 232, 249, 0.7)",
+      "focusBorderColor": "rgba(103, 232, 249, 0.85)",
+      "focusGlow": "0 0 0 4px rgba(103, 232, 249, 0.18)"
+    },
+    "checkbox": {
+      "width": "20px",
+      "height": "20px",
+      "accentColor": "#67E8F9",
+      "borderColor": "#475569",
+      "hoverBorderColor": "rgba(34, 211, 238, 0.75)",
+      "checkMarkColor": "#0F1B1D",
+      "borderRadius": "6px"
+    }
+  },
+  "animations": {
+    "enableTypingEffect": false,
+    "enableGlow": true,
+    "transitionDuration": "0.22s"
+  },
+  "backgroundEffects": {
+    "enabled": true,
+    "surface": "radial-gradient(ellipse at 68% 10%, #1E2C2F 0%, #0F1B1D 82%)",
+    "opacity": 1,
+    "animation": {
+      "enabled": true,
+      "speed": 0.6
+    },
+    "parallax": {
+      "enabled": true,
+      "pointer": 15,
+      "scroll": 0.036
+    },
+    "performance": {
+      "mode": "auto"
+    },
+    "accessibility": {
+      "reducedMotion": "static",
+      "showPauseButton": true
+    },
+    "layers": [
+      {
+        "id": "polar-neon-streaks-1",
+        "kind": "streaks",
+        "count": 6,
+        "colors": [
+          "#67E8F9",
+          "#BEF264"
+        ],
+        "opacity": 0.29,
+        "size": {
+          "min": 2,
+          "max": 5
+        },
+        "duration": {
+          "min": 56,
+          "max": 85
+        },
+        "travel": {
+          "x": -7,
+          "y": 12
+        },
+        "position": {
+          "x": -8,
+          "y": -6
+        },
+        "blur": 0,
+        "glow": 0,
+        "rotation": -20,
+        "depth": 0.67,
+        "seed": 203600,
+        "length": 126
+      },
+      {
+        "id": "polar-neon-grid-2",
+        "kind": "grid",
+        "count": 1,
+        "colors": [
+          "#67E8F9",
+          "#BEF264"
+        ],
+        "opacity": 0.09,
+        "size": {
+          "min": 53,
+          "max": 64
+        },
+        "duration": {
+          "min": 75,
+          "max": 105
+        },
+        "travel": {
+          "x": 6,
+          "y": 6
+        },
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "blur": 0,
+        "glow": 0,
+        "rotation": -7,
+        "depth": 0.58,
+        "seed": 203619
+      },
+      {
+        "id": "polar-neon-stars-3",
+        "kind": "stars",
+        "count": 18,
+        "colors": [
+          "#67E8F9",
+          "#BEF264"
+        ],
+        "opacity": 0.39,
+        "size": {
+          "min": 1,
+          "max": 4
+        },
+        "duration": {
+          "min": 62,
+          "max": 95
+        },
+        "travel": {
+          "x": 13,
+          "y": -4
+        },
+        "position": {
+          "x": -12,
+          "y": -3
+        },
+        "blur": 0,
+        "glow": 4,
+        "rotation": 0,
+        "depth": 1,
+        "seed": 203638
+      }
+    ]
+  }
+}
