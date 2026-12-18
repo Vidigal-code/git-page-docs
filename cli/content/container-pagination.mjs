@@ -13,7 +13,7 @@ const route = JSON.stringify({
 export const PAGINATION_DOCS = {
   en: `# Paginated containers
 
-Show several files in one Markdown, HTML, video, audio or PDF container. Add the files to the matching route collection, then reference their IDs in an ordered \`pagination.items\` array on the container's route. Each container has an independent selection. Use ordered content blocks when one page needs several containers or different content types.
+Show several files in one container of any kind: Markdown, HTML, video, audio, PDF, Mermaid, code, downloads or a cover. Changing the page of a container keeps it in place: when its start is above the screen it is brought back into view, and otherwise the site does not move. Add the files to the matching route collection, then reference their IDs in an ordered \`pagination.items\` array on the container's route. Each container has an independent selection. Use ordered content blocks when one page needs several containers or different content types.
 
 ## Site defaults
 
@@ -25,7 +25,7 @@ ${defaults}
 
 ## Per-route files and metadata
 
-Add the following to \`routesMd\` in the version configuration. Route 1 must already exist. The first item may reference the owner route itself. For HTML, video, audio and PDF, use the same pagination structure inside the corresponding \`routes-*\` collection.
+Add the following to \`routesMd\` in the version configuration. Route 1 must already exist. The first item may reference the owner route itself. Every other kind of container uses the same pagination structure inside its own collection (\`routesHtml\`, \`routesVideo\`, \`routesAudio\`, \`routesPdf\`, \`routesMmd\`, \`routesCode\`, \`routesDownloads\`, \`routesHome\`). A cover with \`pagination.items\` shows several covers one at a time; without it, it stays one cover.
 
 \`\`\`json
 ${route}
@@ -58,7 +58,7 @@ Open Guides > Read and explore > Paginated containers example (page 50). It cont
 `,
   pt: `# Containers paginados
 
-Mostre vários arquivos em um único container Markdown, HTML, vídeo, áudio ou PDF. Cadastre os arquivos na coleção de rotas correspondente e informe os IDs, na ordem desejada, em \`pagination.items\` na rota do container. Cada container mantém sua própria seleção. Use blocos de conteúdo ordenados para combinar vários containers e tipos em uma página.
+Mostre vários arquivos em um único container de qualquer tipo: Markdown, HTML, vídeo, áudio, PDF, Mermaid, código, downloads ou capa. Trocar a página de um container o mantém no lugar: quando o início dele está acima da tela, ele volta a aparecer; caso contrário, o site não se move. Cadastre os arquivos na coleção de rotas correspondente e informe os IDs, na ordem desejada, em \`pagination.items\` na rota do container. Cada container mantém sua própria seleção. Use blocos de conteúdo ordenados para combinar vários containers e tipos em uma página.
 
 ## Padrões do site
 
@@ -70,7 +70,7 @@ ${defaults}
 
 ## Arquivos e metadados por rota
 
-Adicione este exemplo a \`routesMd\` na configuração da versão. A rota 1 já deve existir. O primeiro item pode apontar para a própria rota. HTML, vídeo, áudio e PDF utilizam a mesma estrutura na coleção \`routes-*\` correspondente.
+Adicione este exemplo a \`routesMd\` na configuração da versão. A rota 1 já deve existir. O primeiro item pode apontar para a própria rota. Todos os outros tipos de container utilizam a mesma estrutura na sua própria coleção (\`routesHtml\`, \`routesVideo\`, \`routesAudio\`, \`routesPdf\`, \`routesMmd\`, \`routesCode\`, \`routesDownloads\`, \`routesHome\`). Uma capa com \`pagination.items\` mostra várias capas, uma por vez; sem isso, continua sendo uma capa só.
 
 \`\`\`json
 ${route}
@@ -103,7 +103,7 @@ Abra Guias > Leia e explore > Exemplo de containers paginados (página 50). Há 
 `,
   es: `# Contenedores paginados
 
-Muestra varios archivos en un único contenedor Markdown, HTML, vídeo, audio o PDF. Registra los archivos en la colección de rutas correspondiente y añade sus IDs, en orden, a \`pagination.items\` en la ruta del contenedor. Cada contenedor conserva su propia selección. Usa bloques de contenido ordenados para combinar varios contenedores y tipos en una página.
+Muestra varios archivos en un único contenedor de cualquier tipo: Markdown, HTML, vídeo, audio, PDF, Mermaid, código, descargas o portada. Cambiar la página de un contenedor lo mantiene en su lugar: cuando su inicio está por encima de la pantalla, vuelve a mostrarse; en otro caso, el sitio no se mueve. Registra los archivos en la colección de rutas correspondiente y añade sus IDs, en orden, a \`pagination.items\` en la ruta del contenedor. Cada contenedor conserva su propia selección. Usa bloques de contenido ordenados para combinar varios contenedores y tipos en una página.
 
 ## Valores del sitio
 
@@ -115,7 +115,7 @@ ${defaults}
 
 ## Archivos y metadatos por ruta
 
-Añade este ejemplo a \`routesMd\` en la configuración de la versión. La ruta 1 debe existir. El primer elemento puede apuntar a la propia ruta. HTML, vídeo, audio y PDF usan la misma estructura en la colección \`routes-*\` correspondiente.
+Añade este ejemplo a \`routesMd\` en la configuración de la versión. La ruta 1 debe existir. El primer elemento puede apuntar a la propia ruta. Todos los demás tipos de contenedor usan la misma estructura en su propia colección (\`routesHtml\`, \`routesVideo\`, \`routesAudio\`, \`routesPdf\`, \`routesMmd\`, \`routesCode\`, \`routesDownloads\`, \`routesHome\`). Una portada con \`pagination.items\` muestra varias portadas, una a la vez; sin eso, sigue siendo una sola portada.
 
 \`\`\`json
 ${route}

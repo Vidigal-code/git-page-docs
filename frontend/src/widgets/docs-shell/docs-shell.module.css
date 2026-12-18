@@ -549,6 +549,13 @@
   width: 100%;
   max-width: 100%;
   min-width: 0;
+  /* Room for the header of the site when a container is brought back into view. */
+  scroll-margin-block-start: 5rem;
+}
+
+/* The pages of a container differ in height: the browser must not follow what was inside it when one replaces another. */
+.contentContainerWrapper[data-paginated] {
+  overflow-anchor: none;
 }
 
 .contentContainerWithButton {

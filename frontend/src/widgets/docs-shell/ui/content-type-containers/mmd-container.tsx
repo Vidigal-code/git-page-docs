@@ -194,7 +194,7 @@ function MmdDiagram({ document, title, labels, isDarkMode, themeKey, editable, f
     >
       <div ref={diagram.canvasRef} className={styles.canvas} style={canvasSize} />
       <span id={hintId} className={shellStyles.visuallyHidden}>{viewportHint}</span>
-      {diagram.status === "loading" && <output className={styles.status}>{labels.loading}</output>}
+      {diagram.status === "loading" && <output className={styles.status} aria-busy="true">{labels.loading}</output>}
       {diagram.status === "error" && <p className={styles.status} role="alert">{labels.renderError}</p>}
     </div>
     {/* What a drag shows over the diagram: the line from a block to the pointer, and the name of a shape being brought in. */}

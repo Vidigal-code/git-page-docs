@@ -29,7 +29,8 @@ async function fetchPdfBlob(source: string, signal: AbortSignal): Promise<Blob> 
 }
 
 export function usePdfDocument(source: string, options: { previewEnabled: boolean }): PdfResource {
-  const [state, setState] = useState<PdfLoadState>("idle");
+  // A preview loads as soon as it is shown: it says so from its first drawing, not one drawing later.
+  const [state, setState] = useState<PdfLoadState>(options.previewEnabled ? "loading" : "idle");
   const [document, setDocument] = useState<PdfDocument>();
   const cachedDocument = useRef<PdfDocument | undefined>(undefined);
   const request = useRef<PdfRequest | undefined>(undefined);

@@ -295,7 +295,7 @@ function LegacyPageContentArea({
     const pagination = navigation.pagination;
     const container = containerFor(type);
     if (!container || !pagination) return undefined;
-    return { placement: container.options.placement, content: <ContainerPagination container={container} language={language} onSelect={pagination.select} /> };
+    return { placement: container.options.placement, position: container.index, content: <ContainerPagination container={container} language={language} onSelect={pagination.select} /> };
   };
   const blocks: Record<ContentType, React.ReactNode> = {
     md: currentMd ? (

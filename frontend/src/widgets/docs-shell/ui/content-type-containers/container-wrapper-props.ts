@@ -6,6 +6,8 @@ import type { StandaloneLink } from "../../model/standalone-view";
 export interface ContainerPaginationSlot {
   content: ReactNode;
   placement?: "top" | "bottom" | "both";
+  /** The page the container shows, from 0. */
+  position: number;
 }
 
 /** Props every route content container (markdown, HTML, video, audio) takes for its frame. */

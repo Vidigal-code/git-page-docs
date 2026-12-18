@@ -22,7 +22,7 @@ const ui: GuideUi = {
 it("renders guide navigation and chapter icons in the initial HTML before icon packs load", () => {
   const container = document.createElement("div");
   container.innerHTML = renderToStaticMarkup(<GuideMotionProvider>
-    <GuideHero id="guide-top" hero={{ eyebrow: "Docs", title: "Guide", subtitle: "Learn", install: "npm install", ctaPrimary: "Start", ctaSecondary: "Repository" }}
+    <GuideHero id="guide-top" hero={{ eyebrow: "Docs", title: "Guide", subtitle: "Learn", install: "npm install", copyInstall: "Copy", installCopied: "Copied", ctaPrimary: "Start", ctaSecondary: "Repository" }}
       projectUrl="https://github.com/demo/docs" backToSearchHref="/" backToSearchLabel="Back" onPrimary={() => {}} />
     <GuideSidebar ui={ui} sections={[section]} query="" onQueryChange={() => {}} activeId="setup" onSelect={() => {}} />
     <GuideSection section={section} />

@@ -10,6 +10,7 @@ import styles from "../../docs-shell.module.css";
 import type { ContainerPaginationSlot } from "./container-wrapper-props";
 import type { StandaloneLink } from "../../model/standalone-view";
 import { StandaloneLinkButton } from "./standalone-link-button";
+import { useSteadyPagedContainer } from "../../model/use-steady-paged-container";
 
 const DEFAULT_CONTAINER_MARGIN = "0";
 
@@ -63,6 +64,7 @@ export function ContentContainerWrapper({
 }: Readonly<ContentContainerWrapperProps>) {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const fullscreenInnerRef = useRef<HTMLDivElement>(null);
+  const wrapperRef = useSteadyPagedContainer<HTMLDivElement>(pagination?.position);
   const marginTopVal = marginTop?.trim() || DEFAULT_CONTAINER_MARGIN;
   const marginBottomVal = marginBottom?.trim() || DEFAULT_CONTAINER_MARGIN;
 
@@ -96,7 +98,7 @@ export function ContentContainerWrapper({
   </> : null;
 
   return (
-    <div className={styles.contentContainerWrapper} style={wrapperStyle}>
+    <div ref={wrapperRef} className={styles.contentContainerWrapper} style={wrapperStyle} data-paginated={pagination ? "" : undefined}>
       {header}
       {paginationTop}
       {showTopNav && browseNav && <PageContentBrowseNav browseNav={browseNav} />}

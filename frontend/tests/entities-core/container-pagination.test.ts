@@ -94,3 +94,21 @@ it("uses the markers of the selected file instead of carrying targets from the p
   const result = resolveContainerPages({ pages, positions: { "page-1-md": 1 }, canAccess: () => true });
   expect(result.pages[0]?.md?.config).not.toHaveProperty("markdownMarkers.items");
 });
+
+it("paginates diagram, code, downloads and cover containers, a page that is one cover included", () => {
+  const ownerConfig = { id: 10, pagination: { items: [{ routeId: 10 }, { routeId: 20 }] } };
+  const document = { documentByLanguage: { en: {} } };
+  const sources = (["mmd", "code", "downloads", "home"] as const).map((type) => ({ id: type, type, content: { routeId: 20, config: { id: 20 }, ...document } })) as unknown as LoadedContentBlock[];
+  const owners = sources.map((block) => ({ ...block, content: { ...block.content, routeId: 10, config: ownerConfig } })) as LoadedContentBlock[];
+  const result = resolveContainerPages({
+    pages: [{ id: 1, blocks: owners }, { id: 2, blocks: sources }], defaults: {}, canAccess: () => true,
+    positions: { "page-1-mmd": 1, "page-1-code": 0, "page-1-downloads": 1, "page-1-home": 1 },
+  });
+  expect(result.pages[0]?.blocks?.map((block) => block.content.routeId)).toEqual([20, 10, 20, 20]);
+  expect(result.containers.map(({ type, index }) => [type, index])).toEqual([["mmd", 1], ["code", 0], ["downloads", 1], ["home", 1]]);
+  expect(result.issues).toEqual([]);
+
+  // A cover on its own, without pagination, is one cover and has no controls.
+  const single = resolveContainerPages({ pages: [{ id: 2, blocks: sources.slice(3) }], defaults: {}, canAccess: () => true, positions: {} });
+  expect(single.containers).toEqual([]);
+});

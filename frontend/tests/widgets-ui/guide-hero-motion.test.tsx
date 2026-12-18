@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { splitGlyphs, splitWords } from "@/page-slices/introduction-guide/model/hero-motion";
 import { getGuideContent } from "@/page-slices/introduction-guide/content";
 import { GuideMotionProvider } from "@/page-slices/introduction-guide/ui/motion/guide-motion-provider";
@@ -67,5 +67,27 @@ describe("GuideHero", () => {
     const secondary = screen.getByRole("link", { name: hero.ctaSecondary });
     expect(primary.dataset.heroAction).toBe("primary");
     expect(secondary.dataset.heroAction).toBe("secondary");
+  });
+
+  it("copies the install command from a button with an icon, and says so", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+    const { hero } = getGuideContent("pt");
+    render(
+      <GuideMotionProvider>
+        <GuideHero id="guide-top" hero={hero} projectUrl="https://example.com" backToSearchHref="/" backToSearchLabel="Back" onPrimary={vi.fn()} />
+      </GuideMotionProvider>,
+    );
+    expect(screen.getByTestId("guide-install-command").textContent).toBe("npx @gitpagedocs/cli");
+    const button = screen.getByRole("button", { name: "Copiar o comando" });
+    expect(button.querySelector("svg")).not.toBeNull();
+    fireEvent.click(button);
+    expect(await screen.findByRole("button", { name: "Comando copiado" })).toBe(button);
+    expect(writeText).toHaveBeenCalledWith("npx @gitpagedocs/cli");
+    expect(screen.getByRole("status").textContent).toBe("Comando copiado");
+  });
+
+  it("names the copy button in each language of the guide", () => {
+    expect(["en", "pt", "es"].map((language) => getGuideContent(language as "en").hero.copyInstall)).toEqual(["Copy the command", "Copiar o comando", "Copiar el comando"]);
   });
 });

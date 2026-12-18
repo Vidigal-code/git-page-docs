@@ -85,7 +85,7 @@ function PdfDocument({ source, title, previewEnabled, downloadEnabled, openInNew
     {actions.downloadError && <p role="alert">{labels.downloadError}</p>}
     {actions.openError && <p role="alert">{labels.openError}</p>}
     {previewEnabled && resource.document && <PdfPreview document={resource.document} title={title} labels={labels} />}
-    {(previewEnabled || actions.opening) && resource.state === "loading" && <output>{labels.downloading}</output>}
+    {(previewEnabled || actions.opening) && resource.state === "loading" && <output aria-busy="true">{labels.downloading}</output>}
     {previewEnabled && resource.state === "error" && <output>{labels.unavailable}</output>}
   </>;
 }

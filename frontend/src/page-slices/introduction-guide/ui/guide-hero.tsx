@@ -3,6 +3,9 @@
 import { useMemo, useRef, type ReactElement, type ReactNode } from "react";
 import { interpolate, m, useScroll, useTransform, type MotionValue } from "motion/react";
 import { FaGithubAlt } from "@react-icons/all-files/fa/FaGithubAlt";
+import { FiCheck } from "@react-icons/all-files/fi/FiCheck";
+import { FiCopy } from "@react-icons/all-files/fi/FiCopy";
+import { useCopyFeedback } from "@/widgets/docs-shell";
 import { FiArrowLeft } from "@/shared/ui/fallback-icons";
 import { splitWords } from "../model/hero-motion";
 import { HERO_ACTION_FEEDBACK, HERO_PARALLAX, type HeroRow as HeroRowName } from "../model/motion-config";
@@ -22,6 +25,23 @@ interface GuideHeroProps {
 
 /** Hero opacity for a scroll progress (0..1): fully shown at the top, `fadeTo` once it has left. */
 const fadeOut = interpolate([0, 1], [1, HERO_PARALLAX.fadeTo], { clamp: true });
+
+/** The command that starts a documentation, with a button that copies it. */
+function InstallCommand({ hero }: Readonly<{ hero: GuideHeroModel }>): ReactElement {
+  const { state, copy } = useCopyFeedback();
+  const copied = state === "copied";
+  const label = copied ? hero.installCopied : hero.copyInstall;
+  return (
+    <div className={styles.heroInstall}>
+      <span className={styles.heroPrompt} aria-hidden>$</span>
+      <code className={styles.heroCommand} data-testid="guide-install-command">{hero.install}</code>
+      <button type="button" className={styles.heroCopy} onClick={() => void copy(hero.install)} aria-label={label} title={label} data-testid="guide-copy-install">
+        {copied ? <FiCheck aria-hidden /> : <FiCopy aria-hidden />}
+      </button>
+      <output className={styles.visuallyHidden} aria-live="polite">{copied ? hero.installCopied : ""}</output>
+    </div>
+  );
+}
 
 interface HeroRowProps {
   readonly row: HeroRowName;
@@ -93,10 +113,7 @@ export function GuideHero({ id, hero, projectUrl, backToSearchHref, backToSearch
           <p className={styles.heroSubtitle}>{hero.subtitle}</p>
         </HeroRow>
         <HeroRow row="install" {...rowProps}>
-          <div className={styles.heroInstall}>
-            <span className={styles.heroPrompt} aria-hidden>$</span>
-            <code className={styles.heroCommand}>{hero.install}</code>
-          </div>
+          <InstallCommand hero={hero} />
         </HeroRow>
         <HeroRow row="actions" {...rowProps}>
           <div className={styles.heroActions}>

@@ -189,3 +189,75 @@ for (const container of [
     await expect.poll(() => new URL(page.url()).searchParams.get("id")).toBe("50");
   });
 }
+
+/** Room kept above a container brought back into view, for the header of the site (5rem), and what a measure may be off by. */
+const CONTAINER_START_ROOM = 80;
+const SCROLL_TOLERANCE = 2;
+/** Frames in a row without the site moving that count as it standing still. */
+const STILL_FRAMES = 40;
+
+interface PageChange {
+  scrollBefore: number;
+  scrollAfter: number;
+  startBefore: number;
+  startAfter: number;
+  maxScroll: number;
+}
+
+/** Presses a control without bringing it into view, which would itself move the site, and measures around the press. */
+async function changePage(page: Page, container: Locator, control: string): Promise<PageChange> {
+  const status = container.getByRole("navigation", { name: "Pages", exact: true }).first().getByRole("status");
+  const shown = await status.textContent();
+  const measure = () => container.evaluate((element) => ({ scroll: Math.round(scrollY), start: Math.round(element.getBoundingClientRect().top) }));
+  const before = await measure();
+  await container.getByRole("button", { name: control, exact: true }).first().evaluate((button: HTMLButtonElement) => button.click());
+  await expect(status).not.toHaveText(shown ?? "");
+  // The new page is drawn, and the site has stood still for a while: whatever would move it has moved it by now.
+  await expect(container.locator('[aria-busy="true"]')).toHaveCount(0);
+  await page.evaluate((frames) => new Promise<void>((resolve) => {
+    let last = scrollY;
+    let still = 0;
+    const tick = (): void => {
+      still = scrollY === last ? still + 1 : 0;
+      last = scrollY;
+      if (still >= frames) resolve();
+      else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }), STILL_FRAMES);
+  const after = await measure();
+  const maxScroll = await page.evaluate(() => Math.round(document.documentElement.scrollHeight - innerHeight));
+  return { scrollBefore: before.scroll, scrollAfter: after.scroll, startBefore: before.start, startAfter: after.start, maxScroll };
+}
+
+function expectSteady(change: PageChange, label: string): void {
+  if (change.startBefore >= CONTAINER_START_ROOM) {
+    // The start of the container was on screen: the site stays where it was (or as far down as the shorter page allows).
+    expect(Math.abs(change.scrollAfter - Math.min(change.scrollBefore, change.maxScroll)), `${label}: ${JSON.stringify(change)}`).toBeLessThanOrEqual(SCROLL_TOLERANCE);
+    return;
+  }
+  // The start was above the screen: the reader is taken to the start of the new page, under the header of the site.
+  expect(Math.abs(change.startAfter - CONTAINER_START_ROOM), `${label}: ${JSON.stringify(change)}`).toBeLessThanOrEqual(SCROLL_TOLERANCE);
+}
+
+test("changing the page of any container keeps that container in place", async ({ page, isMobile }) => {
+  test.slow();
+  if (isMobile) await page.setViewportSize(MOBILE_VIEWPORT);
+  const main = await openPaginatedPage(page);
+  await expect(main.getByRole("region", { name: "Project guide", exact: true })).toBeVisible({ timeout: 30_000 });
+  const containers = main.locator("[data-paginated]");
+  await expect(containers).toHaveCount(5);
+  for (const [name, index] of Object.entries(CONTAINER_INDEX)) {
+    const container = containers.nth(index);
+    // With the start of the container on screen.
+    await container.evaluate((element, room) => scrollBy({ top: element.getBoundingClientRect().top - 2 * room, behavior: "instant" }), CONTAINER_START_ROOM);
+    expectSteady(await changePage(page, container, "Next page"), `${name}, start on screen, next`);
+    expectSteady(await changePage(page, container, "First page"), `${name}, start on screen, first`);
+    // From the controls under the page, with as much of the container above the screen as its height allows.
+    const controls = container.getByRole("navigation", { name: "Pages", exact: true }).last();
+    await controls.evaluate((element) => scrollBy({ top: element.getBoundingClientRect().bottom - innerHeight + 24, behavior: "instant" }));
+    expectSteady(await changePage(page, container, "Last page"), `${name}, from the controls, last`);
+    await controls.evaluate((element) => scrollBy({ top: element.getBoundingClientRect().bottom - innerHeight + 24, behavior: "instant" }));
+    expectSteady(await changePage(page, container, "Previous page"), `${name}, from the controls, previous`);
+  }
+});

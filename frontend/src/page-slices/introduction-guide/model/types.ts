@@ -35,6 +35,9 @@ export interface GuideHero {
   title: string;
   subtitle: string;
   install: string;
+  /** Name of the button that copies the install command, and what it says once the command is copied. */
+  copyInstall: string;
+  installCopied: string;
   ctaPrimary: string;
   ctaSecondary: string;
 }

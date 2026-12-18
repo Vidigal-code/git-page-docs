@@ -86,6 +86,8 @@ export function getGuideContent(language: LanguageCode): GuideContent {
       title: pickField(guide.hero.title, language),
       subtitle: pickField(guide.hero.subtitle, language),
       install: pickField(guide.hero.install, language),
+      copyInstall: pickField(guide.hero.copyInstall, language),
+      installCopied: pickField(guide.hero.installCopied, language),
       ctaPrimary: pickField(guide.hero.ctaPrimary, language),
       ctaSecondary: pickField(guide.hero.ctaSecondary, language),
     },

@@ -8,6 +8,7 @@ import type { ContainerWrapperFrameProps } from "./container-wrapper-props";
 import { ActionBar, ActionButton } from "@/shared/ui/action-bar";
 import styles from "../../docs-shell.module.css";
 import { StandaloneLinkButton } from "./standalone-link-button";
+import { useSteadyPagedContainer } from "../../model/use-steady-paged-container";
 
 interface PersistentContentFrameProps extends ContainerWrapperFrameProps {
   header?: ReactNode;
@@ -29,6 +30,7 @@ export function PersistentContentFrame(props: Readonly<PersistentContentFramePro
   const { pagination, fullscreenAlign = "start", onBeforeFullscreen, onAfterFullscreen } = props;
   const paginationTop = pagination?.placement === "top" || pagination?.placement === "both" ? pagination.content : null;
   const paginationBottom = pagination?.placement !== "top" ? pagination?.content : null;
+  const wrapperRef = useSteadyPagedContainer<HTMLDivElement>(pagination?.position);
 
   const collapse = useCallback(() => {
     setMode("inline");
@@ -89,7 +91,8 @@ export function PersistentContentFrame(props: Readonly<PersistentContentFramePro
   };
   const label = expanded ? props.fullscreenCloseLabel : props.fullscreenExpandLabel;
   return (
-    <div className={styles.contentContainerWrapper} style={{ marginTop: props.marginTop?.trim() || "0", marginBottom: props.marginBottom?.trim() || "0" }}>
+    <div ref={wrapperRef} className={styles.contentContainerWrapper} data-paginated={pagination ? "" : undefined}
+      style={{ marginTop: props.marginTop?.trim() || "0", marginBottom: props.marginBottom?.trim() || "0" }}>
       {props.header}
       {props.browseNav && <PageContentBrowseNav browseNav={props.browseNav} />}
       <section ref={panelRef} id={panelId} aria-label={expanded ? label : undefined}

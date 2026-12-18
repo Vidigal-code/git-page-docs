@@ -30,7 +30,7 @@ function PdfPage({ page, label }: Readonly<PdfPageProps>) {
 /** The pages of a PDF at the width of the container, for screens where the reader of the browser does not fit or does not exist. */
 export function PdfPages({ blob, title, labels }: Readonly<PdfPagesProps>) {
   const state = usePdfPages(blob);
-  if (state.kind === "loading") return <output>{labels.loading}</output>;
+  if (state.kind === "loading") return <output aria-busy="true">{labels.loading}</output>;
   if (state.kind === "error") return <output>{labels.unavailable}</output>;
   const { pages } = state;
   return (

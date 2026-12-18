@@ -1,6 +1,6 @@
 # Containers paginados
 
-Mostre vários arquivos em um único container Markdown, HTML, vídeo, áudio ou PDF. Cadastre os arquivos na coleção de rotas correspondente e informe os IDs, na ordem desejada, em `pagination.items` na rota do container. Cada container mantém sua própria seleção. Use blocos de conteúdo ordenados para combinar vários containers e tipos em uma página.
+Mostre vários arquivos em um único container de qualquer tipo: Markdown, HTML, vídeo, áudio, PDF, Mermaid, código, downloads ou capa. Trocar a página de um container o mantém no lugar: quando o início dele está acima da tela, ele volta a aparecer; caso contrário, o site não se move. Cadastre os arquivos na coleção de rotas correspondente e informe os IDs, na ordem desejada, em `pagination.items` na rota do container. Cada container mantém sua própria seleção. Use blocos de conteúdo ordenados para combinar vários containers e tipos em uma página.
 
 ## Padrões do site
 
@@ -35,7 +35,7 @@ Configure `site.containerPagination` em `gitpagedocs/config.json`. Os quatro con
 
 ## Arquivos e metadados por rota
 
-Adicione este exemplo a `routesMd` na configuração da versão. A rota 1 já deve existir. O primeiro item pode apontar para a própria rota. HTML, vídeo, áudio e PDF utilizam a mesma estrutura na coleção `routes-*` correspondente.
+Adicione este exemplo a `routesMd` na configuração da versão. A rota 1 já deve existir. O primeiro item pode apontar para a própria rota. Todos os outros tipos de container utilizam a mesma estrutura na sua própria coleção (`routesHtml`, `routesVideo`, `routesAudio`, `routesPdf`, `routesMmd`, `routesCode`, `routesDownloads`, `routesHome`). Uma capa com `pagination.items` mostra várias capas, uma por vez; sem isso, continua sendo uma capa só.
 
 ```json
 {

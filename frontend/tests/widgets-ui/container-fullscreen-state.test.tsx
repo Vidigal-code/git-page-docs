@@ -63,7 +63,7 @@ it("expands inline without modal behavior and restores focus and URL on Escape",
   render(<><button>Outside</button><HtmlContainer source="local" html="<p>Lesson</p>" language="en"
     fullscreenEnabled fullscreenExpandLabel="Expand" fullscreenCloseLabel="Close"
     onFullscreenOpen={onFullscreenOpen} onFullscreenClose={onFullscreenClose}
-    pagination={{ content: <button>Next page</button> }} /></>);
+    pagination={{ position: 0, content: <button>Next page</button> }} /></>);
   const outside = screen.getByRole<HTMLButtonElement>("button", { name: "Outside" });
   const originalOverflow = document.body.style.overflow;
   fireEvent.click(screen.getByRole("button", { name: "Expand" }));
@@ -86,7 +86,7 @@ function PaginatedVideo() {
   const [page, setPage] = useState(1);
   return <VideoContainer videoType="mp4" pathVideo={`/lesson-${page}.mp4`} language="en"
     fullscreenEnabled fullscreenExpandLabel="Expand" fullscreenCloseLabel="Close"
-    pagination={{ content: <button onClick={() => setPage(2)}>Next page</button> }} />;
+    pagination={{ position: 0, content: <button onClick={() => setPage(2)}>Next page</button> }} />;
 }
 
 it("keeps the page selected inside the expanded video after closing and reopening", () => {
