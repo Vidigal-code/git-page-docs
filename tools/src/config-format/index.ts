@@ -23,6 +23,10 @@ export {
 export type { ContentTypeId, HierarchyKey, MenuListKey, RouteListKey } from "./content-keys";
 export { ConfigModuleError, parseConfigModule } from "./parse-config-module";
 export { parseConfigXml } from "./parse-config-xml";
+export { isConfigRecord, mergeConfigParts, parseConfigPart } from "./config-part";
+export type { ConfigRecord } from "./config-part";
+export { EXTENDS_KEY, resolveConfigExtends, resolveConfigRelativePath } from "./config-extends";
+export type { ConfigPartReader, ResolvedConfig } from "./config-extends";
 export type { XmlElement } from "./parse-config-xml";
 export {
   PROJECT_FILE_NAMES,

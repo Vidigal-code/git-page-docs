@@ -66,8 +66,12 @@ it("opens the repository without theme parameters when the catalogue is empty", 
   expect(navigation.router.push).toHaveBeenCalledWith("/owner/docs/");
 });
 
-it("offers the source viewer and the code studio as two entries of the search screen", () => {
+it("offers the introduction, the source viewer and the code studio as entries of the search screen", () => {
   render(<RepositorySearchScreen data={makeDocsData()} repositoryNotUsingGitPageDocs={false} />);
+
+  const introduction = screen.getByTestId("open-introduction-guide");
+  expect(introduction.getAttribute("href")).toBe("/introduction-guide");
+  expect(introduction.textContent).toBe("Introduction");
 
   const studio = screen.getByTestId("open-code-studio");
   expect(studio.getAttribute("href")).toBe("/code-studio");
@@ -75,13 +79,14 @@ it("offers the source viewer and the code studio as two entries of the search sc
   expect(screen.getByRole("link", { name: "Open the source viewer" })).toBeTruthy();
 });
 
-it("keeps the two entries in one group, with what each one offers as a tooltip instead of a line of text", () => {
+it("keeps the entries in one group, with what each one offers as a tooltip instead of a line of text", () => {
   render(<RepositorySearchScreen data={makeDocsData()} repositoryNotUsingGitPageDocs={false} />);
 
   const group = screen.getByTestId("search-entries");
   const links = Array.from(group.querySelectorAll("a"));
-  expect(links.map((link) => link.textContent)).toEqual(["Open the source viewer", "Open the code studio"]);
+  expect(links.map((link) => link.textContent)).toEqual(["Introduction", "Open the source viewer", "Open the code studio"]);
   expect(links.map((link) => link.getAttribute("title"))).toEqual([
+    "See what GitPageDocs does, step by step.",
     "Browse a repository's files without opening its documentation.",
     "Write a code example from nothing and see it run.",
   ]);

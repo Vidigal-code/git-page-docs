@@ -3,6 +3,7 @@ import { WEB_ADDRESS } from "@/entities/docs/lib/config/read-config-file";
 import { isRecord } from "@/entities/docs/lib/config/config-value-reader";
 import type { LayoutsConfig, LayoutsIssue, ThemeTemplate } from "@/entities/docs/model/types";
 import { parseJsonSafely } from "@/shared/lib/parse-json-safely";
+import { joinConfigParts } from "../config/join-config-parts";
 import type { LayoutsPlan, LayoutsSource } from "./plan-layouts";
 
 /** How the files are read; null when one is not there or cannot be reached. */
@@ -58,8 +59,10 @@ async function readTemplate(locations: readonly string[], reader: LayoutsReader)
 async function readSource(source: LayoutsSource, reader: LayoutsReader): Promise<(LoadedLayouts & { layoutsIssues: LayoutsIssue[] }) | null> {
   const index = await readFirst(source.indexes, reader);
   if (!index) return null;
-  const layoutsConfig = parseJsonSafely<unknown>(index.text);
-  if (!isLayoutsConfig(layoutsConfig)) {
+  const readText = (location: string) => (WEB_ADDRESS.test(location) ? reader.readAddress(location) : reader.readPath(location));
+  // An index can keep its layouts in other files; one that cannot be used leaves the index invalid.
+  const { config: layoutsConfig, configError } = await joinConfigParts(parseJsonSafely<unknown>(index.text), index.location, readText);
+  if (configError || !isLayoutsConfig(layoutsConfig)) {
     return { layoutsConfig: { layouts: [] }, themes: {}, layoutsIssues: [{ kind: "invalid", file: index.location }] };
   }
   const templates = await Promise.all(layoutsConfig.layouts.map(({ file }) => readTemplate(source.templates(file), reader)));

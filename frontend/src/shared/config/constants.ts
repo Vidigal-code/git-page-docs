@@ -1,6 +1,8 @@
 export const PROJECT_FOOTER_URL = "https://github.com/Vidigal-code/git-page-docs";
 /** Site-relative path of the empty WebVTT file shipped under `public/`. */
 export const EMPTY_CAPTIONS_PATH = "/captions/empty.vtt";
+/** Page that presents the project chapter by chapter; it only exists in repository-search builds. */
+export const INTRODUCTION_GUIDE_PATH = "/introduction-guide";
 /** Page where a code example is written from nothing; it only exists in repository-search builds. */
 export const CODE_STUDIO_PATH = "/code-studio";
 

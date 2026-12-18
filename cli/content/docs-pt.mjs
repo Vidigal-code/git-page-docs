@@ -443,6 +443,39 @@ createServer(async (request, response) => {
 
 A configuração de runtime fica em \`gitpagedocs/config.json\`. Os textos da UI ficam ao lado, um arquivo por idioma.
 
+## Uma configuração em vários arquivos (\`extends\`)
+
+Qualquer arquivo de configuração pode indicar outros arquivos em \`extends\`, para que um arquivo grande vire vários pequenos: \`gitpagedocs/config.json\`, o \`config.json\` de uma versão, um arquivo de idioma em \`langs/\` e \`gitpagelayouts/config.json\`.
+
+\`\`\`json
+{
+  "extends": ["config/site.json", "config/links.xml", "config/names.txt", "config/versions.ts"],
+  "site": { "docsVersion": "1.0.0" }
+}
+\`\`\`
+
+\`\`\`txt
+# config/names.txt
+site.name = Meu projeto
+site.headerName = Documentação do meu projeto
+\`\`\`
+
+\`\`\`xml
+<!-- config/links.xml -->
+<config>
+  <site>
+    <projectLink>https://github.com/me/project</projectLink>
+  </site>
+</config>
+\`\`\`
+
+- \`extends\` recebe um caminho ou uma lista de caminhos, relativos ao arquivo que os indica. Um arquivo indicado pode indicar outros, até 4 níveis e 128 arquivos.
+- Formatos: \`.json\`, \`.xml\`, \`.js\`, \`.mjs\`, \`.ts\` e \`.txt\`. Arquivos de script são lidos como dados (\`export default { ... }\`) e nunca executados. Um \`.txt\` tem um \`caminho.da.chave = valor\` por linha; \`#\` e \`;\` começam um comentário. No XML o elemento raiz pode ter qualquer nome, um elemento só com texto é um valor, e uma lista é uma sequência de \`<item>\`.
+- Os arquivos são unidos na ordem em que são indicados: objetos são unidos chave a chave, listas são colocadas uma depois da outra, e para qualquer outro valor vence o arquivo que vem depois. As chaves do arquivo que tem \`extends\` são aplicadas por último.
+- O arquivo precisa estar dentro da pasta da configuração que o indica: sem \`..\`, sem caminho absoluto e sem endereço da web.
+- Quando um arquivo falta, não pode ser lido ou leva de volta a si mesmo, o site mostra uma página que diz qual é o arquivo, em vez de renderizar metade da documentação; o build do seu próprio site para com a mesma mensagem. Um arquivo de idioma com esse problema é ignorado, e layouts com problema dão lugar aos oficiais.
+- Um arquivo sem \`extends\` é lido exatamente como antes.
+
 ## Idiomas (\`site.languages\` + \`langs/\`)
 
 - \`site.languages\` em \`gitpagedocs/config.json\` liga (\`true\`) ou desliga (\`false\`) cada idioma, na ordem do menu: \`{ "languages": { "en": true, "pt": true, "es": false } }\`. Um idioma em \`false\` some do seletor de idiomas e seus textos não são carregados, mesmo que os docs existam.

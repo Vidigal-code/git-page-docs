@@ -12,6 +12,7 @@ const LANGUAGES = ["pt", "en", "es"] as const;
 const LABEL_KEYS = [
   "configErrorTitle", "configErrorOutdatedSummary", "configErrorDetailsTitle", "configErrorOutdatedReason", "configErrorFileLabel",
   "configErrorOutdatedKeyLabel", "configErrorCurrentKeyLabel", "configErrorSuggestionTitle", "configErrorOutdatedSuggestion",
+  "configErrorPartSummary", "configErrorPartReason", "configErrorPartProblemLabel", "configErrorPartSuggestion",
 ];
 
 afterEach(cleanup);
@@ -60,5 +61,18 @@ describe("ConfigErrorNotice", () => {
     const rows = within(alert).getAllByRole("row").map((row) => row.textContent);
     expect(rows).toEqual(["Outdated keyCurrent key", "routes-mdroutesMd", "routes-md[].RouteguideBrandrouteGuideBrand"]);
     expect(alert.textContent).toContain("Please update the documentation");
+  });
+
+  it("names the file of extends that could not be used, in the language of the reader", () => {
+    const reason = '"gitpagedocs/config/site.json", named in "extends" of gitpagedocs/config.json, could not be read';
+    render(<ConfigErrorNotice error={{ kind: "unusablePart", file: "gitpagedocs/config.json", reason }} labels={resolveConfigErrorLabels(defaultLangMenu, "pt")} />);
+
+    const alert = screen.getByRole("alert");
+    expect(alert.textContent).toContain('um dos arquivos que ela indica em "extends" não pôde ser usado');
+    expect(alert.textContent).toContain("Arquivo de configuração inutilizável");
+    expect(alert.textContent).toContain("Arquivo: gitpagedocs/config.json");
+    expect(within(alert).getByTestId("config-error-problem").textContent).toBe(`Problema: ${reason}`);
+    expect(within(alert).queryByRole("table")).toBeNull();
+    expect(alert.textContent).toContain('retire-o de "extends"');
   });
 });

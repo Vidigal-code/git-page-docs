@@ -2,6 +2,7 @@ import path from "node:path";
 import { existsSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { readFile } from "node:fs/promises";
+import { resolveConfigExtends } from "@gitpagedocs/tools/config-format";
 import { CONFIG_BASE, CONFIG_EXTENSIONS } from "@/shared/config/constants";
 import type { ConfigLoader } from "./types";
 
@@ -37,7 +38,11 @@ export async function loadRootConfig<T>(cwd: string = process.cwd()): Promise<T>
   if (!resolvedPath) {
     throw new Error(`No config file found. Expected one of: ${CONFIG_EXTENSIONS.map((e) => CONFIG_BASE + e).join(", ")}`);
   }
-  return loadLocalConfig<T>(resolvedPath);
+  const stored = await loadLocalConfig<T>(resolvedPath);
+  // A file that cannot be joined stops the build, naming the file.
+  const configPath = path.relative(cwd, resolvedPath).replaceAll(path.sep, "/");
+  const readText = (file: string) => readFile(path.join(cwd, file), "utf-8").catch(() => null);
+  return (await resolveConfigExtends(stored, configPath, readText)).config;
 }
 
 export const defaultConfigLoader: ConfigLoader = {

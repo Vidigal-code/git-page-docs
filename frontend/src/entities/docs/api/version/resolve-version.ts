@@ -1,4 +1,7 @@
-import { STANDARD_PROJECT_FOLDERS, resolveProjectPath, type ProjectFolders } from "@gitpagedocs/tools/config-format";
+import { STANDARD_PROJECT_FOLDERS, resolveProjectPath, type ConfigPartReader, type ProjectFolders } from "@gitpagedocs/tools/config-format";
+import { parseJsonSafely } from "@/shared/lib/parse-json-safely";
+import { toRawGithubUrl } from "@/shared/lib/remote/github-url";
+import { joinConfigParts } from "../config/join-config-parts";
 import { expandVersionConfig } from "../../lib/expand-version-config";
 import { findConfigError } from "../../lib/config-error";
 import type {
@@ -11,8 +14,8 @@ import type {
   RouteConfig,
   VersionEntry,
 } from "@/entities/docs/model/types";
-import { readRemoteJson, readRemoteJsonFromRepo } from "../io/remote-fetcher";
-import { tryReadJsonFile } from "../io/file-reader";
+import { readRemoteText, tryFetchText } from "../io/remote-fetcher";
+import { readLocalText } from "../io/file-reader";
 
 export interface VersionRoutesConfig {
   auth?: AuthConfig;
@@ -116,30 +119,39 @@ function buildVersionPathCandidates(versionPath: string): string[] {
   );
 }
 
+/** A version configuration as it is stored, and how the files it names are read. */
+interface StoredVersionConfig {
+  stored: VersionRoutesConfig;
+  /** Path or address the configuration was found at. */
+  location: string;
+  readText: ConfigPartReader;
+}
+
 async function readFirstAvailable(
   candidates: string[],
-  read: (candidate: string) => Promise<VersionRoutesConfig | null>,
-): Promise<VersionRoutesConfig | null> {
-  for (const candidate of candidates) {
-    const versionConfig = await read(candidate);
-    if (versionConfig) {
-      return versionConfig;
+  readText: ConfigPartReader,
+): Promise<StoredVersionConfig | null> {
+  for (const location of candidates) {
+    const text = await readText(location);
+    const stored = text === null ? null : parseJsonSafely<VersionRoutesConfig>(text.trimStart());
+    if (stored) {
+      return { stored, location, readText };
     }
   }
   return null;
 }
 
 /** Absolute URLs are fetched directly; anything else is resolved against the remote repo or the local workspace. */
-async function readVersionConfig(versionPath: string, options: LoadVersionConfigOptions): Promise<VersionRoutesConfig | null> {
+async function readVersionConfig(versionPath: string, options: LoadVersionConfigOptions): Promise<StoredVersionConfig | null> {
   if (/^https?:\/\//i.test(versionPath)) {
-    return readRemoteJson<VersionRoutesConfig>(versionPath);
+    return readFirstAvailable([versionPath], (address) => tryFetchText(toRawGithubUrl(address)));
   }
   const candidates = buildVersionPathCandidates(versionPath);
   const { source, owner, repo, folders = STANDARD_PROJECT_FOLDERS } = options;
   if (source === "remote" && owner && repo) {
-    return readFirstAvailable(candidates, (candidate) => readRemoteJsonFromRepo<VersionRoutesConfig>(owner, repo, resolveProjectPath(candidate, folders)));
+    return readFirstAvailable(candidates, (candidate) => readRemoteText(owner, repo, resolveProjectPath(candidate, folders)));
   }
-  return readFirstAvailable(candidates, (candidate) => tryReadJsonFile<VersionRoutesConfig>(candidate));
+  return readFirstAvailable(candidates, readLocalText);
 }
 
 function hasAnyEntries(versionConfig: VersionRoutesConfig, keys: readonly VersionListKey[]): boolean {
@@ -170,11 +182,12 @@ export async function loadVersionConfigResult(options: LoadVersionConfigOptions)
     return {};
   }
 
-  const stored = await readVersionConfig(versionPath, options);
-  if (!stored) {
+  const found = await readVersionConfig(versionPath, options);
+  if (!found) {
     return {};
   }
-  const configError = findConfigError(versionPath, stored);
+  const { config: stored, configError: partError } = await joinConfigParts(found.stored, found.location, found.readText);
+  const configError = partError ?? findConfigError(versionPath, stored);
   if (configError) {
     return { configError };
   }

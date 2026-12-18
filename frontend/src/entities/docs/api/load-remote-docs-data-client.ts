@@ -32,6 +32,7 @@ import { withConfigDefaults } from "../lib/with-config-defaults";
 import { expandVersionConfig } from "../lib/expand-version-config";
 import { findConfigError } from "../lib/config-error";
 import { localizeConfig } from "./config/localize-config";
+import { joinConfigParts } from "./config/join-config-parts";
 import { locateRepositoryFolders, readRepositoryFile, type ProjectRepository } from "./io/project-repository";
 import { applyLanguageToggles } from "./utils/route-utils";
 import { markdownToHtml } from "./utils/markdown";
@@ -122,19 +123,27 @@ function fetchProjectJson<T>({ owner, repo, folders }: ProjectRepository, path: 
   return fetchRepoJson<T>(owner, repo, resolveProjectPath(path, folders));
 }
 
+interface LocalizedRepoConfig {
+  config: GitPageDocsConfig;
+  repository: ProjectRepository;
+  /** Set when a file the configuration names in `extends` cannot be used. */
+  configError?: ConfigError;
+}
+
 /** Reads a repo's config.json and folds its language bundles in, and settles how its paths are read (null when the repo has none). */
-async function fetchLocalizedRepoConfig(located: ProjectRepository): Promise<{ config: GitPageDocsConfig; repository: ProjectRepository } | null> {
-  const rawConfig = await fetchProjectJson<GitPageDocsConfig>(located, DEFAULT_CONFIG_PATH);
-  if (!rawConfig) {
+async function fetchLocalizedRepoConfig(located: ProjectRepository): Promise<LocalizedRepoConfig | null> {
+  const stored = await fetchProjectJson<GitPageDocsConfig>(located, DEFAULT_CONFIG_PATH);
+  if (!stored) {
     return null;
   }
+  const { config: rawConfig, configError } = await joinConfigParts(stored, DEFAULT_CONFIG_PATH, (path) => fetchProjectText(located, path));
   const folders = await settlePathStyle(located.folders, rawConfig, (path) => readRepositoryFile(located, path, requestFresh));
   const repository = { ...located, folders };
   const config = await localizeConfig(rawConfig, {
     readJson: (relativePath) => fetchProjectJson(repository, relativePath),
     readText: (relativePath) => fetchProjectText(repository, relativePath),
   });
-  return { config, repository };
+  return { config, repository, configError };
 }
 
 export async function fetchOfficialSiteConfig(): Promise<OfficialSiteConfig | null> {
@@ -236,10 +245,18 @@ interface VersionConfigResult {
   configError?: ConfigError;
 }
 
-/** Expands a stored version configuration, or reports that it is in an outdated format. */
-function toVersionConfigResult(versionPath: string, stored: VersionConfig): VersionConfigResult {
-  const configError = findConfigError(versionPath, stored);
+/** Joins and expands a stored version configuration, or reports why it cannot be rendered. */
+async function toVersionConfigResult(versionPath: string, found: FoundVersionConfig): Promise<VersionConfigResult> {
+  const { config: stored, configError: partError } = await joinConfigParts(found.stored, found.location, found.readText);
+  const configError = partError ?? findConfigError(versionPath, stored);
   return configError ? { config: null, configError } : { config: expandVersionConfig(stored) };
+}
+
+/** A version configuration as it is stored, where it was found and how the files it names are read. */
+interface FoundVersionConfig {
+  stored: VersionConfig;
+  location: string;
+  readText: (path: string) => Promise<string | null>;
 }
 
 async function loadVersionConfig(repository: ProjectRepository, versionEntry: VersionEntry): Promise<VersionConfigResult> {
@@ -250,7 +267,7 @@ async function loadVersionConfig(repository: ProjectRepository, versionEntry: Ve
 
   if (/^https?:\/\//i.test(versionPath)) {
     const fetched = await fetchUrlJson<VersionConfig>(versionPath);
-    return fetched ? toVersionConfigResult(versionPath, fetched) : { config: null };
+    return fetched ? toVersionConfigResult(versionPath, { stored: fetched, location: versionPath, readText: fetchUrlText }) : { config: null };
   }
 
   const normalizedPathCandidates = Array.from(
@@ -259,7 +276,7 @@ async function loadVersionConfig(repository: ProjectRepository, versionEntry: Ve
   for (const pathCandidate of normalizedPathCandidates) {
     const candidateConfig = await fetchProjectJson<VersionConfig>(repository, pathCandidate);
     if (candidateConfig) {
-      return toVersionConfigResult(versionPath, candidateConfig);
+      return toVersionConfigResult(versionPath, { stored: candidateConfig, location: pathCandidate, readText: (path) => fetchProjectText(repository, path) });
     }
   }
 
@@ -744,10 +761,10 @@ export async function loadRemoteDocsData(
   if (!loaded) {
     return null;
   }
-  const { config: localizedConfig, repository } = loaded;
+  const { config: localizedConfig, repository, configError: partError } = loaded;
   // Backfill the `site` section so OLD config.json files inherit the current
   // config.json defaults (header control icons, en/pt/es langmenu, language).
-  const rootConfigError = findConfigError(DEFAULT_CONFIG_PATH, localizedConfig);
+  const rootConfigError = partError ?? findConfigError(DEFAULT_CONFIG_PATH, localizedConfig);
   const config = withConfigDefaults(localizedConfig);
 
   const versions = dedupeVersionEntriesById(config.versionControl?.versions ?? []);

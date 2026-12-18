@@ -34,4 +34,25 @@ describe("GitPageDocsConfigLoader", () => {
     const { config } = await loader.loadGitPageDocsConfig(dir);
     expect(config).toEqual(expected);
   });
+
+  it("joins the files the configuration names in extends", async () => {
+    mkdirSync(path.join(dir, "gitpagedocs", "config"), { recursive: true });
+    writeFileSync(path.join(dir, "gitpagedocs", "config.json"), JSON.stringify({ extends: ["config/site.json", "config/names.txt"], site: { docsVersion: "1.0" } }), "utf8");
+    writeFileSync(path.join(dir, "gitpagedocs", "config", "site.json"), JSON.stringify({ site: { name: "Split", docsVersion: "0.9" } }), "utf8");
+    writeFileSync(path.join(dir, "gitpagedocs", "config", "names.txt"), "site.headerName = Ações\n", "utf8");
+
+    const { config, sourcePath } = await loader.loadGitPageDocsConfig(dir);
+
+    expect(config).toEqual({ site: { name: "Split", headerName: "Ações", docsVersion: "1.0" } });
+    expect(sourcePath).toBe(path.join(dir, "gitpagedocs", "config.json"));
+  });
+
+  it("says which file named in extends cannot be used", async () => {
+    writeFileSync(path.join(dir, "gitpagedocs", "config.json"), JSON.stringify({ extends: "config/site.json" }), "utf8");
+
+    const loading = loader.loadGitPageDocsConfig(dir);
+
+    await expect(loading).rejects.toBeInstanceOf(ConfigurationError);
+    await expect(loading).rejects.toThrow('"gitpagedocs/config/site.json", named in "extends" of gitpagedocs/config.json, could not be read');
+  });
 });

@@ -4,7 +4,6 @@ import { ConfigModuleError, parseConfigModule, parseConfigXml } from "../mermaid
 /** A configuration is written as `.json`, `.xml`, `.config.js`, `.config.mjs` or `.config.ts`. */
 const CONFIG_FILE = /\.(?:json|xml|config\.(?:js|mjs|ts))$/i;
 const XML_FILE = /\.xml$/i;
-const ANY_SCHEME = /^[a-z][a-z\d+.-]*:/i;
 export const WEB_ADDRESS = /^https?:\/\//i;
 
 /** Reads one repository text file; `null` when it does not exist or cannot be read. */
@@ -20,18 +19,7 @@ export function baseName(path: string): string {
   return path.split(/[?#]/)[0].split("/").reduce((last, segment) => segment || last, "");
 }
 
-/**
- * Path of a file named by a configuration, resolved against the folder of the
- * configuration. Only a file inside that folder tree is accepted.
- */
-export function resolveConfigRelativePath(configPath: string, file: string): string | undefined {
-  const normalized = file.trim().replaceAll("\\", "/").replace(/^\.\//, "");
-  const segments = normalized.split("/");
-  const escapes = ANY_SCHEME.test(normalized) || normalized.startsWith("/") || segments.some((segment) => segment === ".." || segment === "");
-  if (escapes) return undefined;
-  const folder = configPath.includes("/") ? configPath.slice(0, configPath.lastIndexOf("/") + 1) : "";
-  return `${folder}${normalized}`;
-}
+export { resolveConfigRelativePath } from "@gitpagedocs/tools/config-format";
 
 /**
  * Reads the configuration at `path`, in any of its formats. An `.xml` file is

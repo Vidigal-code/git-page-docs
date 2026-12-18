@@ -2,6 +2,39 @@
 
 Runtime configuration lives in `gitpagedocs/config.json`. UI text lives next to it, one file per language.
 
+## A configuration in several files (`extends`)
+
+Any configuration file can name other files in `extends`, so that a large file becomes several small ones: `gitpagedocs/config.json`, the `config.json` of a version, a language file in `langs/` and `gitpagelayouts/config.json`.
+
+```json
+{
+  "extends": ["config/site.json", "config/links.xml", "config/names.txt", "config/versions.ts"],
+  "site": { "docsVersion": "1.0.0" }
+}
+```
+
+```txt
+# config/names.txt
+site.name = My project
+site.headerName = My project docs
+```
+
+```xml
+<!-- config/links.xml -->
+<config>
+  <site>
+    <projectLink>https://github.com/me/project</projectLink>
+  </site>
+</config>
+```
+
+- `extends` takes one path or a list of paths, relative to the file that names them. A named file can name others, up to 4 levels and 128 files.
+- Formats: `.json`, `.xml`, `.js`, `.mjs`, `.ts` and `.txt`. Script files are read as data (`export default { ... }`) and never executed. A `.txt` file has one `key.path = value` per line; `#` and `;` start a comment. In XML the root element can have any name, an element with only text is a value, and a list is a sequence of `<item>`.
+- The files are joined in the order they are named: objects are joined key by key, lists are put one after the other, and for any other value the later file wins. The keys of the file that has `extends` are applied last.
+- A file must be inside the folder of the configuration that names it: no `..`, no absolute path and no web address.
+- When a file is missing, cannot be parsed or leads back to itself, the site shows a page that names the file instead of rendering half of the documentation; the build of your own site stops with the same message. A language file with that problem is skipped, and broken layouts give way to the official ones.
+- A file without `extends` is read exactly as before.
+
 ## Languages (`site.languages` + `langs/`)
 
 - `site.languages` in `gitpagedocs/config.json` switches each language on (`true`) or off (`false`), in menu order: `{ "languages": { "en": true, "pt": true, "es": false } }`. A language set to `false` disappears from the language selector and its strings are not loaded, even when its docs exist.

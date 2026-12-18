@@ -94,27 +94,51 @@ test("the search screen opens the studio and the studio goes back to the search"
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
 });
 
-test("the two entries of the search screen sit side by side on a wide screen and one under the other on a narrow one", async ({ page }) => {
+test("the entries of the search screen have one size, side by side on a wide screen and one under the other on a narrow one", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/?theme=aurora-dark&modetheme=dark", { waitUntil: "domcontentloaded" });
   const entries = page.getByTestId("search-entries").locator("a");
-  await expect(entries).toHaveCount(2, { timeout: CLIENT_READY_TIMEOUT_MS });
+  await expect(entries).toHaveCount(3, { timeout: CLIENT_READY_TIMEOUT_MS });
+  await expect(entries.nth(0)).toHaveText("Introduction");
   await expect(page.getByTestId("search-entries").locator("p")).toHaveCount(0);
 
   const boxes = async () => {
-    const [first, second] = await Promise.all([entries.nth(0).boundingBox(), entries.nth(1).boundingBox()]);
-    if (!first || !second) throw new Error("the entries of the search screen are not laid out");
-    return { first, second };
+    const all = await Promise.all([0, 1, 2].map((index) => entries.nth(index).boundingBox()));
+    return all.map((box) => {
+      if (!box) throw new Error("the entries of the search screen are not laid out");
+      return box;
+    });
+  };
+  const spread = (values: number[]) => Math.max(...values) - Math.min(...values);
+  const expectOneSize = (all: Awaited<ReturnType<typeof boxes>>) => {
+    expect(spread(all.map((box) => box.width))).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
+    expect(spread(all.map((box) => box.height))).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
   };
 
   const wide = await boxes();
-  expect(Math.abs(wide.first.y - wide.second.y)).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
-  expect(wide.second.x).toBeGreaterThanOrEqual(wide.first.x + wide.first.width);
+  expect(spread(wide.map((box) => box.y))).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
+  expect(wide[1].x).toBeGreaterThanOrEqual(wide[0].x + wide[0].width);
+  expect(wide[2].x).toBeGreaterThanOrEqual(wide[1].x + wide[1].width);
+  expectOneSize(wide);
 
-  await page.setViewportSize({ width: 390, height: 800 });
-  await expect.poll(async () => (await boxes()).second.y - (await boxes()).first.y).toBeGreaterThan(MAX_OVERFLOW_PX);
-  const narrow = await boxes();
-  expect(narrow.second.y).toBeGreaterThanOrEqual(narrow.first.y + narrow.first.height);
-  expect(Math.abs(narrow.first.x - narrow.second.x)).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
-  expect(Math.abs(narrow.first.width - narrow.second.width)).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect.poll(async () => { const all = await boxes(); return all[1].y - all[0].y; }).toBeGreaterThan(MAX_OVERFLOW_PX);
+    const narrow = await boxes();
+    expect(narrow[1].y).toBeGreaterThanOrEqual(narrow[0].y + narrow[0].height);
+    expect(narrow[2].y).toBeGreaterThanOrEqual(narrow[1].y + narrow[1].height);
+    expect(spread(narrow.map((box) => box.x))).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
+    expectOneSize(narrow);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
+  }
+});
+
+test("the search screen opens the introduction", async ({ page }) => {
+  await page.goto("/?theme=aurora-dark&modetheme=dark", { waitUntil: "domcontentloaded" });
+  const introduction = page.getByTestId("open-introduction-guide");
+  await expect(introduction).toBeVisible({ timeout: CLIENT_READY_TIMEOUT_MS });
+
+  await introduction.click();
+  await expect(page).toHaveURL(/\/introduction-guide\/?(\?|$)/, { timeout: CLIENT_READY_TIMEOUT_MS });
+  await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible({ timeout: CLIENT_READY_TIMEOUT_MS });
 });

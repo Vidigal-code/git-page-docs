@@ -18,6 +18,7 @@
  * by language) and `translations.<section>.<key>` (keyed by language), the
  * shape every consumer reads.
  */
+import { resolveConfigExtends } from "../config-format/config-extends";
 import { ConfigModuleError, parseConfigModule } from "../config-format/parse-config-module";
 
 export const LANGS_DIRNAME = "langs";
@@ -217,7 +218,7 @@ export interface LoadLanguageBundlesOptions {
   langsDir?: string;
   /** Bundle path per language; a language without one is read from `langsDir`. */
   paths?: Readonly<Record<string, string>>;
-  /** Needed for bundles written as a script module; without it they are skipped. */
+  /** Needed for bundles written as a script module, and for the files a bundle names in `extends`; without it they are skipped. */
   readText?: TextReader;
 }
 
@@ -227,6 +228,16 @@ async function readScriptBundle(path: string, readText: TextReader | undefined):
   if (typeof text !== "string") return null;
   try {
     return parseConfigModule(text, path);
+  } catch (error) {
+    if (error instanceof ConfigModuleError) return null;
+    throw error;
+  }
+}
+
+/** A bundle with the files it names in `extends` joined in; one whose files cannot be used is skipped like a malformed bundle. */
+async function joinBundleParts(raw: unknown, path: string, readText: TextReader | undefined): Promise<unknown> {
+  try {
+    return (await resolveConfigExtends(raw, path, async (file) => (await readText?.(file)) ?? null)).config;
   } catch (error) {
     if (error instanceof ConfigModuleError) return null;
     throw error;
@@ -248,8 +259,8 @@ export async function loadLanguageBundles(
   const entries = await Promise.all(
     languages.filter(isLanguageCode).map(async (language) => {
       const path = options.paths?.[language] ?? getLanguageBundlePath(language, options.langsDir);
-      const raw = isScriptBundlePath(path) ? await readScriptBundle(path, options.readText) : await readJson(path);
-      return [language, parseLanguageBundle(raw)] as const;
+      const stored = isScriptBundlePath(path) ? await readScriptBundle(path, options.readText) : await readJson(path);
+      return [language, parseLanguageBundle(await joinBundleParts(stored, path, options.readText))] as const;
     }),
   );
 

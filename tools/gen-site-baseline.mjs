@@ -26,6 +26,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { applyLanguageBundles, loadConfigLanguageBundles } from "./src/i18n/language-bundles.ts";
 import { expandSiteIcons } from "./src/config-format/site-icons.ts";
+import { resolveConfigExtends } from "./src/config-format/config-extends.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const configPath = path.join(root, "gitpagedocs", "config.json");
@@ -39,12 +40,17 @@ function readRepoJson(relativePath) {
   return JSON.parse(readFileSync(absolutePath, "utf-8"));
 }
 
-const rawConfig = readRepoJson("gitpagedocs/config.json");
+function readRepoText(relativePath) {
+  const absolutePath = path.join(root, ...relativePath.split("/"));
+  return existsSync(absolutePath) ? readFileSync(absolutePath, "utf-8") : null;
+}
+
+const { config: rawConfig } = await resolveConfigExtends(readRepoJson("gitpagedocs/config.json"), "gitpagedocs/config.json", async (file) => readRepoText(file));
 if (!rawConfig || typeof rawConfig.site !== "object" || rawConfig.site === null) {
   throw new Error(`Expected a "site" object in ${configPath}`);
 }
 
-const bundles = await loadConfigLanguageBundles(rawConfig, async (relativePath) => readRepoJson(relativePath));
+const bundles = await loadConfigLanguageBundles(rawConfig, async (relativePath) => readRepoJson(relativePath), { readText: async (file) => readRepoText(file) });
 if (!bundles) {
   throw new Error("Expected site.languages in gitpagedocs/config.json and its gitpagedocs/langs/ bundles; run `node cli/index.mjs` first.");
 }

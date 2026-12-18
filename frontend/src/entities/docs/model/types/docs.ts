@@ -6,11 +6,23 @@ import type { LanguageCode } from "./site";
 import type { OutdatedConfigKey } from "@gitpagedocs/tools/config-format";
 
 /** Why a documentation site cannot be rendered from its configuration. */
-export interface ConfigError {
+export type ConfigError = OutdatedFormatError | UnusablePartError;
+
+/** The configuration uses keys of a format that is no longer read. */
+export interface OutdatedFormatError {
   readonly kind: "outdatedFormat";
   /** Repository-relative path of the configuration file at fault. */
   readonly file: string;
   readonly keys: readonly OutdatedConfigKey[];
+}
+
+/** A file the configuration names in `extends` could not be joined to it. */
+export interface UnusablePartError {
+  readonly kind: "unusablePart";
+  /** Repository-relative path of the configuration that names the file. */
+  readonly file: string;
+  /** What is wrong, naming the file, as the reader of the configuration tells it. */
+  readonly reason: string;
 }
 
 /** A file that kept the layouts of a project from being used. */

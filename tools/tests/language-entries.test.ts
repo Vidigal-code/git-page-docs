@@ -101,6 +101,26 @@ describe("loadConfigLanguageBundles with configured paths", () => {
     expect(Object.keys(await loadConfigLanguageBundles(config, readJson, { readText: broken }) ?? {})).toEqual(["en"]);
   });
 
+  it("joins the files a bundle names in extends, next to the bundle", async () => {
+    const readJson = jsonReader({ "content/i18n/english.json": { extends: ["english/menu.txt", "english/pages.xml"], langmenu: { menuOpen: "Open" } } });
+    const readText = textReader({
+      "content/i18n/english/menu.txt": "langmenu.menuOpen = Menu\nlangmenu.menuClose = Close",
+      "content/i18n/english/pages.xml": "<bundle><translations><navigation><next>Next</next></navigation></translations></bundle>",
+    });
+
+    const bundles = await loadConfigLanguageBundles({ site: { languages: { en: { path: "content/i18n/english.json" } } } }, readJson, { readText });
+
+    expect(bundles).toEqual({ en: { langmenu: { menuOpen: "Open", menuClose: "Close" }, translations: { navigation: { next: "Next" } } } });
+  });
+
+  it("skips a bundle whose files cannot be used, and keeps the other languages", async () => {
+    const readJson = jsonReader({ "a/en.json": { extends: "missing.json", langmenu: { menuOpen: "Open" } }, "a/pt.json": { langmenu: { menuOpen: "Abrir" } } });
+    const languages = { en: { path: "a/en.json" }, pt: { path: "a/pt.json" } };
+
+    expect(Object.keys(await loadConfigLanguageBundles({ site: { languages } }, readJson, { readText: textReader({}) }) ?? {})).toEqual(["pt"]);
+    expect(Object.keys(await loadConfigLanguageBundles({ site: { languages } }, readJson) ?? {})).toEqual(["pt"]);
+  });
+
   it("falls back to the langs folder when the configured path is not acceptable", async () => {
     const readJson = jsonReader({ "gitpagedocs/langs/en.json": enBundle });
     const bundles = await loadConfigLanguageBundles({ site: { languages: { en: { enabled: true, path: "../outside/en.json" } } } }, readJson);

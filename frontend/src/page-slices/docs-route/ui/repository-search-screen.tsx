@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { FiBookOpen } from "@react-icons/all-files/fi/FiBookOpen";
 import { FiTerminal } from "@react-icons/all-files/fi/FiTerminal";
 import { getLangMenuLabelFromMenu, type LoadedDocsData } from "@/entities/docs";
 import { RepositorySearchForm } from "@/features/repository-search-form";
@@ -11,7 +12,7 @@ import {
   SOURCE_VIEWER_BASE_PATH,
   buildSourceViewerPath,
 } from "@/entities/source-viewer";
-import { CODE_STUDIO_PATH, THEME_URL_PARAM } from "@/shared/config/constants";
+import { CODE_STUDIO_PATH, INTRODUCTION_GUIDE_PATH, THEME_URL_PARAM } from "@/shared/config/constants";
 import { trimSlashes } from "@/shared/lib/base-path";
 import { EntryLink, EntryLinkGroup } from "@/shared/ui/entry-link";
 import { DocsRouteFrame, STANDALONE_LANGUAGES, type DocsRouteFrameContext } from "./docs-route-frame";
@@ -118,6 +119,13 @@ function RepositorySearchCard({
         }}
       />
       <EntryLinkGroup testId="search-entries">
+        <EntryLink
+          href={INTRODUCTION_GUIDE_PATH}
+          hint={getLangMenuLabelFromMenu(langmenu, language, "introductionGuideEntryHint", "See what GitPageDocs does, step by step.")}
+          actionLabel={getLangMenuLabelFromMenu(langmenu, language, "introductionGuideEntryAction", "Introduction")}
+          icon={<FiBookOpen aria-hidden />}
+          testId="open-introduction-guide"
+        />
         <SourceViewerLink
           href={sourceViewerHref}
           hint={getLangMenuLabelFromMenu(

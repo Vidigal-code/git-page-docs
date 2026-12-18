@@ -5,12 +5,15 @@ import { pathToFileURL } from "node:url";
 import type { ConfigExtension, ConfigLoader, LoadedConfig } from "../ports/config";
 import { CONFIG_BASE, CONFIG_EXTENSIONS } from "../constants/config";
 import { ConfigurationError } from "../errors/app-error";
+import { resolveConfigExtends } from "../config-format/config-extends";
+import { ConfigModuleError } from "../config-format/parse-config-module";
 
 /**
  * Node config loader for gitpagedocs/config.{json,js,ts}. Behaviour mirrors the
  * frontend loader (src/entities/docs/api/io/config-loader.ts) so the contract
  * is identical: JSON is parsed, JS/TS are dynamically imported (default export
- * or module namespace).
+ * or module namespace). The files the configuration names in `extends` are
+ * joined in; they are read as data, never executed.
  */
 export class GitPageDocsConfigLoader implements ConfigLoader {
   async resolveConfigPath(cwd: string = process.cwd()): Promise<string | undefined> {
@@ -33,8 +36,20 @@ export class GitPageDocsConfigLoader implements ConfigLoader {
       );
     }
     const extension = path.extname(sourcePath) as ConfigExtension;
-    const config = await this.parse<TConfig>(sourcePath, extension);
+    const stored = await this.parse<TConfig>(sourcePath, extension);
+    const config = await this.joinParts(stored, sourcePath, cwd);
     return { config, sourcePath, extension };
+  }
+
+  private async joinParts<TConfig>(stored: TConfig, sourcePath: string, cwd: string): Promise<TConfig> {
+    const configPath = path.relative(cwd, sourcePath).replaceAll(path.sep, "/");
+    const readText = (file: string) => readFile(path.join(cwd, file), "utf8").catch(() => null);
+    try {
+      return (await resolveConfigExtends(stored, configPath, readText)).config;
+    } catch (error) {
+      if (!(error instanceof ConfigModuleError)) throw error;
+      throw new ConfigurationError(error.message, { cause: error, details: { cwd } });
+    }
   }
 
   private async parse<TConfig>(resolvedPath: string, ext: ConfigExtension): Promise<TConfig> {

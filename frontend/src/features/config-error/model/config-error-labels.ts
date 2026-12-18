@@ -10,6 +10,11 @@ export interface ConfigErrorLabels {
   currentKeyLabel: string;
   suggestionTitle: string;
   suggestion: string;
+  /** For a file named in `extends` that could not be used. */
+  partSummary: string;
+  partReason: string;
+  partProblemLabel: string;
+  partSuggestion: string;
 }
 
 type LabelKey = keyof ConfigErrorLabels;
@@ -31,6 +36,10 @@ const LABEL_SOURCES: Record<LabelKey, readonly [key: string, fallback: string]> 
     "configErrorOutdatedSuggestion",
     "Please update the documentation: generate it again with the latest version of the GitPageDocs CLI, or rename the keys listed above, and then publish it.",
   ],
+  partSummary: ["configErrorPartSummary", "An error occurred while reading the configuration: one of the files it names in \"extends\" could not be used."],
+  partReason: ["configErrorPartReason", "Unusable configuration file"],
+  partProblemLabel: ["configErrorPartProblemLabel", "Problem"],
+  partSuggestion: ["configErrorPartSuggestion", "Please fix the file named above, or remove it from \"extends\", and then publish the documentation. Each file must be inside the folder of the configuration and be .json, .xml, .js, .mjs, .ts or .txt."],
 };
 
 export function resolveConfigErrorLabels(

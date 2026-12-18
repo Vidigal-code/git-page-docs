@@ -443,6 +443,39 @@ createServer(async (request, response) => {
 
 La configuración de runtime está en \`gitpagedocs/config.json\`. Los textos de la UI viven al lado, un archivo por idioma.
 
+## Una configuración en varios archivos (\`extends\`)
+
+Cualquier archivo de configuración puede indicar otros archivos en \`extends\`, para que un archivo grande se convierta en varios pequeños: \`gitpagedocs/config.json\`, el \`config.json\` de una versión, un archivo de idioma en \`langs/\` y \`gitpagelayouts/config.json\`.
+
+\`\`\`json
+{
+  "extends": ["config/site.json", "config/links.xml", "config/names.txt", "config/versions.ts"],
+  "site": { "docsVersion": "1.0.0" }
+}
+\`\`\`
+
+\`\`\`txt
+# config/names.txt
+site.name = Mi proyecto
+site.headerName = Documentación de mi proyecto
+\`\`\`
+
+\`\`\`xml
+<!-- config/links.xml -->
+<config>
+  <site>
+    <projectLink>https://github.com/me/project</projectLink>
+  </site>
+</config>
+\`\`\`
+
+- \`extends\` recibe una ruta o una lista de rutas, relativas al archivo que las indica. Un archivo indicado puede indicar otros, hasta 4 niveles y 128 archivos.
+- Formatos: \`.json\`, \`.xml\`, \`.js\`, \`.mjs\`, \`.ts\` y \`.txt\`. Los archivos de script se leen como datos (\`export default { ... }\`) y nunca se ejecutan. Un \`.txt\` tiene una \`ruta.de.la.clave = valor\` por línea; \`#\` y \`;\` empiezan un comentario. En XML el elemento raíz puede tener cualquier nombre, un elemento solo con texto es un valor, y una lista es una secuencia de \`<item>\`.
+- Los archivos se unen en el orden en que se indican: los objetos se unen clave por clave, las listas se ponen una después de la otra, y para cualquier otro valor gana el archivo que viene después. Las claves del archivo que tiene \`extends\` se aplican al final.
+- El archivo debe estar dentro de la carpeta de la configuración que lo indica: sin \`..\`, sin ruta absoluta y sin dirección web.
+- Cuando un archivo falta, no se puede leer o lleva de vuelta a sí mismo, el sitio muestra una página que dice cuál es el archivo, en lugar de renderizar la mitad de la documentación; el build de tu propio sitio se detiene con el mismo mensaje. Un archivo de idioma con ese problema se omite, y los layouts con problema dan lugar a los oficiales.
+- Un archivo sin \`extends\` se lee exactamente como antes.
+
 ## Idiomas (\`site.languages\` + \`langs/\`)
 
 - \`site.languages\` en \`gitpagedocs/config.json\` activa (\`true\`) o desactiva (\`false\`) cada idioma, en el orden del menú: \`{ "languages": { "en": true, "pt": true, "es": false } }\`. Un idioma en \`false\` desaparece del selector de idiomas y sus textos no se cargan, aunque existan sus docs.

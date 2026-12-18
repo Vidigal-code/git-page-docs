@@ -296,7 +296,7 @@ describe("loadDocsData with a configuration in an outdated format", () => {
     const data = await loadDocsData(undefined);
 
     expect(data.configError?.file).toBe("docs/v1/config.json");
-    expect(data.configError?.keys.map((key) => key.path)).toEqual([
+    expect(data.configError?.kind === "outdatedFormat" && data.configError.keys.map((key) => key.path)).toEqual([
       "routes-md",
       "routes-md[].RouteguideBrand",
       "menus-header-md",

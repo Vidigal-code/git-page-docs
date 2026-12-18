@@ -8,6 +8,7 @@ import { withConfigDefaults } from "../lib/with-config-defaults";
 import { keepOwnAiChatSettings } from "../lib/ai-chat-settings";
 import { findConfigError } from "../lib/config-error";
 import { localizeConfig } from "./config/localize-config";
+import { joinConfigParts } from "./config/join-config-parts";
 import { isRepositorySearchEnabled, isGithubPagesBuild as isGithubPagesBuildFn } from "@/shared/lib/repository-search";
 
 export interface ResolvedDocsSource {
@@ -27,6 +28,7 @@ export interface ResolvedDocsSource {
 interface RequestedDocs {
   folders: ProjectFolders;
   config: GitPageDocsConfig | null;
+  configError?: ConfigError;
 }
 
 /** The plain request: the build prerenders these pages, which an uncached one would prevent. */
@@ -34,14 +36,15 @@ const request = (url: string): Promise<Response> => fetch(url);
 
 /** The configuration of a repository, and its folders with the way its paths are read settled. */
 async function readRemoteConfig({ owner, repo, folders: named }: ProjectRepository): Promise<RequestedDocs> {
-  const remoteConfig = await readRemoteJsonFromRepo<GitPageDocsConfig>(owner, repo, resolveProjectPath(DEFAULT_CONFIG_PATH, named));
-  if (!remoteConfig) return { folders: named, config: null };
+  const stored = await readRemoteJsonFromRepo<GitPageDocsConfig>(owner, repo, resolveProjectPath(DEFAULT_CONFIG_PATH, named));
+  if (!stored) return { folders: named, config: null };
+  const { config: remoteConfig, configError } = await joinConfigParts(stored, DEFAULT_CONFIG_PATH, (path) => readRemoteText(owner, repo, resolveProjectPath(path, named)));
   const folders = await settlePathStyle(named, remoteConfig, (path) => readRepositoryFile({ owner, repo }, path, request));
   const config = await localizeConfig(remoteConfig, {
     readJson: (path) => readRemoteJsonFromRepo(owner, repo, resolveProjectPath(path, folders)),
     readText: (path) => readRemoteText(owner, repo, resolveProjectPath(path, folders)),
   });
-  return { folders, config };
+  return { folders, config, configError };
 }
 
 /** The folders and the configuration of a requested repository; no configuration when it has no usable documentation. */
@@ -113,6 +116,7 @@ export async function resolveDocsSource(
   let config = localConfig;
   let hasGitPageDocs = true;
   let folders: ProjectFolders = STANDARD_PROJECT_FOLDERS;
+  let partError: ConfigError | undefined;
 
   if (isLocalRepo) {
     source = "local";
@@ -122,6 +126,7 @@ export async function resolveDocsSource(
   if (owner && repo) {
     const requested = await readRequestedRepository(owner, repo);
     folders = requested.folders;
+    partError = requested.configError;
     if (requested.config) {
       config = isLocalRepo ? keepOwnAiChatSettings(requested.config, localConfig.site) : requested.config;
     } else if (isRepositoryRouteRequest) {
@@ -138,7 +143,7 @@ export async function resolveDocsSource(
     // Backfill the `site` section so OLD config.json files inherit the current
     // config.json defaults (header control icons, en/pt/es langmenu, language).
     config: withConfigDefaults(config),
-    configError: findConfigError(DEFAULT_CONFIG_PATH, config),
+    configError: partError ?? findConfigError(DEFAULT_CONFIG_PATH, config),
     hasGitPageDocs,
     showRepositorySearchHome,
     isRepositoryRouteRequest,

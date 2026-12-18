@@ -33,7 +33,7 @@ export function EntryLink({ href, hint, actionLabel, icon, testId }: Readonly<En
   );
 }
 
-/** Row of signposts: side by side while they fit, one under the other on a narrow screen. */
+/** Row of signposts of one size: side by side on a wide screen, one under the other on a narrow one. */
 export function EntryLinkGroup({ children, testId }: Readonly<EntryLinkGroupProps>) {
   return (
     <aside className={styles.group} data-testid={testId}>
