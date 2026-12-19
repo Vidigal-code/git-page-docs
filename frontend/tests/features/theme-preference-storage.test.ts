@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { readThemePreference, resolveStoredTheme, saveThemePreference } from "@/features/theme-switcher";
+import { readThemePreference, resolveStartingTheme, resolveStoredTheme, saveThemePreference } from "@/features/theme-switcher";
 import { makeLayouts } from "../widgets-model/fixtures";
 
 const KEYS = { layout: "site:theme", mode: "site:mode" };
@@ -65,5 +65,47 @@ describe("resolveStoredTheme", () => {
 
   it("is nothing when the browser keeps no theme", () => {
     expect(resolveStoredTheme(KEYS, layouts, layout("aurora-dark"))).toBeUndefined();
+  });
+});
+
+describe("resolveStartingTheme", () => {
+  const start = { layouts, requestedMode: null, baseThemeId: "aurora-dark", defaultMode: "dark" } as const;
+
+  it("is the theme the browser keeps", () => {
+    saveThemePreference(KEYS, "mono-dark", "dark");
+
+    expect(resolveStartingTheme(KEYS, start)).toBe(layout("mono-dark"));
+  });
+
+  it("is the theme of the site in the mode the address asks for, whatever the browser keeps", () => {
+    saveThemePreference(KEYS, "mono-dark", "dark");
+
+    expect(resolveStartingTheme(KEYS, { ...start, requestedMode: "light" })).toBe(layout("aurora-light"));
+  });
+
+  it("is the theme of the site in the mode the browser keeps, or else in the configured one", () => {
+    expect(resolveStartingTheme(KEYS, start)).toBe(layout("aurora-dark"));
+    expect(resolveStartingTheme(KEYS, { ...start, defaultMode: "light" })).toBe(layout("aurora-light"));
+
+    saveThemePreference(KEYS, undefined, "light");
+    expect(resolveStartingTheme(KEYS, start)).toBe(layout("aurora-light"));
+  });
+
+  it("is the first theme of the catalogue when the site names one it does not have", () => {
+    expect(resolveStartingTheme(KEYS, { ...start, baseThemeId: "gone" })).toBe(layout("aurora-dark"));
+    expect(resolveStartingTheme(KEYS, { ...start, baseThemeId: undefined, layouts: [layouts[2]] })).toBe(layout("mono-dark"));
+  });
+
+  it("is nothing without a catalogue", () => {
+    expect(resolveStartingTheme(KEYS, { ...start, layouts: [] })).toBeUndefined();
+  });
+
+  it("still follows the address and the configuration when the browser refuses its store", () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new DOMException("The document is sandboxed.", "SecurityError");
+    });
+
+    expect(resolveStartingTheme(KEYS, start)).toBe(layout("aurora-dark"));
+    expect(resolveStartingTheme(KEYS, { ...start, requestedMode: "light" })).toBe(layout("aurora-light"));
   });
 });

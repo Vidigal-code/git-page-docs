@@ -23,50 +23,23 @@
       "overrides": {
         "backgroundEffects": {
           "enabled": true,
-          "surface": "radial-gradient(ellipse at 55% 18%, #1E2F21 0%, #0F1D11 82%)",
+          "surface": "radial-gradient(ellipse at 55% 18%, {cardBackground} 0%, {background} 82%)",
           "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.64
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 21,
-            "scroll": 0.044
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
+          "animation": { "enabled": true, "speed": 0.64 },
+          "parallax": { "enabled": true, "pointer": 21, "scroll": 0.044 },
+          "performance": { "mode": "auto" },
+          "accessibility": { "reducedMotion": "static", "showPauseButton": true },
           "layers": [
             {
               "id": "mossy-stone-orbs-1",
               "kind": "orbs",
               "count": 4,
-              "colors": [
-                "#86EFAC",
-                "#D6D3D1"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.12,
-              "size": {
-                "min": 254,
-                "max": 464
-              },
-              "duration": {
-                "min": 48,
-                "max": 71
-              },
-              "travel": {
-                "x": 13,
-                "y": 0
-              },
-              "position": {
-                "x": -10,
-                "y": 5
-              },
+              "size": { "min": 254, "max": 464 },
+              "duration": { "min": 48, "max": 71 },
+              "travel": { "x": 13, "y": 0 },
+              "position": { "x": -10, "y": 5 },
               "blur": 56,
               "glow": 0,
               "rotation": 0,
@@ -77,27 +50,12 @@
               "id": "mossy-stone-waves-2",
               "kind": "waves",
               "count": 3,
-              "colors": [
-                "#86EFAC",
-                "#D6D3D1"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.17,
-              "size": {
-                "min": 301,
-                "max": 641
-              },
-              "duration": {
-                "min": 55,
-                "max": 77
-              },
-              "travel": {
-                "x": 13,
-                "y": 6
-              },
-              "position": {
-                "x": 31,
-                "y": -5
-              },
+              "size": { "min": 301, "max": 641 },
+              "duration": { "min": 55, "max": 77 },
+              "travel": { "x": 13, "y": 6 },
+              "position": { "x": 31, "y": -5 },
               "blur": 0,
               "glow": 1,
               "rotation": -8,
@@ -108,27 +66,12 @@
               "id": "mossy-stone-stars-3",
               "kind": "stars",
               "count": 21,
-              "colors": [
-                "#86EFAC",
-                "#D6D3D1"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.39,
-              "size": {
-                "min": 1,
-                "max": 4
-              },
-              "duration": {
-                "min": 56,
-                "max": 89
-              },
-              "travel": {
-                "x": 11,
-                "y": -12
-              },
-              "position": {
-                "x": -8,
-                "y": 10
-              },
+              "size": { "min": 1, "max": 4 },
+              "duration": { "min": 56, "max": 89 },
+              "travel": { "x": 11, "y": -12 },
+              "position": { "x": -8, "y": 10 },
               "blur": 0,
               "glow": 4,
               "rotation": 0,
@@ -159,121 +102,13 @@
         "error": "#B91C1C",
         "success": "#157E3C"
       },
+      "extends": "mossy-stone-dark",
       "overrides": {
         "backgroundEffects": {
-          "enabled": true,
-          "surface": "radial-gradient(ellipse at 55% 18%, #FFFFFF 0%, #F5FBF6 82%)",
-          "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.64
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 21,
-            "scroll": 0.044
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
           "layers": [
-            {
-              "id": "mossy-stone-orbs-1",
-              "kind": "orbs",
-              "count": 4,
-              "colors": [
-                "#1E7F41",
-                "#716A65"
-              ],
-              "opacity": 0.077,
-              "size": {
-                "min": 254,
-                "max": 464
-              },
-              "duration": {
-                "min": 48,
-                "max": 71
-              },
-              "travel": {
-                "x": 13,
-                "y": 0
-              },
-              "position": {
-                "x": -10,
-                "y": 5
-              },
-              "blur": 56,
-              "glow": 0,
-              "rotation": 0,
-              "depth": 1.34,
-              "seed": 204200
-            },
-            {
-              "id": "mossy-stone-waves-2",
-              "kind": "waves",
-              "count": 3,
-              "colors": [
-                "#1E7F41",
-                "#716A65"
-              ],
-              "opacity": 0.109,
-              "size": {
-                "min": 301,
-                "max": 641
-              },
-              "duration": {
-                "min": 55,
-                "max": 77
-              },
-              "travel": {
-                "x": 13,
-                "y": 6
-              },
-              "position": {
-                "x": 31,
-                "y": -5
-              },
-              "blur": 0,
-              "glow": 1,
-              "rotation": -8,
-              "depth": 1.13,
-              "seed": 204219
-            },
-            {
-              "id": "mossy-stone-stars-3",
-              "kind": "stars",
-              "count": 21,
-              "colors": [
-                "#1E7F41",
-                "#716A65"
-              ],
-              "opacity": 0.25,
-              "size": {
-                "min": 1,
-                "max": 4
-              },
-              "duration": {
-                "min": 56,
-                "max": 89
-              },
-              "travel": {
-                "x": 11,
-                "y": -12
-              },
-              "position": {
-                "x": -8,
-                "y": 10
-              },
-              "blur": 0,
-              "glow": 4,
-              "rotation": 0,
-              "depth": 0.68,
-              "seed": 204238
-            }
+            { "id": "mossy-stone-orbs-1", "opacity": 0.077 },
+            { "id": "mossy-stone-waves-2", "opacity": 0.109 },
+            { "id": "mossy-stone-stars-3", "opacity": 0.25 }
           ]
         }
       }

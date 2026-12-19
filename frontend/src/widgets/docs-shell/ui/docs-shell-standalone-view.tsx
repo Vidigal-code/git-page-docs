@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useId, type CSSProperties } from "react";
 import { DEFAULT_HOME_SIDE_MARGIN, resolvePageHierarchy, type HomeSideMargin, type LoadedDocsData, type LoadedPage } from "@/entities/docs";
 import type { BrowseNavigationProps, BrowseState, ContentLabels } from "../model/content-browse-props";
 import type { StandaloneType } from "../model/standalone-view";
@@ -46,10 +46,12 @@ function sideMarginStyle({ min, max, fluid }: HomeSideMargin): CSSProperties {
  * area renders nothing the reader is not allowed to open.
  */
 export function DocsShellStandaloneView({ type, currentPage, data, unavailableLabel, ...content }: Readonly<DocsShellStandaloneViewProps>) {
+  // The view is the page here: a content taller than the screen scrolls it, and may offer the way back to its top.
+  const viewId = useId();
   return (
-    <main className={styles.standaloneView} style={sideMarginStyle(sideMarginOf(type, currentPage, content.language))} data-testid="standalone-view" data-content-type={type}>
+    <main id={viewId} tabIndex={-1} className={styles.standaloneView} style={sideMarginStyle(sideMarginOf(type, currentPage, content.language))} data-testid="standalone-view" data-content-type={type}>
       {hasContent(currentPage, data, type)
-        ? <PageContentArea {...content} currentPage={currentPage} data={data} contentTypeFilter={type} isUrlFullscreen />
+        ? <PageContentArea {...content} currentPage={currentPage} data={data} contentTypeFilter={type} isUrlFullscreen pageTopId={viewId} />
         : <output className={styles.standaloneNotice} data-testid="standalone-unavailable">{unavailableLabel}</output>}
     </main>
   );

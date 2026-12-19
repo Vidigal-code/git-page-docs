@@ -1,11 +1,11 @@
 "use client";
 
-import type { ConfigError, LoadedDocsData } from "@/entities/docs";
+import type { ConfigError, ShellDocsData } from "@/entities/docs";
 import { ConfigErrorNotice, resolveConfigErrorLabels } from "@/features/config-error";
 import { DocsRouteFrame, STANDALONE_LANGUAGES } from "./docs-route-frame";
 
 interface ConfigErrorScreenProps {
-  data: LoadedDocsData;
+  data: ShellDocsData;
   error: ConfigError;
 }
 

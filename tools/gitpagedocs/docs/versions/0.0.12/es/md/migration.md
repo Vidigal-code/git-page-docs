@@ -26,7 +26,7 @@ Desde la versión 0.0.38, una ruta en `routesMmd` muestra un diagrama Mermaid en
 
 Cada contenedor (Markdown, visor de código, HTML, video, audio, PDF y Mermaid) tiene, junto al botón de pantalla completa, un enlace que abre solo ese contenido en una pestaña nueva, sin encabezado, menú ni pie de página. La dirección es la de la página más `only=<tipo>` (`md`, `source-viewer`, `html`, `video`, `audio`, `pdf`, `mmd`) y se puede compartir; las reglas de acceso siguen vigentes.
 
-`site.languages` es el registro de idiomas: cada entrada tiene un nombre libre, `enabled` y el `path` de su archivo (cualquier carpeta; `.json`, `.js`, `.mjs` o `.ts`). Los textos traducidos están en esos archivos, y cada uno nombra todos los idiomas registrados; `config.json` conserva solo la configuración global. Una entrada simple `true`/`false` sigue leyendo `gitpagedocs/langs/<idioma>.json`.
+`site.languages` es el registro de idiomas: cada entrada tiene un nombre libre, `enabled` y el `path` de su archivo (cualquier carpeta; `.json`, `.js`, `.mjs`, `.ts`, `.xml`, `.txt` o `.ini`). Los textos traducidos están en esos archivos, y cada uno nombra todos los idiomas registrados; `config.json` conserva solo la configuración global. Una entrada simple `true`/`false` sigue leyendo `gitpagedocs/langs/<idioma>.json`.
 
 `versionControl.updateDateFormat` define cómo se muestra `updateDate` (una fecha ISO) en cada idioma, por ejemplo `{ "pt": "dd/MM/yyyy", "en": "MM/dd/yyyy" }`; una versión puede definir su propio formato.
 

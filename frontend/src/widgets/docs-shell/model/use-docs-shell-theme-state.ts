@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { resolveThemeByMode, type LayoutItem } from "@/entities/docs";
 import { THEME_URL_PARAM } from "@/shared/config/constants";
 import {
-  parseThemeMode, readThemePreference, resolveStoredTheme, saveThemePreference, useFixedFamilyMode, useThemePreferenceSync,
+  parseThemeMode, readThemePreference, resolveStartingTheme, resolveStoredTheme, saveThemePreference, useFixedFamilyMode, useThemePreferenceSync,
 } from "@/features/theme-switcher";
 
 type ThemeMode = "light" | "dark";
@@ -54,45 +54,22 @@ export function useDocsShellThemeState({
     if (themeSelectionMode === "fixed" || themeModeRestored) {
       return;
     }
-    try {
-      const urlThemeId = searchParams.get(THEME_URL_PARAM);
-      const layoutFromUrl = urlThemeId ? layouts.find((layout) => layout.id === urlThemeId) : null;
-      if (urlThemeId) {
-        queueMicrotask(() => {
-          setPreferredThemeId(layoutFromUrl?.id ?? initialThemeId);
-          setThemeModeRestored(true);
-        });
-        return;
-      }
-      const urlMode = parseThemeMode(searchParams.get("modetheme"));
-      // Precedence: URL (theme/modetheme) > theme persisted in localStorage > repo default.
-      if (!urlMode) {
-        const savedThemeId = window.localStorage.getItem(themeLayoutStorageKey);
-        const savedLayout = savedThemeId ? layouts.find((layout) => layout.id === savedThemeId) : null;
-        if (savedLayout) {
-          queueMicrotask(() => {
-            setPreferredThemeId(savedLayout.id);
-            setThemeModeRestored(true);
-          });
-          return;
-        }
-      }
-      const savedMode = parseThemeMode(window.localStorage.getItem(themeModeStorageKey));
-      const targetMode = urlMode ?? savedMode ?? configuredDefaultMode;
-      const baseLayout = layouts.find((layout) => layout.id === initialThemeBaseId) ?? layouts[0];
-      if (baseLayout) {
-        const resolved = resolveThemeByMode(layouts, baseLayout, targetMode);
-        queueMicrotask(() => {
-          setPreferredThemeId(resolved.id);
-          setThemeModeRestored(true);
-        });
-        return;
-      }
-    } catch {
-      // Ignore localStorage errors.
+    // Precedence: the address (theme, then modetheme) > the theme the browser keeps > the default of the site.
+    const urlThemeId = searchParams.get(THEME_URL_PARAM);
+    const startingThemeId = urlThemeId
+      ? layouts.find((layout) => layout.id === urlThemeId)?.id ?? initialThemeId
+      : resolveStartingTheme(preferenceKeys, {
+        layouts, requestedMode: parseThemeMode(searchParams.get("modetheme")), baseThemeId: initialThemeBaseId, defaultMode: configuredDefaultMode,
+      })?.id;
+    if (startingThemeId === undefined) {
+      setThemeModeRestored(true);
+      return;
     }
-    setThemeModeRestored(true);
-  }, [themeSelectionMode, themeModeStorageKey, themeLayoutStorageKey, configuredDefaultMode, layouts, initialThemeBaseId, initialThemeId, searchParams, themeModeRestored]);
+    queueMicrotask(() => {
+      setPreferredThemeId(startingThemeId);
+      setThemeModeRestored(true);
+    });
+  }, [themeSelectionMode, preferenceKeys, configuredDefaultMode, layouts, initialThemeBaseId, initialThemeId, searchParams, themeModeRestored]);
 
   useEffect(() => {
     if (themeSelectionMode === "fixed" || !themeModeRestored || !activeLayout?.mode) {

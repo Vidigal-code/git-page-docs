@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 const PLAYER_SCRIPT = "https://v8.js-dos.com/latest/js-dos.js";
 const PLAYER_STYLES = "https://v8.js-dos.com/latest/js-dos.css";
@@ -96,3 +96,66 @@ test("an HTML container shows a whole page of another address, which works as it
     expect(box && box.x >= 0 && box.x + box.width <= viewport.width + 1, `frame inside a ${viewport.width}px screen`).toBe(true);
   }
 });
+
+const SMALL_SCREENS = [{ width: 360, height: 780 }, { width: 412, height: 968 }];
+const WIDE_SCREEN = { width: 1366, height: 768 };
+/** Room for rounding when two boxes are compared. */
+const BOX_TOLERANCE = 1;
+const HTML_FRAME = 'iframe[title="HTML content"]';
+const HTML_ROUTES = [{ routeId: 94, kind: "a page of another address" }, { routeId: 29, kind: "an inline page" }];
+
+/** Answers for the sites the two examples ask: the framed address, and the player of the inline one, of no use here. */
+async function stubExampleSites(page: Page): Promise<void> {
+  await page.route(`${FRAMED_PAGE}**`, (route) => route.fulfill({
+    contentType: "text/html",
+    body: "<!doctype html><title>API console</title><h1>API console</h1><a href=\"#more\">More</a>",
+  }));
+  await page.route(`${new URL(PLAYER_SCRIPT).origin}/**`, (route) => route.abort());
+}
+
+for (const { routeId, kind } of HTML_ROUTES) {
+  test(`${kind} fills its area on a small screen, with no scroll box around it`, async ({ page }) => {
+    await stubExampleSites(page);
+    await page.goto(`/?menu=en&id=${routeId}`);
+    const frame = page.getByRole("main").locator(HTML_FRAME);
+    await expect(frame).toBeVisible({ timeout: 30_000 });
+    for (const viewport of SMALL_SCREENS) {
+      await page.setViewportSize(viewport);
+      // The page scrolls inside its own frame: an area that scrolled too would hold the finger of the reader for nothing.
+      await expect.poll(() => frame.evaluate((element, tolerance) => {
+        const wrapper = element.parentElement as HTMLElement;
+        const frameBox = element.getBoundingClientRect();
+        const wrapperBox = wrapper.getBoundingClientRect();
+        return {
+          asWideAsItsArea: Math.abs(frameBox.width - wrapperBox.width) <= tolerance,
+          asTallAsItsArea: Math.abs(frameBox.height - wrapperBox.height) <= tolerance,
+          scrollDown: wrapper.scrollHeight - wrapper.clientHeight,
+          scrollAside: wrapper.scrollWidth - wrapper.clientWidth,
+        };
+      }, BOX_TOLERANCE), { message: `frame and its area at ${viewport.width}px` })
+        .toEqual({ asWideAsItsArea: true, asTallAsItsArea: true, scrollDown: 0, scrollAside: 0 });
+    }
+  });
+
+  test(`the content-only view of ${kind} is the page alone, as large as the screen`, async ({ page }) => {
+    await stubExampleSites(page);
+    await page.goto(`/?menu=en&id=${routeId}&only=html`);
+    const view = page.getByTestId("standalone-view");
+    const frame = view.locator(HTML_FRAME);
+    await expect(frame).toBeVisible({ timeout: 30_000 });
+    // Nothing beside the page: no title, link or button of the documentation.
+    await expect(view.getByRole("heading")).toHaveCount(0);
+    await expect(view.getByRole("link")).toHaveCount(0);
+    await expect(view.getByRole("button")).toHaveCount(0);
+    for (const viewport of [...SMALL_SCREENS, WIDE_SCREEN]) {
+      await page.setViewportSize(viewport);
+      await expect.poll(() => frame.evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        return {
+          left: Math.round(box.left), top: Math.round(box.top), width: Math.round(box.width), height: Math.round(box.height),
+          pageScroll: document.documentElement.scrollHeight - window.innerHeight,
+        };
+      }), { message: `frame over the whole ${viewport.width}px screen, with nothing to scroll to` }).toEqual({ left: 0, top: 0, ...viewport, pageScroll: 0 });
+    }
+  });
+}

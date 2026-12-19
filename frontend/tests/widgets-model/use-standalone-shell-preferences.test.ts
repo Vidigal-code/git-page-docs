@@ -34,6 +34,15 @@ function setup(search = "", overrides: Partial<Args> = {}, layouts: LayoutItem[]
   );
 }
 
+/** A browser that refuses its store, as a frame without an origin does. */
+function refuseStorage(): void {
+  const refuse = () => {
+    throw new DOMException("The document is sandboxed.", "SecurityError");
+  };
+  vi.spyOn(Storage.prototype, "getItem").mockImplementation(refuse);
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(refuse);
+}
+
 afterEach(cleanup);
 
 describe("useStandaloneShellPreferences", () => {
@@ -217,23 +226,24 @@ describe("useStandaloneShellPreferences", () => {
     expect(window.location.search).toBe("?lang=en");
   });
 
-  it("keeps working when storage is blocked", () => {
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
-      throw new Error("blocked");
-    });
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-      throw new Error("blocked");
-    });
+  it("gives the mode its address asks for when the browser refuses its store", () => {
+    refuseStorage();
     const { result } = setup("?modetheme=light");
     expect(result.current.language).toBe("en");
-    // The mode lookup reads storage inside the same guarded block, so a blocked
-    // storage aborts the URL-mode resolution as well and the default stays.
-    expect(result.current.activeThemeId).toBe("aurora-dark");
-    expect(window.location.search).toBe("?modetheme=light");
+    expect(result.current.activeThemeId).toBe("aurora-light");
     act(() => result.current.onLanguageChange("pt"));
     expect(result.current.language).toBe("pt");
     act(() => result.current.onToggleMode());
-    expect(result.current.activeThemeId).toBe("aurora-light");
+    expect(result.current.activeThemeId).toBe("aurora-dark");
+  });
+
+  it("starts on the theme of the site, not on the first of a catalogue that arrives late, when the browser refuses its store", () => {
+    refuseStorage();
+    const [auroraDark, auroraLight, monoDark] = makeLayouts();
+    const { result, rerender } = setup("", {}, []);
+    rerender({ layouts: [monoDark, auroraDark, auroraLight] });
+    expect(result.current.activeThemeId).toBe("aurora-dark");
+    expect(result.current.activeLayout?.id).toBe("aurora-dark");
   });
 });
 

@@ -28,7 +28,7 @@ The container style, authorization and pagination keys of the other routes work 
 
 ## The configuration file
 
-The `path` of a route names a configuration: `.json`, `.xml`, `.config.js` or `.config.ts`. All four say the same things, and every key is optional.
+The `path` of a route names a configuration: `.json`, `.xml`, `.config.js`, `.config.ts`, `.txt` or `.ini`. All of them say the same things, and every key is optional.
 
 ```json
 {
@@ -69,7 +69,7 @@ The `path` of a route names a configuration: `.json`, `.xml`, `.config.js` or `.
 | `align` | `start` or `center`: how the introduction is aligned. `auto` (the default) centers a cover without media and starts one with it |
 | `mediaPosition` | `start` puts the video or the image before the introduction; `end` (the default) after it |
 | `fullHeight` | `false` makes the cover as tall as what it shows, in place of as tall as the screen (default `true`) |
-| `sideMargin` | Space at the left and at the right of the cover opened on its own (`?only=home`): `{ "min": 20, "max": 64, "fluid": 4 }`. `min` (0 to 200) and `max` (0 to 400) are pixels, the least on a narrow screen and the most on a wide one; `fluid` (0 to 25) is the share of the width of the screen, in percent, taken between the two. What is left out keeps its default, the values shown here; in `.xml`, `<sideMargin min="20" max="64" fluid="4"/>` |
+| `sideMargin` | Space at the left and at the right of the cover opened on its own (`?only=home`): `{ "min": 20, "max": 64, "fluid": 4 }`. `min` (0 to 200) and `max` (0 to 400) are pixels, the least on a narrow screen and the most on a wide one; `fluid` (0 to 25) is the share of the width of the screen, in percent, taken between the two. What is left out keeps its default, the values shown here; in `.xml`, `<sideMargin min="20" max="64" fluid="4"/>`. The cover generated with this documentation keeps wider sides: `{ "min": 24, "max": 112, "fluid": 6 }` |
 | `sections` | The parts of the cover under its highlights, in the order they are shown (up to 12) |
 | `navigation` | A link back and a link forward, with the look of the previous and next buttons of the documentation |
 
@@ -298,6 +298,69 @@ const config = {
 
 export default config;
 ```
+
+## Text files and several files
+
+A `.txt` file has one `key = value` on each line. A dot in the name puts a key inside another, `#` and `;` start a comment, and a list or an object is a JSON value written on one line:
+
+`home.txt`
+
+```txt
+# The texts of the cover and the room at its sides.
+title = My project
+subtitle = What it does
+command = npm install my-project
+sideMargin.min = 24
+sideMargin.max = 112
+sideMargin.fluid = 6
+actions = [{"label":"Open the guide","route":1}]
+```
+
+An `.ini` file is the same with sections: the keys after a `[name]` line go inside `name`.
+
+`home.ini`
+
+```ini
+title = My project
+subtitle = What it does
+command = npm install my-project
+actions = [{"label":"Open the guide","route":1}]
+
+[sideMargin]
+min = 24
+max = 112
+fluid = 6
+```
+
+Any of these files can name others in `extends`, to keep in one place what several configurations repeat. The files are joined in the order they are named, lists one after the other, and the keys of the configuration itself are applied last. A path written inside a joined file starts at the folder of the configuration the route names. The files below give the same result as the ones above:
+
+`home.json`
+
+```json
+{
+  "extends": "shared/look.ini",
+  "title": "My project",
+  "subtitle": "What it does",
+  "command": "npm install my-project",
+  "actions": [
+    {
+      "label": "Open the guide",
+      "route": 1
+    }
+  ]
+}
+```
+
+`shared/look.ini`
+
+```ini
+[sideMargin]
+min = 24
+max = 112
+fluid = 6
+```
+
+The formats a named file can have, the limits and what happens when a file cannot be used are in [A configuration in several files](configuration.md).
 
 The texts of the container (`homeIssues`, `homeCopyCommand`, `homeCommandCopied`, `homeVideo`, `homeFeatures`, `homeAudio`, `homeNavigation`) are in the language menu, like every other text of the viewer.
 

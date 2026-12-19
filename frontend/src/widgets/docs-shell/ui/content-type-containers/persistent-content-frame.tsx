@@ -9,6 +9,7 @@ import { ActionBar, ActionButton } from "@/shared/ui/action-bar";
 import styles from "../../docs-shell.module.css";
 import { StandaloneLinkButton } from "./standalone-link-button";
 import { useSteadyPagedContainer } from "../../model/use-steady-paged-container";
+import { ContainerEnd } from "./container-end";
 
 interface PersistentContentFrameProps extends ContainerWrapperFrameProps {
   header?: ReactNode;
@@ -31,6 +32,9 @@ export function PersistentContentFrame(props: Readonly<PersistentContentFramePro
   const paginationTop = pagination?.placement === "top" || pagination?.placement === "both" ? pagination.content : null;
   const paginationBottom = pagination?.placement !== "top" ? pagination?.content : null;
   const wrapperRef = useSteadyPagedContainer<HTMLDivElement>(pagination?.position);
+  // On the whole screen the page behind does not scroll, so there is no top to go back to: the end keeps
+  // its row without the button, and the pagination in it is not drawn again when the screen changes.
+  const backToTop = props.backToTop && mode === "fullscreen" ? { ...props.backToTop, content: null } : props.backToTop;
 
   const collapse = useCallback(() => {
     setMode("inline");
@@ -108,7 +112,7 @@ export function PersistentContentFrame(props: Readonly<PersistentContentFramePro
         <div className={mode === "fullscreen" ? getFullscreenInnerClassName(fullscreenAlign) : undefined}>
           {paginationTop}
           {props.children}
-          {paginationBottom}
+          <ContainerEnd pagination={paginationBottom} backToTop={backToTop} />
         </div>
       </section>
       {props.footer}

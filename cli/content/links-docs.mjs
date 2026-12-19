@@ -1,8 +1,10 @@
 /**
  * Guide page of the links container, in every language of the generated
- * documentation: routes, the configuration file in its four formats, where
+ * documentation: routes, the configuration file in each of its formats, where
  * each link opens and the button of each link.
  */
+
+import { containerConfigPartsSection } from "./container-config-parts.mjs";
 
 const FENCE = "```";
 
@@ -95,7 +97,7 @@ The title, description, container style, authorization, pagination and fullscree
 
 ## The configuration file
 
-The \`path\` of a route names a configuration: \`.json\`, \`.xml\`, \`.config.js\` or \`.config.ts\`. All four say the same things.
+The \`path\` of a route names a configuration: \`.json\`, \`.xml\`, \`.config.js\`, \`.config.ts\`, \`.txt\` or \`.ini\`. All of them say the same things.
 
 ${JSON_EXAMPLE}
 
@@ -141,6 +143,8 @@ ${XML_EXAMPLE}
 A \`.config.js\` or \`.config.ts\` file exports the same object. It is read as data, never run.
 
 ${MODULE_EXAMPLE}
+
+${containerConfigPartsSection("links", "en")}
 `,
   pt: `# Contêiner de links
 
@@ -160,7 +164,7 @@ As chaves de título, descrição, estilo do contêiner, autorização, paginaç
 
 ## O arquivo de configuração
 
-O \`path\` de uma rota indica uma configuração: \`.json\`, \`.xml\`, \`.config.js\` ou \`.config.ts\`. Os quatro dizem as mesmas coisas.
+O \`path\` de uma rota indica uma configuração: \`.json\`, \`.xml\`, \`.config.js\`, \`.config.ts\`, \`.txt\` ou \`.ini\`. Todos dizem as mesmas coisas.
 
 ${JSON_EXAMPLE}
 
@@ -206,6 +210,8 @@ ${XML_EXAMPLE}
 Um arquivo \`.config.js\` ou \`.config.ts\` exporta o mesmo objeto. Ele é lido como dado, nunca executado.
 
 ${MODULE_EXAMPLE}
+
+${containerConfigPartsSection("links", "pt")}
 `,
   es: `# Contenedor de enlaces
 
@@ -225,7 +231,7 @@ Las claves de título, descripción, estilo del contenedor, autorización, pagin
 
 ## El archivo de configuración
 
-El \`path\` de una ruta indica una configuración: \`.json\`, \`.xml\`, \`.config.js\` o \`.config.ts\`. Los cuatro dicen lo mismo.
+El \`path\` de una ruta indica una configuración: \`.json\`, \`.xml\`, \`.config.js\`, \`.config.ts\`, \`.txt\` o \`.ini\`. Todos dicen lo mismo.
 
 ${JSON_EXAMPLE}
 
@@ -271,5 +277,7 @@ ${XML_EXAMPLE}
 Un archivo \`.config.js\` o \`.config.ts\` exporta el mismo objeto. Se lee como dato, nunca se ejecuta.
 
 ${MODULE_EXAMPLE}
+
+${containerConfigPartsSection("links", "es")}
 `,
 };

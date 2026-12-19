@@ -7,7 +7,7 @@ import { THEME_URL_PARAM } from "@/shared/config/constants";
 import { toFullPath } from "@/shared/lib/base-path";
 import { useIsomorphicLayoutEffect } from "@/shared/lib/use-isomorphic-layout-effect";
 import {
-  parseThemeMode, readThemePreference, resolveStoredTheme, saveThemePreference, useFixedFamilyMode, useThemePreferenceSync,
+  parseThemeMode, readThemePreference, resolveStartingTheme, resolveStoredTheme, saveThemePreference, useFixedFamilyMode, useThemePreferenceSync,
 } from "@/features/theme-switcher";
 
 const STORAGE_KEY_PREFIX = "git-page-docs";
@@ -141,34 +141,15 @@ export function useStandaloneShellPreferences({
     // A cached catalogue can precede a newly published theme; keep its URL intact.
     if (urlThemeId || themeRestored) return;
     const urlMode = parseThemeMode(safeSearchParams.get("modetheme"));
-    try {
-      // Precedence: URL (theme/modetheme) > theme persisted in localStorage > repo
-      // default. Storage restores stay non-explicit so they are never written back
-      // to the URL (see themeExplicit).
-      if (!urlMode) {
-        const savedThemeId = window.localStorage.getItem(themeLayoutStorageKey);
-        const savedLayout = savedThemeId ? layouts.find((l) => l.id === savedThemeId) : null;
-        if (savedLayout) {
-          setPreferredThemeId(savedLayout.id);
-          setThemeRestored(true);
-          return;
-        }
-      }
-      const savedMode = parseThemeMode(window.localStorage.getItem(themeModeStorageKey));
-      const mode = urlMode ?? savedMode ?? configuredDefaultMode;
-      if (urlMode) {
-        setThemeExplicit(true);
-      }
-      const baseLayout = layouts.find((l) => l.id === initialThemeBaseId) ?? layouts[0];
-      if (baseLayout) {
-        const resolved = resolveThemeByMode(layouts, baseLayout, mode);
-        setPreferredThemeId(resolved.id);
-      }
-    } catch {
-      /* ignore */
-    }
+    // Precedence: the address (theme, then modetheme) > the theme the browser keeps > the default of the site.
+    // Only a mode the address asks for is explicit: a theme the browser keeps is never written back to it (see themeExplicit).
+    if (urlMode) setThemeExplicit(true);
+    const startingTheme = resolveStartingTheme(preferenceKeys, {
+      layouts, requestedMode: urlMode, baseThemeId: initialThemeBaseId, defaultMode: configuredDefaultMode,
+    });
+    if (startingTheme) setPreferredThemeId(startingTheme.id);
     setThemeRestored(true);
-  }, [themeSelectionMode, safeSearchParams, configuredDefaultMode, layouts, initialThemeBaseId, themeModeStorageKey, themeLayoutStorageKey]);
+  }, [themeSelectionMode, safeSearchParams, configuredDefaultMode, layouts, initialThemeBaseId, preferenceKeys]);
 
   // Persist language when changed
   useEffect(() => {

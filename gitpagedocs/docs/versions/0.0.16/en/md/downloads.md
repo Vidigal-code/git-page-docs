@@ -29,7 +29,7 @@ The title, description, container style, authorization, pagination and fullscree
 
 ## The configuration file
 
-The `path` of a route names a configuration: `.json`, `.xml`, `.config.js` or `.config.ts`. All four say the same things.
+The `path` of a route names a configuration: `.json`, `.xml`, `.config.js`, `.config.ts`, `.txt` or `.ini`. All of them say the same things.
 
 ```json
 {
@@ -116,6 +116,77 @@ const config = {
 
 export default config;
 ```
+
+## Text files and several files
+
+A `.txt` file has one `key = value` on each line. A dot in the name puts a key inside another, `#` and `;` start a comment, and a list or an object is a JSON value written on one line:
+
+`downloads.txt`
+
+```txt
+# The columns and the label of every button.
+title = Files
+columns = 2
+button.label = Download
+items = [{"title":"Guide","file":"guide.pdf"},{"title":"Source","url":"https://example.com/project.zip"}]
+```
+
+An `.ini` file is the same with sections: the keys after a `[name]` line go inside `name`.
+
+`downloads.ini`
+
+```ini
+title = Files
+columns = 2
+items = [{"title":"Guide","file":"guide.pdf"},{"title":"Source","url":"https://example.com/project.zip"}]
+
+[button]
+label = Download
+```
+
+Any of these files can name others in `extends`, to keep in one place what several configurations repeat. The files are joined in the order they are named, lists one after the other, and the keys of the configuration itself are applied last. A path written inside a joined file starts at the folder of the configuration the route names. The files below give the same result as the ones above:
+
+`downloads.json`
+
+```json
+{
+  "extends": [
+    "shared/button.ini",
+    "shared/guide.json"
+  ],
+  "title": "Files",
+  "items": [
+    {
+      "title": "Source",
+      "url": "https://example.com/project.zip"
+    }
+  ]
+}
+```
+
+`shared/button.ini`
+
+```ini
+columns = 2
+
+[button]
+label = Download
+```
+
+`shared/guide.json`
+
+```json
+{
+  "items": [
+    {
+      "title": "Guide",
+      "file": "guide.pdf"
+    }
+  ]
+}
+```
+
+The formats a named file can have, the limits and what happens when a file cannot be used are in [A configuration in several files](configuration.md).
 
 ## How a file is saved
 

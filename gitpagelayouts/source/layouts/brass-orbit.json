@@ -23,50 +23,23 @@
       "overrides": {
         "backgroundEffects": {
           "enabled": true,
-          "surface": "radial-gradient(ellipse at 74% 14%, #2F2A1E 0%, #1D190F 82%)",
+          "surface": "radial-gradient(ellipse at 74% 14%, {cardBackground} 0%, {background} 82%)",
           "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.54
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 21,
-            "scroll": 0.056
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
+          "animation": { "enabled": true, "speed": 0.54 },
+          "parallax": { "enabled": true, "pointer": 21, "scroll": 0.056 },
+          "performance": { "mode": "auto" },
+          "accessibility": { "reducedMotion": "static", "showPauseButton": true },
           "layers": [
             {
               "id": "brass-orbit-orbs-1",
               "kind": "orbs",
               "count": 4,
-              "colors": [
-                "#FDE047",
-                "#FDBA74"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.12,
-              "size": {
-                "min": 209,
-                "max": 456
-              },
-              "duration": {
-                "min": 45,
-                "max": 72
-              },
-              "travel": {
-                "x": 15,
-                "y": -5
-              },
-              "position": {
-                "x": -6,
-                "y": 0
-              },
+              "size": { "min": 209, "max": 456 },
+              "duration": { "min": 45, "max": 72 },
+              "travel": { "x": 15, "y": -5 },
+              "position": { "x": -6, "y": 0 },
               "blur": 49,
               "glow": 0,
               "rotation": 0,
@@ -77,27 +50,12 @@
               "id": "brass-orbit-stars-2",
               "kind": "stars",
               "count": 23,
-              "colors": [
-                "#FDE047",
-                "#FDBA74"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.45,
-              "size": {
-                "min": 1,
-                "max": 4
-              },
-              "duration": {
-                "min": 52,
-                "max": 88
-              },
-              "travel": {
-                "x": 25,
-                "y": -4
-              },
-              "position": {
-                "x": 0,
-                "y": 12
-              },
+              "size": { "min": 1, "max": 4 },
+              "duration": { "min": 52, "max": 88 },
+              "travel": { "x": 25, "y": -4 },
+              "position": { "x": 0, "y": 12 },
               "blur": 0,
               "glow": 4,
               "rotation": 0,
@@ -108,27 +66,12 @@
               "id": "brass-orbit-grid-3",
               "kind": "grid",
               "count": 1,
-              "colors": [
-                "#FDE047",
-                "#FDBA74"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.09,
-              "size": {
-                "min": 50,
-                "max": 67
-              },
-              "duration": {
-                "min": 74,
-                "max": 100
-              },
-              "travel": {
-                "x": 7,
-                "y": 3
-              },
-              "position": {
-                "x": 0,
-                "y": 0
-              },
+              "size": { "min": 50, "max": 67 },
+              "duration": { "min": 74, "max": 100 },
+              "travel": { "x": 7, "y": 3 },
+              "position": { "x": 0, "y": 0 },
               "blur": 0,
               "glow": 0,
               "rotation": 2,
@@ -159,121 +102,13 @@
         "error": "#B91C1C",
         "success": "#157E3C"
       },
+      "extends": "brass-orbit-dark",
       "overrides": {
         "backgroundEffects": {
-          "enabled": true,
-          "surface": "radial-gradient(ellipse at 74% 14%, #FFFFFF 0%, #FBF9F5 82%)",
-          "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.54
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 21,
-            "scroll": 0.056
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
           "layers": [
-            {
-              "id": "brass-orbit-orbs-1",
-              "kind": "orbs",
-              "count": 4,
-              "colors": [
-                "#7C6D1D",
-                "#9B6125"
-              ],
-              "opacity": 0.077,
-              "size": {
-                "min": 209,
-                "max": 456
-              },
-              "duration": {
-                "min": 45,
-                "max": 72
-              },
-              "travel": {
-                "x": 15,
-                "y": -5
-              },
-              "position": {
-                "x": -6,
-                "y": 0
-              },
-              "blur": 49,
-              "glow": 0,
-              "rotation": 0,
-              "depth": 0.69,
-              "seed": 205000
-            },
-            {
-              "id": "brass-orbit-stars-2",
-              "kind": "stars",
-              "count": 23,
-              "colors": [
-                "#7C6D1D",
-                "#9B6125"
-              ],
-              "opacity": 0.288,
-              "size": {
-                "min": 1,
-                "max": 4
-              },
-              "duration": {
-                "min": 52,
-                "max": 88
-              },
-              "travel": {
-                "x": 25,
-                "y": -4
-              },
-              "position": {
-                "x": 0,
-                "y": 12
-              },
-              "blur": 0,
-              "glow": 4,
-              "rotation": 0,
-              "depth": 0.37,
-              "seed": 205019
-            },
-            {
-              "id": "brass-orbit-grid-3",
-              "kind": "grid",
-              "count": 1,
-              "colors": [
-                "#7C6D1D",
-                "#9B6125"
-              ],
-              "opacity": 0.058,
-              "size": {
-                "min": 50,
-                "max": 67
-              },
-              "duration": {
-                "min": 74,
-                "max": 100
-              },
-              "travel": {
-                "x": 7,
-                "y": 3
-              },
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "blur": 0,
-              "glow": 0,
-              "rotation": 2,
-              "depth": 0.44,
-              "seed": 205038
-            }
+            { "id": "brass-orbit-orbs-1", "opacity": 0.077 },
+            { "id": "brass-orbit-stars-2", "opacity": 0.288 },
+            { "id": "brass-orbit-grid-3", "opacity": 0.058 }
           ]
         }
       }

@@ -2,6 +2,8 @@ import type { LanguageCode, SiteConfig, UiTranslationsConfig } from "./site";
 import type { VersionControlConfig } from "./version";
 import type { MarkdownMarkersConfig } from "./markdown-markers";
 import type { ContainerPaginationConfig } from "./container-pagination";
+import type { ContainerBackToTopOptions } from "./container-back-to-top";
+import type { RouteGuideAlignment, RouteGuidePosition } from "./route-guide";
 
 export type ContentType = "md" | "source-viewer" | "html" | "video" | "audio" | "pdf" | "mmd" | "code" | "downloads" | "home" | "links";
 export const CONTENT_TYPES: ContentType[] = ["md", "source-viewer", "html", "video", "audio", "pdf", "mmd", "code", "downloads", "home", "links"];
@@ -191,8 +193,12 @@ export interface ContentTypeRouteConfig {
   routeGuideSpecificBrand?: string[];
   markdownMarkers?: MarkdownMarkersConfig;
   pagination?: ContainerPaginationConfig;
-  /** TOC position: "center" | "left" | "right". Desktop only; mobile always center. */
-  routeGuideBrandPosition?: "center" | "left" | "right";
+  /** The back-to-top button at the end of the container of this route, over `site.containerBackToTop`. */
+  backToTop?: ContainerBackToTopOptions;
+  /** Where the guide stands beside the document, on a wide screen; on a narrow one it stands above it. */
+  routeGuideBrandPosition?: RouteGuidePosition;
+  /** Where the entries of the guide stand inside it, on every screen, over `site.routeGuideBrandAlignmentDefault`. */
+  routeGuideBrandAlignment?: RouteGuideAlignment;
   /** If true, TOC on top of content. If false, TOC beside content on desktop. Mobile always on top. */
   routeGuideBrandContainerTop?: boolean;
   /** For routesVideo: slug per language for URL identification (e.g. ?videofull=pt&slug=copilot) */
@@ -236,12 +242,12 @@ export interface GitPageDocsConfig {
   routesPdf?: ContentTypeRouteConfig[];
   /** Mermaid diagrams: `path` names a `.mmd` file or a `.json`, `.js` or `.ts` scenario configuration. */
   routesMmd?: ContentTypeRouteConfig[];
-  /** Programs in the code container: `path` names a source file or a configuration (`.json`, `.xml`, `.config.js`, `.config.ts`) with the program, its input, its output and its steps. */
+  /** Programs in the code container: `path` names a source file or a configuration (`.json`, `.xml`, `.txt`, `.ini`, `.config.js`, `.config.ts`) with the program, its input, its output and its steps. */
   routesCode?: ContentTypeRouteConfig[];
-  /** Files to download: `path` names a configuration (`.json`, `.xml`, `.config.js`, `.config.ts`) with the title, the description and the button of each file. */
+  /** Files to download: `path` names a configuration (`.json`, `.xml`, `.txt`, `.ini`, `.config.js`, `.config.ts`) with the title, the description and the button of each file. */
   routesDownloads?: ContentTypeRouteConfig[];
   routesLinks?: ContentTypeRouteConfig[];
-  /** Covers: `path` names a configuration (`.json`, `.xml`, `.config.js`, `.config.ts`) with the texts, the calls to action, the video and the highlights of the cover. */
+  /** Covers: `path` names a configuration (`.json`, `.xml`, `.txt`, `.ini`, `.config.js`, `.config.ts`) with the texts, the calls to action, the video and the highlights of the cover. */
   routesHome?: ContentTypeRouteConfig[];
   menusHeaderMd?: HeaderMenuItem[];
   menusHeaderSourceViewer?: HeaderMenuItem[];

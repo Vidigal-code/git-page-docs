@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { toShellDocsData } from "@/entities/docs";
 import { parseSourceViewerRoute } from "@/entities/source-viewer";
 import { SourceViewerPage } from "@/page-slices/source-viewer";
 import { loadDocsRouteData } from "@/processes/docs-loading";
@@ -24,5 +25,6 @@ export default async function SourceViewerRoutePage({ params }: Readonly<PagePro
 
   const { source } = await params;
   const { data } = await loadDocsRouteData(undefined);
-  return <SourceViewerPage data={data} initialRoute={parseSourceViewerRoute(source)} />;
+  // The viewer reads the settings of the site and its layouts: none of the documents.
+  return <SourceViewerPage data={toShellDocsData(data)} initialRoute={parseSourceViewerRoute(source)} />;
 }

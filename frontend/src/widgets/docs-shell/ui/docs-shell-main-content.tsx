@@ -1,6 +1,6 @@
 "use client";
 
-import { getLangMenuLabelFromMenu, type LoadedDocsData, type LoadedPage } from "@/entities/docs";
+import type { LoadedDocsData, LoadedPage } from "@/entities/docs";
 import { useId, type ReactNode } from "react";
 import { BackToTop } from "@/shared/ui/back-to-top";
 import { SiteFooter, type FooterConfig } from "@/shared/ui/site-footer";
@@ -14,6 +14,7 @@ import { PageContentArea } from "./page-content-area";
 import type { FullscreenParams } from "../model/use-docs-shell-url-params";
 import type { NavMenuConfig } from "../model/use-docs-shell-config";
 import type { BrowseNavigationProps, BrowseState, ContentLabels } from "../model/content-browse-props";
+import { backToTopLabel } from "../model/back-to-top-label";
 import styles from "../docs-shell.module.css";
 
 export interface DocsShellMainContentProps {
@@ -93,7 +94,7 @@ export function DocsShellMainContent(props: Readonly<DocsShellMainContentProps>)
         </div>
       )}
       <BackToTop
-        label={getLangMenuLabelFromMenu(data.config.site.langmenu, language, "backToTop", "Back to top")}
+        label={backToTopLabel(data.config.site.langmenu, language)}
         targetId={mainId}
         enabled={data.config.site.backToTop?.enabled}
         minPageHeightViewports={data.config.site.backToTop?.minPageHeightViewports}
@@ -137,6 +138,7 @@ export function DocsShellMainContent(props: Readonly<DocsShellMainContentProps>)
           navigation={navigation}
           onFullscreenOpen={onFullscreenOpen}
           onFullscreenClose={onFullscreenClose}
+          pageTopId={mainId}
         />
       </main>
       {footerEnabled && (

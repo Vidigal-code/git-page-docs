@@ -1,8 +1,10 @@
 /**
  * Guide page of the downloads container, in every language of the generated
- * documentation: routes, the configuration file in its four formats and the
+ * documentation: routes, the configuration file in each of its formats and the
  * button of each file.
  */
+
+import { containerConfigPartsSection } from "./container-config-parts.mjs";
 
 const FENCE = "```";
 
@@ -94,7 +96,7 @@ The title, description, container style, authorization, pagination and fullscree
 
 ## The configuration file
 
-The \`path\` of a route names a configuration: \`.json\`, \`.xml\`, \`.config.js\` or \`.config.ts\`. All four say the same things.
+The \`path\` of a route names a configuration: \`.json\`, \`.xml\`, \`.config.js\`, \`.config.ts\`, \`.txt\` or \`.ini\`. All of them say the same things.
 
 ${JSON_EXAMPLE}
 
@@ -142,6 +144,8 @@ A \`.config.js\` or \`.config.ts\` file exports the same object. The file is rea
 
 ${MODULE_EXAMPLE}
 
+${containerConfigPartsSection("downloads", "en")}
+
 ## How a file is saved
 
 The button fetches the file and hands it to the browser with its name, so a text or a picture is saved instead of being opened. When the file is on another site that does not allow this, it is opened in a new tab and the container says so.
@@ -164,7 +168,7 @@ As chaves de título, descrição, estilo do contêiner, autorização, paginaç
 
 ## O arquivo de configuração
 
-O \`path\` de uma rota aponta para uma configuração: \`.json\`, \`.xml\`, \`.config.js\` ou \`.config.ts\`. Os quatro dizem as mesmas coisas.
+O \`path\` de uma rota aponta para uma configuração: \`.json\`, \`.xml\`, \`.config.js\`, \`.config.ts\`, \`.txt\` ou \`.ini\`. Todos dizem as mesmas coisas.
 
 ${JSON_EXAMPLE}
 
@@ -212,6 +216,8 @@ Um arquivo \`.config.js\` ou \`.config.ts\` exporta o mesmo objeto. O arquivo é
 
 ${MODULE_EXAMPLE}
 
+${containerConfigPartsSection("downloads", "pt")}
+
 ## Como um arquivo é salvo
 
 O botão busca o arquivo e o entrega ao navegador com o seu nome, de modo que um texto ou uma imagem é salvo em vez de ser aberto. Quando o arquivo está em outro site que não permite isso, ele é aberto em uma nova aba e o contêiner avisa.
@@ -234,7 +240,7 @@ Las claves de título, descripción, estilo del contenedor, autorización, pagin
 
 ## El archivo de configuración
 
-El \`path\` de una ruta apunta a una configuración: \`.json\`, \`.xml\`, \`.config.js\` o \`.config.ts\`. Los cuatro dicen lo mismo.
+El \`path\` de una ruta apunta a una configuración: \`.json\`, \`.xml\`, \`.config.js\`, \`.config.ts\`, \`.txt\` o \`.ini\`. Todos dicen lo mismo.
 
 ${JSON_EXAMPLE}
 
@@ -281,6 +287,8 @@ ${XML_EXAMPLE}
 Un archivo \`.config.js\` o \`.config.ts\` exporta el mismo objeto. El archivo se lee como dato: no se ejecuta.
 
 ${MODULE_EXAMPLE}
+
+${containerConfigPartsSection("downloads", "es")}
 
 ## Cómo se guarda un archivo
 

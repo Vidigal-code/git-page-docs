@@ -26,7 +26,7 @@ Since 0.0.38 a `routesMmd` route shows a Mermaid diagram in its own container; w
 
 Every container (Markdown, source viewer, HTML, video, audio, PDF and Mermaid) has a link beside its fullscreen button that opens only that content in a new tab, without header, menu or footer. The address is the page address plus `only=<type>` (`md`, `source-viewer`, `html`, `video`, `audio`, `pdf`, `mmd`) and can be shared; access rules still apply.
 
-`site.languages` is the registry of languages: each entry has any name, `enabled` and the `path` of its file (any folder; `.json`, `.js`, `.mjs` or `.ts`). Translated texts live in those files, each of which names every registered language; `config.json` keeps global settings only. A plain `true`/`false` entry still reads `gitpagedocs/langs/<language>.json`.
+`site.languages` is the registry of languages: each entry has any name, `enabled` and the `path` of its file (any folder; `.json`, `.js`, `.mjs`, `.ts`, `.xml`, `.txt` or `.ini`). Translated texts live in those files, each of which names every registered language; `config.json` keeps global settings only. A plain `true`/`false` entry still reads `gitpagedocs/langs/<language>.json`.
 
 `versionControl.updateDateFormat` sets how `updateDate` (an ISO date) is shown in each language, for example `{ "pt": "dd/MM/yyyy", "en": "MM/dd/yyyy" }`; a version entry can override it.
 

@@ -3,8 +3,8 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   align-items: center;
-  gap: 0.5rem;
-  margin-block: 0.75rem;
+  gap: var(--container-controls-gap);
+  margin-block: var(--container-controls-margin);
   width: 100%;
 }
 
@@ -19,18 +19,13 @@
 .buttons {
   display: flex;
   flex-wrap: wrap;
+  /* The lines the controls take in a narrow container stand where the pagination does. */
+  justify-content: inherit;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--container-controls-gap);
 }
 
 .counter {
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
-}
-
-/* Narrow screens: the buttons stand clear of the container they belong to and of the next one. */
-@media (max-width: 1024px) {
-  .pagination {
-    margin-block: 1.25rem;
-  }
 }

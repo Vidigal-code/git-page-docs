@@ -184,8 +184,38 @@ describe("downloads document", () => {
     expect(document.issues).toHaveLength(1);
   });
 
+  it.each([
+    ["downloads.txt", 'title = Files\ncolumns = 4\nbutton.label = Get\nitems = [{"title": "Notes", "file": "notes.txt"}, {"url": "https://example.com/app.zip"}]'],
+    ["downloads.ini", 'title = Files\ncolumns = 4\nitems = [{"title": "Notes", "file": "notes.txt"}, {"url": "https://example.com/app.zip"}]\n\n[button]\nlabel = Get'],
+  ])("loads the same configuration written as %s", async (name, text) => {
+    const document = await load(name, text);
+
+    expect(document.issues).toEqual([]);
+    expect(document).toMatchObject({ title: "Files", columns: 4 });
+    expect(document.items.map(({ url, fileName, button }) => [url, fileName, button.label])).toEqual([
+      [`https://files.example.com/${FOLDER}/notes.txt`, "notes.txt", "Get"],
+      ["https://example.com/app.zip", "app.zip", "Get"],
+    ]);
+  });
+
+  it("joins the files a configuration names in extends, whose paths start at the folder of the configuration", async () => {
+    const document = await loadDownloadsDocument(`${FOLDER}/downloads.json`, reader({
+      [`${FOLDER}/downloads.json`]: JSON.stringify({ extends: ["shared/button.ini", "shared/more.xml"], title: "Files", items: [{ file: "own.zip" }] }),
+      [`${FOLDER}/shared/button.ini`]: "columns = 3\n[button]\nlabel = Get",
+      [`${FOLDER}/shared/more.xml`]: '<downloads><item file="guide.pdf"><title>Guide</title></item></downloads>',
+    }), resolveUrl);
+
+    expect(document.issues).toEqual([]);
+    expect(document).toMatchObject({ title: "Files", columns: 3 });
+    expect(document.items.map(({ url, title, button }) => [url, title, button.label])).toEqual([
+      [`https://files.example.com/${FOLDER}/guide.pdf`, "Guide", "Get"],
+      [`https://files.example.com/${FOLDER}/own.zip`, undefined, "Get"],
+    ]);
+  });
+
   it("tells the problem of a file that is not a configuration, cannot be read or cannot be parsed", async () => {
-    expect((await load("downloads.txt", "x")).issues).toEqual([`"${FOLDER}/downloads.txt" must be a configuration (.json, .xml, .config.js, .config.ts)`]);
+    expect((await load("downloads.md", "x")).issues).toEqual([`"${FOLDER}/downloads.md" must be a configuration (.json, .xml, .txt, .ini, .config.js, .config.ts)`]);
+    expect((await load("downloads.txt", "x")).issues).toEqual(['downloads.txt: line 1: expected "key = value"']);
     expect((await loadDownloadsDocument(`${FOLDER}/missing.json`, reader({}), resolveUrl)).issues).toEqual([`the file "${FOLDER}/missing.json" could not be read`]);
     const broken = await load("downloads.json", "{ not json");
     expect(broken.items).toEqual([]);

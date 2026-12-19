@@ -23,47 +23,22 @@
       "overrides": {
         "backgroundEffects": {
           "enabled": true,
-          "surface": "radial-gradient(ellipse at 20% 10%, #10272E 0%, #06181C 78%)",
+          "surface": "radial-gradient(ellipse at 20% 10%, {cardBackground} 0%, {background} 78%)",
           "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.65
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 16,
-            "scroll": 0.045
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
+          "animation": { "enabled": true, "speed": 0.65 },
+          "parallax": { "enabled": true, "pointer": 16, "scroll": 0.045 },
+          "accessibility": { "reducedMotion": "static", "showPauseButton": true },
           "layers": [
             {
               "id": "aurora-borealis-orbs-1",
               "kind": "orbs",
               "count": 4,
-              "colors": [
-                "#6EE7B7",
-                "#A5B4FC"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.24,
-              "size": {
-                "min": 280,
-                "max": 520
-              },
-              "duration": {
-                "min": 32,
-                "max": 58
-              },
-              "travel": {
-                "x": 34,
-                "y": -12
-              },
-              "position": {
-                "x": -8,
-                "y": -3
-              },
+              "size": { "min": 280, "max": 520 },
+              "duration": { "min": 32, "max": 58 },
+              "travel": { "x": 34, "y": -12 },
+              "position": { "x": -8, "y": -3 },
               "blur": 54,
               "glow": 0,
               "rotation": 0,
@@ -74,27 +49,12 @@
               "id": "aurora-borealis-waves-2",
               "kind": "waves",
               "count": 5,
-              "colors": [
-                "#6EE7B7",
-                "#A5B4FC"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.23,
-              "size": {
-                "min": 380,
-                "max": 700
-              },
-              "duration": {
-                "min": 37,
-                "max": 65
-              },
-              "travel": {
-                "x": 24,
-                "y": 8
-              },
-              "position": {
-                "x": -8,
-                "y": 0
-              },
+              "size": { "min": 380, "max": 700 },
+              "duration": { "min": 37, "max": 65 },
+              "travel": { "x": 24, "y": 8 },
+              "position": { "x": -8, "y": 0 },
               "blur": 0,
               "glow": 0,
               "rotation": -18,
@@ -105,27 +65,12 @@
               "id": "aurora-borealis-stars-3",
               "kind": "stars",
               "count": 22,
-              "colors": [
-                "#6EE7B7",
-                "#A5B4FC"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.5,
-              "size": {
-                "min": 1,
-                "max": 3
-              },
-              "duration": {
-                "min": 42,
-                "max": 72
-              },
-              "travel": {
-                "x": 4,
-                "y": -14
-              },
-              "position": {
-                "x": -8,
-                "y": 3
-              },
+              "size": { "min": 1, "max": 3 },
+              "duration": { "min": 42, "max": 72 },
+              "travel": { "x": 4, "y": -14 },
+              "position": { "x": -8, "y": 3 },
               "blur": 0,
               "glow": 5,
               "rotation": 0,
@@ -156,118 +101,13 @@
         "error": "#B91C1C",
         "success": "#15803D"
       },
+      "extends": "aurora-borealis-dark",
       "overrides": {
         "backgroundEffects": {
-          "enabled": true,
-          "surface": "radial-gradient(ellipse at 20% 10%, #FFFFFF 0%, #EFFCF7 78%)",
-          "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.65
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 16,
-            "scroll": 0.045
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
           "layers": [
-            {
-              "id": "aurora-borealis-orbs-1",
-              "kind": "orbs",
-              "count": 4,
-              "colors": [
-                "#047857",
-                "#6D28D9"
-              ],
-              "opacity": 0.173,
-              "size": {
-                "min": 280,
-                "max": 520
-              },
-              "duration": {
-                "min": 32,
-                "max": 58
-              },
-              "travel": {
-                "x": 34,
-                "y": -12
-              },
-              "position": {
-                "x": -8,
-                "y": -3
-              },
-              "blur": 54,
-              "glow": 0,
-              "rotation": 0,
-              "depth": 0.6,
-              "seed": 3001
-            },
-            {
-              "id": "aurora-borealis-waves-2",
-              "kind": "waves",
-              "count": 5,
-              "colors": [
-                "#047857",
-                "#6D28D9"
-              ],
-              "opacity": 0.166,
-              "size": {
-                "min": 380,
-                "max": 700
-              },
-              "duration": {
-                "min": 37,
-                "max": 65
-              },
-              "travel": {
-                "x": 24,
-                "y": 8
-              },
-              "position": {
-                "x": -8,
-                "y": 0
-              },
-              "blur": 0,
-              "glow": 0,
-              "rotation": -18,
-              "depth": 1.4,
-              "seed": 3020
-            },
-            {
-              "id": "aurora-borealis-stars-3",
-              "kind": "stars",
-              "count": 22,
-              "colors": [
-                "#047857",
-                "#6D28D9"
-              ],
-              "opacity": 0.36,
-              "size": {
-                "min": 1,
-                "max": 3
-              },
-              "duration": {
-                "min": 42,
-                "max": 72
-              },
-              "travel": {
-                "x": 4,
-                "y": -14
-              },
-              "position": {
-                "x": -8,
-                "y": 3
-              },
-              "blur": 0,
-              "glow": 5,
-              "rotation": 0,
-              "depth": 0.35,
-              "seed": 3039
-            }
+            { "id": "aurora-borealis-orbs-1", "opacity": 0.173 },
+            { "id": "aurora-borealis-waves-2", "opacity": 0.166 },
+            { "id": "aurora-borealis-stars-3", "opacity": 0.36 }
           ]
         }
       }

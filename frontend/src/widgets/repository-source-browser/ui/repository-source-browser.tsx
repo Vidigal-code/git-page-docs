@@ -1,10 +1,10 @@
 "use client";
 
 import { memo, useDeferredValue, useEffect, useId, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
-import Link from "next/link";
 import { markdownToHtml } from "@/entities/docs";
 import { FiAlertCircle, FiArrowLeft, FiChevronDown, FiChevronRight, FiCode, FiExternalLink, FiFile, FiFolder, FiRefreshCw, FiX } from "@/shared/ui/fallback-icons";
 import { trimSlashes } from "@/shared/lib/base-path";
+import { PageLink } from "@/shared/ui/page-link";
 import {
   buildGithubTreeUrl,
   DEFAULT_SOURCE_VIEWER_BRANCH,
@@ -549,9 +549,9 @@ export function RepositorySourceBrowser({
           </h2>
           <div className={styles.titleActions}>
             {backLink && (
-              <Link className={styles.externalLink} href={backLink.href} title={backLink.label}>
+              <PageLink className={styles.externalLink} href={backLink.href} title={backLink.label}>
                 <FiArrowLeft aria-hidden /> {backLink.label}
-              </Link>
+              </PageLink>
             )}
             <a className={styles.externalLink} href={buildGithubTreeUrl({ ...route, path: activePath })} target="_blank" rel="noreferrer">
               <FiExternalLink aria-hidden /> GitHub

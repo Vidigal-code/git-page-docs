@@ -5,15 +5,23 @@
  */
 const AI_PROVIDER_STORAGE = 'gitpagedocs_ai_provider';
 
+/** Runs `access` on the store of the browser; nothing outside one, or in one that refuses its store. */
+function withStore<Result>(access: (store: Storage) => Result): Result | null {
+    if (typeof window === 'undefined') return null;
+    try {
+        return access(localStorage);
+    } catch {
+        // The choice is a convenience: a browser that keeps nothing starts on the default provider.
+        return null;
+    }
+}
+
 export const aiStorage = {
     saveProvider: (provider: string) => {
-        if (typeof window !== 'undefined') localStorage.setItem(AI_PROVIDER_STORAGE, provider);
+        withStore((store) => store.setItem(AI_PROVIDER_STORAGE, provider));
     },
     clearProvider: () => {
-        if (typeof window !== 'undefined') localStorage.removeItem(AI_PROVIDER_STORAGE);
+        withStore((store) => store.removeItem(AI_PROVIDER_STORAGE));
     },
-    getProvider: () => {
-        if (typeof window !== 'undefined') return localStorage.getItem(AI_PROVIDER_STORAGE);
-        return null;
-    },
+    getProvider: () => withStore((store) => store.getItem(AI_PROVIDER_STORAGE)),
 };

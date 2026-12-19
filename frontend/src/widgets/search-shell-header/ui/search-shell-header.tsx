@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { FaGithubSquare } from "@react-icons/all-files/fa/FaGithubSquare";
 import { FaBars, IoMdClose } from "@/shared/ui/fallback-icons";
 import { LanguageSelector } from "@/features/language-selector";
 import { ThemeModeToggle } from "@/features/theme-switcher";
 import { ThemeSelector } from "@/features/theme-selector";
+import { PageLink } from "@/shared/ui/page-link";
 import { ReactIconByTag } from "@/shared/ui/react-icon-by-tag";
 import type { ControlIconConfig } from "@/shared/ui/control-icon";
 import { getLangMenuLabelFromMenu, type LanguageCode, type LayoutItem, type SiteConfig } from "@/entities/docs";
@@ -175,7 +175,7 @@ export function SearchShellHeader({
     <header className={styles.header}>
       <div className={styles.headerInner}>
         <div className={styles.headerLeft}>
-          <Link href={homeHref} className={styles.brandLink} aria-label={siteName}>
+          <PageLink href={homeHref} className={styles.brandLink} aria-label={siteName}>
             <SearchShellBrandIcon
               useReactHeaderIcon={useReactHeaderIcon}
               reactHeaderIconTag={reactHeaderIconTag}
@@ -185,7 +185,7 @@ export function SearchShellHeader({
               iconImgHeight={iconImgHeight}
             />
             <strong>{siteName}</strong>
-          </Link>
+          </PageLink>
           <button
             type="button"
             className={styles.mobileToggle}

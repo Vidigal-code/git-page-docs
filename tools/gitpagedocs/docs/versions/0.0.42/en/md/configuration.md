@@ -4,7 +4,7 @@ Runtime configuration lives in `gitpagedocs/config.json`. UI text lives next to 
 
 ## A configuration in several files (`extends`)
 
-Any configuration file can name other files in `extends`, so that a large file becomes several small ones: `gitpagedocs/config.json`, the `config.json` of a version, a language file in `langs/` and `gitpagelayouts/config.json`.
+Any configuration file can name other files in `extends`, so that a large file becomes several small ones: `gitpagedocs/config.json`, the `config.json` of a version, a language file in `langs/`, `gitpagelayouts/config.json` and the configuration file of a container, the one the `path` of an item of `routesHome`, `routesLinks`, `routesDownloads`, `routesCode` or `routesMmd` names.
 
 ```json
 {
@@ -31,9 +31,11 @@ site.headerName = My project docs
 - `extends` takes one path or a list of paths, relative to the file that names them. A named file can name others, up to 4 levels and 128 files.
 - Formats: `.json`, `.xml`, `.js`, `.mjs`, `.ts`, `.txt` and `.ini`. An `.ini` file is a `.txt` one with sections: the keys after `[site.footer]` go inside `site.footer`, and `[]` goes back to the top. Script files are read as data (`export default { ... }`) and never executed. A `.txt` file has one `key.path = value` per line; `#` and `;` start a comment. In XML the root element can have any name, an element with only text is a value, and a list is a sequence of `<item>`.
 - Every configuration file accepts these formats, not only the parts: the main file (`gitpagedocs/config.json`, `.js`, `.ts`, `.xml`, `.txt` or `.ini`, looked for in this order), a version configuration, a language bundle, the layouts index and its templates. For a file the configuration names by its path, the extension of that path tells the format. The keys are the same camelCase ones in every format.
+- A language file can also name another language by its code, to start from its texts and write only the ones that change: `{ "extends": "en", "langmenu": { "backToTop": "Top" } }`. That language is read from the file `site.languages` gives it, or from `langs/<language>.json`, in any format, even when it is turned off or not registered. A code and a path can stand in the same list, and a language can extend one that extends another.
+- The configuration file of a container is joined in the same way, and its guide shows it in several files. An `.xml` file of a container, the configuration or one it names, is written with the elements of that container and names each file in an `<extends>` element; a diagram has no XML of its own, so an `.xml` file it names follows the rule above. A path written inside a joined file, as the `file` of a download, starts at the folder of the configuration the route names.
 - The files are joined in the order they are named: objects are joined key by key, lists are put one after the other, and for any other value the later file wins. The keys of the file that has `extends` are applied last.
 - A file must be inside the folder of the configuration that names it: no `..`, no absolute path and no web address.
-- When a file is missing, cannot be parsed or leads back to itself, the site shows a page that names the file instead of rendering half of the documentation; the build of your own site stops with the same message. A language file with that problem is skipped, and broken layouts give way to the official ones.
+- When a file is missing, cannot be parsed or leads back to itself, the site shows a page that names the file instead of rendering half of the documentation; the build of your own site stops with the same message. A language file with that problem is skipped, broken layouts give way to the official ones, and a container shows the message in the place of its content.
 - A file without `extends` is read exactly as before.
 
 ## Languages (`site.languages` + `langs/`)
@@ -41,6 +43,7 @@ site.headerName = My project docs
 - `site.languages` in `gitpagedocs/config.json` switches each language on (`true`) or off (`false`), in menu order: `{ "languages": { "en": true, "pt": true, "es": false } }`. A language set to `false` disappears from the language selector and its strings are not loaded, even when its docs exist.
 - `gitpagedocs/langs/<lang>.json` holds that language's strings: `langmenu` (header, search, source viewer, audio player, AI chat and docs-access labels) and `translations` (`notFound`, `navigation`, `footer`).
 - To add a language, create `langs/<lang>.json` and add `"<lang>": true` to `site.languages`.
+- A language can start from another one instead of repeating every text: `langs/pt-BR.json` with `{ "extends": "pt", "langmenu": { "backToTop": "Topo" } }` has every text of `pt` and replaces the ones it writes. The rules are in the section above.
 - Older `config.json` files that still inline `site.langmenu` / `translations` keep working; when both exist, the `langs/` files win and any missing key is backfilled from the current release.
 
 ## `site` section
@@ -77,6 +80,66 @@ The back-to-top arrow on documentation pages and `/introduction-guide` is contro
 ```
 
 The default enables the arrow only on a scrollable page whose total height is at least three viewport heights. Set `enabled: false` to hide it. `minPageHeightViewports` accepts a finite number greater than `1`; omitted or invalid values use `3`. For example, `4` requires a page at least four viewport heights tall. The threshold measures total page height, not distance already scrolled. The same setting controls documentation pages and the introduction guide.
+
+## Back to top at the end of a container
+
+A long page can also offer the way back to its top at the end of a container: beside the pagination of that container when it has one, or alone in the same place. This button is separate from the page arrow of `site.backToTop` and is off by default. `site.containerBackToTop` in `gitpagedocs/config.json` holds its options for every container:
+
+```json
+{
+  "site": {
+    "containerBackToTop": {
+      "enabled": false,
+      "minPageHeightViewports": 3,
+      "alignment": "right",
+      "display": "icon",
+      "icon": "FiArrowUp",
+      "iconSize": "20px"
+    }
+  }
+}
+```
+
+Set `enabled` to `true` there to offer the button in every container, or leave it off and turn it on only where a page needs it, with `backToTop` on the route of that container. Every route collection accepts it: `routesMd`, `routesSourceViewer`, `routesHtml`, `routesVideo`, `routesAudio`, `routesPdf`, `routesMmd`, `routesCode`, `routesDownloads`, `routesHome`, `routesLinks`, `routes`. This PDF route turns it on and draws it as text:
+
+```json
+{
+  "id": 55,
+  "pdf": {
+    "pathPdf": {
+      "en": "gitpagedocs/docs/versions/<version>/en/pdfs/reference.pdf"
+    }
+  },
+  "backToTop": {
+    "enabled": true,
+    "display": "text"
+  }
+}
+```
+
+| Option | Values and behavior |
+| --- | --- |
+| `enabled` | `true` or `false`; default `false`. |
+| `minPageHeightViewports` | How many screens tall the page must be for the button to appear: a finite number greater than `1`; default `3`. It measures the whole page, not the distance already scrolled. |
+| `alignment` | `left`, `center` or `right`; default `right`. Used when the button is alone; beside a pagination, both follow the alignment of that pagination. |
+| `display` | `icon` or `text`; default `icon`. The text and the accessible name are the `backToTop` entry of `langmenu` in the language file. |
+| `icon` / `iconSize` | A React Icons tag and a CSS size; defaults `FiArrowUp` and `20px`. The color follows the active theme. |
+
+An option of the route wins over the same option of the site, one option at a time. An option left out, or written with a value that is not accepted, uses the next one, down to the defaults above. To turn the button on in every route of a version at once, write `backToTop` inside `routeDefaults` of that version configuration. A route that writes its own `backToTop` uses it in place of the whole one of `routeDefaults`, so it repeats there what it keeps of it.
+
+The button returns to the top of the page and moves the keyboard focus there, without animation for a reader who asked for reduced motion. In a paginated container it closes the row of the pagination controls, on a wide and on a narrow screen, and takes a line of its own only when a control drawn as text is too wide to leave it room. The options of the route that owns the container apply to every file it shows. When the pagination is only above the content (`placement: "top"`), the button keeps its place at the end. A container in fullscreen does not show it, since the page is not what scrolls there.
+
+The keys are the same in every configuration format (`.json`, `.js`, `.ts`, `.xml`, `.txt` and `.ini`). In an `.ini` file:
+
+```ini
+[site.containerBackToTop]
+enabled = true
+minPageHeightViewports = 4
+alignment = center
+display = text
+```
+
+The paginated containers example (page 50) turns it on in its PDF container.
 
 ## Layout source keys
 
@@ -252,7 +315,7 @@ Per-route options for `routesMd`, `routesHtml`, `routesVideo`, and `routesAudio`
 ## Content types: path vs url (HTML)
 
 - **Markdown (`routesMd`)**: always uses `path` pointing to local `.md` files.
-- **HTML (`routesHtml`)**: uses `path` for local HTML files (no `.html` extension in config) or `url` for external URLs. When `url` is set, the iframe loads the external page; no local file is generated. The page is shown whole and works as it does on its own (scripts, forms, dialogs and downloads), which suits an API console such as Swagger running on your own server. Only `http` and `https` addresses are framed. The site of the page decides whether it may be framed: one that sends `X-Frame-Options` or a `frame-ancestors` policy (GitHub does) stays blank, so a link under the frame always opens the page in a new tab. The frame is as tall as the screen unless the route sets `container`.
+- **HTML (`routesHtml`)**: uses `path` for local HTML files (no `.html` extension in config) or `url` for external URLs. When `url` is set, the iframe loads the external page; no local file is generated. The page is shown whole and works as it does on its own (scripts, forms, dialogs and downloads), which suits an API console such as Swagger running on your own server. Only `http` and `https` addresses are framed. The site of the page decides whether it may be framed: one that sends `X-Frame-Options` or a `frame-ancestors` policy (GitHub does) stays blank, so a link under the frame always opens the page in a new tab. The frame is as tall as the screen unless the route sets `container`. Opened on its own (`only=html`), an HTML page, inline or of another address, takes the whole screen whatever `container` says, without the card and the link around it. In the device toolbar of a Chromium browser, a framed page that runs apart from the documentation (a page of another site, or HTML of a repository the site only visits) is drawn smaller than its frame when the device pixel ratio is not 1, because the toolbar gives that page a viewport divided by the ratio. It is an effect of the toolbar, not of the page: with a device pixel ratio of 1 the frame is filled.
 
 ```json
 {
@@ -278,6 +341,7 @@ Per-route options for `routesMd`, `routesHtml`, `routesVideo`, and `routesAudio`
 | `focusMode` | Master switch (true) and independent copy, download, section and document controls; see Focus mode |
 | `pdf` | PDF master switch, preview, download and new-tab defaults; all true |
 | `containerPagination` | Enabled; bottom/right, four icon controls and count; see Paginated containers |
+| `containerBackToTop` | Off; a button at the end of a container that returns to the top of a long page; see Back to top at the end of a container |
 | `markdownMarkers` | Enabled; theme colors for highlighted targets and their index links; see Markdown markers |
 | `nestedMenusEnabled` | true; recursive menu tree, or flat destinations when false |
 | `RouteGuide` | true; breadcrumbs, overridable by version defaults and individual Markdown routes |
@@ -300,6 +364,7 @@ Per-route options for `routesMd`, `routesHtml`, `routesVideo`, and `routesAudio`
 | `aiChatServer` | Server of the site that answers the chat: url, model, tokenEndpoint, tokenStorageKey and loginUrl |
 | `docsAccess` | enabled and publicKey configure the documentation gate; public files remain public |
 | `routeGuideBrandPositionDefault / routeGuideBrandContainerTopDefault` | center / false; heading-outline layout, distinct from breadcrumbs |
+| `routeGuideBrandAlignmentDefault` | Not set; `left`, `center` or `right` aligns the entries of every heading outline at every screen width. Left out, they are centered when the position is `center` and on screens up to 1024 CSS pixels wide, and at the left otherwise |
 | `tocScrollMaxHeightDesktop` | min(65vh, 400px); configured outline scroll limit. Since 0.0.25, side guides on screens wider than 1024 CSS pixels use the available viewport height instead; other layouts keep their previous sizing rules |
 | `tocScrollMaxHeightMobile` | min(45vh, 280px); mobile outline scroll limit, unchanged by the desktop side-guide rule |
 

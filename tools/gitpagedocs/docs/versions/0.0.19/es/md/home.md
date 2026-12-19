@@ -28,7 +28,7 @@ Las claves de estilo del contenedor, autorización y paginación de las otras ru
 
 ## El archivo de configuración
 
-El `path` de una ruta apunta a una configuración: `.json`, `.xml`, `.config.js` o `.config.ts`. Los cuatro dicen las mismas cosas, y toda clave es opcional.
+El `path` de una ruta apunta a una configuración: `.json`, `.xml`, `.config.js`, `.config.ts`, `.txt` o `.ini`. Todos dicen las mismas cosas, y toda clave es opcional.
 
 ```json
 {
@@ -69,7 +69,7 @@ El `path` de una ruta apunta a una configuración: `.json`, `.xml`, `.config.js`
 | `align` | `start` o `center`: cómo se alinea la introducción. `auto` (el valor por defecto) centra una portada sin medios y alinea al inicio una con medios |
 | `mediaPosition` | `start` pone el video o la imagen antes de la introducción; `end` (el valor por defecto), después |
 | `fullHeight` | `false` deja la portada tan alta como lo que muestra, en vez de tan alta como la pantalla (por defecto `true`) |
-| `sideMargin` | Espacio a la izquierda y a la derecha de la portada abierta sola (`?only=home`): `{ "min": 20, "max": 64, "fluid": 4 }`. `min` (0 a 200) y `max` (0 a 400) son píxeles, el menor en pantalla estrecha y el mayor en pantalla ancha; `fluid` (0 a 25) es la parte del ancho de la pantalla, en porcentaje, usada entre los dos. Lo que no se indica conserva su valor por defecto, los que se muestran aquí; en `.xml`, `<sideMargin min="20" max="64" fluid="4"/>` |
+| `sideMargin` | Espacio a la izquierda y a la derecha de la portada abierta sola (`?only=home`): `{ "min": 20, "max": 64, "fluid": 4 }`. `min` (0 a 200) y `max` (0 a 400) son píxeles, el menor en pantalla estrecha y el mayor en pantalla ancha; `fluid` (0 a 25) es la parte del ancho de la pantalla, en porcentaje, usada entre los dos. Lo que no se indica conserva su valor por defecto, los que se muestran aquí; en `.xml`, `<sideMargin min="20" max="64" fluid="4"/>`. La portada generada con esta documentación mantiene laterales más anchos: `{ "min": 24, "max": 112, "fluid": 6 }` |
 | `sections` | Las partes de la portada debajo de los destacados, en el orden en que se muestran (hasta 12) |
 | `navigation` | Un enlace hacia atrás y uno hacia adelante, con el aspecto de los botones anterior y siguiente de la documentación |
 
@@ -298,6 +298,69 @@ const config = {
 
 export default config;
 ```
+
+## Archivos de texto y varios archivos
+
+Un archivo `.txt` tiene un `clave = valor` en cada línea. Un punto en el nombre pone una clave dentro de otra, `#` y `;` empiezan un comentario, y una lista o un objeto es un valor JSON escrito en una línea:
+
+`home.txt`
+
+```txt
+# The texts of the cover and the room at its sides.
+title = My project
+subtitle = What it does
+command = npm install my-project
+sideMargin.min = 24
+sideMargin.max = 112
+sideMargin.fluid = 6
+actions = [{"label":"Open the guide","route":1}]
+```
+
+Un archivo `.ini` es igual, con secciones: las claves después de una línea `[nombre]` quedan dentro de `nombre`.
+
+`home.ini`
+
+```ini
+title = My project
+subtitle = What it does
+command = npm install my-project
+actions = [{"label":"Open the guide","route":1}]
+
+[sideMargin]
+min = 24
+max = 112
+fluid = 6
+```
+
+Cualquiera de estos archivos puede indicar otros en `extends`, para mantener en un solo lugar lo que varias configuraciones repiten. Los archivos se unen en el orden en que se indican, las listas una después de la otra, y las claves de la propia configuración se aplican al final. Una ruta escrita dentro de un archivo unido empieza en la carpeta de la configuración que la ruta indica. Los archivos de abajo dan el mismo resultado que los de arriba:
+
+`home.json`
+
+```json
+{
+  "extends": "shared/look.ini",
+  "title": "My project",
+  "subtitle": "What it does",
+  "command": "npm install my-project",
+  "actions": [
+    {
+      "label": "Open the guide",
+      "route": 1
+    }
+  ]
+}
+```
+
+`shared/look.ini`
+
+```ini
+[sideMargin]
+min = 24
+max = 112
+fluid = 6
+```
+
+Los formatos que puede tener un archivo indicado, los límites y lo que ocurre cuando un archivo no se puede usar están en [Una configuración en varios archivos](configuration.md).
 
 Los textos del contenedor (`homeIssues`, `homeCopyCommand`, `homeCommandCopied`, `homeVideo`, `homeFeatures`, `homeAudio`, `homeNavigation`) están en el menú de idiomas, como todo otro texto del visor.
 

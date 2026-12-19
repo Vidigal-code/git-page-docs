@@ -1,8 +1,9 @@
 import { buildFallbackLayoutsAndThemes } from "@/entities/docs/lib/fallback-layouts";
 import { WEB_ADDRESS } from "@/entities/docs/lib/config/read-config-file";
 import { isRecord } from "@/entities/docs/lib/config/config-value-reader";
-import type { LayoutsConfig, LayoutsIssue, ThemeTemplate } from "@/entities/docs/model/types";
+import type { LayoutItem, LayoutsConfig, LayoutsIssue, ThemeTemplate } from "@/entities/docs/model/types";
 import { readConfigFile } from "@gitpagedocs/tools/config-format";
+import { templateFromIndex } from "@gitpagedocs/tools/layouts";
 import { joinConfigParts } from "../config/join-config-parts";
 import type { LayoutsPlan, LayoutsSource } from "./plan-layouts";
 
@@ -40,6 +41,25 @@ function isThemeTemplate(value: unknown): value is ThemeTemplate {
     && isRecord(value.components) && Object.values(value.components).every(isRecord);
 }
 
+/** What an index keeps only to draw its templates: a page that has the templates reads none of it. */
+const DRAWING_KEYS: ReadonlySet<string> = new Set(["base", "colors", "extends", "overrides"]);
+
+function withoutDrawingKeys<Value extends object>(value: Value): Value {
+  return Object.fromEntries(Object.entries(value).filter(([key]) => !DRAWING_KEYS.has(key))) as Value;
+}
+
+/** The layouts of an index, without what their templates are drawn from. */
+function toCatalogue(index: LayoutsConfig): LayoutsConfig {
+  return { ...withoutDrawingKeys(index), layouts: index.layouts.map(withoutDrawingKeys) };
+}
+
+/** The template an index draws for one of its layouts, when it carries what the template is made of. */
+function drawTemplate(index: LayoutsConfig & { base?: unknown }, layout: LayoutItem): ThemeTemplate | undefined {
+  // A layout may start from another one of the index, so all of them are given.
+  const template = templateFromIndex(index.base, layout, index.layouts);
+  return isThemeTemplate(template) ? template : undefined;
+}
+
 async function readFirst(locations: readonly string[], reader: LayoutsReader): Promise<FoundFile | null> {
   for (const location of locations) {
     const text = await (WEB_ADDRESS.test(location) ? reader.readAddress(location) : reader.readPath(location));
@@ -65,14 +85,18 @@ async function readSource(source: LayoutsSource, reader: LayoutsReader): Promise
   if (configError || !isLayoutsConfig(layoutsConfig)) {
     return { layoutsConfig: { layouts: [] }, themes: {}, layoutsIssues: [{ kind: "invalid", file: index.location }] };
   }
-  const templates = await Promise.all(layoutsConfig.layouts.map(({ file }) => readTemplate(source.templates(file), reader)));
+  const templates = await Promise.all(layoutsConfig.layouts.map(async (layout) => {
+    // A file is read only for a layout the index cannot draw.
+    const template = source.drawsTemplates ? drawTemplate(layoutsConfig, layout) : undefined;
+    return template ? { template } : readTemplate(source.templates(layout.file), reader);
+  }));
   const themes: Record<string, ThemeTemplate> = {};
   const layoutsIssues: LayoutsIssue[] = [];
   templates.forEach((result, position) => {
     if ("issue" in result) layoutsIssues.push(result.issue);
     else themes[layoutsConfig.layouts[position].id] = result.template;
   });
-  return { layoutsConfig, themes, layoutsIssues };
+  return { layoutsConfig: source.drawsTemplates ? toCatalogue(layoutsConfig) : layoutsConfig, themes, layoutsIssues };
 }
 
 /** The official layouts; a template that cannot be read is left out, since there is nothing better to show. */

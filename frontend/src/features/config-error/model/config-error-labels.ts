@@ -39,7 +39,7 @@ const LABEL_SOURCES: Record<LabelKey, readonly [key: string, fallback: string]> 
   partSummary: ["configErrorPartSummary", "An error occurred while reading the configuration: one of the files it names in \"extends\" could not be used."],
   partReason: ["configErrorPartReason", "Unusable configuration file"],
   partProblemLabel: ["configErrorPartProblemLabel", "Problem"],
-  partSuggestion: ["configErrorPartSuggestion", "Please fix the file named above, or remove it from \"extends\", and then publish the documentation. Each file must be inside the folder of the configuration and be .json, .xml, .js, .mjs, .ts or .txt."],
+  partSuggestion: ["configErrorPartSuggestion", "Please fix the file named above, or remove it from \"extends\", and then publish the documentation. Each file must be inside the folder of the configuration and be .json, .xml, .js, .mjs, .ts, .txt or .ini."],
 };
 
 export function resolveConfigErrorLabels(

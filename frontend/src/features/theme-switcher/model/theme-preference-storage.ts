@@ -40,6 +40,30 @@ export function readThemePreference(keys: ThemePreferenceKeys, layouts: readonly
   }
 }
 
+/** What decides the theme a page starts on when its address names none. */
+export interface ThemeStart {
+  layouts: LayoutItem[];
+  /** The mode the address asks for. */
+  requestedMode: ThemeMode | null;
+  /** The theme the site starts on. */
+  baseThemeId: string | undefined;
+  defaultMode: ThemeMode;
+}
+
+/**
+ * The theme a page starts on when its address names none: the one the browser
+ * keeps, unless the address asks for a mode; or else the theme of the site in
+ * the mode the address asks for, the browser keeps or the site configures. A
+ * browser that refuses its store keeps nothing, so the address and the
+ * configuration still decide.
+ */
+export function resolveStartingTheme(keys: ThemePreferenceKeys, { layouts, requestedMode, baseThemeId, defaultMode }: ThemeStart): LayoutItem | undefined {
+  const saved = readThemePreference(keys, layouts);
+  if (!requestedMode && saved.layout) return saved.layout;
+  const base = layouts.find((layout) => layout.id === baseThemeId) ?? layouts[0];
+  return base ? resolveThemeByMode(layouts, base, requestedMode ?? saved.mode ?? defaultMode) : undefined;
+}
+
 /**
  * The theme a page should show after the browser store changed elsewhere: the
  * saved theme (or the one on screen, when none is saved) in the saved mode.

@@ -23,50 +23,23 @@
       "overrides": {
         "backgroundEffects": {
           "enabled": true,
-          "surface": "radial-gradient(ellipse at 74% 22%, #2F251E 0%, #1D150F 82%)",
+          "surface": "radial-gradient(ellipse at 74% 22%, {cardBackground} 0%, {background} 82%)",
           "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.58
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 22,
-            "scroll": 0.038
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
+          "animation": { "enabled": true, "speed": 0.58 },
+          "parallax": { "enabled": true, "pointer": 22, "scroll": 0.038 },
+          "performance": { "mode": "auto" },
+          "accessibility": { "reducedMotion": "static", "showPauseButton": true },
           "layers": [
             {
               "id": "papaya-breeze-orbs-1",
               "kind": "orbs",
               "count": 4,
-              "colors": [
-                "#FDBA74",
-                "#BEF264"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.15,
-              "size": {
-                "min": 234,
-                "max": 404
-              },
-              "duration": {
-                "min": 42,
-                "max": 72
-              },
-              "travel": {
-                "x": 14,
-                "y": 7
-              },
-              "position": {
-                "x": 22,
-                "y": -3
-              },
+              "size": { "min": 234, "max": 404 },
+              "duration": { "min": 42, "max": 72 },
+              "travel": { "x": 14, "y": 7 },
+              "position": { "x": 22, "y": -3 },
               "blur": 51,
               "glow": 0,
               "rotation": 0,
@@ -77,27 +50,12 @@
               "id": "papaya-breeze-stars-2",
               "kind": "stars",
               "count": 26,
-              "colors": [
-                "#FDBA74",
-                "#BEF264"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.43,
-              "size": {
-                "min": 1,
-                "max": 4
-              },
-              "duration": {
-                "min": 65,
-                "max": 89
-              },
-              "travel": {
-                "x": 15,
-                "y": -8
-              },
-              "position": {
-                "x": 24,
-                "y": 15
-              },
+              "size": { "min": 1, "max": 4 },
+              "duration": { "min": 65, "max": 89 },
+              "travel": { "x": 15, "y": -8 },
+              "position": { "x": 24, "y": 15 },
               "blur": 0,
               "glow": 4,
               "rotation": 0,
@@ -108,27 +66,12 @@
               "id": "papaya-breeze-waves-3",
               "kind": "waves",
               "count": 3,
-              "colors": [
-                "#FDBA74",
-                "#BEF264"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.18,
-              "size": {
-                "min": 334,
-                "max": 646
-              },
-              "duration": {
-                "min": 55,
-                "max": 76
-              },
-              "travel": {
-                "x": 17,
-                "y": 8
-              },
-              "position": {
-                "x": 36,
-                "y": 4
-              },
+              "size": { "min": 334, "max": 646 },
+              "duration": { "min": 55, "max": 76 },
+              "travel": { "x": 17, "y": 8 },
+              "position": { "x": 36, "y": 4 },
               "blur": 0,
               "glow": 0,
               "rotation": -2,
@@ -159,121 +102,13 @@
         "error": "#B91C1C",
         "success": "#157E3C"
       },
+      "extends": "papaya-breeze-dark",
       "overrides": {
         "backgroundEffects": {
-          "enabled": true,
-          "surface": "radial-gradient(ellipse at 74% 22%, #FFFFFF 0%, #FBF7F5 82%)",
-          "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.58
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 22,
-            "scroll": 0.038
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
           "layers": [
-            {
-              "id": "papaya-breeze-orbs-1",
-              "kind": "orbs",
-              "count": 4,
-              "colors": [
-                "#996024",
-                "#56781C"
-              ],
-              "opacity": 0.096,
-              "size": {
-                "min": 234,
-                "max": 404
-              },
-              "duration": {
-                "min": 42,
-                "max": 72
-              },
-              "travel": {
-                "x": 14,
-                "y": 7
-              },
-              "position": {
-                "x": 22,
-                "y": -3
-              },
-              "blur": 51,
-              "glow": 0,
-              "rotation": 0,
-              "depth": 0.7,
-              "seed": 206800
-            },
-            {
-              "id": "papaya-breeze-stars-2",
-              "kind": "stars",
-              "count": 26,
-              "colors": [
-                "#996024",
-                "#56781C"
-              ],
-              "opacity": 0.275,
-              "size": {
-                "min": 1,
-                "max": 4
-              },
-              "duration": {
-                "min": 65,
-                "max": 89
-              },
-              "travel": {
-                "x": 15,
-                "y": -8
-              },
-              "position": {
-                "x": 24,
-                "y": 15
-              },
-              "blur": 0,
-              "glow": 4,
-              "rotation": 0,
-              "depth": 0.46,
-              "seed": 206819
-            },
-            {
-              "id": "papaya-breeze-waves-3",
-              "kind": "waves",
-              "count": 3,
-              "colors": [
-                "#996024",
-                "#56781C"
-              ],
-              "opacity": 0.115,
-              "size": {
-                "min": 334,
-                "max": 646
-              },
-              "duration": {
-                "min": 55,
-                "max": 76
-              },
-              "travel": {
-                "x": 17,
-                "y": 8
-              },
-              "position": {
-                "x": 36,
-                "y": 4
-              },
-              "blur": 0,
-              "glow": 0,
-              "rotation": -2,
-              "depth": 0.69,
-              "seed": 206838
-            }
+            { "id": "papaya-breeze-orbs-1", "opacity": 0.096 },
+            { "id": "papaya-breeze-stars-2", "opacity": 0.275 },
+            { "id": "papaya-breeze-waves-3", "opacity": 0.115 }
           ]
         }
       }

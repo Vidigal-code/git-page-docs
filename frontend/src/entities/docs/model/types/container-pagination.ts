@@ -2,11 +2,17 @@ import type { LanguageCode } from "./site";
 
 export type ContainerPageAction = "first" | "previous" | "next" | "last";
 
+/** Where the controls of a container stand in their row. */
+export type ContainerAlignment = "left" | "center" | "right";
+
+/** How a control of a container is drawn: its icon alone, or its text. */
+export type ContainerControlDisplay = "icon" | "text";
+
 export interface ContainerPaginationOptions {
   enabled?: boolean;
-  alignment?: "left" | "center" | "right";
+  alignment?: ContainerAlignment;
   placement?: "top" | "bottom" | "both";
-  display?: "icon" | "text";
+  display?: ContainerControlDisplay;
   showCount?: boolean;
   controls?: Partial<Record<ContainerPageAction, boolean>>;
   labels?: Partial<Record<ContainerPageAction | "pages", string | Record<LanguageCode, string>>>;

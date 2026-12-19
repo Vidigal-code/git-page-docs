@@ -1,12 +1,13 @@
 import type { MermaidDocument } from "../../model/types/mermaid";
-import { ConfigModuleError, parseConfigModule } from "./parse-config-module";
+import { readJoinedConfig } from "../config/read-config-file";
 import { DEFAULT_MERMAID_PLAYBACK, parseMermaidConfig } from "./parse-mermaid-config";
 
 /** Largest diagram source the viewer renders. */
 export const MAX_MERMAID_SOURCE_CHARACTERS = 50_000;
 
 const DIAGRAM_FILE = /\.(mmd|mermaid)$/i;
-const CONFIG_FILE = /\.(json|js|mjs|ts)$/i;
+/** A configuration of a diagram: a script needs no `.config` in its name, since a diagram is never one. */
+const CONFIG_FILE = /\.(json|js|mjs|ts|txt|ini)$/i;
 
 export type MermaidFileKind = "diagram" | "config";
 
@@ -45,17 +46,10 @@ function withSource(document: MermaidDocument, source: string): MermaidDocument 
 }
 
 async function loadConfiguredDocument(path: string, readText: MermaidTextReader): Promise<MermaidDocument> {
-  const fileName = baseName(path);
-  const text = await readText(path);
-  if (text === null) return emptyDocument(fileName, [`the file "${path}" could not be read`]);
-  let raw: unknown;
-  try {
-    raw = parseConfigModule(text, fileName);
-  } catch (error) {
-    if (!(error instanceof ConfigModuleError)) throw error;
-    return emptyDocument(fileName, [`${fileName}: ${error.message}`]);
-  }
-  const config = parseMermaidConfig(raw);
+  const file = await readJoinedConfig(path, readText);
+  const fileName = file.name;
+  if ("issue" in file) return emptyDocument(fileName, [file.issue]);
+  const config = parseMermaidConfig(file.raw);
   const document: MermaidDocument = {
     source: "",
     fileName: fileName.replace(CONFIG_FILE, ".mmd"),
@@ -82,7 +76,7 @@ export async function loadMermaidDocument(path: string, readText: MermaidTextRea
   const kind = mermaidFileKind(path);
   if (kind === "config") return loadConfiguredDocument(path, readText);
   const fileName = baseName(path);
-  if (kind === undefined) return emptyDocument(fileName, [`"${path}" must be a .mmd, .json, .js or .ts file`]);
+  if (kind === undefined) return emptyDocument(fileName, [`"${path}" must be a .mmd, .json, .js, .ts, .txt or .ini file`]);
   const source = await readText(path);
   if (source === null) return emptyDocument(fileName, [`the file "${path}" could not be read`]);
   return withSource(emptyDocument(fileName, []), source);

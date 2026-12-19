@@ -42,7 +42,7 @@ Use an installed theme ID and a supported light/dark pair. An absent or invalid 
 
 For your own repository, run the CLI with `--layoutconfig`, then edit the generated template and keep its ID consistent with `gitpagelayouts/config.json`. A route's content and `site.icons` remain independent of the theme catalog. Use `currentColor` for icons that should inherit the active text color, or configure separate dark/light colors with sufficient contrast.
 
-When contributing to Git Page Docs itself, the authoring source is the `gitpagelayouts/source/` folder, a configuration in several files joined through `extends`: `base.json` defines shared values, each `layouts/<family>.json` holds the layouts of one theme family, and `config.json` names those files and holds `fallbackLayoutIds`. Run `pnpm layouts:sync` to regenerate `gitpagelayouts/config.json`, the templates and the documentation. Direct edits to generated templates can be overwritten by that synchronization.
+When contributing to Git Page Docs itself, the authoring source is the `gitpagelayouts/source/` folder, a configuration in several files joined through `extends`: `base.json` defines shared values, each `layouts/<family>.json` holds the layouts of one theme family, and `config.json` names those files and holds `fallbackLayoutIds`. A layout does not repeat another one: it names it by its id in `extends` and writes only what differs, and the texts of its `overrides` name the colors of its palette (`{primary}`), so the dark and the light layout of a family share one description of their background. Run `pnpm layouts:sync` to regenerate `gitpagelayouts/config.json`, the templates and the documentation. Direct edits to generated templates can be overwritten by that synchronization.
 
 ## Animated backgrounds and 85 paired parallax families
 
@@ -370,7 +370,7 @@ Colors accept CSS values such as hex, `rgb(...)` or `var(--primary)`. An omitted
 
 ### Authoring and compatibility
 
-In this repository, add a preset to the `layouts` array in `gitpagelayouts/config.json`, including its metadata, colors and `overrides.backgroundEffects`. `pnpm run layouts:sync` expands the template, documents the preset and compiles the same background/palette into package-local CLI data. Do not edit `cli/data/animated-layouts.mjs` directly. The generated template uses top-level `backgroundEffects`, not a field inside `animations`.
+In this repository, add a preset to the file of its family in `gitpagelayouts/source/layouts/`, with its metadata, colors and `overrides.backgroundEffects`. A background is described once for a family: a text of `overrides` names a color of the palette as `{primary}`, or as `{primary|0.5}` for a transparency, and the second layout of the family names the first one by its id in `extends` and writes only what differs, as the opacity of a layer. `pnpm run layouts:sync` joins the files into `gitpagelayouts/config.json`, expands the template, documents the preset and compiles the same background/palette into package-local CLI data. Do not edit `cli/data/animated-layouts.mjs` directly. The generated template uses top-level `backgroundEffects`, not a field inside `animations`.
 
 The official catalog and `npx @gitpagedocs/cli --layoutconfig` expose the same 254 themes, including all 190 animated presets. Existing configurations and all 174 previously shipped themes keep working. Older viewers without background support still use the template's ordinary colors and components.
 

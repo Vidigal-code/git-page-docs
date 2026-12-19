@@ -70,6 +70,8 @@ export function buildPaginatedRoutes(versionId) {
     routesPdf: [{
       ...frame(55, { en: "Pagination quick reference", pt: "Referência rápida de paginação", es: "Referencia rápida de paginación" }),
       pdf: { pathPdf: sharedPath(versionDocPath(versionId, "en", "pdf", "pagination-reference.pdf")) },
+      // The last container of a tall page: it offers the way back to the top beside its pagination.
+      backToTop: { enabled: true },
       pagination: { items: [
         { routeId: 23, title: { en: "Project guide", pt: "Guia do projeto", es: "Guía del proyecto" } },
         { routeId: 55, description: { en: "A second PDF in the same container.", pt: "Um segundo PDF no mesmo container.", es: "Un segundo PDF en el mismo contenedor." } },

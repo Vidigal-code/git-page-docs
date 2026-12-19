@@ -6,7 +6,7 @@ import {
   buildFooterConfigFromData,
   getLanguageLabelFromMenu,
   toSearchShellCssVars,
-  type LoadedDocsData,
+  type ShellDocsData,
 } from "@/entities/docs";
 import { SearchShellHeader, buildHomeHref, useStandaloneShellPreferences } from "@/widgets/search-shell-header";
 import { SearchShellLayout } from "@/widgets/search-shell-layout";
@@ -19,7 +19,7 @@ import { resolveControlIcon } from "@/shared/lib/icons/resolve-control-icon";
 import styles from "./source-viewer-page.module.css";
 
 interface SourceViewerPageProps {
-  data: LoadedDocsData;
+  data: ShellDocsData;
   initialRoute: SourceViewerRoute;
 }
 

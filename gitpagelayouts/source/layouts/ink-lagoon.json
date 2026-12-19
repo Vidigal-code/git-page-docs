@@ -23,50 +23,23 @@
       "overrides": {
         "backgroundEffects": {
           "enabled": true,
-          "surface": "radial-gradient(ellipse at 40% 10%, #1E1F2F 0%, #0F101D 82%)",
+          "surface": "radial-gradient(ellipse at 40% 10%, {cardBackground} 0%, {background} 82%)",
           "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.48
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 15,
-            "scroll": 0.046
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
+          "animation": { "enabled": true, "speed": 0.48 },
+          "parallax": { "enabled": true, "pointer": 15, "scroll": 0.046 },
+          "performance": { "mode": "auto" },
+          "accessibility": { "reducedMotion": "static", "showPauseButton": true },
           "layers": [
             {
               "id": "ink-lagoon-waves-1",
               "kind": "waves",
               "count": 4,
-              "colors": [
-                "#A5B4FC",
-                "#5EEAD4"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.18,
-              "size": {
-                "min": 350,
-                "max": 614
-              },
-              "duration": {
-                "min": 55,
-                "max": 79
-              },
-              "travel": {
-                "x": 21,
-                "y": 11
-              },
-              "position": {
-                "x": 30,
-                "y": 10
-              },
+              "size": { "min": 350, "max": 614 },
+              "duration": { "min": 55, "max": 79 },
+              "travel": { "x": 21, "y": 11 },
+              "position": { "x": 30, "y": 10 },
               "blur": 0,
               "glow": 2,
               "rotation": 11,
@@ -77,27 +50,12 @@
               "id": "ink-lagoon-orbs-2",
               "kind": "orbs",
               "count": 3,
-              "colors": [
-                "#A5B4FC",
-                "#5EEAD4"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.2,
-              "size": {
-                "min": 188,
-                "max": 405
-              },
-              "duration": {
-                "min": 48,
-                "max": 70
-              },
-              "travel": {
-                "x": 16,
-                "y": 7
-              },
-              "position": {
-                "x": 11,
-                "y": 17
-              },
+              "size": { "min": 188, "max": 405 },
+              "duration": { "min": 48, "max": 70 },
+              "travel": { "x": 16, "y": 7 },
+              "position": { "x": 11, "y": 17 },
               "blur": 55,
               "glow": 0,
               "rotation": 0,
@@ -108,27 +66,12 @@
               "id": "ink-lagoon-streaks-3",
               "kind": "streaks",
               "count": 9,
-              "colors": [
-                "#A5B4FC",
-                "#5EEAD4"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.24,
-              "size": {
-                "min": 2,
-                "max": 4
-              },
-              "duration": {
-                "min": 57,
-                "max": 88
-              },
-              "travel": {
-                "x": -10,
-                "y": 13
-              },
-              "position": {
-                "x": 9,
-                "y": -5
-              },
+              "size": { "min": 2, "max": 4 },
+              "duration": { "min": 57, "max": 88 },
+              "travel": { "x": -10, "y": 13 },
+              "position": { "x": 9, "y": -5 },
               "blur": 0,
               "glow": 0,
               "rotation": -20,
@@ -160,122 +103,13 @@
         "error": "#B91C1C",
         "success": "#147C3B"
       },
+      "extends": "ink-lagoon-dark",
       "overrides": {
         "backgroundEffects": {
-          "enabled": true,
-          "surface": "radial-gradient(ellipse at 40% 10%, #FFFFFF 0%, #F5F5FB 82%)",
-          "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.48
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 15,
-            "scroll": 0.046
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
           "layers": [
-            {
-              "id": "ink-lagoon-waves-1",
-              "kind": "waves",
-              "count": 4,
-              "colors": [
-                "#2940AE",
-                "#1C786A"
-              ],
-              "opacity": 0.115,
-              "size": {
-                "min": 350,
-                "max": 614
-              },
-              "duration": {
-                "min": 55,
-                "max": 79
-              },
-              "travel": {
-                "x": 21,
-                "y": 11
-              },
-              "position": {
-                "x": 30,
-                "y": 10
-              },
-              "blur": 0,
-              "glow": 2,
-              "rotation": 11,
-              "depth": 0.54,
-              "seed": 205300
-            },
-            {
-              "id": "ink-lagoon-orbs-2",
-              "kind": "orbs",
-              "count": 3,
-              "colors": [
-                "#2940AE",
-                "#1C786A"
-              ],
-              "opacity": 0.128,
-              "size": {
-                "min": 188,
-                "max": 405
-              },
-              "duration": {
-                "min": 48,
-                "max": 70
-              },
-              "travel": {
-                "x": 16,
-                "y": 7
-              },
-              "position": {
-                "x": 11,
-                "y": 17
-              },
-              "blur": 55,
-              "glow": 0,
-              "rotation": 0,
-              "depth": 0.63,
-              "seed": 205319
-            },
-            {
-              "id": "ink-lagoon-streaks-3",
-              "kind": "streaks",
-              "count": 9,
-              "colors": [
-                "#2940AE",
-                "#1C786A"
-              ],
-              "opacity": 0.154,
-              "size": {
-                "min": 2,
-                "max": 4
-              },
-              "duration": {
-                "min": 57,
-                "max": 88
-              },
-              "travel": {
-                "x": -10,
-                "y": 13
-              },
-              "position": {
-                "x": 9,
-                "y": -5
-              },
-              "blur": 0,
-              "glow": 0,
-              "rotation": -20,
-              "depth": 0.71,
-              "seed": 205338,
-              "length": 138
-            }
+            { "id": "ink-lagoon-waves-1", "opacity": 0.115 },
+            { "id": "ink-lagoon-orbs-2", "opacity": 0.128 },
+            { "id": "ink-lagoon-streaks-3", "opacity": 0.154 }
           ]
         }
       }

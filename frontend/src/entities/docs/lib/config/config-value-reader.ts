@@ -4,6 +4,11 @@ export function isRecord(value: unknown): value is ConfigRecord {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/** A check that a written value is one of `names`, every one of which has to be listed. */
+export function oneOf<T extends string>(names: Record<T, true>): (value: unknown) => value is T {
+  return (value): value is T => typeof value === "string" && Object.hasOwn(names, value);
+}
+
 /** Reads the values of one configuration and collects what is wrong with them. */
 export class ConfigValueReader {
   readonly issues: string[] = [];

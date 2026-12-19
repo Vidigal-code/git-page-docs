@@ -26,12 +26,24 @@
 
   /* Side of the square icon actions of a content: copy, download, open on its own, fullscreen. */
   --document-action-size: 36px;
+
+  /* Controls of a container that stand in a row of their own, as its pagination and its way back to the top do:
+     the space between them, and the space above and below their row. */
+  --container-controls-gap: 0.5rem;
+  --container-controls-margin: 0.75rem;
 }
 
 /* Small and touch screens get actions a finger can hit. */
 @media (max-width: 640px), (pointer: coarse) {
   :root {
     --document-action-size: 44px;
+  }
+}
+
+/* Narrow screens: the controls of a container stand clear of it and of the next one. */
+@media (max-width: 1024px) {
+  :root {
+    --container-controls-margin: 1.25rem;
   }
 }
 

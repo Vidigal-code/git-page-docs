@@ -23,50 +23,23 @@
       "overrides": {
         "backgroundEffects": {
           "enabled": true,
-          "surface": "radial-gradient(ellipse at 40% 18%, #2F281E 0%, #1D180F 82%)",
+          "surface": "radial-gradient(ellipse at 40% 18%, {cardBackground} 0%, {background} 82%)",
           "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.64
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 21,
-            "scroll": 0.055
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
+          "animation": { "enabled": true, "speed": 0.64 },
+          "parallax": { "enabled": true, "pointer": 21, "scroll": 0.055 },
+          "performance": { "mode": "auto" },
+          "accessibility": { "reducedMotion": "static", "showPauseButton": true },
           "layers": [
             {
               "id": "sunlit-linen-waves-1",
               "kind": "waves",
               "count": 3,
-              "colors": [
-                "#FCD34D",
-                "#FDA4AF"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.2,
-              "size": {
-                "min": 364,
-                "max": 636
-              },
-              "duration": {
-                "min": 57,
-                "max": 86
-              },
-              "travel": {
-                "x": 12,
-                "y": 9
-              },
-              "position": {
-                "x": 4,
-                "y": 13
-              },
+              "size": { "min": 364, "max": 636 },
+              "duration": { "min": 57, "max": 86 },
+              "travel": { "x": 12, "y": 9 },
+              "position": { "x": 4, "y": 13 },
               "blur": 0,
               "glow": 1,
               "rotation": -7,
@@ -77,27 +50,12 @@
               "id": "sunlit-linen-stars-2",
               "kind": "stars",
               "count": 26,
-              "colors": [
-                "#FCD34D",
-                "#FDA4AF"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.41,
-              "size": {
-                "min": 1,
-                "max": 4
-              },
-              "duration": {
-                "min": 63,
-                "max": 88
-              },
-              "travel": {
-                "x": 13,
-                "y": -11
-              },
-              "position": {
-                "x": 15,
-                "y": 14
-              },
+              "size": { "min": 1, "max": 4 },
+              "duration": { "min": 63, "max": 88 },
+              "travel": { "x": 13, "y": -11 },
+              "position": { "x": 15, "y": 14 },
               "blur": 0,
               "glow": 4,
               "rotation": 0,
@@ -108,27 +66,12 @@
               "id": "sunlit-linen-orbs-3",
               "kind": "orbs",
               "count": 2,
-              "colors": [
-                "#FCD34D",
-                "#FDA4AF"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.19,
-              "size": {
-                "min": 218,
-                "max": 449
-              },
-              "duration": {
-                "min": 48,
-                "max": 74
-              },
-              "travel": {
-                "x": 13,
-                "y": -2
-              },
-              "position": {
-                "x": -3,
-                "y": 14
-              },
+              "size": { "min": 218, "max": 449 },
+              "duration": { "min": 48, "max": 74 },
+              "travel": { "x": 13, "y": -2 },
+              "position": { "x": -3, "y": 14 },
               "blur": 51,
               "glow": 0,
               "rotation": 0,
@@ -159,121 +102,13 @@
         "error": "#B91C1C",
         "success": "#157E3C"
       },
+      "extends": "sunlit-linen-dark",
       "overrides": {
         "backgroundEffects": {
-          "enabled": true,
-          "surface": "radial-gradient(ellipse at 40% 18%, #FFFFFF 0%, #FBF9F5 82%)",
-          "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.64
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 21,
-            "scroll": 0.055
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
           "layers": [
-            {
-              "id": "sunlit-linen-waves-1",
-              "kind": "waves",
-              "count": 3,
-              "colors": [
-                "#836B1F",
-                "#AE2939"
-              ],
-              "opacity": 0.128,
-              "size": {
-                "min": 364,
-                "max": 636
-              },
-              "duration": {
-                "min": 57,
-                "max": 86
-              },
-              "travel": {
-                "x": 12,
-                "y": 9
-              },
-              "position": {
-                "x": 4,
-                "y": 13
-              },
-              "blur": 0,
-              "glow": 1,
-              "rotation": -7,
-              "depth": 1.24,
-              "seed": 204300
-            },
-            {
-              "id": "sunlit-linen-stars-2",
-              "kind": "stars",
-              "count": 26,
-              "colors": [
-                "#836B1F",
-                "#AE2939"
-              ],
-              "opacity": 0.262,
-              "size": {
-                "min": 1,
-                "max": 4
-              },
-              "duration": {
-                "min": 63,
-                "max": 88
-              },
-              "travel": {
-                "x": 13,
-                "y": -11
-              },
-              "position": {
-                "x": 15,
-                "y": 14
-              },
-              "blur": 0,
-              "glow": 4,
-              "rotation": 0,
-              "depth": 0.92,
-              "seed": 204319
-            },
-            {
-              "id": "sunlit-linen-orbs-3",
-              "kind": "orbs",
-              "count": 2,
-              "colors": [
-                "#836B1F",
-                "#AE2939"
-              ],
-              "opacity": 0.122,
-              "size": {
-                "min": 218,
-                "max": 449
-              },
-              "duration": {
-                "min": 48,
-                "max": 74
-              },
-              "travel": {
-                "x": 13,
-                "y": -2
-              },
-              "position": {
-                "x": -3,
-                "y": 14
-              },
-              "blur": 51,
-              "glow": 0,
-              "rotation": 0,
-              "depth": 0.82,
-              "seed": 204338
-            }
+            { "id": "sunlit-linen-waves-1", "opacity": 0.128 },
+            { "id": "sunlit-linen-stars-2", "opacity": 0.262 },
+            { "id": "sunlit-linen-orbs-3", "opacity": 0.122 }
           ]
         }
       }

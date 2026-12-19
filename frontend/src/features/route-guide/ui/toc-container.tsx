@@ -1,14 +1,16 @@
 "use client";
 
 import { TocTree } from "./toc-tree";
-import type { HeadingItem } from "@/entities/docs";
+import type { HeadingItem, RouteGuideEntryAlignment, RouteGuidePosition } from "@/entities/docs";
 import styles from "./toc-container.module.css";
 
-export type TocPosition = "center" | "left" | "right";
+export type TocPosition = RouteGuidePosition;
 
 interface TocContainerProps {
   headings: HeadingItem[];
   position: TocPosition;
+  /** Where the entries of the guide stand, on a wide and on a narrow screen. */
+  alignment: RouteGuideEntryAlignment;
   markdownContent: React.ReactNode;
   useDefaultScrollBehavior?: boolean;
   /** Rendered inside the markdown content area (e.g. fullscreen button) */
@@ -20,6 +22,7 @@ interface TocContainerProps {
 export function TocContainer({
   headings,
   position,
+  alignment,
   markdownContent,
   useDefaultScrollBehavior = false,
   contentActions,
@@ -32,7 +35,7 @@ export function TocContainer({
   const toc = (
     <aside className={styles.tocAside} aria-label="Table of contents" data-position={position}>
       <div className={styles.tocScroll}>
-        <TocTree headings={headings} useDefaultScrollBehavior={useDefaultScrollBehavior} />
+        <TocTree headings={headings} alignment={alignment} useDefaultScrollBehavior={useDefaultScrollBehavior} />
       </div>
     </aside>
   );

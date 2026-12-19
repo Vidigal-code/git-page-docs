@@ -31,8 +31,49 @@ Combina estas opciones con una ruta Markdown existente y conserva su `path`, tí
 | `routeGuideTags` omitida | Conserva el comportamiento anterior de `h1` a `h6`. |
 | `routeGuideTags: []` | Desactiva la indexación automática; los marcadores Markdown explícitos siguen disponibles. |
 | `routeGuideSpecificBrand` | Filtra las entradas automáticas elegibles por ID del elemento. Una lista vacía no las restringe. |
-| `routeGuideBrandPosition` | Alinea el contenido de la guía: `left`, `center` o `right`. |
+| `routeGuideBrandPosition` | Define dónde queda la guía respecto al documento: `left`, `center` o `right`. |
+| `routeGuideBrandAlignment` | Alinea las entradas dentro de la guía: `left`, `center` o `right`. |
 | `routeGuideBrandContainerTop` | Con true coloca la guía encima del documento; false permite situarla junto al contenido en pantallas más anchas. |
+
+## Alinea las entradas
+
+`routeGuideBrandAlignment` define dónde quedan las entradas dentro de la guía: `left`, `center` o `right`. Es independiente de `routeGuideBrandPosition`, que define dónde queda la propia guía, así que una guía a la derecha del documento puede mantener sus entradas a la izquierda:
+
+```json
+{
+  "id": 43,
+  "routeGuideBrand": true,
+  "routeGuideBrandPosition": "right",
+  "routeGuideBrandAlignment": "left"
+}
+```
+
+El alineamiento se aplica en cualquier ancho de pantalla. En pantallas de más de 1024 píxeles CSS, la entrada de un título más profundo se sangra desde el lado en el que están alineadas las entradas, y la barra de la entrada activa queda a la derecha cuando están alineadas a la derecha; las entradas centradas no tienen sangría.
+
+Para alinear la guía de todos los documentos, escribe `routeGuideBrandAlignmentDefault` en `site`, en `gitpagedocs/config.json`:
+
+```json
+{
+  "site": {
+    "routeGuideBrandAlignmentDefault": "left"
+  }
+}
+```
+
+| Dónde se escribe | Clave | Guías que alinea |
+| --- | --- | --- |
+| Un elemento de `routesMd` | `routeGuideBrandAlignment` | La guía de ese documento |
+| `routeDefaults` de la configuración de una versión | `routeGuideBrandAlignment` | Todas las rutas Markdown de esa versión |
+| `site` | `routeGuideBrandAlignmentDefault` | Todos los documentos del sitio |
+
+El alineamiento de la ruta tiene prioridad sobre el de `routeDefaults`, que tiene prioridad sobre el del sitio. Un valor que no sea uno de los tres nombres cuenta como no indicado. Si no se escribe ningún alineamiento, las entradas quedan donde quedaban antes de que existiera la opción: centradas cuando la posición es `center` y en pantallas de hasta 1024 píxeles CSS de ancho, y a la izquierda en los demás casos.
+
+Las claves son las mismas en todos los formatos de configuración (`.json`, `.js`, `.ts`, `.xml`, `.txt` e `.ini`). En un archivo `.ini`:
+
+```ini
+[site]
+routeGuideBrandAlignmentDefault = left
+```
 
 ## Usa títulos semánticos
 

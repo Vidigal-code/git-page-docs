@@ -252,3 +252,54 @@ describe("resolveConfigExtends", () => {
     await expect(resolveConfigExtends({ extends: many }, "config.json", filesOf(wide).readText, { maxFiles: 100 })).rejects.toThrow(/more than 100 files/);
   });
 });
+
+describe("a file that extends names in a way of the caller's", () => {
+  it("is found where the caller says, even outside the folder, and read like any other file", async () => {
+    const { readText, asked } = filesOf({ "shared/brand.txt": "site.name = Docs", "docs/local.json": '{"site":{"footer":"Made here"}}' });
+
+    const { config, files } = await resolveConfigExtends({ extends: ["brand", "local.json"], site: { theme: "dark" } }, "docs/config.json", readText, {
+      locatePart: (name) => (name === "brand" ? { path: "shared/brand.txt" } : undefined),
+    });
+
+    expect(config).toEqual({ site: { name: "Docs", footer: "Made here", theme: "dark" } });
+    expect(files).toEqual(["shared/brand.txt", "docs/local.json"]);
+    expect(asked).toEqual(["shared/brand.txt", "docs/local.json"]);
+  });
+
+  it("holds what the caller read itself, and may name other files in turn", async () => {
+    const { readText, asked } = filesOf({ "shared/colors.json": '{"site":{"color":"teal"}}' });
+    const namedBy: string[] = [];
+
+    const { config, files } = await resolveConfigExtends({ extends: "base", site: { theme: "dark" } }, "docs/config.json", readText, {
+      locatePart: (name, file) => {
+        namedBy.push(`${name} in ${file}`);
+        return name === "base" ? { path: "shared/base.custom", read: async () => ({ extends: "colors.json", site: { name: "Docs" } }) } : undefined;
+      },
+    });
+
+    expect(config).toEqual({ site: { color: "teal", name: "Docs", theme: "dark" } });
+    expect(files).toEqual(["shared/colors.json", "shared/base.custom"]);
+    expect(asked).toEqual(["shared/colors.json"]);
+    expect(namedBy).toEqual(["base in docs/config.json", "colors.json in shared/base.custom"]);
+  });
+
+  it("names the file the caller could not read, or that holds no keys", async () => {
+    const { readText } = filesOf({});
+    const join = (read: () => Promise<unknown>) => resolveConfigExtends({ extends: "base" }, "docs/config.json", readText, { locatePart: () => ({ path: "shared/base.custom", read }) });
+
+    await expect(join(async () => null)).rejects.toThrow(new ConfigModuleError('"shared/base.custom", named in "extends" of docs/config.json, could not be read'));
+    await expect(join(async () => ["a"])).rejects.toThrow(new ConfigModuleError("shared/base.custom must hold keys, not a list or a single value"));
+    await expect(join(async () => { throw new ConfigModuleError("unexpected element <x>"); })).rejects.toThrow(new ConfigModuleError("shared/base.custom: unexpected element <x>"));
+    await expect(join(async () => { throw new TypeError("not about the file"); })).rejects.toThrow(TypeError);
+  });
+
+  it("refuses a file that leads back to itself through a name, and counts it in the limits", async () => {
+    const { readText } = filesOf({});
+    const parts: Record<string, unknown> = { a: { extends: "b" }, b: { extends: "a" } };
+    const locatePart = (name: string) => ({ path: `named/${name}`, read: async () => parts[name] });
+
+    await expect(resolveConfigExtends({ extends: "a" }, "docs/config.json", readText, { locatePart })).rejects.toThrow("named/a extends itself (named/a → named/b → named/a)");
+    await expect(resolveConfigExtends({ extends: ["a", "a"] }, "docs/config.json", readText, { locatePart: (name) => ({ path: `named/${name}`, read: async () => ({}) }), maxFiles: 1 }))
+      .rejects.toThrow('docs/config.json names more than 1 files in "extends"');
+  });
+});

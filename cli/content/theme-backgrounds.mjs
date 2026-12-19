@@ -109,7 +109,7 @@ Colors accept CSS values such as hex, \`rgb(...)\` or \`var(--primary)\`. An omi
 
 ### Authoring and compatibility
 
-In this repository, add a preset to the \`layouts\` array in \`gitpagelayouts/config.json\`, including its metadata, colors and \`overrides.backgroundEffects\`. \`pnpm run layouts:sync\` expands the template, documents the preset and compiles the same background/palette into package-local CLI data. Do not edit \`cli/data/animated-layouts.mjs\` directly. The generated template uses top-level \`backgroundEffects\`, not a field inside \`animations\`.
+In this repository, add a preset to the file of its family in \`gitpagelayouts/source/layouts/\`, with its metadata, colors and \`overrides.backgroundEffects\`. A background is described once for a family: a text of \`overrides\` names a color of the palette as \`{primary}\`, or as \`{primary|0.5}\` for a transparency, and the second layout of the family names the first one by its id in \`extends\` and writes only what differs, as the opacity of a layer. \`pnpm run layouts:sync\` joins the files into \`gitpagelayouts/config.json\`, expands the template, documents the preset and compiles the same background/palette into package-local CLI data. Do not edit \`cli/data/animated-layouts.mjs\` directly. The generated template uses top-level \`backgroundEffects\`, not a field inside \`animations\`.
 
 The official catalog and \`npx @gitpagedocs/cli --layoutconfig\` expose the same 254 themes, including all 190 animated presets. Existing configurations and all 174 previously shipped themes keep working. Older viewers without background support still use the template's ordinary colors and components.
 
@@ -187,7 +187,7 @@ As cores aceitam valores CSS como hexadecimal, \`rgb(...)\` ou \`var(--primary)\
 
 ### Autoria dos temas e compatibilidade
 
-Neste repositório, adicione o preset ao array \`layouts\` em \`gitpagelayouts/config.json\`, incluindo metadados, cores e \`overrides.backgroundEffects\`. \`pnpm run layouts:sync\` expande o template, documenta o tema e compila o mesmo fundo/paleta nos dados empacotados da CLI. Não edite \`cli/data/animated-layouts.mjs\` diretamente. O template gerado usa \`backgroundEffects\` na raiz, separado de \`animations\`.
+Neste repositório, adicione o preset ao arquivo da família em \`gitpagelayouts/source/layouts/\`, com metadados, cores e \`overrides.backgroundEffects\`. Um fundo é descrito uma vez para a família: um texto de \`overrides\` indica uma cor da paleta como \`{primary}\`, ou como \`{primary|0.5}\` para uma transparência, e o segundo layout da família indica o primeiro pelo id em \`extends\` e escreve só o que muda, como a opacidade de uma camada. \`pnpm run layouts:sync\` une os arquivos em \`gitpagelayouts/config.json\`, expande o template, documenta o tema e compila o mesmo fundo/paleta nos dados empacotados da CLI. Não edite \`cli/data/animated-layouts.mjs\` diretamente. O template gerado usa \`backgroundEffects\` na raiz, separado de \`animations\`.
 
 O catálogo oficial e \`npx @gitpagedocs/cli --layoutconfig\` oferecem os mesmos 254 temas, incluindo os 190 presets animados. Configurações antigas e todos os 174 temas já publicados continuam funcionando. Visualizadores antigos sem suporte aos fundos continuam usando as cores e os componentes normais do template.
 
@@ -265,7 +265,7 @@ Los colores aceptan valores CSS como hexadecimal, \`rgb(...)\` o \`var(--primary
 
 ### Creación de temas y compatibilidad
 
-En este repositorio, añade el preset al array \`layouts\` de \`gitpagelayouts/config.json\`, incluyendo sus metadatos, colores y \`overrides.backgroundEffects\`. \`pnpm run layouts:sync\` expande la plantilla, documenta el tema y compila el mismo fondo/paleta en los datos incluidos en la CLI. No edites \`cli/data/animated-layouts.mjs\` directamente. La plantilla generada usa \`backgroundEffects\` en su raíz, separado de \`animations\`.
+En este repositorio, añade el preset al archivo de su familia en \`gitpagelayouts/source/layouts/\`, con sus metadatos, colores y \`overrides.backgroundEffects\`. Un fondo se describe una vez para la familia: un texto de \`overrides\` indica un color de la paleta como \`{primary}\`, o como \`{primary|0.5}\` para una transparencia, y el segundo layout de la familia indica el primero por su id en \`extends\` y escribe solo lo que cambia, como la opacidad de una capa. \`pnpm run layouts:sync\` une los archivos en \`gitpagelayouts/config.json\`, expande la plantilla, documenta el tema y compila el mismo fondo/paleta en los datos incluidos en la CLI. No edites \`cli/data/animated-layouts.mjs\` directamente. La plantilla generada usa \`backgroundEffects\` en su raíz, separado de \`animations\`.
 
 El catálogo oficial y \`npx @gitpagedocs/cli --layoutconfig\` ofrecen los mismos 254 temas, incluidos los 190 presets animados. Las configuraciones antiguas y los 174 temas ya publicados siguen funcionando. Los visores antiguos sin soporte para fondos siguen utilizando los colores y componentes normales de la plantilla.
 

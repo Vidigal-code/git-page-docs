@@ -8,12 +8,15 @@ import { buildVersionConfig } from "../builders/version-config-builder.mjs";
 // @ts-expect-error .mjs runtime module is type-less in this package.
 import { HOME_DOCS } from "../content/home-docs.mjs";
 import { loadHomeDocument } from "../../frontend/src/entities/docs/lib/home/load-home-document";
+import { DEFAULT_HOME_SIDE_MARGIN } from "../../frontend/src/entities/docs/model/types/home";
 
 const SITE_LANGUAGES = ["en", "pt", "es"] as const;
 const VIDEO_FOLDER = "https://vidigal-code.github.io/git-page-docs/videos/";
 /** The narration each site language hears; Spanish reads its captions over the English one. */
 const NARRATION = { en: "en", pt: "pt", es: "en" } as const;
 const COVER_ROUTE_ID = 100;
+/** Space the cover keeps at its sides when it is opened on its own. */
+const COVER_SIDE_MARGIN = { min: 24, max: 112, fluid: 6 };
 const examples = HOME_EXAMPLES as Record<string, Record<string, string>>;
 const metas = HOME_ROUTE_METAS as { id: number; titles: Record<string, string>; descriptions: Record<string, string> }[];
 
@@ -72,6 +75,14 @@ describe("cover of the documentation", () => {
     expect(navigation).toEqual({ alignment: "right", placement: "bottom", display: "both", next: { label: expect.any(String), route: 1, style: "primary", open: "direct" } });
   });
 
+  it.each(SITE_LANGUAGES)("%s: opened on its own, keeps more room at its sides than a cover that sets none", async (site) => {
+    const { sideMargin, issues } = await load(site);
+
+    expect(issues).toEqual([]);
+    expect(sideMargin).toEqual(COVER_SIDE_MARGIN);
+    for (const part of ["min", "max", "fluid"] as const) expect(sideMargin?.[part], part).toBeGreaterThan(DEFAULT_HOME_SIDE_MARGIN[part]);
+  });
+
   it("writes each language in its own words", async () => {
     const introductions = await Promise.all(SITE_LANGUAGES.map(async (site) => (await load(site)).introduction));
     expect(new Set(introductions).size).toBe(SITE_LANGUAGES.length);
@@ -110,5 +121,9 @@ describe("cover guide", () => {
     for (const text of ["routesHome", "menusHeaderHome", "?only=home", "eyebrow", "introduction", "command", "motion", "actions", "route", "video", "poster", "captions", "features", "<home", ".config.ts", "image", "alt", "align", "mediaPosition", "fullHeight", "sections", "cards", "links", "<section", "<card", "navigation", "previous", "placement", "between", "iconSize", "<navigation", "homeNavigation", "provider", "iframe", "homeAudio", "<audio", "<motion", "stagger", "hoverLift", "pressScale"]) {
       expect(guide, text).toContain(text);
     }
+  });
+
+  it.each(SITE_LANGUAGES)("%s: says how much room the generated cover keeps at its sides", (site) => {
+    expect((HOME_DOCS as Record<string, string>)[site]).toContain('`{ "min": 24, "max": 112, "fluid": 6 }`');
   });
 });

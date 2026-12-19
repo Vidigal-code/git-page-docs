@@ -5,6 +5,11 @@
   "introduction": "Escribe tus páginas en Markdown, HTML, video, audio, PDF, diagramas y código, guárdalas en tu repositorio y publícalas con GitHub Pages. Un comando crea el sitio, con versiones, idiomas, temas y búsqueda en todo el contenido.",
   "command": "npx @gitpagedocs/cli",
   "motion": true,
+  "sideMargin": {
+    "min": 24,
+    "max": 112,
+    "fluid": 6
+  },
   "actions": [
     {
       "label": "Abrir la documentación",

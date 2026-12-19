@@ -225,7 +225,32 @@ describe("cover document", () => {
   });
 
   it.each([
-    ["a file of another kind", "home.md", "# Cover", '"docs/en/home/home.md" must be a configuration (.json, .xml, .config.js, .config.ts)'],
+    ["home.txt", 'title = My project\nsubtitle = What it does\nsideMargin.min = 24\nsideMargin.max = 112\nsideMargin.fluid = 6\nactions = [{"label": "Open", "route": 1}]'],
+    ["home.ini", 'title = My project\nsubtitle = What it does\nactions = [{"label": "Open", "route": 1}]\n\n[sideMargin]\nmin = 24\nmax = 112\nfluid = 6'],
+  ])("reads a cover written as %s", async (name, text) => {
+    const document = await load(name, text);
+
+    expect(document.issues).toEqual([]);
+    expect(document).toMatchObject({ title: "My project", subtitle: "What it does", sideMargin: { min: 24, max: 112, fluid: 6 } });
+    expect(document.actions.map((action) => action.label)).toEqual(["Open"]);
+  });
+
+  it("joins the files a cover names in extends, and keeps what the cover itself says over them", async () => {
+    const files: Record<string, string> = {
+      [`${FOLDER}/home.json`]: JSON.stringify({ extends: ["shared/look.ini", "shared/texts.json"], title: "My project", actions: [{ label: "Open", route: 1 }] }),
+      [`${FOLDER}/shared/look.ini`]: "align = center\n[sideMargin]\nmin = 24\nmax = 112\nfluid = 6",
+      [`${FOLDER}/shared/texts.json`]: JSON.stringify({ title: "A project", subtitle: "What it does", actions: [{ label: "GitHub", url: "https://github.com/me/project" }] }),
+    };
+
+    const document = await loadHomeDocument(`${FOLDER}/home.json`, async (path) => files[path] ?? null, resolveUrl, resolveHomeEmbedUrl);
+
+    expect(document.issues).toEqual([]);
+    expect(document).toMatchObject({ title: "My project", subtitle: "What it does", align: "center", sideMargin: { min: 24, max: 112, fluid: 6 } });
+    expect(document.actions.map((action) => action.label)).toEqual(["GitHub", "Open"]);
+  });
+
+  it.each([
+    ["a file of another kind", "home.md", "# Cover", '"docs/en/home/home.md" must be a configuration (.json, .xml, .txt, .ini, .config.js, .config.ts)'],
     ["a file that does not exist", "home.json", null, 'the file "docs/en/home/home.json" could not be read'],
   ])("says why %s is not a cover", async (_name, file, text, issue) => {
     expect(await load(file, text)).toEqual({ motion: DEFAULT_HOME_MOTION, align: "auto", mediaPosition: "end", fullHeight: true, actions: [], features: [], sections: [], issues: [issue] });

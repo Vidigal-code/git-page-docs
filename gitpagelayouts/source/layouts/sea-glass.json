@@ -23,50 +23,23 @@
       "overrides": {
         "backgroundEffects": {
           "enabled": true,
-          "surface": "radial-gradient(ellipse at 30% 22%, #1E2F2B 0%, #0F1D1A 82%)",
+          "surface": "radial-gradient(ellipse at 30% 22%, {cardBackground} 0%, {background} 82%)",
           "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.65
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 21,
-            "scroll": 0.042
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
+          "animation": { "enabled": true, "speed": 0.65 },
+          "parallax": { "enabled": true, "pointer": 21, "scroll": 0.042 },
+          "performance": { "mode": "auto" },
+          "accessibility": { "reducedMotion": "static", "showPauseButton": true },
           "layers": [
             {
               "id": "sea-glass-orbs-1",
               "kind": "orbs",
               "count": 2,
-              "colors": [
-                "#5EEAD4",
-                "#86EFAC"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.18,
-              "size": {
-                "min": 257,
-                "max": 450
-              },
-              "duration": {
-                "min": 46,
-                "max": 74
-              },
-              "travel": {
-                "x": 14,
-                "y": -3
-              },
-              "position": {
-                "x": 6,
-                "y": 7
-              },
+              "size": { "min": 257, "max": 450 },
+              "duration": { "min": 46, "max": 74 },
+              "travel": { "x": 14, "y": -3 },
+              "position": { "x": 6, "y": 7 },
               "blur": 46,
               "glow": 0,
               "rotation": 0,
@@ -77,27 +50,12 @@
               "id": "sea-glass-waves-2",
               "kind": "waves",
               "count": 3,
-              "colors": [
-                "#5EEAD4",
-                "#86EFAC"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.2,
-              "size": {
-                "min": 363,
-                "max": 637
-              },
-              "duration": {
-                "min": 58,
-                "max": 90
-              },
-              "travel": {
-                "x": 24,
-                "y": 6
-              },
-              "position": {
-                "x": 8,
-                "y": 19
-              },
+              "size": { "min": 363, "max": 637 },
+              "duration": { "min": 58, "max": 90 },
+              "travel": { "x": 24, "y": 6 },
+              "position": { "x": 8, "y": 19 },
               "blur": 0,
               "glow": 1,
               "rotation": -5,
@@ -108,27 +66,12 @@
               "id": "sea-glass-stars-3",
               "kind": "stars",
               "count": 26,
-              "colors": [
-                "#5EEAD4",
-                "#86EFAC"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.47,
-              "size": {
-                "min": 1,
-                "max": 3
-              },
-              "duration": {
-                "min": 50,
-                "max": 95
-              },
-              "travel": {
-                "x": 4,
-                "y": -9
-              },
-              "position": {
-                "x": 31,
-                "y": 16
-              },
+              "size": { "min": 1, "max": 3 },
+              "duration": { "min": 50, "max": 95 },
+              "travel": { "x": 4, "y": -9 },
+              "position": { "x": 31, "y": 16 },
               "blur": 0,
               "glow": 4,
               "rotation": 0,
@@ -159,121 +102,13 @@
         "error": "#B91C1C",
         "success": "#157E3C"
       },
+      "extends": "sea-glass-dark",
       "overrides": {
         "backgroundEffects": {
-          "enabled": true,
-          "surface": "radial-gradient(ellipse at 30% 22%, #FFFFFF 0%, #F5FBFA 82%)",
-          "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.65
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 21,
-            "scroll": 0.042
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
           "layers": [
-            {
-              "id": "sea-glass-orbs-1",
-              "kind": "orbs",
-              "count": 2,
-              "colors": [
-                "#1D7C6D",
-                "#1E7F41"
-              ],
-              "opacity": 0.115,
-              "size": {
-                "min": 257,
-                "max": 450
-              },
-              "duration": {
-                "min": 46,
-                "max": 74
-              },
-              "travel": {
-                "x": 14,
-                "y": -3
-              },
-              "position": {
-                "x": 6,
-                "y": 7
-              },
-              "blur": 46,
-              "glow": 0,
-              "rotation": 0,
-              "depth": 0.97,
-              "seed": 205100
-            },
-            {
-              "id": "sea-glass-waves-2",
-              "kind": "waves",
-              "count": 3,
-              "colors": [
-                "#1D7C6D",
-                "#1E7F41"
-              ],
-              "opacity": 0.128,
-              "size": {
-                "min": 363,
-                "max": 637
-              },
-              "duration": {
-                "min": 58,
-                "max": 90
-              },
-              "travel": {
-                "x": 24,
-                "y": 6
-              },
-              "position": {
-                "x": 8,
-                "y": 19
-              },
-              "blur": 0,
-              "glow": 1,
-              "rotation": -5,
-              "depth": 0.8,
-              "seed": 205119
-            },
-            {
-              "id": "sea-glass-stars-3",
-              "kind": "stars",
-              "count": 26,
-              "colors": [
-                "#1D7C6D",
-                "#1E7F41"
-              ],
-              "opacity": 0.301,
-              "size": {
-                "min": 1,
-                "max": 3
-              },
-              "duration": {
-                "min": 50,
-                "max": 95
-              },
-              "travel": {
-                "x": 4,
-                "y": -9
-              },
-              "position": {
-                "x": 31,
-                "y": 16
-              },
-              "blur": 0,
-              "glow": 4,
-              "rotation": 0,
-              "depth": 0.87,
-              "seed": 205138
-            }
+            { "id": "sea-glass-orbs-1", "opacity": 0.115 },
+            { "id": "sea-glass-waves-2", "opacity": 0.128 },
+            { "id": "sea-glass-stars-3", "opacity": 0.301 }
           ]
         }
       }

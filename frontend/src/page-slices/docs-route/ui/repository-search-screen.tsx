@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FiBookOpen } from "@react-icons/all-files/fi/FiBookOpen";
 import { FiTerminal } from "@react-icons/all-files/fi/FiTerminal";
-import { getLangMenuLabelFromMenu, type LoadedDocsData } from "@/entities/docs";
+import { getLangMenuLabelFromMenu, type ShellDocsData } from "@/entities/docs";
 import { RepositorySearchForm } from "@/features/repository-search-form";
 import { SourceViewerLink } from "@/features/source-viewer-link";
 import {
@@ -19,7 +19,7 @@ import { DocsRouteFrame, STANDALONE_LANGUAGES, type DocsRouteFrameContext } from
 import styles from "./repository-search-screen.module.css";
 
 interface RepositorySearchScreenProps {
-  data: LoadedDocsData;
+  data: ShellDocsData;
   repositoryNotUsingGitPageDocs: boolean;
 }
 

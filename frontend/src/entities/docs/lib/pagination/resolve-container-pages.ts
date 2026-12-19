@@ -62,7 +62,14 @@ function resolveItem(owner: LoadedContentBlock, item: unknown, options: BlockRes
   if (!source) return { issue: `${owner.type} route ${item.routeId} was not found` };
   const sourceConfig: ContentTypeRouteConfig = source.content.config;
   if (!options.canAccess(sourceConfig.authorization)) return {};
-  const config = { ...owner.content.config, ...sourceConfig, markdownMarkers: sourceConfig.markdownMarkers, pagination: undefined, browseAll: false, ...item.title && { title: item.title }, ...item.description && { description: item.description } };
+  const ownerConfig: ContentTypeRouteConfig = owner.content.config;
+  // The file brings its own markers; the way back to the top belongs to the container, so it stays the one of the route that owns it.
+  const config = {
+    ...ownerConfig, ...sourceConfig,
+    markdownMarkers: sourceConfig.markdownMarkers, backToTop: ownerConfig.backToTop,
+    pagination: undefined, browseAll: false,
+    ...item.title && { title: item.title }, ...item.description && { description: item.description },
+  };
   return { item: { block: { ...source, content: { ...source.content, config } } as LoadedContentBlock, title: config.title } };
 }
 

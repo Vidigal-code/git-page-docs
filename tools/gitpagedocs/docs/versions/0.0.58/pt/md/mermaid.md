@@ -38,6 +38,7 @@ Adicione `routesMmd`, `menusHeaderMmd` e a posição `mmd` à configuração de 
 | `.mmd` ou `.mermaid` | Apenas o diagrama, com qualquer tipo de diagrama Mermaid. |
 | `.json` | Uma configuração de cenários. |
 | `.js`, `.mjs` ou `.ts` | A mesma configuração como o literal de `export default`. |
+| `.txt` ou `.ini` | A mesma configuração como linhas de `chave = valor`. |
 
 O menu abre uma rota de diagrama com `page:<id>`. Título, descrição, margens, tela cheia, autorização e paginação funcionam como nos demais containers.
 
@@ -107,6 +108,90 @@ export default config;
 ```
 
 Um arquivo de script é lido como dado e nunca é executado. O visualizador aceita o literal de objeto de `export default`, diretamente, por meio de uma constante ou dentro de uma chamada auxiliar, com textos, números, booleanos, `null`, listas e objetos. Tipos, importações e comentários são ignorados. Chamadas de função, variáveis e expressões de template (`${...}`) são informadas como problema.
+
+## Arquivos de texto e vários arquivos
+
+Um arquivo `.txt` tem um `chave = valor` em cada linha. Um ponto no nome coloca uma chave dentro de outra, `#` e `;` começam um comentário, e uma lista ou um objeto é um valor JSON escrito em uma linha:
+
+`mermaid-config.txt`
+
+```txt
+# The diagram and the scenarios that walk through it.
+title = Publishing flow
+diagram = flow.mmd
+playback.stepDurationMs = 900
+scenarios = [{"id":"publish","title":"Publish","outcome":"success","steps":[{"nodes":["build"],"edges":["write->build"]},{"nodes":["publish"],"edges":["build->publish"],"status":"success"}]}]
+```
+
+Um arquivo `.ini` é igual, com seções: as chaves depois de uma linha `[nome]` ficam dentro de `nome`.
+
+`mermaid-config.ini`
+
+```ini
+title = Publishing flow
+diagram = flow.mmd
+scenarios = [{"id":"publish","title":"Publish","outcome":"success","steps":[{"nodes":["build"],"edges":["write->build"]},{"nodes":["publish"],"edges":["build->publish"],"status":"success"}]}]
+
+[playback]
+stepDurationMs = 900
+```
+
+Qualquer um desses arquivos pode indicar outros em `extends`, para manter em um só lugar o que várias configurações repetem. Os arquivos são unidos na ordem em que são indicados, as listas uma depois da outra, e as chaves da própria configuração são aplicadas por último. Um caminho escrito dentro de um arquivo unido começa na pasta da configuração que a rota indica. Os arquivos abaixo dão o mesmo resultado que os de cima:
+
+`mermaid-config.json`
+
+```json
+{
+  "extends": [
+    "shared/playback.ini",
+    "scenarios/publish.json"
+  ],
+  "title": "Publishing flow",
+  "diagram": "flow.mmd"
+}
+```
+
+`shared/playback.ini`
+
+```ini
+[playback]
+stepDurationMs = 900
+```
+
+`scenarios/publish.json`
+
+```json
+{
+  "scenarios": [
+    {
+      "id": "publish",
+      "title": "Publish",
+      "outcome": "success",
+      "steps": [
+        {
+          "nodes": [
+            "build"
+          ],
+          "edges": [
+            "write->build"
+          ]
+        },
+        {
+          "nodes": [
+            "publish"
+          ],
+          "edges": [
+            "build->publish"
+          ],
+          "status": "success"
+        }
+      ]
+    }
+  ]
+}
+```
+
+Os formatos que um arquivo indicado pode ter, os limites e o que acontece quando um arquivo não pode ser usado estão em [Uma configuração em vários arquivos](configuration.md).
 
 ## Diagramas dentro de uma página Markdown
 

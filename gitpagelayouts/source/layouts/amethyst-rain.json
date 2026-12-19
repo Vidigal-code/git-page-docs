@@ -23,50 +23,23 @@
       "overrides": {
         "backgroundEffects": {
           "enabled": true,
-          "surface": "radial-gradient(ellipse at 40% 14%, #261E2F 0%, #150F1D 82%)",
+          "surface": "radial-gradient(ellipse at 40% 14%, {cardBackground} 0%, {background} 82%)",
           "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.57
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 11,
-            "scroll": 0.037
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
+          "animation": { "enabled": true, "speed": 0.57 },
+          "parallax": { "enabled": true, "pointer": 11, "scroll": 0.037 },
+          "performance": { "mode": "auto" },
+          "accessibility": { "reducedMotion": "static", "showPauseButton": true },
           "layers": [
             {
               "id": "amethyst-rain-streaks-1",
               "kind": "streaks",
               "count": 8,
-              "colors": [
-                "#C4B5FD",
-                "#F0ABFC"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.29,
-              "size": {
-                "min": 2,
-                "max": 4
-              },
-              "duration": {
-                "min": 56,
-                "max": 88
-              },
-              "travel": {
-                "x": -10,
-                "y": 15
-              },
-              "position": {
-                "x": 9,
-                "y": 20
-              },
+              "size": { "min": 2, "max": 4 },
+              "duration": { "min": 56, "max": 88 },
+              "travel": { "x": -10, "y": 15 },
+              "position": { "x": 9, "y": 20 },
               "blur": 0,
               "glow": 0,
               "rotation": -17,
@@ -78,27 +51,12 @@
               "id": "amethyst-rain-orbs-2",
               "kind": "orbs",
               "count": 3,
-              "colors": [
-                "#C4B5FD",
-                "#F0ABFC"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.14,
-              "size": {
-                "min": 185,
-                "max": 470
-              },
-              "duration": {
-                "min": 44,
-                "max": 75
-              },
-              "travel": {
-                "x": 10,
-                "y": 2
-              },
-              "position": {
-                "x": 7,
-                "y": 13
-              },
+              "size": { "min": 185, "max": 470 },
+              "duration": { "min": 44, "max": 75 },
+              "travel": { "x": 10, "y": 2 },
+              "position": { "x": 7, "y": 13 },
               "blur": 51,
               "glow": 0,
               "rotation": 0,
@@ -109,27 +67,12 @@
               "id": "amethyst-rain-stars-3",
               "kind": "stars",
               "count": 28,
-              "colors": [
-                "#C4B5FD",
-                "#F0ABFC"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.42,
-              "size": {
-                "min": 1,
-                "max": 4
-              },
-              "duration": {
-                "min": 60,
-                "max": 90
-              },
-              "travel": {
-                "x": 8,
-                "y": -6
-              },
-              "position": {
-                "x": -9,
-                "y": 18
-              },
+              "size": { "min": 1, "max": 4 },
+              "duration": { "min": 60, "max": 90 },
+              "travel": { "x": 8, "y": -6 },
+              "position": { "x": -9, "y": 18 },
               "blur": 0,
               "glow": 4,
               "rotation": 0,
@@ -160,122 +103,13 @@
         "error": "#B91C1C",
         "success": "#147C3B"
       },
+      "extends": "amethyst-rain-dark",
       "overrides": {
         "backgroundEffects": {
-          "enabled": true,
-          "surface": "radial-gradient(ellipse at 40% 14%, #FFFFFF 0%, #F8F5FB 82%)",
-          "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.57
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 11,
-            "scroll": 0.037
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
           "layers": [
-            {
-              "id": "amethyst-rain-streaks-1",
-              "kind": "streaks",
-              "count": 8,
-              "colors": [
-                "#4429AE",
-                "#9A29AE"
-              ],
-              "opacity": 0.186,
-              "size": {
-                "min": 2,
-                "max": 4
-              },
-              "duration": {
-                "min": 56,
-                "max": 88
-              },
-              "travel": {
-                "x": -10,
-                "y": 15
-              },
-              "position": {
-                "x": 9,
-                "y": 20
-              },
-              "blur": 0,
-              "glow": 0,
-              "rotation": -17,
-              "depth": 0.63,
-              "seed": 203700,
-              "length": 101
-            },
-            {
-              "id": "amethyst-rain-orbs-2",
-              "kind": "orbs",
-              "count": 3,
-              "colors": [
-                "#4429AE",
-                "#9A29AE"
-              ],
-              "opacity": 0.09,
-              "size": {
-                "min": 185,
-                "max": 470
-              },
-              "duration": {
-                "min": 44,
-                "max": 75
-              },
-              "travel": {
-                "x": 10,
-                "y": 2
-              },
-              "position": {
-                "x": 7,
-                "y": 13
-              },
-              "blur": 51,
-              "glow": 0,
-              "rotation": 0,
-              "depth": 1.34,
-              "seed": 203719
-            },
-            {
-              "id": "amethyst-rain-stars-3",
-              "kind": "stars",
-              "count": 28,
-              "colors": [
-                "#4429AE",
-                "#9A29AE"
-              ],
-              "opacity": 0.269,
-              "size": {
-                "min": 1,
-                "max": 4
-              },
-              "duration": {
-                "min": 60,
-                "max": 90
-              },
-              "travel": {
-                "x": 8,
-                "y": -6
-              },
-              "position": {
-                "x": -9,
-                "y": 18
-              },
-              "blur": 0,
-              "glow": 4,
-              "rotation": 0,
-              "depth": 0.78,
-              "seed": 203738
-            }
+            { "id": "amethyst-rain-streaks-1", "opacity": 0.186 },
+            { "id": "amethyst-rain-orbs-2", "opacity": 0.09 },
+            { "id": "amethyst-rain-stars-3", "opacity": 0.269 }
           ]
         }
       }

@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactElement, type ReactNode } from "react";
 import { FiArrowUp } from "@react-icons/all-files/fi/FiArrowUp";
 import siteBaseline from "@/shared/config/site-baseline.json";
+import { isMinPageHeightViewports } from "@/shared/lib/min-page-height-viewports";
 import styles from "./back-to-top.module.css";
 
 interface BackToTopProps {
@@ -18,9 +19,7 @@ interface BackToTopProps {
 }
 
 function resolveMinimumViewports(value: number | undefined): number {
-  return typeof value === "number" && Number.isFinite(value) && value > 1
-    ? value
-    : siteBaseline.backToTop.minPageHeightViewports;
+  return isMinPageHeightViewports(value) ? value : siteBaseline.backToTop.minPageHeightViewports;
 }
 
 export function BackToTop(props: Readonly<BackToTopProps>): ReactElement | null {

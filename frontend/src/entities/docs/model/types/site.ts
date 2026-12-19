@@ -3,6 +3,8 @@ import type { IconConfigFields } from "@/shared/lib/icons/icon-config-fields";
 import type { SiteBackgroundEffectsConfig } from "./theme-background";
 import type { MarkdownMarkersOptions } from "./markdown-markers";
 import type { ContainerPaginationOptions } from "./container-pagination";
+import type { ContainerBackToTopOptions } from "./container-back-to-top";
+import type { RouteGuideAlignment, RouteGuidePosition } from "./route-guide";
 
 /**
  * Any language code a site may ship ("pt", "en" and "es" are the bundled ones).
@@ -73,6 +75,8 @@ export interface SiteConfig extends IconConfigFields<StandardIconName> {
   documentNavigation?: DocumentNavigationOptions;
   markdownMarkers?: MarkdownMarkersOptions;
   containerPagination?: ContainerPaginationOptions;
+  /** The back-to-top button of every container; the `backToTop` of a route sets the one of its own. */
+  containerBackToTop?: ContainerBackToTopOptions;
   pdf?: PdfOptions;
   nestedMenusEnabled?: boolean;
   accessibility?: AccessibilitySettings;
@@ -109,7 +113,13 @@ export interface SiteConfig extends IconConfigFields<StandardIconName> {
   IconRouteGuideImgWidth?: number;
   IconRouteGuideImgHeight?: number;
   /** Default TOC position when routeGuideBrand is true. "center" | "left" | "right" */
-  routeGuideBrandPositionDefault?: "center" | "left" | "right";
+  routeGuideBrandPositionDefault?: RouteGuidePosition;
+  /**
+   * Where the entries of the guide of every document stand inside it, on every
+   * screen. Left out, they stay in the middle of a centred guide and of any
+   * guide on a narrow screen, and at the left otherwise.
+   */
+  routeGuideBrandAlignmentDefault?: RouteGuideAlignment;
   /** Default for routeGuideBrandContainerTop when not set per route. If false, TOC beside content on desktop. */
   routeGuideBrandContainerTopDefault?: boolean;
   /** Background music player: enable play/pause button in header */

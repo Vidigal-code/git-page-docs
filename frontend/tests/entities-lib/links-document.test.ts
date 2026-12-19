@@ -73,6 +73,8 @@ describe("loadLinksDocument", () => {
       "docs/links.config.js": `export default ${json};`,
       "docs/links.config.ts": `const config = ${json};\nexport default config;`,
       "docs/links.xml": '<links><title>Links</title><item url="https://example.com"><title>Site</title></item><item url="https://example.org" target="sameTab"/></links>',
+      "docs/links.txt": 'title = Links\nitems = [{"title": "Site", "url": "https://example.com"}, {"url": "https://example.org", "target": "sameTab"}]',
+      "docs/links.ini": '; one key on each line\ntitle = Links\nitems = [{"title": "Site", "url": "https://example.com"}, {"url": "https://example.org", "target": "sameTab"}]',
     };
     for (const path of Object.keys(files)) {
       const document = await loadLinksDocument(path, reads(files));
@@ -81,6 +83,55 @@ describe("loadLinksDocument", () => {
       expect(document.items.map((item) => [item.url, item.target]), path).toEqual(expected);
       expect(document.items[0]?.title, path).toBe("Site");
     }
+  });
+
+  it("joins the files a configuration names in extends, in the order they are named, before its own links", async () => {
+    const files = {
+      "docs/links.json": JSON.stringify({ extends: ["parts/shared.ini", "parts/first.xml", "parts/second.ts"], title: "Links", items: [{ url: "https://own.example.com" }] }),
+      "docs/parts/shared.ini": "target = sameTab\n[button]\nlabel = Visit",
+      "docs/parts/first.xml": '<links><item url="https://xml.example.com"><title>From XML</title></item></links>',
+      "docs/parts/second.ts": 'export default { items: [{ url: "https://ts.example.com", target: "newTab" }] };',
+    };
+
+    const document = await loadLinksDocument("docs/links.json", reads(files));
+
+    expect(document.issues).toEqual([]);
+    expect(document.title).toBe("Links");
+    expect(document.items.map((item) => [item.url, item.target, item.button.label])).toEqual([
+      ["https://xml.example.com", "sameTab", "Visit"],
+      ["https://ts.example.com", "newTab", "Visit"],
+      ["https://own.example.com", "sameTab", "Visit"],
+    ]);
+    expect(document.items[0]?.title).toBe("From XML");
+  });
+
+  it("joins the files an .xml configuration names, each in an <extends> element, and the ones those name", async () => {
+    const document = await loadLinksDocument("docs/links.xml", reads({
+      "docs/links.xml": '<links><extends>parts/shared.ini</extends><extends>parts/first.xml</extends><title>Links</title><item url="https://own.example.com"/></links>',
+      "docs/parts/shared.ini": "target = sameTab\n[button]\nlabel = Visit",
+      "docs/parts/first.xml": '<links><extends><item>more.json</item></extends><item url="https://xml.example.com"><title>From XML</title></item></links>',
+      "docs/parts/more.json": '{"items":[{"url":"https://json.example.com"}]}',
+    }));
+
+    expect(document.issues).toEqual([]);
+    expect(document.title).toBe("Links");
+    expect(document.items.map((item) => [item.url, item.target, item.button.label])).toEqual([
+      ["https://json.example.com", "sameTab", "Visit"],
+      ["https://xml.example.com", "sameTab", "Visit"],
+      ["https://own.example.com", "sameTab", "Visit"],
+    ]);
+  });
+
+  it.each([
+    ["is not there", { extends: "parts/none.json" }, {}, 'links.json: "docs/parts/none.json", named in "extends" of docs/links.json, could not be read'],
+    ["is outside the folder", { extends: "../other.json" }, {}, 'links.json: "../other.json", named in "extends" of docs/links.json, must be a file inside the folder of docs/links.json'],
+    ["cannot be read in its format", { extends: "parts/broken.xml" }, { "docs/parts/broken.xml": "<links><item></links>" }, expect.stringMatching(/^links\.json: docs\/parts\/broken\.xml: /)],
+    ["is of a format that is not accepted", { extends: "parts/links.md" }, { "docs/parts/links.md": "# Links" }, expect.stringMatching(/^links\.json: docs\/parts\/links\.md is not a configuration/)],
+  ])("shows no link and names the file of extends that %s", async (_reason, config, parts, issue) => {
+    const document = await loadLinksDocument("docs/links.json", reads({ "docs/links.json": JSON.stringify({ ...config, items: [{ url: "https://own.example.com" }] }), ...parts }));
+
+    expect(document.items).toEqual([]);
+    expect(document.issues).toEqual([issue]);
   });
 
   it("lets the number of links decide the columns when the configuration does not", async () => {

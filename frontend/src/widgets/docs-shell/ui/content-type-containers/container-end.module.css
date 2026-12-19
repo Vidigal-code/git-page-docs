@@ -1,0 +1,42 @@
+/* The end of a container: the pagination that closes it and, beside it, the way back to the top of the page. */
+.end {
+  display: flex;
+  /* Only for a control too wide to stand beside the button, which then takes a line of its own. */
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  /* A pagination that takes two lines keeps the button beside its controls, which are its last line. */
+  align-items: flex-end;
+  gap: var(--container-controls-gap);
+  margin-block: var(--container-controls-margin);
+  width: 100%;
+}
+
+.end[data-alignment="left"] {
+  justify-content: flex-start;
+}
+
+.end[data-alignment="center"] {
+  justify-content: center;
+}
+
+/* No pagination, and a page not tall enough for the button: the row takes no room. */
+.end:empty {
+  display: none;
+}
+
+/*
+ * The row places what it holds and keeps the margin. The pagination leaves the
+ * button its room first: it takes what is left of the line, up to the width of
+ * its controls side by side, and wraps them in less.
+ */
+.end > nav {
+  flex: 1 1 0%;
+  width: auto;
+  max-width: max-content;
+  margin-block: 0;
+}
+
+.backToTop {
+  display: flex;
+  flex: none;
+}

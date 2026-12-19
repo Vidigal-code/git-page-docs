@@ -23,50 +23,23 @@
       "overrides": {
         "backgroundEffects": {
           "enabled": true,
-          "surface": "radial-gradient(ellipse at 68% 22%, #2F1E29 0%, #1D0F18 82%)",
+          "surface": "radial-gradient(ellipse at 68% 22%, {cardBackground} 0%, {background} 82%)",
           "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.67
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 16,
-            "scroll": 0.042
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
+          "animation": { "enabled": true, "speed": 0.67 },
+          "parallax": { "enabled": true, "pointer": 16, "scroll": 0.042 },
+          "performance": { "mode": "auto" },
+          "accessibility": { "reducedMotion": "static", "showPauseButton": true },
           "layers": [
             {
               "id": "plasma-veil-orbs-1",
               "kind": "orbs",
               "count": 4,
-              "colors": [
-                "#F9A8D4",
-                "#67E8F9"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.13,
-              "size": {
-                "min": 260,
-                "max": 478
-              },
-              "duration": {
-                "min": 49,
-                "max": 76
-              },
-              "travel": {
-                "x": 13,
-                "y": 3
-              },
-              "position": {
-                "x": -12,
-                "y": 2
-              },
+              "size": { "min": 260, "max": 478 },
+              "duration": { "min": 49, "max": 76 },
+              "travel": { "x": 13, "y": 3 },
+              "position": { "x": -12, "y": 2 },
               "blur": 45,
               "glow": 0,
               "rotation": 0,
@@ -77,27 +50,12 @@
               "id": "plasma-veil-grid-2",
               "kind": "grid",
               "count": 1,
-              "colors": [
-                "#F9A8D4",
-                "#67E8F9"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.1,
-              "size": {
-                "min": 54,
-                "max": 69
-              },
-              "duration": {
-                "min": 76,
-                "max": 105
-              },
-              "travel": {
-                "x": 5,
-                "y": 6
-              },
-              "position": {
-                "x": 0,
-                "y": 0
-              },
+              "size": { "min": 54, "max": 69 },
+              "duration": { "min": 76, "max": 105 },
+              "travel": { "x": 5, "y": 6 },
+              "position": { "x": 0, "y": 0 },
               "blur": 0,
               "glow": 0,
               "rotation": 4,
@@ -108,27 +66,12 @@
               "id": "plasma-veil-stars-3",
               "kind": "stars",
               "count": 23,
-              "colors": [
-                "#F9A8D4",
-                "#67E8F9"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.38,
-              "size": {
-                "min": 1,
-                "max": 3
-              },
-              "duration": {
-                "min": 45,
-                "max": 80
-              },
-              "travel": {
-                "x": 25,
-                "y": -11
-              },
-              "position": {
-                "x": 24,
-                "y": 2
-              },
+              "size": { "min": 1, "max": 3 },
+              "duration": { "min": 45, "max": 80 },
+              "travel": { "x": 25, "y": -11 },
+              "position": { "x": 24, "y": 2 },
               "blur": 0,
               "glow": 4,
               "rotation": 0,
@@ -159,121 +102,13 @@
         "error": "#B91C1C",
         "success": "#147C3B"
       },
+      "extends": "plasma-veil-dark",
       "overrides": {
         "backgroundEffects": {
-          "enabled": true,
-          "surface": "radial-gradient(ellipse at 68% 22%, #FFFFFF 0%, #FBF5F9 82%)",
-          "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.67
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 16,
-            "scroll": 0.042
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
           "layers": [
-            {
-              "id": "plasma-veil-orbs-1",
-              "kind": "orbs",
-              "count": 4,
-              "colors": [
-                "#AE2971",
-                "#1F7783"
-              ],
-              "opacity": 0.083,
-              "size": {
-                "min": 260,
-                "max": 478
-              },
-              "duration": {
-                "min": 49,
-                "max": 76
-              },
-              "travel": {
-                "x": 13,
-                "y": 3
-              },
-              "position": {
-                "x": -12,
-                "y": 2
-              },
-              "blur": 45,
-              "glow": 0,
-              "rotation": 0,
-              "depth": 0.78,
-              "seed": 204700
-            },
-            {
-              "id": "plasma-veil-grid-2",
-              "kind": "grid",
-              "count": 1,
-              "colors": [
-                "#AE2971",
-                "#1F7783"
-              ],
-              "opacity": 0.064,
-              "size": {
-                "min": 54,
-                "max": 69
-              },
-              "duration": {
-                "min": 76,
-                "max": 105
-              },
-              "travel": {
-                "x": 5,
-                "y": 6
-              },
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "blur": 0,
-              "glow": 0,
-              "rotation": 4,
-              "depth": 0.52,
-              "seed": 204719
-            },
-            {
-              "id": "plasma-veil-stars-3",
-              "kind": "stars",
-              "count": 23,
-              "colors": [
-                "#AE2971",
-                "#1F7783"
-              ],
-              "opacity": 0.243,
-              "size": {
-                "min": 1,
-                "max": 3
-              },
-              "duration": {
-                "min": 45,
-                "max": 80
-              },
-              "travel": {
-                "x": 25,
-                "y": -11
-              },
-              "position": {
-                "x": 24,
-                "y": 2
-              },
-              "blur": 0,
-              "glow": 4,
-              "rotation": 0,
-              "depth": 0.72,
-              "seed": 204738
-            }
+            { "id": "plasma-veil-orbs-1", "opacity": 0.083 },
+            { "id": "plasma-veil-grid-2", "opacity": 0.064 },
+            { "id": "plasma-veil-stars-3", "opacity": 0.243 }
           ]
         }
       }

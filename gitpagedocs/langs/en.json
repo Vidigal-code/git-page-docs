@@ -286,7 +286,7 @@
     "configErrorPartSummary": "An error occurred while reading the configuration: one of the files it names in \"extends\" could not be used.",
     "configErrorPartReason": "Unusable configuration file",
     "configErrorPartProblemLabel": "Problem",
-    "configErrorPartSuggestion": "Please fix the file named above, or remove it from \"extends\", and then publish the documentation. Each file must be inside the folder of the configuration and be .json, .xml, .js, .mjs, .ts or .txt.",
+    "configErrorPartSuggestion": "Please fix the file named above, or remove it from \"extends\", and then publish the documentation. Each file must be inside the folder of the configuration and be .json, .xml, .js, .mjs, .ts, .txt or .ini.",
     "sourceViewerBackLabel": "Back",
     "lastUpdateVersionLabel": "Last update version",
     "darkMode": "Dark mode",

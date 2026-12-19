@@ -2,7 +2,7 @@
 
 import { type ReactElement } from "react";
 import { HighlightedMarkdown } from "@/features/source-code-highlight";
-import { useMarkdownContent, type MarkdownMarkersOptions, type BreadcrumbItem, type LanguageCode } from "@/entities/docs";
+import { resolveRouteGuideAlignment, useMarkdownContent, type MarkdownMarkersOptions, type BreadcrumbItem, type LanguageCode, type RouteGuideAlignment } from "@/entities/docs";
 import type { ResolvedRouteGuideIconConfig } from "@/shared/lib/resolve-site-assets";
 import { resolveContentHeaderText } from "./content-header-text";
 import { DOCUMENT_METADATA_LAYOUT, resolveRouteMetadataLayout, RouteMetadata } from "./route-metadata";
@@ -34,6 +34,8 @@ interface MdContainerProps extends RouteContainerFrameProps {
   routeGuideIconConfig?: ResolvedRouteGuideIconConfig;
   /** Default TOC position when not set in config. */
   tocPositionDefault?: TocPosition;
+  /** Where the entries of the guide stand when the route does not say: `routeGuideBrandAlignmentDefault` of the site. */
+  tocAlignmentDefault?: RouteGuideAlignment;
   /** Default for routeGuideBrandContainerTop when not set in config. */
   tocContainerTopDefault?: boolean;
   /** When true, TOC links use default anchor behavior (for fullscreen mode) */
@@ -64,6 +66,7 @@ export function MdContainer(props: Readonly<MdContainerProps>): ReactElement {
     homeAncestorKeys = [],
     routeGuideIconConfig,
     tocPositionDefault = "center",
+    tocAlignmentDefault,
     tocContainerTopDefault = false,
     useDefaultScrollBehavior = false,
     contentOnly = false,
@@ -101,6 +104,7 @@ export function MdContainer(props: Readonly<MdContainerProps>): ReactElement {
   const tocPosition: TocPosition =
     (fromConfig && VALID_TOC_POSITIONS.has(fromConfig) ? fromConfig : null) ??
     (VALID_TOC_POSITIONS.has(tocPositionDefault) ? tocPositionDefault : "center");
+  const tocAlignment = resolveRouteGuideAlignment({ position: tocPosition, route: config?.routeGuideBrandAlignment, site: tocAlignmentDefault });
 
   const markdownContent = (
     <HighlightedMarkdown className={styles.markdown} style={containerStyle} html={renderedHtml} theme={{ id: activeThemeId, mode: activeThemeMode ?? (isDarkMode ? "dark" : "light") }} />
@@ -142,6 +146,7 @@ export function MdContainer(props: Readonly<MdContainerProps>): ReactElement {
       <TocContainer
         headings={headings}
         position={tocPosition}
+        alignment={tocAlignment}
         markdownContent={documentCard}
         useDefaultScrollBehavior={useDefaultScrollBehavior}
         containerTop={config?.routeGuideBrandContainerTop ?? tocContainerTopDefault ?? false}

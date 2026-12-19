@@ -5,6 +5,7 @@ import { parseGithubTreeUrl, DEFAULT_SOURCE_VIEWER_BRANCH, DEFAULT_SOURCE_VIEWER
 import { RepositorySourceBrowser, buildSourceViewerLabels } from "@/widgets/repository-source-browser";
 import { ContentContainerWrapper } from "./content-container-wrapper";
 import { ContentHeaderBlock } from "./content-header-block";
+import type { ContainerBackToTopSlot } from "./container-wrapper-props";
 import styles from "../../docs-shell.module.css";
 import type { StandaloneLink } from "../../model/standalone-view";
 import { StandaloneLinkButton } from "./standalone-link-button";
@@ -20,6 +21,8 @@ interface SourceViewerContainerProps {
   activeThemeMode?: "light" | "dark";
   /** Opens the viewer on its own, without the documentation around it. */
   standaloneLink?: StandaloneLink;
+  /** The way back to the top of the page, at the end of the viewer. */
+  backToTop?: ContainerBackToTopSlot;
 }
 
 function resolveInitialRoute(sourceViewerPath: string) {
@@ -42,12 +45,14 @@ export function SourceViewerContainer({
   activeThemeId,
   activeThemeMode,
   standaloneLink,
+  backToTop,
 }: Readonly<SourceViewerContainerProps>) {
   const header = <ContentHeaderBlock config={config} language={language} isDarkMode={isDarkMode} />;
 
   return (
     <ContentContainerWrapper
       header={header}
+      backToTop={backToTop}
       fullscreenEnabled={false}
       fullscreenCloseLabel=""
       fullscreenExpandLabel=""

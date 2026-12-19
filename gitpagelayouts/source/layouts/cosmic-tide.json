@@ -23,47 +23,22 @@
       "overrides": {
         "backgroundEffects": {
           "enabled": true,
-          "surface": "radial-gradient(ellipse at 50% 10%, #202D4B 0%, #111A34 78%)",
+          "surface": "radial-gradient(ellipse at 50% 10%, {cardBackground} 0%, {background} 78%)",
           "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.8500000000000001
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 28,
-            "scroll": 0.075
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
+          "animation": { "enabled": true, "speed": 0.8500000000000001 },
+          "parallax": { "enabled": true, "pointer": 28, "scroll": 0.075 },
+          "accessibility": { "reducedMotion": "static", "showPauseButton": true },
           "layers": [
             {
               "id": "cosmic-tide-waves-1",
               "kind": "waves",
               "count": 7,
-              "colors": [
-                "#A5B4FC",
-                "#F0ABFC"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.22,
-              "size": {
-                "min": 240,
-                "max": 620
-              },
-              "duration": {
-                "min": 32,
-                "max": 58
-              },
-              "travel": {
-                "x": 18,
-                "y": -12
-              },
-              "position": {
-                "x": 4,
-                "y": -3
-              },
+              "size": { "min": 240, "max": 620 },
+              "duration": { "min": 32, "max": 58 },
+              "travel": { "x": 18, "y": -12 },
+              "position": { "x": 4, "y": -3 },
               "blur": 0,
               "glow": 3,
               "rotation": 38,
@@ -74,27 +49,12 @@
               "id": "cosmic-tide-stars-2",
               "kind": "stars",
               "count": 38,
-              "colors": [
-                "#A5B4FC",
-                "#F0ABFC"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.5,
-              "size": {
-                "min": 1,
-                "max": 3
-              },
-              "duration": {
-                "min": 37,
-                "max": 65
-              },
-              "travel": {
-                "x": -16,
-                "y": 65
-              },
-              "position": {
-                "x": 4,
-                "y": 0
-              },
+              "size": { "min": 1, "max": 3 },
+              "duration": { "min": 37, "max": 65 },
+              "travel": { "x": -16, "y": 65 },
+              "position": { "x": 4, "y": 0 },
               "blur": 0,
               "glow": 5,
               "rotation": 0,
@@ -105,27 +65,12 @@
               "id": "cosmic-tide-orbs-3",
               "kind": "orbs",
               "count": 4,
-              "colors": [
-                "#A5B4FC",
-                "#F0ABFC"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.15,
-              "size": {
-                "min": 160,
-                "max": 340
-              },
-              "duration": {
-                "min": 42,
-                "max": 72
-              },
-              "travel": {
-                "x": 22,
-                "y": 9
-              },
-              "position": {
-                "x": 4,
-                "y": 3
-              },
+              "size": { "min": 160, "max": 340 },
+              "duration": { "min": 42, "max": 72 },
+              "travel": { "x": 22, "y": 9 },
+              "position": { "x": 4, "y": 3 },
               "blur": 42,
               "glow": 0,
               "rotation": 0,
@@ -156,118 +101,13 @@
         "error": "#B91C1C",
         "success": "#15803D"
       },
+      "extends": "cosmic-tide-dark",
       "overrides": {
         "backgroundEffects": {
-          "enabled": true,
-          "surface": "radial-gradient(ellipse at 50% 10%, #FFFFFF 0%, #F3F6FF 78%)",
-          "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.8500000000000001
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 28,
-            "scroll": 0.075
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
           "layers": [
-            {
-              "id": "cosmic-tide-waves-1",
-              "kind": "waves",
-              "count": 7,
-              "colors": [
-                "#4338CA",
-                "#A21CAF"
-              ],
-              "opacity": 0.158,
-              "size": {
-                "min": 240,
-                "max": 620
-              },
-              "duration": {
-                "min": 32,
-                "max": 58
-              },
-              "travel": {
-                "x": 18,
-                "y": -12
-              },
-              "position": {
-                "x": 4,
-                "y": -3
-              },
-              "blur": 0,
-              "glow": 3,
-              "rotation": 38,
-              "depth": 1.3,
-              "seed": 4819
-            },
-            {
-              "id": "cosmic-tide-stars-2",
-              "kind": "stars",
-              "count": 38,
-              "colors": [
-                "#4338CA",
-                "#A21CAF"
-              ],
-              "opacity": 0.36,
-              "size": {
-                "min": 1,
-                "max": 3
-              },
-              "duration": {
-                "min": 37,
-                "max": 65
-              },
-              "travel": {
-                "x": -16,
-                "y": 65
-              },
-              "position": {
-                "x": 4,
-                "y": 0
-              },
-              "blur": 0,
-              "glow": 5,
-              "rotation": 0,
-              "depth": 0.4,
-              "seed": 4838
-            },
-            {
-              "id": "cosmic-tide-orbs-3",
-              "kind": "orbs",
-              "count": 4,
-              "colors": [
-                "#4338CA",
-                "#A21CAF"
-              ],
-              "opacity": 0.108,
-              "size": {
-                "min": 160,
-                "max": 340
-              },
-              "duration": {
-                "min": 42,
-                "max": 72
-              },
-              "travel": {
-                "x": 22,
-                "y": 9
-              },
-              "position": {
-                "x": 4,
-                "y": 3
-              },
-              "blur": 42,
-              "glow": 0,
-              "rotation": 0,
-              "depth": 1.8,
-              "seed": 4857
-            }
+            { "id": "cosmic-tide-waves-1", "opacity": 0.158 },
+            { "id": "cosmic-tide-stars-2", "opacity": 0.36 },
+            { "id": "cosmic-tide-orbs-3", "opacity": 0.108 }
           ]
         }
       }

@@ -29,7 +29,7 @@ As chaves de título, descrição, estilo do contêiner, autorização, paginaç
 
 ## O arquivo de configuração
 
-O `path` de uma rota aponta para uma configuração: `.json`, `.xml`, `.config.js` ou `.config.ts`. Os quatro dizem as mesmas coisas.
+O `path` de uma rota aponta para uma configuração: `.json`, `.xml`, `.config.js`, `.config.ts`, `.txt` ou `.ini`. Todos dizem as mesmas coisas.
 
 ```json
 {
@@ -116,6 +116,77 @@ const config = {
 
 export default config;
 ```
+
+## Arquivos de texto e vários arquivos
+
+Um arquivo `.txt` tem um `chave = valor` em cada linha. Um ponto no nome coloca uma chave dentro de outra, `#` e `;` começam um comentário, e uma lista ou um objeto é um valor JSON escrito em uma linha:
+
+`downloads.txt`
+
+```txt
+# The columns and the label of every button.
+title = Files
+columns = 2
+button.label = Download
+items = [{"title":"Guide","file":"guide.pdf"},{"title":"Source","url":"https://example.com/project.zip"}]
+```
+
+Um arquivo `.ini` é igual, com seções: as chaves depois de uma linha `[nome]` ficam dentro de `nome`.
+
+`downloads.ini`
+
+```ini
+title = Files
+columns = 2
+items = [{"title":"Guide","file":"guide.pdf"},{"title":"Source","url":"https://example.com/project.zip"}]
+
+[button]
+label = Download
+```
+
+Qualquer um desses arquivos pode indicar outros em `extends`, para manter em um só lugar o que várias configurações repetem. Os arquivos são unidos na ordem em que são indicados, as listas uma depois da outra, e as chaves da própria configuração são aplicadas por último. Um caminho escrito dentro de um arquivo unido começa na pasta da configuração que a rota indica. Os arquivos abaixo dão o mesmo resultado que os de cima:
+
+`downloads.json`
+
+```json
+{
+  "extends": [
+    "shared/button.ini",
+    "shared/guide.json"
+  ],
+  "title": "Files",
+  "items": [
+    {
+      "title": "Source",
+      "url": "https://example.com/project.zip"
+    }
+  ]
+}
+```
+
+`shared/button.ini`
+
+```ini
+columns = 2
+
+[button]
+label = Download
+```
+
+`shared/guide.json`
+
+```json
+{
+  "items": [
+    {
+      "title": "Guide",
+      "file": "guide.pdf"
+    }
+  ]
+}
+```
+
+Os formatos que um arquivo indicado pode ter, os limites e o que acontece quando um arquivo não pode ser usado estão em [Uma configuração em vários arquivos](configuration.md).
 
 ## Como um arquivo é salvo
 

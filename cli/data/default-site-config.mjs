@@ -28,6 +28,14 @@ export function getDefaultSiteConfig(projectLink, languageToggles = buildLanguag
             icons: { first: "FiSkipBack", previous: "FiChevronLeft", next: "FiChevronRight", last: "FiSkipForward" },
             iconSize: "20px",
         },
+        containerBackToTop: {
+            enabled: false,
+            minPageHeightViewports: 3,
+            alignment: "right",
+            display: "icon",
+            icon: "FiArrowUp",
+            iconSize: "20px",
+        },
         markdownMarkers: {
             enabled: true,
             style: {

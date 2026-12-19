@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { HighlightedMarkdown } from "@/features/source-code-highlight";
 import {
   getLangMenuLabelFromMenu,
+  resolveContainerBackToTop,
   resolvePageHierarchy,
   type BrowseItem,
   type ContentType,
@@ -21,7 +22,9 @@ import { SourceBrowserSkeleton } from "@/widgets/repository-source-browser/ui/so
 import { isBrowseAllEnabled, buildBrowseNavConfig } from "./page-content-browse-nav";
 import { HtmlContainer, MdContainer, VideoContainer, AudioContainer, PdfContainer, MmdContainer, CodeContainer, DownloadsContainer, HomeContainer, LinksContainer } from "./content-type-containers";
 import { ContainerPagination } from "./content-type-containers/container-pagination";
-import type { ContainerPaginationSlot } from "./content-type-containers/container-wrapper-props";
+import { ContainerBackToTop } from "./content-type-containers/container-back-to-top";
+import type { ContainerBackToTopSlot, ContainerPaginationSlot } from "./content-type-containers/container-wrapper-props";
+import { backToTopLabel } from "../model/back-to-top-label";
 import { resolveContainerFullscreenRequest } from "../model/use-docs-shell-fullscreen.helpers";
 import { markdownFileName } from "./content-type-containers/md-source-actions";
 import styles from "../docs-shell.module.css";
@@ -93,6 +96,8 @@ interface PageContentAreaProps {
   onFullscreenOpen?: (params: FullscreenParams) => void;
   /** Called when fullscreen closes (for URL sync). */
   onFullscreenClose?: () => void;
+  /** The element at the top of the page. Given where the page itself is what scrolls, so that a container may offer the way back to it. */
+  pageTopId?: string;
 }
 
 type ContentAccess = (config: ContentTypeRouteConfig) => boolean;
@@ -159,6 +164,7 @@ function LegacyPageContentArea({
   isUrlFullscreen = false,
   onFullscreenOpen,
   onFullscreenClose,
+  pageTopId,
 }: Readonly<PageContentAreaProps & { instanceId?: string }>) {
   const types = resolvePageHierarchy(currentPage, data.config, contentTypeFilter);
 
@@ -280,18 +286,33 @@ function LegacyPageContentArea({
     fullscreenCloseLabel: labels.menuCloseLabel,
   };
 
-  // The content-only link is not offered inside a view that already shows the content alone.
-  const frameLabelsFor = (type: ContentType) => ({
-    ...fullscreenLabels,
-    standaloneLink: isUrlFullscreen ? undefined : navigation.standaloneLink?.(type),
-  });
-
-  // One block per content type; the page hierarchy decides which render, in
-  // which order. Types whose content is missing render nothing.
   const containerFor = (type: ContentType) => {
     const key = instanceId ?? `page-${currentPage.id}-${type}`;
     return navigation.pagination?.containers.find((item) => item.key === key && item.type === type);
   };
+  // What each type shows, whose route says whether its container offers the way back to the top of the page.
+  const contentByType: Record<ContentType, { config: ContentTypeRouteConfig } | undefined> = {
+    md: currentMd, "source-viewer": currentSourceViewer, html: currentHtml, video: currentVideo, audio: currentAudio, pdf: currentPdf,
+    mmd: currentMmd, code: currentCode, downloads: currentDownloads, home: currentHome, links: currentLinks,
+  };
+  const backToTopFor = (type: ContentType): ContainerBackToTopSlot | undefined => {
+    if (!pageTopId) return undefined;
+    const settings = resolveContainerBackToTop({ site: data.config.site.containerBackToTop, route: contentByType[type]?.config.backToTop, pagination: containerFor(type)?.options });
+    if (!settings) return undefined;
+    return { alignment: settings.alignment, content: <ContainerBackToTop settings={settings} label={backToTopLabel(langmenu, language)} pageTopId={pageTopId} /> };
+  };
+
+  // The content-only link is not offered inside a view that already shows the content alone.
+  const framePropsFor = (type: ContentType) => ({
+    ...fullscreenLabels,
+    standaloneLink: isUrlFullscreen ? undefined : navigation.standaloneLink?.(type),
+    backToTop: backToTopFor(type),
+  });
+
+  const sourceViewerFrame = framePropsFor("source-viewer");
+
+  // One block per content type; the page hierarchy decides which render, in
+  // which order. Types whose content is missing render nothing.
   const paginationFor = (type: ContentType): ContainerPaginationSlot | undefined => {
     const pagination = navigation.pagination;
     const container = containerFor(type);
@@ -313,7 +334,7 @@ function LegacyPageContentArea({
         activeThemeId={activeThemeId}
         activeThemeMode={activeThemeMode}
         fullscreenEnabled={resolveInlineFullscreen({ isUrlFullscreen, enabled: currentMd.fullscreenEnabled })}
-        {...frameLabelsFor("md")}
+        {...framePropsFor("md")}
         useDefaultScrollBehavior={isUrlFullscreen}
         contentOnly={isUrlFullscreen}
         browseNav={mdBrowseNav}
@@ -324,6 +345,7 @@ function LegacyPageContentArea({
         homeAncestorKeys={navigation.homeAncestorKeys}
         routeGuideIconConfig={navigation.routeGuideIconConfig}
         tocPositionDefault={data.config.site?.routeGuideBrandPositionDefault ?? "center"}
+        tocAlignmentDefault={data.config.site?.routeGuideBrandAlignmentDefault}
         tocContainerTopDefault={data.config.site?.routeGuideBrandContainerTopDefault ?? false}
         onFullscreenOpen={mdFullscreenOpen}
         onFullscreenClose={onFullscreenClose}
@@ -340,7 +362,8 @@ function LegacyPageContentArea({
     "source-viewer": currentSourceViewer ? (
       <SourceViewerContainer
         key="source-viewer"
-        standaloneLink={frameLabelsFor("source-viewer").standaloneLink}
+        standaloneLink={sourceViewerFrame.standaloneLink}
+        backToTop={sourceViewerFrame.backToTop}
         config={currentSourceViewer.config}
         sourceViewerPath={currentSourceViewer.sourceViewerPath}
         site={data.config.site}
@@ -361,7 +384,7 @@ function LegacyPageContentArea({
         language={language}
         isDarkMode={isDarkMode}
         fullscreenEnabled={resolveInlineFullscreen({ isUrlFullscreen, enabled: currentHtml.fullscreenEnabled })}
-        {...frameLabelsFor("html")}
+        {...framePropsFor("html")}
         browseNav={htmlBrowseNav}
         onFullscreenOpen={htmlFullscreenOpen}
         onFullscreenClose={onFullscreenClose}
@@ -379,7 +402,7 @@ function LegacyPageContentArea({
         isDarkMode={isDarkMode}
         mediaExclusivePlayback={data.config.site.mediaExclusivePlayback}
         fullscreenEnabled={resolveInlineFullscreen({ isUrlFullscreen, enabled: currentVideo.fullscreenEnabled })}
-        {...frameLabelsFor("video")}
+        {...framePropsFor("video")}
         browseNav={videoBrowseNav}
         onFullscreenOpen={videoFullscreenOpen}
         onFullscreenClose={onFullscreenClose}
@@ -396,7 +419,7 @@ function LegacyPageContentArea({
         config={currentAudio.config}
         isDarkMode={isDarkMode}
         fullscreenEnabled={resolveInlineFullscreen({ isUrlFullscreen, enabled: currentAudio.fullscreenEnabled })}
-        {...frameLabelsFor("audio")}
+        {...framePropsFor("audio")}
         browseNav={audioBrowseNav}
         controlsConfig={navigation.audioRouteControlsConfig}
         onFullscreenOpen={audioFullscreenOpen}
@@ -415,7 +438,7 @@ function LegacyPageContentArea({
         siteIconSettings={data.config.site}
         langmenu={langmenu}
         fullscreenEnabled={resolveInlineFullscreen({ isUrlFullscreen, enabled: currentPdf.fullscreenEnabled })}
-        {...frameLabelsFor("pdf")}
+        {...framePropsFor("pdf")}
         browseNav={pdfBrowseNav}
       />
     ) : null,
@@ -430,7 +453,7 @@ function LegacyPageContentArea({
         activeThemeId={activeThemeId}
         langmenu={langmenu}
         fullscreenEnabled={resolveInlineFullscreen({ isUrlFullscreen, enabled: currentMmd.fullscreenEnabled })}
-        {...frameLabelsFor("mmd")}
+        {...framePropsFor("mmd")}
       />
     ) : null,
     code: currentCode ? (
@@ -444,7 +467,7 @@ function LegacyPageContentArea({
         activeThemeId={activeThemeId}
         langmenu={langmenu}
         fullscreenEnabled={resolveInlineFullscreen({ isUrlFullscreen, enabled: currentCode.fullscreenEnabled })}
-        {...frameLabelsFor("code")}
+        {...framePropsFor("code")}
       />
     ) : null,
     downloads: currentDownloads ? (
@@ -457,7 +480,7 @@ function LegacyPageContentArea({
         isDarkMode={isDarkMode}
         langmenu={langmenu}
         fullscreenEnabled={resolveInlineFullscreen({ isUrlFullscreen, enabled: currentDownloads.fullscreenEnabled })}
-        {...frameLabelsFor("downloads")}
+        {...framePropsFor("downloads")}
       />
     ) : null,
     home: currentHome ? (
@@ -471,7 +494,7 @@ function LegacyPageContentArea({
         langmenu={langmenu}
         onOpenRoute={navigation.openRoute}
         fullscreenEnabled={resolveInlineFullscreen({ isUrlFullscreen, enabled: currentHome.fullscreenEnabled })}
-        {...frameLabelsFor("home")}
+        {...framePropsFor("home")}
       />
     ) : null,
     links: currentLinks ? (
@@ -484,7 +507,7 @@ function LegacyPageContentArea({
         isDarkMode={isDarkMode}
         langmenu={langmenu}
         fullscreenEnabled={resolveInlineFullscreen({ isUrlFullscreen, enabled: currentLinks.fullscreenEnabled })}
-        {...frameLabelsFor("links")}
+        {...framePropsFor("links")}
       />
     ) : null,
   };

@@ -23,50 +23,23 @@
       "overrides": {
         "backgroundEffects": {
           "enabled": true,
-          "surface": "radial-gradient(ellipse at 22% 14%, #2C1E2F 0%, #1B0F1D 82%)",
+          "surface": "radial-gradient(ellipse at 22% 14%, {cardBackground} 0%, {background} 82%)",
           "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.55
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 15,
-            "scroll": 0.042
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
+          "animation": { "enabled": true, "speed": 0.55 },
+          "parallax": { "enabled": true, "pointer": 15, "scroll": 0.042 },
+          "performance": { "mode": "auto" },
+          "accessibility": { "reducedMotion": "static", "showPauseButton": true },
           "layers": [
             {
               "id": "midnight-orchid-orbs-1",
               "kind": "orbs",
               "count": 4,
-              "colors": [
-                "#F0ABFC",
-                "#A5B4FC"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.14,
-              "size": {
-                "min": 183,
-                "max": 470
-              },
-              "duration": {
-                "min": 49,
-                "max": 70
-              },
-              "travel": {
-                "x": 12,
-                "y": 1
-              },
-              "position": {
-                "x": 9,
-                "y": 4
-              },
+              "size": { "min": 183, "max": 470 },
+              "duration": { "min": 49, "max": 70 },
+              "travel": { "x": 12, "y": 1 },
+              "position": { "x": 9, "y": 4 },
               "blur": 48,
               "glow": 0,
               "rotation": 0,
@@ -77,27 +50,12 @@
               "id": "midnight-orchid-stars-2",
               "kind": "stars",
               "count": 14,
-              "colors": [
-                "#F0ABFC",
-                "#A5B4FC"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.4,
-              "size": {
-                "min": 1,
-                "max": 4
-              },
-              "duration": {
-                "min": 52,
-                "max": 94
-              },
-              "travel": {
-                "x": 20,
-                "y": -12
-              },
-              "position": {
-                "x": -1,
-                "y": 13
-              },
+              "size": { "min": 1, "max": 4 },
+              "duration": { "min": 52, "max": 94 },
+              "travel": { "x": 20, "y": -12 },
+              "position": { "x": -1, "y": 13 },
               "blur": 0,
               "glow": 4,
               "rotation": 0,
@@ -108,27 +66,12 @@
               "id": "midnight-orchid-waves-3",
               "kind": "waves",
               "count": 5,
-              "colors": [
-                "#F0ABFC",
-                "#A5B4FC"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.17,
-              "size": {
-                "min": 373,
-                "max": 610
-              },
-              "duration": {
-                "min": 49,
-                "max": 79
-              },
-              "travel": {
-                "x": 13,
-                "y": 12
-              },
-              "position": {
-                "x": -8,
-                "y": 13
-              },
+              "size": { "min": 373, "max": 610 },
+              "duration": { "min": 49, "max": 79 },
+              "travel": { "x": 13, "y": 12 },
+              "position": { "x": -8, "y": 13 },
               "blur": 0,
               "glow": 2,
               "rotation": 16,
@@ -159,121 +102,13 @@
         "error": "#B91C1C",
         "success": "#147C3B"
       },
+      "extends": "midnight-orchid-dark",
       "overrides": {
         "backgroundEffects": {
-          "enabled": true,
-          "surface": "radial-gradient(ellipse at 22% 14%, #FFFFFF 0%, #FAF5FB 82%)",
-          "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.55
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 15,
-            "scroll": 0.042
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
           "layers": [
-            {
-              "id": "midnight-orchid-orbs-1",
-              "kind": "orbs",
-              "count": 4,
-              "colors": [
-                "#9A29AE",
-                "#2940AE"
-              ],
-              "opacity": 0.09,
-              "size": {
-                "min": 183,
-                "max": 470
-              },
-              "duration": {
-                "min": 49,
-                "max": 70
-              },
-              "travel": {
-                "x": 12,
-                "y": 1
-              },
-              "position": {
-                "x": 9,
-                "y": 4
-              },
-              "blur": 48,
-              "glow": 0,
-              "rotation": 0,
-              "depth": 1.25,
-              "seed": 204400
-            },
-            {
-              "id": "midnight-orchid-stars-2",
-              "kind": "stars",
-              "count": 14,
-              "colors": [
-                "#9A29AE",
-                "#2940AE"
-              ],
-              "opacity": 0.256,
-              "size": {
-                "min": 1,
-                "max": 4
-              },
-              "duration": {
-                "min": 52,
-                "max": 94
-              },
-              "travel": {
-                "x": 20,
-                "y": -12
-              },
-              "position": {
-                "x": -1,
-                "y": 13
-              },
-              "blur": 0,
-              "glow": 4,
-              "rotation": 0,
-              "depth": 0.94,
-              "seed": 204419
-            },
-            {
-              "id": "midnight-orchid-waves-3",
-              "kind": "waves",
-              "count": 5,
-              "colors": [
-                "#9A29AE",
-                "#2940AE"
-              ],
-              "opacity": 0.109,
-              "size": {
-                "min": 373,
-                "max": 610
-              },
-              "duration": {
-                "min": 49,
-                "max": 79
-              },
-              "travel": {
-                "x": 13,
-                "y": 12
-              },
-              "position": {
-                "x": -8,
-                "y": 13
-              },
-              "blur": 0,
-              "glow": 2,
-              "rotation": 16,
-              "depth": 0.9,
-              "seed": 204438
-            }
+            { "id": "midnight-orchid-orbs-1", "opacity": 0.09 },
+            { "id": "midnight-orchid-stars-2", "opacity": 0.256 },
+            { "id": "midnight-orchid-waves-3", "opacity": 0.109 }
           ]
         }
       }

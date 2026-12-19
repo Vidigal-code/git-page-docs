@@ -31,6 +31,14 @@
     },
     "iconSize": "20px"
   },
+  "containerBackToTop": {
+    "enabled": false,
+    "minPageHeightViewports": 3,
+    "alignment": "right",
+    "display": "icon",
+    "icon": "FiArrowUp",
+    "iconSize": "20px"
+  },
   "markdownMarkers": {
     "enabled": true,
     "style": {
@@ -739,7 +747,7 @@
       "configErrorPartSummary": "An error occurred while reading the configuration: one of the files it names in \"extends\" could not be used.",
       "configErrorPartReason": "Unusable configuration file",
       "configErrorPartProblemLabel": "Problem",
-      "configErrorPartSuggestion": "Please fix the file named above, or remove it from \"extends\", and then publish the documentation. Each file must be inside the folder of the configuration and be .json, .xml, .js, .mjs, .ts or .txt.",
+      "configErrorPartSuggestion": "Please fix the file named above, or remove it from \"extends\", and then publish the documentation. Each file must be inside the folder of the configuration and be .json, .xml, .js, .mjs, .ts, .txt or .ini.",
       "sourceViewerBackLabel": "Back",
       "lastUpdateVersionLabel": "Last update version",
       "darkMode": "Dark mode",
@@ -1167,7 +1175,7 @@
       "configErrorPartSummary": "Ocorreu um erro ao ler a configuração: um dos arquivos que ela indica em \"extends\" não pôde ser usado.",
       "configErrorPartReason": "Arquivo de configuração inutilizável",
       "configErrorPartProblemLabel": "Problema",
-      "configErrorPartSuggestion": "Corrija o arquivo indicado acima, ou retire-o de \"extends\", e publique a documentação em seguida. Cada arquivo deve estar na pasta da configuração e ser .json, .xml, .js, .mjs, .ts ou .txt.",
+      "configErrorPartSuggestion": "Corrija o arquivo indicado acima, ou retire-o de \"extends\", e publique a documentação em seguida. Cada arquivo deve estar na pasta da configuração e ser .json, .xml, .js, .mjs, .ts, .txt ou .ini.",
       "sourceViewerBackLabel": "Voltar",
       "lastUpdateVersionLabel": "Ultima versão de atualização",
       "darkMode": "Modo escuro",
@@ -1595,7 +1603,7 @@
       "configErrorPartSummary": "Se produjo un error al leer la configuración: uno de los archivos que indica en \"extends\" no pudo usarse.",
       "configErrorPartReason": "Archivo de configuración inutilizable",
       "configErrorPartProblemLabel": "Problema",
-      "configErrorPartSuggestion": "Corrija el archivo indicado arriba, o retírelo de \"extends\", y publique la documentación a continuación. Cada archivo debe estar en la carpeta de la configuración y ser .json, .xml, .js, .mjs, .ts o .txt.",
+      "configErrorPartSuggestion": "Corrija el archivo indicado arriba, o retírelo de \"extends\", y publique la documentación a continuación. Cada archivo debe estar en la carpeta de la configuración y ser .json, .xml, .js, .mjs, .ts, .txt o .ini.",
       "sourceViewerBackLabel": "Volver",
       "lastUpdateVersionLabel": "Ultima versión de actualización",
       "darkMode": "Modo oscuro",

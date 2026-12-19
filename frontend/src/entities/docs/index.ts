@@ -9,6 +9,7 @@ export {
 } from "./api/load-remote-docs-data-client";
 
 export { buildFooterConfigFromData } from "./lib/footer/build-footer-config";
+export { toShellDocsData } from "./lib/shell/to-shell-docs-data";
 export { markdownToHtml } from "./api/utils/markdown";
 export { SITE_CONFIG_DEFAULTS } from "./lib/with-config-defaults";
 export { getLanguageLabelFromMenu, getLangMenuLabelFromMenu } from "./lib/i18n/lang-menu";
@@ -22,6 +23,8 @@ export { useMarkdownContent } from "./lib/markdown/use-markdown-content";
 export { usePageMarkdownHtml } from "./lib/markdown/use-page-markdown-html";
 export { buildContainerSearchEntries } from "./lib/pagination/container-search-entries";
 export { resolveContainerPages, type PaginatedContainer, type ResolvedContainerPages } from "./lib/pagination/resolve-container-pages";
+export { resolveContainerBackToTop } from "./lib/back-to-top/resolve-container-back-to-top";
+export { resolveRouteGuideAlignment } from "./lib/route-guide/resolve-route-guide-alignment";
 export { buildVersionPath } from "./lib/routing/version-path";
 export { resolveThemeByMode } from "./lib/theme/resolve-theme-by-mode";
 export { resolveThemeBackground } from "./lib/theme/resolve-theme-background";

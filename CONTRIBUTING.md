@@ -82,7 +82,7 @@ Customize `site.backgroundEffects` in `gitpagedocs/config.json`: `enabled: false
 `backgroundEffects.performance.mode` accepts `auto` or `full` through the same override hierarchy. Presets use `auto`: the whole background shares a budget of 8 visible particles at widths of at least 768 CSS pixels, or 4 below 768. Each nonempty layer retains at least one particle, so that minimum takes precedence when there are more layers than the budget. The remaining budget is allocated deterministically by layer count. `full` displays every configured particle. Explicit custom `layers` without a performance mode retain their counts with `full`; opt into `auto` to adapt them. Omitted particles stay mounted, hidden and paused for phase-preserving resizing. Colors, geometry, trajectories, blur/glow, speed and seed stay unchanged. Pointer, scroll and resize events share at most one pending animation-frame update for parallax; idle input does not start a polling loop.
 Pause/resume sits beside the navigation lock in the documentation menu (expanded, collapsed and mobile), or in the search-page header. A manual pause survives menu and theme changes until Resume is selected. `site.backgroundEffects.overrides.accessibility.showPauseButton` defaults to `true`; `false` hides only the control. Configure `site.icons.backgroundAnimationPause` (`FiPause`) and `BackgroundAnimationResume` (`FiPlay`) with `reactIcon`, `tag`, `size`, `colorDark` and `colorLight`. Defaults are icons, 22px and `currentColor`; `reactIcon: false` shows localized text. Use the background master switch to disable the effect itself.
 
-Preset sources live in `gitpagelayouts/source/layouts/`, one file per theme family, with metadata, colors and `overrides.backgroundEffects` in each entry. `pnpm run layouts:sync` joins them into `gitpagelayouts/config.json`, expands templates and compiles the same presets into the CLI package; existing themes do not acquire an animation implicitly.
+Preset sources live in `gitpagelayouts/source/layouts/`, one file per theme family, with metadata, colors and `overrides.backgroundEffects`. A background is described once for a family: its texts name the colors of the palette (`{primary}`), and the light layout names the dark one in `extends`, writing only what differs. `pnpm run layouts:sync` joins them into `gitpagelayouts/config.json`, expands templates and compiles the same presets into the CLI package; existing themes do not acquire an animation implicitly.
 
 ### PDF documents
 
@@ -113,6 +113,8 @@ Routes independently position their configured title and description through `la
 A Markdown, HTML, video, audio or PDF route can define `pagination.items: [{ routeId: 51 }, { routeId: 1 }]`, referencing routes of the same type in display order. Each container keeps an independent selection; item title/description language maps override the referenced route's metadata. Existing routes and ordered content blocks remain compatible. The bundled `page:50` demonstrates three Markdown files, two HTML pages, MP4/WebM video, two local WAV files and two PDFs.
 
 `site.containerPagination` supplies shared defaults; route `pagination` overrides them. Defaults are enabled, bottom/right aligned, icon controls for first/previous/next/last, plus current/total count. Configure `alignment`, `placement`, `display`, `showCount`, individual `controls`, React Icons `icons`/`iconSize` and localized `labels`. Pagination also works in Markdown focus mode without closing it; Ctrl+K can open a container's available files. See `container-pagination.md` for complete options, access rules and examples.
+
+`site.containerBackToTop` adds a button at the end of a container that returns to the top of a long page, beside the pagination of that container when it has one. It is off by default: turn it on for every container there, for one container with `backToTop` on its route in any route collection, or for a whole version through `routeDefaults`. Its options are `enabled`, `minPageHeightViewports` (a finite number greater than 1, 3 by default), `alignment`, `display` (`icon` or `text`), `icon` and `iconSize`; an option of the route wins over the same option of the site. A container in fullscreen does not show it. The same camelCase keys are read from `.json`, `.js`, `.ts`, `.xml`, `.txt` and `.ini` files, and the bundled `page:50` turns it on in its PDF container. See the Configuration guide for the options table.
 
 `routesMd[].routeGuideTags` selects safe HTML element types for the automatic Markdown guide. Official routes explicitly select h1, h2 and h3; omitted lists preserve h1–h6 compatibility, and an empty list disables automatic entries. `routeGuideBrand` enables automatic indexing; `routeGuideSpecificBrand` filters eligible element IDs. Labels use title, alt or visible text, limited to 96 characters plus an ellipsis. Unsupported tags are reported and skipped; selecting a tag never bypasses sanitization. See `route-guide.md` for configuration, examples, stable IDs and collapsed details.
 `routesMd[].markdownMarkers.items` marks arbitrary visible Markdown text or elements using exactly one of `text` or `selector`, with a unique `id`, optional one-based `occurrence`, localized `label` and theme colors. Every valid marker highlights its target and adds an index link. `site.markdownMarkers` supplies shared enablement/styles; route and item options refine them. Explicit markers remain available with `routeGuideTags: []` or `routeGuideBrand: false` and keep their configured label when an automatic entry shares the target. Targets remain unique across repeated Markdown blocks, and source copy/download stays unchanged. See `markdown-markers.md` for translated examples and validation behavior.
@@ -145,7 +147,7 @@ Select the HTML menu entry: the SDK loads when the page opens, and the native Pl
 
 ### Mermaid diagrams and scenarios
 
-A `routesMmd` route shows a Mermaid diagram in its own container, opened whole and centered with a margin around it, with zoom from 25% to 800% (buttons, a typed percentage, Ctrl/⌘ + wheel), pan (drag, arrow keys), source view, copy, and `.mmd` / SVG download. Its colors follow the active theme. Point `path` to a `.mmd` file for a plain diagram, or to a scenario file (`.json`, `.js`, `.mjs` or `.ts`) to add a player with play, pause, step, restart and speed, plus success and failure paths. Script files are read as data and never executed.
+A `routesMmd` route shows a Mermaid diagram in its own container, opened whole and centered with a margin around it, with zoom from 25% to 800% (buttons, a typed percentage, Ctrl/⌘ + wheel), pan (drag, arrow keys), source view, copy, and `.mmd` / SVG download. Its colors follow the active theme. Point `path` to a `.mmd` file for a plain diagram, or to a scenario file (`.json`, `.js`, `.mjs`, `.ts`, `.txt` or `.ini`) to add a player with play, pause, step, restart and speed, plus success and failure paths. Script files are read as data and never executed.
 
 ```json
 {
@@ -224,7 +226,7 @@ A `routesCode` route opens a program in a small development environment: the cod
 }
 ```
 
-`path` names a source file or a configuration written in `.json`, `.xml`, `.config.js` or `.config.ts`, with the same camelCase keys:
+`path` names a source file or a configuration written in `.json`, `.xml`, `.config.js`, `.config.ts`, `.txt` or `.ini`, with the same camelCase keys:
 
 ```json
 {
@@ -255,7 +257,7 @@ A `routesDownloads` route shows a title, a description and one card for each fil
 }
 ```
 
-The `path` names a configuration (`.json`, `.xml`, `.config.js` or `.config.ts`) kept in the `downloads` folder of each language, beside the files it lists:
+The `path` names a configuration (`.json`, `.xml`, `.config.js`, `.config.ts`, `.txt` or `.ini`) kept in the `downloads` folder of each language, beside the files it lists:
 
 ```json
 {
@@ -293,7 +295,7 @@ A `routesLinks` route shows a title, a description and one card for each link: w
 }
 ```
 
-The `path` names a configuration (`.json`, `.xml`, `.config.js` or `.config.ts`) kept in the `links` folder of each language:
+The `path` names a configuration (`.json`, `.xml`, `.config.js`, `.config.ts`, `.txt` or `.ini`) kept in the `links` folder of each language:
 
 ```json
 {
@@ -326,7 +328,7 @@ A `routesHome` route is the cover of a documentation: a short line, a title, a s
 }
 ```
 
-The `path` names a configuration kept in the `home` folder of each language. It can be written in `.json`, `.xml`, `.config.js` or `.config.ts`; the cover of this documentation is a `home.json`:
+The `path` names a configuration kept in the `home` folder of each language. It can be written in `.json`, `.xml`, `.config.js`, `.config.ts`, `.txt` or `.ini`; the cover of this documentation is a `home.json`:
 
 ```json
 {
@@ -353,7 +355,7 @@ Every key is optional. An action has `route` (the id of a page, opened in the la
 
 ### Content-only links
 
-Every container (Markdown, source viewer, HTML, video, audio, PDF, Mermaid, code, downloads, cover and links) has a link beside its fullscreen button that opens that content on its own in a new tab: no header, menu or footer around it, in the middle of the screen when it is shorter than the screen. The address can be shared; it is the page address plus `only=<type>`, where the type is `md`, `source-viewer`, `html`, `video`, `audio`, `pdf`, `mmd`, `code` or `downloads`. Access rules still apply, and fullscreen keeps working as before.
+Every container (Markdown, source viewer, HTML, video, audio, PDF, Mermaid, code, downloads, cover and links) has a link beside its fullscreen button that opens that content on its own in a new tab: no header, menu or footer around it, in the middle of the screen when it is shorter than the screen. An HTML page takes the whole screen instead, with nothing around it. The address can be shared; it is the page address plus `only=<type>`, where the type is `md`, `source-viewer`, `html`, `video`, `audio`, `pdf`, `mmd`, `code`, `downloads`, `home` or `links`. Access rules still apply, and fullscreen keeps working as before.
 
 | Content | Page | Content only |
 | --- | --- | --- |
@@ -367,7 +369,7 @@ Every container (Markdown, source viewer, HTML, video, audio, PDF, Mermaid, code
 
 ### Languages and translation files
 
-`gitpagedocs/config.json` holds global settings only; every translated text lives in one file per language. `site.languages` registers each language under any name (`en`, `pt-BR`, `Portuguese`), turns it on or off and says where its file is: any folder, as `.json`, `.js`, `.mjs` or `.ts` (script files are read as data).
+`gitpagedocs/config.json` holds global settings only; every translated text lives in one file per language. `site.languages` registers each language under any name (`en`, `pt-BR`, `Portuguese`), turns it on or off and says where its file is: any folder, as `.json`, `.js`, `.mjs`, `.ts`, `.xml`, `.txt` or `.ini` (script files are read as data).
 
 ```json
 {
@@ -386,6 +388,12 @@ A plain flag (`"en": true`) keeps working and reads `gitpagedocs/langs/<language
 
 ```json
 { "langmenu": { "en": "English", "pt": "Portuguese", "es": "Spanish", "backToTop": "Back to top" }, "translations": { "navigation": { "next": "Next" } } }
+```
+
+A language file can start from another language instead of repeating every text: `extends` names that language by its code, or a file by its path, and the file writes only the texts that change. `gitpagedocs/langs/pt-BR.json` below has every text of `pt` with one of them replaced:
+
+```json
+{ "extends": "pt", "langmenu": { "backToTop": "Topo" } }
 ```
 
 Examples: [config.json](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/config.json) · [en.json](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/langs/en.json) · [pt.json](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/langs/pt.json) · [es.json](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/langs/es.json).

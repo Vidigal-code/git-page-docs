@@ -23,50 +23,23 @@
       "overrides": {
         "backgroundEffects": {
           "enabled": true,
-          "surface": "radial-gradient(ellipse at 74% 22%, #1E252F 0%, #0F151D 82%)",
+          "surface": "radial-gradient(ellipse at 74% 22%, {cardBackground} 0%, {background} 82%)",
           "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.65
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 15,
-            "scroll": 0.04
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
+          "animation": { "enabled": true, "speed": 0.65 },
+          "parallax": { "enabled": true, "pointer": 15, "scroll": 0.04 },
+          "performance": { "mode": "auto" },
+          "accessibility": { "reducedMotion": "static", "showPauseButton": true },
           "layers": [
             {
               "id": "dune-sapphire-waves-1",
               "kind": "waves",
               "count": 5,
-              "colors": [
-                "#93C5FD",
-                "#FCD34D"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.18,
-              "size": {
-                "min": 338,
-                "max": 606
-              },
-              "duration": {
-                "min": 47,
-                "max": 80
-              },
-              "travel": {
-                "x": 21,
-                "y": 6
-              },
-              "position": {
-                "x": 35,
-                "y": -1
-              },
+              "size": { "min": 338, "max": 606 },
+              "duration": { "min": 47, "max": 80 },
+              "travel": { "x": 21, "y": 6 },
+              "position": { "x": 35, "y": -1 },
               "blur": 0,
               "glow": 1,
               "rotation": 3,
@@ -77,27 +50,12 @@
               "id": "dune-sapphire-orbs-2",
               "kind": "orbs",
               "count": 2,
-              "colors": [
-                "#93C5FD",
-                "#FCD34D"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.11,
-              "size": {
-                "min": 194,
-                "max": 454
-              },
-              "duration": {
-                "min": 46,
-                "max": 70
-              },
-              "travel": {
-                "x": 15,
-                "y": -2
-              },
-              "position": {
-                "x": -8,
-                "y": -5
-              },
+              "size": { "min": 194, "max": 454 },
+              "duration": { "min": 46, "max": 70 },
+              "travel": { "x": 15, "y": -2 },
+              "position": { "x": -8, "y": -5 },
               "blur": 42,
               "glow": 0,
               "rotation": 0,
@@ -108,27 +66,12 @@
               "id": "dune-sapphire-stars-3",
               "kind": "stars",
               "count": 22,
-              "colors": [
-                "#93C5FD",
-                "#FCD34D"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.46,
-              "size": {
-                "min": 1,
-                "max": 3
-              },
-              "duration": {
-                "min": 49,
-                "max": 86
-              },
-              "travel": {
-                "x": 10,
-                "y": -14
-              },
-              "position": {
-                "x": 1,
-                "y": 13
-              },
+              "size": { "min": 1, "max": 3 },
+              "duration": { "min": 49, "max": 86 },
+              "travel": { "x": 10, "y": -14 },
+              "position": { "x": 1, "y": 13 },
               "blur": 0,
               "glow": 4,
               "rotation": 0,
@@ -159,121 +102,13 @@
         "error": "#B91C1C",
         "success": "#147C3B"
       },
+      "extends": "dune-sapphire-dark",
       "overrides": {
         "backgroundEffects": {
-          "enabled": true,
-          "surface": "radial-gradient(ellipse at 74% 22%, #FFFFFF 0%, #F5F7FB 82%)",
-          "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.65
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 15,
-            "scroll": 0.04
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
           "layers": [
-            {
-              "id": "dune-sapphire-waves-1",
-              "kind": "waves",
-              "count": 5,
-              "colors": [
-                "#2967AE",
-                "#81691E"
-              ],
-              "opacity": 0.115,
-              "size": {
-                "min": 338,
-                "max": 606
-              },
-              "duration": {
-                "min": 47,
-                "max": 80
-              },
-              "travel": {
-                "x": 21,
-                "y": 6
-              },
-              "position": {
-                "x": 35,
-                "y": -1
-              },
-              "blur": 0,
-              "glow": 1,
-              "rotation": 3,
-              "depth": 0.95,
-              "seed": 205700
-            },
-            {
-              "id": "dune-sapphire-orbs-2",
-              "kind": "orbs",
-              "count": 2,
-              "colors": [
-                "#2967AE",
-                "#81691E"
-              ],
-              "opacity": 0.07,
-              "size": {
-                "min": 194,
-                "max": 454
-              },
-              "duration": {
-                "min": 46,
-                "max": 70
-              },
-              "travel": {
-                "x": 15,
-                "y": -2
-              },
-              "position": {
-                "x": -8,
-                "y": -5
-              },
-              "blur": 42,
-              "glow": 0,
-              "rotation": 0,
-              "depth": 0.79,
-              "seed": 205719
-            },
-            {
-              "id": "dune-sapphire-stars-3",
-              "kind": "stars",
-              "count": 22,
-              "colors": [
-                "#2967AE",
-                "#81691E"
-              ],
-              "opacity": 0.294,
-              "size": {
-                "min": 1,
-                "max": 3
-              },
-              "duration": {
-                "min": 49,
-                "max": 86
-              },
-              "travel": {
-                "x": 10,
-                "y": -14
-              },
-              "position": {
-                "x": 1,
-                "y": 13
-              },
-              "blur": 0,
-              "glow": 4,
-              "rotation": 0,
-              "depth": 0.46,
-              "seed": 205738
-            }
+            { "id": "dune-sapphire-waves-1", "opacity": 0.115 },
+            { "id": "dune-sapphire-orbs-2", "opacity": 0.07 },
+            { "id": "dune-sapphire-stars-3", "opacity": 0.294 }
           ]
         }
       }

@@ -29,7 +29,7 @@ Las claves de título, descripción, estilo del contenedor, autorización, pagin
 
 ## El archivo de configuración
 
-El `path` de una ruta apunta a una configuración: `.json`, `.xml`, `.config.js` o `.config.ts`. Los cuatro dicen lo mismo.
+El `path` de una ruta apunta a una configuración: `.json`, `.xml`, `.config.js`, `.config.ts`, `.txt` o `.ini`. Todos dicen lo mismo.
 
 ```json
 {
@@ -116,6 +116,77 @@ const config = {
 
 export default config;
 ```
+
+## Archivos de texto y varios archivos
+
+Un archivo `.txt` tiene un `clave = valor` en cada línea. Un punto en el nombre pone una clave dentro de otra, `#` y `;` empiezan un comentario, y una lista o un objeto es un valor JSON escrito en una línea:
+
+`downloads.txt`
+
+```txt
+# The columns and the label of every button.
+title = Files
+columns = 2
+button.label = Download
+items = [{"title":"Guide","file":"guide.pdf"},{"title":"Source","url":"https://example.com/project.zip"}]
+```
+
+Un archivo `.ini` es igual, con secciones: las claves después de una línea `[nombre]` quedan dentro de `nombre`.
+
+`downloads.ini`
+
+```ini
+title = Files
+columns = 2
+items = [{"title":"Guide","file":"guide.pdf"},{"title":"Source","url":"https://example.com/project.zip"}]
+
+[button]
+label = Download
+```
+
+Cualquiera de estos archivos puede indicar otros en `extends`, para mantener en un solo lugar lo que varias configuraciones repiten. Los archivos se unen en el orden en que se indican, las listas una después de la otra, y las claves de la propia configuración se aplican al final. Una ruta escrita dentro de un archivo unido empieza en la carpeta de la configuración que la ruta indica. Los archivos de abajo dan el mismo resultado que los de arriba:
+
+`downloads.json`
+
+```json
+{
+  "extends": [
+    "shared/button.ini",
+    "shared/guide.json"
+  ],
+  "title": "Files",
+  "items": [
+    {
+      "title": "Source",
+      "url": "https://example.com/project.zip"
+    }
+  ]
+}
+```
+
+`shared/button.ini`
+
+```ini
+columns = 2
+
+[button]
+label = Download
+```
+
+`shared/guide.json`
+
+```json
+{
+  "items": [
+    {
+      "title": "Guide",
+      "file": "guide.pdf"
+    }
+  ]
+}
+```
+
+Los formatos que puede tener un archivo indicado, los límites y lo que ocurre cuando un archivo no se puede usar están en [Una configuración en varios archivos](configuration.md).
 
 ## Cómo se guarda un archivo
 

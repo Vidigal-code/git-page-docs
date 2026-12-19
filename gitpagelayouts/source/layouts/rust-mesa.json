@@ -23,50 +23,23 @@
       "overrides": {
         "backgroundEffects": {
           "enabled": true,
-          "surface": "radial-gradient(ellipse at 40% 22%, #2F241E 0%, #1D140F 82%)",
+          "surface": "radial-gradient(ellipse at 40% 22%, {cardBackground} 0%, {background} 82%)",
           "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.6
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 17,
-            "scroll": 0.041
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
+          "animation": { "enabled": true, "speed": 0.6 },
+          "parallax": { "enabled": true, "pointer": 17, "scroll": 0.041 },
+          "performance": { "mode": "auto" },
+          "accessibility": { "reducedMotion": "static", "showPauseButton": true },
           "layers": [
             {
               "id": "rust-mesa-waves-1",
               "kind": "waves",
               "count": 5,
-              "colors": [
-                "#FDBA74",
-                "#5EEAD4"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.18,
-              "size": {
-                "min": 323,
-                "max": 628
-              },
-              "duration": {
-                "min": 48,
-                "max": 77
-              },
-              "travel": {
-                "x": 11,
-                "y": 11
-              },
-              "position": {
-                "x": 28,
-                "y": 3
-              },
+              "size": { "min": 323, "max": 628 },
+              "duration": { "min": 48, "max": 77 },
+              "travel": { "x": 11, "y": 11 },
+              "position": { "x": 28, "y": 3 },
               "blur": 0,
               "glow": 2,
               "rotation": 11,
@@ -77,27 +50,12 @@
               "id": "rust-mesa-streaks-2",
               "kind": "streaks",
               "count": 7,
-              "colors": [
-                "#FDBA74",
-                "#5EEAD4"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.3,
-              "size": {
-                "min": 2,
-                "max": 4
-              },
-              "duration": {
-                "min": 53,
-                "max": 88
-              },
-              "travel": {
-                "x": -7,
-                "y": 16
-              },
-              "position": {
-                "x": 2,
-                "y": -3
-              },
+              "size": { "min": 2, "max": 4 },
+              "duration": { "min": 53, "max": 88 },
+              "travel": { "x": -7, "y": 16 },
+              "position": { "x": 2, "y": -3 },
               "blur": 0,
               "glow": 0,
               "rotation": -19,
@@ -109,27 +67,12 @@
               "id": "rust-mesa-orbs-3",
               "kind": "orbs",
               "count": 4,
-              "colors": [
-                "#FDBA74",
-                "#5EEAD4"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.15,
-              "size": {
-                "min": 188,
-                "max": 462
-              },
-              "duration": {
-                "min": 47,
-                "max": 74
-              },
-              "travel": {
-                "x": 16,
-                "y": -3
-              },
-              "position": {
-                "x": -1,
-                "y": -2
-              },
+              "size": { "min": 188, "max": 462 },
+              "duration": { "min": 47, "max": 74 },
+              "travel": { "x": 16, "y": -3 },
+              "position": { "x": -1, "y": -2 },
               "blur": 56,
               "glow": 0,
               "rotation": 0,
@@ -160,122 +103,13 @@
         "error": "#B91C1C",
         "success": "#157E3C"
       },
+      "extends": "rust-mesa-dark",
       "overrides": {
         "backgroundEffects": {
-          "enabled": true,
-          "surface": "radial-gradient(ellipse at 40% 22%, #FFFFFF 0%, #FBF7F5 82%)",
-          "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.6
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 17,
-            "scroll": 0.041
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
           "layers": [
-            {
-              "id": "rust-mesa-waves-1",
-              "kind": "waves",
-              "count": 5,
-              "colors": [
-                "#996024",
-                "#1D7A6C"
-              ],
-              "opacity": 0.115,
-              "size": {
-                "min": 323,
-                "max": 628
-              },
-              "duration": {
-                "min": 48,
-                "max": 77
-              },
-              "travel": {
-                "x": 11,
-                "y": 11
-              },
-              "position": {
-                "x": 28,
-                "y": 3
-              },
-              "blur": 0,
-              "glow": 2,
-              "rotation": 11,
-              "depth": 0.92,
-              "seed": 204600
-            },
-            {
-              "id": "rust-mesa-streaks-2",
-              "kind": "streaks",
-              "count": 7,
-              "colors": [
-                "#996024",
-                "#1D7A6C"
-              ],
-              "opacity": 0.192,
-              "size": {
-                "min": 2,
-                "max": 4
-              },
-              "duration": {
-                "min": 53,
-                "max": 88
-              },
-              "travel": {
-                "x": -7,
-                "y": 16
-              },
-              "position": {
-                "x": 2,
-                "y": -3
-              },
-              "blur": 0,
-              "glow": 0,
-              "rotation": -19,
-              "depth": 0.75,
-              "seed": 204619,
-              "length": 103
-            },
-            {
-              "id": "rust-mesa-orbs-3",
-              "kind": "orbs",
-              "count": 4,
-              "colors": [
-                "#996024",
-                "#1D7A6C"
-              ],
-              "opacity": 0.096,
-              "size": {
-                "min": 188,
-                "max": 462
-              },
-              "duration": {
-                "min": 47,
-                "max": 74
-              },
-              "travel": {
-                "x": 16,
-                "y": -3
-              },
-              "position": {
-                "x": -1,
-                "y": -2
-              },
-              "blur": 56,
-              "glow": 0,
-              "rotation": 0,
-              "depth": 0.95,
-              "seed": 204638
-            }
+            { "id": "rust-mesa-waves-1", "opacity": 0.115 },
+            { "id": "rust-mesa-streaks-2", "opacity": 0.192 },
+            { "id": "rust-mesa-orbs-3", "opacity": 0.096 }
           ]
         }
       }

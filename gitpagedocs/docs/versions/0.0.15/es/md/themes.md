@@ -42,7 +42,7 @@ Usa un ID de tema instalado y un par claro/oscuro compatible. Un valor predeterm
 
 En tu repositorio, ejecuta la CLI con `--layoutconfig`, edita la plantilla generada y conserva el ID coherente con `gitpagelayouts/config.json`. El contenido de ruta y `site.icons` son independientes del catálogo de temas. Usa `currentColor` para iconos que heredan el color de texto o configura colores claros/oscuros con contraste suficiente.
 
-Al contribuir en Git Page Docs, la fuente es la carpeta `gitpagelayouts/source/`, una configuración en varios archivos unidos por `extends`: `base.json` define valores compartidos, cada `layouts/<familia>.json` guarda los layouts de una familia de temas, y `config.json` indica esos archivos y guarda `fallbackLayoutIds`. Ejecuta `pnpm layouts:sync` para generar `gitpagelayouts/config.json`, las plantillas y la documentación. La sincronización puede sobrescribir las ediciones directas de plantillas generadas.
+Al contribuir en Git Page Docs, la fuente es la carpeta `gitpagelayouts/source/`, una configuración en varios archivos unidos por `extends`: `base.json` define valores compartidos, cada `layouts/<familia>.json` guarda los layouts de una familia de temas, y `config.json` indica esos archivos y guarda `fallbackLayoutIds`. Un layout no repite otro: lo indica por su id en `extends` y escribe solo lo que cambia, y los textos de `overrides` indican los colores de la paleta (`{primary}`), de modo que el layout oscuro y el claro de una familia comparten una sola descripción del fondo. Ejecuta `pnpm layouts:sync` para generar `gitpagelayouts/config.json`, las plantillas y la documentación. La sincronización puede sobrescribir las ediciones directas de plantillas generadas.
 
 ## Fondos animados y 85 familias con paralaje en dos modos
 
@@ -370,7 +370,7 @@ Los colores aceptan valores CSS como hexadecimal, `rgb(...)` o `var(--primary)`.
 
 ### Creación de temas y compatibilidad
 
-En este repositorio, añade el preset al array `layouts` de `gitpagelayouts/config.json`, incluyendo sus metadatos, colores y `overrides.backgroundEffects`. `pnpm run layouts:sync` expande la plantilla, documenta el tema y compila el mismo fondo/paleta en los datos incluidos en la CLI. No edites `cli/data/animated-layouts.mjs` directamente. La plantilla generada usa `backgroundEffects` en su raíz, separado de `animations`.
+En este repositorio, añade el preset al archivo de su familia en `gitpagelayouts/source/layouts/`, con sus metadatos, colores y `overrides.backgroundEffects`. Un fondo se describe una vez para la familia: un texto de `overrides` indica un color de la paleta como `{primary}`, o como `{primary|0.5}` para una transparencia, y el segundo layout de la familia indica el primero por su id en `extends` y escribe solo lo que cambia, como la opacidad de una capa. `pnpm run layouts:sync` une los archivos en `gitpagelayouts/config.json`, expande la plantilla, documenta el tema y compila el mismo fondo/paleta en los datos incluidos en la CLI. No edites `cli/data/animated-layouts.mjs` directamente. La plantilla generada usa `backgroundEffects` en su raíz, separado de `animations`.
 
 El catálogo oficial y `npx @gitpagedocs/cli --layoutconfig` ofrecen los mismos 254 temas, incluidos los 190 presets animados. Las configuraciones antiguas y los 174 temas ya publicados siguen funcionando. Los visores antiguos sin soporte para fondos siguen utilizando los colores y componentes normales de la plantilla.
 

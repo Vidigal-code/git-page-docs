@@ -1,4 +1,4 @@
-import type { ContentTypeRouteConfig } from "@/entities/docs";
+import type { ContainerAlignment, ContentTypeRouteConfig } from "@/entities/docs";
 import type { BrowseNavConfig } from "../page-content-browse-nav";
 import type { ReactNode } from "react";
 import type { StandaloneLink } from "../../model/standalone-view";
@@ -10,9 +10,17 @@ export interface ContainerPaginationSlot {
   position: number;
 }
 
+/** The way back to the top of the page a container offers at its end. */
+export interface ContainerBackToTopSlot {
+  content: ReactNode;
+  /** Where the end of the container stands: with the pagination that closes it, or else where the button is set. */
+  alignment: ContainerAlignment;
+}
+
 /** Props every route content container (markdown, HTML, video, audio) takes for its frame. */
 export interface RouteContainerFrameProps {
   pagination?: ContainerPaginationSlot;
+  backToTop?: ContainerBackToTopSlot;
   config?: ContentTypeRouteConfig;
   fullscreenEnabled?: boolean;
   fullscreenCloseLabel: string;
@@ -28,6 +36,7 @@ export interface RouteContainerFrameProps {
 
 export interface ContainerWrapperFrameProps {
   pagination?: ContainerPaginationSlot;
+  backToTop?: ContainerBackToTopSlot;
   fullscreenEnabled: boolean;
   fullscreenCloseLabel: string;
   fullscreenExpandLabel: string;
@@ -43,6 +52,7 @@ export interface ContainerWrapperFrameProps {
 export function toContainerWrapperProps(props: RouteContainerFrameProps): ContainerWrapperFrameProps {
   return {
     pagination: props.pagination,
+    backToTop: props.backToTop,
     fullscreenEnabled: props.fullscreenEnabled ?? false,
     fullscreenCloseLabel: props.fullscreenCloseLabel,
     fullscreenExpandLabel: props.fullscreenExpandLabel,

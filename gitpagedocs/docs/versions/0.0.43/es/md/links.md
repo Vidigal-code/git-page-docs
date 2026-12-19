@@ -31,7 +31,7 @@ Las claves de título, descripción, estilo del contenedor, autorización, pagin
 
 ## El archivo de configuración
 
-El `path` de una ruta indica una configuración: `.json`, `.xml`, `.config.js` o `.config.ts`. Los cuatro dicen lo mismo.
+El `path` de una ruta indica una configuración: `.json`, `.xml`, `.config.js`, `.config.ts`, `.txt` o `.ini`. Todos dicen lo mismo.
 
 ```json
 {
@@ -116,5 +116,76 @@ const config = {
 
 export default config;
 ```
+
+## Archivos de texto y varios archivos
+
+Un archivo `.txt` tiene un `clave = valor` en cada línea. Un punto en el nombre pone una clave dentro de otra, `#` y `;` empiezan un comentario, y una lista o un objeto es un valor JSON escrito en una línea:
+
+`links.txt`
+
+```txt
+# Where the links open, and the label of their button.
+title = Useful links
+target = newTab
+button.label = Open
+items = [{"title":"Repository","url":"https://github.com/me/project"},{"title":"Site","url":"https://example.com"}]
+```
+
+Un archivo `.ini` es igual, con secciones: las claves después de una línea `[nombre]` quedan dentro de `nombre`.
+
+`links.ini`
+
+```ini
+title = Useful links
+target = newTab
+items = [{"title":"Repository","url":"https://github.com/me/project"},{"title":"Site","url":"https://example.com"}]
+
+[button]
+label = Open
+```
+
+Cualquiera de estos archivos puede indicar otros en `extends`, para mantener en un solo lugar lo que varias configuraciones repiten. Los archivos se unen en el orden en que se indican, las listas una después de la otra, y las claves de la propia configuración se aplican al final. Una ruta escrita dentro de un archivo unido empieza en la carpeta de la configuración que la ruta indica. Los archivos de abajo dan el mismo resultado que los de arriba:
+
+`links.json`
+
+```json
+{
+  "extends": [
+    "shared/button.ini",
+    "shared/project.json"
+  ],
+  "title": "Useful links",
+  "items": [
+    {
+      "title": "Site",
+      "url": "https://example.com"
+    }
+  ]
+}
+```
+
+`shared/button.ini`
+
+```ini
+target = newTab
+
+[button]
+label = Open
+```
+
+`shared/project.json`
+
+```json
+{
+  "items": [
+    {
+      "title": "Repository",
+      "url": "https://github.com/me/project"
+    }
+  ]
+}
+```
+
+Los formatos que puede tener un archivo indicado, los límites y lo que ocurre cuando un archivo no se puede usar están en [Una configuración en varios archivos](configuration.md).
 
 > Versión: 0.0.43

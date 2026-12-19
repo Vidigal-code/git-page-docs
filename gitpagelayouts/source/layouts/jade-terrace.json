@@ -23,50 +23,23 @@
       "overrides": {
         "backgroundEffects": {
           "enabled": true,
-          "surface": "radial-gradient(ellipse at 30% 14%, #1E2F29 0%, #0F1D18 82%)",
+          "surface": "radial-gradient(ellipse at 30% 14%, {cardBackground} 0%, {background} 82%)",
           "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.57
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 20,
-            "scroll": 0.047
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
+          "animation": { "enabled": true, "speed": 0.57 },
+          "parallax": { "enabled": true, "pointer": 20, "scroll": 0.047 },
+          "performance": { "mode": "auto" },
+          "accessibility": { "reducedMotion": "static", "showPauseButton": true },
           "layers": [
             {
               "id": "jade-terrace-waves-1",
               "kind": "waves",
               "count": 3,
-              "colors": [
-                "#6EE7B7",
-                "#5EEAD4"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.18,
-              "size": {
-                "min": 334,
-                "max": 607
-              },
-              "duration": {
-                "min": 57,
-                "max": 76
-              },
-              "travel": {
-                "x": 21,
-                "y": 9
-              },
-              "position": {
-                "x": 31,
-                "y": 21
-              },
+              "size": { "min": 334, "max": 607 },
+              "duration": { "min": 57, "max": 76 },
+              "travel": { "x": 21, "y": 9 },
+              "position": { "x": 31, "y": 21 },
               "blur": 0,
               "glow": 1,
               "rotation": 1,
@@ -77,27 +50,12 @@
               "id": "jade-terrace-grid-2",
               "kind": "grid",
               "count": 1,
-              "colors": [
-                "#6EE7B7",
-                "#5EEAD4"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.09,
-              "size": {
-                "min": 54,
-                "max": 69
-              },
-              "duration": {
-                "min": 76,
-                "max": 101
-              },
-              "travel": {
-                "x": 7,
-                "y": 6
-              },
-              "position": {
-                "x": 0,
-                "y": 0
-              },
+              "size": { "min": 54, "max": 69 },
+              "duration": { "min": 76, "max": 101 },
+              "travel": { "x": 7, "y": 6 },
+              "position": { "x": 0, "y": 0 },
               "blur": 0,
               "glow": 0,
               "rotation": 6,
@@ -108,27 +66,12 @@
               "id": "jade-terrace-orbs-3",
               "kind": "orbs",
               "count": 3,
-              "colors": [
-                "#6EE7B7",
-                "#5EEAD4"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.19,
-              "size": {
-                "min": 204,
-                "max": 468
-              },
-              "duration": {
-                "min": 44,
-                "max": 68
-              },
-              "travel": {
-                "x": 13,
-                "y": 12
-              },
-              "position": {
-                "x": -12,
-                "y": -5
-              },
+              "size": { "min": 204, "max": 468 },
+              "duration": { "min": 44, "max": 68 },
+              "travel": { "x": 13, "y": 12 },
+              "position": { "x": -12, "y": -5 },
               "blur": 44,
               "glow": 0,
               "rotation": 0,
@@ -159,121 +102,13 @@
         "error": "#B91C1C",
         "success": "#157E3C"
       },
+      "extends": "jade-terrace-dark",
       "overrides": {
         "backgroundEffects": {
-          "enabled": true,
-          "surface": "radial-gradient(ellipse at 30% 14%, #FFFFFF 0%, #F5FBF9 82%)",
-          "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.57
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 20,
-            "scroll": 0.047
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
           "layers": [
-            {
-              "id": "jade-terrace-waves-1",
-              "kind": "waves",
-              "count": 3,
-              "colors": [
-                "#1D7C57",
-                "#1D7C6D"
-              ],
-              "opacity": 0.115,
-              "size": {
-                "min": 334,
-                "max": 607
-              },
-              "duration": {
-                "min": 57,
-                "max": 76
-              },
-              "travel": {
-                "x": 21,
-                "y": 9
-              },
-              "position": {
-                "x": 31,
-                "y": 21
-              },
-              "blur": 0,
-              "glow": 1,
-              "rotation": 1,
-              "depth": 0.62,
-              "seed": 203300
-            },
-            {
-              "id": "jade-terrace-grid-2",
-              "kind": "grid",
-              "count": 1,
-              "colors": [
-                "#1D7C57",
-                "#1D7C6D"
-              ],
-              "opacity": 0.058,
-              "size": {
-                "min": 54,
-                "max": 69
-              },
-              "duration": {
-                "min": 76,
-                "max": 101
-              },
-              "travel": {
-                "x": 7,
-                "y": 6
-              },
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "blur": 0,
-              "glow": 0,
-              "rotation": 6,
-              "depth": 0.49,
-              "seed": 203319
-            },
-            {
-              "id": "jade-terrace-orbs-3",
-              "kind": "orbs",
-              "count": 3,
-              "colors": [
-                "#1D7C57",
-                "#1D7C6D"
-              ],
-              "opacity": 0.122,
-              "size": {
-                "min": 204,
-                "max": 468
-              },
-              "duration": {
-                "min": 44,
-                "max": 68
-              },
-              "travel": {
-                "x": 13,
-                "y": 12
-              },
-              "position": {
-                "x": -12,
-                "y": -5
-              },
-              "blur": 44,
-              "glow": 0,
-              "rotation": 0,
-              "depth": 1.11,
-              "seed": 203338
-            }
+            { "id": "jade-terrace-waves-1", "opacity": 0.115 },
+            { "id": "jade-terrace-grid-2", "opacity": 0.058 },
+            { "id": "jade-terrace-orbs-3", "opacity": 0.122 }
           ]
         }
       }

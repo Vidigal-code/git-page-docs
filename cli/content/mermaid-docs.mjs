@@ -1,5 +1,7 @@
 /** Documentation page of the diagram container, per language. */
 
+import { containerConfigPartsSection } from "./container-config-parts.mjs";
+
 const T = "`";
 const FENCE = "```";
 
@@ -88,6 +90,7 @@ ${T}path${T} holds one file per language and decides what the route shows:
 | ${T}.mmd${T} or ${T}.mermaid${T} | The diagram alone, with every Mermaid diagram type. |
 | ${T}.json${T} | A scenario configuration. |
 | ${T}.js${T}, ${T}.mjs${T} or ${T}.ts${T} | The same configuration as the literal of ${T}export default${T}. |
+| ${T}.txt${T} or ${T}.ini${T} | The same configuration as lines of ${T}key = value${T}. |
 
 The menu opens a diagram route with ${T}page:<id>${T}. Title, description, margins, fullscreen, authorization and pagination work as in the other containers.
 
@@ -125,6 +128,8 @@ are left out of the downloaded SVG.
 ${MODULE_EXAMPLE}
 
 A script file is read as data and is never executed. The viewer accepts the object literal of ${T}export default${T}, directly, through one constant or inside a helper call, with strings, numbers, booleans, ${T}null${T}, arrays and objects. Types, imports and comments are ignored. Function calls, variables and template expressions (${T}\${...}${T}) are reported as a problem.
+
+${containerConfigPartsSection("mermaid", "en")}
 
 ## Diagrams inside a Markdown page
 
@@ -194,6 +199,7 @@ ${T}path${T} tem um arquivo por idioma e define o que a rota exibe:
 | ${T}.mmd${T} ou ${T}.mermaid${T} | Apenas o diagrama, com qualquer tipo de diagrama Mermaid. |
 | ${T}.json${T} | Uma configuração de cenários. |
 | ${T}.js${T}, ${T}.mjs${T} ou ${T}.ts${T} | A mesma configuração como o literal de ${T}export default${T}. |
+| ${T}.txt${T} ou ${T}.ini${T} | A mesma configuração como linhas de ${T}chave = valor${T}. |
 
 O menu abre uma rota de diagrama com ${T}page:<id>${T}. Título, descrição, margens, tela cheia, autorização e paginação funcionam como nos demais containers.
 
@@ -231,6 +237,8 @@ baixado.
 ${MODULE_EXAMPLE}
 
 Um arquivo de script é lido como dado e nunca é executado. O visualizador aceita o literal de objeto de ${T}export default${T}, diretamente, por meio de uma constante ou dentro de uma chamada auxiliar, com textos, números, booleanos, ${T}null${T}, listas e objetos. Tipos, importações e comentários são ignorados. Chamadas de função, variáveis e expressões de template (${T}\${...}${T}) são informadas como problema.
+
+${containerConfigPartsSection("mermaid", "pt")}
 
 ## Diagramas dentro de uma página Markdown
 
@@ -300,6 +308,7 @@ ${T}path${T} tiene un archivo por idioma y define lo que muestra la ruta:
 | ${T}.mmd${T} o ${T}.mermaid${T} | Solo el diagrama, con cualquier tipo de diagrama Mermaid. |
 | ${T}.json${T} | Una configuración de escenarios. |
 | ${T}.js${T}, ${T}.mjs${T} o ${T}.ts${T} | La misma configuración como el literal de ${T}export default${T}. |
+| ${T}.txt${T} o ${T}.ini${T} | La misma configuración como líneas de ${T}clave = valor${T}. |
 
 El menú abre una ruta de diagrama con ${T}page:<id>${T}. Título, descripción, márgenes, pantalla completa, autorización y paginación funcionan como en los demás contenedores.
 
@@ -337,6 +346,8 @@ se edita el diagrama y no entran en el SVG descargado.
 ${MODULE_EXAMPLE}
 
 Un archivo de script se lee como dato y nunca se ejecuta. El visor acepta el literal de objeto de ${T}export default${T}, directamente, mediante una constante o dentro de una llamada auxiliar, con textos, números, booleanos, ${T}null${T}, listas y objetos. Los tipos, las importaciones y los comentarios se ignoran. Las llamadas a funciones, las variables y las expresiones de plantilla (${T}\${...}${T}) se informan como problema.
+
+${containerConfigPartsSection("mermaid", "es")}
 
 ## Diagramas dentro de una página Markdown
 

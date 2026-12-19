@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { resolveContainerPages } from "@/entities/docs/lib/pagination/resolve-container-pages";
-import type { LoadedPage, LoadedContentBlock } from "@/entities/docs";
+import type { ContentTypeRouteConfig, LoadedPage, LoadedContentBlock } from "@/entities/docs";
 
 it("reuses one Markdown container and updates file, title and description from the selected item", () => {
   const pages: LoadedPage[] = [
@@ -111,4 +111,18 @@ it("paginates diagram, code, downloads and cover containers, a page that is one 
   // A cover on its own, without pagination, is one cover and has no controls.
   const single = resolveContainerPages({ pages: [{ id: 2, blocks: sources.slice(3) }], defaults: {}, canAccess: () => true, positions: {} });
   expect(single.containers).toEqual([]);
+});
+
+it.each([
+  { owner: { enabled: true }, source: { enabled: false } },
+  { owner: undefined, source: { enabled: true } },
+])("keeps the back-to-top button of the route that owns the container on every one of its pages: %j", ({ owner, source }) => {
+  const pages: LoadedPage[] = [
+    { id: 1, md: { routeId: 1, config: { id: 1, backToTop: owner, pagination: { items: [{ routeId: 1 }, { routeId: 2 }] } }, markdownByLanguage: { en: "First" } } },
+    { id: 2, md: { routeId: 2, config: { id: 2, backToTop: source }, markdownByLanguage: { en: "Second" } } },
+  ];
+  const result = resolveContainerPages({ pages, positions: { "page-1-md": 1 }, canAccess: () => true });
+  expect(result.pages[0]?.md?.markdownByLanguage.en).toBe("Second");
+  const shownRoutes: (ContentTypeRouteConfig | undefined)[] = result.pages.map((page) => page.md?.config);
+  expect(shownRoutes.map((route) => route?.backToTop)).toEqual([owner, source]);
 });

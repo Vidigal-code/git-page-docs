@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import { PageLink } from "../page-link";
 import styles from "./entry-link.module.css";
 
 interface EntryLinkProps {
@@ -26,10 +26,10 @@ interface EntryLinkGroupProps {
  */
 export function EntryLink({ href, hint, actionLabel, icon, testId }: Readonly<EntryLinkProps>) {
   return (
-    <Link className={styles.action} href={href} title={hint} data-testid={testId}>
+    <PageLink className={styles.action} href={href} title={hint} data-testid={testId}>
       <span className={styles.icon} aria-hidden>{icon}</span>
       <span>{actionLabel}</span>
-    </Link>
+    </PageLink>
   );
 }
 

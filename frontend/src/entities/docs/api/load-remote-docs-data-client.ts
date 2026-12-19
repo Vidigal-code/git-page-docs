@@ -1,5 +1,6 @@
 import { STANDARD_PROJECT_FOLDERS, expandSiteIcons, findMainConfigFile, resolveProjectPath, settlePathStyle } from "@gitpagedocs/tools/config-format";
 import type { ControlIconSettings } from "@/shared/lib/icons/resolve-control-icon";
+import { mapWithLimit } from "@/shared/lib/map-with-limit";
 import type {
   AuthConfig,
   BackToTopOptions,
@@ -759,14 +760,21 @@ async function buildPage(ctx: PageBuildContext, sections: ContentSections, selec
   return page;
 }
 
-/** Pages are built one after another so their remote reads keep the route-id order. */
+/** Pages read from the host at the same time: enough to be quick, few enough for none to wait until its time runs out. */
+const PAGES_AT_ONCE = 6;
+
+/**
+ * Pages are read several at a time. Each notes its paths apart, and the notes
+ * are joined in the order of the routes, so a path two routes share leads to
+ * the later one whatever the order their files arrive in.
+ */
 async function buildPages(ctx: PageBuildContext, sections: ContentSections): Promise<LoadedPage[]> {
-  const sortedIds = collectSortedRouteIds(sections);
-  const pages: LoadedPage[] = [];
-  for (let pageIndex = 0; pageIndex < sortedIds.length; pageIndex++) {
-    pages.push(await buildPage(ctx, sections, { id: sortedIds[pageIndex], pageIndex }));
-  }
-  return pages;
+  const built = await mapWithLimit(collectSortedRouteIds(sections), PAGES_AT_ONCE, async (id, pageIndex) => {
+    const pathToPageMap: Record<string, PathToPageEntry> = {};
+    return { page: await buildPage({ ...ctx, pathToPageMap }, sections, { id, pageIndex }), pathToPageMap };
+  });
+  for (const { pathToPageMap } of built) Object.assign(ctx.pathToPageMap, pathToPageMap);
+  return built.map(({ page }) => page);
 }
 
 export async function loadRemoteDocsData(
@@ -807,7 +815,11 @@ export async function loadRemoteDocsData(
   const effectiveConfig = buildEffectiveConfig(config, sections, preferredLanguage);
 
   const sourcePaths: Record<string, PathToPageEntry> = {};
-  const sourcePages = await buildPages({ ...repository, availableLanguages, preferredLanguage, pathToPageMap: sourcePaths }, sections);
+  // The layouts are asked for while the pages are read: neither waits for the other.
+  const [sourcePages, layouts] = await Promise.all([
+    buildPages({ ...repository, availableLanguages, preferredLanguage, pathToPageMap: sourcePaths }, sections),
+    loadLayoutsAndThemes(effectiveConfig, repository),
+  ]);
   const { pages, pathToPageMap } = composePages({ pages: sourcePages, pathToPageMap: sourcePaths, definitions: sections.pageCompositions });
   const docs = pages
     .filter((page) => page.md)
@@ -815,7 +827,6 @@ export async function loadRemoteDocsData(
       routeId: page.id,
       markdownByLanguage: page.md!.markdownByLanguage,
     }));
-  const layouts = await loadLayoutsAndThemes(effectiveConfig, repository);
 
   return {
     config: effectiveConfig,

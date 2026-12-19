@@ -7,7 +7,7 @@ import { FiChevronLeft } from "@react-icons/all-files/fi/FiChevronLeft";
 import { FiChevronRight } from "@/shared/ui/fallback-icons";
 import { ControlIcon } from "@/shared/ui/control-icon";
 import type { ContainerPageAction, ContainerPageSelection, PaginatedContainer } from "@/entities/docs";
-import styles from "../../docs-shell.module.css";
+import { containerControlClassName, containerControlIcon } from "./container-controls";
 import paginationStyles from "./container-pagination.module.css";
 
 const DEFAULT_LABELS = { first: "First page", previous: "Previous page", next: "Next page", last: "Last page", pages: "Pages" };
@@ -37,9 +37,9 @@ export function ContainerPagination({ container, language, onSelect }: Readonly<
       {options.showCount !== false && <output className={paginationStyles.counter}>{labelFor("pages")} {index + 1} / {items.length}</output>}
       <div className={paginationStyles.buttons}>
         {controls.filter(({ action }) => options.controls?.[action] !== false).map(({ action, destination, disabled, icon }) => (
-          <button key={action} type="button" className={options.display === "text" ? styles.button : `${styles.button} ${styles.modeIconButton}`}
+          <button key={action} type="button" className={containerControlClassName(options.display)}
             disabled={disabled} aria-label={labelFor(action)} title={labelFor(action)} onClick={() => onSelect({ key, index: destination })}>
-            {options.display === "text" ? labelFor(action) : <ControlIcon icon={{ tag: options.icons?.[action] ?? DEFAULT_ICONS[action], style: { fontSize: options.iconSize, color: "currentColor" } }} fallback={icon} />}
+            {options.display === "text" ? labelFor(action) : <ControlIcon icon={containerControlIcon(options.icons?.[action] ?? DEFAULT_ICONS[action], options.iconSize)} fallback={icon} />}
           </button>
         ))}
       </div>

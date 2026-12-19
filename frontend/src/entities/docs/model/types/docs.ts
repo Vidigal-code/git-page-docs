@@ -2,7 +2,7 @@ import type { GitPageDocsConfig } from "./config";
 import type { DocsContent, LoadedPage, PathToPageEntry } from "./content";
 import type { VersionEntry } from "./version";
 import type { LayoutsConfig, ThemeTemplate } from "./theme";
-import type { LanguageCode } from "./site";
+import type { LanguageCode, UiTranslationsConfig } from "./site";
 import type { OutdatedConfigKey } from "@gitpagedocs/tools/config-format";
 
 /** Why a documentation site cannot be rendered from its configuration. */
@@ -55,4 +55,18 @@ export interface LoadedDocsData {
   layoutsIssues?: readonly LayoutsIssue[];
   /** Set when the configuration cannot be rendered; the reader sees the error instead of the documentation. */
   configError?: ConfigError;
+}
+
+/**
+ * What a screen shown in place of the documentation reads of it: the settings
+ * of the site, the words of the footer, the layouts and whose documentation it
+ * is. A page that carries this, and not the documentation, is far lighter.
+ */
+export interface ShellDocsData {
+  config: Pick<GitPageDocsConfig, "site"> & { translations?: Pick<UiTranslationsConfig, "footer"> };
+  activeVersion?: Pick<VersionEntry, "projectLink">;
+  activeRepository: LoadedDocsData["activeRepository"];
+  availableLanguages: LanguageCode[];
+  layoutsConfig: LayoutsConfig;
+  themes: Record<string, ThemeTemplate>;
 }

@@ -23,50 +23,23 @@
       "overrides": {
         "backgroundEffects": {
           "enabled": true,
-          "surface": "radial-gradient(ellipse at 30% 18%, #1E202F 0%, #0F111D 82%)",
+          "surface": "radial-gradient(ellipse at 30% 18%, {cardBackground} 0%, {background} 82%)",
           "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.57
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 14,
-            "scroll": 0.041
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
+          "animation": { "enabled": true, "speed": 0.57 },
+          "parallax": { "enabled": true, "pointer": 14, "scroll": 0.041 },
+          "performance": { "mode": "auto" },
+          "accessibility": { "reducedMotion": "static", "showPauseButton": true },
           "layers": [
             {
               "id": "lapis-thread-grid-1",
               "kind": "grid",
               "count": 1,
-              "colors": [
-                "#A5B4FC",
-                "#93C5FD"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.08,
-              "size": {
-                "min": 53,
-                "max": 65
-              },
-              "duration": {
-                "min": 76,
-                "max": 105
-              },
-              "travel": {
-                "x": 4,
-                "y": 6
-              },
-              "position": {
-                "x": 0,
-                "y": 0
-              },
+              "size": { "min": 53, "max": 65 },
+              "duration": { "min": 76, "max": 105 },
+              "travel": { "x": 4, "y": 6 },
+              "position": { "x": 0, "y": 0 },
               "blur": 0,
               "glow": 0,
               "rotation": 6,
@@ -77,27 +50,12 @@
               "id": "lapis-thread-streaks-2",
               "kind": "streaks",
               "count": 7,
-              "colors": [
-                "#A5B4FC",
-                "#93C5FD"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.24,
-              "size": {
-                "min": 2,
-                "max": 4
-              },
-              "duration": {
-                "min": 52,
-                "max": 87
-              },
-              "travel": {
-                "x": -10,
-                "y": 18
-              },
-              "position": {
-                "x": 30,
-                "y": 0
-              },
+              "size": { "min": 2, "max": 4 },
+              "duration": { "min": 52, "max": 87 },
+              "travel": { "x": -10, "y": 18 },
+              "position": { "x": 30, "y": 0 },
               "blur": 0,
               "glow": 0,
               "rotation": -19,
@@ -109,27 +67,12 @@
               "id": "lapis-thread-stars-3",
               "kind": "stars",
               "count": 26,
-              "colors": [
-                "#A5B4FC",
-                "#93C5FD"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.42,
-              "size": {
-                "min": 1,
-                "max": 4
-              },
-              "duration": {
-                "min": 53,
-                "max": 85
-              },
-              "travel": {
-                "x": 5,
-                "y": -13
-              },
-              "position": {
-                "x": 7,
-                "y": 1
-              },
+              "size": { "min": 1, "max": 4 },
+              "duration": { "min": 53, "max": 85 },
+              "travel": { "x": 5, "y": -13 },
+              "position": { "x": 7, "y": 1 },
               "blur": 0,
               "glow": 4,
               "rotation": 0,
@@ -160,122 +103,13 @@
         "error": "#B91C1C",
         "success": "#147C3B"
       },
+      "extends": "lapis-thread-dark",
       "overrides": {
         "backgroundEffects": {
-          "enabled": true,
-          "surface": "radial-gradient(ellipse at 30% 18%, #FFFFFF 0%, #F5F6FB 82%)",
-          "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.57
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 14,
-            "scroll": 0.041
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
           "layers": [
-            {
-              "id": "lapis-thread-grid-1",
-              "kind": "grid",
-              "count": 1,
-              "colors": [
-                "#2940AE",
-                "#2967AE"
-              ],
-              "opacity": 0.051,
-              "size": {
-                "min": 53,
-                "max": 65
-              },
-              "duration": {
-                "min": 76,
-                "max": 105
-              },
-              "travel": {
-                "x": 4,
-                "y": 6
-              },
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "blur": 0,
-              "glow": 0,
-              "rotation": 6,
-              "depth": 0.51,
-              "seed": 206900
-            },
-            {
-              "id": "lapis-thread-streaks-2",
-              "kind": "streaks",
-              "count": 7,
-              "colors": [
-                "#2940AE",
-                "#2967AE"
-              ],
-              "opacity": 0.154,
-              "size": {
-                "min": 2,
-                "max": 4
-              },
-              "duration": {
-                "min": 52,
-                "max": 87
-              },
-              "travel": {
-                "x": -10,
-                "y": 18
-              },
-              "position": {
-                "x": 30,
-                "y": 0
-              },
-              "blur": 0,
-              "glow": 0,
-              "rotation": -19,
-              "depth": 0.74,
-              "seed": 206919,
-              "length": 132
-            },
-            {
-              "id": "lapis-thread-stars-3",
-              "kind": "stars",
-              "count": 26,
-              "colors": [
-                "#2940AE",
-                "#2967AE"
-              ],
-              "opacity": 0.269,
-              "size": {
-                "min": 1,
-                "max": 4
-              },
-              "duration": {
-                "min": 53,
-                "max": 85
-              },
-              "travel": {
-                "x": 5,
-                "y": -13
-              },
-              "position": {
-                "x": 7,
-                "y": 1
-              },
-              "blur": 0,
-              "glow": 4,
-              "rotation": 0,
-              "depth": 0.95,
-              "seed": 206938
-            }
+            { "id": "lapis-thread-grid-1", "opacity": 0.051 },
+            { "id": "lapis-thread-streaks-2", "opacity": 0.154 },
+            { "id": "lapis-thread-stars-3", "opacity": 0.269 }
           ]
         }
       }

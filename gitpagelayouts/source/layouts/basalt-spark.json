@@ -23,50 +23,23 @@
       "overrides": {
         "backgroundEffects": {
           "enabled": true,
-          "surface": "radial-gradient(ellipse at 22% 22%, #1E252F 0%, #0F151D 82%)",
+          "surface": "radial-gradient(ellipse at 22% 22%, {cardBackground} 0%, {background} 82%)",
           "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.51
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 17,
-            "scroll": 0.039
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
+          "animation": { "enabled": true, "speed": 0.51 },
+          "parallax": { "enabled": true, "pointer": 17, "scroll": 0.039 },
+          "performance": { "mode": "auto" },
+          "accessibility": { "reducedMotion": "static", "showPauseButton": true },
           "layers": [
             {
               "id": "basalt-spark-stars-1",
               "kind": "stars",
               "count": 14,
-              "colors": [
-                "#CBD5E1",
-                "#FDE047"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.4,
-              "size": {
-                "min": 1,
-                "max": 4
-              },
-              "duration": {
-                "min": 56,
-                "max": 86
-              },
-              "travel": {
-                "x": 10,
-                "y": -12
-              },
-              "position": {
-                "x": -8,
-                "y": -6
-              },
+              "size": { "min": 1, "max": 4 },
+              "duration": { "min": 56, "max": 86 },
+              "travel": { "x": 10, "y": -12 },
+              "position": { "x": -8, "y": -6 },
               "blur": 0,
               "glow": 4,
               "rotation": 0,
@@ -77,27 +50,12 @@
               "id": "basalt-spark-streaks-2",
               "kind": "streaks",
               "count": 9,
-              "colors": [
-                "#CBD5E1",
-                "#FDE047"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.25,
-              "size": {
-                "min": 2,
-                "max": 5
-              },
-              "duration": {
-                "min": 54,
-                "max": 84
-              },
-              "travel": {
-                "x": -9,
-                "y": 13
-              },
-              "position": {
-                "x": 4,
-                "y": 20
-              },
+              "size": { "min": 2, "max": 5 },
+              "duration": { "min": 54, "max": 84 },
+              "travel": { "x": -9, "y": 13 },
+              "position": { "x": 4, "y": 20 },
               "blur": 0,
               "glow": 0,
               "rotation": -18,
@@ -109,27 +67,12 @@
               "id": "basalt-spark-grid-3",
               "kind": "grid",
               "count": 1,
-              "colors": [
-                "#CBD5E1",
-                "#FDE047"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.08,
-              "size": {
-                "min": 49,
-                "max": 67
-              },
-              "duration": {
-                "min": 77,
-                "max": 108
-              },
-              "travel": {
-                "x": 6,
-                "y": 5
-              },
-              "position": {
-                "x": 0,
-                "y": 0
-              },
+              "size": { "min": 49, "max": 67 },
+              "duration": { "min": 77, "max": 108 },
+              "travel": { "x": 6, "y": 5 },
+              "position": { "x": 0, "y": 0 },
               "blur": 0,
               "glow": 0,
               "rotation": -3,
@@ -160,122 +103,13 @@
         "error": "#B91C1C",
         "success": "#147C3B"
       },
+      "extends": "basalt-spark-dark",
       "overrides": {
         "backgroundEffects": {
-          "enabled": true,
-          "surface": "radial-gradient(ellipse at 22% 22%, #FFFFFF 0%, #F5F7FB 82%)",
-          "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.51
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 17,
-            "scroll": 0.039
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
           "layers": [
-            {
-              "id": "basalt-spark-stars-1",
-              "kind": "stars",
-              "count": 14,
-              "colors": [
-                "#4E6888",
-                "#7C6D1D"
-              ],
-              "opacity": 0.256,
-              "size": {
-                "min": 1,
-                "max": 4
-              },
-              "duration": {
-                "min": 56,
-                "max": 86
-              },
-              "travel": {
-                "x": 10,
-                "y": -12
-              },
-              "position": {
-                "x": -8,
-                "y": -6
-              },
-              "blur": 0,
-              "glow": 4,
-              "rotation": 0,
-              "depth": 0.7,
-              "seed": 206100
-            },
-            {
-              "id": "basalt-spark-streaks-2",
-              "kind": "streaks",
-              "count": 9,
-              "colors": [
-                "#4E6888",
-                "#7C6D1D"
-              ],
-              "opacity": 0.16,
-              "size": {
-                "min": 2,
-                "max": 5
-              },
-              "duration": {
-                "min": 54,
-                "max": 84
-              },
-              "travel": {
-                "x": -9,
-                "y": 13
-              },
-              "position": {
-                "x": 4,
-                "y": 20
-              },
-              "blur": 0,
-              "glow": 0,
-              "rotation": -18,
-              "depth": 0.73,
-              "seed": 206119,
-              "length": 135
-            },
-            {
-              "id": "basalt-spark-grid-3",
-              "kind": "grid",
-              "count": 1,
-              "colors": [
-                "#4E6888",
-                "#7C6D1D"
-              ],
-              "opacity": 0.051,
-              "size": {
-                "min": 49,
-                "max": 67
-              },
-              "duration": {
-                "min": 77,
-                "max": 108
-              },
-              "travel": {
-                "x": 6,
-                "y": 5
-              },
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "blur": 0,
-              "glow": 0,
-              "rotation": -3,
-              "depth": 0.59,
-              "seed": 206138
-            }
+            { "id": "basalt-spark-stars-1", "opacity": 0.256 },
+            { "id": "basalt-spark-streaks-2", "opacity": 0.16 },
+            { "id": "basalt-spark-grid-3", "opacity": 0.051 }
           ]
         }
       }

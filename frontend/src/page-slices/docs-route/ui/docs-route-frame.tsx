@@ -6,7 +6,7 @@ import {
   getLanguageLabelFromMenu,
   toSearchShellCssVars,
   type LanguageCode,
-  type LoadedDocsData,
+  type ShellDocsData,
 } from "@/entities/docs";
 import { SearchShellHeader, useStandaloneShellPreferences } from "@/widgets/search-shell-header";
 import { SearchShellLayout } from "@/widgets/search-shell-layout";
@@ -25,7 +25,7 @@ export interface DocsRouteFrameContext {
 }
 
 interface DocsRouteFrameProps {
-  data: LoadedDocsData;
+  data: ShellDocsData;
   languages: LanguageCode[];
   children: (context: DocsRouteFrameContext) => ReactNode;
 }

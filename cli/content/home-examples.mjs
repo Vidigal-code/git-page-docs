@@ -3,6 +3,7 @@
  * calls to action, its video, its highlights, its sections and its navigation. One cover per language of the site.
  */
 import { DEFAULT_PROJECT_LINK, DEFAULT_RENDERING_URL } from "../builders/project-links.mjs";
+import { HOME_COVER_SIDE_MARGIN } from "../data/home-cover-side-margin.mjs";
 import { HOME_COVER_TEXT as TEXT } from "../data/home-cover-text.mjs";
 
 /** Folder of the published site that holds the introduction video of each language and its captions. */
@@ -54,6 +55,7 @@ function buildConfig(siteLanguage) {
     introduction: text.introduction,
     command: INSTALL_COMMAND,
     motion: true,
+    sideMargin: HOME_COVER_SIDE_MARGIN,
     actions: [
       { label: text.start, route: FIRST_STEPS_ROUTE_ID, style: "primary", icon: "FiBookOpen" },
       { label: text.overview, route: OVERVIEW_ROUTE_ID, style: "secondary", icon: "FiCompass" },

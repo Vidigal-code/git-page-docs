@@ -16,6 +16,12 @@ export interface LayoutsSource {
   indexes: readonly string[];
   /** Where the template a layout names may be, in order. */
   templates: (file: string) => readonly string[];
+  /**
+   * Whether the files of the templates are known to be exactly what the index
+   * draws, so that none of them needs to be read. A project may change a file
+   * of its own, so only the official address says so.
+   */
+  drawsTemplates?: boolean;
 }
 
 export interface LayoutsPlan {
@@ -105,7 +111,7 @@ function planProjectLayouts(settings: LayoutsSettings, { layoutsDir, layoutsIssu
 }
 
 function planOfficialLayouts(settings: LayoutsSettings): LayoutsSource[] {
-  const known = OFFICIAL_LAYOUTS_CONFIG_URLS.map((url) => addressSource(url));
+  const known = OFFICIAL_LAYOUTS_CONFIG_URLS.map((url): LayoutsSource => ({ ...addressSource(url), drawsTemplates: true }));
   if (settings.layoutsConfigPathOfficial !== true) return known;
   const index = webAddress(settings.layoutsConfigPathOfficialUrl || settings.layoutsConfigPath);
   // The official address is already in the known ones, unless its templates are said to be elsewhere.

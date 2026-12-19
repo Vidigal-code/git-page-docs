@@ -23,50 +23,23 @@
       "overrides": {
         "backgroundEffects": {
           "enabled": true,
-          "surface": "radial-gradient(ellipse at 68% 14%, #1E2F2F 0%, #0F1D1D 82%)",
+          "surface": "radial-gradient(ellipse at 68% 14%, {cardBackground} 0%, {background} 82%)",
           "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.63
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 15,
-            "scroll": 0.047
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
+          "animation": { "enabled": true, "speed": 0.63 },
+          "parallax": { "enabled": true, "pointer": 15, "scroll": 0.047 },
+          "performance": { "mode": "auto" },
+          "accessibility": { "reducedMotion": "static", "showPauseButton": true },
           "layers": [
             {
               "id": "nebula-reef-orbs-1",
               "kind": "orbs",
               "count": 2,
-              "colors": [
-                "#5EEAD4",
-                "#F9A8D4"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.18,
-              "size": {
-                "min": 208,
-                "max": 427
-              },
-              "duration": {
-                "min": 47,
-                "max": 72
-              },
-              "travel": {
-                "x": 11,
-                "y": -10
-              },
-              "position": {
-                "x": 17,
-                "y": 21
-              },
+              "size": { "min": 208, "max": 427 },
+              "duration": { "min": 47, "max": 72 },
+              "travel": { "x": 11, "y": -10 },
+              "position": { "x": 17, "y": 21 },
               "blur": 46,
               "glow": 0,
               "rotation": 0,
@@ -77,27 +50,12 @@
               "id": "nebula-reef-waves-2",
               "kind": "waves",
               "count": 4,
-              "colors": [
-                "#5EEAD4",
-                "#F9A8D4"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.19,
-              "size": {
-                "min": 337,
-                "max": 620
-              },
-              "duration": {
-                "min": 48,
-                "max": 86
-              },
-              "travel": {
-                "x": 18,
-                "y": 8
-              },
-              "position": {
-                "x": -8,
-                "y": 1
-              },
+              "size": { "min": 337, "max": 620 },
+              "duration": { "min": 48, "max": 86 },
+              "travel": { "x": 18, "y": 8 },
+              "position": { "x": -8, "y": 1 },
               "blur": 0,
               "glow": 2,
               "rotation": -7,
@@ -108,27 +66,12 @@
               "id": "nebula-reef-stars-3",
               "kind": "stars",
               "count": 15,
-              "colors": [
-                "#5EEAD4",
-                "#F9A8D4"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.41,
-              "size": {
-                "min": 1,
-                "max": 4
-              },
-              "duration": {
-                "min": 57,
-                "max": 85
-              },
-              "travel": {
-                "x": 23,
-                "y": -8
-              },
-              "position": {
-                "x": 14,
-                "y": 9
-              },
+              "size": { "min": 1, "max": 4 },
+              "duration": { "min": 57, "max": 85 },
+              "travel": { "x": 23, "y": -8 },
+              "position": { "x": 14, "y": 9 },
               "blur": 0,
               "glow": 4,
               "rotation": 0,
@@ -159,121 +102,13 @@
         "error": "#B91C1C",
         "success": "#157E3C"
       },
+      "extends": "nebula-reef-dark",
       "overrides": {
         "backgroundEffects": {
-          "enabled": true,
-          "surface": "radial-gradient(ellipse at 68% 14%, #FFFFFF 0%, #F5FBFB 82%)",
-          "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.63
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 15,
-            "scroll": 0.047
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
           "layers": [
-            {
-              "id": "nebula-reef-orbs-1",
-              "kind": "orbs",
-              "count": 2,
-              "colors": [
-                "#1D7C6D",
-                "#AE2971"
-              ],
-              "opacity": 0.115,
-              "size": {
-                "min": 208,
-                "max": 427
-              },
-              "duration": {
-                "min": 47,
-                "max": 72
-              },
-              "travel": {
-                "x": 11,
-                "y": -10
-              },
-              "position": {
-                "x": 17,
-                "y": 21
-              },
-              "blur": 46,
-              "glow": 0,
-              "rotation": 0,
-              "depth": 1.03,
-              "seed": 206300
-            },
-            {
-              "id": "nebula-reef-waves-2",
-              "kind": "waves",
-              "count": 4,
-              "colors": [
-                "#1D7C6D",
-                "#AE2971"
-              ],
-              "opacity": 0.122,
-              "size": {
-                "min": 337,
-                "max": 620
-              },
-              "duration": {
-                "min": 48,
-                "max": 86
-              },
-              "travel": {
-                "x": 18,
-                "y": 8
-              },
-              "position": {
-                "x": -8,
-                "y": 1
-              },
-              "blur": 0,
-              "glow": 2,
-              "rotation": -7,
-              "depth": 1.12,
-              "seed": 206319
-            },
-            {
-              "id": "nebula-reef-stars-3",
-              "kind": "stars",
-              "count": 15,
-              "colors": [
-                "#1D7C6D",
-                "#AE2971"
-              ],
-              "opacity": 0.262,
-              "size": {
-                "min": 1,
-                "max": 4
-              },
-              "duration": {
-                "min": 57,
-                "max": 85
-              },
-              "travel": {
-                "x": 23,
-                "y": -8
-              },
-              "position": {
-                "x": 14,
-                "y": 9
-              },
-              "blur": 0,
-              "glow": 4,
-              "rotation": 0,
-              "depth": 0.51,
-              "seed": 206338
-            }
+            { "id": "nebula-reef-orbs-1", "opacity": 0.115 },
+            { "id": "nebula-reef-waves-2", "opacity": 0.122 },
+            { "id": "nebula-reef-stars-3", "opacity": 0.262 }
           ]
         }
       }

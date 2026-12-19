@@ -88,6 +88,8 @@ Añade este ejemplo a `routesMd` en la configuración de la versión. La ruta 1 
 
 Controles, iconos y etiquetas complementan los valores globales. Los botones sin destino disponible se deshabilitan. Desactivar la paginación muestra la ruta original. Las referencias inválidas se notifican en la consola; las fuentes sin autorización se excluyen. No se expande recursivamente la paginación de otra ruta.
 
+Un contenedor también puede terminar con un botón que vuelve al inicio de la página, justo después de estos controles: actívalo con `site.containerBackToTop` o con `backToTop` en la ruta, como explica la guía de Configuración.
+
 ## Enfoque, búsqueda y medios
 
 La paginación Markdown aparece en el modo enfoque. Cambiar el archivo mantiene el enfoque abierto, actualiza título, descripción y acciones del archivo, y vuelve a la primera sección. Ctrl+K incluye los elementos disponibles de contenedores con un destino en el menú; abre el elemento dentro de su página. La selección se conserva durante la navegación y se reinicia al cambiar idioma, versión o recargar.

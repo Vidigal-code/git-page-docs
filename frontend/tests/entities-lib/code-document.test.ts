@@ -130,8 +130,8 @@ describe("loadCodeDocument", () => {
     const none = await loadCodeDocument("docs/en/missing.py", reader({}));
     expect(none).toMatchObject({ source: "", issues: ['the file "docs/en/missing.py" could not be read'] });
 
-    const unknown = await loadCodeDocument("docs/en/notes.txt", reader({}));
-    expect(unknown.issues).toEqual(['"docs/en/notes.txt" must be a configuration (.json, .xml, .config.js, .config.ts) or a source file (.java, .rs, .py, .cs, .cpp, .ts, .js, .go, .c)']);
+    const unknown = await loadCodeDocument("docs/en/notes.md", reader({}));
+    expect(unknown.issues).toEqual(['"docs/en/notes.md" must be a configuration (.json, .xml, .txt, .ini, .config.js, .config.ts) or a source file (.java, .rs, .py, .cs, .cpp, .ts, .js, .go, .c)']);
 
     const broken = await loadCodeDocument("docs/en/code.json", reader({ "docs/en/code.json": "{" }));
     expect(broken.issues).toHaveLength(1);
@@ -191,8 +191,13 @@ describe("configuration formats", () => {
 </code>
 `;
 
+  const STEPS = '[{"line": 1, "note": "Reads n."}, {"line": 3, "variables": {"n": 3, "name": "ana"}, "stack": ["main"], "output": "6\\n"}]';
+  const TEXT_CONFIG = `# The same keys, one on each line.\ntitle = Sum\nfile = sum.py\ninput = "3\\n"\noutput = "6\\n"\ndebug.stepDurationMs = 800\ndebug.breakpoints = [3]\ndebug.steps = ${STEPS}\n`;
+  const INI_CONFIG = `title = Sum\nfile = sum.py\ninput = "3\\n"\noutput = "6\\n"\n\n[debug]\nstepDurationMs = 800\nbreakpoints = [3]\nsteps = ${STEPS}\n`;
+
   it.each([
     ["code.json", JSON_CONFIG], ["code.config.js", SCRIPT_CONFIG], ["code.config.mjs", SCRIPT_CONFIG], ["code.config.ts", TYPED_CONFIG], ["code.xml", XML_CONFIG],
+    ["code.txt", TEXT_CONFIG], ["code.ini", INI_CONFIG],
   ])("reads the same configuration from %s", async (name, text) => {
     const document = await loadCodeDocument(`docs/en/${name}`, reader({ [`docs/en/${name}`]: text, "docs/en/sum.py": PROGRAM }));
 
@@ -211,6 +216,29 @@ describe("configuration formats", () => {
     expect(await loadCodeDocument("a/code.xml", reader({ "a/code.xml": xml }))).toMatchObject({ fileName: "code.go", source: "package main\n", issues: [] });
     const script = 'export default { language: "rust", source: "fn main() {}" };';
     expect(await loadCodeDocument("a/code.config.ts", reader({ "a/code.config.ts": script }))).toMatchObject({ fileName: "code.rs", issues: [] });
+    const lines = 'language = rust\nsource = "fn main() {}"';
+    expect(await loadCodeDocument("a/code.txt", reader({ "a/code.txt": lines }))).toMatchObject({ fileName: "code.rs", source: "fn main() {}", issues: [] });
+  });
+
+  it("joins the files a configuration names in extends, each in its own format", async () => {
+    const document = await loadCodeDocument("docs/en/code.json", reader({
+      "docs/en/code.json": JSON.stringify({ extends: ["debug/steps.ini", "debug/more.xml"], title: "Sum", file: "sum.py" }),
+      "docs/en/debug/steps.ini": 'input = "3\\n"\n[debug]\nstepDurationMs = 800\nsteps = [{"line": 1, "note": "Reads n."}]',
+      "docs/en/debug/more.xml": '<code><debug><breakpoint line="3"/><step line="3"><note>Prints.</note></step></debug></code>',
+      "docs/en/sum.py": PROGRAM,
+    }));
+
+    expect(document.issues).toEqual([]);
+    expect(document).toMatchObject({ title: "Sum", fileName: "sum.py", input: "3\n", breakpoints: [3] });
+    expect(document.steps.map((step) => [step.line, step.note])).toEqual([[1, "Reads n."], [3, "Prints."]]);
+    expect(document.playback.stepDurationMs).toBe(800);
+  });
+
+  it("names the file of extends that cannot be used", async () => {
+    const document = await loadCodeDocument("docs/en/code.json", reader({ "docs/en/code.json": JSON.stringify({ extends: "debug/steps.json", file: "sum.py" }), "docs/en/sum.py": PROGRAM }));
+
+    expect(document.source).toBe("");
+    expect(document.issues).toEqual(['code.json: "docs/en/debug/steps.json", named in "extends" of docs/en/code.json, could not be read']);
   });
 
   it("reports what is wrong in an .xml configuration", async () => {

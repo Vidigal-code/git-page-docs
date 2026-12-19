@@ -28,7 +28,7 @@ As chaves de estilo do contêiner, autorização e paginação das outras rotas 
 
 ## O arquivo de configuração
 
-O `path` de uma rota aponta para uma configuração: `.json`, `.xml`, `.config.js` ou `.config.ts`. Os quatro dizem as mesmas coisas, e toda chave é opcional.
+O `path` de uma rota aponta para uma configuração: `.json`, `.xml`, `.config.js`, `.config.ts`, `.txt` ou `.ini`. Todos dizem as mesmas coisas, e toda chave é opcional.
 
 ```json
 {
@@ -69,7 +69,7 @@ O `path` de uma rota aponta para uma configuração: `.json`, `.xml`, `.config.j
 | `align` | `start` ou `center`: como a introdução é alinhada. `auto` (o padrão) centraliza uma capa sem mídia e alinha ao início uma capa com mídia |
 | `mediaPosition` | `start` coloca o vídeo ou a imagem antes da introdução; `end` (o padrão), depois |
 | `fullHeight` | `false` deixa a capa da altura do que ela mostra, em vez da altura da tela (padrão `true`) |
-| `sideMargin` | Espaço à esquerda e à direita da capa aberta sozinha (`?only=home`): `{ "min": 20, "max": 64, "fluid": 4 }`. `min` (0 a 200) e `max` (0 a 400) são pixels, o menor em tela estreita e o maior em tela larga; `fluid` (0 a 25) é a parte da largura da tela, em porcentagem, usada entre os dois. O que não é informado mantém o padrão, os valores mostrados aqui; em `.xml`, `<sideMargin min="20" max="64" fluid="4"/>` |
+| `sideMargin` | Espaço à esquerda e à direita da capa aberta sozinha (`?only=home`): `{ "min": 20, "max": 64, "fluid": 4 }`. `min` (0 a 200) e `max` (0 a 400) são pixels, o menor em tela estreita e o maior em tela larga; `fluid` (0 a 25) é a parte da largura da tela, em porcentagem, usada entre os dois. O que não é informado mantém o padrão, os valores mostrados aqui; em `.xml`, `<sideMargin min="20" max="64" fluid="4"/>`. A capa gerada com esta documentação mantém laterais mais largas: `{ "min": 24, "max": 112, "fluid": 6 }` |
 | `sections` | As partes da capa abaixo dos destaques, na ordem em que aparecem (até 12) |
 | `navigation` | Um link para trás e um para a frente, com a aparência dos botões anterior e próximo da documentação |
 
@@ -298,6 +298,69 @@ const config = {
 
 export default config;
 ```
+
+## Arquivos de texto e vários arquivos
+
+Um arquivo `.txt` tem um `chave = valor` em cada linha. Um ponto no nome coloca uma chave dentro de outra, `#` e `;` começam um comentário, e uma lista ou um objeto é um valor JSON escrito em uma linha:
+
+`home.txt`
+
+```txt
+# The texts of the cover and the room at its sides.
+title = My project
+subtitle = What it does
+command = npm install my-project
+sideMargin.min = 24
+sideMargin.max = 112
+sideMargin.fluid = 6
+actions = [{"label":"Open the guide","route":1}]
+```
+
+Um arquivo `.ini` é igual, com seções: as chaves depois de uma linha `[nome]` ficam dentro de `nome`.
+
+`home.ini`
+
+```ini
+title = My project
+subtitle = What it does
+command = npm install my-project
+actions = [{"label":"Open the guide","route":1}]
+
+[sideMargin]
+min = 24
+max = 112
+fluid = 6
+```
+
+Qualquer um desses arquivos pode indicar outros em `extends`, para manter em um só lugar o que várias configurações repetem. Os arquivos são unidos na ordem em que são indicados, as listas uma depois da outra, e as chaves da própria configuração são aplicadas por último. Um caminho escrito dentro de um arquivo unido começa na pasta da configuração que a rota indica. Os arquivos abaixo dão o mesmo resultado que os de cima:
+
+`home.json`
+
+```json
+{
+  "extends": "shared/look.ini",
+  "title": "My project",
+  "subtitle": "What it does",
+  "command": "npm install my-project",
+  "actions": [
+    {
+      "label": "Open the guide",
+      "route": 1
+    }
+  ]
+}
+```
+
+`shared/look.ini`
+
+```ini
+[sideMargin]
+min = 24
+max = 112
+fluid = 6
+```
+
+Os formatos que um arquivo indicado pode ter, os limites e o que acontece quando um arquivo não pode ser usado estão em [Uma configuração em vários arquivos](configuration.md).
 
 Os textos do contêiner (`homeIssues`, `homeCopyCommand`, `homeCommandCopied`, `homeVideo`, `homeFeatures`, `homeAudio`, `homeNavigation`) ficam no menu de idiomas, como todo outro texto do visualizador.
 

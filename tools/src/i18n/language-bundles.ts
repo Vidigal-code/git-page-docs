@@ -7,7 +7,12 @@
  *
  * A language is registered with a flag (its bundle is then read from the langs
  * folder) or with settings that also say where its bundle is: any folder, in
- * JSON or as a script module (`.js`, `.mjs`, `.ts`) read as data.
+ * JSON or in another format read as data (a script module, XML, or lines of
+ * `key = value`).
+ *
+ * A bundle may start from other files it names in `extends`: another language
+ * by its code (`{ "extends": "en", "langmenu": {...} }`), or a file by its
+ * path. Its own strings are applied over theirs.
  *
  * `site.languages` is the only place a language is enabled (`true`) or disabled
  * (`false`): a disabled language has its bundle skipped and is hidden from the
@@ -18,7 +23,7 @@
  * by language) and `translations.<section>.<key>` (keyed by language), the
  * shape every consumer reads.
  */
-import { resolveConfigExtends } from "../config-format/config-extends";
+import { resolveConfigExtends, type ConfigPartReader, type NamedConfigPart } from "../config-format/config-extends";
 import { readConfigFile } from "../config-format/config-part";
 import { ConfigModuleError } from "../config-format/parse-config-module";
 
@@ -219,21 +224,61 @@ export interface LoadLanguageBundlesOptions {
   langsDir?: string;
   /** Bundle path per language; a language without one is read from `langsDir`. */
   paths?: Readonly<Record<string, string>>;
-  /** Needed for bundles written as a script module, and for the files a bundle names in `extends`; without it they are skipped. */
+  /** Needed for bundles that are not JSON, and for the files a bundle names by their path in `extends`; without it they are skipped. */
   readText?: TextReader;
 }
 
-/** A script bundle is parsed as data, never executed; one that cannot be parsed is skipped like a missing file. */
-async function readTextBundle(path: string, readText: TextReader | undefined): Promise<unknown> {
-  const text = await readText?.(path);
-  if (typeof text !== "string") return null;
-  return readConfigFile(text, path);
+/** Remembers what `read` gave for each path, so a file several languages name is read once. */
+function readingOnce<T>(read: (path: string) => Promise<T>): (path: string) => Promise<T> {
+  const held = new Map<string, Promise<T>>();
+  return (path) => {
+    let value = held.get(path);
+    if (value === undefined) {
+      value = read(path);
+      held.set(path, value);
+    }
+    return value;
+  };
 }
 
-/** A bundle with the files it names in `extends` joined in; one whose files cannot be used is skipped like a malformed bundle. */
-async function joinBundleParts(raw: unknown, path: string, readText: TextReader | undefined): Promise<unknown> {
+/** How the files of the bundles of a site are found and read. */
+interface BundleSources {
+  /** Where the bundle of a language is: the path it is given, or its file in the langs folder. */
+  pathOf: (language: string) => string;
+  /** What a bundle file holds; null when it is missing or cannot be read in its format. */
+  readBundle: (path: string) => Promise<unknown>;
+  /** The text of a file a bundle names by its path. */
+  readText: ConfigPartReader;
+}
+
+function bundleSources(readJson: JsonReader, { paths, langsDir, readText: readFile }: LoadLanguageBundlesOptions): BundleSources {
+  const readText = readingOnce(async (path: string) => (await readFile?.(path)) ?? null);
+  // A script bundle is parsed as data, never executed; one that cannot be parsed is skipped like a missing file.
+  const readTextBundle = async (path: string): Promise<unknown> => {
+    const text = await readText(path);
+    return text === null ? null : readConfigFile(text, path);
+  };
+  return {
+    pathOf: (language) => (paths && Object.hasOwn(paths, language) ? paths[language] : getLanguageBundlePath(language, langsDir)),
+    readBundle: readingOnce((path) => (isTextBundlePath(path) ? readTextBundle(path) : readJson(path))),
+    readText,
+  };
+}
+
+/**
+ * A bundle with what it names in `extends` joined in: another language by its
+ * code, whose bundle is read from wherever it is, or a file by its path next
+ * to the bundle. One whose files cannot be used is skipped like a malformed
+ * bundle.
+ */
+async function joinBundleParts(raw: unknown, path: string, { pathOf, readBundle, readText }: BundleSources): Promise<unknown> {
+  const locatePart = (name: string): NamedConfigPart | undefined => {
+    if (!isLanguageCode(name)) return undefined;
+    const bundlePath = pathOf(name);
+    return { path: bundlePath, read: () => readBundle(bundlePath) };
+  };
   try {
-    return (await resolveConfigExtends(raw, path, async (file) => (await readText?.(file)) ?? null)).config;
+    return (await resolveConfigExtends(raw, path, readText, { locatePart })).config;
   } catch (error) {
     if (error instanceof ConfigModuleError) return null;
     throw error;
@@ -252,11 +297,11 @@ export async function loadLanguageBundles(
   const { languages } = options;
   if (!languages || languages.length === 0) return null;
 
+  const sources = bundleSources(readJson, options);
   const entries = await Promise.all(
     languages.filter(isLanguageCode).map(async (language) => {
-      const path = options.paths?.[language] ?? getLanguageBundlePath(language, options.langsDir);
-      const stored = isTextBundlePath(path) ? await readTextBundle(path, options.readText) : await readJson(path);
-      return [language, parseLanguageBundle(await joinBundleParts(stored, path, options.readText))] as const;
+      const path = sources.pathOf(language);
+      return [language, parseLanguageBundle(await joinBundleParts(await sources.readBundle(path), path, sources))] as const;
     }),
   );
 

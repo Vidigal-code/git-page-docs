@@ -10,6 +10,7 @@ import { HOME_DOCS } from "./home-docs.mjs";
 import { PARENT_MENU_JSON } from "./configuration-examples.mjs";
 import { THEME_BACKGROUND_DOCS } from "./theme-backgrounds.mjs";
 import { PAGINATION_DOCS, PAGINATION_FIRST_DOCS } from "./container-pagination.mjs";
+import { CONTAINER_BACK_TO_TOP_DOCS } from "./container-back-to-top.mjs";
 import { MARKDOWN_MARKER_DOCS } from "./markdown-markers.mjs";
 import { MARKDOWN_GUIDE_DOCS, RESPONSIVE_LAYOUT_DOCS } from "./markdown-guide.mjs";
 
@@ -447,7 +448,7 @@ La configuración de runtime está en \`gitpagedocs/config.json\`. Los textos de
 
 ## Una configuración en varios archivos (\`extends\`)
 
-Cualquier archivo de configuración puede indicar otros archivos en \`extends\`, para que un archivo grande se convierta en varios pequeños: \`gitpagedocs/config.json\`, el \`config.json\` de una versión, un archivo de idioma en \`langs/\` y \`gitpagelayouts/config.json\`.
+Cualquier archivo de configuración puede indicar otros archivos en \`extends\`, para que un archivo grande se convierta en varios pequeños: \`gitpagedocs/config.json\`, el \`config.json\` de una versión, un archivo de idioma en \`langs/\`, \`gitpagelayouts/config.json\` y el archivo de configuración de un contenedor, el que indica el \`path\` de un elemento de \`routesHome\`, \`routesLinks\`, \`routesDownloads\`, \`routesCode\` o \`routesMmd\`.
 
 \`\`\`json
 {
@@ -474,9 +475,11 @@ site.headerName = Documentación de mi proyecto
 - \`extends\` recibe una ruta o una lista de rutas, relativas al archivo que las indica. Un archivo indicado puede indicar otros, hasta 4 niveles y 128 archivos.
 - Formatos: \`.json\`, \`.xml\`, \`.js\`, \`.mjs\`, \`.ts\`, \`.txt\` y \`.ini\`. Un \`.ini\` es un \`.txt\` con secciones: las claves después de \`[site.footer]\` quedan dentro de \`site.footer\`, y \`[]\` vuelve al inicio. Los archivos de script se leen como datos (\`export default { ... }\`) y nunca se ejecutan. Un \`.txt\` tiene una \`ruta.de.la.clave = valor\` por línea; \`#\` y \`;\` empiezan un comentario. En XML el elemento raíz puede tener cualquier nombre, un elemento solo con texto es un valor, y una lista es una secuencia de \`<item>\`.
 - Todo archivo de configuración acepta estos formatos, no solo las partes: el archivo principal (\`gitpagedocs/config.json\`, \`.js\`, \`.ts\`, \`.xml\`, \`.txt\` o \`.ini\`, buscado en ese orden), la configuración de una versión, el paquete de un idioma, el índice de layouts y sus plantillas. Para un archivo que la configuración nombra por su ruta, la extensión de esa ruta indica el formato. Las claves son las mismas, en camelCase, en todos los formatos.
+- Un archivo de idioma también puede indicar otro idioma por su código, para partir de sus textos y escribir solo los que cambian: \`{ "extends": "en", "langmenu": { "backToTop": "Top" } }\`. Ese idioma se lee del archivo que \`site.languages\` le da, o de \`langs/<idioma>.json\`, en cualquier formato, aunque esté desactivado o no esté registrado. Un código y una ruta pueden estar en la misma lista, y un idioma puede extender uno que extiende otro.
+- El archivo de configuración de un contenedor se une de la misma manera, y su guía lo muestra en varios archivos. Un archivo \`.xml\` de un contenedor, la configuración o uno que ella indica, se escribe con los elementos de ese contenedor e indica cada archivo en un elemento \`<extends>\`; un diagrama no tiene XML propio, así que un \`.xml\` que él indica sigue la regla de arriba. Una ruta escrita dentro de un archivo unido, como el \`file\` de una descarga, empieza en la carpeta de la configuración que la ruta indica.
 - Los archivos se unen en el orden en que se indican: los objetos se unen clave por clave, las listas se ponen una después de la otra, y para cualquier otro valor gana el archivo que viene después. Las claves del archivo que tiene \`extends\` se aplican al final.
 - El archivo debe estar dentro de la carpeta de la configuración que lo indica: sin \`..\`, sin ruta absoluta y sin dirección web.
-- Cuando un archivo falta, no se puede leer o lleva de vuelta a sí mismo, el sitio muestra una página que dice cuál es el archivo, en lugar de renderizar la mitad de la documentación; el build de tu propio sitio se detiene con el mismo mensaje. Un archivo de idioma con ese problema se omite, y los layouts con problema dan lugar a los oficiales.
+- Cuando un archivo falta, no se puede leer o lleva de vuelta a sí mismo, el sitio muestra una página que dice cuál es el archivo, en lugar de renderizar la mitad de la documentación; el build de tu propio sitio se detiene con el mismo mensaje. Un archivo de idioma con ese problema se omite, los layouts con problema dan lugar a los oficiales, y un contenedor muestra el mensaje en el lugar de su contenido.
 - Un archivo sin \`extends\` se lee exactamente como antes.
 
 ## Idiomas (\`site.languages\` + \`langs/\`)
@@ -484,6 +487,7 @@ site.headerName = Documentación de mi proyecto
 - \`site.languages\` en \`gitpagedocs/config.json\` activa (\`true\`) o desactiva (\`false\`) cada idioma, en el orden del menú: \`{ "languages": { "en": true, "pt": true, "es": false } }\`. Un idioma en \`false\` desaparece del selector de idiomas y sus textos no se cargan, aunque existan sus docs.
 - \`gitpagedocs/langs/<lang>.json\` guarda los textos de ese idioma: \`langmenu\` (cabecera, búsqueda, visor de código, reproductor de audio, chat de IA y acceso a los docs) y \`translations\` (\`notFound\`, \`navigation\`, \`footer\`).
 - Para agregar un idioma, crea \`langs/<lang>.json\` y agrega \`"<lang>": true\` en \`site.languages\`.
+- Un idioma puede partir de otro en lugar de repetir todos los textos: \`langs/pt-BR.json\` con \`{ "extends": "pt", "langmenu": { "backToTop": "Topo" } }\` tiene todos los textos de \`pt\` y reemplaza los que escribe. Las reglas están en la sección de arriba.
 - Los \`config.json\` antiguos que aún traen \`site.langmenu\` / \`translations\` inline siguen funcionando; cuando existen ambos, los archivos de \`langs/\` prevalecen y cualquier clave ausente se completa desde la versión actual.
 
 ## Sección \`site\`
@@ -534,6 +538,8 @@ La flecha para volver arriba en las páginas de documentación y en \`/introduct
 \`\`\`
 
 Por defecto, la flecha está activada solo en una página desplazable cuya altura total sea al menos tres veces la altura del área visible del navegador. Usa \`enabled: false\` para ocultarla. \`minPageHeightViewports\` acepta un número finito mayor que \`1\`; los valores ausentes o no válidos usan \`3\`. Por ejemplo, \`4\` exige una página de al menos cuatro alturas del área visible. El umbral mide la altura total de la página, no la distancia ya recorrida. La misma configuración controla las páginas de documentación y la guía de introducción.
+
+${CONTAINER_BACK_TO_TOP_DOCS.es}
 
 ## Controles de idioma, tema, foco, navegación rápida, PDF y documentos
 
@@ -692,7 +698,7 @@ Opciones por ruta en \`routesMd\`, \`routesHtml\` y \`routesVideo\`:
 ## Tipos de contenido: path vs url (HTML)
 
 - **Markdown (\`routesMd\`)**: usa \`path\` apuntando a archivos \`.md\` locales.
-- **HTML (\`routesHtml\`)**: usa \`path\` para archivos HTML locales (sin extensión .html en config) o \`url\` para URLs externas. Con \`url\`, el iframe carga la página externa; no se genera archivo local. La página se muestra entera y funciona como fuera de la documentación (scripts, formularios, diálogos y descargas), lo que sirve para una consola de API como Swagger en tu propio servidor. Solo se enmarcan direcciones \`http\` y \`https\`. El sitio de la página decide si puede incrustarse: uno que envía \`X-Frame-Options\` o una política \`frame-ancestors\` (GitHub lo hace) queda en blanco, por eso un enlace bajo el marco siempre abre la página en una pestaña nueva. El marco tiene la altura de la pantalla, salvo que la ruta defina \`container\`.
+- **HTML (\`routesHtml\`)**: usa \`path\` para archivos HTML locales (sin extensión .html en config) o \`url\` para URLs externas. Con \`url\`, el iframe carga la página externa; no se genera archivo local. La página se muestra entera y funciona como fuera de la documentación (scripts, formularios, diálogos y descargas), lo que sirve para una consola de API como Swagger en tu propio servidor. Solo se enmarcan direcciones \`http\` y \`https\`. El sitio de la página decide si puede incrustarse: uno que envía \`X-Frame-Options\` o una política \`frame-ancestors\` (GitHub lo hace) queda en blanco, por eso un enlace bajo el marco siempre abre la página en una pestaña nueva. El marco tiene la altura de la pantalla, salvo que la ruta defina \`container\`. Abierta sola (\`only=html\`), una página HTML, incrustada o de otra dirección, ocupa toda la pantalla, sea cual sea \`container\`, sin la tarjeta ni el enlace alrededor. En la barra de dispositivos (device toolbar) de un navegador Chromium, una página enmarcada que se ejecuta aparte de la documentación (una página de otro sitio, o el HTML de un repositorio que el sitio solo visita) se dibuja más pequeña que su marco cuando la proporción de píxeles del dispositivo no es 1, porque la barra le da a esa página un área dividida por la proporción. Es un efecto de la barra, no de la página: con proporción de píxeles 1, el marco se llena.
 
 \`\`\`json
 {
@@ -717,6 +723,7 @@ Opciones por ruta en \`routesMd\`, \`routesHtml\` y \`routesVideo\`:
 | \`focusMode\` | Activación general (true) y controles independientes de copia, descarga, sección y documento; consulta Modo foco |
 | \`pdf\` | Activación general, vista previa, descarga y nueva pestaña; todos true |
 | \`containerPagination\` | Activo; abajo/a la derecha, cuatro iconos y contador; consulta Contenedores paginados |
+| \`containerBackToTop\` | Desactivado; un botón al final de un contenedor que vuelve al inicio de una página larga; consulta Volver arriba al final de un contenedor |
 | \`markdownMarkers\` | Activo; colores del tema para destinos resaltados y enlaces del índice; consulta Marcadores de Markdown |
 | \`nestedMenusEnabled\` | true; árbol recursivo, o destinos planos con false |
 | \`RouteGuide\` | true; breadcrumbs, con prioridad para valores de versión y ruta Markdown |
@@ -739,6 +746,7 @@ Opciones por ruta en \`routesMd\`, \`routesHtml\` y \`routesVideo\`:
 | \`aiChatServer\` | Servidor del sitio que responde el chat: url, model, tokenEndpoint, tokenStorageKey y loginUrl |
 | \`docsAccess\` | enabled y publicKey configuran el acceso a documentación; los archivos públicos siguen siendo públicos |
 | \`routeGuideBrandPositionDefault / routeGuideBrandContainerTopDefault\` | center / false; posición del índice de títulos, separado de breadcrumbs |
+| \`routeGuideBrandAlignmentDefault\` | Sin definir; \`left\`, \`center\` o \`right\` alinea las entradas de todo índice de títulos en cualquier ancho de pantalla. Sin él, quedan centradas cuando la posición es \`center\` y en pantallas de hasta 1024 píxeles CSS de ancho, y a la izquierda en los demás casos |
 | \`tocScrollMaxHeightDesktop\` | min(65vh, 400px); límite configurado de desplazamiento del índice. Desde 0.0.25, las guías laterales en pantallas de más de 1024 píxeles CSS usan la altura disponible de la ventana; los demás diseños mantienen sus reglas anteriores |
 | \`tocScrollMaxHeightMobile\` | min(45vh, 280px); límite de desplazamiento del índice móvil, sin cambios por la regla de la guía lateral de escritorio |
 
@@ -947,7 +955,7 @@ Usa un ID de tema instalado y un par claro/oscuro compatible. Un valor predeterm
 
 En tu repositorio, ejecuta la CLI con \`--layoutconfig\`, edita la plantilla generada y conserva el ID coherente con \`gitpagelayouts/config.json\`. El contenido de ruta y \`site.icons\` son independientes del catálogo de temas. Usa \`currentColor\` para iconos que heredan el color de texto o configura colores claros/oscuros con contraste suficiente.
 
-Al contribuir en Git Page Docs, la fuente es la carpeta \`gitpagelayouts/source/\`, una configuración en varios archivos unidos por \`extends\`: \`base.json\` define valores compartidos, cada \`layouts/<familia>.json\` guarda los layouts de una familia de temas, y \`config.json\` indica esos archivos y guarda \`fallbackLayoutIds\`. Ejecuta \`pnpm layouts:sync\` para generar \`gitpagelayouts/config.json\`, las plantillas y la documentación. La sincronización puede sobrescribir las ediciones directas de plantillas generadas.
+Al contribuir en Git Page Docs, la fuente es la carpeta \`gitpagelayouts/source/\`, una configuración en varios archivos unidos por \`extends\`: \`base.json\` define valores compartidos, cada \`layouts/<familia>.json\` guarda los layouts de una familia de temas, y \`config.json\` indica esos archivos y guarda \`fallbackLayoutIds\`. Un layout no repite otro: lo indica por su id en \`extends\` y escribe solo lo que cambia, y los textos de \`overrides\` indican los colores de la paleta (\`{primary}\`), de modo que el layout oscuro y el claro de una familia comparten una sola descripción del fondo. Ejecuta \`pnpm layouts:sync\` para generar \`gitpagelayouts/config.json\`, las plantillas y la documentación. La sincronización puede sobrescribir las ediciones directas de plantillas generadas.
 
 ${THEME_BACKGROUND_DOCS.es}
 `,

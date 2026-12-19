@@ -38,6 +38,7 @@ Add `routesMmd`, `menusHeaderMmd` and the `mmd` position to a version configurat
 | `.mmd` or `.mermaid` | The diagram alone, with every Mermaid diagram type. |
 | `.json` | A scenario configuration. |
 | `.js`, `.mjs` or `.ts` | The same configuration as the literal of `export default`. |
+| `.txt` or `.ini` | The same configuration as lines of `key = value`. |
 
 The menu opens a diagram route with `page:<id>`. Title, description, margins, fullscreen, authorization and pagination work as in the other containers.
 
@@ -107,6 +108,90 @@ export default config;
 ```
 
 A script file is read as data and is never executed. The viewer accepts the object literal of `export default`, directly, through one constant or inside a helper call, with strings, numbers, booleans, `null`, arrays and objects. Types, imports and comments are ignored. Function calls, variables and template expressions (`${...}`) are reported as a problem.
+
+## Text files and several files
+
+A `.txt` file has one `key = value` on each line. A dot in the name puts a key inside another, `#` and `;` start a comment, and a list or an object is a JSON value written on one line:
+
+`mermaid-config.txt`
+
+```txt
+# The diagram and the scenarios that walk through it.
+title = Publishing flow
+diagram = flow.mmd
+playback.stepDurationMs = 900
+scenarios = [{"id":"publish","title":"Publish","outcome":"success","steps":[{"nodes":["build"],"edges":["write->build"]},{"nodes":["publish"],"edges":["build->publish"],"status":"success"}]}]
+```
+
+An `.ini` file is the same with sections: the keys after a `[name]` line go inside `name`.
+
+`mermaid-config.ini`
+
+```ini
+title = Publishing flow
+diagram = flow.mmd
+scenarios = [{"id":"publish","title":"Publish","outcome":"success","steps":[{"nodes":["build"],"edges":["write->build"]},{"nodes":["publish"],"edges":["build->publish"],"status":"success"}]}]
+
+[playback]
+stepDurationMs = 900
+```
+
+Any of these files can name others in `extends`, to keep in one place what several configurations repeat. The files are joined in the order they are named, lists one after the other, and the keys of the configuration itself are applied last. A path written inside a joined file starts at the folder of the configuration the route names. The files below give the same result as the ones above:
+
+`mermaid-config.json`
+
+```json
+{
+  "extends": [
+    "shared/playback.ini",
+    "scenarios/publish.json"
+  ],
+  "title": "Publishing flow",
+  "diagram": "flow.mmd"
+}
+```
+
+`shared/playback.ini`
+
+```ini
+[playback]
+stepDurationMs = 900
+```
+
+`scenarios/publish.json`
+
+```json
+{
+  "scenarios": [
+    {
+      "id": "publish",
+      "title": "Publish",
+      "outcome": "success",
+      "steps": [
+        {
+          "nodes": [
+            "build"
+          ],
+          "edges": [
+            "write->build"
+          ]
+        },
+        {
+          "nodes": [
+            "publish"
+          ],
+          "edges": [
+            "build->publish"
+          ],
+          "status": "success"
+        }
+      ]
+    }
+  ]
+}
+```
+
+The formats a named file can have, the limits and what happens when a file cannot be used are in [A configuration in several files](configuration.md).
 
 ## Diagrams inside a Markdown page
 

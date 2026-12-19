@@ -58,7 +58,7 @@ export type {
   LoadedContentBlock,
   PathToPageEntry,
 } from "./types/content";
-export type { ConfigError, LayoutsIssue, LoadedDocsData, OutdatedFormatError, UnusablePartError } from "./types/docs";
+export type { ConfigError, LayoutsIssue, LoadedDocsData, OutdatedFormatError, ShellDocsData, UnusablePartError } from "./types/docs";
 export type {
   MermaidDocument,
   MermaidNodeDetail,
@@ -79,7 +79,9 @@ export type { CardButton, CardButtonWidth, CardListDocument } from "./types/card
 export type { LinkItem, LinksDocument, LinkTarget } from "./types/links";
 export type { CodeDebugStep, CodeDocument, CodeLanguage, CodePlayback, CodeVariable } from "./types/code";
 export type { MarkdownMarker, MarkdownMarkerText, MarkdownMarkerStyle, MarkdownMarkersConfig, MarkdownMarkersOptions } from "./types/markdown-markers";
-export type { ContainerPageAction, ContainerPageSelection, ContainerPaginationConfig, ContainerPaginationItem, ContainerPaginationOptions } from "./types/container-pagination";
+export type { ContainerAlignment, ContainerControlDisplay, ContainerPageAction, ContainerPageSelection, ContainerPaginationConfig, ContainerPaginationItem, ContainerPaginationOptions } from "./types/container-pagination";
+export type { ContainerBackToTopOptions, ContainerBackToTopSettings } from "./types/container-back-to-top";
+export type { RouteGuideAlignment, RouteGuideEntryAlignment, RouteGuidePosition } from "./types/route-guide";
 export type {
   BackgroundRange,
   BackgroundVector,

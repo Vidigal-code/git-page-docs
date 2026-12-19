@@ -23,50 +23,23 @@
       "overrides": {
         "backgroundEffects": {
           "enabled": true,
-          "surface": "radial-gradient(ellipse at 40% 10%, #2F1E2B 0%, #1D0F1A 82%)",
+          "surface": "radial-gradient(ellipse at 40% 10%, {cardBackground} 0%, {background} 82%)",
           "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.72
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 15,
-            "scroll": 0.057
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
+          "animation": { "enabled": true, "speed": 0.72 },
+          "parallax": { "enabled": true, "pointer": 15, "scroll": 0.057 },
+          "performance": { "mode": "auto" },
+          "accessibility": { "reducedMotion": "static", "showPauseButton": true },
           "layers": [
             {
               "id": "mulberry-silk-waves-1",
               "kind": "waves",
               "count": 4,
-              "colors": [
-                "#F0ABFC",
-                "#C4B5FD"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.21,
-              "size": {
-                "min": 319,
-                "max": 649
-              },
-              "duration": {
-                "min": 58,
-                "max": 84
-              },
-              "travel": {
-                "x": 18,
-                "y": 11
-              },
-              "position": {
-                "x": 10,
-                "y": 12
-              },
+              "size": { "min": 319, "max": 649 },
+              "duration": { "min": 58, "max": 84 },
+              "travel": { "x": 18, "y": 11 },
+              "position": { "x": 10, "y": 12 },
               "blur": 0,
               "glow": 2,
               "rotation": -3,
@@ -77,27 +50,12 @@
               "id": "mulberry-silk-streaks-2",
               "kind": "streaks",
               "count": 9,
-              "colors": [
-                "#F0ABFC",
-                "#C4B5FD"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.28,
-              "size": {
-                "min": 2,
-                "max": 5
-              },
-              "duration": {
-                "min": 53,
-                "max": 87
-              },
-              "travel": {
-                "x": -9,
-                "y": 17
-              },
-              "position": {
-                "x": -6,
-                "y": 4
-              },
+              "size": { "min": 2, "max": 5 },
+              "duration": { "min": 53, "max": 87 },
+              "travel": { "x": -9, "y": 17 },
+              "position": { "x": -6, "y": 4 },
               "blur": 0,
               "glow": 0,
               "rotation": -17,
@@ -109,27 +67,12 @@
               "id": "mulberry-silk-orbs-3",
               "kind": "orbs",
               "count": 3,
-              "colors": [
-                "#F0ABFC",
-                "#C4B5FD"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.15,
-              "size": {
-                "min": 244,
-                "max": 408
-              },
-              "duration": {
-                "min": 48,
-                "max": 74
-              },
-              "travel": {
-                "x": 14,
-                "y": -1
-              },
-              "position": {
-                "x": 13,
-                "y": 11
-              },
+              "size": { "min": 244, "max": 408 },
+              "duration": { "min": 48, "max": 74 },
+              "travel": { "x": 14, "y": -1 },
+              "position": { "x": 13, "y": 11 },
               "blur": 52,
               "glow": 0,
               "rotation": 0,
@@ -160,122 +103,13 @@
         "error": "#B91C1C",
         "success": "#147C3B"
       },
+      "extends": "mulberry-silk-dark",
       "overrides": {
         "backgroundEffects": {
-          "enabled": true,
-          "surface": "radial-gradient(ellipse at 40% 10%, #FFFFFF 0%, #FBF5FA 82%)",
-          "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.72
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 15,
-            "scroll": 0.057
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
           "layers": [
-            {
-              "id": "mulberry-silk-waves-1",
-              "kind": "waves",
-              "count": 4,
-              "colors": [
-                "#9A29AE",
-                "#4429AE"
-              ],
-              "opacity": 0.134,
-              "size": {
-                "min": 319,
-                "max": 649
-              },
-              "duration": {
-                "min": 58,
-                "max": 84
-              },
-              "travel": {
-                "x": 18,
-                "y": 11
-              },
-              "position": {
-                "x": 10,
-                "y": 12
-              },
-              "blur": 0,
-              "glow": 2,
-              "rotation": -3,
-              "depth": 0.84,
-              "seed": 206600
-            },
-            {
-              "id": "mulberry-silk-streaks-2",
-              "kind": "streaks",
-              "count": 9,
-              "colors": [
-                "#9A29AE",
-                "#4429AE"
-              ],
-              "opacity": 0.179,
-              "size": {
-                "min": 2,
-                "max": 5
-              },
-              "duration": {
-                "min": 53,
-                "max": 87
-              },
-              "travel": {
-                "x": -9,
-                "y": 17
-              },
-              "position": {
-                "x": -6,
-                "y": 4
-              },
-              "blur": 0,
-              "glow": 0,
-              "rotation": -17,
-              "depth": 0.73,
-              "seed": 206619,
-              "length": 122
-            },
-            {
-              "id": "mulberry-silk-orbs-3",
-              "kind": "orbs",
-              "count": 3,
-              "colors": [
-                "#9A29AE",
-                "#4429AE"
-              ],
-              "opacity": 0.096,
-              "size": {
-                "min": 244,
-                "max": 408
-              },
-              "duration": {
-                "min": 48,
-                "max": 74
-              },
-              "travel": {
-                "x": 14,
-                "y": -1
-              },
-              "position": {
-                "x": 13,
-                "y": 11
-              },
-              "blur": 52,
-              "glow": 0,
-              "rotation": 0,
-              "depth": 0.62,
-              "seed": 206638
-            }
+            { "id": "mulberry-silk-waves-1", "opacity": 0.134 },
+            { "id": "mulberry-silk-streaks-2", "opacity": 0.179 },
+            { "id": "mulberry-silk-orbs-3", "opacity": 0.096 }
           ]
         }
       }

@@ -18,7 +18,7 @@ pnpm + Turborepo: `frontend/` (Next.js App Router, static export, Feature-Sliced
 - UI strings (`langmenu`) and default configuration live in `cli/data/`. After changing them, run `node cli/index.mjs`, copy `gitpagedocs/` into `tools/gitpagedocs/`, and run `pnpm run baseline:create`.
 - Markdown pages under `gitpagedocs/docs/versions/<version>/` are generated from `cli/content/docs-{en,pt,es}.mjs`: edit the templates.
 - Managed regions in README, CONTRIBUTING and SECURITY come from `tools/src/documentation/sections.ts`, generated with `node cli/index.mjs docs`.
-- Layout sources live in `gitpagelayouts/source/`, a configuration in several files joined through `extends`: `config.json` names the others and holds `fallbackLayoutIds`, `base.json` holds shared values, and each `layouts/<family>.json` holds the layouts of one theme family (catalog metadata, colors and overrides). `pnpm run layouts:sync` generates `gitpagelayouts/config.json` (the joined index sites read; never edit it by hand), `templates/` and their documentation.
+- Layout sources live in `gitpagelayouts/source/`, a configuration in several files joined through `extends`: `config.json` names the others and holds `fallbackLayoutIds`, `base.json` holds shared values, and each `layouts/<family>.json` holds the layouts of one theme family (catalog metadata, colors and overrides; a layout that names another in `extends` writes only what differs, and the texts of `overrides` name the colors of the palette). `pnpm run layouts:sync` generates `gitpagelayouts/config.json` (the joined index sites read; never edit it by hand), `templates/` and their documentation.
 
 ## Compatibility
 

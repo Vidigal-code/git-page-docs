@@ -261,3 +261,62 @@ test("changing the page of any container keeps that container in place", async (
     expectSteady(await changePage(page, container, "Previous page"), `${name}, from the controls, previous`);
   }
 });
+
+interface Box { x: number; y: number; width: number; height: number }
+
+const right = (box: Box): number => box.x + box.width;
+const bottom = (box: Box): number => box.y + box.height;
+
+/** How the way back to the top sits beside the controls of the pagination that closes its container. */
+async function measureContainerEnd(end: Locator): Promise<Record<string, number>> {
+  const pages = end.getByRole("navigation", { name: "Pages", exact: true });
+  const boxes = await Promise.all([
+    end.boundingBox(),
+    pages.getByRole("button", { name: "Next page", exact: true }).boundingBox(),
+    pages.getByRole("button", { name: "Last page", exact: true }).boundingBox(),
+    end.getByRole("button", { name: "Back to top", exact: true }).boundingBox(),
+  ]);
+  const [row, next, last, backToTop] = boxes.map((box) => box ?? { x: Number.NaN, y: Number.NaN, width: Number.NaN, height: Number.NaN });
+  return {
+    // The same distance the controls keep from one another, on the same line.
+    gapDifference: Math.round(backToTop.x - right(last) - (last.x - right(next))),
+    lineDifference: Math.round(Math.abs(backToTop.y - last.y)),
+    // A control like the others.
+    widthDifference: Math.round(Math.abs(backToTop.width - last.width)),
+    heightDifference: Math.round(Math.abs(backToTop.height - last.height)),
+    // At the right end of the row, which is where its container ends.
+    endDifference: Math.round(Math.abs(right(row) - right(backToTop))),
+    controlsOnOneLine: Math.round(Math.abs(next.y - last.y)),
+    belowRow: Math.round(Math.max(0, bottom(backToTop) - bottom(row))),
+  };
+}
+
+test("the PDF container of the example ends with the way back to the top, beside its pagination", async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize(MOBILE_VIEWPORT);
+  const main = await openPaginatedPage(page);
+  await expect(main.getByRole("region", { name: "Project guide", exact: true })).toBeVisible({ timeout: 30_000 });
+  // Only the route that asks for it has the row: the other four containers end as they always did.
+  const end = main.getByTestId("container-end");
+  await expect(end).toHaveCount(1);
+  const pdf = main.locator("[data-paginated]").nth(CONTAINER_INDEX.pdf);
+  await expect(pdf.getByTestId("container-end")).toHaveCount(1);
+  const backToTop = end.getByRole("button", { name: "Back to top", exact: true });
+  await backToTop.scrollIntoViewIfNeeded();
+  await expect(backToTop).toBeVisible();
+  await expect(end.getByRole("navigation", { name: "Pages", exact: true }).getByRole("button")).toHaveCount(4);
+  await expect.poll(() => measureContainerEnd(end)).toEqual({
+    gapDifference: 0, lineDifference: 0, widthDifference: 0, heightDifference: 0, endDifference: 0, controlsOnOneLine: 0, belowRow: 0,
+  });
+  await expect.poll(() => main.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(GEOMETRY_TOLERANCE);
+  await expect.poll(() => page.locator("html").evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(GEOMETRY_TOLERANCE);
+
+  // The row follows the pagination to another page of the container.
+  await end.getByRole("button", { name: "Next page", exact: true }).click();
+  await expect(end.getByRole("status")).toHaveText("Pages 2 / 2");
+  await expect(backToTop).toBeVisible();
+
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  await backToTop.click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await expect(main).toBeFocused();
+});

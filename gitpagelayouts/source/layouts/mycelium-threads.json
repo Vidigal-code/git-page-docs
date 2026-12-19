@@ -23,49 +23,23 @@
       "overrides": {
         "backgroundEffects": {
           "enabled": true,
-          "surface": "radial-gradient(ellipse at 18% 20%, #183832 0%, #0D1B18 78%)",
+          "surface": "radial-gradient(ellipse at 18% 20%, #183832 0%, {background} 78%)",
           "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.58
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 13,
-            "scroll": 0.045
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
+          "animation": { "enabled": true, "speed": 0.58 },
+          "parallax": { "enabled": true, "pointer": 13, "scroll": 0.045 },
+          "performance": { "mode": "auto" },
+          "accessibility": { "reducedMotion": "static", "showPauseButton": true },
           "layers": [
             {
               "id": "mycelium-threads-grid-1",
               "kind": "grid",
               "count": 1,
-              "colors": [
-                "#A3E635"
-              ],
+              "colors": ["{primary}"],
               "opacity": 0.08,
-              "size": {
-                "min": 72,
-                "max": 96
-              },
-              "duration": {
-                "min": 78,
-                "max": 106
-              },
-              "travel": {
-                "x": -4,
-                "y": 6
-              },
-              "position": {
-                "x": -2,
-                "y": 0
-              },
+              "size": { "min": 72, "max": 96 },
+              "duration": { "min": 78, "max": 106 },
+              "travel": { "x": -4, "y": 6 },
+              "position": { "x": -2, "y": 0 },
               "blur": 0,
               "glow": 0,
               "rotation": 4,
@@ -76,26 +50,12 @@
               "id": "mycelium-threads-streaks-2",
               "kind": "streaks",
               "count": 8,
-              "colors": [
-                "#5EEAD4"
-              ],
+              "colors": ["{secondary}"],
               "opacity": 0.27,
-              "size": {
-                "min": 2,
-                "max": 4
-              },
-              "duration": {
-                "min": 45,
-                "max": 74
-              },
-              "travel": {
-                "x": 10,
-                "y": -12
-              },
-              "position": {
-                "x": -4,
-                "y": 1
-              },
+              "size": { "min": 2, "max": 4 },
+              "duration": { "min": 45, "max": 74 },
+              "travel": { "x": 10, "y": -12 },
+              "position": { "x": -4, "y": 1 },
               "blur": 0,
               "glow": 0,
               "rotation": 28,
@@ -107,27 +67,12 @@
               "id": "mycelium-threads-orbs-3",
               "kind": "orbs",
               "count": 3,
-              "colors": [
-                "#A3E635",
-                "#5EEAD4"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.2,
-              "size": {
-                "min": 130,
-                "max": 240
-              },
-              "duration": {
-                "min": 60,
-                "max": 87
-              },
-              "travel": {
-                "x": -7,
-                "y": 5
-              },
-              "position": {
-                "x": 7,
-                "y": -5
-              },
+              "size": { "min": 130, "max": 240 },
+              "duration": { "min": 60, "max": 87 },
+              "travel": { "x": -7, "y": 5 },
+              "position": { "x": 7, "y": -5 },
               "blur": 38,
               "glow": 0,
               "rotation": 0,
@@ -158,120 +103,14 @@
         "error": "#B91C1C",
         "success": "#15803D"
       },
+      "extends": "mycelium-threads-dark",
       "overrides": {
         "backgroundEffects": {
-          "enabled": true,
-          "surface": "radial-gradient(ellipse at 18% 20%, #ECF3E9 0%, #F6F9EE 78%)",
-          "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.58
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 13,
-            "scroll": 0.045
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
+          "surface": "radial-gradient(ellipse at 18% 20%, #ECF3E9 0%, {background} 78%)",
           "layers": [
-            {
-              "id": "mycelium-threads-grid-1",
-              "kind": "grid",
-              "count": 1,
-              "colors": [
-                "#4D751C"
-              ],
-              "opacity": 0.05,
-              "size": {
-                "min": 72,
-                "max": 96
-              },
-              "duration": {
-                "min": 78,
-                "max": 106
-              },
-              "travel": {
-                "x": -4,
-                "y": 6
-              },
-              "position": {
-                "x": -2,
-                "y": 0
-              },
-              "blur": 0,
-              "glow": 0,
-              "rotation": 4,
-              "depth": 0.4,
-              "seed": 203200
-            },
-            {
-              "id": "mycelium-threads-streaks-2",
-              "kind": "streaks",
-              "count": 8,
-              "colors": [
-                "#137A76"
-              ],
-              "opacity": 0.167,
-              "size": {
-                "min": 2,
-                "max": 4
-              },
-              "duration": {
-                "min": 45,
-                "max": 74
-              },
-              "travel": {
-                "x": 10,
-                "y": -12
-              },
-              "position": {
-                "x": -4,
-                "y": 1
-              },
-              "blur": 0,
-              "glow": 0,
-              "rotation": 28,
-              "depth": 1.2,
-              "seed": 203219,
-              "length": 100
-            },
-            {
-              "id": "mycelium-threads-orbs-3",
-              "kind": "orbs",
-              "count": 3,
-              "colors": [
-                "#4D751C",
-                "#137A76"
-              ],
-              "opacity": 0.124,
-              "size": {
-                "min": 130,
-                "max": 240
-              },
-              "duration": {
-                "min": 60,
-                "max": 87
-              },
-              "travel": {
-                "x": -7,
-                "y": 5
-              },
-              "position": {
-                "x": 7,
-                "y": -5
-              },
-              "blur": 38,
-              "glow": 0,
-              "rotation": 0,
-              "depth": 0.65,
-              "seed": 203238
-            }
+            { "id": "mycelium-threads-grid-1", "opacity": 0.05 },
+            { "id": "mycelium-threads-streaks-2", "opacity": 0.167 },
+            { "id": "mycelium-threads-orbs-3", "opacity": 0.124 }
           ]
         }
       }

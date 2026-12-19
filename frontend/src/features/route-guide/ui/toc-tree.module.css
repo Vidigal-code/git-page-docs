@@ -1,25 +1,20 @@
 .toc {
   margin-bottom: 1rem;
+  /* Where the entries stand: the alignment of the guide sets it below, for a wide and for a narrow screen. */
+  --toc-entry-align: left;
+  --toc-entry-justify: flex-start;
 }
 
-/* Center alignment when RouteguideBrandPosition is "center" */
+/* A guide that stands in the middle stacks its entries, each as wide as the guide. */
 :global([data-position="center"]) .list {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
 }
 
 :global([data-position="center"]) .item {
-  text-align: center;
-  padding-left: 0 !important;
   width: 100%;
   max-width: 100%;
   min-width: 0;
-}
-
-:global([data-position="center"]) .link {
-  text-align: center;
 }
 
 @media (min-width: 1025px) {
@@ -29,11 +24,30 @@
     max-height: calc(100vh - 2rem);
     overflow-y: auto;
   }
+
+  .toc[data-alignment="center"] {
+    --toc-entry-align: center;
+    --toc-entry-justify: center;
+  }
+
+  .toc[data-alignment="right"] {
+    --toc-entry-align: right;
+    --toc-entry-justify: flex-end;
+  }
 }
 
 @media (max-width: 1024px) {
+  .toc[data-narrow-alignment="center"] {
+    --toc-entry-align: center;
+    --toc-entry-justify: center;
+  }
+
+  .toc[data-narrow-alignment="right"] {
+    --toc-entry-align: right;
+    --toc-entry-justify: flex-end;
+  }
+
   .toc {
-    text-align: center;
     margin-top: 0.5rem;
     padding: 0.75rem 1rem;
     background: color-mix(in srgb, var(--background) 95%, var(--primary) 5%);
@@ -57,6 +71,7 @@
 }
 
 .item {
+  box-sizing: border-box;
   margin: 0.25rem 0;
 }
 
@@ -69,6 +84,9 @@
   transition: color 0.15s;
   overflow-wrap: anywhere;
   max-width: 100%;
+  text-align: var(--toc-entry-align);
+  /* Where a touch screen draws the link as a row, its text stands at the same side. */
+  justify-content: var(--toc-entry-justify);
 }
 
 .link:hover {
@@ -81,6 +99,15 @@
 }
 
 @media (min-width: 1025px) {
+  /* A deeper heading steps in from the side its guide is aligned to; in the middle none does. */
+  .toc[data-alignment="left"] .item {
+    padding-left: var(--toc-indent);
+  }
+
+  .toc[data-alignment="right"] .item {
+    padding-right: var(--toc-indent);
+  }
+
   .link {
     position: relative;
     padding-inline-start: 0.75rem;
@@ -95,6 +122,15 @@
     border-radius: 2px;
     background: currentColor;
     pointer-events: none;
+  }
+
+  /* The mark of the entry being read stands at the side the entries are aligned to. */
+  .toc[data-alignment="right"] .link {
+    padding-inline: 0 0.75rem;
+  }
+
+  .toc[data-alignment="right"] .link.active::before {
+    inset-inline: auto 0;
   }
 }
 
@@ -114,21 +150,17 @@
     width: 100%;
     max-width: 100%;
     min-width: 0;
-    text-align: center;
-    padding-left: 0 !important;
     box-sizing: border-box;
   }
 
   .link {
     display: block;
-    justify-content: center;
     width: 100%;
     max-width: 100%;
     box-sizing: border-box;
     padding: 0.4rem 0.75rem;
     border-radius: 4px;
     background: color-mix(in srgb, var(--background) 90%, var(--primary) 10%);
-    text-align: center;
     overflow-wrap: anywhere;
     overflow-x: hidden;
   }

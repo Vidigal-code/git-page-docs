@@ -1,5 +1,5 @@
 import type { CodeDocument, CodeLanguage } from "../../model/types/code";
-import { ConfigModuleError, parseConfigModule, parseConfigXml } from "../mermaid/parse-config-module";
+import { CONFIG_FILE_NAMES, configFileStem, isConfigFileName, readJoinedConfig } from "../config/read-config-file";
 import { codeConfigFromXml } from "./code-config-xml";
 import { DEFAULT_CODE_PLAYBACK, parseCodeConfig, type ParsedCodeConfig } from "./parse-code-config";
 
@@ -19,15 +19,8 @@ export const CODE_EXTENSIONS: Readonly<Record<CodeLanguage, readonly string[]>> 
   c: ["c", "h"],
 };
 
-/**
- * A configuration is a `.json` or `.xml` file, or a script named `.config.js`,
- * `.config.mjs` or `.config.ts`: the name tells it apart from a program in
- * JavaScript or TypeScript.
- */
-const CONFIG_FILE = /\.(?:json|xml|config\.(?:js|mjs|ts))$/i;
-const XML_FILE = /\.xml$/i;
 const SOURCE_EXTENSIONS = Object.values(CODE_EXTENSIONS).map(([first]) => `.${first}`).join(", ");
-const ACCEPTED = `a configuration (.json, .xml, .config.js, .config.ts) or a source file (${SOURCE_EXTENSIONS})`;
+const ACCEPTED = `a configuration (${CONFIG_FILE_NAMES}) or a source file (${SOURCE_EXTENSIONS})`;
 
 /** Reads one repository text file; `null` when it does not exist or cannot be read. */
 export type CodeTextReader = (path: string) => Promise<string | null>;
@@ -92,21 +85,14 @@ function documentOf(config: ParsedCodeConfig, language: CodeLanguage, fileName: 
 }
 
 async function loadConfiguredDocument(path: string, readText: CodeTextReader): Promise<CodeDocument> {
-  const configName = baseName(path);
+  const file = await readJoinedConfig(path, readText, codeConfigFromXml);
+  const configName = file.name;
   const fail = (issue: string, config?: ParsedCodeConfig) => emptyDocument(configName, [...(config?.issues ?? []).map((found) => `${configName}: ${found}`), issue]);
-  const text = await readText(path);
-  if (text === null) return fail(`the file "${path}" could not be read`);
-  let raw: unknown;
-  try {
-    raw = XML_FILE.test(configName) ? codeConfigFromXml(parseConfigXml(text, configName)) : parseConfigModule(text, configName);
-  } catch (error) {
-    if (!(error instanceof ConfigModuleError)) throw error;
-    return fail(`${configName}: ${error.message}`);
-  }
-  const config = parseCodeConfig(raw);
+  if ("issue" in file) return fail(file.issue);
+  const config = parseCodeConfig(file.raw);
   if (config.source !== undefined) {
     if (!config.language) return fail(`${configName}: "language" is required when the program is written in "source"`, config);
-    const fileName = configName.replace(CONFIG_FILE, `.${CODE_EXTENSIONS[config.language][0]}`);
+    const fileName = `${configFileStem(configName)}.${CODE_EXTENSIONS[config.language][0]}`;
     return withinProgram(withSource(documentOf(config, config.language, fileName, configName), config.source), configName);
   }
   if (!config.file) return fail(`${configName}: give the program as "file" or as "source"`, config);
@@ -118,9 +104,14 @@ async function loadConfiguredDocument(path: string, readText: CodeTextReader): P
   return withinProgram(withSource(documentOf(config, language, baseName(sourcePath), configName), source), configName);
 }
 
-/** Loads a code route: a source file, or a configuration (`.json`, `.xml`, `.config.js`, `.config.ts`) that names the program, its input, its output and its steps. */
+/**
+ * Loads a code route: a source file, or a configuration that names the
+ * program, its input, its output and its steps. The name of a file says it is
+ * a configuration, which tells a script that is one apart from a program in
+ * JavaScript or TypeScript.
+ */
 export async function loadCodeDocument(path: string, readText: CodeTextReader): Promise<CodeDocument> {
-  if (CONFIG_FILE.test(path)) return loadConfiguredDocument(path, readText);
+  if (isConfigFileName(path)) return loadConfiguredDocument(path, readText);
   const fileName = baseName(path);
   const language = codeLanguageOfFile(path);
   if (!language) return emptyDocument(fileName, [`"${path}" must be ${ACCEPTED}`]);

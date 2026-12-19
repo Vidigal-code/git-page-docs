@@ -29,7 +29,7 @@ A route lists one file per language of the site under `routesCode`, and `menusHe
 
 | Key | What it does |
 | --- | --- |
-| `path` | A source file (`.java`, `.rs`, `.py`, `.cs`, `.cpp`, `.ts`, `.js`, `.go`, `.c`) or a configuration (`.json`, `.xml`, `.config.js`, `.config.ts`) |
+| `path` | A source file (`.java`, `.rs`, `.py`, `.cs`, `.cpp`, `.ts`, `.js`, `.go`, `.c`) or a configuration (`.json`, `.xml`, `.config.js`, `.config.ts`, `.txt`, `.ini`) |
 | `editable` | `true` lets the reader change the program in the page; nothing is saved to the site |
 | `runner.url` | Address of the service that runs the programs (HTTPS, or HTTP on `localhost`) |
 | `runner.timeoutMs` | Longest time one run may take, from 1000 to 60000 (default 10000) |
@@ -74,7 +74,7 @@ Every problem of a file is shown to the reader above the container, and what is 
 
 ## Configuration formats
 
-The same keys, in camelCase, can be written in four formats. The examples of this documentation use all of them.
+The same keys, in camelCase, can be written in six formats. The examples of this documentation use the first four.
 
 | File | Format |
 | --- | --- |
@@ -82,6 +82,8 @@ The same keys, in camelCase, can be written in four formats. The examples of thi
 | `name.xml` | XML: the text keys are elements or attributes of the root; `<debug>` holds `<breakpoint line="5"/>` and `<step line="5">` elements, each step with `<variable name="n">`, `<frame>`, `<output>` and `<note>` |
 | `name.config.js` | JavaScript module with `export default` |
 | `name.config.ts` | TypeScript module with `export default` |
+| `name.txt` | Lines of `key = value` |
+| `name.ini` | The same lines, under `[section]` lines |
 
 The `.config` part of the name tells a configuration apart from a program written in JavaScript or TypeScript. A script configuration is read as data and never executed: only the object it exports is used.
 
@@ -118,6 +120,64 @@ const config = {
 
 export default config;
 ```
+
+## Text files and several files
+
+A `.txt` file has one `key = value` on each line. A dot in the name puts a key inside another, `#` and `;` start a comment, and a list or an object is a JSON value written on one line:
+
+`code.txt`
+
+```txt
+# The program, what it reads and the steps of the debugger.
+title = Sum
+file = sum.py
+input = "3\n"
+output = "6\n"
+debug.stepDurationMs = 800
+debug.breakpoints = [3]
+debug.steps = [{"line":1,"note":"Reads n."},{"line":3,"variables":{"n":3},"output":"6\n"}]
+```
+
+An `.ini` file is the same with sections: the keys after a `[name]` line go inside `name`.
+
+`code.ini`
+
+```ini
+title = Sum
+file = sum.py
+input = "3\n"
+output = "6\n"
+
+[debug]
+stepDurationMs = 800
+breakpoints = [3]
+steps = [{"line":1,"note":"Reads n."},{"line":3,"variables":{"n":3},"output":"6\n"}]
+```
+
+Any of these files can name others in `extends`, to keep in one place what several configurations repeat. The files are joined in the order they are named, lists one after the other, and the keys of the configuration itself are applied last. A path written inside a joined file starts at the folder of the configuration the route names. The files below give the same result as the ones above:
+
+`code.json`
+
+```json
+{
+  "extends": "debug/steps.ini",
+  "title": "Sum",
+  "file": "sum.py",
+  "input": "3\n",
+  "output": "6\n"
+}
+```
+
+`debug/steps.ini`
+
+```ini
+[debug]
+stepDurationMs = 800
+breakpoints = [3]
+steps = [{"line":1,"note":"Reads n."},{"line":3,"variables":{"n":3},"output":"6\n"}]
+```
+
+The formats a named file can have, the limits and what happens when a file cannot be used are in [A configuration in several files](configuration.md).
 
 ## Running a program
 

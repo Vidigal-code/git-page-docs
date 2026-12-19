@@ -4,7 +4,7 @@ A configuração de runtime fica em `gitpagedocs/config.json`. Os textos da UI f
 
 ## Uma configuração em vários arquivos (`extends`)
 
-Qualquer arquivo de configuração pode indicar outros arquivos em `extends`, para que um arquivo grande vire vários pequenos: `gitpagedocs/config.json`, o `config.json` de uma versão, um arquivo de idioma em `langs/` e `gitpagelayouts/config.json`.
+Qualquer arquivo de configuração pode indicar outros arquivos em `extends`, para que um arquivo grande vire vários pequenos: `gitpagedocs/config.json`, o `config.json` de uma versão, um arquivo de idioma em `langs/`, `gitpagelayouts/config.json` e o arquivo de configuração de um contêiner, aquele que o `path` de um item de `routesHome`, `routesLinks`, `routesDownloads`, `routesCode` ou `routesMmd` indica.
 
 ```json
 {
@@ -31,9 +31,11 @@ site.headerName = Documentação do meu projeto
 - `extends` recebe um caminho ou uma lista de caminhos, relativos ao arquivo que os indica. Um arquivo indicado pode indicar outros, até 4 níveis e 128 arquivos.
 - Formatos: `.json`, `.xml`, `.js`, `.mjs`, `.ts`, `.txt` e `.ini`. Um `.ini` é um `.txt` com seções: as chaves depois de `[site.footer]` ficam dentro de `site.footer`, e `[]` volta ao topo. Arquivos de script são lidos como dados (`export default { ... }`) e nunca executados. Um `.txt` tem um `caminho.da.chave = valor` por linha; `#` e `;` começam um comentário. No XML o elemento raiz pode ter qualquer nome, um elemento só com texto é um valor, e uma lista é uma sequência de `<item>`.
 - Todo arquivo de configuração aceita esses formatos, não só as partes: o arquivo principal (`gitpagedocs/config.json`, `.js`, `.ts`, `.xml`, `.txt` ou `.ini`, procurado nessa ordem), a configuração de uma versão, o pacote de um idioma, o índice de layouts e os seus templates. Para um arquivo que a configuração nomeia pelo caminho, a extensão do caminho diz o formato. As chaves são as mesmas, em camelCase, em todos os formatos.
+- Um arquivo de idioma também pode indicar outro idioma pelo código, para partir dos textos dele e escrever só os que mudam: `{ "extends": "en", "langmenu": { "backToTop": "Top" } }`. Esse idioma é lido do arquivo que `site.languages` dá a ele, ou de `langs/<idioma>.json`, em qualquer formato, mesmo quando está desligado ou não está registrado. Um código e um caminho podem ficar na mesma lista, e um idioma pode estender um que estende outro.
+- O arquivo de configuração de um contêiner é unido do mesmo jeito, e o guia dele o mostra em vários arquivos. Um arquivo `.xml` de um contêiner, a configuração ou um que ela indica, é escrito com os elementos daquele contêiner e indica cada arquivo em um elemento `<extends>`; um diagrama não tem XML próprio, então um `.xml` que ele indica segue a regra acima. Um caminho escrito dentro de um arquivo unido, como o `file` de um download, começa na pasta da configuração que a rota indica.
 - Os arquivos são unidos na ordem em que são indicados: objetos são unidos chave a chave, listas são colocadas uma depois da outra, e para qualquer outro valor vence o arquivo que vem depois. As chaves do arquivo que tem `extends` são aplicadas por último.
 - O arquivo precisa estar dentro da pasta da configuração que o indica: sem `..`, sem caminho absoluto e sem endereço da web.
-- Quando um arquivo falta, não pode ser lido ou leva de volta a si mesmo, o site mostra uma página que diz qual é o arquivo, em vez de renderizar metade da documentação; o build do seu próprio site para com a mesma mensagem. Um arquivo de idioma com esse problema é ignorado, e layouts com problema dão lugar aos oficiais.
+- Quando um arquivo falta, não pode ser lido ou leva de volta a si mesmo, o site mostra uma página que diz qual é o arquivo, em vez de renderizar metade da documentação; o build do seu próprio site para com a mesma mensagem. Um arquivo de idioma com esse problema é ignorado, layouts com problema dão lugar aos oficiais, e um contêiner mostra a mensagem no lugar do conteúdo.
 - Um arquivo sem `extends` é lido exatamente como antes.
 
 ## Idiomas (`site.languages` + `langs/`)
@@ -41,6 +43,7 @@ site.headerName = Documentação do meu projeto
 - `site.languages` em `gitpagedocs/config.json` liga (`true`) ou desliga (`false`) cada idioma, na ordem do menu: `{ "languages": { "en": true, "pt": true, "es": false } }`. Um idioma em `false` some do seletor de idiomas e seus textos não são carregados, mesmo que os docs existam.
 - `gitpagedocs/langs/<lang>.json` guarda os textos daquele idioma: `langmenu` (cabeçalho, busca, visualizador de código, player de áudio, chat de IA e acesso aos docs) e `translations` (`notFound`, `navigation`, `footer`).
 - Para adicionar um idioma, crie `langs/<lang>.json` e inclua `"<lang>": true` em `site.languages`.
+- Um idioma pode partir de outro em vez de repetir todos os textos: `langs/pt-BR.json` com `{ "extends": "pt", "langmenu": { "backToTop": "Topo" } }` tem todos os textos de `pt` e troca os que escreve. As regras estão na seção acima.
 - Arquivos `config.json` antigos que ainda trazem `site.langmenu` / `translations` inline continuam funcionando; quando os dois existem, os arquivos de `langs/` prevalecem e qualquer chave ausente é preenchida a partir da versão atual.
 
 ## Seção `site`
@@ -91,6 +94,66 @@ A seta de voltar ao topo nas páginas de documentação e em `/introduction-guid
 ```
 
 Por padrão, a seta fica habilitada somente em uma página com rolagem cuja altura total seja pelo menos três vezes a altura da área visível do navegador. Use `enabled: false` para ocultá-la. `minPageHeightViewports` aceita um número finito maior que `1`; valores ausentes ou inválidos usam `3`. Por exemplo, `4` exige uma página com pelo menos quatro alturas da área visível. O limiar mede a altura total da página, não a distância já percorrida. A mesma configuração controla as páginas de documentação e o guia de introdução.
+
+## Voltar ao topo no fim de um container
+
+Uma página longa também pode oferecer a volta ao topo no fim de um container: ao lado da paginação desse container, quando ele tem uma, ou sozinho no mesmo lugar. Esse botão é independente da seta da página de `site.backToTop` e vem desligado por padrão. `site.containerBackToTop` em `gitpagedocs/config.json` guarda as opções dele para todos os containers:
+
+```json
+{
+  "site": {
+    "containerBackToTop": {
+      "enabled": false,
+      "minPageHeightViewports": 3,
+      "alignment": "right",
+      "display": "icon",
+      "icon": "FiArrowUp",
+      "iconSize": "20px"
+    }
+  }
+}
+```
+
+Use `enabled: true` ali para oferecer o botão em todos os containers, ou deixe desligado e ligue só onde a página precisa, com `backToTop` na rota daquele container. Toda coleção de rotas aceita essa opção: `routesMd`, `routesSourceViewer`, `routesHtml`, `routesVideo`, `routesAudio`, `routesPdf`, `routesMmd`, `routesCode`, `routesDownloads`, `routesHome`, `routesLinks`, `routes`. Esta rota de PDF liga o botão e o mostra como texto:
+
+```json
+{
+  "id": 55,
+  "pdf": {
+    "pathPdf": {
+      "en": "gitpagedocs/docs/versions/<version>/en/pdfs/reference.pdf"
+    }
+  },
+  "backToTop": {
+    "enabled": true,
+    "display": "text"
+  }
+}
+```
+
+| Opção | Valores e comportamento |
+| --- | --- |
+| `enabled` | `true` ou `false`; padrão `false`. |
+| `minPageHeightViewports` | Quantas telas de altura a página precisa ter para o botão aparecer: um número finito maior que `1`; padrão `3`. Mede a página inteira, não a distância já rolada. |
+| `alignment` | `left`, `center` ou `right`; padrão `right`. Vale quando o botão está sozinho; ao lado de uma paginação, os dois seguem o alinhamento dela. |
+| `display` | `icon` ou `text`; padrão `icon`. O texto e o nome acessível são a entrada `backToTop` de `langmenu` no arquivo do idioma. |
+| `icon` / `iconSize` | Uma tag do React Icons e um tamanho CSS; padrões `FiArrowUp` e `20px`. A cor acompanha o tema ativo. |
+
+Uma opção da rota tem prioridade sobre a mesma opção do site, uma opção por vez. Uma opção ausente, ou escrita com um valor que não é aceito, usa a seguinte, até os padrões acima. Para ligar o botão em todas as rotas de uma versão de uma vez, escreva `backToTop` dentro de `routeDefaults` na configuração daquela versão. Uma rota que escreve o próprio `backToTop` usa esse no lugar de todo o de `routeDefaults`, então repete nele o que quer manter.
+
+O botão volta ao topo da página e leva o foco do teclado para lá, sem animação para quem pediu movimento reduzido. Em um container paginado ele fecha a linha dos controles da paginação, em telas largas e estreitas, e só ocupa uma linha própria quando um controle mostrado como texto é largo demais para deixar espaço. As opções da rota dona do container valem para todos os arquivos que ele mostra. Quando a paginação fica só acima do conteúdo (`placement: "top"`), o botão mantém o lugar dele no fim. Um container em tela cheia não mostra o botão, pois ali não é a página que rola.
+
+As chaves são as mesmas em todos os formatos de configuração (`.json`, `.js`, `.ts`, `.xml`, `.txt` e `.ini`). Em um arquivo `.ini`:
+
+```ini
+[site.containerBackToTop]
+enabled = true
+minPageHeightViewports = 4
+alignment = center
+display = text
+```
+
+O exemplo de containers paginados (página 50) liga o botão no container de PDF.
 
 ## Controles de idioma, tema, foco, navegação rápida, PDF e documentos
 
@@ -249,7 +312,7 @@ Opções por rota em `routesMd`, `routesHtml` e `routesVideo`:
 ## Tipos de conteúdo: path vs url (HTML)
 
 - **Markdown (`routesMd`)**: usa `path` apontando para arquivos `.md` locais.
-- **HTML (`routesHtml`)**: usa `path` para arquivos HTML locais (sem extensão .html no config) ou `url` para URLs externas. Com `url`, o iframe carrega a página externa; nenhum arquivo local é gerado. A página aparece inteira e funciona como fora da documentação (scripts, formulários, diálogos e downloads), o que serve para um console de API como o Swagger rodando no seu próprio servidor. Só endereços `http` e `https` são renderizados. Quem decide se a página pode ser incorporada é o site dela: um que envia `X-Frame-Options` ou uma política `frame-ancestors` (o GitHub envia) fica em branco, por isso um link abaixo do quadro sempre abre a página em nova aba. O quadro tem a altura da tela, a menos que a rota defina `container`.
+- **HTML (`routesHtml`)**: usa `path` para arquivos HTML locais (sem extensão .html no config) ou `url` para URLs externas. Com `url`, o iframe carrega a página externa; nenhum arquivo local é gerado. A página aparece inteira e funciona como fora da documentação (scripts, formulários, diálogos e downloads), o que serve para um console de API como o Swagger rodando no seu próprio servidor. Só endereços `http` e `https` são renderizados. Quem decide se a página pode ser incorporada é o site dela: um que envia `X-Frame-Options` ou uma política `frame-ancestors` (o GitHub envia) fica em branco, por isso um link abaixo do quadro sempre abre a página em nova aba. O quadro tem a altura da tela, a menos que a rota defina `container`. Aberta sozinha (`only=html`), uma página HTML, embutida ou de outro endereço, ocupa a tela inteira, qualquer que seja o `container`, sem o cartão e o link em volta. No modo dispositivo (device toolbar) de um navegador Chromium, uma página no quadro que roda separada da documentação (uma página de outro site, ou o HTML de um repositório que o site apenas visita) aparece menor que o quadro quando a proporção de pixels do dispositivo não é 1, porque a barra dá a essa página uma área dividida pela proporção. É um efeito da barra, não da página: com proporção de pixels 1, o quadro é preenchido.
 
 ```json
 {
@@ -274,6 +337,7 @@ Opções por rota em `routesMd`, `routesHtml` e `routesVideo`:
 | `focusMode` | Habilitação geral (true) e controles independentes de cópia, download, seção e documento; consulte Modo foco |
 | `pdf` | Habilitação geral, prévia, download e nova aba; todos true |
 | `containerPagination` | Ativo; abaixo/à direita, quatro ícones e contador; consulte Containers paginados |
+| `containerBackToTop` | Desligado; um botão no fim de um container que volta ao topo de uma página longa; consulte Voltar ao topo no fim de um container |
 | `markdownMarkers` | Ativo; cores do tema para alvos realçados e links no índice; consulte Marcadores de Markdown |
 | `nestedMenusEnabled` | true; árvore recursiva, ou destinos em lista plana quando false |
 | `RouteGuide` | true; breadcrumbs, com sobrescrita por padrão da versão e rota Markdown |
@@ -296,6 +360,7 @@ Opções por rota em `routesMd`, `routesHtml` e `routesVideo`:
 | `aiChatServer` | Servidor do site que responde o chat: url, model, tokenEndpoint, tokenStorageKey e loginUrl |
 | `docsAccess` | enabled e publicKey configuram o bloqueio da documentação; arquivos públicos continuam públicos |
 | `routeGuideBrandPositionDefault / routeGuideBrandContainerTopDefault` | center / false; posição do sumário de títulos, separado dos breadcrumbs |
+| `routeGuideBrandAlignmentDefault` | Não definido; `left`, `center` ou `right` alinha as entradas de todo sumário de títulos em qualquer largura de tela. Sem ele, ficam centralizadas quando a posição é `center` e em telas de até 1024 pixels CSS de largura, e à esquerda nos demais casos |
 | `tocScrollMaxHeightDesktop` | min(65vh, 400px); limite configurado de rolagem do sumário. Desde a 0.0.25, guias laterais em telas com mais de 1024 pixels CSS usam a altura disponível da janela; os demais layouts mantêm suas regras anteriores |
 | `tocScrollMaxHeightMobile` | min(45vh, 280px); limite de rolagem do sumário móvel, sem alteração pela regra do guia lateral desktop |
 

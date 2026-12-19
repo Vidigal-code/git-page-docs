@@ -24,6 +24,9 @@ export * from "./ai";
 // Compact config formats (icons + route defaults).
 export * from "./config-format";
 
+// Templates drawn from a layouts index.
+export * from "./layouts";
+
 // Phase 7 — filesystem + documentation services.
 export * from "./filesystem";
 export * from "./documentation";

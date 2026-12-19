@@ -1,12 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactElement } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactElement } from "react";
 import { useTocScrollContainer } from "../model/toc-scroll-context";
 import { pushHeadingHash, scrollToHeadingId } from "../lib/scroll-to-heading";
-import type { HeadingItem } from "@/entities/docs";
+import type { HeadingItem, RouteGuideEntryAlignment } from "@/entities/docs";
 import styles from "./toc-tree.module.css";
 
 const DESKTOP_TOC_MIN_WIDTH = 1025;
+/** How far, in pixels, an entry steps in for each level its heading is under the first one. */
+const LEVEL_INDENT_PX = 12;
+/** Where the entries of a tree stand when nothing aligns them. */
+const DEFAULT_ALIGNMENT: RouteGuideEntryAlignment = { wide: "left", narrow: "center" };
 
 function revealActiveGuideLink(navigation: HTMLElement, documentScrollContainer: HTMLElement | null): void {
   const activeLink = navigation.querySelector<HTMLElement>('[aria-current="location"]');
@@ -31,11 +35,13 @@ interface TocTreeProps {
   headings: HeadingItem[];
   activeId?: string;
   className?: string;
+  /** Where the entries stand, on a wide and on a narrow screen. */
+  alignment?: RouteGuideEntryAlignment;
   /** When true, use default anchor behavior instead of custom scroll (for fullscreen mode) */
   useDefaultScrollBehavior?: boolean;
 }
 
-export function TocTree({ headings, activeId, className, useDefaultScrollBehavior = false }: Readonly<TocTreeProps>): ReactElement | null {
+export function TocTree({ headings, activeId, className, alignment = DEFAULT_ALIGNMENT, useDefaultScrollBehavior = false }: Readonly<TocTreeProps>): ReactElement | null {
   const [active, setActive] = useState(activeId || "");
   const scrollContainerRef = useTocScrollContainer();
   const navigationRef = useRef<HTMLElement>(null);
@@ -85,13 +91,14 @@ export function TocTree({ headings, activeId, className, useDefaultScrollBehavio
   const minLevel = Math.min(...headings.map((h) => h.level));
 
   return (
-    <nav ref={navigationRef} className={`${styles.toc} ${className ?? ""}`} aria-label="Table of contents">
+    <nav ref={navigationRef} className={`${styles.toc} ${className ?? ""}`} aria-label="Table of contents" data-alignment={alignment.wide} data-narrow-alignment={alignment.narrow}>
       <ul className={styles.list}>
         {headings.map((h) => (
           <li
             key={h.id}
             className={styles.item}
-            style={{ paddingLeft: `${(h.level - minLevel) * 12}px` }}
+            // How deep the heading is: the style sheet steps the entry in from the side the guide is aligned to.
+            style={{ "--toc-indent": `${(h.level - minLevel) * LEVEL_INDENT_PX}px` } as CSSProperties}
           >
             <a
               href={`#${h.id}`}

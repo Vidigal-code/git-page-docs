@@ -88,6 +88,8 @@ Adicione este exemplo a `routesMd` na configuração da versão. A rota 1 já de
 
 Controles, ícones e rótulos complementam os padrões globais. Botões sem destino disponível ficam desabilitados. Desativar a paginação mostra a rota original. Referências inválidas são informadas no console; fontes sem autorização são excluídas. A paginação de outra rota não é expandida recursivamente.
 
+Um container também pode terminar com um botão que volta ao topo da página, logo depois desses controles: ligue com `site.containerBackToTop` ou com `backToTop` na rota, como explica o guia de Configuração.
+
 ## Foco, busca e mídia
 
 A paginação Markdown aparece no modo foco. Trocar de arquivo mantém o foco aberto, atualiza título, descrição e ações de origem, e retorna à primeira seção. O Ctrl+K inclui os itens disponíveis de containers com destino no menu; o resultado abre o item na página proprietária. A seleção é mantida durante a navegação na documentação carregada e reiniciada ao mudar idioma, versão ou recarregar.

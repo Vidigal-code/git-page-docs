@@ -31,8 +31,49 @@ Merge these options into an existing Markdown route, preserving its `path`, titl
 | Omitted `routeGuideTags` | Preserves the legacy `h1` through `h6` behavior. |
 | `routeGuideTags: []` | Disables automatic indexing; explicit Markdown markers remain available. |
 | `routeGuideSpecificBrand` | Filters eligible automatic entries by element ID. An empty list does not narrow them. |
-| `routeGuideBrandPosition` | Aligns the guide content: `left`, `center` or `right`. |
+| `routeGuideBrandPosition` | Sets where the guide stands in relation to the document: `left`, `center` or `right`. |
+| `routeGuideBrandAlignment` | Aligns the entries inside the guide: `left`, `center` or `right`. |
 | `routeGuideBrandContainerTop` | Places the guide above the document when true; false allows the beside-content layout on wider screens. |
+
+## Align the entries
+
+`routeGuideBrandAlignment` sets where the entries stand inside the guide: `left`, `center` or `right`. It is separate from `routeGuideBrandPosition`, which sets where the guide itself stands, so a guide at the right of the document can keep its entries at the left:
+
+```json
+{
+  "id": 43,
+  "routeGuideBrand": true,
+  "routeGuideBrandPosition": "right",
+  "routeGuideBrandAlignment": "left"
+}
+```
+
+The alignment applies at every screen width. On screens wider than 1024 CSS pixels, the entry of a deeper heading steps in from the side the entries are aligned to, and the bar of the active entry stands at the right when they are aligned to the right; centered entries have no step.
+
+To align the guide of every document, write `routeGuideBrandAlignmentDefault` in `site`, in `gitpagedocs/config.json`:
+
+```json
+{
+  "site": {
+    "routeGuideBrandAlignmentDefault": "left"
+  }
+}
+```
+
+| Where it is written | Key | Guides it aligns |
+| --- | --- | --- |
+| An item of `routesMd` | `routeGuideBrandAlignment` | The guide of that document |
+| `routeDefaults` of a version configuration | `routeGuideBrandAlignment` | Every Markdown route of that version |
+| `site` | `routeGuideBrandAlignmentDefault` | Every document of the site |
+
+The alignment of a route wins over the one of `routeDefaults`, which wins over the one of the site. A value that is none of the three names counts as left out. When no alignment is written, the entries stay where they stood before the option existed: centered when the position is `center` and on screens up to 1024 CSS pixels wide, and at the left otherwise.
+
+The keys are the same in every configuration format (`.json`, `.js`, `.ts`, `.xml`, `.txt` and `.ini`). In an `.ini` file:
+
+```ini
+[site]
+routeGuideBrandAlignmentDefault = left
+```
 
 ## Use semantic headings first
 

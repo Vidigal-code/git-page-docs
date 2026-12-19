@@ -23,47 +23,22 @@
       "overrides": {
         "backgroundEffects": {
           "enabled": true,
-          "surface": "radial-gradient(ellipse at 35% 30%, #272E48 0%, #171C32 78%)",
+          "surface": "radial-gradient(ellipse at 35% 30%, {cardBackground} 0%, {background} 78%)",
           "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.75
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 28,
-            "scroll": 0.06
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
+          "animation": { "enabled": true, "speed": 0.75 },
+          "parallax": { "enabled": true, "pointer": 28, "scroll": 0.06 },
+          "accessibility": { "reducedMotion": "static", "showPauseButton": true },
           "layers": [
             {
               "id": "thunder-horizon-orbs-1",
               "kind": "orbs",
               "count": 7,
-              "colors": [
-                "#A5B4FC",
-                "#7DD3FC"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.2,
-              "size": {
-                "min": 260,
-                "max": 520
-              },
-              "duration": {
-                "min": 32,
-                "max": 58
-              },
-              "travel": {
-                "x": -24,
-                "y": 5
-              },
-              "position": {
-                "x": 4,
-                "y": -3
-              },
+              "size": { "min": 260, "max": 520 },
+              "duration": { "min": 32, "max": 58 },
+              "travel": { "x": -24, "y": 5 },
+              "position": { "x": 4, "y": -3 },
               "blur": 44,
               "glow": 0,
               "rotation": 0,
@@ -74,27 +49,12 @@
               "id": "thunder-horizon-streaks-2",
               "kind": "streaks",
               "count": 22,
-              "colors": [
-                "#A5B4FC",
-                "#7DD3FC"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.3,
-              "size": {
-                "min": 1,
-                "max": 2
-              },
-              "duration": {
-                "min": 14,
-                "max": 24
-              },
-              "travel": {
-                "x": -25,
-                "y": 135
-              },
-              "position": {
-                "x": 4,
-                "y": 0
-              },
+              "size": { "min": 1, "max": 2 },
+              "duration": { "min": 14, "max": 24 },
+              "travel": { "x": -25, "y": 135 },
+              "position": { "x": 4, "y": 0 },
               "blur": 0,
               "glow": 0,
               "rotation": 16,
@@ -106,27 +66,12 @@
               "id": "thunder-horizon-waves-3",
               "kind": "waves",
               "count": 4,
-              "colors": [
-                "#A5B4FC",
-                "#7DD3FC"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.14,
-              "size": {
-                "min": 400,
-                "max": 680
-              },
-              "duration": {
-                "min": 42,
-                "max": 72
-              },
-              "travel": {
-                "x": 18,
-                "y": -5
-              },
-              "position": {
-                "x": 4,
-                "y": 3
-              },
+              "size": { "min": 400, "max": 680 },
+              "duration": { "min": 42, "max": 72 },
+              "travel": { "x": 18, "y": -5 },
+              "position": { "x": 4, "y": 3 },
               "blur": 0,
               "glow": 0,
               "rotation": 0,
@@ -157,119 +102,13 @@
         "error": "#B91C1C",
         "success": "#15803D"
       },
+      "extends": "thunder-horizon-dark",
       "overrides": {
         "backgroundEffects": {
-          "enabled": true,
-          "surface": "radial-gradient(ellipse at 35% 30%, #FFFFFF 0%, #F3F5FF 78%)",
-          "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.75
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 28,
-            "scroll": 0.06
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
           "layers": [
-            {
-              "id": "thunder-horizon-orbs-1",
-              "kind": "orbs",
-              "count": 7,
-              "colors": [
-                "#4338CA",
-                "#0369A1"
-              ],
-              "opacity": 0.144,
-              "size": {
-                "min": 260,
-                "max": 520
-              },
-              "duration": {
-                "min": 32,
-                "max": 58
-              },
-              "travel": {
-                "x": -24,
-                "y": 5
-              },
-              "position": {
-                "x": 4,
-                "y": -3
-              },
-              "blur": 44,
-              "glow": 0,
-              "rotation": 0,
-              "depth": 0.55,
-              "seed": 4314
-            },
-            {
-              "id": "thunder-horizon-streaks-2",
-              "kind": "streaks",
-              "count": 22,
-              "colors": [
-                "#4338CA",
-                "#0369A1"
-              ],
-              "opacity": 0.216,
-              "size": {
-                "min": 1,
-                "max": 2
-              },
-              "duration": {
-                "min": 14,
-                "max": 24
-              },
-              "travel": {
-                "x": -25,
-                "y": 135
-              },
-              "position": {
-                "x": 4,
-                "y": 0
-              },
-              "blur": 0,
-              "glow": 0,
-              "rotation": 16,
-              "depth": 1.7,
-              "length": 110,
-              "seed": 4333
-            },
-            {
-              "id": "thunder-horizon-waves-3",
-              "kind": "waves",
-              "count": 4,
-              "colors": [
-                "#4338CA",
-                "#0369A1"
-              ],
-              "opacity": 0.101,
-              "size": {
-                "min": 400,
-                "max": 680
-              },
-              "duration": {
-                "min": 42,
-                "max": 72
-              },
-              "travel": {
-                "x": 18,
-                "y": -5
-              },
-              "position": {
-                "x": 4,
-                "y": 3
-              },
-              "blur": 0,
-              "glow": 0,
-              "rotation": 0,
-              "depth": 1.1,
-              "seed": 4352
-            }
+            { "id": "thunder-horizon-orbs-1", "opacity": 0.144 },
+            { "id": "thunder-horizon-streaks-2", "opacity": 0.216 },
+            { "id": "thunder-horizon-waves-3", "opacity": 0.101 }
           ]
         }
       }

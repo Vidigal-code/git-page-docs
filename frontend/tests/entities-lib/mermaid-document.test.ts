@@ -192,7 +192,7 @@ describe("mermaid file paths", () => {
   it("tells diagrams from configuration files", () => {
     expect(mermaidFileKind("docs/en/flow.mmd")).toBe("diagram");
     expect(mermaidFileKind("docs/en/flow.MERMAID")).toBe("diagram");
-    expect(["a.json", "a.js", "a.mjs", "a.ts"].map(mermaidFileKind)).toEqual(["config", "config", "config", "config"]);
+    expect(["a.json", "a.js", "a.mjs", "a.ts", "a.txt", "a.ini"].map(mermaidFileKind)).toEqual(["config", "config", "config", "config", "config", "config"]);
     expect(mermaidFileKind("docs/en/flow.md")).toBeUndefined();
   });
 
@@ -232,6 +232,59 @@ describe("loadMermaidDocument", () => {
     expect(document.fileName).toBe("mermaid-config.mmd");
   });
 
+  it.each([
+    ["flow.txt", 'title = Flow\ndiagram = flow.mmd\nplayback.stepDurationMs = 900\nscenarios = [{"id": "ok", "steps": [{"nodes": ["A"]}]}]'],
+    ["flow.ini", 'title = Flow\ndiagram = flow.mmd\nscenarios = [{"id": "ok", "steps": [{"nodes": ["A"]}]}]\n[playback]\nstepDurationMs = 900'],
+  ])("loads a configuration written as %s", async (name, text) => {
+    const document = await loadMermaidDocument(`docs/en/${name}`, reader({ [`docs/en/${name}`]: text, "docs/en/flow.mmd": "flowchart LR\n A-->B" }));
+
+    expect(document.issues).toEqual([]);
+    expect(document).toMatchObject({ title: "Flow", source: "flowchart LR\n A-->B", fileName: "flow.mmd" });
+    expect(document.scenarios.map((scenario) => scenario.id)).toEqual(["ok"]);
+    expect(document.playback.stepDurationMs).toBe(900);
+  });
+
+  it("names the inline diagram of a .ini configuration after the configuration", async () => {
+    const document = await loadMermaidDocument("mermaid-config.ini", reader({ "mermaid-config.ini": "source = flowchart LR" }));
+
+    expect(document).toMatchObject({ source: "flowchart LR", fileName: "mermaid-config.mmd", issues: [] });
+  });
+
+  it("joins the files a configuration names in extends, each in its own format", async () => {
+    const document = await loadMermaidDocument("docs/en/mermaid-config.json", reader({
+      "docs/en/mermaid-config.json": JSON.stringify({ extends: ["scenarios/login.ts", "scenarios/checkout.txt"], title: "Flow", diagram: "flow.mmd" }),
+      "docs/en/scenarios/login.ts": "export default { scenarios: [{ id: 'login', steps: [{ nodes: ['A'] }] }] };",
+      "docs/en/scenarios/checkout.txt": 'playback.stepDurationMs = 900\nscenarios = [{"id": "checkout", "steps": [{"nodes": ["B"]}]}]',
+      "docs/en/flow.mmd": "flowchart LR\n A-->B",
+    }));
+
+    expect(document.issues).toEqual([]);
+    expect(document).toMatchObject({ title: "Flow", source: "flowchart LR\n A-->B" });
+    expect(document.scenarios.map((scenario) => scenario.id)).toEqual(["login", "checkout"]);
+    expect(document.playback.stepDurationMs).toBe(900);
+  });
+
+  it("reads an .xml file named in extends as any configuration part, since a diagram has no XML of its own", async () => {
+    const document = await loadMermaidDocument("docs/en/mermaid-config.json", reader({
+      "docs/en/mermaid-config.json": JSON.stringify({ extends: "shared/playback.xml", source: "flowchart LR\n A-->B" }),
+      "docs/en/shared/playback.xml": "<config><title>Flow</title><playback><stepDurationMs>900</stepDurationMs></playback></config>",
+    }));
+
+    expect(document.issues).toEqual([]);
+    expect(document).toMatchObject({ title: "Flow", source: "flowchart LR\n A-->B" });
+    expect(document.playback.stepDurationMs).toBe(900);
+  });
+
+  it("names the file of extends that leads back to the configuration", async () => {
+    const document = await loadMermaidDocument("docs/en/mermaid-config.json", reader({
+      "docs/en/mermaid-config.json": JSON.stringify({ extends: "more.json", source: "flowchart LR" }),
+      "docs/en/more.json": JSON.stringify({ extends: "mermaid-config.json" }),
+    }));
+
+    expect(document.source).toBe("");
+    expect(document.issues).toEqual(["mermaid-config.json: docs/en/mermaid-config.json extends itself (docs/en/mermaid-config.json → docs/en/more.json → docs/en/mermaid-config.json)"]);
+  });
+
   it("reports unreadable, unsupported, invalid and oversized files", async () => {
     const files = reader({
       "broken.js": "export default {",
@@ -243,7 +296,7 @@ describe("loadMermaidDocument", () => {
 
     expect((await loadMermaidDocument("gone.mmd", files)).issues).toEqual(['the file "gone.mmd" could not be read']);
     expect((await loadMermaidDocument("gone.json", files)).issues).toEqual(['the file "gone.json" could not be read']);
-    expect((await loadMermaidDocument("flow.txt", files)).issues).toEqual(['"flow.txt" must be a .mmd, .json, .js or .ts file']);
+    expect((await loadMermaidDocument("flow.md", files)).issues).toEqual(['"flow.md" must be a .mmd, .json, .js, .ts, .txt or .ini file']);
     expect((await loadMermaidDocument("broken.js", files)).issues).toEqual(["broken.js: expected a property name (line 1)"]);
     expect((await loadMermaidDocument("outside.json", files)).issues).toEqual(['outside.json: "diagram" must name a .mmd file in the folder of the configuration']);
     expect((await loadMermaidDocument("missing.json", files)).issues).toEqual(['the file "gone.mmd" could not be read']);

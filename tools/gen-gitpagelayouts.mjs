@@ -6,7 +6,7 @@
  *     source/config.json          (names the files below in `extends`, and the fallback IDs)
  *     source/base.json            (shared defaults, mode defaults and palette rules)
  *     source/layouts/<family>.json (the layouts of one theme family)
- *     config.json                 (generated index: the source files joined)
+ *     config.json                 (generated index: the source files joined, a layout that extends another kept as it is written)
  *     templates/*.json            (generated: full JSON theme template per layout)
  *     README.md                   (generated index of every layout)
  *     docs/<id>.md                (generated documentation per layout)
@@ -134,10 +134,25 @@ shared values, dark/light defaults and palette rules; and each
 combining catalog metadata, colors and optional overrides. To add a family,
 create its file and name it in \`extends\`, in the place it takes in the catalog.
 
+A layout does not repeat what another one changes. Its \`extends\` names a
+layout by its id: what that layout changes (\`overrides\`) is taken first, and
+the layout writes only what differs. Groups are joined key by key, and an item
+of a list such as \`layers\` is joined with the one of the same \`id\`. A text of
+\`overrides\` names a color of the palette as \`{primary}\`, or as
+\`{primary|0.5}\` for a transparency, so the light layout of a family draws the
+background of the dark one with its own colors and writes only the opacity of
+each layer.
+
 Run \`pnpm run layouts:sync\` after editing the source to regenerate
-\`config.json\` (the source files joined into the one index every site reads),
+\`config.json\` (the source files joined into the one index every site reads,
+where a group or a list that fits in one line is written in one line),
 \`templates/<id>.json\`, this catalog and the per-layout documentation. The index
 and the full template format remain compatible with existing viewers.
+
+A viewer that reads this official index draws every template from it, with the
+shared values, the palette rules and the overrides the index carries, so it
+asks for one file instead of one for each layout. The \`templates/\` files stay
+for the viewers already published and for a project that copies one to change it.
 
 ## Animated presets
 

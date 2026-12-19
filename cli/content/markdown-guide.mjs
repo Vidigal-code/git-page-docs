@@ -1,3 +1,5 @@
+import { ROUTE_GUIDE_ALIGNMENT_DOCS } from "./route-guide-alignment.mjs";
+
 export const MARKDOWN_GUIDE_DOCS = {
   en: `# Configure the document guide
 
@@ -32,8 +34,11 @@ Merge these options into an existing Markdown route, preserving its \`path\`, ti
 | Omitted \`routeGuideTags\` | Preserves the legacy \`h1\` through \`h6\` behavior. |
 | \`routeGuideTags: []\` | Disables automatic indexing; explicit Markdown markers remain available. |
 | \`routeGuideSpecificBrand\` | Filters eligible automatic entries by element ID. An empty list does not narrow them. |
-| \`routeGuideBrandPosition\` | Aligns the guide content: \`left\`, \`center\` or \`right\`. |
+| \`routeGuideBrandPosition\` | Sets where the guide stands in relation to the document: \`left\`, \`center\` or \`right\`. |
+| \`routeGuideBrandAlignment\` | Aligns the entries inside the guide: \`left\`, \`center\` or \`right\`. |
 | \`routeGuideBrandContainerTop\` | Places the guide above the document when true; false allows the beside-content layout on wider screens. |
+
+${ROUTE_GUIDE_ALIGNMENT_DOCS.en}
 
 ## Use semantic headings first
 
@@ -122,8 +127,11 @@ Mescle essas opções em uma rota Markdown existente, preservando \`path\`, tít
 | \`routeGuideTags\` omitida | Preserva o comportamento legado de \`h1\` a \`h6\`. |
 | \`routeGuideTags: []\` | Desabilita a indexação automática; os marcadores Markdown explícitos continuam disponíveis. |
 | \`routeGuideSpecificBrand\` | Filtra as entradas automáticas elegíveis pelo ID do elemento. Uma lista vazia não restringe essas entradas. |
-| \`routeGuideBrandPosition\` | Alinha o conteúdo do guia: \`left\`, \`center\` ou \`right\`. |
+| \`routeGuideBrandPosition\` | Define onde o guia fica em relação ao documento: \`left\`, \`center\` ou \`right\`. |
+| \`routeGuideBrandAlignment\` | Alinha as entradas dentro do guia: \`left\`, \`center\` ou \`right\`. |
 | \`routeGuideBrandContainerTop\` | Quando true, posiciona o guia acima do documento; false permite o posicionamento ao lado do conteúdo em telas mais largas. |
+
+${ROUTE_GUIDE_ALIGNMENT_DOCS.pt}
 
 ## Prefira títulos semânticos
 
@@ -212,8 +220,11 @@ Combina estas opciones con una ruta Markdown existente y conserva su \`path\`, t
 | \`routeGuideTags\` omitida | Conserva el comportamiento anterior de \`h1\` a \`h6\`. |
 | \`routeGuideTags: []\` | Desactiva la indexación automática; los marcadores Markdown explícitos siguen disponibles. |
 | \`routeGuideSpecificBrand\` | Filtra las entradas automáticas elegibles por ID del elemento. Una lista vacía no las restringe. |
-| \`routeGuideBrandPosition\` | Alinea el contenido de la guía: \`left\`, \`center\` o \`right\`. |
+| \`routeGuideBrandPosition\` | Define dónde queda la guía respecto al documento: \`left\`, \`center\` o \`right\`. |
+| \`routeGuideBrandAlignment\` | Alinea las entradas dentro de la guía: \`left\`, \`center\` o \`right\`. |
 | \`routeGuideBrandContainerTop\` | Con true coloca la guía encima del documento; false permite situarla junto al contenido en pantallas más anchas. |
+
+${ROUTE_GUIDE_ALIGNMENT_DOCS.es}
 
 ## Usa títulos semánticos
 

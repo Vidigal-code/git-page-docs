@@ -23,50 +23,23 @@
       "overrides": {
         "backgroundEffects": {
           "enabled": true,
-          "surface": "radial-gradient(ellipse at 55% 22%, #1E242F 0%, #0F141D 82%)",
+          "surface": "radial-gradient(ellipse at 55% 22%, {cardBackground} 0%, {background} 82%)",
           "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.59
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 20,
-            "scroll": 0.04
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
+          "animation": { "enabled": true, "speed": 0.59 },
+          "parallax": { "enabled": true, "pointer": 20, "scroll": 0.04 },
+          "performance": { "mode": "auto" },
+          "accessibility": { "reducedMotion": "static", "showPauseButton": true },
           "layers": [
             {
               "id": "cobalt-circuit-grid-1",
               "kind": "grid",
               "count": 1,
-              "colors": [
-                "#93C5FD",
-                "#67E8F9"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.08,
-              "size": {
-                "min": 50,
-                "max": 68
-              },
-              "duration": {
-                "min": 73,
-                "max": 104
-              },
-              "travel": {
-                "x": 8,
-                "y": 5
-              },
-              "position": {
-                "x": 0,
-                "y": 0
-              },
+              "size": { "min": 50, "max": 68 },
+              "duration": { "min": 73, "max": 104 },
+              "travel": { "x": 8, "y": 5 },
+              "position": { "x": 0, "y": 0 },
               "blur": 0,
               "glow": 0,
               "rotation": -6,
@@ -77,27 +50,12 @@
               "id": "cobalt-circuit-streaks-2",
               "kind": "streaks",
               "count": 7,
-              "colors": [
-                "#93C5FD",
-                "#67E8F9"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.32,
-              "size": {
-                "min": 2,
-                "max": 4
-              },
-              "duration": {
-                "min": 55,
-                "max": 84
-              },
-              "travel": {
-                "x": -10,
-                "y": 15
-              },
-              "position": {
-                "x": 4,
-                "y": 8
-              },
+              "size": { "min": 2, "max": 4 },
+              "duration": { "min": 55, "max": 84 },
+              "travel": { "x": -10, "y": 15 },
+              "position": { "x": 4, "y": 8 },
               "blur": 0,
               "glow": 0,
               "rotation": -17,
@@ -109,27 +67,12 @@
               "id": "cobalt-circuit-orbs-3",
               "kind": "orbs",
               "count": 4,
-              "colors": [
-                "#93C5FD",
-                "#67E8F9"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.12,
-              "size": {
-                "min": 250,
-                "max": 462
-              },
-              "duration": {
-                "min": 49,
-                "max": 68
-              },
-              "travel": {
-                "x": 13,
-                "y": -1
-              },
-              "position": {
-                "x": 3,
-                "y": 16
-              },
+              "size": { "min": 250, "max": 462 },
+              "duration": { "min": 49, "max": 68 },
+              "travel": { "x": 13, "y": -1 },
+              "position": { "x": 3, "y": 16 },
               "blur": 52,
               "glow": 0,
               "rotation": 0,
@@ -160,122 +103,13 @@
         "error": "#B91C1C",
         "success": "#147C3B"
       },
+      "extends": "cobalt-circuit-dark",
       "overrides": {
         "backgroundEffects": {
-          "enabled": true,
-          "surface": "radial-gradient(ellipse at 55% 22%, #FFFFFF 0%, #F5F7FB 82%)",
-          "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.59
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 20,
-            "scroll": 0.04
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
           "layers": [
-            {
-              "id": "cobalt-circuit-grid-1",
-              "kind": "grid",
-              "count": 1,
-              "colors": [
-                "#2967AE",
-                "#1F7783"
-              ],
-              "opacity": 0.051,
-              "size": {
-                "min": 50,
-                "max": 68
-              },
-              "duration": {
-                "min": 73,
-                "max": 104
-              },
-              "travel": {
-                "x": 8,
-                "y": 5
-              },
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "blur": 0,
-              "glow": 0,
-              "rotation": -6,
-              "depth": 0.54,
-              "seed": 204100
-            },
-            {
-              "id": "cobalt-circuit-streaks-2",
-              "kind": "streaks",
-              "count": 7,
-              "colors": [
-                "#2967AE",
-                "#1F7783"
-              ],
-              "opacity": 0.205,
-              "size": {
-                "min": 2,
-                "max": 4
-              },
-              "duration": {
-                "min": 55,
-                "max": 84
-              },
-              "travel": {
-                "x": -10,
-                "y": 15
-              },
-              "position": {
-                "x": 4,
-                "y": 8
-              },
-              "blur": 0,
-              "glow": 0,
-              "rotation": -17,
-              "depth": 0.55,
-              "seed": 204119,
-              "length": 113
-            },
-            {
-              "id": "cobalt-circuit-orbs-3",
-              "kind": "orbs",
-              "count": 4,
-              "colors": [
-                "#2967AE",
-                "#1F7783"
-              ],
-              "opacity": 0.077,
-              "size": {
-                "min": 250,
-                "max": 462
-              },
-              "duration": {
-                "min": 49,
-                "max": 68
-              },
-              "travel": {
-                "x": 13,
-                "y": -1
-              },
-              "position": {
-                "x": 3,
-                "y": 16
-              },
-              "blur": 52,
-              "glow": 0,
-              "rotation": 0,
-              "depth": 0.95,
-              "seed": 204138
-            }
+            { "id": "cobalt-circuit-grid-1", "opacity": 0.051 },
+            { "id": "cobalt-circuit-streaks-2", "opacity": 0.205 },
+            { "id": "cobalt-circuit-orbs-3", "opacity": 0.077 }
           ]
         }
       }

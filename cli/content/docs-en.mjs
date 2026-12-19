@@ -11,6 +11,7 @@ import { HOME_DOCS } from "./home-docs.mjs";
 import { PARENT_MENU_JSON } from "./configuration-examples.mjs";
 import { THEME_BACKGROUND_DOCS } from "./theme-backgrounds.mjs";
 import { PAGINATION_DOCS, PAGINATION_FIRST_DOCS } from "./container-pagination.mjs";
+import { CONTAINER_BACK_TO_TOP_DOCS } from "./container-back-to-top.mjs";
 import { MARKDOWN_MARKER_DOCS } from "./markdown-markers.mjs";
 import { MARKDOWN_GUIDE_DOCS, RESPONSIVE_LAYOUT_DOCS } from "./markdown-guide.mjs";
 
@@ -568,7 +569,7 @@ Runtime configuration lives in \`gitpagedocs/config.json\`. UI text lives next t
 
 ## A configuration in several files (\`extends\`)
 
-Any configuration file can name other files in \`extends\`, so that a large file becomes several small ones: \`gitpagedocs/config.json\`, the \`config.json\` of a version, a language file in \`langs/\` and \`gitpagelayouts/config.json\`.
+Any configuration file can name other files in \`extends\`, so that a large file becomes several small ones: \`gitpagedocs/config.json\`, the \`config.json\` of a version, a language file in \`langs/\`, \`gitpagelayouts/config.json\` and the configuration file of a container, the one the \`path\` of an item of \`routesHome\`, \`routesLinks\`, \`routesDownloads\`, \`routesCode\` or \`routesMmd\` names.
 
 \`\`\`json
 {
@@ -595,9 +596,11 @@ site.headerName = My project docs
 - \`extends\` takes one path or a list of paths, relative to the file that names them. A named file can name others, up to 4 levels and 128 files.
 - Formats: \`.json\`, \`.xml\`, \`.js\`, \`.mjs\`, \`.ts\`, \`.txt\` and \`.ini\`. An \`.ini\` file is a \`.txt\` one with sections: the keys after \`[site.footer]\` go inside \`site.footer\`, and \`[]\` goes back to the top. Script files are read as data (\`export default { ... }\`) and never executed. A \`.txt\` file has one \`key.path = value\` per line; \`#\` and \`;\` start a comment. In XML the root element can have any name, an element with only text is a value, and a list is a sequence of \`<item>\`.
 - Every configuration file accepts these formats, not only the parts: the main file (\`gitpagedocs/config.json\`, \`.js\`, \`.ts\`, \`.xml\`, \`.txt\` or \`.ini\`, looked for in this order), a version configuration, a language bundle, the layouts index and its templates. For a file the configuration names by its path, the extension of that path tells the format. The keys are the same camelCase ones in every format.
+- A language file can also name another language by its code, to start from its texts and write only the ones that change: \`{ "extends": "en", "langmenu": { "backToTop": "Top" } }\`. That language is read from the file \`site.languages\` gives it, or from \`langs/<language>.json\`, in any format, even when it is turned off or not registered. A code and a path can stand in the same list, and a language can extend one that extends another.
+- The configuration file of a container is joined in the same way, and its guide shows it in several files. An \`.xml\` file of a container, the configuration or one it names, is written with the elements of that container and names each file in an \`<extends>\` element; a diagram has no XML of its own, so an \`.xml\` file it names follows the rule above. A path written inside a joined file, as the \`file\` of a download, starts at the folder of the configuration the route names.
 - The files are joined in the order they are named: objects are joined key by key, lists are put one after the other, and for any other value the later file wins. The keys of the file that has \`extends\` are applied last.
 - A file must be inside the folder of the configuration that names it: no \`..\`, no absolute path and no web address.
-- When a file is missing, cannot be parsed or leads back to itself, the site shows a page that names the file instead of rendering half of the documentation; the build of your own site stops with the same message. A language file with that problem is skipped, and broken layouts give way to the official ones.
+- When a file is missing, cannot be parsed or leads back to itself, the site shows a page that names the file instead of rendering half of the documentation; the build of your own site stops with the same message. A language file with that problem is skipped, broken layouts give way to the official ones, and a container shows the message in the place of its content.
 - A file without \`extends\` is read exactly as before.
 
 ## Languages (\`site.languages\` + \`langs/\`)
@@ -605,6 +608,7 @@ site.headerName = My project docs
 - \`site.languages\` in \`gitpagedocs/config.json\` switches each language on (\`true\`) or off (\`false\`), in menu order: \`{ "languages": { "en": true, "pt": true, "es": false } }\`. A language set to \`false\` disappears from the language selector and its strings are not loaded, even when its docs exist.
 - \`gitpagedocs/langs/<lang>.json\` holds that language's strings: \`langmenu\` (header, search, source viewer, audio player, AI chat and docs-access labels) and \`translations\` (\`notFound\`, \`navigation\`, \`footer\`).
 - To add a language, create \`langs/<lang>.json\` and add \`"<lang>": true\` to \`site.languages\`.
+- A language can start from another one instead of repeating every text: \`langs/pt-BR.json\` with \`{ "extends": "pt", "langmenu": { "backToTop": "Topo" } }\` has every text of \`pt\` and replaces the ones it writes. The rules are in the section above.
 - Older \`config.json\` files that still inline \`site.langmenu\` / \`translations\` keep working; when both exist, the \`langs/\` files win and any missing key is backfilled from the current release.
 
 ## \`site\` section
@@ -641,6 +645,8 @@ The back-to-top arrow on documentation pages and \`/introduction-guide\` is cont
 \`\`\`
 
 The default enables the arrow only on a scrollable page whose total height is at least three viewport heights. Set \`enabled: false\` to hide it. \`minPageHeightViewports\` accepts a finite number greater than \`1\`; omitted or invalid values use \`3\`. For example, \`4\` requires a page at least four viewport heights tall. The threshold measures total page height, not distance already scrolled. The same setting controls documentation pages and the introduction guide.
+
+${CONTAINER_BACK_TO_TOP_DOCS.en}
 
 ## Layout source keys
 
@@ -816,7 +822,7 @@ Per-route options for \`routesMd\`, \`routesHtml\`, \`routesVideo\`, and \`route
 ## Content types: path vs url (HTML)
 
 - **Markdown (\`routesMd\`)**: always uses \`path\` pointing to local \`.md\` files.
-- **HTML (\`routesHtml\`)**: uses \`path\` for local HTML files (no \`.html\` extension in config) or \`url\` for external URLs. When \`url\` is set, the iframe loads the external page; no local file is generated. The page is shown whole and works as it does on its own (scripts, forms, dialogs and downloads), which suits an API console such as Swagger running on your own server. Only \`http\` and \`https\` addresses are framed. The site of the page decides whether it may be framed: one that sends \`X-Frame-Options\` or a \`frame-ancestors\` policy (GitHub does) stays blank, so a link under the frame always opens the page in a new tab. The frame is as tall as the screen unless the route sets \`container\`.
+- **HTML (\`routesHtml\`)**: uses \`path\` for local HTML files (no \`.html\` extension in config) or \`url\` for external URLs. When \`url\` is set, the iframe loads the external page; no local file is generated. The page is shown whole and works as it does on its own (scripts, forms, dialogs and downloads), which suits an API console such as Swagger running on your own server. Only \`http\` and \`https\` addresses are framed. The site of the page decides whether it may be framed: one that sends \`X-Frame-Options\` or a \`frame-ancestors\` policy (GitHub does) stays blank, so a link under the frame always opens the page in a new tab. The frame is as tall as the screen unless the route sets \`container\`. Opened on its own (\`only=html\`), an HTML page, inline or of another address, takes the whole screen whatever \`container\` says, without the card and the link around it. In the device toolbar of a Chromium browser, a framed page that runs apart from the documentation (a page of another site, or HTML of a repository the site only visits) is drawn smaller than its frame when the device pixel ratio is not 1, because the toolbar gives that page a viewport divided by the ratio. It is an effect of the toolbar, not of the page: with a device pixel ratio of 1 the frame is filled.
 
 \`\`\`json
 {
@@ -842,6 +848,7 @@ Per-route options for \`routesMd\`, \`routesHtml\`, \`routesVideo\`, and \`route
 | \`focusMode\` | Master switch (true) and independent copy, download, section and document controls; see Focus mode |
 | \`pdf\` | PDF master switch, preview, download and new-tab defaults; all true |
 | \`containerPagination\` | Enabled; bottom/right, four icon controls and count; see Paginated containers |
+| \`containerBackToTop\` | Off; a button at the end of a container that returns to the top of a long page; see Back to top at the end of a container |
 | \`markdownMarkers\` | Enabled; theme colors for highlighted targets and their index links; see Markdown markers |
 | \`nestedMenusEnabled\` | true; recursive menu tree, or flat destinations when false |
 | \`RouteGuide\` | true; breadcrumbs, overridable by version defaults and individual Markdown routes |
@@ -864,6 +871,7 @@ Per-route options for \`routesMd\`, \`routesHtml\`, \`routesVideo\`, and \`route
 | \`aiChatServer\` | Server of the site that answers the chat: url, model, tokenEndpoint, tokenStorageKey and loginUrl |
 | \`docsAccess\` | enabled and publicKey configure the documentation gate; public files remain public |
 | \`routeGuideBrandPositionDefault / routeGuideBrandContainerTopDefault\` | center / false; heading-outline layout, distinct from breadcrumbs |
+| \`routeGuideBrandAlignmentDefault\` | Not set; \`left\`, \`center\` or \`right\` aligns the entries of every heading outline at every screen width. Left out, they are centered when the position is \`center\` and on screens up to 1024 CSS pixels wide, and at the left otherwise |
 | \`tocScrollMaxHeightDesktop\` | min(65vh, 400px); configured outline scroll limit. Since 0.0.25, side guides on screens wider than 1024 CSS pixels use the available viewport height instead; other layouts keep their previous sizing rules |
 | \`tocScrollMaxHeightMobile\` | min(45vh, 280px); mobile outline scroll limit, unchanged by the desktop side-guide rule |
 
@@ -997,7 +1005,7 @@ Use an installed theme ID and a supported light/dark pair. An absent or invalid 
 
 For your own repository, run the CLI with \`--layoutconfig\`, then edit the generated template and keep its ID consistent with \`gitpagelayouts/config.json\`. A route's content and \`site.icons\` remain independent of the theme catalog. Use \`currentColor\` for icons that should inherit the active text color, or configure separate dark/light colors with sufficient contrast.
 
-When contributing to Git Page Docs itself, the authoring source is the \`gitpagelayouts/source/\` folder, a configuration in several files joined through \`extends\`: \`base.json\` defines shared values, each \`layouts/<family>.json\` holds the layouts of one theme family, and \`config.json\` names those files and holds \`fallbackLayoutIds\`. Run \`pnpm layouts:sync\` to regenerate \`gitpagelayouts/config.json\`, the templates and the documentation. Direct edits to generated templates can be overwritten by that synchronization.
+When contributing to Git Page Docs itself, the authoring source is the \`gitpagelayouts/source/\` folder, a configuration in several files joined through \`extends\`: \`base.json\` defines shared values, each \`layouts/<family>.json\` holds the layouts of one theme family, and \`config.json\` names those files and holds \`fallbackLayoutIds\`. A layout does not repeat another one: it names it by its id in \`extends\` and writes only what differs, and the texts of its \`overrides\` name the colors of its palette (\`{primary}\`), so the dark and the light layout of a family share one description of their background. Run \`pnpm layouts:sync\` to regenerate \`gitpagelayouts/config.json\`, the templates and the documentation. Direct edits to generated templates can be overwritten by that synchronization.
 
 ${THEME_BACKGROUND_DOCS.en}
 `,

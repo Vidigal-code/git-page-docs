@@ -31,7 +31,7 @@ The title, description, container style, authorization, pagination and fullscree
 
 ## The configuration file
 
-The `path` of a route names a configuration: `.json`, `.xml`, `.config.js` or `.config.ts`. All four say the same things.
+The `path` of a route names a configuration: `.json`, `.xml`, `.config.js`, `.config.ts`, `.txt` or `.ini`. All of them say the same things.
 
 ```json
 {
@@ -116,5 +116,76 @@ const config = {
 
 export default config;
 ```
+
+## Text files and several files
+
+A `.txt` file has one `key = value` on each line. A dot in the name puts a key inside another, `#` and `;` start a comment, and a list or an object is a JSON value written on one line:
+
+`links.txt`
+
+```txt
+# Where the links open, and the label of their button.
+title = Useful links
+target = newTab
+button.label = Open
+items = [{"title":"Repository","url":"https://github.com/me/project"},{"title":"Site","url":"https://example.com"}]
+```
+
+An `.ini` file is the same with sections: the keys after a `[name]` line go inside `name`.
+
+`links.ini`
+
+```ini
+title = Useful links
+target = newTab
+items = [{"title":"Repository","url":"https://github.com/me/project"},{"title":"Site","url":"https://example.com"}]
+
+[button]
+label = Open
+```
+
+Any of these files can name others in `extends`, to keep in one place what several configurations repeat. The files are joined in the order they are named, lists one after the other, and the keys of the configuration itself are applied last. A path written inside a joined file starts at the folder of the configuration the route names. The files below give the same result as the ones above:
+
+`links.json`
+
+```json
+{
+  "extends": [
+    "shared/button.ini",
+    "shared/project.json"
+  ],
+  "title": "Useful links",
+  "items": [
+    {
+      "title": "Site",
+      "url": "https://example.com"
+    }
+  ]
+}
+```
+
+`shared/button.ini`
+
+```ini
+target = newTab
+
+[button]
+label = Open
+```
+
+`shared/project.json`
+
+```json
+{
+  "items": [
+    {
+      "title": "Repository",
+      "url": "https://github.com/me/project"
+    }
+  ]
+}
+```
+
+The formats a named file can have, the limits and what happens when a file cannot be used are in [A configuration in several files](configuration.md).
 
 > Version: 0.0.22

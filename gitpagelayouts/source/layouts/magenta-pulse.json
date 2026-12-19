@@ -23,50 +23,23 @@
       "overrides": {
         "backgroundEffects": {
           "enabled": true,
-          "surface": "radial-gradient(ellipse at 74% 14%, #2F1E2D 0%, #1D0F1B 82%)",
+          "surface": "radial-gradient(ellipse at 74% 14%, {cardBackground} 0%, {background} 82%)",
           "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.64
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 17,
-            "scroll": 0.05
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
+          "animation": { "enabled": true, "speed": 0.64 },
+          "parallax": { "enabled": true, "pointer": 17, "scroll": 0.05 },
+          "performance": { "mode": "auto" },
+          "accessibility": { "reducedMotion": "static", "showPauseButton": true },
           "layers": [
             {
               "id": "magenta-pulse-streaks-1",
               "kind": "streaks",
               "count": 7,
-              "colors": [
-                "#F0ABFC",
-                "#FDBA74"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.26,
-              "size": {
-                "min": 2,
-                "max": 5
-              },
-              "duration": {
-                "min": 57,
-                "max": 81
-              },
-              "travel": {
-                "x": -8,
-                "y": 17
-              },
-              "position": {
-                "x": 2,
-                "y": 9
-              },
+              "size": { "min": 2, "max": 5 },
+              "duration": { "min": 57, "max": 81 },
+              "travel": { "x": -8, "y": 17 },
+              "position": { "x": 2, "y": 9 },
               "blur": 0,
               "glow": 0,
               "rotation": -14,
@@ -78,27 +51,12 @@
               "id": "magenta-pulse-grid-2",
               "kind": "grid",
               "count": 1,
-              "colors": [
-                "#F0ABFC",
-                "#FDBA74"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.09,
-              "size": {
-                "min": 52,
-                "max": 66
-              },
-              "duration": {
-                "min": 78,
-                "max": 106
-              },
-              "travel": {
-                "x": 7,
-                "y": 4
-              },
-              "position": {
-                "x": 0,
-                "y": 0
-              },
+              "size": { "min": 52, "max": 66 },
+              "duration": { "min": 78, "max": 106 },
+              "travel": { "x": 7, "y": 4 },
+              "position": { "x": 0, "y": 0 },
               "blur": 0,
               "glow": 0,
               "rotation": 4,
@@ -109,27 +67,12 @@
               "id": "magenta-pulse-orbs-3",
               "kind": "orbs",
               "count": 2,
-              "colors": [
-                "#F0ABFC",
-                "#FDBA74"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.15,
-              "size": {
-                "min": 206,
-                "max": 464
-              },
-              "duration": {
-                "min": 44,
-                "max": 74
-              },
-              "travel": {
-                "x": 15,
-                "y": 2
-              },
-              "position": {
-                "x": 8,
-                "y": 12
-              },
+              "size": { "min": 206, "max": 464 },
+              "duration": { "min": 44, "max": 74 },
+              "travel": { "x": 15, "y": 2 },
+              "position": { "x": 8, "y": 12 },
               "blur": 53,
               "glow": 0,
               "rotation": 0,
@@ -160,122 +103,13 @@
         "error": "#B91C1C",
         "success": "#147C3B"
       },
+      "extends": "magenta-pulse-dark",
       "overrides": {
         "backgroundEffects": {
-          "enabled": true,
-          "surface": "radial-gradient(ellipse at 74% 14%, #FFFFFF 0%, #FBF5FB 82%)",
-          "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.64
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 17,
-            "scroll": 0.05
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
           "layers": [
-            {
-              "id": "magenta-pulse-streaks-1",
-              "kind": "streaks",
-              "count": 7,
-              "colors": [
-                "#9A29AE",
-                "#996024"
-              ],
-              "opacity": 0.166,
-              "size": {
-                "min": 2,
-                "max": 5
-              },
-              "duration": {
-                "min": 57,
-                "max": 81
-              },
-              "travel": {
-                "x": -8,
-                "y": 17
-              },
-              "position": {
-                "x": 2,
-                "y": 9
-              },
-              "blur": 0,
-              "glow": 0,
-              "rotation": -14,
-              "depth": 0.53,
-              "seed": 205600,
-              "length": 105
-            },
-            {
-              "id": "magenta-pulse-grid-2",
-              "kind": "grid",
-              "count": 1,
-              "colors": [
-                "#9A29AE",
-                "#996024"
-              ],
-              "opacity": 0.058,
-              "size": {
-                "min": 52,
-                "max": 66
-              },
-              "duration": {
-                "min": 78,
-                "max": 106
-              },
-              "travel": {
-                "x": 7,
-                "y": 4
-              },
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "blur": 0,
-              "glow": 0,
-              "rotation": 4,
-              "depth": 0.47,
-              "seed": 205619
-            },
-            {
-              "id": "magenta-pulse-orbs-3",
-              "kind": "orbs",
-              "count": 2,
-              "colors": [
-                "#9A29AE",
-                "#996024"
-              ],
-              "opacity": 0.096,
-              "size": {
-                "min": 206,
-                "max": 464
-              },
-              "duration": {
-                "min": 44,
-                "max": 74
-              },
-              "travel": {
-                "x": 15,
-                "y": 2
-              },
-              "position": {
-                "x": 8,
-                "y": 12
-              },
-              "blur": 53,
-              "glow": 0,
-              "rotation": 0,
-              "depth": 1.02,
-              "seed": 205638
-            }
+            { "id": "magenta-pulse-streaks-1", "opacity": 0.166 },
+            { "id": "magenta-pulse-grid-2", "opacity": 0.058 },
+            { "id": "magenta-pulse-orbs-3", "opacity": 0.096 }
           ]
         }
       }

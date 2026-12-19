@@ -3,6 +3,8 @@
  * documentation: routes, the configuration file, running and debugging.
  */
 
+import { containerConfigPartsSection } from "./container-config-parts.mjs";
+
 const FENCE = "```";
 
 const ROUTE_EXAMPLE = [
@@ -111,7 +113,7 @@ ${ROUTE_EXAMPLE}
 
 | Key | What it does |
 | --- | --- |
-| \`path\` | A source file (\`.java\`, \`.rs\`, \`.py\`, \`.cs\`, \`.cpp\`, \`.ts\`, \`.js\`, \`.go\`, \`.c\`) or a configuration (\`.json\`, \`.xml\`, \`.config.js\`, \`.config.ts\`) |
+| \`path\` | A source file (\`.java\`, \`.rs\`, \`.py\`, \`.cs\`, \`.cpp\`, \`.ts\`, \`.js\`, \`.go\`, \`.c\`) or a configuration (\`.json\`, \`.xml\`, \`.config.js\`, \`.config.ts\`, \`.txt\`, \`.ini\`) |
 | \`editable\` | \`true\` lets the reader change the program in the page; nothing is saved to the site |
 | \`runner.url\` | Address of the service that runs the programs (HTTPS, or HTTP on \`localhost\`) |
 | \`runner.timeoutMs\` | Longest time one run may take, from 1000 to 60000 (default 10000) |
@@ -138,7 +140,7 @@ Every problem of a file is shown to the reader above the container, and what is 
 
 ## Configuration formats
 
-The same keys, in camelCase, can be written in four formats. The examples of this documentation use all of them.
+The same keys, in camelCase, can be written in six formats. The examples of this documentation use the first four.
 
 | File | Format |
 | --- | --- |
@@ -146,12 +148,16 @@ The same keys, in camelCase, can be written in four formats. The examples of thi
 | \`name.xml\` | XML: the text keys are elements or attributes of the root; \`<debug>\` holds \`<breakpoint line="5"/>\` and \`<step line="5">\` elements, each step with \`<variable name="n">\`, \`<frame>\`, \`<output>\` and \`<note>\` |
 | \`name.config.js\` | JavaScript module with \`export default\` |
 | \`name.config.ts\` | TypeScript module with \`export default\` |
+| \`name.txt\` | Lines of \`key = value\` |
+| \`name.ini\` | The same lines, under \`[section]\` lines |
 
 The \`.config\` part of the name tells a configuration apart from a program written in JavaScript or TypeScript. A script configuration is read as data and never executed: only the object it exports is used.
 
 ${XML_EXAMPLE}
 
 ${SCRIPT_EXAMPLE}
+
+${containerConfigPartsSection("code", "en")}
 
 ## Running a program
 
@@ -190,7 +196,7 @@ ${ROUTE_EXAMPLE}
 
 | Chave | O que faz |
 | --- | --- |
-| \`path\` | Um arquivo-fonte (\`.java\`, \`.rs\`, \`.py\`, \`.cs\`, \`.cpp\`, \`.ts\`, \`.js\`, \`.go\`, \`.c\`) ou uma configuração (\`.json\`, \`.xml\`, \`.config.js\`, \`.config.ts\`) |
+| \`path\` | Um arquivo-fonte (\`.java\`, \`.rs\`, \`.py\`, \`.cs\`, \`.cpp\`, \`.ts\`, \`.js\`, \`.go\`, \`.c\`) ou uma configuração (\`.json\`, \`.xml\`, \`.config.js\`, \`.config.ts\`, \`.txt\`, \`.ini\`) |
 | \`editable\` | \`true\` permite ao leitor alterar o programa na página; nada é salvo no site |
 | \`runner.url\` | Endereço do serviço que executa os programas (HTTPS, ou HTTP em \`localhost\`) |
 | \`runner.timeoutMs\` | Maior tempo de uma execução, de 1000 a 60000 (padrão 10000) |
@@ -217,7 +223,7 @@ Todo problema de um arquivo é mostrado ao leitor acima do contêiner, e o que �
 
 ## Formatos de configuração
 
-As mesmas chaves, em camelCase, podem ser escritas em quatro formatos. Os exemplos desta documentação usam todos.
+As mesmas chaves, em camelCase, podem ser escritas em seis formatos. Os exemplos desta documentação usam os quatro primeiros.
 
 | Arquivo | Formato |
 | --- | --- |
@@ -225,12 +231,16 @@ As mesmas chaves, em camelCase, podem ser escritas em quatro formatos. Os exempl
 | \`nome.xml\` | XML: as chaves de texto são elementos ou atributos da raiz; \`<debug>\` contém elementos \`<breakpoint line="5"/>\` e \`<step line="5">\`, cada passo com \`<variable name="n">\`, \`<frame>\`, \`<output>\` e \`<note>\` |
 | \`nome.config.js\` | Módulo JavaScript com \`export default\` |
 | \`nome.config.ts\` | Módulo TypeScript com \`export default\` |
+| \`nome.txt\` | Linhas de \`chave = valor\` |
+| \`nome.ini\` | As mesmas linhas, sob linhas \`[seção]\` |
 
 A parte \`.config\` do nome distingue uma configuração de um programa escrito em JavaScript ou TypeScript. Uma configuração em script é lida como dados e nunca executada: só o objeto exportado é usado.
 
 ${XML_EXAMPLE}
 
 ${SCRIPT_EXAMPLE}
+
+${containerConfigPartsSection("code", "pt")}
 
 ## Executar um programa
 
@@ -269,7 +279,7 @@ ${ROUTE_EXAMPLE}
 
 | Clave | Qué hace |
 | --- | --- |
-| \`path\` | Un archivo fuente (\`.java\`, \`.rs\`, \`.py\`, \`.cs\`, \`.cpp\`, \`.ts\`, \`.js\`, \`.go\`, \`.c\`) o una configuración (\`.json\`, \`.xml\`, \`.config.js\`, \`.config.ts\`) |
+| \`path\` | Un archivo fuente (\`.java\`, \`.rs\`, \`.py\`, \`.cs\`, \`.cpp\`, \`.ts\`, \`.js\`, \`.go\`, \`.c\`) o una configuración (\`.json\`, \`.xml\`, \`.config.js\`, \`.config.ts\`, \`.txt\`, \`.ini\`) |
 | \`editable\` | \`true\` permite al lector cambiar el programa en la página; nada se guarda en el sitio |
 | \`runner.url\` | Dirección del servicio que ejecuta los programas (HTTPS, o HTTP en \`localhost\`) |
 | \`runner.timeoutMs\` | Mayor tiempo de una ejecución, de 1000 a 60000 (por defecto 10000) |
@@ -296,7 +306,7 @@ Cada problema de un archivo se muestra al lector sobre el contenedor, y lo que e
 
 ## Formatos de configuración
 
-Las mismas claves, en camelCase, se pueden escribir en cuatro formatos. Los ejemplos de esta documentación los usan todos.
+Las mismas claves, en camelCase, se pueden escribir en seis formatos. Los ejemplos de esta documentación usan los cuatro primeros.
 
 | Archivo | Formato |
 | --- | --- |
@@ -304,12 +314,16 @@ Las mismas claves, en camelCase, se pueden escribir en cuatro formatos. Los ejem
 | \`nombre.xml\` | XML: las claves de texto son elementos o atributos de la raíz; \`<debug>\` contiene elementos \`<breakpoint line="5"/>\` y \`<step line="5">\`, cada paso con \`<variable name="n">\`, \`<frame>\`, \`<output>\` y \`<note>\` |
 | \`nombre.config.js\` | Módulo JavaScript con \`export default\` |
 | \`nombre.config.ts\` | Módulo TypeScript con \`export default\` |
+| \`nombre.txt\` | Líneas de \`clave = valor\` |
+| \`nombre.ini\` | Las mismas líneas, bajo líneas \`[sección]\` |
 
 La parte \`.config\` del nombre distingue una configuración de un programa escrito en JavaScript o TypeScript. Una configuración en script se lee como datos y nunca se ejecuta: solo se usa el objeto exportado.
 
 ${XML_EXAMPLE}
 
 ${SCRIPT_EXAMPLE}
+
+${containerConfigPartsSection("code", "es")}
 
 ## Ejecutar un programa
 

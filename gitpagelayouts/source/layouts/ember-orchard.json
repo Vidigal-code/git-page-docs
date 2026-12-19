@@ -23,50 +23,23 @@
       "overrides": {
         "backgroundEffects": {
           "enabled": true,
-          "surface": "radial-gradient(ellipse at 30% 10%, #2F231E 0%, #1D130F 82%)",
+          "surface": "radial-gradient(ellipse at 30% 10%, {cardBackground} 0%, {background} 82%)",
           "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.54
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 18,
-            "scroll": 0.054
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
+          "animation": { "enabled": true, "speed": 0.54 },
+          "parallax": { "enabled": true, "pointer": 18, "scroll": 0.054 },
+          "performance": { "mode": "auto" },
+          "accessibility": { "reducedMotion": "static", "showPauseButton": true },
           "layers": [
             {
               "id": "ember-orchard-orbs-1",
               "kind": "orbs",
               "count": 2,
-              "colors": [
-                "#FDBA74",
-                "#FCA5A5"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.17,
-              "size": {
-                "min": 226,
-                "max": 440
-              },
-              "duration": {
-                "min": 47,
-                "max": 69
-              },
-              "travel": {
-                "x": 10,
-                "y": -1
-              },
-              "position": {
-                "x": 33,
-                "y": 1
-              },
+              "size": { "min": 226, "max": 440 },
+              "duration": { "min": 47, "max": 69 },
+              "travel": { "x": 10, "y": -1 },
+              "position": { "x": 33, "y": 1 },
               "blur": 54,
               "glow": 0,
               "rotation": 0,
@@ -77,27 +50,12 @@
               "id": "ember-orchard-stars-2",
               "kind": "stars",
               "count": 23,
-              "colors": [
-                "#FDBA74",
-                "#FCA5A5"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.37,
-              "size": {
-                "min": 1,
-                "max": 3
-              },
-              "duration": {
-                "min": 46,
-                "max": 81
-              },
-              "travel": {
-                "x": 8,
-                "y": -9
-              },
-              "position": {
-                "x": 0,
-                "y": -4
-              },
+              "size": { "min": 1, "max": 3 },
+              "duration": { "min": 46, "max": 81 },
+              "travel": { "x": 8, "y": -9 },
+              "position": { "x": 0, "y": -4 },
               "blur": 0,
               "glow": 4,
               "rotation": 0,
@@ -108,27 +66,12 @@
               "id": "ember-orchard-streaks-3",
               "kind": "streaks",
               "count": 7,
-              "colors": [
-                "#FDBA74",
-                "#FCA5A5"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.28,
-              "size": {
-                "min": 2,
-                "max": 5
-              },
-              "duration": {
-                "min": 50,
-                "max": 88
-              },
-              "travel": {
-                "x": -10,
-                "y": 13
-              },
-              "position": {
-                "x": 15,
-                "y": 19
-              },
+              "size": { "min": 2, "max": 5 },
+              "duration": { "min": 50, "max": 88 },
+              "travel": { "x": -10, "y": 13 },
+              "position": { "x": 15, "y": 19 },
               "blur": 0,
               "glow": 0,
               "rotation": -20,
@@ -160,122 +103,13 @@
         "error": "#B91C1C",
         "success": "#157E3C"
       },
+      "extends": "ember-orchard-dark",
       "overrides": {
         "backgroundEffects": {
-          "enabled": true,
-          "surface": "radial-gradient(ellipse at 30% 10%, #FFFFFF 0%, #FBF7F5 82%)",
-          "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.54
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 18,
-            "scroll": 0.054
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
           "layers": [
-            {
-              "id": "ember-orchard-orbs-1",
-              "kind": "orbs",
-              "count": 2,
-              "colors": [
-                "#996024",
-                "#AE2929"
-              ],
-              "opacity": 0.109,
-              "size": {
-                "min": 226,
-                "max": 440
-              },
-              "duration": {
-                "min": 47,
-                "max": 69
-              },
-              "travel": {
-                "x": 10,
-                "y": -1
-              },
-              "position": {
-                "x": 33,
-                "y": 1
-              },
-              "blur": 54,
-              "glow": 0,
-              "rotation": 0,
-              "depth": 1.09,
-              "seed": 203100
-            },
-            {
-              "id": "ember-orchard-stars-2",
-              "kind": "stars",
-              "count": 23,
-              "colors": [
-                "#996024",
-                "#AE2929"
-              ],
-              "opacity": 0.237,
-              "size": {
-                "min": 1,
-                "max": 3
-              },
-              "duration": {
-                "min": 46,
-                "max": 81
-              },
-              "travel": {
-                "x": 8,
-                "y": -9
-              },
-              "position": {
-                "x": 0,
-                "y": -4
-              },
-              "blur": 0,
-              "glow": 4,
-              "rotation": 0,
-              "depth": 0.77,
-              "seed": 203119
-            },
-            {
-              "id": "ember-orchard-streaks-3",
-              "kind": "streaks",
-              "count": 7,
-              "colors": [
-                "#996024",
-                "#AE2929"
-              ],
-              "opacity": 0.179,
-              "size": {
-                "min": 2,
-                "max": 5
-              },
-              "duration": {
-                "min": 50,
-                "max": 88
-              },
-              "travel": {
-                "x": -10,
-                "y": 13
-              },
-              "position": {
-                "x": 15,
-                "y": 19
-              },
-              "blur": 0,
-              "glow": 0,
-              "rotation": -20,
-              "depth": 0.66,
-              "seed": 203138,
-              "length": 120
-            }
+            { "id": "ember-orchard-orbs-1", "opacity": 0.109 },
+            { "id": "ember-orchard-stars-2", "opacity": 0.237 },
+            { "id": "ember-orchard-streaks-3", "opacity": 0.179 }
           ]
         }
       }

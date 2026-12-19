@@ -1,4 +1,5 @@
 import { getDefaultSiteConfig } from "../data/default-site-config.mjs";
+import { CONTAINER_BACK_TO_TOP_POINTERS } from "./container-back-to-top.mjs";
 
 const defaults = JSON.stringify({ site: { containerPagination: getDefaultSiteConfig("").containerPagination } }, null, 2);
 const route = JSON.stringify({
@@ -46,6 +47,8 @@ ${route}
 
 Controls, icons and labels merge with site defaults. Endpoint buttons disable when their destination is unavailable. Disabled pagination shows the original route. Unknown or malformed references are reported in the browser console; inaccessible sources are excluded. Pagination does not recursively expand another route's pagination.
 
+${CONTAINER_BACK_TO_TOP_POINTERS.en}
+
 ## Focus mode, search and media
 
 Markdown containers retain their pagination inside focus mode. Changing a file keeps focus open, updates the title, description and source actions, and returns to the first section. Ctrl+K indexes every available item of a container with a menu destination; selecting a result opens that item inside its owner page. The current selection is kept while navigating the loaded documentation and resets on a language/version change or reload.
@@ -91,6 +94,8 @@ ${route}
 
 Controles, ícones e rótulos complementam os padrões globais. Botões sem destino disponível ficam desabilitados. Desativar a paginação mostra a rota original. Referências inválidas são informadas no console; fontes sem autorização são excluídas. A paginação de outra rota não é expandida recursivamente.
 
+${CONTAINER_BACK_TO_TOP_POINTERS.pt}
+
 ## Foco, busca e mídia
 
 A paginação Markdown aparece no modo foco. Trocar de arquivo mantém o foco aberto, atualiza título, descrição e ações de origem, e retorna à primeira seção. O Ctrl+K inclui os itens disponíveis de containers com destino no menu; o resultado abre o item na página proprietária. A seleção é mantida durante a navegação na documentação carregada e reiniciada ao mudar idioma, versão ou recarregar.
@@ -135,6 +140,8 @@ ${route}
 | \`items[].title\` / \`description\` | Mapas de idiomas que sustituyen los metadatos; los campos omitidos usan los de la ruta. |
 
 Controles, iconos y etiquetas complementan los valores globales. Los botones sin destino disponible se deshabilitan. Desactivar la paginación muestra la ruta original. Las referencias inválidas se notifican en la consola; las fuentes sin autorización se excluyen. No se expande recursivamente la paginación de otra ruta.
+
+${CONTAINER_BACK_TO_TOP_POINTERS.es}
 
 ## Enfoque, búsqueda y medios
 

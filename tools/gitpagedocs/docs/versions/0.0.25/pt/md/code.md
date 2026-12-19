@@ -29,7 +29,7 @@ Uma rota lista um arquivo por idioma do site em `routesCode`, e `menusHeaderCode
 
 | Chave | O que faz |
 | --- | --- |
-| `path` | Um arquivo-fonte (`.java`, `.rs`, `.py`, `.cs`, `.cpp`, `.ts`, `.js`, `.go`, `.c`) ou uma configuração (`.json`, `.xml`, `.config.js`, `.config.ts`) |
+| `path` | Um arquivo-fonte (`.java`, `.rs`, `.py`, `.cs`, `.cpp`, `.ts`, `.js`, `.go`, `.c`) ou uma configuração (`.json`, `.xml`, `.config.js`, `.config.ts`, `.txt`, `.ini`) |
 | `editable` | `true` permite ao leitor alterar o programa na página; nada é salvo no site |
 | `runner.url` | Endereço do serviço que executa os programas (HTTPS, ou HTTP em `localhost`) |
 | `runner.timeoutMs` | Maior tempo de uma execução, de 1000 a 60000 (padrão 10000) |
@@ -74,7 +74,7 @@ Todo problema de um arquivo é mostrado ao leitor acima do contêiner, e o que �
 
 ## Formatos de configuração
 
-As mesmas chaves, em camelCase, podem ser escritas em quatro formatos. Os exemplos desta documentação usam todos.
+As mesmas chaves, em camelCase, podem ser escritas em seis formatos. Os exemplos desta documentação usam os quatro primeiros.
 
 | Arquivo | Formato |
 | --- | --- |
@@ -82,6 +82,8 @@ As mesmas chaves, em camelCase, podem ser escritas em quatro formatos. Os exempl
 | `nome.xml` | XML: as chaves de texto são elementos ou atributos da raiz; `<debug>` contém elementos `<breakpoint line="5"/>` e `<step line="5">`, cada passo com `<variable name="n">`, `<frame>`, `<output>` e `<note>` |
 | `nome.config.js` | Módulo JavaScript com `export default` |
 | `nome.config.ts` | Módulo TypeScript com `export default` |
+| `nome.txt` | Linhas de `chave = valor` |
+| `nome.ini` | As mesmas linhas, sob linhas `[seção]` |
 
 A parte `.config` do nome distingue uma configuração de um programa escrito em JavaScript ou TypeScript. Uma configuração em script é lida como dados e nunca executada: só o objeto exportado é usado.
 
@@ -118,6 +120,64 @@ const config = {
 
 export default config;
 ```
+
+## Arquivos de texto e vários arquivos
+
+Um arquivo `.txt` tem um `chave = valor` em cada linha. Um ponto no nome coloca uma chave dentro de outra, `#` e `;` começam um comentário, e uma lista ou um objeto é um valor JSON escrito em uma linha:
+
+`code.txt`
+
+```txt
+# The program, what it reads and the steps of the debugger.
+title = Sum
+file = sum.py
+input = "3\n"
+output = "6\n"
+debug.stepDurationMs = 800
+debug.breakpoints = [3]
+debug.steps = [{"line":1,"note":"Reads n."},{"line":3,"variables":{"n":3},"output":"6\n"}]
+```
+
+Um arquivo `.ini` é igual, com seções: as chaves depois de uma linha `[nome]` ficam dentro de `nome`.
+
+`code.ini`
+
+```ini
+title = Sum
+file = sum.py
+input = "3\n"
+output = "6\n"
+
+[debug]
+stepDurationMs = 800
+breakpoints = [3]
+steps = [{"line":1,"note":"Reads n."},{"line":3,"variables":{"n":3},"output":"6\n"}]
+```
+
+Qualquer um desses arquivos pode indicar outros em `extends`, para manter em um só lugar o que várias configurações repetem. Os arquivos são unidos na ordem em que são indicados, as listas uma depois da outra, e as chaves da própria configuração são aplicadas por último. Um caminho escrito dentro de um arquivo unido começa na pasta da configuração que a rota indica. Os arquivos abaixo dão o mesmo resultado que os de cima:
+
+`code.json`
+
+```json
+{
+  "extends": "debug/steps.ini",
+  "title": "Sum",
+  "file": "sum.py",
+  "input": "3\n",
+  "output": "6\n"
+}
+```
+
+`debug/steps.ini`
+
+```ini
+[debug]
+stepDurationMs = 800
+breakpoints = [3]
+steps = [{"line":1,"note":"Reads n."},{"line":3,"variables":{"n":3},"output":"6\n"}]
+```
+
+Os formatos que um arquivo indicado pode ter, os limites e o que acontece quando um arquivo não pode ser usado estão em [Uma configuração em vários arquivos](configuration.md).
 
 ## Executar um programa
 

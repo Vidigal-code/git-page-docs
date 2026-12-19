@@ -23,50 +23,23 @@
       "overrides": {
         "backgroundEffects": {
           "enabled": true,
-          "surface": "radial-gradient(ellipse at 68% 10%, #2F1E21 0%, #1D0F11 82%)",
+          "surface": "radial-gradient(ellipse at 68% 10%, {cardBackground} 0%, {background} 82%)",
           "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.58
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 20,
-            "scroll": 0.035
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
+          "animation": { "enabled": true, "speed": 0.58 },
+          "parallax": { "enabled": true, "pointer": 20, "scroll": 0.035 },
+          "performance": { "mode": "auto" },
+          "accessibility": { "reducedMotion": "static", "showPauseButton": true },
           "layers": [
             {
               "id": "rosewood-drift-waves-1",
               "kind": "waves",
               "count": 3,
-              "colors": [
-                "#FDA4AF",
-                "#FCD34D"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.18,
-              "size": {
-                "min": 308,
-                "max": 637
-              },
-              "duration": {
-                "min": 57,
-                "max": 82
-              },
-              "travel": {
-                "x": 16,
-                "y": 9
-              },
-              "position": {
-                "x": 21,
-                "y": 18
-              },
+              "size": { "min": 308, "max": 637 },
+              "duration": { "min": 57, "max": 82 },
+              "travel": { "x": 16, "y": 9 },
+              "position": { "x": 21, "y": 18 },
               "blur": 0,
               "glow": 1,
               "rotation": 7,
@@ -77,27 +50,12 @@
               "id": "rosewood-drift-orbs-2",
               "kind": "orbs",
               "count": 2,
-              "colors": [
-                "#FDA4AF",
-                "#FCD34D"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.16,
-              "size": {
-                "min": 240,
-                "max": 479
-              },
-              "duration": {
-                "min": 42,
-                "max": 76
-              },
-              "travel": {
-                "x": 14,
-                "y": -5
-              },
-              "position": {
-                "x": -1,
-                "y": 19
-              },
+              "size": { "min": 240, "max": 479 },
+              "duration": { "min": 42, "max": 76 },
+              "travel": { "x": 14, "y": -5 },
+              "position": { "x": -1, "y": 19 },
               "blur": 51,
               "glow": 0,
               "rotation": 0,
@@ -108,27 +66,12 @@
               "id": "rosewood-drift-stars-3",
               "kind": "stars",
               "count": 21,
-              "colors": [
-                "#FDA4AF",
-                "#FCD34D"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.47,
-              "size": {
-                "min": 1,
-                "max": 4
-              },
-              "duration": {
-                "min": 56,
-                "max": 96
-              },
-              "travel": {
-                "x": 23,
-                "y": -6
-              },
-              "position": {
-                "x": -1,
-                "y": -3
-              },
+              "size": { "min": 1, "max": 4 },
+              "duration": { "min": 56, "max": 96 },
+              "travel": { "x": 23, "y": -6 },
+              "position": { "x": -1, "y": -3 },
               "blur": 0,
               "glow": 4,
               "rotation": 0,
@@ -159,121 +102,13 @@
         "error": "#B91C1C",
         "success": "#147C3B"
       },
+      "extends": "rosewood-drift-dark",
       "overrides": {
         "backgroundEffects": {
-          "enabled": true,
-          "surface": "radial-gradient(ellipse at 68% 10%, #FFFFFF 0%, #FBF5F6 82%)",
-          "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.58
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 20,
-            "scroll": 0.035
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
           "layers": [
-            {
-              "id": "rosewood-drift-waves-1",
-              "kind": "waves",
-              "count": 3,
-              "colors": [
-                "#AE2939",
-                "#81691E"
-              ],
-              "opacity": 0.115,
-              "size": {
-                "min": 308,
-                "max": 637
-              },
-              "duration": {
-                "min": 57,
-                "max": 82
-              },
-              "travel": {
-                "x": 16,
-                "y": 9
-              },
-              "position": {
-                "x": 21,
-                "y": 18
-              },
-              "blur": 0,
-              "glow": 1,
-              "rotation": 7,
-              "depth": 0.58,
-              "seed": 204000
-            },
-            {
-              "id": "rosewood-drift-orbs-2",
-              "kind": "orbs",
-              "count": 2,
-              "colors": [
-                "#AE2939",
-                "#81691E"
-              ],
-              "opacity": 0.102,
-              "size": {
-                "min": 240,
-                "max": 479
-              },
-              "duration": {
-                "min": 42,
-                "max": 76
-              },
-              "travel": {
-                "x": 14,
-                "y": -5
-              },
-              "position": {
-                "x": -1,
-                "y": 19
-              },
-              "blur": 51,
-              "glow": 0,
-              "rotation": 0,
-              "depth": 0.62,
-              "seed": 204019
-            },
-            {
-              "id": "rosewood-drift-stars-3",
-              "kind": "stars",
-              "count": 21,
-              "colors": [
-                "#AE2939",
-                "#81691E"
-              ],
-              "opacity": 0.301,
-              "size": {
-                "min": 1,
-                "max": 4
-              },
-              "duration": {
-                "min": 56,
-                "max": 96
-              },
-              "travel": {
-                "x": 23,
-                "y": -6
-              },
-              "position": {
-                "x": -1,
-                "y": -3
-              },
-              "blur": 0,
-              "glow": 4,
-              "rotation": 0,
-              "depth": 0.41,
-              "seed": 204038
-            }
+            { "id": "rosewood-drift-waves-1", "opacity": 0.115 },
+            { "id": "rosewood-drift-orbs-2", "opacity": 0.102 },
+            { "id": "rosewood-drift-stars-3", "opacity": 0.301 }
           ]
         }
       }

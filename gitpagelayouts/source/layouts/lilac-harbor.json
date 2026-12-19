@@ -23,50 +23,23 @@
       "overrides": {
         "backgroundEffects": {
           "enabled": true,
-          "surface": "radial-gradient(ellipse at 74% 10%, #221E2F 0%, #120F1D 82%)",
+          "surface": "radial-gradient(ellipse at 74% 10%, {cardBackground} 0%, {background} 82%)",
           "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.67
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 19,
-            "scroll": 0.038
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
+          "animation": { "enabled": true, "speed": 0.67 },
+          "parallax": { "enabled": true, "pointer": 19, "scroll": 0.038 },
+          "performance": { "mode": "auto" },
+          "accessibility": { "reducedMotion": "static", "showPauseButton": true },
           "layers": [
             {
               "id": "lilac-harbor-waves-1",
               "kind": "waves",
               "count": 4,
-              "colors": [
-                "#C4B5FD",
-                "#7DD3FC"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.22,
-              "size": {
-                "min": 321,
-                "max": 606
-              },
-              "duration": {
-                "min": 47,
-                "max": 80
-              },
-              "travel": {
-                "x": 21,
-                "y": 11
-              },
-              "position": {
-                "x": 17,
-                "y": 15
-              },
+              "size": { "min": 321, "max": 606 },
+              "duration": { "min": 47, "max": 80 },
+              "travel": { "x": 21, "y": 11 },
+              "position": { "x": 17, "y": 15 },
               "blur": 0,
               "glow": 1,
               "rotation": 16,
@@ -77,27 +50,12 @@
               "id": "lilac-harbor-stars-2",
               "kind": "stars",
               "count": 17,
-              "colors": [
-                "#C4B5FD",
-                "#7DD3FC"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.36,
-              "size": {
-                "min": 1,
-                "max": 4
-              },
-              "duration": {
-                "min": 46,
-                "max": 81
-              },
-              "travel": {
-                "x": 16,
-                "y": -6
-              },
-              "position": {
-                "x": -6,
-                "y": 9
-              },
+              "size": { "min": 1, "max": 4 },
+              "duration": { "min": 46, "max": 81 },
+              "travel": { "x": 16, "y": -6 },
+              "position": { "x": -6, "y": 9 },
               "blur": 0,
               "glow": 4,
               "rotation": 0,
@@ -108,27 +66,12 @@
               "id": "lilac-harbor-orbs-3",
               "kind": "orbs",
               "count": 3,
-              "colors": [
-                "#C4B5FD",
-                "#7DD3FC"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.15,
-              "size": {
-                "min": 250,
-                "max": 477
-              },
-              "duration": {
-                "min": 50,
-                "max": 72
-              },
-              "travel": {
-                "x": 11,
-                "y": 2
-              },
-              "position": {
-                "x": 29,
-                "y": -6
-              },
+              "size": { "min": 250, "max": 477 },
+              "duration": { "min": 50, "max": 72 },
+              "travel": { "x": 11, "y": 2 },
+              "position": { "x": 29, "y": -6 },
               "blur": 51,
               "glow": 0,
               "rotation": 0,
@@ -159,121 +102,13 @@
         "error": "#B91C1C",
         "success": "#147C3B"
       },
+      "extends": "lilac-harbor-dark",
       "overrides": {
         "backgroundEffects": {
-          "enabled": true,
-          "surface": "radial-gradient(ellipse at 74% 10%, #FFFFFF 0%, #F6F5FB 82%)",
-          "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.67
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 19,
-            "scroll": 0.038
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
           "layers": [
-            {
-              "id": "lilac-harbor-waves-1",
-              "kind": "waves",
-              "count": 4,
-              "colors": [
-                "#4429AE",
-                "#247399"
-              ],
-              "opacity": 0.141,
-              "size": {
-                "min": 321,
-                "max": 606
-              },
-              "duration": {
-                "min": 47,
-                "max": 80
-              },
-              "travel": {
-                "x": 21,
-                "y": 11
-              },
-              "position": {
-                "x": 17,
-                "y": 15
-              },
-              "blur": 0,
-              "glow": 1,
-              "rotation": 16,
-              "depth": 0.93,
-              "seed": 204900
-            },
-            {
-              "id": "lilac-harbor-stars-2",
-              "kind": "stars",
-              "count": 17,
-              "colors": [
-                "#4429AE",
-                "#247399"
-              ],
-              "opacity": 0.23,
-              "size": {
-                "min": 1,
-                "max": 4
-              },
-              "duration": {
-                "min": 46,
-                "max": 81
-              },
-              "travel": {
-                "x": 16,
-                "y": -6
-              },
-              "position": {
-                "x": -6,
-                "y": 9
-              },
-              "blur": 0,
-              "glow": 4,
-              "rotation": 0,
-              "depth": 0.89,
-              "seed": 204919
-            },
-            {
-              "id": "lilac-harbor-orbs-3",
-              "kind": "orbs",
-              "count": 3,
-              "colors": [
-                "#4429AE",
-                "#247399"
-              ],
-              "opacity": 0.096,
-              "size": {
-                "min": 250,
-                "max": 477
-              },
-              "duration": {
-                "min": 50,
-                "max": 72
-              },
-              "travel": {
-                "x": 11,
-                "y": 2
-              },
-              "position": {
-                "x": 29,
-                "y": -6
-              },
-              "blur": 51,
-              "glow": 0,
-              "rotation": 0,
-              "depth": 1.07,
-              "seed": 204938
-            }
+            { "id": "lilac-harbor-waves-1", "opacity": 0.141 },
+            { "id": "lilac-harbor-stars-2", "opacity": 0.23 },
+            { "id": "lilac-harbor-orbs-3", "opacity": 0.096 }
           ]
         }
       }

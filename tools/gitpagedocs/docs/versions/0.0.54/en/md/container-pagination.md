@@ -88,6 +88,8 @@ Add the following to `routesMd` in the version configuration. Route 1 must alrea
 
 Controls, icons and labels merge with site defaults. Endpoint buttons disable when their destination is unavailable. Disabled pagination shows the original route. Unknown or malformed references are reported in the browser console; inaccessible sources are excluded. Pagination does not recursively expand another route's pagination.
 
+A container can also end with a button that returns to the top of the page, right after these controls: turn it on with `site.containerBackToTop` or with `backToTop` on the route, as the Configuration guide explains.
+
 ## Focus mode, search and media
 
 Markdown containers retain their pagination inside focus mode. Changing a file keeps focus open, updates the title, description and source actions, and returns to the first section. Ctrl+K indexes every available item of a container with a menu destination; selecting a result opens that item inside its owner page. The current selection is kept while navigating the loaded documentation and resets on a language/version change or reload.

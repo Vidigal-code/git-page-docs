@@ -286,7 +286,7 @@
     "configErrorPartSummary": "Ocorreu um erro ao ler a configuração: um dos arquivos que ela indica em \"extends\" não pôde ser usado.",
     "configErrorPartReason": "Arquivo de configuração inutilizável",
     "configErrorPartProblemLabel": "Problema",
-    "configErrorPartSuggestion": "Corrija o arquivo indicado acima, ou retire-o de \"extends\", e publique a documentação em seguida. Cada arquivo deve estar na pasta da configuração e ser .json, .xml, .js, .mjs, .ts ou .txt.",
+    "configErrorPartSuggestion": "Corrija o arquivo indicado acima, ou retire-o de \"extends\", e publique a documentação em seguida. Cada arquivo deve estar na pasta da configuração e ser .json, .xml, .js, .mjs, .ts, .txt ou .ini.",
     "sourceViewerBackLabel": "Voltar",
     "lastUpdateVersionLabel": "Ultima versão de atualização",
     "darkMode": "Modo escuro",

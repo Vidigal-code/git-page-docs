@@ -27,7 +27,7 @@ Desde a versão 0.0.38, uma rota em \`routesMmd\` exibe um diagrama Mermaid em u
 
 Cada container (Markdown, visualizador de código, HTML, vídeo, áudio, PDF e Mermaid) tem, ao lado do botão de tela cheia, um link que abre somente aquele conteúdo em uma nova aba, sem cabeçalho, menu ou rodapé. O endereço é o da página acrescido de \`only=<tipo>\` (\`md\`, \`source-viewer\`, \`html\`, \`video\`, \`audio\`, \`pdf\`, \`mmd\`) e pode ser compartilhado; as regras de acesso continuam valendo.
 
-\`site.languages\` é o cadastro de idiomas: cada entrada tem um nome livre, \`enabled\` e o \`path\` do seu arquivo (qualquer pasta; \`.json\`, \`.js\`, \`.mjs\` ou \`.ts\`). Os textos traduzidos ficam nesses arquivos, e cada um nomeia todos os idiomas cadastrados; o \`config.json\` guarda apenas configurações globais. Uma entrada simples \`true\`/\`false\` continua lendo \`gitpagedocs/langs/<idioma>.json\`.
+\`site.languages\` é o cadastro de idiomas: cada entrada tem um nome livre, \`enabled\` e o \`path\` do seu arquivo (qualquer pasta; \`.json\`, \`.js\`, \`.mjs\`, \`.ts\`, \`.xml\`, \`.txt\` ou \`.ini\`). Os textos traduzidos ficam nesses arquivos, e cada um nomeia todos os idiomas cadastrados; o \`config.json\` guarda apenas configurações globais. Uma entrada simples \`true\`/\`false\` continua lendo \`gitpagedocs/langs/<idioma>.json\`.
 
 \`versionControl.updateDateFormat\` define como \`updateDate\` (uma data ISO) é exibida em cada idioma, por exemplo \`{ "pt": "dd/MM/yyyy", "en": "MM/dd/yyyy" }\`; uma versão pode definir o seu próprio formato.
 

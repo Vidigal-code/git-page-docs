@@ -1,11 +1,11 @@
 import { getLangMenuLabelFromMenu } from "@/entities/docs/lib/i18n/lang-menu";
 import { resolveTranslation } from "@/entities/docs/lib/i18n/resolve-translation";
-import type { LoadedDocsData } from "@/entities/docs/model/types";
+import type { ShellDocsData } from "@/entities/docs/model/types";
 import { PROJECT_FOOTER_URL } from "@/shared/config/constants";
 import type { FooterConfig } from "@/shared/ui/site-footer";
 
 export function buildFooterConfigFromData(
-  data: LoadedDocsData,
+  data: ShellDocsData,
   language: string,
 ): FooterConfig {
   const site = data.config.site;

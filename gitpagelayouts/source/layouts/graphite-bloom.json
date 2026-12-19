@@ -23,50 +23,23 @@
       "overrides": {
         "backgroundEffects": {
           "enabled": true,
-          "surface": "radial-gradient(ellipse at 68% 18%, #1E232F 0%, #0F131D 82%)",
+          "surface": "radial-gradient(ellipse at 68% 18%, {cardBackground} 0%, {background} 82%)",
           "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.66
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 22,
-            "scroll": 0.059
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
+          "animation": { "enabled": true, "speed": 0.66 },
+          "parallax": { "enabled": true, "pointer": 22, "scroll": 0.059 },
+          "performance": { "mode": "auto" },
+          "accessibility": { "reducedMotion": "static", "showPauseButton": true },
           "layers": [
             {
               "id": "graphite-bloom-grid-1",
               "kind": "grid",
               "count": 1,
-              "colors": [
-                "#CBD5E1",
-                "#F9A8D4"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.09,
-              "size": {
-                "min": 54,
-                "max": 64
-              },
-              "duration": {
-                "min": 73,
-                "max": 103
-              },
-              "travel": {
-                "x": 4,
-                "y": 5
-              },
-              "position": {
-                "x": 0,
-                "y": 0
-              },
+              "size": { "min": 54, "max": 64 },
+              "duration": { "min": 73, "max": 103 },
+              "travel": { "x": 4, "y": 5 },
+              "position": { "x": 0, "y": 0 },
               "blur": 0,
               "glow": 0,
               "rotation": -2,
@@ -77,27 +50,12 @@
               "id": "graphite-bloom-orbs-2",
               "kind": "orbs",
               "count": 3,
-              "colors": [
-                "#CBD5E1",
-                "#F9A8D4"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.2,
-              "size": {
-                "min": 234,
-                "max": 442
-              },
-              "duration": {
-                "min": 46,
-                "max": 69
-              },
-              "travel": {
-                "x": 10,
-                "y": 0
-              },
-              "position": {
-                "x": 2,
-                "y": 13
-              },
+              "size": { "min": 234, "max": 442 },
+              "duration": { "min": 46, "max": 69 },
+              "travel": { "x": 10, "y": 0 },
+              "position": { "x": 2, "y": 13 },
               "blur": 53,
               "glow": 0,
               "rotation": 0,
@@ -108,27 +66,12 @@
               "id": "graphite-bloom-stars-3",
               "kind": "stars",
               "count": 13,
-              "colors": [
-                "#CBD5E1",
-                "#F9A8D4"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.43,
-              "size": {
-                "min": 1,
-                "max": 4
-              },
-              "duration": {
-                "min": 57,
-                "max": 86
-              },
-              "travel": {
-                "x": 14,
-                "y": -5
-              },
-              "position": {
-                "x": -9,
-                "y": 18
-              },
+              "size": { "min": 1, "max": 4 },
+              "duration": { "min": 57, "max": 86 },
+              "travel": { "x": 14, "y": -5 },
+              "position": { "x": -9, "y": 18 },
               "blur": 0,
               "glow": 4,
               "rotation": 0,
@@ -159,121 +102,13 @@
         "error": "#B91C1C",
         "success": "#147C3B"
       },
+      "extends": "graphite-bloom-dark",
       "overrides": {
         "backgroundEffects": {
-          "enabled": true,
-          "surface": "radial-gradient(ellipse at 68% 18%, #FFFFFF 0%, #F5F7FB 82%)",
-          "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.66
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 22,
-            "scroll": 0.059
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
           "layers": [
-            {
-              "id": "graphite-bloom-grid-1",
-              "kind": "grid",
-              "count": 1,
-              "colors": [
-                "#4E6888",
-                "#AE2971"
-              ],
-              "opacity": 0.058,
-              "size": {
-                "min": 54,
-                "max": 64
-              },
-              "duration": {
-                "min": 73,
-                "max": 103
-              },
-              "travel": {
-                "x": 4,
-                "y": 5
-              },
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "blur": 0,
-              "glow": 0,
-              "rotation": -2,
-              "depth": 0.45,
-              "seed": 203500
-            },
-            {
-              "id": "graphite-bloom-orbs-2",
-              "kind": "orbs",
-              "count": 3,
-              "colors": [
-                "#4E6888",
-                "#AE2971"
-              ],
-              "opacity": 0.128,
-              "size": {
-                "min": 234,
-                "max": 442
-              },
-              "duration": {
-                "min": 46,
-                "max": 69
-              },
-              "travel": {
-                "x": 10,
-                "y": 0
-              },
-              "position": {
-                "x": 2,
-                "y": 13
-              },
-              "blur": 53,
-              "glow": 0,
-              "rotation": 0,
-              "depth": 1,
-              "seed": 203519
-            },
-            {
-              "id": "graphite-bloom-stars-3",
-              "kind": "stars",
-              "count": 13,
-              "colors": [
-                "#4E6888",
-                "#AE2971"
-              ],
-              "opacity": 0.275,
-              "size": {
-                "min": 1,
-                "max": 4
-              },
-              "duration": {
-                "min": 57,
-                "max": 86
-              },
-              "travel": {
-                "x": 14,
-                "y": -5
-              },
-              "position": {
-                "x": -9,
-                "y": 18
-              },
-              "blur": 0,
-              "glow": 4,
-              "rotation": 0,
-              "depth": 0.56,
-              "seed": 203538
-            }
+            { "id": "graphite-bloom-grid-1", "opacity": 0.058 },
+            { "id": "graphite-bloom-orbs-2", "opacity": 0.128 },
+            { "id": "graphite-bloom-stars-3", "opacity": 0.275 }
           ]
         }
       }

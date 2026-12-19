@@ -6,9 +6,18 @@ import { describe, expect, it } from "vitest";
 import { expandLayout, hexToRgba, readLayoutsConfig, resolveRule, writeExpandedTemplates } from "../layouts-config.mjs";
 
 // @ts-expect-error .mjs module without type declarations
-import { LAYOUTS_SOURCE_DIRNAME, joinLayoutsSource } from "../layouts-source.mjs";
+import { LAYOUTS_SOURCE_DIRNAME, formatLayoutsIndex, joinLayoutsSource } from "../layouts-source.mjs";
+// @ts-expect-error .mjs module without type declarations
+import { writeAnimatedLayoutData } from "../animated-layout-data.mjs";
 
 const LAYOUTS_ROOT = path.resolve(__dirname, "../../gitpagelayouts");
+
+/** What a family file says of a layout, as far as these checks read it. */
+interface SourceLayout {
+  id: string;
+  colors: Record<string, string>;
+  overrides?: { backgroundEffects?: { layers?: Array<{ id: string; kind?: string }> } };
+}
 /** No source file grows past this: the reason the catalog is kept in several files. */
 const MAX_SOURCE_FILE_BYTES = 16 * 1024;
 
@@ -19,7 +28,7 @@ describe("gitpagelayouts source files", () => {
 
   it("join to exactly the committed index (run `pnpm run layouts:sync` after editing the source)", async () => {
     const committed = fs.readFileSync(path.join(LAYOUTS_ROOT, "config.json"), "utf8").replace(/\r\n/g, "\n");
-    expect(`${JSON.stringify(await joinLayoutsSource(LAYOUTS_ROOT), null, 2)}\n`).toBe(committed);
+    expect(formatLayoutsIndex(await joinLayoutsSource(LAYOUTS_ROOT))).toBe(committed);
   });
 
   it("are all named in extends, and every named file exists", () => {
@@ -35,6 +44,27 @@ describe("gitpagelayouts source files", () => {
       for (const layout of layouts) {
         const own = (layout.supportsLightAndDarkModesReference ?? layout.id.replace(/-(?:dark|light)$/, "")).replace(/-1$/, "");
         expect(own, `${layout.id} in ${file}`).toBe(family);
+      }
+    }
+  });
+
+  /** The layouts of each family file. */
+  const families = (): Array<{ file: string; layouts: SourceLayout[] }> => named
+    .filter((name) => name.startsWith("layouts/"))
+    .map((file) => ({ file, layouts: (readSource(file) as { layouts: SourceLayout[] }).layouts }));
+
+  it("describe each layer of a background once: a layout that extends another changes it, and does not describe it again", () => {
+    for (const { file, layouts } of families()) {
+      const described = layouts.flatMap((layout) => (layout.overrides?.backgroundEffects?.layers ?? []).filter((layer) => layer.kind !== undefined).map((layer) => layer.id));
+      expect(described.filter((id, position) => described.indexOf(id) !== position), file).toEqual([]);
+    }
+  });
+
+  it("name a color of the palette instead of writing it again in what a layout changes", () => {
+    for (const { file, layouts } of families()) {
+      for (const layout of layouts) {
+        const written = JSON.stringify(layout.overrides?.backgroundEffects ?? {}).match(/#[0-9A-Fa-f]{6}\b/g) ?? [];
+        expect(written.filter((color) => Object.values(layout.colors).includes(color)), `${layout.id} in ${file}`).toEqual([]);
       }
     }
   });
@@ -56,7 +86,7 @@ describe("gitpagelayouts configuration source", () => {
   it("expands to exactly the committed templates (run `pnpm run layouts:sync` after editing config.json)", () => {
     for (const layout of layouts) {
       const committed = fs.readFileSync(path.join(LAYOUTS_ROOT, "templates", `${layout.id}.json`), "utf8");
-      expect(`${JSON.stringify(expandLayout(base, layout), null, 2)}\n`, layout.id).toBe(committed.replace(/\r\n/g, "\n"));
+      expect(`${JSON.stringify(expandLayout(base, layout, layouts), null, 2)}\n`, layout.id).toBe(committed.replace(/\r\n/g, "\n"));
     }
   });
 
@@ -76,7 +106,7 @@ describe("gitpagelayouts configuration source", () => {
   });
 
   it("derives control colors from the palette", () => {
-    const matrix = expandLayout(base, layouts.find((l: { id: string }) => l.id === "matrix-dark"));
+    const matrix = expandLayout(base, layouts.find((l: { id: string }) => l.id === "matrix-dark"), layouts);
     expect(matrix.components.select.backgroundColor).toBe(matrix.colors.cardBackground);
     expect(matrix.components.select.border).toBe(`1px solid ${matrix.colors.cardBorder}`);
     expect(matrix.components.button.hoverGlow).toBe(`0 0 0 3px ${hexToRgba(matrix.colors.primary, 0.18)}`);
@@ -116,4 +146,115 @@ it("expands the single configuration without a versioned source directory", () =
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+describe("a catalogue whose layouts extend each other", () => {
+  const EFFECTS = {
+    enabled: true,
+    surface: "linear-gradient({cardBackground}, {background})",
+    layers: [{ id: "tide-orbs-1", kind: "orbs", count: 4, colors: ["{primary}"], opacity: 0.24 }],
+  };
+  const INDEX = {
+    base: { shared: { author: "Example", version: "1.0.0" }, modes: { dark: {}, light: {} } },
+    layouts: [
+      { id: "plain", name: "Plain", file: "templates/plain.json", mode: "dark", colors: { background: "#000000", primary: "#FFFFFF", cardBackground: "#111111" } },
+      {
+        id: "tide-dark", name: "Tide Dark", file: "templates/tide-dark.json", mode: "dark",
+        colors: { background: "#001018", primary: "#22D3EE", cardBackground: "#06202B" },
+        overrides: { backgroundEffects: EFFECTS },
+      },
+      {
+        id: "tide-light", name: "Tide Light", file: "templates/tide-light.json", mode: "light",
+        colors: { background: "#F0FBFF", primary: "#0E7490", cardBackground: "#FFFFFF" },
+        extends: "tide-dark",
+        overrides: { backgroundEffects: { layers: [{ id: "tide-orbs-1", opacity: 0.17 }] } },
+      },
+    ],
+    fallbackLayoutIds: ["plain"],
+  };
+  const LIGHT_EFFECTS = {
+    enabled: true,
+    surface: "linear-gradient(#FFFFFF, #F0FBFF)",
+    layers: [{ id: "tide-orbs-1", kind: "orbs", count: 4, colors: ["#0E7490"], opacity: 0.17 }],
+  };
+
+  function inFolder<Result>(run: (root: string) => Result): Result {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "layout-extends-"));
+    try {
+      fs.writeFileSync(path.join(root, "config.json"), JSON.stringify(INDEX));
+      return run(root);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  }
+
+  it("writes the whole template of a layout that extends another", () => {
+    inFolder((root) => {
+      expect(writeExpandedTemplates(root)).toEqual(["plain", "tide-dark", "tide-light"]);
+
+      const template = JSON.parse(fs.readFileSync(path.join(root, "templates/tide-light.json"), "utf8"));
+      expect(template).toMatchObject({ id: "tide-light", mode: "light", backgroundEffects: LIGHT_EFFECTS });
+      expect(template).not.toHaveProperty("extends");
+    });
+  });
+
+  it("compiles for the CLI the background a layout takes from the one it extends, and none for a layout without one", () => {
+    inFolder((root) => {
+      const output = path.join(root, "animated-layouts.mjs");
+
+      expect(writeAnimatedLayoutData(root, output)).toEqual(["tide-dark", "tide-light"]);
+
+      const compiled = /const themes = (\[[\s\S]*?\n\]);/.exec(fs.readFileSync(output, "utf8"))?.[1] ?? "";
+      const [, light] = JSON.parse(compiled) as Array<{ layout: object; colors: object; backgroundEffects: object }>;
+      expect(light.layout).toEqual({ id: "tide-light", name: "Tide Light", file: "templates/tide-light.json", mode: "light" });
+      expect(light.colors).toEqual(INDEX.layouts[2].colors);
+      expect(light.backgroundEffects).toEqual(LIGHT_EFFECTS);
+    });
+  });
+});
+
+describe("the text of the layouts index", () => {
+  it("keeps on one line a group or a list that fits, and gives a line to each value of one that does not", () => {
+    const text = formatLayoutsIndex({
+      layouts: [{ id: "tide", size: { min: 1, max: 4 }, colors: ["#22D3EE", "#A5B4FC"], empty: {}, none: [], preview: "x".repeat(120) }],
+    });
+
+    expect(text).toBe([
+      "{",
+      '  "layouts": [',
+      "    {",
+      '      "id": "tide",',
+      '      "size": { "min": 1, "max": 4 },',
+      '      "colors": ["#22D3EE", "#A5B4FC"],',
+      '      "empty": {},',
+      '      "none": [],',
+      `      "preview": "${"x".repeat(120)}"`,
+      "    }",
+      "  ]",
+      "}",
+      "",
+    ].join("\n"));
+  });
+
+  it("says the same as the index it was written from, whatever its texts hold", () => {
+    const index = { layouts: [{ id: "a", preview: 'line\nbreak, "quotes" and { braces }', list: [[1, [2, 3]], { deep: { deeper: [true, null, 0.5] } }] }], fallbackLayoutIds: [] };
+
+    expect(JSON.parse(formatLayoutsIndex(index))).toEqual(index);
+  });
+
+  it("leaves out a key whose value is not defined and writes null for one in a list, as JSON does", () => {
+    const index = { layouts: [{ id: "a", extends: undefined, stops: [1, undefined] }], base: undefined };
+
+    expect(formatLayoutsIndex(index)).toBe('{ "layouts": [{ "id": "a", "stops": [1, null] }] }\n');
+    expect(JSON.parse(formatLayoutsIndex(index))).toEqual(JSON.parse(JSON.stringify(index)));
+  });
+
+  it("never writes a line longer than the width it is given, unless one value alone is longer", () => {
+    const index = { layouts: Array.from({ length: 12 }, (_, position) => ({ id: `layout-${position}`, colors: { background: "#000000", primary: "#FFFFFF" }, layers: [{ id: "a", opacity: 0.1 }, { id: "b", opacity: 0.2 }] })) };
+
+    const lines = formatLayoutsIndex(index).split("\n");
+
+    expect(Math.max(...lines.map((line) => line.length))).toBeLessThanOrEqual(120);
+    expect(lines.length).toBeLessThan(JSON.stringify(index, null, 2).split("\n").length / 2);
+  });
 });

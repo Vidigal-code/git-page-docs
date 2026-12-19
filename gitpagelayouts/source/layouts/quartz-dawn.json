@@ -23,50 +23,23 @@
       "overrides": {
         "backgroundEffects": {
           "enabled": true,
-          "surface": "radial-gradient(ellipse at 68% 18%, #2F1E25 0%, #1D0F15 82%)",
+          "surface": "radial-gradient(ellipse at 68% 18%, {cardBackground} 0%, {background} 82%)",
           "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.62
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 14,
-            "scroll": 0.057
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
+          "animation": { "enabled": true, "speed": 0.62 },
+          "parallax": { "enabled": true, "pointer": 14, "scroll": 0.057 },
+          "performance": { "mode": "auto" },
+          "accessibility": { "reducedMotion": "static", "showPauseButton": true },
           "layers": [
             {
               "id": "quartz-dawn-waves-1",
               "kind": "waves",
               "count": 3,
-              "colors": [
-                "#F9A8D4",
-                "#7DD3FC"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.2,
-              "size": {
-                "min": 356,
-                "max": 642
-              },
-              "duration": {
-                "min": 45,
-                "max": 88
-              },
-              "travel": {
-                "x": 20,
-                "y": 9
-              },
-              "position": {
-                "x": 14,
-                "y": 13
-              },
+              "size": { "min": 356, "max": 642 },
+              "duration": { "min": 45, "max": 88 },
+              "travel": { "x": 20, "y": 9 },
+              "position": { "x": 14, "y": 13 },
               "blur": 0,
               "glow": 1,
               "rotation": -9,
@@ -77,27 +50,12 @@
               "id": "quartz-dawn-orbs-2",
               "kind": "orbs",
               "count": 3,
-              "colors": [
-                "#F9A8D4",
-                "#7DD3FC"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.18,
-              "size": {
-                "min": 243,
-                "max": 439
-              },
-              "duration": {
-                "min": 49,
-                "max": 74
-              },
-              "travel": {
-                "x": 10,
-                "y": -7
-              },
-              "position": {
-                "x": 33,
-                "y": 10
-              },
+              "size": { "min": 243, "max": 439 },
+              "duration": { "min": 49, "max": 74 },
+              "travel": { "x": 10, "y": -7 },
+              "position": { "x": 33, "y": 10 },
               "blur": 43,
               "glow": 0,
               "rotation": 0,
@@ -108,27 +66,12 @@
               "id": "quartz-dawn-stars-3",
               "kind": "stars",
               "count": 20,
-              "colors": [
-                "#F9A8D4",
-                "#7DD3FC"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "opacity": 0.36,
-              "size": {
-                "min": 1,
-                "max": 4
-              },
-              "duration": {
-                "min": 55,
-                "max": 93
-              },
-              "travel": {
-                "x": 25,
-                "y": -8
-              },
-              "position": {
-                "x": 2,
-                "y": 0
-              },
+              "size": { "min": 1, "max": 4 },
+              "duration": { "min": 55, "max": 93 },
+              "travel": { "x": 25, "y": -8 },
+              "position": { "x": 2, "y": 0 },
               "blur": 0,
               "glow": 4,
               "rotation": 0,
@@ -159,121 +102,13 @@
         "error": "#B91C1C",
         "success": "#147C3B"
       },
+      "extends": "quartz-dawn-dark",
       "overrides": {
         "backgroundEffects": {
-          "enabled": true,
-          "surface": "radial-gradient(ellipse at 68% 18%, #FFFFFF 0%, #FBF5F7 82%)",
-          "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.62
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 14,
-            "scroll": 0.057
-          },
-          "performance": {
-            "mode": "auto"
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
           "layers": [
-            {
-              "id": "quartz-dawn-waves-1",
-              "kind": "waves",
-              "count": 3,
-              "colors": [
-                "#AE2971",
-                "#247399"
-              ],
-              "opacity": 0.128,
-              "size": {
-                "min": 356,
-                "max": 642
-              },
-              "duration": {
-                "min": 45,
-                "max": 88
-              },
-              "travel": {
-                "x": 20,
-                "y": 9
-              },
-              "position": {
-                "x": 14,
-                "y": 13
-              },
-              "blur": 0,
-              "glow": 1,
-              "rotation": -9,
-              "depth": 1.16,
-              "seed": 206400
-            },
-            {
-              "id": "quartz-dawn-orbs-2",
-              "kind": "orbs",
-              "count": 3,
-              "colors": [
-                "#AE2971",
-                "#247399"
-              ],
-              "opacity": 0.115,
-              "size": {
-                "min": 243,
-                "max": 439
-              },
-              "duration": {
-                "min": 49,
-                "max": 74
-              },
-              "travel": {
-                "x": 10,
-                "y": -7
-              },
-              "position": {
-                "x": 33,
-                "y": 10
-              },
-              "blur": 43,
-              "glow": 0,
-              "rotation": 0,
-              "depth": 0.76,
-              "seed": 206419
-            },
-            {
-              "id": "quartz-dawn-stars-3",
-              "kind": "stars",
-              "count": 20,
-              "colors": [
-                "#AE2971",
-                "#247399"
-              ],
-              "opacity": 0.23,
-              "size": {
-                "min": 1,
-                "max": 4
-              },
-              "duration": {
-                "min": 55,
-                "max": 93
-              },
-              "travel": {
-                "x": 25,
-                "y": -8
-              },
-              "position": {
-                "x": 2,
-                "y": 0
-              },
-              "blur": 0,
-              "glow": 4,
-              "rotation": 0,
-              "depth": 0.69,
-              "seed": 206438
-            }
+            { "id": "quartz-dawn-waves-1", "opacity": 0.128 },
+            { "id": "quartz-dawn-orbs-2", "opacity": 0.115 },
+            { "id": "quartz-dawn-stars-3", "opacity": 0.23 }
           ]
         }
       }

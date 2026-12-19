@@ -22,49 +22,27 @@
       "overrides": {
         "backgroundEffects": {
           "enabled": true,
-          "surface": "radial-gradient(ellipse at 55% 0%, #082331 0%, #03131B 70%)",
+          "surface": "radial-gradient(ellipse at 55% 0%, {cardBackground} 0%, {background} 70%)",
           "opacity": 1,
-          "animation": {
-            "enabled": true,
-            "speed": 0.9
-          },
-          "parallax": {
-            "enabled": true,
-            "pointer": 10,
-            "scroll": 0.025
-          },
-          "accessibility": {
-            "reducedMotion": "static",
-            "showPauseButton": true
-          },
+          "animation": { "enabled": true, "speed": 0.9 },
+          "parallax": { "enabled": true, "pointer": 10, "scroll": 0.025 },
+          "accessibility": { "reducedMotion": "static", "showPauseButton": true },
           "layers": [
             {
               "id": "matrix-1",
               "kind": "matrix",
               "count": 13,
               "opacity": 0.28,
-              "size": {
-                "min": 13,
-                "max": 17
-              },
-              "duration": {
-                "min": 18,
-                "max": 38
-              },
-              "travel": {
-                "x": 0,
-                "y": 115
-              },
+              "size": { "min": 13, "max": 17 },
+              "duration": { "min": 18, "max": 38 },
+              "travel": { "x": 0, "y": 115 },
               "blur": 0,
               "glow": 2,
               "rotation": 0,
               "depth": 0.35,
               "characters": "0123456789アイウエオカキクケコサシスセソ",
               "rows": 16,
-              "colors": [
-                "#22D3EE",
-                "#7DD3FC"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "seed": 2059
             },
             {
@@ -72,26 +50,14 @@
               "kind": "grid",
               "count": 1,
               "opacity": 0.12,
-              "size": {
-                "min": 48,
-                "max": 64
-              },
-              "duration": {
-                "min": 48,
-                "max": 70
-              },
-              "travel": {
-                "x": 3,
-                "y": 4
-              },
+              "size": { "min": 48, "max": 64 },
+              "duration": { "min": 48, "max": 70 },
+              "travel": { "x": 3, "y": 4 },
               "blur": 0,
               "glow": 0,
               "rotation": 0,
               "depth": 0.25,
-              "colors": [
-                "#22D3EE",
-                "#7DD3FC"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "seed": 2076
             },
             {
@@ -99,26 +65,14 @@
               "kind": "stars",
               "count": 36,
               "opacity": 0.56,
-              "size": {
-                "min": 1,
-                "max": 3
-              },
-              "duration": {
-                "min": 24,
-                "max": 48
-              },
-              "travel": {
-                "x": 4,
-                "y": 110
-              },
+              "size": { "min": 1, "max": 3 },
+              "duration": { "min": 24, "max": 48 },
+              "travel": { "x": 4, "y": 110 },
               "blur": 0,
               "glow": 3,
               "rotation": 0,
               "depth": 0.7,
-              "colors": [
-                "#22D3EE",
-                "#7DD3FC"
-              ],
+              "colors": ["{primary}", "{secondary}"],
               "seed": 2093
             }
           ]

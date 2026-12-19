@@ -7,7 +7,8 @@ import { PageContentBrowseNav, type BrowseNavConfig } from "../page-content-brow
 import { getFullscreenInnerClassName, type FullscreenAlign } from "./fullscreen-alignment";
 import { ActionBar, ActionButton } from "@/shared/ui/action-bar";
 import styles from "../../docs-shell.module.css";
-import type { ContainerPaginationSlot } from "./container-wrapper-props";
+import type { ContainerBackToTopSlot, ContainerPaginationSlot } from "./container-wrapper-props";
+import { ContainerEnd } from "./container-end";
 import type { StandaloneLink } from "../../model/standalone-view";
 import { StandaloneLinkButton } from "./standalone-link-button";
 import { useSteadyPagedContainer } from "../../model/use-steady-paged-container";
@@ -25,6 +26,8 @@ export type ContentContainerChildren =
 
 interface ContentContainerWrapperProps {
   pagination?: ContainerPaginationSlot;
+  /** The way back to the top of the page, beside the pagination that closes the container. Not offered in fullscreen, where the page does not scroll. */
+  backToTop?: ContainerBackToTopSlot;
   header?: React.ReactNode;
   footer?: React.ReactNode;
   children: ContentContainerChildren;
@@ -47,6 +50,7 @@ interface ContentContainerWrapperProps {
 
 export function ContentContainerWrapper({
   pagination,
+  backToTop,
   header,
   footer,
   children,
@@ -108,7 +112,7 @@ export function ContentContainerWrapper({
         {resolveChildren(actions, { contentOnly: false })}
       </div>
       {footer}
-      {paginationBottom}
+      <ContainerEnd pagination={paginationBottom} backToTop={backToTop} />
       {isFullscreen && (
         <dialog
           open

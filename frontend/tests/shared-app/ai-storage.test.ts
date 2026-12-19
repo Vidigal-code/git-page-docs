@@ -35,6 +35,19 @@ describe("aiStorage (provider choice)", () => {
     expect(aiStorage.getProvider()).toBe("claude");
     expect(storage.dump()).toEqual({ gitpagedocs_ai_provider: "claude" });
   });
+
+  it("remembers nothing, and does not fail, in a browser that refuses its store", () => {
+    vi.stubGlobal("window", {});
+    Object.defineProperty(globalThis, "localStorage", { configurable: true, get: () => { throw new DOMException("The operation is insecure.", "SecurityError"); } });
+
+    try {
+      expect(() => aiStorage.saveProvider("claude")).not.toThrow();
+      expect(aiStorage.getProvider()).toBeNull();
+      expect(() => aiStorage.clearProvider()).not.toThrow();
+    } finally {
+      Reflect.deleteProperty(globalThis, "localStorage");
+    }
+  });
 });
 
 describe("AiSecureStorage", () => {

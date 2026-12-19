@@ -1,11 +1,16 @@
 /**
  * Guide page of the cover container, in every language of the generated
- * documentation: routes, the configuration file in its four formats, the calls
+ * documentation: routes, the configuration file in each of its formats, the calls
  * to action, the video, the image, the highlights, the layout, the sections
  * and the navigation.
  */
 
+import { HOME_COVER_SIDE_MARGIN } from "../data/home-cover-side-margin.mjs";
+import { containerConfigPartsSection } from "./container-config-parts.mjs";
+
 const FENCE = "```";
+/** The side margin of the generated cover, written on one line as a configuration file shows it. */
+const COVER_SIDE_MARGIN_TEXT = JSON.stringify(HOME_COVER_SIDE_MARGIN, null, 1).replaceAll(/\n\s*/g, " ");
 
 const ROUTE_EXAMPLE = [
   `${FENCE}json`,
@@ -208,7 +213,7 @@ The container style, authorization and pagination keys of the other routes work 
 
 ## The configuration file
 
-The \`path\` of a route names a configuration: \`.json\`, \`.xml\`, \`.config.js\` or \`.config.ts\`. All four say the same things, and every key is optional.
+The \`path\` of a route names a configuration: \`.json\`, \`.xml\`, \`.config.js\`, \`.config.ts\`, \`.txt\` or \`.ini\`. All of them say the same things, and every key is optional.
 
 ${JSON_EXAMPLE}
 
@@ -229,7 +234,7 @@ ${JSON_EXAMPLE}
 | \`align\` | \`start\` or \`center\`: how the introduction is aligned. \`auto\` (the default) centers a cover without media and starts one with it |
 | \`mediaPosition\` | \`start\` puts the video or the image before the introduction; \`end\` (the default) after it |
 | \`fullHeight\` | \`false\` makes the cover as tall as what it shows, in place of as tall as the screen (default \`true\`) |
-| \`sideMargin\` | Space at the left and at the right of the cover opened on its own (\`?only=home\`): \`{ "min": 20, "max": 64, "fluid": 4 }\`. \`min\` (0 to 200) and \`max\` (0 to 400) are pixels, the least on a narrow screen and the most on a wide one; \`fluid\` (0 to 25) is the share of the width of the screen, in percent, taken between the two. What is left out keeps its default, the values shown here; in \`.xml\`, \`<sideMargin min="20" max="64" fluid="4"/>\` |
+| \`sideMargin\` | Space at the left and at the right of the cover opened on its own (\`?only=home\`): \`{ "min": 20, "max": 64, "fluid": 4 }\`. \`min\` (0 to 200) and \`max\` (0 to 400) are pixels, the least on a narrow screen and the most on a wide one; \`fluid\` (0 to 25) is the share of the width of the screen, in percent, taken between the two. What is left out keeps its default, the values shown here; in \`.xml\`, \`<sideMargin min="20" max="64" fluid="4"/>\`. The cover generated with this documentation keeps wider sides: \`${COVER_SIDE_MARGIN_TEXT}\` |
 | \`sections\` | The parts of the cover under its highlights, in the order they are shown (up to 12) |
 | \`navigation\` | A link back and a link forward, with the look of the previous and next buttons of the documentation |
 
@@ -349,6 +354,8 @@ A \`.config.js\` or \`.config.ts\` file exports the same object. The file is rea
 
 ${MODULE_EXAMPLE}
 
+${containerConfigPartsSection("home", "en")}
+
 The texts of the container (\`homeIssues\`, \`homeCopyCommand\`, \`homeCommandCopied\`, \`homeVideo\`, \`homeFeatures\`, \`homeAudio\`, \`homeNavigation\`) are in the language menu, like every other text of the viewer.
 `,
   pt: `# Contêiner de capa
@@ -367,7 +374,7 @@ As chaves de estilo do contêiner, autorização e paginação das outras rotas 
 
 ## O arquivo de configuração
 
-O \`path\` de uma rota aponta para uma configuração: \`.json\`, \`.xml\`, \`.config.js\` ou \`.config.ts\`. Os quatro dizem as mesmas coisas, e toda chave é opcional.
+O \`path\` de uma rota aponta para uma configuração: \`.json\`, \`.xml\`, \`.config.js\`, \`.config.ts\`, \`.txt\` ou \`.ini\`. Todos dizem as mesmas coisas, e toda chave é opcional.
 
 ${JSON_EXAMPLE}
 
@@ -388,7 +395,7 @@ ${JSON_EXAMPLE}
 | \`align\` | \`start\` ou \`center\`: como a introdução é alinhada. \`auto\` (o padrão) centraliza uma capa sem mídia e alinha ao início uma capa com mídia |
 | \`mediaPosition\` | \`start\` coloca o vídeo ou a imagem antes da introdução; \`end\` (o padrão), depois |
 | \`fullHeight\` | \`false\` deixa a capa da altura do que ela mostra, em vez da altura da tela (padrão \`true\`) |
-| \`sideMargin\` | Espaço à esquerda e à direita da capa aberta sozinha (\`?only=home\`): \`{ "min": 20, "max": 64, "fluid": 4 }\`. \`min\` (0 a 200) e \`max\` (0 a 400) são pixels, o menor em tela estreita e o maior em tela larga; \`fluid\` (0 a 25) é a parte da largura da tela, em porcentagem, usada entre os dois. O que não é informado mantém o padrão, os valores mostrados aqui; em \`.xml\`, \`<sideMargin min="20" max="64" fluid="4"/>\` |
+| \`sideMargin\` | Espaço à esquerda e à direita da capa aberta sozinha (\`?only=home\`): \`{ "min": 20, "max": 64, "fluid": 4 }\`. \`min\` (0 a 200) e \`max\` (0 a 400) são pixels, o menor em tela estreita e o maior em tela larga; \`fluid\` (0 a 25) é a parte da largura da tela, em porcentagem, usada entre os dois. O que não é informado mantém o padrão, os valores mostrados aqui; em \`.xml\`, \`<sideMargin min="20" max="64" fluid="4"/>\`. A capa gerada com esta documentação mantém laterais mais largas: \`${COVER_SIDE_MARGIN_TEXT}\` |
 | \`sections\` | As partes da capa abaixo dos destaques, na ordem em que aparecem (até 12) |
 | \`navigation\` | Um link para trás e um para a frente, com a aparência dos botões anterior e próximo da documentação |
 
@@ -508,6 +515,8 @@ Um arquivo \`.config.js\` ou \`.config.ts\` exporta o mesmo objeto. O arquivo é
 
 ${MODULE_EXAMPLE}
 
+${containerConfigPartsSection("home", "pt")}
+
 Os textos do contêiner (\`homeIssues\`, \`homeCopyCommand\`, \`homeCommandCopied\`, \`homeVideo\`, \`homeFeatures\`, \`homeAudio\`, \`homeNavigation\`) ficam no menu de idiomas, como todo outro texto do visualizador.
 `,
   es: `# Contenedor de portada
@@ -526,7 +535,7 @@ Las claves de estilo del contenedor, autorización y paginación de las otras ru
 
 ## El archivo de configuración
 
-El \`path\` de una ruta apunta a una configuración: \`.json\`, \`.xml\`, \`.config.js\` o \`.config.ts\`. Los cuatro dicen las mismas cosas, y toda clave es opcional.
+El \`path\` de una ruta apunta a una configuración: \`.json\`, \`.xml\`, \`.config.js\`, \`.config.ts\`, \`.txt\` o \`.ini\`. Todos dicen las mismas cosas, y toda clave es opcional.
 
 ${JSON_EXAMPLE}
 
@@ -547,7 +556,7 @@ ${JSON_EXAMPLE}
 | \`align\` | \`start\` o \`center\`: cómo se alinea la introducción. \`auto\` (el valor por defecto) centra una portada sin medios y alinea al inicio una con medios |
 | \`mediaPosition\` | \`start\` pone el video o la imagen antes de la introducción; \`end\` (el valor por defecto), después |
 | \`fullHeight\` | \`false\` deja la portada tan alta como lo que muestra, en vez de tan alta como la pantalla (por defecto \`true\`) |
-| \`sideMargin\` | Espacio a la izquierda y a la derecha de la portada abierta sola (\`?only=home\`): \`{ "min": 20, "max": 64, "fluid": 4 }\`. \`min\` (0 a 200) y \`max\` (0 a 400) son píxeles, el menor en pantalla estrecha y el mayor en pantalla ancha; \`fluid\` (0 a 25) es la parte del ancho de la pantalla, en porcentaje, usada entre los dos. Lo que no se indica conserva su valor por defecto, los que se muestran aquí; en \`.xml\`, \`<sideMargin min="20" max="64" fluid="4"/>\` |
+| \`sideMargin\` | Espacio a la izquierda y a la derecha de la portada abierta sola (\`?only=home\`): \`{ "min": 20, "max": 64, "fluid": 4 }\`. \`min\` (0 a 200) y \`max\` (0 a 400) son píxeles, el menor en pantalla estrecha y el mayor en pantalla ancha; \`fluid\` (0 a 25) es la parte del ancho de la pantalla, en porcentaje, usada entre los dos. Lo que no se indica conserva su valor por defecto, los que se muestran aquí; en \`.xml\`, \`<sideMargin min="20" max="64" fluid="4"/>\`. La portada generada con esta documentación mantiene laterales más anchos: \`${COVER_SIDE_MARGIN_TEXT}\` |
 | \`sections\` | Las partes de la portada debajo de los destacados, en el orden en que se muestran (hasta 12) |
 | \`navigation\` | Un enlace hacia atrás y uno hacia adelante, con el aspecto de los botones anterior y siguiente de la documentación |
 
@@ -666,6 +675,8 @@ ${XML_MOTION_EXAMPLE}
 Un archivo \`.config.js\` o \`.config.ts\` exporta el mismo objeto. El archivo se lee como dato: no se ejecuta.
 
 ${MODULE_EXAMPLE}
+
+${containerConfigPartsSection("home", "es")}
 
 Los textos del contenedor (\`homeIssues\`, \`homeCopyCommand\`, \`homeCommandCopied\`, \`homeVideo\`, \`homeFeatures\`, \`homeAudio\`, \`homeNavigation\`) están en el menú de idiomas, como todo otro texto del visor.
 `,

@@ -317,6 +317,15 @@ describe("useDocsShellThemeState", () => {
     expect(result.current.activeThemeId).toBe("aurora-dark");
   });
 
+  it("gives the mode its address asks for when the browser refuses its store", async () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new DOMException("The document is sandboxed.", "SecurityError");
+    });
+    const { result } = setup("?modetheme=light");
+    await restore();
+    expect(result.current.activeThemeId).toBe("aurora-light");
+  });
+
   it("saves the theme in the browser at the moment it is chosen", async () => {
     const { result } = setup();
     await restore();

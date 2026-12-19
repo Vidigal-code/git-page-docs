@@ -2298,6 +2298,9 @@
           "es": "gitpagedocs/docs/versions/0.0.12/en/pdfs/pagination-reference.pdf"
         }
       },
+      "backToTop": {
+        "enabled": true
+      },
       "pagination": {
         "items": [
           {
