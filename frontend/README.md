@@ -19,7 +19,7 @@ pnpm exec cross-env GITHUB_ACTIONS=true GITHUB_REPOSITORY=OWNER/REPO next build 
                          # Pages export: frontend/out/ (the workflow moves it to out/)
 ```
 
-Keep `cwd` at the repository root, where `gitpagedocs/` lives. A normal production build uses the Next.js runtime; `GITHUB_ACTIONS=true` enables `output: "export"` and writes `frontend/out/` with the repository base path.
+Keep `cwd` at the repository root, where `gitpagedocs/` lives. A normal production build uses the Next.js runtime; `GITHUB_ACTIONS=true` enables `output: "export"` and writes `frontend/out/` with the repository base path. `GITHUB_REPOSITORY` and `GITHUB_SHA` also tell the site which repository and which commit it is built from (`NEXT_PUBLIC_GITPAGEDOCS_SITE_REPOSITORY`, `NEXT_PUBLIC_GITPAGEDOCS_SITE_COMMIT`): read by its address, that repository is the documentation of the site itself, read at that commit, and its HTML pages are not isolated like those of a visited repository.
 
 ## Structure (Feature-Sliced Design)
 

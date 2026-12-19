@@ -23,7 +23,7 @@ Watch the GitHub Actions run until deployment succeeds; the CLI's printed URL ca
 The workflow installs the pinned pnpm workspace dependencies, builds the viewer and uploads the static artifact with the official Pages actions. Its deploy job needs `pages: write`, `id-token: write` and the `github-pages` environment.
 
 - `GITHUB_ACTIONS=true` enables Next.js static export.
-- `GITHUB_REPOSITORY=OWNER/REPOSITORY` supplies the repository base path.
+- `GITHUB_REPOSITORY=OWNER/REPOSITORY` supplies the repository base path. With `GITHUB_SHA`, which GitHub Actions sets to the commit being built, it also tells the site which repository and which commit it is made from: read by its address (`/OWNER/REPOSITORY`), that repository is the documentation of the site itself, read at that commit whatever the repository holds later, and its HTML pages run with the site, not isolated like those of a visited repository. A build without `GITHUB_SHA` reads it like any visited repository.
 - `GITPAGEDOCS_REPOSITORY_SEARCH=true` enables the search-home build.
 - `GITPAGEDOCS_BASE_PATH` can explicitly override the base path; `GITPAGEDOCS_PATH` supplies the docs subpath.
 - `GITPAGEDOCS_DIST_DIR` separates build/dev output when running two local servers.

@@ -1,6 +1,8 @@
 import type { LoadedDocsData } from "@/entities/docs";
+import { isSiteRepository } from "@/shared/lib/site-repository";
 
-type DocsSource = LoadedDocsData["activeRepository"]["source"];
+type DocsRepository = LoadedDocsData["activeRepository"];
+type DocsSource = DocsRepository["source"];
 
 /** A page of another address shown inside the documentation. */
 export interface FramedPage {
@@ -28,6 +30,16 @@ export function resolveFramedPage(address: string | undefined, siteHref: string)
   } catch {
     return undefined;
   }
+}
+
+/**
+ * Whose pages a documentation frames: of this site ("local"), or of a
+ * repository the reader visits. The repository the site was built from is the
+ * site itself, even when the site reads its documentation by its address, as a
+ * published site does: any other repository stays a visited one.
+ */
+export function resolveFrameSource(repository: Pick<DocsRepository, "source" | "owner" | "repo">): DocsSource {
+  return isSiteRepository(repository) ? "local" : repository.source;
 }
 
 /**

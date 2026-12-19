@@ -1,6 +1,7 @@
 import { REMOTE_FETCH_TIMEOUT_MS } from "../config/remote-urls";
 import { readConfigFile } from "@gitpagedocs/tools/config-format";
 import { buildGithubRawCandidates, parseGithubResource, toRawGithubUrl } from "@/shared/lib/remote/github-url";
+import { isSiteRepository } from "@/shared/lib/site-repository";
 
 export async function fetchWithTimeout(
   url: string,
@@ -33,8 +34,23 @@ export async function tryFetchText(url: string): Promise<string | null> {
  * into one request per file instead of a doomed walk over every mirror. */
 let stickyMirrorIndex = 0;
 
+/** The first of `urls` that is answered, asked in their order. */
+async function fetchFirstText(urls: string[]): Promise<string | null> {
+  for (const url of urls) {
+    const content = await tryFetchText(url);
+    if (content !== null) {
+      return content;
+    }
+  }
+  return null;
+}
+
 export async function fetchRepoText(owner: string, repo: string, relativePath: string): Promise<string | null> {
   const candidates = buildGithubRawCandidates(owner, repo, relativePath);
+  // The repository of the site is read at one commit: its addresses are not the mirrors the index counts.
+  if (isSiteRepository({ owner, repo })) {
+    return fetchFirstText(candidates);
+  }
   const order = [
     stickyMirrorIndex,
     ...candidates.map((_, index) => index).filter((index) => index !== stickyMirrorIndex),

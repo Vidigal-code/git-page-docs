@@ -129,7 +129,7 @@ Con `site.aiChatServer`, el chat habla con tu servidor en lugar del proveedor de
 
 Solo con `url`, el JWT viaja en una cookie que tu servidor creó como `HttpOnly; Secure; SameSite=Lax`. Ningún script puede leerla, por eso es la forma recomendada. La cookie exige el sitio y el servidor en el mismo dominio, como `docs.example.com` y `ai.example.com`. Si otra dirección crea la cookie, como `login.example.com`, también necesita `Domain=example.com`. Un sitio en `github.io` necesita un dominio propio para eso, o `tokenStorageKey`.
 
-El servidor de un repositorio visitado se ignora: solo vale la configuración del propio sitio publicado. Las páginas HTML internas de un repositorio visitado se ejecutan aisladas de este sitio, sin acceso a su almacenamiento ni a la sesión del lector. Una configuración no válida se avisa en el chat, que nunca vuelve a pedir una clave.
+El servidor de un repositorio visitado se ignora: solo vale la configuración del propio sitio publicado. Las páginas HTML internas de un repositorio visitado se ejecutan aisladas de este sitio, sin acceso a su almacenamiento ni a la sesión del lector. Las páginas HTML del repositorio a partir del cual se generó el sitio son del propio sitio y no quedan aisladas, aunque el sitio lea ese repositorio por su dirección: las lee en el commit en que se generó, no como está el repositorio en ese momento. Una configuración no válida se avisa en el chat, que nunca vuelve a pedir una clave.
 
 **Qué recibe el servidor.** `POST <url>/chat/completions` con `{ "model", "messages", "stream": true }`, en el formato chat-completions. El primer mensaje, con el rol `system`, lleva el texto de la página abierta.
 

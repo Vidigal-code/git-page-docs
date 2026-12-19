@@ -25,6 +25,7 @@ import { ContainerPagination } from "./content-type-containers/container-paginat
 import { ContainerBackToTop } from "./content-type-containers/container-back-to-top";
 import type { ContainerBackToTopSlot, ContainerPaginationSlot } from "./content-type-containers/container-wrapper-props";
 import { backToTopLabel } from "../model/back-to-top-label";
+import { resolveFrameSource } from "../model/framed-page";
 import { resolveContainerFullscreenRequest } from "../model/use-docs-shell-fullscreen.helpers";
 import { markdownFileName } from "./content-type-containers/md-source-actions";
 import styles from "../docs-shell.module.css";
@@ -376,7 +377,7 @@ function LegacyPageContentArea({
     html: currentHtml ? (
       <HtmlContainer
         key="html"
-        source={data.activeRepository.source}
+        source={resolveFrameSource(data.activeRepository)}
         pagination={paginationFor("html")}
         html={currentHtml.htmlByLanguage[language] ?? ""}
         url={currentHtml.config.url?.[language] ?? currentHtml.config.url?.en}

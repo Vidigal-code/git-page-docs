@@ -12,7 +12,9 @@ prepareDocumentAssets(path.resolve(__dirname, ".."));
 const isGithubPagesBuild = process.env.GITHUB_ACTIONS === "true";
 const repositorySearchEnabledByEnv = process.env.GITPAGEDOCS_REPOSITORY_SEARCH === "true";
 const emulateGithubPagesRuntime = isGithubPagesBuild || repositorySearchEnabledByEnv;
-const repositoryName = process.env.GITHUB_REPOSITORY?.split("/")[1] ?? "git-page-docs";
+/** The repository being built, as `owner/name`: the one the published site belongs to. */
+const buildRepository = process.env.GITHUB_REPOSITORY?.trim() ?? "";
+const repositoryName = buildRepository.split("/")[1] ?? "git-page-docs";
 const isUserPage = repositoryName.toLowerCase().endsWith(".github.io");
 
 const docsPathSegment = trimSlashes(process.env.GITPAGEDOCS_PATH?.trim() ?? "");
@@ -44,6 +46,9 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_GITPAGEDOCS_BASE_PATH: basePath ?? "",
     NEXT_PUBLIC_GITPAGEDOCS_REPOSITORY_SEARCH: repositorySearchEnabledByEnv ? "true" : "",
+    // Read by its address, this repository is the documentation of the site itself, at this commit.
+    NEXT_PUBLIC_GITPAGEDOCS_SITE_REPOSITORY: buildRepository,
+    NEXT_PUBLIC_GITPAGEDOCS_SITE_COMMIT: process.env.GITHUB_SHA?.trim() ?? "",
   },
   images: {
     unoptimized: true,

@@ -23,7 +23,7 @@ Acompanhe o GitHub Actions até o deploy terminar; a URL impressa pela CLI pode 
 O workflow instala dependências do workspace com pnpm fixado, compila o visualizador e envia o artefato estático com as actions oficiais do Pages. O job de deploy exige `pages: write`, `id-token: write` e o ambiente `github-pages`.
 
 - `GITHUB_ACTIONS=true` ativa export estático do Next.js.
-- `GITHUB_REPOSITORY=OWNER/REPOSITORY` determina a base do repositório.
+- `GITHUB_REPOSITORY=OWNER/REPOSITORY` determina a base do repositório. Com `GITHUB_SHA`, que o GitHub Actions define com o commit do build, também diz ao site de qual repositório e de qual commit ele foi gerado: lido pelo endereço (`/OWNER/REPOSITORY`), esse repositório é a documentação do próprio site, lida nesse commit, seja qual for o conteúdo posterior do repositório, e as páginas HTML dela rodam junto com o site, não isoladas como as de um repositório visitado. Um build sem `GITHUB_SHA` lê esse repositório como qualquer repositório visitado.
 - `GITPAGEDOCS_REPOSITORY_SEARCH=true` ativa o build da busca inicial.
 - `GITPAGEDOCS_BASE_PATH` sobrescreve explicitamente a base; `GITPAGEDOCS_PATH` define o subcaminho dos docs.
 - `GITPAGEDOCS_DIST_DIR` separa saídas de build/dev quando há dois servidores locais.

@@ -21,3 +21,14 @@ it.each([
   expect(config.basePath).toBe(expected);
   expect(config.env?.NEXT_PUBLIC_GITPAGEDOCS_BASE_PATH).toBe(expected ?? "");
 });
+
+it.each([
+  { repository: "owner/project", commit: "0123456789abcdef0123456789abcdef01234567", expected: ["owner/project", "0123456789abcdef0123456789abcdef01234567"] },
+  { repository: "  owner/project \n", commit: " 0123456789abcdef0123456789abcdef01234567\n", expected: ["owner/project", "0123456789abcdef0123456789abcdef01234567"] },
+  { repository: undefined, commit: undefined, expected: ["", ""] },
+])("tells the site which repository and which commit it is built from ($repository, $commit)", async ({ repository, commit, expected }) => {
+  vi.stubEnv("GITHUB_REPOSITORY", repository);
+  vi.stubEnv("GITHUB_SHA", commit);
+  const { default: config } = await import("../next.config");
+  expect([config.env?.NEXT_PUBLIC_GITPAGEDOCS_SITE_REPOSITORY, config.env?.NEXT_PUBLIC_GITPAGEDOCS_SITE_COMMIT]).toEqual(expected);
+});

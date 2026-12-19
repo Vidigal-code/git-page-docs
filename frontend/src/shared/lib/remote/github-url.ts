@@ -1,3 +1,8 @@
+import { resolveSiteCommit } from "../site-repository";
+
+/** The name the default branch of a repository is asked by. */
+const DEFAULT_BRANCH = "HEAD";
+
 export function toRawGithubUrl(url: string): string {
   try {
     const parsed = new URL(url);
@@ -61,8 +66,19 @@ export function parseGithubResource(url: string): GithubResource | null {
   return null;
 }
 
+/**
+ * The name a repository is read at: its default branch, or the commit of the
+ * build for the repository this site was built from, so that the site shows as
+ * its own documentation what it was built from.
+ */
+export function resolveRepositoryRef(owner: string, repo: string): string {
+  return resolveSiteCommit({ owner, repo }) ?? DEFAULT_BRANCH;
+}
+
 export function buildGithubRawCandidates(owner: string, repo: string, relativePath: string): string[] {
   const safePath = relativePath.replace(/^\/+/, "");
+  // The repository of the site is read at one commit, and no branch stands in for it.
+  if (resolveSiteCommit({ owner, repo })) return buildGithubHeadCandidates(owner, repo, safePath);
   return [
     `https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${safePath}`,
     `https://raw.githubusercontent.com/${owner}/${repo}/main/${safePath}`,
@@ -73,10 +89,11 @@ export function buildGithubRawCandidates(owner: string, repo: string, relativePa
   ];
 }
 
-/** The same file of the default branch on each host, for a file that may not exist. */
+/** The same file on each host, at the name the repository is read at, for a file that may not exist. */
 export function buildGithubHeadCandidates(owner: string, repo: string, relativePath: string): string[] {
+  const ref = resolveRepositoryRef(owner, repo);
   return [
-    `https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${relativePath}`,
-    `https://cdn.jsdelivr.net/gh/${owner}/${repo}@HEAD/${relativePath}`,
+    `https://raw.githubusercontent.com/${owner}/${repo}/${ref}/${relativePath}`,
+    `https://cdn.jsdelivr.net/gh/${owner}/${repo}@${ref}/${relativePath}`,
   ];
 }
