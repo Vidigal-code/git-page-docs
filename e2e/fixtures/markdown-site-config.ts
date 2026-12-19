@@ -7,13 +7,17 @@ import { MARKDOWN_GUIDE_FIXTURE } from "./markdown-guide";
 export const MARKDOWN_ROUTE_ID = 9001;
 export const MARKDOWN_GUIDE_ROUTE_ID = 9002;
 
-/** The same document in several routes: each sets where its guide stands and, some of them, where its entries stand. */
+/**
+ * The same document in several routes: each sets where its guide stands and,
+ * some of them, where its entries stand. Their ids are apart from the ones of
+ * the other fixtures, which start at 9001.
+ */
 export const ALIGNMENT_GUIDE_ROUTES = {
-  leftUnaligned: { id: 9003, routeGuideBrandPosition: "left" },
-  centerUnaligned: { id: 9004, routeGuideBrandPosition: "center" },
-  leftAlignedRight: { id: 9005, routeGuideBrandPosition: "left", routeGuideBrandAlignment: "right" },
-  centerAlignedLeft: { id: 9006, routeGuideBrandPosition: "center", routeGuideBrandAlignment: "left" },
-  rightAlignedCenter: { id: 9007, routeGuideBrandPosition: "right", routeGuideBrandAlignment: "center" },
+  leftUnaligned: { id: 9101, routeGuideBrandPosition: "left" },
+  centerUnaligned: { id: 9102, routeGuideBrandPosition: "center" },
+  leftAlignedRight: { id: 9103, routeGuideBrandPosition: "left", routeGuideBrandAlignment: "right" },
+  centerAlignedLeft: { id: 9104, routeGuideBrandPosition: "center", routeGuideBrandAlignment: "left" },
+  rightAlignedCenter: { id: 9105, routeGuideBrandPosition: "right", routeGuideBrandAlignment: "center" },
 } as const satisfies Record<string, ContentTypeRouteConfig>;
 
 interface MarkdownFixtureConfig {

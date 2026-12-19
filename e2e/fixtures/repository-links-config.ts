@@ -38,6 +38,16 @@ interface FixtureConfig {
   versionControl: { versions: VersionEntry[] };
 }
 
+/** Two Markdown routes with one id would show the page of the first in the place of the second. */
+function assertDistinctMarkdownRoutes(root: string, versionConfigPath: string): void {
+  const { routesMd } = JSON.parse(readFileSync(path.join(root, versionConfigPath), "utf8")) as { routesMd: Array<{ id: number }> };
+  const ids = routesMd.map((route) => route.id);
+  const repeated = [...new Set(ids.filter((id, position) => ids.indexOf(id) !== position))];
+  if (repeated.length > 0) {
+    throw new Error(`The Markdown routes of the test site repeat the ids ${repeated.join(", ")}: give each fixture route an id of its own.`);
+  }
+}
+
 export function prepareRepositoryLinksFixture(): string {
   mkdirSync(FIXTURE_DIRECTORY, { recursive: true });
   for (const directory of ["gitpagedocs", "gitpagelayouts"]) {
@@ -55,5 +65,6 @@ export function prepareRepositoryLinksFixture(): string {
   writeFileSync(configPath, JSON.stringify(config, null, 2));
   prepareMarkdownFixture(FIXTURE_DIRECTORY, currentVersion.path);
   prepareDiagramFixture(FIXTURE_DIRECTORY, currentVersion.path);
+  assertDistinctMarkdownRoutes(FIXTURE_DIRECTORY, currentVersion.path);
   return FIXTURE_DIRECTORY;
 }
