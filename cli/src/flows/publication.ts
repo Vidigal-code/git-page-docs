@@ -1,6 +1,6 @@
 import { type CliContext, runLogger } from "../context";
 import { UsageError } from "../errors";
-import { GitWorkspace, type Origin, type PagesOutcome, type Repository, isRepositoryName, isSameRepository } from "../publish/git";
+import { GitWorkspace, type Origin, type PagesOutcome, type Repository, fullNameOf, isRepositoryName, isSameRepository } from "../publish/git";
 import { type Publication, WORKFLOW_FILE, publishSite } from "../publish/publish";
 import { SITE_PATH_PROBLEM, readSitePath, siteUrl } from "../publish/site-address";
 import type { ProjectRun } from "./project";
@@ -97,7 +97,7 @@ export function sitePathOf(written: string, source: string): string {
  */
 function requireOriginAt(repository: Repository, origin: Origin): void {
   if (origin.kind === "none") return;
-  const named = `${repository.owner}/${repository.repo}`;
+  const named = fullNameOf(repository);
   const pointIt = `git remote set-url origin https://github.com/${named}.git`;
   if (origin.kind === "elsewhere") {
     throw new UsageError(`The origin of this clone is not a repository on GitHub, so pushing to it would not publish ${named}. Point it at the repository, then publish again: ${pointIt}`);
@@ -194,14 +194,14 @@ export async function publishProject(context: CliContext, run: PublishingRun, pu
   // Checked again: the clone may have changed while the documentation was being written.
   requirePublishable(context, repository);
   await ensureRepository(context, run);
-  context.out.line(`  Publishing ${publication.docsFolder}/ to ${repository.owner}/${repository.repo}.`);
+  context.out.line(`  Publishing ${publication.docsFolder}/ to ${fullNameOf(repository)}.`);
   const result = await publishSite(context.cwd, publication, context.programs);
   const { branch, url, committed } = result;
-  runLogger(context, run.config).info("site published", { repository: `${repository.owner}/${repository.repo}`, branch, url, committed });
+  runLogger(context, run.config).info("site published", { repository: fullNameOf(repository), branch, url, committed });
   if (result.workflowReplaced) context.out.line(`  Replaced ${WORKFLOW_FILE}: "git log -p -- ${WORKFLOW_FILE}" shows what it said before.`);
   context.out.line(result.committed ? `  Committed and pushed to ${result.branch}.` : `  Nothing new to commit: ${result.branch} was pushed as it is.`);
   const advice = pagesAdvice(result.pages, repository);
   if (advice) context.out.warn(`  ${advice}`);
   context.out.line(`  Site: ${result.url}`);
-  context.out.line(`  GitHub builds it in a few minutes: https://github.com/${repository.owner}/${repository.repo}/actions`);
+  context.out.line(`  GitHub builds it in a few minutes: https://github.com/${fullNameOf(repository)}/actions`);
 }

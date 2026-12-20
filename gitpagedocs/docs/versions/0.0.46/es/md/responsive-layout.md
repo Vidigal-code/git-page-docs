@@ -23,7 +23,7 @@ El siguiente fragmento pertenece a `site`, en `gitpagedocs/config.json`:
 }
 ```
 
-`RouteGuide` mantiene disponibles las rutas de navegación; `activeNavigation` habilita la navegación rápida. Estas opciones no definen un breakpoint por dispositivo. El visor adapta el diseño al espacio disponible. Usa el control del menú móvil para acceder al idioma, tema y animaciones cuando la cabecera esté contraída.
+`routeGuide` mantiene disponibles las rutas de navegación; `activeNavigation` habilita la navegación rápida. Estas opciones no definen un breakpoint por dispositivo. El visor adapta el diseño al espacio disponible. Usa el control del menú móvil para acceder al idioma, tema y animaciones cuando la cabecera esté contraída.
 
 ## Limita el índice de forma deliberada
 

@@ -7,7 +7,7 @@ import { CancelledError, UsageError } from "../errors";
 import { readExistingSite } from "../site/existing-site";
 import { documentationLoss, keptVersions, writeProjectSite } from "../site/project-site";
 import type { SiteTarget } from "../site/template-site";
-import type { ProjectRun } from "./project";
+import { type ProjectRun, localProject } from "./project";
 import { projectVersion } from "./project-version";
 import { agreeOnSite, reportSite, writeSite } from "./site-writing";
 
@@ -30,8 +30,7 @@ async function writePages(context: CliContext, { settings, config }: ProjectRun,
   const notices: string[] = [];
   try {
     context.progress.start("Reading the sources");
-    const excludedFolders = [folders.docsFolder, folders.layoutsFolder];
-    const sources = await collectSources(settings.paths, { projectDir, excludedFolders, fetch: context.fetch, env: context.env });
+    const sources = await collectSources(settings.paths, { ...localProject(projectDir, folders), fetch: context.fetch, env: context.env });
     notices.push(...sources.notices);
     const generated = await generateDocumentation(
       { project: settings.project, contextPrompt: settings.contextPrompt, languages: settings.languages, files: sources.files, options: config.config.documentation, limits: config.config.ai },
@@ -57,6 +56,12 @@ async function agreeOnIncomplete({ out, prompter }: CliContext, { canAsk }: Proj
   if (!(await prompter.confirm({ message: "Write the documentation without it?", initialValue: false }))) throw new CancelledError();
 }
 
+/** How much was written, and what an interrupted documentation lacks: "2 pages in en, pt (not written: Usage)". */
+function describePages({ pages, interruption }: GeneratedDocumentation, languages: readonly string[]): string {
+  const amount = `${pages.length} ${pages.length === 1 ? "page" : "pages"} in ${languages.join(", ")}`;
+  return interruption ? `${amount} (${interruption.missing.join("; ")})` : amount;
+}
+
 /**
  * Writes the documentation of the project with a model and saves it as a
  * site: agrees on what an existing documentation loses, has the pages written
@@ -73,7 +78,8 @@ export async function documentProject(context: CliContext, run: ProjectRun, work
   const replacement = await agreeOnSite(context, run, plan);
 
   context.out.line(`  Documenting ${settings.project} with ${describeConnection(connection)}.`);
-  const { pages, notices, interruption } = await writePages(context, run, work);
+  const { notices, ...generated } = await writePages(context, run, work);
+  const { pages, interruption } = generated;
   if (interruption) await agreeOnIncomplete(context, run, interruption);
 
   const { languages } = settings;
@@ -82,6 +88,5 @@ export async function documentProject(context: CliContext, run: ProjectRun, work
   const { providerId: provider, model } = connection;
   runLogger(context, config).info("documentation written", { project: settings.project, provider, model, version, pages: pages.length, languages, folder: docsFolder, complete: !interruption });
   for (const notice of notices) context.out.warn(`  Note: ${notice}`);
-  const pagesWritten = `${pages.length} ${pages.length === 1 ? "page" : "pages"} in ${languages.join(", ")}`;
-  reportSite(context, written, `Documentation ${version} written to ${docsFolder}/: ${pagesWritten}.`);
+  reportSite(context, written, `Documentation ${version} written to ${docsFolder}/: ${describePages(generated, languages)}.`);
 }

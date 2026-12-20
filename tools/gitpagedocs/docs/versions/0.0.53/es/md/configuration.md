@@ -55,21 +55,11 @@ Claves principales:
 - `hideThemeSelector`: oculta el selector y fija la familia del tema; el cambio claro/oscuro sigue disponible cuando es compatible
 - `defaultTheme`: id del tema inicial
 - `defaultThemeMode`: modo inicial (`light` o `dark`)
-- `ProjectLink`: URL de repositorio para acciones de cabecera
+- `projectLink`: URL de repositorio para acciones de cabecera
 - `docsVersion`: versión seleccionada por defecto
 - `activeNavigation`: habilita la navegación rápida y el atajo Ctrl+K
 - `focusMode.enabled`: habilita modo foco/lectura
-- `icons`: iconos de la cabecera. `icons.defaults` guarda lo que todos comparten (`reactIcon`, `colorDark`, `colorLight`, `size`, `imgDark`, `imgLight`, `imgWidth`, `imgHeight`) y cada icono define su `tag` y lo que cambia (`null` quita un campo). Las claves planas de abajo siguen valiendo y ganan cuando existen ambas formas.
-- `IconImageMenuHeaderImgWidth`, `IconImageMenuHeaderImgHeight`: tamaño del icono principal
-- `IconImageMenuHeaderLightImg`, `IconImageMenuHeaderDarkImg`: icono principal (light/dark)
-- `IconProjectLinkImgWidth`, `IconProjectLinkImgHeight`: tamaño del icono enlace del proyecto
-- `IconProjectLinkLightImg`, `IconProjectLinkDarkImg`: icono enlace del proyecto
-- `IconVersionLinksImgWidth`, `IconVersionLinksImgHeight`: tamaño del icono enlaces de versión
-- `IconVersionLinksLightImg`, `IconVersionLinksDarkImg`: icono enlaces de versión
-- `IconInfoHeaderMenuImgWidth`, `IconInfoHeaderMenuImgHeight`: tamaño del icono info
-- `IconInfoHeaderMenuLightImg`, `IconInfoHeaderMenuDarkImg`: icono info
-- `IconPreviewProjectLinkImgWidth`, `IconPreviewProjectLinkImgHeight`: tamaño del icono preview
-- `IconPreviewProjectLinkLightImg`, `IconPreviewProjectLinkDarkImg`: icono preview
+- `icons`: iconos de la cabecera. `icons.defaults` guarda lo que todos comparten (`reactIcon`, `colorDark`, `colorLight`, `size`, `imgDark`, `imgLight`, `imgWidth`, `imgHeight`) y cada icono define su `tag` y lo que cambia (`null` quita un campo). Las claves planas de versiones anteriores (`IconNavMenuOpenReactIconesTag`, …) ya no se leen.
 - `layoutsConfigPath`: fallback remoto de layouts
 - `rendering`: URL canónica publicada
 
@@ -216,12 +206,12 @@ Las configuraciones compactas pueden mover valores comunes a `site.icons.default
 
 - `id`: identificador de versión
 - `path`: ruta de config de versión
-- links opcionales (`ProjectLink`, `branch`, `release`, `commit`)
-- metadatos opcionales del source viewer (`source-viewer`, `sourceViewerPath`)
+- links opcionales (`projectLink`, `branch`, `release`, `commit`)
+- metadatos opcionales del source viewer (`sourceViewer`, `sourceViewerPath`)
 
 ### Enlaces con nombre del repositorio
 
-Cada entrada de versión puede definir `branch`, `release` y `commit` como listas de `{ "name": "Nombre visible", "url": "https://..." }`. Añade tantos enlaces como necesites en cada categoría. `name` es el texto visible, incluidos los caracteres Unicode y los acentos, y se conserva el orden configurado. `ProjectLink` sigue siendo una única URL del repositorio.
+Cada entrada de versión puede definir `branch`, `release` y `commit` como listas de `{ "name": "Nombre visible", "url": "https://..." }`. Añade tantos enlaces como necesites en cada categoría. `name` es el texto visible, incluidos los caracteres Unicode y los acentos, y se conserva el orden configurado. `projectLink` sigue siendo una única URL del repositorio.
 
 Combina la siguiente entrada histórica `0.0.16` con `versionControl.versions` en `gitpagedocs/config.json`; conserva las demás versiones y campos. Las URLs de releases y commits corresponden al historial publicado del proyecto. `develop` es solo un ejemplo: sustituye `YOUR_OWNER`/`YOUR_REPOSITORY` y crea o elige esa rama en tu repositorio antes de utilizar su URL.
 
@@ -340,7 +330,7 @@ Opciones por ruta en `routesMd`, `routesHtml` y `routesVideo`:
 | `containerBackToTop` | Desactivado; un botón al final de un contenedor que vuelve al inicio de una página larga; consulta Volver arriba al final de un contenedor |
 | `markdownMarkers` | Activo; colores del tema para destinos resaltados y enlaces del índice; consulta Marcadores de Markdown |
 | `nestedMenusEnabled` | true; árbol recursivo, o destinos planos con false |
-| `RouteGuide` | true; breadcrumbs, con prioridad para valores de versión y ruta Markdown |
+| `routeGuide` | true; breadcrumbs, con prioridad para valores de versión y ruta Markdown |
 | `accessibility` | Activado por defecto; opciones de narración en Accesibilidad |
 | `hideThemeSelector` | false; true fija la familia de defaultTheme y oculta su selector, manteniendo los modos claro/oscuro compatibles |
 | `footerEnabled` | true; muestra el pie de página |
@@ -366,10 +356,10 @@ Opciones por ruta en `routesMd`, `routesHtml` y `routesVideo`:
 
 ## Añadir una versión o documento
 
-Crea la carpeta de versión con su config y regístrala en `versionControl.versions` con `id` y `path`. Añade una entrada `routesMd` con ID único y rutas por idioma; añade destinos correspondientes en el menú. Usa `routeDefaults` para valores compartidos por las rutas; los campos explícitos de la ruta tienen prioridad. Consulta Navegación para submenús y valores de `RouteGuide`.
+Crea la carpeta de versión con su config y regístrala en `versionControl.versions` con `id` y `path`. Añade una entrada `routesMd` con ID único y rutas por idioma; añade destinos correspondientes en el menú. Usa `routeDefaults` para valores compartidos por las rutas; los campos explícitos de la ruta tienen prioridad. Consulta Navegación para submenús y valores de `routeGuide`.
 
 Las opciones visuales son configuración pública. Nunca guardes credenciales de proveedor o claves privadas en el JSON del sitio. Los ejemplos de Rutas autorizadas muestran controles del cliente, no protección del servidor para archivos descargables.
 
-La entrada `QuickNavigation` controla la apariencia de icono/texto del botón Ctrl+K. El atajo de teclado y el panel de búsqueda siguen disponibles.
+La entrada `quickNavigation` controla la apariencia de icono/texto del botón Ctrl+K. El atajo de teclado y el panel de búsqueda siguen disponibles.
 
 > Versión: 0.0.53

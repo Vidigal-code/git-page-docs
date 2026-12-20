@@ -1,5 +1,5 @@
 import { NodeCryptoService, deriveDocAccessKeys } from "@gitpagedocs/tools";
-import type { CliContext } from "../context";
+import { type CliContext, runLogger } from "../context";
 import { UsageError } from "../errors";
 import { type ProjectOptions, openProject, siteFolders } from "../flows/project";
 import { SiteConfig } from "../site/site-config";
@@ -29,6 +29,7 @@ export async function runPassword(context: CliContext, options: ProjectOptions):
 
   const { privateKey, publicKey } = await deriveDocAccessKeys(password, new NodeCryptoService());
   await siteConfig.writeSite(file, { docsAccess: { enabled: true, publicKey } });
+  runLogger(context, run.config).info("documentation protected", { project: run.settings.project, file: file.relativePath });
   context.out.line(
     [
       "",

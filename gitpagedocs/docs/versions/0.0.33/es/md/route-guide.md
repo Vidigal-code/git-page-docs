@@ -101,7 +101,7 @@ Usa `markdownMarkers` explícitos cuando una frase o un elemento importante nece
 ## Distingue tres capas de navegación
 
 - El menú selecciona documentos y categorías mediante `pathClick` traducido y `submenus`.
-- `RouteGuide` controla las rutas de navegación y hereda opciones del sitio, los valores de la versión y la ruta.
+- `routeGuide` controla las rutas de navegación y hereda opciones del sitio, los valores de la versión y la ruta.
 - `routeGuideBrand` y `routeGuideTags` controlan las entradas automáticas del índice de este documento.
 
 En ventanas estrechas, comienza con tres niveles de títulos, nombres concisos y el índice alineado a la izquierda. Consulta [Pantallas estrechas y plegables](responsive-layout.md) para una configuración práctica y una secuencia de comprobación.

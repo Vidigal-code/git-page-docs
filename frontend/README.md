@@ -1,6 +1,6 @@
 # Git Page Docs — Frontend
 
-The Next.js 15 App Router viewer for `git-page-docs` renders versioned, multilingual documentation with 174 themes, including 110 animated presets, an in-docs **AI chat drawer** and a standalone **`/ai` console**. GitHub Pages builds export plain HTML and static assets. The stack uses React 19, TypeScript 5.9 and Motion 13.
+The Next.js 15 App Router viewer for `git-page-docs` renders versioned, multilingual documentation with 254 themes, including 190 animated presets, an in-docs **AI chat drawer** and a standalone **`/ai` console**. GitHub Pages builds export plain HTML and static assets. The stack uses React 19, TypeScript 5.9 and Motion 13.
 
 > This README covers the **frontend package only**. For the whole monorepo (CLI, MCP server, shared `tools/` core, deploy) see the [root README](../README.md).
 
@@ -12,7 +12,7 @@ The app lives in `frontend/` but is **built from the repository root** so the do
 
 ```bash
 # from the repo root
-pnpm dev                 # → next dev frontend with the repository-search home (http://localhost:3000)
+pnpm dev                 # → next dev frontend with the repository-search home (http://localhost:3000/git-page-docs)
 pnpm dev:e2e             # → next dev frontend opening the local docs directly (what Playwright runs)
 pnpm build               # generate gitpagedocs/ + next build frontend
 pnpm exec cross-env GITHUB_ACTIONS=true GITHUB_REPOSITORY=OWNER/REPO next build frontend
@@ -31,8 +31,9 @@ frontend/
 |-- public/                   # static assets, robots.txt, sitemap.xml (export-safe)
 |-- .env / .env.example       # GITPAGEDOCS_REPOSITORY_SEARCH, GITPAGEDOCS_PATH
 `-- src/
-    |-- app/                  # App Router: [[...repo]] catch-all, /ai, /introduction-guide, /source-viewer, layout, not-found
-    |-- page-slices/          # page compositions: docs-route, introduction-guide, source-viewer
+    |-- app/                  # App Router: [[...repo]] catch-all, /ai, /code-studio, /introduction-guide, /source-viewer, layout, not-found
+    |-- page-slices/          # page compositions: code-studio, docs-route, introduction-guide, source-viewer
+    |-- processes/            # ai-chat-settings, docs-loading, docs-routing, site-metadata
     |-- widgets/              # docs-shell, ai-chat-drawer (+ inactivity-lock-dialog), repository-source-browser,
     |                         #   search-shell-header, search-shell-layout, not-found-shell
     |-- features/             # ask-ai, ai-console, audio-player, video-playback, docs-access, route-authorization, route-guide,
@@ -42,7 +43,7 @@ frontend/
     `-- shared/               # ui (dropdown-selector, selection-dialog, confirm-popup, …), lib (media-playback, …), config, api
 ```
 
-FSD import direction is enforced by the root `eslint.config.mjs` (`app → page-slices → widgets → features → entities → shared`).
+FSD import direction is checked by the root `eslint.config.mjs`, with warnings (`app → page-slices → processes → widgets → features → entities → shared`).
 
 ## AI surfaces
 
@@ -51,7 +52,7 @@ Two independent surfaces share the same encrypted vault from `@gitpagedocs/tools
 - **`/ai` console** (`src/app/ai`, `src/features/ai-console`) — full-page provider/model selection + chat.
 - **Chat drawer** (`src/widgets/ai-chat-drawer`, `src/features/ask-ai`) — opens over the docs.
 
-Both are gated by a **local password**: it creates/unlocks an AES-256-GCM vault (`src/shared/lib/ai-secure-storage.ts` → `EncryptedCredentialVault`), keys are kept encrypted in the tab's `sessionStorage` (`gitpagedocs:vault`), decrypted only for each request and erased when the tab or the browser closes — a vault that an earlier version persisted in `localStorage` is deleted on load. The chat itself runs through the shared 14-provider AI core, so the service layer never reads keys from storage — credentials are injected per request.
+Both are gated by a **local password**: it creates/unlocks an AES-256-GCM vault (`src/shared/lib/ai-secure-storage.ts` → `EncryptedCredentialVault`), keys are kept encrypted in memory, or in the tab's `sessionStorage` (`gitpagedocs:vault`) with `site.aiChatEraseOnLock: false`, decrypted only for each request and erased when the tab or the browser closes — a vault that an earlier version persisted in `localStorage` is deleted when the one of `sessionStorage` is opened. The chat itself runs through the shared 14-provider AI core, so the service layer never reads keys from storage — credentials are injected per request.
 
 **Inactivity auto-lock.** `useInactivityLock` (`src/shared/lib/inactivity-lock.ts`) measures the time without activity in the chat drawer and in the `/ai` console. `resolveAiChatSettings` (`src/entities/docs/lib/ai-chat-settings.ts`) reads `site.aiChatAutoLockSeconds` (default `10`, `0` disables) and `site.aiChatEraseOnLock` (default `true`). Before the limit, `InactivityLockDialog` (`src/widgets/ai-chat-drawer/ui/inactivity-lock-dialog.tsx`) opens centered over the drawer with a live countdown, focus trap (Tab/Shift+Tab/Escape), `aria-modal`, theme tokens and phone-width layout. The end of the idle time erases the conversations and the vault, kept in memory by `createMemoryStorage`; with `aiChatEraseOnLock: false` it only drops the in-memory password and the encrypted vault stays in `sessionStorage`. The padlock of the drawer always locks without erasing.
 
@@ -71,13 +72,13 @@ When `site.docsAccess.enabled` is set in `gitpagedocs/config.json` (via the `git
 
 ## Theme backgrounds and introduction guide motion
 
-The catalog contains 64 original themes, 20 standalone animated presets and 45 parallax families with both light and dark variants, including 25 new 2027-inspired families. All 124 previously shipped entries retain their appearance. Paired entries share `supportsLightAndDarkModesReference`; the existing mode toggle resolves the matching entry by reference and mode.
+The catalog contains 64 original themes, 20 standalone animated presets and 85 parallax families with both light and dark variants, including the 25 2027-inspired families and the 40 of the Horizon collection. The earlier entries retain their appearance. Paired entries share `supportsLightAndDarkModesReference`; the existing mode toggle resolves the matching entry by reference and mode.
 
 `hideThemeSelector: true` fixes the `defaultTheme` family and hides its selector. It does not hide the light/dark control when a compatible pair exists. `defaultThemeMode` supplies the initial fallback; valid mode preferences from the URL, saved storage or the toggle can select either supported variant without replacing the fixed family. The toggle describes its destination mode and remains available through the mobile menu. Themes without a compatible pair retain their available mode.
 
 `entities/docs` validates optional template `backgroundEffects` and merges `site.backgroundEffects.overrides` followed by `themes[themeId]`. Nested settings merge; `layers` replaces the array. The global `enabled: false` switch always disables the background. `features/theme-background` renders six seeded primitives: stars, streaks, Matrix characters, orbs, grids and waves. Particles use the native Web Animations API; Motion handles layer parallax. Pointer, scroll and resize events share at most one pending requestAnimationFrame update; idle input does not create a polling loop. Each particle retains its animation instance and phase while keyframes, speed or playback change, and cancels it on unmount. The shell loads the renderer dynamically when an active background needs it.
 
-The shell owns playback state so a manual pause persists across theme changes and menu expansion. Its pause/resume control sits beside the navigation lock in the docs sidebar, collapsed rail and mobile menu; search pages place it in the header. `overrides.accessibility.showPauseButton` defaults to `true`; setting it to `false` hides the control without disabling the effect. `site.icons.backgroundAnimationPause` and `BackgroundAnimationResume` support the usual icon/text, tag, size and theme-color settings. Reduced motion and hidden tabs suspend movement, including opacity and parallax; effects and listeners are cleaned up on unmount.
+The shell owns playback state so a manual pause persists across theme changes and menu expansion. Its pause/resume control sits beside the navigation lock in the docs sidebar, collapsed rail and mobile menu; search pages place it in the header. `overrides.accessibility.showPauseButton` defaults to `true`; setting it to `false` hides the control without disabling the effect. `site.icons.backgroundAnimationPause` and `backgroundAnimationResume` support the usual icon/text, tag, size and theme-color settings. Reduced motion and hidden tabs suspend movement, including opacity and parallax; effects and listeners are cleaned up on unmount.
 
 `backgroundEffects.performance.mode` accepts `auto` or `full`, following template → global overrides → per-theme overrides. Presets use `auto`: the whole background shares a budget of 8 particles at widths of at least 768 CSS pixels and 4 below that width, with a minimum of one per nonempty layer. Remaining slots are distributed deterministically according to layer counts. `full` displays all configured particles. An explicit `layers` override without a performance mode preserves its counts with `full`; set `auto` explicitly to adapt custom layers. Initially hidden particles do not create native animations until they become visible. Initialized particles stay mounted with their Web Animations paused so resizing can restore their phase. Density changes preserve colors, geometry, trajectories, blur/glow, speed and seed.
 
@@ -129,7 +130,7 @@ A container can end with a button that returns to the top of a long page. `site.
 
 The native focus dialog supports Markdown source copy/download and first/previous/next/last navigation for both documents and sections. Authorized Markdown blocks from a composed page remain readable in order. PDF preview, download and new-tab actions fetch and validate PDF bytes and use an `application/pdf` Blob; external files need CORS, and browser viewer/pop-up capabilities still apply. Local PDFs and supported native audio/video files under `gitpagedocs/` are staged into public assets during dev/build, respecting the deployment subpath. Remote repository loaders resolve native media against raw-file URLs.
 
-Language, theme, version, focus, Ctrl+K, PDF actions and footer navigation support `site.icons` configuration. `VersionSelector` defaults to `LuGitBranch`; `reactIcon: false` shows the selected version text. It is hidden for zero/one unique version. The selector keeps a localized accessible name; its tooltip includes the selected version. The chat title icon has no circular background or shadow and retains its configured size and theme color.
+Language, theme, version, focus, Ctrl+K, PDF actions and footer navigation support `site.icons` configuration. `versionSelector` defaults to `LuGitBranch`; `reactIcon: false` shows the selected version text. It is hidden for zero/one unique version. The selector keeps a localized accessible name; its tooltip includes the selected version. The chat title icon has no circular background or shadow and retains its configured size and theme color.
 
 Standalone headers resolve `SITE_CONFIG_DEFAULTS` before remote settings arrive, including documentation loading, repository opening, the introduction guide and not-found states. Missing or failed settings keep icon defaults; an explicit text preference in a loaded configuration remains authoritative. Search, source-viewer and documentation pages receive normalized settings through their data-loading boundary. The `/ai` console has its own interface and does not consume this shared header.
 
@@ -140,7 +141,7 @@ Standalone headers resolve `SITE_CONFIG_DEFAULTS` before remote settings arrive,
 | Variable | Purpose |
 | --- | --- |
 | `GITPAGEDOCS_REPOSITORY_SEARCH` | `true` shows the repo-search home; `false` opens docs directly (typical local dev, and what the workflow of a project uses) |
-| `GITPAGEDOCS_PATH` | Optional base subpath for local dev (e.g. `localhost:3000/<path>`) |
+| `GITPAGEDOCS_PATH` | Optional subpath the site is served under: `localhost:3000/<path>` in local dev, `/<repository>/<path>` on GitHub Pages |
 
 With `GITHUB_ACTIONS=true` the build is a static export under the name of the repository. Its home searches repositories unless `GITPAGEDOCS_REPOSITORY_SEARCH` is `false`: then it is the documentation, and each version also has a page at `/v/<version>/`.
 

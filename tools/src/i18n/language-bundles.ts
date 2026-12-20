@@ -34,9 +34,11 @@ export const DEFAULT_LANGS_DIR = `gitpagedocs/${LANGS_DIRNAME}`;
 const LANGUAGE_CODE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,30}[A-Za-z0-9]$/;
 /** Names that would collide with object internals when used as a key. */
 const RESERVED_LANGUAGE_CODES: ReadonlySet<string> = new Set(["__proto__", "constructor", "prototype"]);
-/** Bundle files: JSON, or another format read as data: a script module, XML, or lines of `key = value`. */
-const BUNDLE_TEXT_EXTENSIONS = [".js", ".mjs", ".ts", ".xml", ".txt", ".ini"] as const;
 const BUNDLE_JSON_EXTENSION = ".json";
+/** Bundle files in another format, read as data: a script module, XML, or lines of `key = value`. */
+const BUNDLE_TEXT_EXTENSIONS = [".js", ".mjs", ".ts", ".xml", ".txt", ".ini"] as const;
+/** The extensions a bundle file can have. */
+export const LANGUAGE_BUNDLE_EXTENSIONS = [BUNDLE_JSON_EXTENSION, ...BUNDLE_TEXT_EXTENSIONS] as const;
 const URL_SCHEME_OR_DRIVE = /^[A-Za-z][A-Za-z0-9+.-]*:/;
 
 export type LanguageStrings = Record<string, string>;
@@ -101,8 +103,8 @@ export function isLanguageCode(value: unknown): value is string {
   return typeof value === "string" && LANGUAGE_CODE_PATTERN.test(value) && !RESERVED_LANGUAGE_CODES.has(value);
 }
 
-function isTextBundlePath(path: string): boolean {
-  return BUNDLE_TEXT_EXTENSIONS.some((extension) => path.endsWith(extension));
+function endsWithOne(path: string, extensions: readonly string[]): boolean {
+  return extensions.some((extension) => path.endsWith(extension));
 }
 
 /** A bundle path stays inside the repository: relative, forward slashes, no `..`, a supported extension. */
@@ -110,7 +112,7 @@ export function isLanguageBundlePath(value: unknown): value is string {
   if (typeof value !== "string" || value.length === 0) return false;
   if (value.startsWith("/") || value.includes("\\") || URL_SCHEME_OR_DRIVE.test(value)) return false;
   if (value.split("/").some((segment) => segment === ".." || segment === "")) return false;
-  return value.endsWith(BUNDLE_JSON_EXTENSION) || isTextBundlePath(value);
+  return endsWithOne(value, LANGUAGE_BUNDLE_EXTENSIONS);
 }
 
 export function getLanguageBundlePath(language: string, langsDir: string = DEFAULT_LANGS_DIR): string {
@@ -260,7 +262,7 @@ function bundleSources(readJson: JsonReader, { paths, langsDir, readText: readFi
   };
   return {
     pathOf: (language) => (paths && Object.hasOwn(paths, language) ? paths[language] : getLanguageBundlePath(language, langsDir)),
-    readBundle: readingOnce((path) => (isTextBundlePath(path) ? readTextBundle(path) : readJson(path))),
+    readBundle: readingOnce((path) => (endsWithOne(path, BUNDLE_TEXT_EXTENSIONS) ? readTextBundle(path) : readJson(path))),
     readText,
   };
 }

@@ -56,7 +56,7 @@ The very first run also asks where `.gitpagedocsconfig` is kept and whether the 
 | `gitpagedocs --push --owner <o> --repo <r> [--path <sub>]` | Write the site, the Pages workflow, commit, push and set GitHub Pages up |
 | `gitpagedocs --home [--search true\|false]` | Build the site itself as static files in `gitpagedocshome/` (in a checkout of this repository); its home is the documentation, or the search of repositories with `--search true` |
 | `gitpagedocs setup` | Ask the questions of the first run again |
-| `gitpagedocs ai` | Set up the AI documentation of the project question by question, write it and offer to publish it |
+| `gitpagedocs ai` | Set up the AI documentation of the project question by question, write it and publish it when you say so |
 | `gitpagedocs document [repo\|file\|folder] [path]` | Write the documentation with AI from the saved settings; `--push` publishes it |
 | `gitpagedocs document:repo` · `document:file [path]` · `document:folder [path]` | The same, one scope each |
 | `gitpagedocs chat [question]` | Talk to a model: one answer with a question or piped text, a conversation without (`--system`, `--project`) |
@@ -230,7 +230,7 @@ gitpagedocs chat --provider gemini --model gemini-2.5-pro --system "Answer in Po
 gitpagedocs chat --project "where is the API key read?"
 ```
 
-The provider is the one of `--provider`, then the one of the project settings; a terminal is asked when there is none. The answer streams to the standard output and everything else goes to the error output, so the answer can be piped. `--project` answers from the text files of the current folder: the passages most relevant to each question are sent with it and their sources are printed. Ctrl+C stops an answer without ending the conversation.
+The provider is the one of `--provider`, then the one of the project settings; a terminal is asked when there is none. The answer streams to the standard output and everything else goes to the error output, so the answer can be piped. `--project` answers from the text files of the current folder, the same ones `document` reads: the passages most relevant to each question are sent with it and their sources are printed. A project with more than 50 MB of text is read in part, and the command says how many files it read. Ctrl+C stops an answer without ending the conversation.
 
 ## Writing a site again
 
@@ -284,7 +284,7 @@ Mermaid fences render diagrams in Markdown pages, focus mode and source-viewer p
 
 `gitpagedocs --layoutconfig` ships all 254 themes: 64 original themes, 20 standalone animated presets and 85 dark/light parallax pairs, including the 25 2027-inspired families and the 40 of the Horizon collection. New presets originate in `gitpagelayouts/config.json` and are compiled into package-local data by `pnpm run layouts:sync`; a standalone CLI installation does not need the source repository to emit them. Customize backgrounds through `site.backgroundEffects`, including global/per-theme settings, colors, density, speed and parallax. The master switch disables backgrounds; `overrides.accessibility.showPauseButton: false` hides only the pause control.
 
-`site.icons.versionSelector` and `BackgroundAnimationPause`/`BackgroundAnimationResume` use the same `reactIcon`, `tag`, `size`, `colorDark` and `colorLight` contract as other controls. Pause/resume appears in the navigation menu beside its lock; a manual pause persists across theme and menu changes. `reactIcon: false` selects localized text independently for each control.
+`site.icons.versionSelector` and `backgroundAnimationPause`/`backgroundAnimationResume` use the same `reactIcon`, `tag`, `size`, `colorDark` and `colorLight` contract as other controls. Pause/resume appears in the navigation menu beside its lock; a manual pause persists across theme and menu changes. `reactIcon: false` selects localized text independently for each control.
 
 The [MCP reference](../mcp/README.md) documents installation, client configuration, all 22 tools and seven resources. MCP runs over stdio and reads provider credentials from its environment; it never stores them.
 
@@ -300,7 +300,7 @@ Configure these arrays in `gitpagedocs/config.json`, independently for each docu
 
 ## Packaging and release
 
-Root and frontend workspaces are private. The public packages are `@gitpagedocs/tools`, `@gitpagedocs/mcp` and `@gitpagedocs/cli`; their versions, internal ranges and lockfile must agree. The npm workflow checks a new CLI version, installs with a frozen lockfile, runs typecheck and contract self-tests, then publishes the workspaces. GitHub Pages builds the viewer in its separate workflow. Neither workflow creates GitHub release notes or tags automatically.
+Root and frontend workspaces are private. The public packages are `@gitpagedocs/tools`, `@gitpagedocs/mcp` and `@gitpagedocs/cli`; their versions, internal ranges and lockfile must agree. The npm workflow checks a new CLI version, installs with a frozen lockfile, runs typecheck and contract self-tests, then stages the packages on npm, which publishes them once a maintainer approves them. GitHub Pages builds the viewer in its separate workflow. Neither workflow creates GitHub release notes or tags automatically.
 
 The package lists what it ships in `files`: the entry, the install script, the sources, the generator with its templates and data. A test checks that every file the sources import is in that list. Run the full project checks and inspect the package contents before publication; verify the published package and the deployed site afterward.
 

@@ -108,6 +108,26 @@ describe("gitpagedocs chat with a question", () => {
     expect(request.messages[0].content).toContain("Question:\nHow does the engine ignite?");
     expect(request.messages[0].content).toContain("return 'spark'");
     expect(context.out.notices).toMatch(/Sources: .*src\/engine\.ts:1-1/);
+    expect(context.steps).toEqual(["Reading the project", "Thinking"]);
+  });
+
+  it.each(["src/engine.py", "cmd/engine.go", "src/Engine.java", "Makefile"])("reads %s with --project, as the documentation does", async (file) => {
+    const context = await testContext(scene({ files: { [file]: "ignite the engine with a spark" } }));
+
+    await run(context, "chat", "How does the engine ignite?", "--project");
+
+    expect(context.out.notices).toContain(`Sources: ${file}:1-1`);
+  });
+
+  it("leaves out the documentation and the layouts of the project with --project, whatever their folders are called", async () => {
+    const text = "The engine ignites with a spark.";
+    const files = { "src/engine.ts": `// ${text}`, "site/docs/versions/1.0.0/en/md/engine.md": text, "themes/engine.json": JSON.stringify({ note: text }) };
+    const config = { ...ANTHROPIC, projects: [{ project: "my-project", outputDir: "site/config.json", layoutsDir: "themes" }] };
+    const context = await testContext(scene({ config, files }));
+
+    await run(context, "chat", "How does the engine ignite?", "--project");
+
+    expect(context.out.notices).toContain("Sources: src/engine.ts:1-1\n");
   });
 
   it("never sends a file that holds credentials with --project", async () => {

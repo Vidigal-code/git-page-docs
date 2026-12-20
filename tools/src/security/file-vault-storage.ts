@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import type { VaultStorage } from "./credential-vault";
 
-/** Node file-backed vault storage (CLI + MCP). */
+/** Vault storage kept in a file, for Node programs. */
 export class FileVaultStorage implements VaultStorage {
   constructor(private readonly filePath: string) {}
 

@@ -1,11 +1,12 @@
 name: Publish npm packages
 
-# Publishes @gitpagedocs/tools, @gitpagedocs/mcp and @gitpagedocs/cli on every
-# push to main whose workspace version is not yet on the registry. Pushes that
-# do not bump the version are a no-op here (GitHub Pages still redeploys via
-# gitpagedocs-pages.yml). Requires the NPM_TOKEN repository secret: a granular
-# npm access token that can publish the @gitpagedocs packages and bypasses
-# two-factor authentication. Such a token expires: renew the secret with it.
+# Stages @gitpagedocs/tools, @gitpagedocs/mcp and @gitpagedocs/cli on npm on
+# every push to main whose workspace version is not yet on the registry. They
+# are published when a maintainer approves them on npmjs.com, with two-factor
+# authentication. Pushes that do not bump the version are a no-op here (GitHub
+# Pages still redeploys via gitpagedocs-pages.yml). Requires the NPM_TOKEN
+# repository secret: a granular npm access token that can stage the packages.
+# Such a token expires: renew the secret with it.
 
 on:
   push:
@@ -49,7 +50,7 @@ jobs:
             echo "@gitpagedocs/cli@${VERSION} is already on the registry - nothing to publish."
           else
             echo "publish=true" >> "$GITHUB_OUTPUT"
-            echo "@gitpagedocs/cli@${VERSION} is not on the registry yet - publishing."
+            echo "@gitpagedocs/cli@${VERSION} is not on the registry yet."
           fi
 
       - name: Require NPM_TOKEN
@@ -58,7 +59,7 @@ jobs:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           if [ -z "$NPM_TOKEN" ]; then
-            echo "::error::The NPM_TOKEN repository secret is not configured. Create a granular access token (npmjs.com > your profile picture > Access Tokens > Generate New Token) with the permission 'Read and write (publish and stage)' for the @gitpagedocs packages and 'Bypass two-factor authentication' checked, and add it under Settings > Secrets and variables > Actions > New repository secret."
+            echo "::error::The NPM_TOKEN repository secret is not configured. Create a granular access token (npmjs.com > your profile picture > Access Tokens > Generate New Token) with the permission 'Read and write (stage only)' for the @gitpagedocs packages, and add it under Settings > Secrets and variables > Actions > New repository secret."
             exit 1
           fi
 
@@ -74,8 +75,22 @@ jobs:
         if: steps.version.outputs.publish == 'true'
         run: pnpm run test:ci
 
-      - name: Publish workspaces (topological, tools before cli)
+      # A version can be staged once: one that already waits is left as it is,
+      # so a push made before the approval does not fail.
+      - name: Stage the workspaces for approval (tools before mcp and cli)
         if: steps.version.outputs.publish == 'true'
-        run: pnpm -r publish --access public --no-git-checks
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          for workspace in tools mcp cli; do
+            name="@gitpagedocs/${workspace}"
+            if [ "$(npm view "${name}@${VERSION}" version 2>/dev/null)" = "$VERSION" ]; then
+              echo "${name}@${VERSION} is already on the registry."
+            elif npm stage list "$name" --json | jq --exit-status --arg version "$VERSION" 'any(.[]; .version == $version)' > /dev/null; then
+              echo "${name}@${VERSION} already waits for approval."
+            else
+              (cd "$workspace" && npm stage publish --access public)
+            fi
+          done
+          echo "::notice title=Approve ${VERSION} on npm::Open the Staged Packages tab of your account settings on npmjs.com and approve @gitpagedocs/tools, @gitpagedocs/mcp and @gitpagedocs/cli."

@@ -4,7 +4,7 @@ import { createDefaultFactory } from "@gitpagedocs/tools/ai";
 import { cliHomeDir } from "./config/location";
 import { ConfigStore } from "./config/store";
 import type { CliContext } from "./context";
-import { SecretRegistry } from "./logging/file-logger";
+import { RunLog, SecretRegistry } from "./logging/file-logger";
 import { readPackageInfo } from "./package-info";
 import { programsIn } from "./publish/programs";
 import { runCli } from "./run";
@@ -21,21 +21,26 @@ async function machineContext(): Promise<CliContext> {
   const env = process.env;
   const cwd = process.cwd();
   const { version } = await readPackageInfo(PACKAGE_DIR);
+  const homeDir = cliHomeDir({ env });
+  const out = new ConsoleOutput();
+  const secrets = new SecretRegistry();
+  const now = (): Date => new Date();
   return {
     cwd,
     env,
     packageDir: PACKAGE_DIR,
     version,
-    homeDir: cliHomeDir({ env }),
-    out: new ConsoleOutput(),
+    homeDir,
+    out,
     prompter: new TerminalPrompter(),
     terminal: isTerminal(env),
     input: processInput,
     store: new ConfigStore({ env }),
-    secrets: new SecretRegistry(),
+    secrets,
+    log: new RunLog({ homeDir, secrets, now, onFailure: (reason) => out.warn(reason) }),
     programs: programsIn(cwd),
     fetch: globalThis.fetch,
-    now: () => new Date(),
+    now,
     progress: new Progress(),
     providers: createDefaultFactory(),
     generator: { writeTemplate: writeTemplateSite },

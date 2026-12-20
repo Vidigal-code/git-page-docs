@@ -1,5 +1,5 @@
 import { CONTENT_TYPE_IDS, MENU_LIST_KEYS, PROJECT_FILE_NAMES, ROUTE_LIST_KEYS, STANDARD_DOCS_DIR } from "@gitpagedocs/tools/config-format";
-import { LANGS_DIRNAME } from "@gitpagedocs/tools/i18n";
+import { LANGS_DIRNAME, LANGUAGE_BUNDLE_EXTENSIONS } from "@gitpagedocs/tools/i18n";
 import { CONFIG_FILE_NAME } from "../config/model";
 import type { SiteFolders } from "../site/folders";
 
@@ -77,7 +77,7 @@ export function buildInfoTopics(facts: InfoFacts): InfoTopic[] {
         `Menu lists in the configuration of a version: ${MENU_LIST_KEYS.join(", ")}.`,
         "md: Markdown pages with Mermaid blocks, source view, focus mode, copy and download.",
         "html: a static page shown inside the documentation, with its own shareable link.",
-        "mmd: a Mermaid diagram with zoom and pan; a scenario file (.json, .js, .ts) adds play, pause, speed and success or failure paths.",
+        "mmd: a Mermaid diagram with zoom and pan; a scenario file (.json, .js, .mjs, .ts, .txt, .ini) adds play, pause, speed and success or failure paths.",
         "code: a program (Java, Rust, Python, C#, C++, TypeScript, JavaScript, Go, C) with its input and output; a configuration (.json, .xml, .txt, .ini, .config.js, .config.ts) adds the expected output and the steps of a debugger with breakpoints, variables and call stack.",
         "video, audio, pdf and sourceViewer: media players, a PDF viewer and a browser of the files of a repository.",
         "hierarchyPage and hierarchyMenu order the types on a page and in the menu.",
@@ -89,7 +89,7 @@ export function buildInfoTopics(facts: InfoFacts): InfoTopic[] {
       lines: [
         "site.languages registers each language by any name (en, pt-BR, Portuguese):",
         `  "languages": { "en": { "enabled": true, "path": "${STANDARD_DOCS_DIR}/${LANGS_DIRNAME}/en.json" }, "pt": false }`,
-        `A switch alone reads the file from ${LANGS_DIRNAME}/; "path" points to any .json, .js, .mjs or .ts file of the repository.`,
+        `A switch alone reads the file from ${LANGS_DIRNAME}/; "path" points to any file of the repository that ends in one of ${LANGUAGE_BUNDLE_EXTENSIONS.join(", ")}.`,
         "Every language file names every registered language, for the language selector.",
         'Change them with "gitpagedocs config languages" and "gitpagedocs config language <name> on|off|path <file>|add [file]|remove".',
         "versionControl.updateDateFormat sets how the date of a version is written in each language.",

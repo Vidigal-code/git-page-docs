@@ -36,6 +36,11 @@ export function isRepositoryName(value: string): boolean {
   return REPOSITORY_NAME.test(value);
 }
 
+/** `owner/repo`: how GitHub names a repository. */
+export function fullNameOf({ owner, repo }: Repository): string {
+  return `${owner}/${repo}`;
+}
+
 /** Whether two names mean the same repository: GitHub tells no upper case from lower case. */
 export function isSameRepository(one: Repository, other: Repository): boolean {
   return one.owner.toLowerCase() === other.owner.toLowerCase() && one.repo.toLowerCase() === other.repo.toLowerCase();
@@ -131,7 +136,7 @@ export class GitWorkspace {
     if (!this.exists()) throw new UsageError('This folder is not a git repository: run "git init" here, then publish again.');
     const branch = this.branchToPublish();
     if (!succeeds(this.programs, "git", ["remote", "get-url", "origin"])) {
-      this.programs.run("git", ["remote", "add", "origin", `https://github.com/${repository.owner}/${repository.repo}.git`]);
+      this.programs.run("git", ["remote", "add", "origin", `https://github.com/${fullNameOf(repository)}.git`]);
     }
     this.programs.run("git", [...WITHOUT_LINE_ENDING_WARNINGS, "add", "--", ...paths]);
     const committed = !succeeds(this.programs, "git", ["diff", "--cached", "--quiet", "--", ...paths]);

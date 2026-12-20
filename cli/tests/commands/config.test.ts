@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { LANGUAGE_BUNDLE_EXTENSIONS } from "@gitpagedocs/tools/i18n";
 import { describe, expect, it } from "vitest";
 import { CancelledError, UsageError } from "../../src/errors";
 import { inTurn } from "../support/scripted-prompter";
@@ -238,6 +239,15 @@ describe("gitpagedocs config languages and language", () => {
 
     expect(context.out.text).toMatch(/pt\s+on\s+i18n\/pt\.ts/);
     expect(await languagesOf(context.cwd)).toEqual({ en: { enabled: true, path: "gitpagedocs/langs/en.json" } });
+  });
+
+  it.each(LANGUAGE_BUNDLE_EXTENSIONS)("takes a language file that ends in %s, and names it when it refuses another one", async (extension) => {
+    const context = await testContext({ files: SITE });
+
+    await run(context, "config", "language", "pt", "path", `i18n/pt${extension}`);
+
+    expect(await languagesOf(context.cwd)).toMatchObject({ pt: { path: `i18n/pt${extension}` } });
+    await expect(run(context, "config", "language", "pt", "path", "i18n/pt.yaml")).rejects.toThrow(extension);
   });
 
   it("asks which language when the command line leaves the name out", async () => {

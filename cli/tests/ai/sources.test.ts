@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { collectSources } from "../../src/ai/sources/collect";
 import { type GitHubAddress, GitHubSources, parseGitHubAddress } from "../../src/ai/sources/github";
 import { localSources } from "../../src/ai/sources/local";
+import { readProjectText } from "../../src/ai/sources/project-text";
 import { MAX_SOURCE_FILE_BYTES, isSourceFile } from "../../src/ai/sources/source-file";
 import { webSource } from "../../src/ai/sources/web";
 import { UsageError } from "../../src/errors";
@@ -185,6 +186,31 @@ describe("webSource", () => {
     expect(await (await webSource("https://example.com/notes.txt", web.fetch)).read()).toBe("line 1\nline 2");
     await expect(webSource("https://example.com/logo.png", web.fetch)).rejects.toThrow(/is not text/);
     await expect(webSource("https://example.com/missing", web.fetch)).rejects.toThrow(/answered 404/);
+  });
+});
+
+describe("readProjectText", () => {
+  it("gives the text of every file a documentation is written from, by its path", async () => {
+    const projectDir = await tempFolder();
+    await writeFiles(projectDir, { "README.md": "# Engine", "src/engine.py": "def ignite(): ...", "docs/guide.md": "Guide", ".env": "KEY=1" });
+
+    expect(await readProjectText({ projectDir, excludedFolders: ["docs"] })).toEqual({
+      documents: [
+        { path: "README.md", content: "# Engine" },
+        { path: "src/engine.py", content: "def ignite(): ..." },
+      ],
+      notices: [],
+    });
+  });
+
+  it("reads the first files of a project with more text than a question can be compared with, and says so", async () => {
+    const projectDir = await tempFolder();
+    await writeFiles(projectDir, { "a.md": "12345", "b.md": "12345", "c.md": "1" });
+
+    const { documents, notices } = await readProjectText({ projectDir, excludedFolders: [] }, 10);
+
+    expect(documents.map(({ path }) => path)).toEqual(["a.md", "b.md"]);
+    expect(notices).toEqual([expect.stringContaining("Only 2 of the 3 files of the project were read")]);
   });
 });
 

@@ -91,7 +91,7 @@ En \`gitpagedocs/docs/versions/0.0.59/config.json\`, conserva las listas de ruta
 
 El mapa \`pdf.pathPdf\` selecciona el archivo del idioma actual. Usa \`page:<id>\` en los destinos del menú PDF. Se admite la misma estructura recursiva de \`submenus\` que en otros menús. El scaffold reserva el ID 23 para el ejemplo PDF y el ID 24 para esta referencia Markdown; utiliza IDs únicos para las páginas adicionales.
 
-Las opciones de la ruta se colocan dentro de \`pdf\`. La presentación compartida, \`container\`, \`RouteGuide\` y la autorización permanecen en el nivel de la ruta. \`routeDefaults\` también se aplica a las rutas PDF. Añade \`"pdf": 5\` en \`hierarchyPage\` y \`hierarchyMenu\` para colocar los PDFs después del audio; ajusta los valores según el orden deseado.
+Las opciones de la ruta se colocan dentro de \`pdf\`. La presentación compartida, \`container\`, \`routeGuide\` y la autorización permanecen en el nivel de la ruta. \`routeDefaults\` también se aplica a las rutas PDF. Añade \`"pdf": 5\` en \`hierarchyPage\` y \`hierarchyMenu\` para colocar los PDFs después del audio; ajusta los valores según el orden deseado.
 
 ## Archivos y publicación
 
@@ -201,7 +201,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 \`\`\`
 
-El repositorio fija pnpm en \`packageManager\`. \`pnpm dev\` activa la búsqueda de repositorios; \`pnpm dev:e2e\` utiliza la documentación local. Para producción local, ejecuta \`pnpm build\` y \`pnpm start\`; el script start recompila antes de iniciar. Configura \`PORT=3100\` en el entorno del proceso cuando el puerto 3000 esté ocupado.
+El repositorio fija pnpm en \`packageManager\`. \`pnpm dev\` activa la búsqueda de repositorios; \`pnpm dev:e2e\` utiliza la documentación local. Para producción local, ejecuta \`pnpm start\`: el script compila el sitio y lo sirve en \`http://localhost:3000/git-page-docs/\`. Configura \`PORT=3100\` en el entorno del proceso cuando el puerto 3000 esté ocupado.
 
 ## Siguientes pasos
 
@@ -310,7 +310,7 @@ El navegador utiliza cabecera del repositorio, branch, ruta de navegación y tab
 
 - \`name\`, \`defaultLanguage\`
 - \`docsVersion\`, \`rendering\`, \`defaultTheme\`, \`defaultThemeMode\`
-- \`ProjectLink\`, \`layoutsConfigPathOfficial\`, \`layoutsConfigPath\`
+- \`projectLink\`, \`layoutsConfigPathOfficial\`, \`layoutsConfigPath\`
 - Idiomas: \`site.languages\` (activa/desactiva cada uno); textos de la UI: \`gitpagedocs/langs/<lang>.json\`
 
 ## Reproducción de medios (un sonido a la vez)
@@ -499,21 +499,11 @@ Claves principales:
 - \`hideThemeSelector\`: oculta el selector y fija la familia del tema; el cambio claro/oscuro sigue disponible cuando es compatible
 - \`defaultTheme\`: id del tema inicial
 - \`defaultThemeMode\`: modo inicial (\`light\` o \`dark\`)
-- \`ProjectLink\`: URL de repositorio para acciones de cabecera
+- \`projectLink\`: URL de repositorio para acciones de cabecera
 - \`docsVersion\`: versión seleccionada por defecto
 - \`activeNavigation\`: habilita la navegación rápida y el atajo Ctrl+K
 - \`focusMode.enabled\`: habilita modo foco/lectura
-- \`icons\`: iconos de la cabecera. \`icons.defaults\` guarda lo que todos comparten (\`reactIcon\`, \`colorDark\`, \`colorLight\`, \`size\`, \`imgDark\`, \`imgLight\`, \`imgWidth\`, \`imgHeight\`) y cada icono define su \`tag\` y lo que cambia (\`null\` quita un campo). Las claves planas de abajo siguen valiendo y ganan cuando existen ambas formas.
-- \`IconImageMenuHeaderImgWidth\`, \`IconImageMenuHeaderImgHeight\`: tamaño del icono principal
-- \`IconImageMenuHeaderLightImg\`, \`IconImageMenuHeaderDarkImg\`: icono principal (light/dark)
-- \`IconProjectLinkImgWidth\`, \`IconProjectLinkImgHeight\`: tamaño del icono enlace del proyecto
-- \`IconProjectLinkLightImg\`, \`IconProjectLinkDarkImg\`: icono enlace del proyecto
-- \`IconVersionLinksImgWidth\`, \`IconVersionLinksImgHeight\`: tamaño del icono enlaces de versión
-- \`IconVersionLinksLightImg\`, \`IconVersionLinksDarkImg\`: icono enlaces de versión
-- \`IconInfoHeaderMenuImgWidth\`, \`IconInfoHeaderMenuImgHeight\`: tamaño del icono info
-- \`IconInfoHeaderMenuLightImg\`, \`IconInfoHeaderMenuDarkImg\`: icono info
-- \`IconPreviewProjectLinkImgWidth\`, \`IconPreviewProjectLinkImgHeight\`: tamaño del icono preview
-- \`IconPreviewProjectLinkLightImg\`, \`IconPreviewProjectLinkDarkImg\`: icono preview
+- \`icons\`: iconos de la cabecera. \`icons.defaults\` guarda lo que todos comparten (\`reactIcon\`, \`colorDark\`, \`colorLight\`, \`size\`, \`imgDark\`, \`imgLight\`, \`imgWidth\`, \`imgHeight\`) y cada icono define su \`tag\` y lo que cambia (\`null\` quita un campo). Las claves planas de versiones anteriores (\`IconNavMenuOpenReactIconesTag\`, …) ya no se leen.
 - \`layoutsConfigPath\`: fallback remoto de layouts
 - \`rendering\`: URL canónica publicada
 
@@ -602,12 +592,12 @@ Las configuraciones compactas pueden mover valores comunes a \`site.icons.defaul
 
 - \`id\`: identificador de versión
 - \`path\`: ruta de config de versión
-- links opcionales (\`ProjectLink\`, \`branch\`, \`release\`, \`commit\`)
-- metadatos opcionales del source viewer (\`source-viewer\`, \`sourceViewerPath\`)
+- links opcionales (\`projectLink\`, \`branch\`, \`release\`, \`commit\`)
+- metadatos opcionales del source viewer (\`sourceViewer\`, \`sourceViewerPath\`)
 
 ### Enlaces con nombre del repositorio
 
-Cada entrada de versión puede definir \`branch\`, \`release\` y \`commit\` como listas de \`{ "name": "Nombre visible", "url": "https://..." }\`. Añade tantos enlaces como necesites en cada categoría. \`name\` es el texto visible, incluidos los caracteres Unicode y los acentos, y se conserva el orden configurado. \`ProjectLink\` sigue siendo una única URL del repositorio.
+Cada entrada de versión puede definir \`branch\`, \`release\` y \`commit\` como listas de \`{ "name": "Nombre visible", "url": "https://..." }\`. Añade tantos enlaces como necesites en cada categoría. \`name\` es el texto visible, incluidos los caracteres Unicode y los acentos, y se conserva el orden configurado. \`projectLink\` sigue siendo una única URL del repositorio.
 
 Combina la siguiente entrada histórica \`0.0.16\` con \`versionControl.versions\` en \`gitpagedocs/config.json\`; conserva las demás versiones y campos. Las URLs de releases y commits corresponden al historial publicado del proyecto. \`develop\` es solo un ejemplo: sustituye \`YOUR_OWNER\`/\`YOUR_REPOSITORY\` y crea o elige esa rama en tu repositorio antes de utilizar su URL.
 
@@ -726,7 +716,7 @@ Opciones por ruta en \`routesMd\`, \`routesHtml\` y \`routesVideo\`:
 | \`containerBackToTop\` | Desactivado; un botón al final de un contenedor que vuelve al inicio de una página larga; consulta Volver arriba al final de un contenedor |
 | \`markdownMarkers\` | Activo; colores del tema para destinos resaltados y enlaces del índice; consulta Marcadores de Markdown |
 | \`nestedMenusEnabled\` | true; árbol recursivo, o destinos planos con false |
-| \`RouteGuide\` | true; breadcrumbs, con prioridad para valores de versión y ruta Markdown |
+| \`routeGuide\` | true; breadcrumbs, con prioridad para valores de versión y ruta Markdown |
 | \`accessibility\` | Activado por defecto; opciones de narración en Accesibilidad |
 | \`hideThemeSelector\` | false; true fija la familia de defaultTheme y oculta su selector, manteniendo los modos claro/oscuro compatibles |
 | \`footerEnabled\` | true; muestra el pie de página |
@@ -752,11 +742,11 @@ Opciones por ruta en \`routesMd\`, \`routesHtml\` y \`routesVideo\`:
 
 ## Añadir una versión o documento
 
-Crea la carpeta de versión con su config y regístrala en \`versionControl.versions\` con \`id\` y \`path\`. Añade una entrada \`routesMd\` con ID único y rutas por idioma; añade destinos correspondientes en el menú. Usa \`routeDefaults\` para valores compartidos por las rutas; los campos explícitos de la ruta tienen prioridad. Consulta Navegación para submenús y valores de \`RouteGuide\`.
+Crea la carpeta de versión con su config y regístrala en \`versionControl.versions\` con \`id\` y \`path\`. Añade una entrada \`routesMd\` con ID único y rutas por idioma; añade destinos correspondientes en el menú. Usa \`routeDefaults\` para valores compartidos por las rutas; los campos explícitos de la ruta tienen prioridad. Consulta Navegación para submenús y valores de \`routeGuide\`.
 
 Las opciones visuales son configuración pública. Nunca guardes credenciales de proveedor o claves privadas en el JSON del sitio. Los ejemplos de Rutas autorizadas muestran controles del cliente, no protección del servidor para archivos descargables.
 
-La entrada \`QuickNavigation\` controla la apariencia de icono/texto del botón Ctrl+K. El atajo de teclado y el panel de búsqueda siguen disponibles.
+La entrada \`quickNavigation\` controla la apariencia de icono/texto del botón Ctrl+K. El atajo de teclado y el panel de búsqueda siguen disponibles.
 `,
     deployment: `# Publicación
 
@@ -798,7 +788,7 @@ En un checkout del runtime con dependencias instaladas, \`node cli/index.mjs --h
 
 ## Releases npm para mantenedores
 
-El monorepo publica \`@gitpagedocs/tools\`, \`@gitpagedocs/mcp\` y \`@gitpagedocs/cli\`; raíz y frontend son privados. El \`npm-publish.yml\` actual se ejecuta en pushes a \`main\` y omite una versión de CLI ya publicada. Utiliza el secret \`NPM_TOKEN\` del repositorio y publica workspaces en orden de dependencia. Crear solo una release de GitHub no es su disparador.
+El monorepo publica \`@gitpagedocs/tools\`, \`@gitpagedocs/mcp\` y \`@gitpagedocs/cli\`; raíz y frontend son privados. El \`npm-publish.yml\` actual se ejecuta en pushes a \`main\` y omite una versión de CLI ya publicada. Utiliza el secret \`NPM_TOKEN\` del repositorio y deja los paquetes en espera en npm: se publican cuando un mantenedor los aprueba en npmjs.com, en la pestaña Staged Packages de la configuración de la cuenta. Crear solo una release de GitHub no es su disparador.
 
 Sincroniza versiones y dependencias internas, regenera docs/baselines, ejecuta typecheck, lint, pruebas, smoke, build y Playwright y revisa antes del push. Confirma las tres versiones en npm y el resultado de Pages.
 `,
@@ -1164,7 +1154,7 @@ npx @gitpagedocs/cli mcp start
 - Escribir un sitio de nuevo deja lo que es tuyo: todos los ajustes de \`gitpagedocs/config.json\` (incluida la contraseña), los textos de \`langs/\`, el \`icon.svg\` y la carpeta de layouts. Sin una IA, la documentación que el sitio puede mostrar también se queda. Borra uno de esos archivos para que se escriba desde cero. Un \`config.json\` que no se puede leer detiene el comando, que dice cuál es el archivo.
 - Los archivos instalados, compilados o generados, la documentación y los layouts del proyecto, los archivos de más de 200 KB y los que guardan credenciales (\`.env\`, \`.npmrc\`, \`*.pem\`, \`credentials.json\`, \`secrets.yml\`) nunca se envían a un modelo.
 - Las fuentes mayores que el tamaño del contexto se reducen a los fragmentos más relevantes para la documentación. \`config.ai.contextChars\` (predeterminado 120.000) cambia el tamaño.
-- \`chat --project\` responde a partir de los archivos de texto del directorio actual: los fragmentos más relevantes para cada pregunta se envían con ella y se muestran sus fuentes.
+- \`chat --project\` responde a partir de los archivos de texto del directorio actual, los mismos que lee \`document\`: los fragmentos más relevantes para cada pregunta se envían con ella y se muestran sus fuentes.
 - \`chat\` acepta \`--provider <nombre>\`, \`--model <nombre>\` y \`--system <prompt>\`. Con pregunta o stdin responde una vez; una terminal sin pregunta inicia una conversación.
 - \`--home\` compila \`frontend/\` desde un checkout del runtime y escribe el export estático con archivos auxiliares en una carpeta dentro del proyecto (\`gitpagedocshome/\`, o \`--output\`). Una carpeta con archivos que no son de un home anterior solo se sustituye tras confirmación, o con \`config.overwrite\`. Instalar solo la CLI no proporciona \`frontend/\`.
 - \`pages actions\` solo configura la fuente de Pages; \`deploy\`, \`pages deploy\` y \`--push\` hacen commit y push. Una URL impresa no significa que el build remoto haya terminado: revisa GitHub Actions.
@@ -1291,11 +1281,11 @@ ${PARENT_MENU_JSON}
 
 El árbol sirve para navegación lateral, etiquetas de búsqueda, expansión de padres y rutas de navegación. Mantén IDs estables y sin ambigüedad; los destinos protegidos siguen las reglas de autorización de su página. La misma estructura se aplica a \`menusHeaderSourceViewer\`, \`menusHeaderHtml\`, \`menusHeaderVideo\`, \`menusHeaderAudio\` y \`menusHeaderPdf\`. \`hierarchyMenu\` ordena las secciones por tipo; \`hierarchyPage\` ordena los contenedores que comparten el ID de página.
 
-## Ruta de navegación: RouteGuide
+## Ruta de navegación: routeGuide
 
 La ruta de navegación tiene 1rem de espacio arriba y abajo (16 píxeles CSS con el tamaño raíz predeterminado), separando el camino del contenido que la rodea.
 
-\`RouteGuide\` controla los breadcrumbs. La prioridad es \`routesMd[].routeGuide\` de la página, después \`routeDefaults.routeGuide\` de la versión, después \`site.routeGuide\`, con \`true\` como valor final por defecto. El ejemplo desactiva la ruta de navegación para la versión y la activa en el capítulo 101. Los archivos existentes de la versión \`0.0.8\` aceptan los mismos campos.
+\`routeGuide\` controla los breadcrumbs. La prioridad es \`routesMd[].routeGuide\` de la página, después \`routeDefaults.routeGuide\` de la versión, después \`site.routeGuide\`, con \`true\` como valor final por defecto. El ejemplo desactiva la ruta de navegación para la versión y la activa en el capítulo 101. Los archivos existentes de la versión \`0.0.8\` aceptan los mismos campos.
 
 \`routeGuideBrand\` y \`routeGuideBrandPosition\` son opciones separadas del índice de títulos del documento; no controlan los breadcrumbs.
 
@@ -1457,7 +1447,7 @@ Define \`site.icons.<control>.reactIcon\` como booleano \`true\`, con el nombre 
 
 ## ¿Por qué los hijos del menú o breadcrumbs son diferentes?
 
-\`nestedMenusEnabled: false\` aplana los destinos intencionalmente. Revisa \`submenus\`, objetos de idioma y \`pathClick\`; confirma que las páginas existan y sean accesibles. Los breadcrumbs utilizan \`RouteGuide\`, con prioridad ruta > versión > sitio. \`routeGuideBrand\` controla el índice de títulos.
+\`nestedMenusEnabled: false\` aplana los destinos intencionalmente. Revisa \`submenus\`, objetos de idioma y \`pathClick\`; confirma que las páginas existan y sean accesibles. Los breadcrumbs utilizan \`routeGuide\`, con prioridad ruta > versión > sitio. \`routeGuideBrand\` controla el índice de títulos.
 
 ## ¿Por qué la narración está muda o se interrumpe?
 

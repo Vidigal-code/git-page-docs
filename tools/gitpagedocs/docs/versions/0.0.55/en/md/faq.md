@@ -34,7 +34,7 @@ Set `site.icons.<control>.reactIcon` to the boolean `true`, with an exact React 
 
 ## Why do menu children or breadcrumbs differ?
 
-`nestedMenusEnabled: false` intentionally flattens destinations. Check `submenus`, language objects and `pathClick`, then confirm that referenced pages exist and are accessible. Breadcrumbs use `RouteGuide` with route > version > site priority. `routeGuideBrand` controls the heading outline instead.
+`nestedMenusEnabled: false` intentionally flattens destinations. Check `submenus`, language objects and `pathClick`, then confirm that referenced pages exist and are accessible. Breadcrumbs use `routeGuide` with route > version > site priority. `routeGuideBrand` controls the heading outline instead.
 
 ## Why is narration silent or interrupted?
 

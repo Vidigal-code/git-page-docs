@@ -55,23 +55,13 @@ Principais chaves:
 - `hideThemeSelector`: oculta o seletor e fixa a família do tema; a troca claro/escuro continua disponível quando suportada
 - `defaultTheme`: id do tema inicial
 - `defaultThemeMode`: modo inicial (`light` ou `dark`)
-- `ProjectLink`: URL de repositório para acoes no cabeçalho
+- `projectLink`: URL de repositório para ações no cabeçalho
 - `docsVersion`: versão inicial selecionada
 - `activeNavigation`: habilita a navegação rápida e o atalho Ctrl+K
 - `focusMode.enabled`: habilita modo foco/leitura
-- `icons`: ícones do cabeçalho. `icons.defaults` guarda o que todos compartilham (`reactIcon`, `colorDark`, `colorLight`, `size`, `imgDark`, `imgLight`, `imgWidth`, `imgHeight`) e cada ícone define seu `tag` e o que muda (`null` remove um campo). As chaves planas abaixo continuam valendo e vencem quando as duas formas existem.
-- `IconImageMenuHeaderImgWidth`, `IconImageMenuHeaderImgHeight`: tamanho do ícone principal
-- `IconImageMenuHeaderLightImg`, `IconImageMenuHeaderDarkImg`: ícone principal (light/dark)
-- `IconProjectLinkImgWidth`, `IconProjectLinkImgHeight`: tamanho do ícone link do projeto
-- `IconProjectLinkLightImg`, `IconProjectLinkDarkImg`: ícone link do projeto
-- `IconVersionLinksImgWidth`, `IconVersionLinksImgHeight`: tamanho do ícone links de versão
-- `IconVersionLinksLightImg`, `IconVersionLinksDarkImg`: ícone links de versão
-- `IconInfoHeaderMenuImgWidth`, `IconInfoHeaderMenuImgHeight`: tamanho do ícone info
-- `IconInfoHeaderMenuLightImg`, `IconInfoHeaderMenuDarkImg`: ícone info
-- `IconPreviewProjectLinkImgWidth`, `IconPreviewProjectLinkImgHeight`: tamanho do ícone preview
-- `IconPreviewProjectLinkLightImg`, `IconPreviewProjectLinkDarkImg`: ícone preview
+- `icons`: ícones do cabeçalho. `icons.defaults` guarda o que todos compartilham (`reactIcon`, `colorDark`, `colorLight`, `size`, `imgDark`, `imgLight`, `imgWidth`, `imgHeight`) e cada ícone define seu `tag` e o que muda (`null` remove um campo). As chaves planas de versões anteriores (`IconNavMenuOpenReactIconesTag`, …) não são mais lidas.
 - `layoutsConfigPath`: fallback remoto para layouts
-- `rendering`: URL canonica publicada
+- `rendering`: URL canônica publicada
 
 ## Posição da navegação de documentos
 
@@ -216,12 +206,12 @@ Configs compactos podem mover valores comuns para `site.icons.defaults`; campos 
 
 - `id`: identificador da versão
 - `path`: caminho do config da versão
-- links opcionais (`ProjectLink`, `branch`, `release`, `commit`)
-- metadados opcionais do source viewer (`source-viewer`, `sourceViewerPath`)
+- links opcionais (`projectLink`, `branch`, `release`, `commit`)
+- metadados opcionais do source viewer (`sourceViewer`, `sourceViewerPath`)
 
 ### Links nomeados do repositório
 
-Cada entrada de versão pode definir `branch`, `release` e `commit` como listas de `{ "name": "Nome exibido", "url": "https://..." }`. Adicione quantos links forem necessários em cada categoria. `name` é o texto exibido, incluindo caracteres Unicode e acentos, e a ordem configurada é preservada. `ProjectLink` continua sendo uma única URL do repositório.
+Cada entrada de versão pode definir `branch`, `release` e `commit` como listas de `{ "name": "Nome exibido", "url": "https://..." }`. Adicione quantos links forem necessários em cada categoria. `name` é o texto exibido, incluindo caracteres Unicode e acentos, e a ordem configurada é preservada. `projectLink` continua sendo uma única URL do repositório.
 
 Mescle a entrada histórica `0.0.16` abaixo em `versionControl.versions`, no arquivo `gitpagedocs/config.json`; preserve as outras versões e campos. As URLs de releases e commits correspondem ao histórico publicado do projeto. `develop` é apenas um exemplo: substitua `YOUR_OWNER`/`YOUR_REPOSITORY` e crie ou escolha essa branch no seu repositório antes de usar sua URL.
 
@@ -340,7 +330,7 @@ Opções por rota em `routesMd`, `routesHtml` e `routesVideo`:
 | `containerBackToTop` | Desligado; um botão no fim de um container que volta ao topo de uma página longa; consulte Voltar ao topo no fim de um container |
 | `markdownMarkers` | Ativo; cores do tema para alvos realçados e links no índice; consulte Marcadores de Markdown |
 | `nestedMenusEnabled` | true; árvore recursiva, ou destinos em lista plana quando false |
-| `RouteGuide` | true; breadcrumbs, com sobrescrita por padrão da versão e rota Markdown |
+| `routeGuide` | true; breadcrumbs, com sobrescrita por padrão da versão e rota Markdown |
 | `accessibility` | Habilitado por padrão; opções de narração na página Acessibilidade |
 | `hideThemeSelector` | false; true fixa a família de defaultTheme e oculta seu seletor, mantendo os modos claro/escuro suportados |
 | `footerEnabled` | true; exibe o rodapé |
@@ -366,10 +356,10 @@ Opções por rota em `routesMd`, `routesHtml` e `routesVideo`:
 
 ## Adicionar versão ou documento
 
-Crie a pasta da versão com seu config e registre-a em `versionControl.versions` com `id` e `path`. Adicione uma entrada `routesMd` com ID único e caminhos por idioma; acrescente destinos correspondentes no menu. Use `routeDefaults` para valores compartilhados pelas rotas; campos explícitos da rota prevalecem. Consulte Navegação para submenus e sobrescritas de `RouteGuide`.
+Crie a pasta da versão com seu config e registre-a em `versionControl.versions` com `id` e `path`. Adicione uma entrada `routesMd` com ID único e caminhos por idioma; acrescente destinos correspondentes no menu. Use `routeDefaults` para valores compartilhados pelas rotas; campos explícitos da rota prevalecem. Consulte Navegação para submenus e sobrescritas de `routeGuide`.
 
 Opções visuais são configuração pública. Nunca coloque credenciais de provedor ou chaves privadas no JSON do site. Os exemplos de Rotas autorizadas demonstram controles no cliente, não proteção de arquivos para download no servidor.
 
-A entrada `QuickNavigation` controla a aparência em ícone/texto do botão Ctrl+K. O atalho de teclado e o painel de busca permanecem disponíveis.
+A entrada `quickNavigation` controla a aparência em ícone/texto do botão Ctrl+K. O atalho de teclado e o painel de busca permanecem disponíveis.
 
 > Versão: 0.0.35

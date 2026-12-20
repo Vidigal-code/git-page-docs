@@ -10,7 +10,7 @@ The **shared business-logic core** of the [Git Page Docs](../README.md) monorepo
 | `security/` | `SessionSecret` (a key held for one process: AES-256-GCM in memory, never serialized, zero-filled on destroy), `redactSecrets` (removes known keys from outgoing text), `EncryptedCredentialVault` (AES-256-GCM, PBKDF2-HMAC-SHA-256 key derivation), `SessionPasswordGate`; `WebStorageVaultStorage` (the site's `sessionStorage` vault) + `FileVaultStorage` adapters |
 | `crypto/` | `NodeCryptoService` + `WebCryptoService` (SHA-256, PBKDF2, AES-256-GCM, masking, secure wipe); `deriveDocAccessKeys` / `verifyDocAccess` (double-hash documentation password gate shared by the CLI `password` command and the frontend gate) |
 | `cache/` | `MemoryCache`, `FileCache`, `WebStorageCache` (Strategy over one `Cache` port) |
-| `config/` | `GitPageDocsConfigLoader` (`.json` / `.js` / `.ts`) |
+| `config/` | `GitPageDocsConfigLoader` (`.json`, `.js`, `.ts`, `.xml`, `.txt` and `.ini`, looked for in this order) |
 | `config-format/` | Browser-safe `compactSiteIcons` / `expandSiteIcons` and `applyRouteDefaults` / `factorRouteDefaults` for compact configuration and inherited route values |
 | `logger/` | Level-filtered logger with **secret redaction** |
 | `errors/` | `AppError` + typed subclasses |

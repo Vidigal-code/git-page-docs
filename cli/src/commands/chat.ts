@@ -1,10 +1,12 @@
-import { FileService, GROUNDED_ANSWER_SYSTEM, buildGroundedPrompt, formatSource } from "@gitpagedocs/tools";
+import { GROUNDED_ANSWER_SYSTEM, type GroundedPrompt, buildGroundedPrompt, formatSource } from "@gitpagedocs/tools";
 import type { AiMessage } from "@gitpagedocs/tools/ports";
 import type { AiClient } from "../ai/client";
 import { connect, createClient, describeConnection } from "../ai/connect";
+import type { LocalProject } from "../ai/sources/local";
+import { readProjectText } from "../ai/sources/project-text";
 import type { CliContext } from "../context";
 import { UsageError } from "../errors";
-import { type ProjectOptions, openProject } from "../flows/project";
+import { type ProjectOptions, type ProjectRun, localProject, openProject, siteFolders } from "../flows/project";
 import { type ModelOptions, chooseModel } from "../flows/provider";
 import type { LineInput } from "../ui/terminal-input";
 
@@ -28,15 +30,27 @@ const MS_PER_SECOND = 1000;
 /** Turns what the person typed into what the model is sent. */
 type Preparer = (typed: string) => Promise<string>;
 
-/** Sends each question with the passages of the project that are closest to it, and tells which files they came from. */
-function groundedOn(context: CliContext): Preparer {
-  const files = new FileService(context.cwd);
+/** The question with the passages of the project that are closest to it. */
+async function ground(typed: string, project: LocalProject): Promise<GroundedPrompt & { notices: string[] }> {
+  const { documents, notices } = await readProjectText(project);
+  return { ...buildGroundedPrompt(typed, documents), notices };
+}
+
+/** Sends each question with what the project says about it, and tells which files that came from. */
+function groundedOn(context: CliContext, project: LocalProject): Preparer {
   return async (typed) => {
-    const grounded = buildGroundedPrompt(typed, await files.readTextFiles());
-    const sources = grounded.sources.map(formatSource).join(", ");
-    context.out.warn(sources ? `Sources: ${sources}` : "No readable file was found in the project.");
-    return grounded.prompt;
+    context.progress.start("Reading the project");
+    const { prompt, sources, notices } = await ground(typed, project).finally(() => context.progress.stop());
+    for (const notice of notices) context.out.warn(notice);
+    const named = sources.map(formatSource).join(", ");
+    context.out.warn(named ? `Sources: ${named}` : "No readable file was found in the project.");
+    return prompt;
   };
+}
+
+async function choosePreparer(context: CliContext, run: ProjectRun, options: ChatOptions): Promise<Preparer> {
+  if (!options.project) return async (typed) => typed;
+  return groundedOn(context, localProject(context.cwd, await siteFolders(context, run, options)));
 }
 
 /** A conversation with a model: what was said so far, and the way each reply is written to the terminal. */
@@ -141,7 +155,7 @@ export async function runChat(context: CliContext, words: readonly string[], opt
   const label = describeConnection(choice);
   const conversation = new Conversation(context, createClient(context, run.config, connection), {
     system: options.system?.trim() || (options.project ? GROUNDED_ANSWER_SYSTEM : ASSISTANT_INSTRUCTIONS),
-    prepare: options.project ? groundedOn(context) : async (typed) => typed,
+    prepare: await choosePreparer(context, run, options),
     label,
   });
   if (question) await conversation.reply(question);

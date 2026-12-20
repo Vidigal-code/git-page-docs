@@ -1,7 +1,7 @@
 import type { AIProvider, AiProviderId, Logger } from "@gitpagedocs/tools/ports";
 import type { CliBehavior, GitPageDocsConfig } from "./config/model";
 import type { ConfigStore } from "./config/store";
-import { type SecretRegistry, createCliLogger } from "./logging/file-logger";
+import type { RunLog, SecretRegistry } from "./logging/file-logger";
 import type { ProgramRunner } from "./publish/programs";
 import type { ExistingSite } from "./site/existing-site";
 import type { SiteTarget } from "./site/template-site";
@@ -55,6 +55,7 @@ export interface CliContext {
   store: ConfigStore;
   /** The secrets of this run, erased when it ends. */
   secrets: SecretRegistry;
+  log: RunLog;
   /** git and the GitHub CLI, run in the project. */
   programs: ProgramRunner;
   fetch: typeof fetch;
@@ -84,12 +85,6 @@ export function mayAsk(context: CliContext, options: AskingOptions, behavior: Pi
 }
 
 /** The log of a run, written where the configuration says. */
-export function runLogger(context: CliContext, config: GitPageDocsConfig): Logger {
-  return createCliLogger({
-    settings: config.config.logging,
-    homeDir: context.homeDir,
-    secrets: context.secrets,
-    now: context.now,
-    onFailure: (reason) => context.out.warn(reason),
-  });
+export function runLogger({ log }: CliContext, config: GitPageDocsConfig): Logger {
+  return log.logger(config.config.logging);
 }

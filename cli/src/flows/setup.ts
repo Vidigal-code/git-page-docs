@@ -1,7 +1,7 @@
 import path from "node:path";
 import { DEFAULT_CONTEXT_PROMPT, DOCUMENTATION_LANGUAGES, type GitPageDocsConfig, type LanguageCode } from "../config/model";
 import { findProviderId, listProviderChoices } from "../config/providers";
-import type { CliContext } from "../context";
+import { type CliContext, runLogger } from "../context";
 import type { Choice } from "../ui/prompter";
 import { providerChange } from "./provider";
 
@@ -62,6 +62,7 @@ export async function runSetup(context: CliContext): Promise<GitPageDocsConfig> 
   });
   if (when === NOW) config = await askDefaults(context, config);
   await store.save(config);
+  runLogger(context, config).info("configuration saved", { file: filePath });
   out.line(`  Configuration saved to ${filePath}`);
   return config;
 }

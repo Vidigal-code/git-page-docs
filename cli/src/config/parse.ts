@@ -14,7 +14,7 @@ import {
   withValueAt,
 } from "./settings";
 
-/** What is said of a file that cannot be used. "config clear" works on it: every other command stops at it. */
+/** What is said of a file that cannot be used: "config clear" works on it, a command that needs the settings stops at it. */
 export const FIX_ADVICE = 'Fix the file, or run "gitpagedocs config clear" to start again.';
 
 const SECTIONS = ["global", "projects", "config"] as const;

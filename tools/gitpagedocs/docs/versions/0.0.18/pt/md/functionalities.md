@@ -75,7 +75,7 @@ O navegador usa cabeçalho do repositório, branch, trilha do caminho e tabela d
 
 - `name`, `defaultLanguage`
 - `docsVersion`, `rendering`, `defaultTheme`, `defaultThemeMode`
-- `ProjectLink`, `layoutsConfigPathOfficial`, `layoutsConfigPath`
+- `projectLink`, `layoutsConfigPathOfficial`, `layoutsConfigPath`
 - Idiomas: `site.languages` (liga/desliga cada um); textos da UI: `gitpagedocs/langs/<lang>.json`
 
 ## Reprodução de midia (um som por vez)

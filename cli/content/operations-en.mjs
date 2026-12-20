@@ -25,7 +25,7 @@ Copy only the new settings you want. Version \`routeDefaults\` supplies shared r
 
 Since 0.0.38 a \`routesMmd\` route shows a Mermaid diagram in its own container; with a scenario file (\`.json\`, \`.js\`, \`.mjs\` or \`.ts\`, read as data) it adds play, pause, step, restart and speed with success and failure paths. Add \`mmd: 6\` to \`hierarchyPage\` and \`hierarchyMenu\` and list the entries in \`menusHeaderMmd\`.
 
-Every container (Markdown, source viewer, HTML, video, audio, PDF and Mermaid) has a link beside its fullscreen button that opens only that content in a new tab, without header, menu or footer. The address is the page address plus \`only=<type>\` (\`md\`, \`source-viewer\`, \`html\`, \`video\`, \`audio\`, \`pdf\`, \`mmd\`) and can be shared; access rules still apply.
+Every container (Markdown, source viewer, HTML, video, audio, PDF, Mermaid, code, downloads, cover and links) has a link beside its fullscreen button that opens only that content in a new tab, without header, menu or footer. The address is the page address plus \`only=<type>\` (\`md\`, \`source-viewer\`, \`html\`, \`video\`, \`audio\`, \`pdf\`, \`mmd\`, \`code\`, \`downloads\`, \`home\`, \`links\`) and can be shared; access rules still apply.
 
 \`site.languages\` is the registry of languages: each entry has any name, \`enabled\` and the \`path\` of its file (any folder; \`.json\`, \`.js\`, \`.mjs\`, \`.ts\`, \`.xml\`, \`.txt\` or \`.ini\`). Translated texts live in those files, each of which names every registered language; \`config.json\` keeps global settings only. A plain \`true\`/\`false\` entry still reads \`gitpagedocs/langs/<language>.json\`.
 

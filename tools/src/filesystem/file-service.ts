@@ -105,8 +105,8 @@ interface ResolvedPath {
 /**
  * Root-bounded filesystem service. All paths are resolved relative to `root`
  * and may not escape it, and secret files, repository internals and (for
- * writing) workflow definitions are refused — the single safe FS surface for
- * the CLI and MCP.
+ * writing) workflow definitions are refused. The MCP server reads and writes
+ * through it, and so does `docs` in the CLI.
  */
 export class FileService {
   private readonly root: string;

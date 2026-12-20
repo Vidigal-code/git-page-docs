@@ -6,7 +6,7 @@ import type { DocumentationPage } from "../../site/project-site";
 import type { CompletionRequest } from "../client";
 import type { SourceFile } from "../sources/source-file";
 import { SourceReader, readExcerpts } from "./excerpts";
-import { inParallel } from "./in-parallel";
+import { inParallel } from "../in-parallel";
 import { mainFiles, renderInventory } from "./inventory";
 import { CONTINUE_PROMPT, type PageAnswer, parsePageAnswer, renderPage, translatorSystem, writerPrompt, writerSystem } from "./page";
 import { PlanError, type PlannedPage, parsePlan, planRetryPrompt, plannerPrompt, plannerSystem } from "./plan";

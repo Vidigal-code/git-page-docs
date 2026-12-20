@@ -92,7 +92,7 @@ In \`gitpagedocs/docs/versions/0.0.59/config.json\`, keep route and menu arrays 
 
 The \`pdf.pathPdf\` map selects the file for the current language. Use \`page:<id>\` in PDF menu destinations. The same recursive \`submenus\` structure used by other menus is supported. The scaffold reserves ID 23 for the PDF example and ID 24 for this Markdown reference; use unique IDs for additional pages.
 
-The optional route flags live inside \`pdf\`. Shared presentation, \`container\`, \`RouteGuide\` and authorization options remain route-level fields. \`routeDefaults\` also applies to PDF routes. Add \`"pdf": 5\` to \`hierarchyPage\` and \`hierarchyMenu\` to position PDFs after audio; change the order values to suit your site.
+The optional route flags live inside \`pdf\`. Shared presentation, \`container\`, \`routeGuide\` and authorization options remain route-level fields. \`routeDefaults\` also applies to PDF routes. Add \`"pdf": 5\` to \`hierarchyPage\` and \`hierarchyMenu\` to position PDFs after audio; change the order values to suit your site.
 
 ## Files and deployment
 
@@ -202,7 +202,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 \`\`\`
 
-The repository pins pnpm in \`packageManager\`. \`pnpm dev\` enables repository search; \`pnpm dev:e2e\` uses the local documentation. For a production build, run \`pnpm build\` and \`pnpm start\`; the start script rebuilds before starting. Use \`PORT=3100\` in the process environment when port 3000 is occupied.
+The repository pins pnpm in \`packageManager\`. \`pnpm dev\` enables repository search; \`pnpm dev:e2e\` uses the local documentation. For a production build, run \`pnpm start\`: it builds the site and serves it at \`http://localhost:3000/git-page-docs/\`. Use \`PORT=3100\` in the process environment when port 3000 is occupied.
 
 ## Next steps
 
@@ -311,7 +311,7 @@ The browser uses a GitHub-style repository header, branch, path breadcrumbs and 
 
 - \`name\`, \`defaultLanguage\`
 - \`docsVersion\`, \`rendering\`, \`defaultTheme\`, \`defaultThemeMode\`
-- \`ProjectLink\`, \`layoutsConfigPathOfficial\`, \`layoutsConfigPath\`
+- \`projectLink\`, \`layoutsConfigPathOfficial\`, \`layoutsConfigPath\`
 - Languages: \`site.languages\` (enable/disable each one); UI strings: \`gitpagedocs/langs/<lang>.json\`
 
 ## Media playback (one sound at a time)
@@ -622,7 +622,7 @@ Important keys:
 - \`hideThemeSelector\`: hide the theme selector and keep the configured theme family; supported light/dark switching remains available
 - \`defaultTheme\`
 - \`defaultThemeMode\`
-- \`ProjectLink\`
+- \`projectLink\`
 
 ## Document navigation position
 
@@ -724,12 +724,12 @@ Compact configs may move shared values into \`site.icons.defaults\`; omitted fie
 
 - \`id\`
 - \`path\`
-- optional metadata links (\`ProjectLink\`, \`branch\`, \`release\`, \`commit\`)
-- optional source viewer metadata (\`source-viewer\`, \`sourceViewerPath\`)
+- optional metadata links (\`projectLink\`, \`branch\`, \`release\`, \`commit\`)
+- optional source viewer metadata (\`sourceViewer\`, \`sourceViewerPath\`)
 
 ### Named repository links
 
-Each version entry can define \`branch\`, \`release\` and \`commit\` as arrays of \`{ "name": "Display name", "url": "https://..." }\`. Add as many links as needed to each category. \`name\` is the displayed text, including Unicode characters and accents, and the configured order is preserved. \`ProjectLink\` remains a single repository URL.
+Each version entry can define \`branch\`, \`release\` and \`commit\` as arrays of \`{ "name": "Display name", "url": "https://..." }\`. Add as many links as needed to each category. \`name\` is the displayed text, including Unicode characters and accents, and the configured order is preserved. \`projectLink\` remains a single repository URL.
 
 Merge the following historical \`0.0.16\` entry into \`versionControl.versions\` in \`gitpagedocs/config.json\`; retain your other versions and fields. The release and commit URLs refer to published project history. \`develop\` is only an example: replace \`YOUR_OWNER\`/\`YOUR_REPOSITORY\` and create or select that branch in your own repository before using its URL.
 
@@ -851,7 +851,7 @@ Per-route options for \`routesMd\`, \`routesHtml\`, \`routesVideo\`, and \`route
 | \`containerBackToTop\` | Off; a button at the end of a container that returns to the top of a long page; see Back to top at the end of a container |
 | \`markdownMarkers\` | Enabled; theme colors for highlighted targets and their index links; see Markdown markers |
 | \`nestedMenusEnabled\` | true; recursive menu tree, or flat destinations when false |
-| \`RouteGuide\` | true; breadcrumbs, overridable by version defaults and individual Markdown routes |
+| \`routeGuide\` | true; breadcrumbs, overridable by version defaults and individual Markdown routes |
 | \`accessibility\` | Enabled by default; narration settings are explained in Accessibility |
 | \`hideThemeSelector\` | false; true fixes the defaultTheme family and hides its selector, while supported light/dark modes remain available |
 | \`footerEnabled\` | true; show the footer |
@@ -877,11 +877,11 @@ Per-route options for \`routesMd\`, \`routesHtml\`, \`routesVideo\`, and \`route
 
 ## Adding a version or document
 
-Create a version directory and its config, then register it in \`versionControl.versions\` with \`id\` and \`path\`. Add a \`routesMd\` entry with a unique page ID and localized paths; add matching menu destinations. Keep \`routeDefaults\` for values shared by all routes; explicit route fields win. See Navigation for recursive menus and \`RouteGuide\` overrides.
+Create a version directory and its config, then register it in \`versionControl.versions\` with \`id\` and \`path\`. Add a \`routesMd\` entry with a unique page ID and localized paths; add matching menu destinations. Keep \`routeDefaults\` for values shared by all routes; explicit route fields win. See Navigation for recursive menus and \`routeGuide\` overrides.
 
 Display settings are public configuration. Never store provider credentials or private keys in site JSON. The examples in Authorized routes demonstrate client-side controls, not server-side protection of downloadable files.
 
-The \`QuickNavigation\` entry controls the Ctrl+K button's icon/text appearance. The keyboard shortcut and search panel remain available.
+The \`quickNavigation\` entry controls the Ctrl+K button's icon/text appearance. The keyboard shortcut and search panel remain available.
 `,
     deployment: `# Deployment
 
@@ -923,7 +923,7 @@ From a runtime checkout with installed dependencies, \`node cli/index.mjs --home
 
 ## npm releases for maintainers
 
-The monorepo publishes \`@gitpagedocs/tools\`, \`@gitpagedocs/mcp\` and \`@gitpagedocs/cli\`; the workspace root and frontend are private. The current \`npm-publish.yml\` runs on pushes to \`main\` and skips a CLI version already on npm. It uses the repository's \`NPM_TOKEN\` secret and publishes workspaces in dependency order. Creating a GitHub release alone is not its trigger.
+The monorepo publishes \`@gitpagedocs/tools\`, \`@gitpagedocs/mcp\` and \`@gitpagedocs/cli\`; the workspace root and frontend are private. The current \`npm-publish.yml\` runs on pushes to \`main\` and skips a CLI version already on npm. It uses the repository's \`NPM_TOKEN\` secret and stages the packages on npm: they are published once a maintainer approves them on npmjs.com, in the Staged Packages tab of the account settings. Creating a GitHub release alone is not its trigger.
 
 Synchronize package versions and internal dependencies, regenerate docs/baselines, run typecheck, lint, tests, smoke checks, build and Playwright, then review before pushing. Confirm all three package versions on npm and the Pages workflow result.
 `,
@@ -1214,7 +1214,7 @@ npx @gitpagedocs/cli mcp start
 - Writing a site again leaves what is yours: every setting of \`gitpagedocs/config.json\` (the password included), the texts in \`langs/\`, \`icon.svg\` and the layouts folder. Without an AI, documentation the site can show stays too. Delete one of these files to have it written anew. A \`config.json\` that cannot be read stops the command, which names it.
 - Files that were installed, built or generated, the documentation and the layouts of the project, files over 200 KB and files that hold credentials (\`.env\`, \`.npmrc\`, \`*.pem\`, \`credentials.json\`, \`secrets.yml\`) are never sent to a model.
 - Sources larger than the context size are reduced to the passages most relevant to the documentation. \`config.ai.contextChars\` (default 120,000) changes the size.
-- \`chat --project\` answers from the text files of the current directory: the passages most relevant to each question are sent with it and their sources are printed.
+- \`chat --project\` answers from the text files of the current directory, the same ones \`document\` reads: the passages most relevant to each question are sent with it and their sources are printed.
 - \`chat\` accepts \`--provider <name>\`, \`--model <name>\` and \`--system <prompt>\`. With a question or piped stdin it answers once; a terminal without a question starts a conversation.
 - \`--home\` builds \`frontend/\` from a runtime checkout and writes the static export plus supporting files into a folder inside the project (\`gitpagedocshome/\`, or \`--output\`). A folder holding files that are not an earlier home is replaced only after confirmation, or with \`config.overwrite\`. Installing the CLI alone does not supply \`frontend/\`.
 - \`pages actions\` only configures the Pages source; \`deploy\`, \`pages deploy\` and \`--push\` commit and push. A printed URL does not mean the remote build has finished: check GitHub Actions.
@@ -1341,11 +1341,11 @@ ${PARENT_MENU_JSON}
 
 The tree supplies sidebar navigation, search labels, parent expansion and breadcrumb trails. Keep IDs stable and unambiguous; nodes pointing at a protected page follow its authorization rules. Apply the same structure to \`menusHeaderSourceViewer\`, \`menusHeaderHtml\`, \`menusHeaderVideo\` , \`menusHeaderAudio\` and \`menusHeaderPdf\`. \`hierarchyMenu\` orders the type sections; \`hierarchyPage\` orders content containers that share a page ID.
 
-## Breadcrumbs: RouteGuide
+## Breadcrumbs: routeGuide
 
 The breadcrumb trail has 1rem of spacing above and below (16 CSS pixels at the default root font size), separating the navigation path from the surrounding content.
 
-\`RouteGuide\` controls the breadcrumb trail. Resolution order is the page's \`routesMd[].routeGuide\`, then the version's \`routeDefaults.routeGuide\`, then \`site.routeGuide\`, with \`true\` as the fallback. The example disables breadcrumbs for the version and enables them for chapter 101. Existing version \`0.0.8\` files can use the same fields.
+\`routeGuide\` controls the breadcrumb trail. Resolution order is the page's \`routesMd[].routeGuide\`, then the version's \`routeDefaults.routeGuide\`, then \`site.routeGuide\`, with \`true\` as the fallback. The example disables breadcrumbs for the version and enables them for chapter 101. Existing version \`0.0.8\` files can use the same fields.
 
 \`routeGuideBrand\` and \`routeGuideBrandPosition\` are separate settings for the document's heading outline/table of contents; they do not control breadcrumbs.
 
@@ -1507,7 +1507,7 @@ Set \`site.icons.<control>.reactIcon\` to the boolean \`true\`, with an exact Re
 
 ## Why do menu children or breadcrumbs differ?
 
-\`nestedMenusEnabled: false\` intentionally flattens destinations. Check \`submenus\`, language objects and \`pathClick\`, then confirm that referenced pages exist and are accessible. Breadcrumbs use \`RouteGuide\` with route > version > site priority. \`routeGuideBrand\` controls the heading outline instead.
+\`nestedMenusEnabled: false\` intentionally flattens destinations. Check \`submenus\`, language objects and \`pathClick\`, then confirm that referenced pages exist and are accessible. Breadcrumbs use \`routeGuide\` with route > version > site priority. \`routeGuideBrand\` controls the heading outline instead.
 
 ## Why is narration silent or interrupted?
 

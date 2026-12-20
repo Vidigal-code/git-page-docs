@@ -3,7 +3,8 @@
  * Command smoke of the `gitpagedocs` command: runs every command that neither
  * asks, publishes nor reaches the network, as a real process, and checks what
  * it prints. The commands that ask or publish (ai, chat, password, deploy,
- * pages, update, mcp) are covered by the test suite of the CLI.
+ * pages, update, mcp) and the ones that change a site (docs, config languages)
+ * are covered by the test suite of the CLI.
  */
 import { existsSync } from "node:fs";
 import path from "node:path";

@@ -83,7 +83,7 @@ O JSON completo abaixo é um exemplo mínimo de `gitpagedocs/config.json`. Em um
 }
 ```
 
-As nove entradas herdam a apresentação comum de `icons.defaults`. Para mostrar texto em uma ação, acrescente `"reactIcon": false` à entrada correspondente. Não altere um default compartilhado apenas para mudar um botão. Campos planos antigos de ícones prevalecem sobre os compactos; remova ou atualize um campo conflitante somente depois de confirmar sua intenção.
+As nove entradas herdam a apresentação comum de `icons.defaults`. Para mostrar texto em uma ação, acrescente `"reactIcon": false` à entrada correspondente. Não altere um default compartilhado apenas para mudar um botão. Os campos planos de ícones de versões anteriores não são mais lidos: mova os valores deles para estas entradas.
 
 ## 2. Crie a configuração da versão
 

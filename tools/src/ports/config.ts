@@ -1,7 +1,6 @@
 /**
- * Config-loading port. Implemented in Phase 4 by relocating the shared loader
- * logic currently in src/entities/docs/api/io/config-loader.ts. Must preserve
- * the legacy CONFIG_EXTENSIONS = [".json", ".js", ".ts"] contract.
+ * Config-loading port: finds the main configuration file of a site, in any of
+ * the formats it may be written in, and returns it with its parts joined.
  */
 export type ConfigExtension = ".json" | ".js" | ".ts" | ".xml" | ".txt" | ".ini";
 

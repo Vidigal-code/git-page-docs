@@ -161,11 +161,11 @@ The following excerpt uses the scaffold's existing Markdown routes 31, 32 and 13
 
 The tree supplies sidebar navigation, search labels, parent expansion and breadcrumb trails. Keep IDs stable and unambiguous; nodes pointing at a protected page follow its authorization rules. Apply the same structure to `menusHeaderSourceViewer`, `menusHeaderHtml`, `menusHeaderVideo` , `menusHeaderAudio` and `menusHeaderPdf`. `hierarchyMenu` orders the type sections; `hierarchyPage` orders content containers that share a page ID.
 
-## Breadcrumbs: RouteGuide
+## Breadcrumbs: routeGuide
 
 The breadcrumb trail has 1rem of spacing above and below (16 CSS pixels at the default root font size), separating the navigation path from the surrounding content.
 
-`RouteGuide` controls the breadcrumb trail. Resolution order is the page's `routesMd[].routeGuide`, then the version's `routeDefaults.routeGuide`, then `site.routeGuide`, with `true` as the fallback. The example disables breadcrumbs for the version and enables them for chapter 101. Existing version `0.0.8` files can use the same fields.
+`routeGuide` controls the breadcrumb trail. Resolution order is the page's `routesMd[].routeGuide`, then the version's `routeDefaults.routeGuide`, then `site.routeGuide`, with `true` as the fallback. The example disables breadcrumbs for the version and enables them for chapter 101. Existing version `0.0.8` files can use the same fields.
 
 `routeGuideBrand` and `routeGuideBrandPosition` are separate settings for the document's heading outline/table of contents; they do not control breadcrumbs.
 

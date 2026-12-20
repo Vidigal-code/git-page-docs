@@ -38,7 +38,7 @@ From a runtime checkout with installed dependencies, `node cli/index.mjs --home 
 
 ## npm releases for maintainers
 
-The monorepo publishes `@gitpagedocs/tools`, `@gitpagedocs/mcp` and `@gitpagedocs/cli`; the workspace root and frontend are private. The current `npm-publish.yml` runs on pushes to `main` and skips a CLI version already on npm. It uses the repository's `NPM_TOKEN` secret and publishes workspaces in dependency order. Creating a GitHub release alone is not its trigger.
+The monorepo publishes `@gitpagedocs/tools`, `@gitpagedocs/mcp` and `@gitpagedocs/cli`; the workspace root and frontend are private. The current `npm-publish.yml` runs on pushes to `main` and skips a CLI version already on npm. It uses the repository's `NPM_TOKEN` secret and stages the packages on npm: they are published once a maintainer approves them on npmjs.com, in the Staged Packages tab of the account settings. Creating a GitHub release alone is not its trigger.
 
 Synchronize package versions and internal dependencies, regenerate docs/baselines, run typecheck, lint, tests, smoke checks, build and Playwright, then review before pushing. Confirm all three package versions on npm and the Pages workflow result.
 

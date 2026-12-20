@@ -342,7 +342,7 @@ Partículas omitidas por `auto` permanecem montadas, mas ocultas. A animação n
 
 O controle de pausar/retomar fica junto do cadeado de navegação no menu da documentação, inclusive na barra lateral recolhida e no menu móvel. Nas páginas de busca, ele aparece no cabeçalho. A pausa manual permanece ao abrir ou fechar menus e ao trocar de tema; use Retomar para continuar. As proteções de movimento reduzido e aba oculta continuam tendo prioridade.
 
-`site.backgroundEffects.overrides.accessibility.showPauseButton` tem padrão explícito `true`. Defina `false` para ocultar somente o controle; isso não interrompe a animação. Desative todos os fundos com o interruptor geral `site.backgroundEffects.enabled: false`. Personalize `site.icons.backgroundAnimationPause` (`FiPause`) e `BackgroundAnimationResume` (`FiPlay`) independentemente com `reactIcon`, `tag`, `size`, `colorDark` e `colorLight`. Os padrões são ícones, 22px e `currentColor`; `reactIcon: false` mostra o texto localizado da ação e mantém seu nome acessível.
+`site.backgroundEffects.overrides.accessibility.showPauseButton` tem padrão explícito `true`. Defina `false` para ocultar somente o controle; isso não interrompe a animação. Desative todos os fundos com o interruptor geral `site.backgroundEffects.enabled: false`. Personalize `site.icons.backgroundAnimationPause` (`FiPause`) e `backgroundAnimationResume` (`FiPlay`) independentemente com `reactIcon`, `tag`, `size`, `colorDark` e `colorLight`. Os padrões são ícones, 22px e `currentColor`; `reactIcon: false` mostra o texto localizado da ação e mantém seu nome acessível.
 
 ### Campos do fundo e das camadas
 

@@ -46,8 +46,7 @@ export interface GenerateDocInput {
 
 /**
  * Generates documentation by composing a kind-specific prompt and delegating to
- * any AIProvider. The single place documentation prompts live, shared by the
- * CLI, MCP and frontend.
+ * any AIProvider; the tools of the MCP server write with it.
  */
 export class DocumentationService {
   constructor(

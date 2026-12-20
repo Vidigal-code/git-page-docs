@@ -1,7 +1,7 @@
 import { ProviderError } from "@gitpagedocs/tools";
 import { describe, expect, it } from "vitest";
 import { generateDocumentation, type DocumentationRequest } from "../../src/ai/documentation/generate";
-import { inParallel } from "../../src/ai/documentation/in-parallel";
+import { inParallel } from "../../src/ai/in-parallel";
 import { renderInventory } from "../../src/ai/documentation/inventory";
 import { parsePageAnswer } from "../../src/ai/documentation/page";
 import { parsePlan } from "../../src/ai/documentation/plan";
@@ -236,6 +236,28 @@ describe("generateDocumentation", () => {
 
     expect(system).toContain("The reader does not see these files");
     expect(system).not.toContain("say that the sources do not cover it");
+  });
+
+  it("asks for diagrams whose labels cannot break them, and for none when the architecture is left out", async () => {
+    const ai = model();
+    const { options } = request();
+
+    await generateDocumentation(request(), ai, new Events());
+    await generateDocumentation(request({ options: { ...options, includeArchitecture: false } }), ai, new Events());
+    const [documented, , leftOut] = ai.sent("You write one page").map(({ system }) => system);
+
+    expect(documented).toContain("language mermaid, with the text of every node and link between double quotes");
+    expect(leftOut).not.toContain("mermaid");
+  });
+
+  it("has the translator keep the code and translate the words a reader finds in it", async () => {
+    const ai = model();
+
+    await generateDocumentation(request(), ai, new Events());
+    const [{ system }] = ai.sent("You translate one page");
+
+    expect(system).toContain("from Brazilian Portuguese to English");
+    expect(system).toContain("Inside code, translate only the comments, the placeholders (such as <folder>) and the text of diagrams.");
   });
 
   it("writes one language without translating anything", async () => {

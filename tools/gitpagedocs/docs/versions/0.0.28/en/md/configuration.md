@@ -57,7 +57,7 @@ Important keys:
 - `hideThemeSelector`: hide the theme selector and keep the configured theme family; supported light/dark switching remains available
 - `defaultTheme`
 - `defaultThemeMode`
-- `ProjectLink`
+- `projectLink`
 
 ## Document navigation position
 
@@ -217,12 +217,12 @@ Compact configs may move shared values into `site.icons.defaults`; omitted field
 
 - `id`
 - `path`
-- optional metadata links (`ProjectLink`, `branch`, `release`, `commit`)
-- optional source viewer metadata (`source-viewer`, `sourceViewerPath`)
+- optional metadata links (`projectLink`, `branch`, `release`, `commit`)
+- optional source viewer metadata (`sourceViewer`, `sourceViewerPath`)
 
 ### Named repository links
 
-Each version entry can define `branch`, `release` and `commit` as arrays of `{ "name": "Display name", "url": "https://..." }`. Add as many links as needed to each category. `name` is the displayed text, including Unicode characters and accents, and the configured order is preserved. `ProjectLink` remains a single repository URL.
+Each version entry can define `branch`, `release` and `commit` as arrays of `{ "name": "Display name", "url": "https://..." }`. Add as many links as needed to each category. `name` is the displayed text, including Unicode characters and accents, and the configured order is preserved. `projectLink` remains a single repository URL.
 
 Merge the following historical `0.0.16` entry into `versionControl.versions` in `gitpagedocs/config.json`; retain your other versions and fields. The release and commit URLs refer to published project history. `develop` is only an example: replace `YOUR_OWNER`/`YOUR_REPOSITORY` and create or select that branch in your own repository before using its URL.
 
@@ -344,7 +344,7 @@ Per-route options for `routesMd`, `routesHtml`, `routesVideo`, and `routesAudio`
 | `containerBackToTop` | Off; a button at the end of a container that returns to the top of a long page; see Back to top at the end of a container |
 | `markdownMarkers` | Enabled; theme colors for highlighted targets and their index links; see Markdown markers |
 | `nestedMenusEnabled` | true; recursive menu tree, or flat destinations when false |
-| `RouteGuide` | true; breadcrumbs, overridable by version defaults and individual Markdown routes |
+| `routeGuide` | true; breadcrumbs, overridable by version defaults and individual Markdown routes |
 | `accessibility` | Enabled by default; narration settings are explained in Accessibility |
 | `hideThemeSelector` | false; true fixes the defaultTheme family and hides its selector, while supported light/dark modes remain available |
 | `footerEnabled` | true; show the footer |
@@ -370,10 +370,10 @@ Per-route options for `routesMd`, `routesHtml`, `routesVideo`, and `routesAudio`
 
 ## Adding a version or document
 
-Create a version directory and its config, then register it in `versionControl.versions` with `id` and `path`. Add a `routesMd` entry with a unique page ID and localized paths; add matching menu destinations. Keep `routeDefaults` for values shared by all routes; explicit route fields win. See Navigation for recursive menus and `RouteGuide` overrides.
+Create a version directory and its config, then register it in `versionControl.versions` with `id` and `path`. Add a `routesMd` entry with a unique page ID and localized paths; add matching menu destinations. Keep `routeDefaults` for values shared by all routes; explicit route fields win. See Navigation for recursive menus and `routeGuide` overrides.
 
 Display settings are public configuration. Never store provider credentials or private keys in site JSON. The examples in Authorized routes demonstrate client-side controls, not server-side protection of downloadable files.
 
-The `QuickNavigation` entry controls the Ctrl+K button's icon/text appearance. The keyboard shortcut and search panel remain available.
+The `quickNavigation` entry controls the Ctrl+K button's icon/text appearance. The keyboard shortcut and search panel remain available.
 
 > Version: 0.0.28

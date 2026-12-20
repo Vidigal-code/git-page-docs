@@ -1,7 +1,7 @@
 /**
- * Security ports: password gate + credential vault. Implemented in Phase 5.
- * Sensitive operations (generate/update docs, analyze, run AI, deploy, run MCP)
- * must pass through the gate before executing.
+ * Security ports: password gate + credential vault. A program that keeps
+ * credentials in a vault passes its sensitive operations (generate/update docs,
+ * analyze, run AI, deploy, run MCP) through the gate.
  */
 import type { EncryptedPayload } from "./crypto";
 

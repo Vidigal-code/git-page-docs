@@ -342,7 +342,7 @@ Particles omitted by `auto` remain mounted but hidden. Their native animation is
 
 The pause/resume control sits beside the navigation lock in the documentation menu, including the collapsed sidebar and mobile menu. Search pages expose it in their header. A manual pause remains active when opening or closing menus and when changing themes; use Resume to continue. Reduced-motion and hidden-tab protections still take precedence.
 
-`site.backgroundEffects.overrides.accessibility.showPauseButton` defaults explicitly to `true`. Set it to `false` to hide the control only; this does not stop animation. Disable all backgrounds with the master `site.backgroundEffects.enabled: false`. Customize `site.icons.backgroundAnimationPause` (`FiPause`) and `BackgroundAnimationResume` (`FiPlay`) independently using `reactIcon`, `tag`, `size`, `colorDark` and `colorLight`. The defaults are icons, 22px and `currentColor`; `reactIcon: false` shows localized action text while retaining the accessible name.
+`site.backgroundEffects.overrides.accessibility.showPauseButton` defaults explicitly to `true`. Set it to `false` to hide the control only; this does not stop animation. Disable all backgrounds with the master `site.backgroundEffects.enabled: false`. Customize `site.icons.backgroundAnimationPause` (`FiPause`) and `backgroundAnimationResume` (`FiPlay`) independently using `reactIcon`, `tag`, `size`, `colorDark` and `colorLight`. The defaults are icons, 22px and `currentColor`; `reactIcon: false` shows localized action text while retaining the accessible name.
 
 ### Background and layer fields
 

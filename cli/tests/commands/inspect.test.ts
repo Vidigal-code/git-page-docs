@@ -1,4 +1,5 @@
 import path from "node:path";
+import { LANGUAGE_BUNDLE_EXTENSIONS } from "@gitpagedocs/tools/i18n";
 import { describe, expect, it } from "vitest";
 import { UsageError } from "../../src/errors";
 import { FakeWeb } from "../support/fake-web";
@@ -222,6 +223,14 @@ describe("gitpagedocs info", () => {
     const { topics } = JSON.parse(context.out.text) as { topics: { id: string; title: string; lines: string[] }[] };
     expect(topics.map((topic) => topic.id)).toEqual(["commands"]);
     expect(topics[0].lines.join("\n")).toContain("gitpagedocs document");
+  });
+
+  it("names every kind of language file the site reads", async () => {
+    const context = await testContext();
+
+    await run(context, "info", "languages");
+
+    expect(LANGUAGE_BUNDLE_EXTENSIONS.filter((extension) => !context.out.text.includes(extension))).toEqual([]);
   });
 
   it("names the topics when asked for one it does not have", async () => {

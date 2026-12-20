@@ -336,7 +336,7 @@ describe("a provider that stops answering before the documentation is complete",
     expect(context.out.notices).toContain(`${STOPPED}\n  This is missing:\n  - not written: Usage`);
     expect(context.prompter.asked.at(-1)).toBe(QUESTION);
     expect(await readText(context.cwd, PAGE)).toBe("# Overview\n");
-    expect(context.out.text).toContain("Documentation 2.1.0 written to gitpagedocs/: 1 page in en.");
+    expect(context.out.text).toContain("Documentation 2.1.0 written to gitpagedocs/: 1 page in en (not written: Usage).");
     expect(await readText(context.homeDir, "logs/gitpagedocs-2026-12-19.log")).toContain('"complete":false');
   });
 

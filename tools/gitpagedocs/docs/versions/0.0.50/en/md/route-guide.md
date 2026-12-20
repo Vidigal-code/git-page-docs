@@ -101,7 +101,7 @@ Use the explicit `markdownMarkers` feature when an important sentence or element
 ## Distinguish three navigation layers
 
 - The menu selects documents and categories through localized `pathClick` and `submenus`.
-- `RouteGuide` controls breadcrumb navigation and inherits through site, version defaults and route configuration.
+- `routeGuide` controls breadcrumb navigation and inherits through site, version defaults and route configuration.
 - `routeGuideBrand` and `routeGuideTags` control this document's automatic outline entries.
 
 For a narrow viewport, begin with three heading levels, concise headings and left-aligned guide text. See [Narrow and foldable screens](responsive-layout.md) for a practical configuration and verification sequence.

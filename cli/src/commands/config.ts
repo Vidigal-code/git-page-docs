@@ -105,12 +105,12 @@ export async function setKey(context: CliContext, entry: { key: string; text: st
   context.out.line(`\n  ${entry.key} = ${formatValue(readConfigKey(config, entry.key, run.settings.project))}\n  Saved to ${filePath}\n`);
 }
 
-/** Whether the person may be asked, also when the file cannot be read: clearing is how a broken one is started again. */
-async function mayAskBeforeClearing(context: CliContext, options: ConfigOptions): Promise<boolean> {
+/** The run as the configuration sets it; nothing when the file cannot be read, since clearing is how a broken one is started again. */
+async function openBeforeClearing(context: CliContext, options: ConfigOptions): Promise<ProjectRun | undefined> {
   try {
-    return (await openProject(context, options)).canAsk;
+    return await openProject(context, options);
   } catch (error) {
-    if (error instanceof ConfigurationError) return mayAsk(context, options, { interactive: true });
+    if (error instanceof ConfigurationError) return undefined;
     throw error;
   }
 }
@@ -122,8 +122,10 @@ export async function clearConfig(context: CliContext, options: ConfigOptions): 
     context.out.line("\n  There is no configuration file: nothing to clear.\n");
     return;
   }
-  const canAsk = await mayAskBeforeClearing(context, options);
+  const run = await openBeforeClearing(context, options);
+  const canAsk = run?.canAsk ?? mayAsk(context, options, { interactive: true });
   if (canAsk && !(await context.prompter.confirm({ message: `Remove ${filePath}?`, initialValue: false }))) throw new CancelledError();
   await context.store.clear();
+  if (run) runLogger(context, run.config).info("configuration removed", { file: filePath });
   context.out.line(`\n  Configuration removed: ${filePath}\n`);
 }

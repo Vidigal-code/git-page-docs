@@ -60,7 +60,7 @@ In `gitpagedocs/docs/versions/0.0.56/config.json`, keep route and menu arrays at
 
 The `pdf.pathPdf` map selects the file for the current language. Use `page:<id>` in PDF menu destinations. The same recursive `submenus` structure used by other menus is supported. The scaffold reserves ID 23 for the PDF example and ID 24 for this Markdown reference; use unique IDs for additional pages.
 
-The optional route flags live inside `pdf`. Shared presentation, `container`, `RouteGuide` and authorization options remain route-level fields. `routeDefaults` also applies to PDF routes. Add `"pdf": 5` to `hierarchyPage` and `hierarchyMenu` to position PDFs after audio; change the order values to suit your site.
+The optional route flags live inside `pdf`. Shared presentation, `container`, `routeGuide` and authorization options remain route-level fields. `routeDefaults` also applies to PDF routes. Add `"pdf": 5` to `hierarchyPage` and `hierarchyMenu` to position PDFs after audio; change the order values to suit your site.
 
 ## Files and deployment
 

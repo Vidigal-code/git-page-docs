@@ -342,7 +342,7 @@ Las partículas omitidas por `auto` permanecen montadas, pero ocultas. Su animac
 
 El control de pausa/reanudación aparece junto al candado de navegación en el menú de documentación, incluida la barra lateral contraída y el menú móvil. Las páginas de búsqueda lo muestran en su cabecera. La pausa manual se conserva al abrir o cerrar menús y al cambiar de tema; utiliza Reanudar para continuar. Las protecciones de movimiento reducido y pestaña oculta siguen teniendo prioridad.
 
-`site.backgroundEffects.overrides.accessibility.showPauseButton` tiene el valor explícito `true` por defecto. Define `false` para ocultar solo el control; esto no detiene la animación. Desactiva todos los fondos con el interruptor general `site.backgroundEffects.enabled: false`. Personaliza `site.icons.backgroundAnimationPause` (`FiPause`) y `BackgroundAnimationResume` (`FiPlay`) de forma independiente mediante `reactIcon`, `tag`, `size`, `colorDark` y `colorLight`. Los valores predeterminados son iconos, 22px y `currentColor`; `reactIcon: false` muestra el texto localizado de la acción y conserva su nombre accesible.
+`site.backgroundEffects.overrides.accessibility.showPauseButton` tiene el valor explícito `true` por defecto. Define `false` para ocultar solo el control; esto no detiene la animación. Desactiva todos los fondos con el interruptor general `site.backgroundEffects.enabled: false`. Personaliza `site.icons.backgroundAnimationPause` (`FiPause`) y `backgroundAnimationResume` (`FiPlay`) de forma independiente mediante `reactIcon`, `tag`, `size`, `colorDark` y `colorLight`. Los valores predeterminados son iconos, 22px y `currentColor`; `reactIcon: false` muestra el texto localizado de la acción y conserva su nombre accesible.
 
 ### Campos del fondo y las capas
 

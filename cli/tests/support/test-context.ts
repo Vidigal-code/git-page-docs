@@ -4,7 +4,7 @@ import type { AIProvider } from "@gitpagedocs/tools/ports";
 import { buildRootConfig } from "../../generator.mjs";
 import { ConfigStore } from "../../src/config/store";
 import type { CliContext } from "../../src/context";
-import { SecretRegistry } from "../../src/logging/file-logger";
+import { RunLog, SecretRegistry } from "../../src/logging/file-logger";
 import { buildProgram } from "../../src/program";
 import { type ExistingSite, showsDocumentation } from "../../src/site/existing-site";
 import type { SiteTarget } from "../../src/site/template-site";
@@ -95,20 +95,24 @@ export async function testContext(scene: Scene = {}): Promise<TestContext> {
   const startingSites: SiteTarget[] = [];
   const replacedSites: (ExistingSite | undefined)[] = [];
   const mcpStarts: string[] = [];
+  const out = new MemoryOutput();
+  const secrets = new SecretRegistry();
+  const now = (): Date => new Date(TEST_DAY);
   return {
     cwd,
     env,
     packageDir: PACKAGE_DIR,
     version: TEST_VERSION,
     homeDir,
-    out: new MemoryOutput(),
+    out,
     prompter: new ScriptedPrompter(scene.answers),
     terminal: scene.terminal ?? true,
     store: new ConfigStore({ env }),
-    secrets: new SecretRegistry(),
+    secrets,
+    log: new RunLog({ homeDir, secrets, now, onFailure: (reason) => out.warn(reason) }),
     programs: scene.programs ?? noRepository(),
     fetch: web.fetch,
-    now: () => new Date(TEST_DAY),
+    now,
     progress: { start: (label) => void steps.push(label), stop: () => undefined },
     input: scene.input ?? new ScriptedInput(),
     providers: { create: () => answering },

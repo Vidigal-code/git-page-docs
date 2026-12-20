@@ -1,9 +1,9 @@
-import type { CliContext } from "../context";
+import { type CliContext, runLogger } from "../context";
 import { CancelledError, UsageError } from "../errors";
 import { type ProjectOptions, openProject, siteFolders, siteTarget } from "../flows/project";
 import { type PublishOptions, findRepository, publishProject, requirePublishable, requireRepository, sitePathOf } from "../flows/publication";
 import { writeStartingSite } from "../flows/starting-site";
-import { GitWorkspace, configurePagesForActions } from "../publish/git";
+import { GitWorkspace, configurePagesForActions, fullNameOf } from "../publish/git";
 import { SITE_PATH_PROBLEM, readSitePath, siteUrl } from "../publish/site-address";
 import { isOutOfReach, readExistingSite } from "../site/existing-site";
 
@@ -55,14 +55,15 @@ export async function runDeploy(context: CliContext, options: PagesOptions): Pro
 
 /** `gitpagedocs pages actions`: sets GitHub Pages of the repository to be built by GitHub Actions. */
 export async function runPagesActions(context: CliContext, options: PagesOptions): Promise<void> {
-  const { canAsk } = await openProject(context, options);
+  const { canAsk, config } = await openProject(context, options);
   const repository = requireRepository(await findRepository(context, options, { canAsk, owner: "GitHub owner:", repo: "GitHub repository:", required: true }));
   if (canAsk) {
-    const message = `Set GitHub Pages of ${repository.owner}/${repository.repo} to be built by GitHub Actions?`;
+    const message = `Set GitHub Pages of ${fullNameOf(repository)} to be built by GitHub Actions?`;
     if (!(await context.prompter.confirm({ message, initialValue: true }))) throw new CancelledError();
   }
   const branch = new GitWorkspace(context.cwd, context.programs).currentBranch();
   const outcome = configurePagesForActions(context.programs, repository, branch);
   if (outcome !== "configured") throw new UsageError(NOT_CONFIGURED[outcome]);
+  runLogger(context, config).info("pages configured", { repository: fullNameOf(repository) });
   context.out.line("\n  GitHub Pages is set to be built by GitHub Actions.\n");
 }

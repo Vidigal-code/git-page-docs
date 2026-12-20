@@ -23,7 +23,7 @@ The following fragment belongs inside `site` in `gitpagedocs/config.json`:
 }
 ```
 
-`RouteGuide` keeps breadcrumbs available; `activeNavigation` enables quick navigation. These settings do not define a device breakpoint. The viewer handles its layout based on the available space. Use the mobile menu control to reach language, theme and animation actions when the header is collapsed.
+`routeGuide` keeps breadcrumbs available; `activeNavigation` enables quick navigation. These settings do not define a device breakpoint. The viewer handles its layout based on the available space. Use the mobile menu control to reach language, theme and animation actions when the header is collapsed.
 
 ## Limit the outline deliberately
 

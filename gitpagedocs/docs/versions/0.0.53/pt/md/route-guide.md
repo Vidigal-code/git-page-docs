@@ -101,7 +101,7 @@ Use `markdownMarkers` explícitos quando uma frase ou um elemento importante pre
 ## Distinga as três camadas de navegação
 
 - O menu seleciona documentos e categorias por `pathClick` traduzido e `submenus`.
-- `RouteGuide` controla os breadcrumbs e herda opções do site, dos padrões da versão e da rota.
+- `routeGuide` controla os breadcrumbs e herda opções do site, dos padrões da versão e da rota.
 - `routeGuideBrand` e `routeGuideTags` controlam as entradas automáticas do índice deste documento.
 
 Em uma janela estreita, comece com três níveis de título, títulos concisos e guia alinhado à esquerda. Consulte [Telas estreitas e dobráveis](responsive-layout.md) para uma configuração prática e a sequência de verificação.

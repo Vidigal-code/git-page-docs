@@ -1,6 +1,7 @@
 export {
   DEFAULT_LANGS_DIR,
   LANGS_DIRNAME,
+  LANGUAGE_BUNDLE_EXTENSIONS,
   applyLanguageBundles,
   buildLanguageEntries,
   buildLanguageToggles,

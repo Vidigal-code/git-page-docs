@@ -1,6 +1,6 @@
 import { getLanguageBundlePath } from "@gitpagedocs/tools/i18n";
 import type { LanguageEntries } from "../../generator.mjs";
-import type { CliContext } from "../context";
+import { type CliContext, runLogger } from "../context";
 import { UsageError } from "../errors";
 import { type ProjectRun, openProject, siteFolders } from "../flows/project";
 import { SiteConfig, type SiteConfigFile } from "../site/site-config";
@@ -105,9 +105,10 @@ async function createAddedLanguageFile(context: CliContext, opened: OpenedSite, 
 /** `gitpagedocs config language [name] <action> [file]`: changes one language of the site. */
 export async function changeLanguage(context: CliContext, change: LanguageChange, options: ConfigOptions): Promise<void> {
   const opened = await openSite(context, options);
-  const { site, file } = opened;
+  const { site, file, run } = opened;
   const name = await languageName(context, change, opened);
   await site.writeLanguages(file, changedLanguages(file, { ...change, name }));
+  runLogger(context, run.config).info("site language changed", { project: run.settings.project, language: name, action: change.action });
   const updated = (await site.read()) ?? file;
   const added = change.action === "add" ? updated.languages.find((language) => language.code === name) : undefined;
   if (added) await createAddedLanguageFile(context, opened, added);

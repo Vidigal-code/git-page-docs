@@ -1,4 +1,5 @@
 import {
+  LANGUAGE_BUNDLE_EXTENSIONS,
   getLanguageBundlePath,
   isLanguageBundlePath,
   isLanguageCode,
@@ -35,7 +36,7 @@ function requireRegistered(languages: readonly SiteLanguage[], code: string): vo
 
 function requireBundlePath(path: string): string {
   if (isLanguageBundlePath(path)) return path;
-  throw new UsageError(`"${path}" is not accepted as a language file: use a path inside the repository that ends in .json, .js, .mjs or .ts.`);
+  throw new UsageError(`"${path}" is not accepted as a language file: use a path inside the repository that ends in one of ${LANGUAGE_BUNDLE_EXTENSIONS.join(", ")}.`);
 }
 
 function changed(languages: readonly SiteLanguage[], code: string, change: Partial<SiteLanguage>): LanguageEntries {

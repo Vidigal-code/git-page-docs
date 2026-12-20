@@ -161,11 +161,11 @@ El siguiente fragmento utiliza las rutas Markdown 31, 32 y 13 incluidas en el sc
 
 El árbol sirve para navegación lateral, etiquetas de búsqueda, expansión de padres y rutas de navegación. Mantén IDs estables y sin ambigüedad; los destinos protegidos siguen las reglas de autorización de su página. La misma estructura se aplica a `menusHeaderSourceViewer`, `menusHeaderHtml`, `menusHeaderVideo`, `menusHeaderAudio` y `menusHeaderPdf`. `hierarchyMenu` ordena las secciones por tipo; `hierarchyPage` ordena los contenedores que comparten el ID de página.
 
-## Ruta de navegación: RouteGuide
+## Ruta de navegación: routeGuide
 
 La ruta de navegación tiene 1rem de espacio arriba y abajo (16 píxeles CSS con el tamaño raíz predeterminado), separando el camino del contenido que la rodea.
 
-`RouteGuide` controla los breadcrumbs. La prioridad es `routesMd[].routeGuide` de la página, después `routeDefaults.routeGuide` de la versión, después `site.routeGuide`, con `true` como valor final por defecto. El ejemplo desactiva la ruta de navegación para la versión y la activa en el capítulo 101. Los archivos existentes de la versión `0.0.8` aceptan los mismos campos.
+`routeGuide` controla los breadcrumbs. La prioridad es `routesMd[].routeGuide` de la página, después `routeDefaults.routeGuide` de la versión, después `site.routeGuide`, con `true` como valor final por defecto. El ejemplo desactiva la ruta de navegación para la versión y la activa en el capítulo 101. Los archivos existentes de la versión `0.0.8` aceptan los mismos campos.
 
 `routeGuideBrand` y `routeGuideBrandPosition` son opciones separadas del índice de títulos del documento; no controlan los breadcrumbs.
 

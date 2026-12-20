@@ -75,7 +75,7 @@ The browser uses a GitHub-style repository header, branch, path breadcrumbs and 
 
 - `name`, `defaultLanguage`
 - `docsVersion`, `rendering`, `defaultTheme`, `defaultThemeMode`
-- `ProjectLink`, `layoutsConfigPathOfficial`, `layoutsConfigPath`
+- `projectLink`, `layoutsConfigPathOfficial`, `layoutsConfigPath`
 - Languages: `site.languages` (enable/disable each one); UI strings: `gitpagedocs/langs/<lang>.json`
 
 ## Media playback (one sound at a time)

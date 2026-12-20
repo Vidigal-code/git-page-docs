@@ -60,7 +60,7 @@ En `gitpagedocs/docs/versions/0.0.16/config.json`, conserva las listas de rutas 
 
 El mapa `pdf.pathPdf` selecciona el archivo del idioma actual. Usa `page:<id>` en los destinos del menú PDF. Se admite la misma estructura recursiva de `submenus` que en otros menús. El scaffold reserva el ID 23 para el ejemplo PDF y el ID 24 para esta referencia Markdown; utiliza IDs únicos para las páginas adicionales.
 
-Las opciones de la ruta se colocan dentro de `pdf`. La presentación compartida, `container`, `RouteGuide` y la autorización permanecen en el nivel de la ruta. `routeDefaults` también se aplica a las rutas PDF. Añade `"pdf": 5` en `hierarchyPage` y `hierarchyMenu` para colocar los PDFs después del audio; ajusta los valores según el orden deseado.
+Las opciones de la ruta se colocan dentro de `pdf`. La presentación compartida, `container`, `routeGuide` y la autorización permanecen en el nivel de la ruta. `routeDefaults` también se aplica a las rutas PDF. Añade `"pdf": 5` en `hierarchyPage` y `hierarchyMenu` para colocar los PDFs después del audio; ajusta los valores según el orden deseado.
 
 ## Archivos y publicación
 

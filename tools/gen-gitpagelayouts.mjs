@@ -182,7 +182,7 @@ Pause/resume appears beside the navigation lock in the documentation menu and in
 the search-page header. A manual pause survives menu and theme changes.
 \`site.backgroundEffects.overrides.accessibility.showPauseButton\` defaults to
 \`true\`; \`false\` hides the button without disabling motion. Configure
-\`site.icons.backgroundAnimationPause\` and \`BackgroundAnimationResume\` with
+\`site.icons.backgroundAnimationPause\` and \`backgroundAnimationResume\` with
 \`reactIcon\`, \`tag\`, \`size\`, \`colorDark\` and \`colorLight\`;
 \`reactIcon: false\` shows localized text. Use the master switch to disable effects.
 

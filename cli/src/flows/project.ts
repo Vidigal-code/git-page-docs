@@ -1,9 +1,10 @@
 import path from "node:path";
+import type { LocalProject } from "../ai/sources/local";
 import type { DocumentationSettings, GitPageDocsConfig } from "../config/model";
 import { checkProjectName } from "../config/settings";
 import { UsageError } from "../errors";
 import { type ProjectSettings, joinedSettings, projectNameOf, resolveProjectSettings, withProject } from "../config/resolve";
-import { type AskingOptions, type CliContext, mayAsk } from "../context";
+import { type AskingOptions, type CliContext, mayAsk, runLogger } from "../context";
 import type { Repository } from "../publish/git";
 import { FoldersDeclaration, STANDARD_FOLDERS, type SiteFolders, projectFolder } from "../site/folders";
 import type { ReplacementRules } from "../site/replacement";
@@ -51,6 +52,7 @@ export async function openProject(context: CliContext, options: ProjectOptions):
 export async function rememberForProject(context: CliContext, run: ProjectRun, changes: DocumentationSettings): Promise<ProjectRun> {
   const config = withProject(run.config, run.settings.project, changes);
   await context.store.save(config);
+  runLogger(context, config).info("project settings saved", { project: run.settings.project, settings: Object.keys(changes) });
   return { ...run, config, settings: resolveProjectSettings(config, run.settings.project) };
 }
 
@@ -68,6 +70,11 @@ export async function siteFolders(context: CliContext, run: ProjectRun, options:
     docsFolder: folder(options.output, "--output") ?? folder(configured.outputDir && run.settings.outputFolder, "outputDir") ?? declared.docsFolder,
     layoutsFolder: folder(options.layoutsDir, "--layouts-dir") ?? folder(configured.layoutsDir, "layoutsDir") ?? declared.layoutsFolder,
   };
+}
+
+/** The project as its files are read: without the folders of the site, which is written from them. */
+export function localProject(projectDir: string, { docsFolder, layoutsFolder }: SiteFolders): LocalProject {
+  return { projectDir, excludedFolders: [docsFolder, layoutsFolder] };
 }
 
 /** Where a site of the project is written and what it points to. */

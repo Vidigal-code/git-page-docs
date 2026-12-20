@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { cp, mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { STANDARD_DOCS_DIR } from "@gitpagedocs/tools/config-format";
-import type { CliContext } from "../context";
+import { type CliContext, runLogger } from "../context";
 import { CancelledError, UsageError, isMissingFileError } from "../errors";
 import { readTextIfPresent } from "../files";
 import { type ProjectOptions, type ProjectRun, openProject, siteTarget } from "../flows/project";
@@ -102,6 +102,7 @@ export async function runHome(context: CliContext, options: HomeOptions): Promis
   context.out.line("  Building the site: this takes a few minutes.");
   buildSite(context, settings);
   await writeHome(context, folder, settings);
+  runLogger(context, run.config).info("home written", { folder });
   context.out.line(
     [
       `  Home written to ${folder}/ (the static site, .env, Dockerfile and README.md).`,

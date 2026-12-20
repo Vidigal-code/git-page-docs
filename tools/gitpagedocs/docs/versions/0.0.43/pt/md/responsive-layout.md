@@ -23,7 +23,7 @@ O fragmento abaixo fica dentro de `site`, em `gitpagedocs/config.json`:
 }
 ```
 
-`RouteGuide` mantém os breadcrumbs disponíveis; `activeNavigation` habilita a navegação rápida. Essas opções não definem um breakpoint por aparelho. O visualizador adapta o layout ao espaço disponível. Use o controle do menu móvel para acessar idioma, tema e animações quando o cabeçalho estiver recolhido.
+`routeGuide` mantém os breadcrumbs disponíveis; `activeNavigation` habilita a navegação rápida. Essas opções não definem um breakpoint por aparelho. O visualizador adapta o layout ao espaço disponível. Use o controle do menu móvel para acessar idioma, tema e animações quando o cabeçalho estiver recolhido.
 
 ## Limite o índice de forma intencional
 

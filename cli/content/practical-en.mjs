@@ -45,7 +45,7 @@ Use the following complete JSON as a minimal root-config example in \`gitpagedoc
 ${RECIPE_ROOT_JSON}
 \`\`\`
 
-The nine entries inherit the common icon presentation from \`icons.defaults\`. To display text for one action, add \`"reactIcon": false\` to that entry. Do not change a shared default just to alter one button. Existing flat icon fields win over compact fields, so remove or update an old conflicting field deliberately.
+The nine entries inherit the common icon presentation from \`icons.defaults\`. To display text for one action, add \`"reactIcon": false\` to that entry. Do not change a shared default just to alter one button. The flat icon fields of earlier releases are no longer read: move their values into these entries.
 
 ## 2. Create the version configuration
 
@@ -113,6 +113,6 @@ The E2E configuration uses ports 3100 and 3101; leave port 3000's existing servi
 
 Review accessibility, authorization, input validation, errors, resource cleanup and generated-file consistency. Run static analysis on each changed source with the appropriate test/source scope; use the stack parser or linter for unsupported formats. Keep credentials and transient test artifacts out of commits.
 
-Publishable packages are \`@gitpagedocs/tools\`, \`@gitpagedocs/mcp\` and \`@gitpagedocs/cli\`; root and frontend are private. Synchronize versions, internal dependency ranges and lockfile entries, inspect package contents, and finish validation before pushing. The current npm workflow runs on main pushes and publishes in dependency order when the CLI version is new. Confirm npm versions and the Pages deployment afterward; a successful local build alone is not publication.
+Publishable packages are \`@gitpagedocs/tools\`, \`@gitpagedocs/mcp\` and \`@gitpagedocs/cli\`; root and frontend are private. Synchronize versions, internal dependency ranges and lockfile entries, inspect package contents, and finish validation before pushing. The current npm workflow runs on main pushes and stages the packages when the CLI version is new; approve them on npmjs.com to publish them. Confirm npm versions and the Pages deployment afterward; a successful local build alone is not publication.
 `,
 };

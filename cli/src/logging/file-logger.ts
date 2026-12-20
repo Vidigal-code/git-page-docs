@@ -27,22 +27,18 @@ export class SecretRegistry {
   }
 }
 
-export interface FileSinkOptions {
+interface FileSinkOptions {
   directory: string;
   secrets: SecretRegistry;
   now: () => Date;
-  /** Told once, when the log cannot be written; the command goes on without it. */
   onFailure: (reason: string) => void;
 }
 
 /** Appends one line per record to the log file of the day. */
-export class FileSink implements LogSink {
-  private failed = false;
-
+class FileSink implements LogSink {
   constructor(private readonly options: FileSinkOptions) {}
 
   write(level: LogLevel, message: string, fields: LogFields): void {
-    if (this.failed) return;
     const { directory, secrets, now } = this.options;
     const stamp = now().toISOString();
     const details = Object.keys(fields).length > 0 ? ` ${JSON.stringify(redactFields(fields as Record<string, unknown>))}` : "";
@@ -52,28 +48,37 @@ export class FileSink implements LogSink {
       appendFileSync(path.join(directory, `${LOG_FILE_PREFIX}${stamp.slice(0, DATE_LENGTH)}${LOG_FILE_SUFFIX}`), `${line}\n`, "utf-8");
     } catch (error) {
       // A log that cannot be written must not stop the command it describes.
-      this.failed = true;
       this.options.onFailure(`The log could not be written to ${directory}: ${(error as Error).message}`);
     }
   }
 }
 
-export interface CliLoggerOptions {
-  settings: LoggingSettings;
+export interface RunLogOptions {
   /** The folder of the CLI: a relative log folder is inside it. */
   homeDir: string;
   secrets: SecretRegistry;
   now: () => Date;
+  /** Told once in a run, when the log cannot be written; the command goes on without it. */
   onFailure: (reason: string) => void;
 }
 
-export function logDirectory(settings: LoggingSettings, homeDir: string): string {
-  return path.resolve(homeDir, settings.outputDir);
-}
+/** The log of a run. Each part of a command asks for its logger with the settings of the configuration as it is then. */
+export class RunLog {
+  private failureTold = false;
 
-/** The logger of a run: a file of the log folder when logging is on, nothing otherwise. */
-export function createCliLogger({ settings, homeDir, secrets, now, onFailure }: CliLoggerOptions): Logger {
-  if (!settings.enabled) return createLogger({ sink: new NullSink() });
-  const sink = new FileSink({ directory: logDirectory(settings, homeDir), secrets, now, onFailure });
-  return createLogger({ level: settings.level, sink });
+  constructor(private readonly options: RunLogOptions) {}
+
+  /** A file of the log folder when logging is on, nothing otherwise. */
+  logger({ enabled, level, outputDir }: LoggingSettings): Logger {
+    if (!enabled) return createLogger({ sink: new NullSink() });
+    const { homeDir, secrets, now } = this.options;
+    const onFailure = (reason: string): void => this.tellOnce(reason);
+    return createLogger({ level, sink: new FileSink({ directory: path.resolve(homeDir, outputDir), secrets, now, onFailure }) });
+  }
+
+  private tellOnce(reason: string): void {
+    if (this.failureTold) return;
+    this.failureTold = true;
+    this.options.onFailure(reason);
+  }
 }

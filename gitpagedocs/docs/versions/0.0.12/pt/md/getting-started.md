@@ -40,7 +40,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-O repositório fixa o pnpm em `packageManager`. `pnpm dev` ativa a busca de repositórios; `pnpm dev:e2e` usa a documentação local. Para produção local, execute `pnpm build` e `pnpm start`; o script start recompila antes de iniciar. Configure `PORT=3100` no ambiente do processo quando a porta 3000 estiver ocupada.
+O repositório fixa o pnpm em `packageManager`. `pnpm dev` ativa a busca de repositórios; `pnpm dev:e2e` usa a documentação local. Para produção local, execute `pnpm start`: o script compila o site e o serve em `http://localhost:3000/git-page-docs/`. Configure `PORT=3100` no ambiente do processo quando a porta 3000 estiver ocupada.
 
 ## Próximos passos
 

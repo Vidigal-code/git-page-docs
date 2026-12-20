@@ -161,11 +161,11 @@ O trecho abaixo usa as rotas Markdown 31, 32 e 13 já presentes no scaffold. Com
 
 A árvore atende à navegação lateral, aos rótulos de busca, à expansão dos pais e à trilha de navegação. Mantenha IDs estáveis e sem ambiguidade; destinos protegidos seguem as regras de autorização da página. A mesma estrutura vale para `menusHeaderSourceViewer`, `menusHeaderHtml`, `menusHeaderVideo`, `menusHeaderAudio` e `menusHeaderPdf`. `hierarchyMenu` ordena as seções por tipo; `hierarchyPage` ordena os containers que compartilham o ID da página.
 
-## Trilha de navegação: RouteGuide
+## Trilha de navegação: routeGuide
 
 A trilha de navegação tem 1rem de espaçamento acima e abaixo (16 pixels CSS no tamanho padrão da fonte raiz), separando o caminho do conteúdo ao redor.
 
-`RouteGuide` controla os breadcrumbs. A prioridade é `routesMd[].routeGuide` da página, depois `routeDefaults.routeGuide` da versão, depois `site.routeGuide`, usando `true` como padrão final. O exemplo desliga a trilha na versão e a liga no capítulo 101. Arquivos existentes da versão `0.0.8` aceitam os mesmos campos.
+`routeGuide` controla os breadcrumbs. A prioridade é `routesMd[].routeGuide` da página, depois `routeDefaults.routeGuide` da versão, depois `site.routeGuide`, usando `true` como padrão final. O exemplo desliga a trilha na versão e a liga no capítulo 101. Arquivos existentes da versão `0.0.8` aceitam os mesmos campos.
 
 `routeGuideBrand` e `routeGuideBrandPosition` são configurações separadas do sumário de títulos do documento; não controlam os breadcrumbs.
 

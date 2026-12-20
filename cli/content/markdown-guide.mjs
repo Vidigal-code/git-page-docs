@@ -66,7 +66,7 @@ Use the explicit \`markdownMarkers\` feature when an important sentence or eleme
 ## Distinguish three navigation layers
 
 - The menu selects documents and categories through localized \`pathClick\` and \`submenus\`.
-- \`RouteGuide\` controls breadcrumb navigation and inherits through site, version defaults and route configuration.
+- \`routeGuide\` controls breadcrumb navigation and inherits through site, version defaults and route configuration.
 - \`routeGuideBrand\` and \`routeGuideTags\` control this document's automatic outline entries.
 
 For a narrow viewport, begin with three heading levels, concise headings and left-aligned guide text. See [Narrow and foldable screens](responsive-layout.md) for a practical configuration and verification sequence.
@@ -159,7 +159,7 @@ Use \`markdownMarkers\` explícitos quando uma frase ou um elemento importante p
 ## Distinga as três camadas de navegação
 
 - O menu seleciona documentos e categorias por \`pathClick\` traduzido e \`submenus\`.
-- \`RouteGuide\` controla os breadcrumbs e herda opções do site, dos padrões da versão e da rota.
+- \`routeGuide\` controla os breadcrumbs e herda opções do site, dos padrões da versão e da rota.
 - \`routeGuideBrand\` e \`routeGuideTags\` controlam as entradas automáticas do índice deste documento.
 
 Em uma janela estreita, comece com três níveis de título, títulos concisos e guia alinhado à esquerda. Consulte [Telas estreitas e dobráveis](responsive-layout.md) para uma configuração prática e a sequência de verificação.
@@ -252,7 +252,7 @@ Usa \`markdownMarkers\` explícitos cuando una frase o un elemento importante ne
 ## Distingue tres capas de navegación
 
 - El menú selecciona documentos y categorías mediante \`pathClick\` traducido y \`submenus\`.
-- \`RouteGuide\` controla las rutas de navegación y hereda opciones del sitio, los valores de la versión y la ruta.
+- \`routeGuide\` controla las rutas de navegación y hereda opciones del sitio, los valores de la versión y la ruta.
 - \`routeGuideBrand\` y \`routeGuideTags\` controlan las entradas automáticas del índice de este documento.
 
 En ventanas estrechas, comienza con tres niveles de títulos, nombres concisos y el índice alineado a la izquierda. Consulta [Pantallas estrechas y plegables](responsive-layout.md) para una configuración práctica y una secuencia de comprobación.
@@ -308,7 +308,7 @@ The following fragment belongs inside \`site\` in \`gitpagedocs/config.json\`:
 }
 \`\`\`
 
-\`RouteGuide\` keeps breadcrumbs available; \`activeNavigation\` enables quick navigation. These settings do not define a device breakpoint. The viewer handles its layout based on the available space. Use the mobile menu control to reach language, theme and animation actions when the header is collapsed.
+\`routeGuide\` keeps breadcrumbs available; \`activeNavigation\` enables quick navigation. These settings do not define a device breakpoint. The viewer handles its layout based on the available space. Use the mobile menu control to reach language, theme and animation actions when the header is collapsed.
 
 ## Limit the outline deliberately
 
@@ -388,7 +388,7 @@ O fragmento abaixo fica dentro de \`site\`, em \`gitpagedocs/config.json\`:
 }
 \`\`\`
 
-\`RouteGuide\` mantém os breadcrumbs disponíveis; \`activeNavigation\` habilita a navegação rápida. Essas opções não definem um breakpoint por aparelho. O visualizador adapta o layout ao espaço disponível. Use o controle do menu móvel para acessar idioma, tema e animações quando o cabeçalho estiver recolhido.
+\`routeGuide\` mantém os breadcrumbs disponíveis; \`activeNavigation\` habilita a navegação rápida. Essas opções não definem um breakpoint por aparelho. O visualizador adapta o layout ao espaço disponível. Use o controle do menu móvel para acessar idioma, tema e animações quando o cabeçalho estiver recolhido.
 
 ## Limite o índice de forma intencional
 
@@ -468,7 +468,7 @@ El siguiente fragmento pertenece a \`site\`, en \`gitpagedocs/config.json\`:
 }
 \`\`\`
 
-\`RouteGuide\` mantiene disponibles las rutas de navegación; \`activeNavigation\` habilita la navegación rápida. Estas opciones no definen un breakpoint por dispositivo. El visor adapta el diseño al espacio disponible. Usa el control del menú móvil para acceder al idioma, tema y animaciones cuando la cabecera esté contraída.
+\`routeGuide\` mantiene disponibles las rutas de navegación; \`activeNavigation\` habilita la navegación rápida. Estas opciones no definen un breakpoint por dispositivo. El visor adapta el diseño al espacio disponible. Usa el control del menú móvil para acceder al idioma, tema y animaciones cuando la cabecera esté contraída.
 
 ## Limita el índice de forma deliberada
 

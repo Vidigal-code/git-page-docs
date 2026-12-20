@@ -83,7 +83,7 @@ Use the following complete JSON as a minimal root-config example in `gitpagedocs
 }
 ```
 
-The nine entries inherit the common icon presentation from `icons.defaults`. To display text for one action, add `"reactIcon": false` to that entry. Do not change a shared default just to alter one button. Existing flat icon fields win over compact fields, so remove or update an old conflicting field deliberately.
+The nine entries inherit the common icon presentation from `icons.defaults`. To display text for one action, add `"reactIcon": false` to that entry. Do not change a shared default just to alter one button. The flat icon fields of earlier releases are no longer read: move their values into these entries.
 
 ## 2. Create the version configuration
 

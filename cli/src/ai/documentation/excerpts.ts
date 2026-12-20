@@ -1,6 +1,6 @@
 import { toErrorMessage } from "@gitpagedocs/tools/errors";
 import type { SourceFile } from "../sources/source-file";
-import { inParallel } from "./in-parallel";
+import { inParallel } from "../in-parallel";
 
 /** How much of the sources one request carries. */
 export interface ExcerptBudget {

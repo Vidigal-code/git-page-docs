@@ -34,7 +34,7 @@ Defina `site.icons.<controle>.reactIcon` como booleano `true`, com o nome exato 
 
 ## Por que filhos de menus ou breadcrumbs aparecem diferentes?
 
-`nestedMenusEnabled: false` achata os destinos intencionalmente. Confira `submenus`, objetos de idioma e `pathClick`; confirme que as páginas existem e são acessíveis. Breadcrumbs usam `RouteGuide`, com prioridade rota > versão > site. `routeGuideBrand` controla o sumário de títulos.
+`nestedMenusEnabled: false` achata os destinos intencionalmente. Confira `submenus`, objetos de idioma e `pathClick`; confirme que as páginas existem e são acessíveis. Breadcrumbs usam `routeGuide`, com prioridade rota > versão > site. `routeGuideBrand` controla o sumário de títulos.
 
 ## Por que a narração fica muda ou é interrompida?
 

@@ -75,7 +75,7 @@ El navegador utiliza cabecera del repositorio, branch, ruta de navegación y tab
 
 - `name`, `defaultLanguage`
 - `docsVersion`, `rendering`, `defaultTheme`, `defaultThemeMode`
-- `ProjectLink`, `layoutsConfigPathOfficial`, `layoutsConfigPath`
+- `projectLink`, `layoutsConfigPathOfficial`, `layoutsConfigPath`
 - Idiomas: `site.languages` (activa/desactiva cada uno); textos de la UI: `gitpagedocs/langs/<lang>.json`
 
 ## Reproducción de medios (un sonido a la vez)

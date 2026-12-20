@@ -12,7 +12,7 @@ export interface AiConnection {
   providerId: AiProviderId;
   model: string;
   baseUrl?: string;
-  /** Sealed; it is opened only while a request is sent. */
+  /** Sealed; it is opened while a request is sent, and to keep it out of the log. */
   key?: SessionSecret;
 }
 
