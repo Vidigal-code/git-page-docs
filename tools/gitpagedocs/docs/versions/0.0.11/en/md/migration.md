@@ -42,9 +42,9 @@ PDF opening now fetches validated bytes and opens an `application/pdf` Blob in a
 
 ## Validate and publish the reviewed result
 
-In this runtime repository, edit generation sources before rebuilding: builds regenerate documentation. Run `pnpm run typecheck`, `pnpm run lint`, `pnpm exec vitest run`, `pnpm run smoke:all` and `pnpm run build`. Run `pnpm run test:e2e` with `PORT=3100` set in your shell. A consuming repository needs its own equivalent checks.
+In this runtime repository, edit the generation sources, then run `pnpm run baseline:create`: it writes the documentation from them again, which the build does not do. Run `pnpm run typecheck`, `pnpm run lint`, `pnpm exec vitest run`, `pnpm run smoke:all` and `pnpm run build`. Run `pnpm run test:e2e` with `PORT=3100` set in your shell. A consuming repository needs its own equivalent checks.
 
-Test every retained version and language, direct links, nested menus, text/icon settings, PDF actions and authorization behavior. Check the export under the actual Pages subpath. Commit the reviewed files, then push through the existing deployment workflow. Initial `pages deploy` scaffolds, commits and pushes; do not rerun it casually over customized documentation.
+Test every retained version and language, direct links, nested menus, text/icon settings, PDF actions and authorization behavior. Check the export under the actual Pages subpath. Commit the reviewed files, then push through the existing deployment workflow. `pages deploy` commits and pushes the documentation as it is, and writes the starting site only where there is none. It also writes the Pages workflow again: review one you changed.
 
 Record the deployed commit after a successful Actions run. If verification fails, revert the dedicated upgrade commit with `git revert UPGRADE_COMMIT`, restore the previous runtime pin when applicable, push and rerun the deployment. Confirm the public URL serves the restored version; a successful revert alone does not publish it.
 

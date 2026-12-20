@@ -228,6 +228,16 @@ describe("generateDocumentation", () => {
     expect(architecture).toContain("===== src/cli/run.ts =====");
   });
 
+  it("asks the writer for the facts of the project, never for a report on the files they come from", async () => {
+    const ai = model();
+
+    await generateDocumentation(request(), ai, new Events());
+    const [{ system }] = ai.sent("You write one page");
+
+    expect(system).toContain("The reader does not see these files");
+    expect(system).not.toContain("say that the sources do not cover it");
+  });
+
   it("writes one language without translating anything", async () => {
     const ai = model();
 

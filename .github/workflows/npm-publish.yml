@@ -3,8 +3,9 @@ name: Publish npm packages
 # Publishes @gitpagedocs/tools, @gitpagedocs/mcp and @gitpagedocs/cli on every
 # push to main whose workspace version is not yet on the registry. Pushes that
 # do not bump the version are a no-op here (GitHub Pages still redeploys via
-# gitpagedocs-pages.yml). Requires the NPM_TOKEN repository secret: an npm
-# automation token with publish rights to the @gitpagedocs scope.
+# gitpagedocs-pages.yml). Requires the NPM_TOKEN repository secret: a granular
+# npm access token that can publish the @gitpagedocs packages and bypasses
+# two-factor authentication. Such a token expires: renew the secret with it.
 
 on:
   push:
@@ -57,7 +58,7 @@ jobs:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           if [ -z "$NPM_TOKEN" ]; then
-            echo "::error::The NPM_TOKEN repository secret is not configured. Create an npm automation token (npmjs.com > Access Tokens > Automation) with publish rights to the @gitpagedocs scope and add it under Settings > Secrets and variables > Actions > New repository secret."
+            echo "::error::The NPM_TOKEN repository secret is not configured. Create a granular access token (npmjs.com > your profile picture > Access Tokens > Generate New Token) with the permission 'Read and write (publish and stage)' for the @gitpagedocs packages and 'Bypass two-factor authentication' checked, and add it under Settings > Secrets and variables > Actions > New repository secret."
             exit 1
           fi
 

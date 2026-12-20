@@ -42,10 +42,10 @@ A abertura de PDF agora busca bytes validados e abre um Blob `application/pdf` e
 
 ## Valide e publique o resultado revisado
 
-Neste repositório de runtime, altere as fontes de geração antes de compilar: o build gera a documentação novamente. Execute `pnpm run typecheck`, `pnpm run lint`, `pnpm exec vitest run`, `pnpm run smoke:all` e `pnpm run build`. Execute `pnpm run test:e2e` com `PORT=3100` definido no shell. Um repositório consumidor precisa de verificações equivalentes próprias.
+Neste repositório de runtime, altere as fontes de geração e execute `pnpm run baseline:create`: ele escreve a documentação de novo a partir delas, o que o build não faz. Execute `pnpm run typecheck`, `pnpm run lint`, `pnpm exec vitest run`, `pnpm run smoke:all` e `pnpm run build`. Execute `pnpm run test:e2e` com `PORT=3100` definido no shell. Um repositório consumidor precisa de verificações equivalentes próprias.
 
-Teste todas as versões e idiomas preservados, links diretos, menus aninhados, ícones/texto, ações de PDF e autorização. Confira a exportação no subcaminho real do Pages. Faça commit dos arquivos revisados e envie pelo workflow existente. O comando inicial `pages deploy` gera arquivos, cria commit e faz push; não o repita sem revisão sobre documentação personalizada.
+Teste todas as versões e idiomas preservados, links diretos, menus aninhados, ícones/texto, ações de PDF e autorização. Confira a exportação no subcaminho real do Pages. Faça commit dos arquivos revisados e envie pelo workflow existente. O `pages deploy` cria o commit e faz push da documentação como ela está, e só escreve o site inicial onde não existe nenhum. Ele também escreve o workflow do Pages de novo: confira um que você tenha alterado.
 
-Registre o commit publicado após o sucesso no Actions. Se a verificação falhar, reverta o commit específico com `git revert COMMIT_DA_ATUALIZACAO`, restaure a versão anterior do runtime quando aplicável, envie e execute a publicação novamente. Confirme o conteúdo restaurado na URL pública; o revert sozinho não pública o site.
+Registre o commit publicado após o sucesso no Actions. Se a verificação falhar, reverta o commit específico com `git revert COMMIT_DA_ATUALIZACAO`, restaure a versão anterior do runtime quando aplicável, envie e execute a publicação novamente. Confirme o conteúdo restaurado na URL pública; o revert sozinho não publica o site.
 
 > Versão: 0.0.9
