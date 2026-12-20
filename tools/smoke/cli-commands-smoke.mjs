@@ -1,68 +1,55 @@
 #!/usr/bin/env node
 /**
- * CLI command-surface smoke: runs every safe, non-interactive `gitpagedocs`
- * command end-to-end (real process, real output) and asserts its contract.
- * Interactive or mutating commands (ai, password, pages, docs, update, mcp)
- * are covered by their own suites and are intentionally not spawned here.
+ * Command smoke of the `gitpagedocs` command: runs every command that neither
+ * asks, publishes nor reaches the network, as a real process, and checks what
+ * it prints. The commands that ask or publish (ai, chat, password, deploy,
+ * pages, update, mcp) are covered by the test suite of the CLI.
  */
-import { execSync } from "node:child_process";
-import { existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { existsSync } from "node:fs";
 import path from "node:path";
+import { checklist, isolatedCli } from "./_cli-process.mjs";
 
 const root = process.cwd();
-const CONFIG_FILENAME = ".gitpagedocsconfig";
+const cli = isolatedCli();
+const configFile = path.join(cli.home, ".gitpagedocsconfig");
+const { check, finish } = checklist("smoke:commands");
 
-function run(args, options = {}) {
-  return execSync(`node ${JSON.stringify(path.join(root, "cli", "index.mjs"))} ${args}`, {
-    cwd: options.cwd ?? root,
-    env: { ...process.env, ...options.env },
-    stdio: ["ignore", "pipe", "pipe"],
-  }).toString();
+/** Runs a command that has to succeed and checks what it printed. */
+function expectOutput(label, args, marker, options) {
+  const { status, stdout, output } = cli.run(args, options);
+  const found = marker instanceof RegExp ? marker.test(stdout) : stdout.includes(marker);
+  check(label, status === 0 && found, `status ${status}, expected ${marker}\n${output}`);
 }
 
-function expectContains(label, output, marker) {
-  if (!output.includes(marker)) {
-    throw new Error(`[smoke:commands] ${label}: expected output to contain ${JSON.stringify(marker)}\n${output}`);
-  }
-  console.log(`  ok   ${label}`);
-}
-
-console.log("[smoke:commands] informational commands");
-expectContains("version prints the package version", run("version"), "gitpagedocs ");
-expectContains("doctor passes at the repo root", run("doctor"), "All required checks passed.");
-expectContains("provider lists the catalog", run("provider"), "AI providers (14)");
-expectContains("provider <id> shows details", run("provider anthropic"), "Anthropic");
-expectContains("models <provider> lists models", run("models openai"), "gpt-");
-expectContains("config summarizes the site config", run("config"), "Config:");
-
-console.log("[smoke:commands] config clear (isolated credentials wipe)");
-const workDir = mkdtempSync(path.join(os.tmpdir(), "gpd-clear-cwd-"));
-const configDir = path.join(mkdtempSync(path.join(os.tmpdir(), "gpd-clear-cfg-")), "gitpagedocs");
-const env = { GITPAGEDOCS_CONFIG_DIR: configDir };
 try {
-  expectContains(
-    "config clear reports when nothing is stored",
-    run("config clear", { cwd: workDir, env }),
-    "nothing to clear",
-  );
+  console.log("[smoke:commands] what the CLI is and knows");
+  expectOutput("version prints the version of the package", ["version"], /^gitpagedocs \d+\.\d+\.\d+ \(node v/);
+  expectOutput("doctor passes in this repository", ["doctor"], "All required checks passed.", { cwd: root });
+  expectOutput("provider lists the catalog", ["provider"], "AI providers (14):");
+  expectOutput("provider <id> says the key is never saved", ["provider", "anthropic"], "never saved");
+  expectOutput("models <provider> lists the models", ["models", "openai"], "gpt-");
+  expectOutput("info lists the commands", ["info", "commands"], "gitpagedocs config set <key> <value>");
+  expectOutput("info --json is JSON a program can read", ["info", "project", "--json"], /^\{\s+"topics": \[/);
 
-  const storedConfig = JSON.stringify({ version: 1, ai: { provider: "openai", model: "m", apiKey: "secret" } });
-  mkdirSync(configDir, { recursive: true });
-  writeFileSync(path.join(configDir, CONFIG_FILENAME), storedConfig, "utf-8");
+  console.log("[smoke:commands] the configuration file");
+  expectOutput("config prints the defaults while there is no file", ["config"], "(not created yet: the defaults are shown)");
+  expectOutput("config path prints where the file is", ["config", "path"], configFile);
+  expectOutput("config keys lists every setting", ["config", "keys"], "config.ai.timeout");
+  expectOutput("config set saves one setting", ["config", "set", "global.languages", "pt,en"], "global.languages = pt, en");
+  check("config set created the file", existsSync(configFile));
+  expectOutput("config get reads it back", ["config", "get", "global.languages"], /^pt, en\n$/);
+  expectOutput("config show --json holds the saved value", ["config", "show", "--json"], /"languages": \[\s+"pt",\s+"en"\s+\]/);
+  expectOutput("config clear removes the file", ["config", "clear"], "Configuration removed:");
+  check("config clear left no file behind", !existsSync(configFile));
+  expectOutput("config clear says when there is nothing to clear", ["config", "clear"], "nothing to clear");
 
-  expectContains(
-    "config clear removes the stored configuration",
-    run("config clear", { cwd: workDir, env }),
-    "Stored AI configuration removed",
-  );
-  if (existsSync(path.join(configDir, CONFIG_FILENAME))) {
-    throw new Error("[smoke:commands] config clear left a .gitpagedocsconfig behind.");
-  }
-  console.log("  ok   the user config directory is empty after clear");
+  console.log("[smoke:commands] what is refused where nobody can answer");
+  const chat = cli.run(["chat"]);
+  check("chat without a question says how to give one", chat.status === 1 && chat.stderr.includes("Give the question"), chat.output);
+  const password = cli.run(["password"]);
+  check("password is refused away from a terminal", password.status === 1 && password.stdout === "", password.output);
 } finally {
-  rmSync(workDir, { recursive: true, force: true });
-  rmSync(path.dirname(configDir), { recursive: true, force: true });
+  cli.dispose();
 }
 
-console.log("\n[smoke:commands] OK - CLI command surface verified.");
+finish("the commands of the CLI answer as documented.");

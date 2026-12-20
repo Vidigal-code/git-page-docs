@@ -31,7 +31,7 @@ Every container (Markdown, source viewer, HTML, video, audio, PDF and Mermaid) h
 
 \`versionControl.updateDateFormat\` sets how \`updateDate\` (an ISO date) is shown in each language, for example \`{ "pt": "dd/MM/yyyy", "en": "MM/dd/yyyy" }\`; a version entry can override it.
 
-\`gitpagedocs config\` edits the project settings (\`.gitpagedocsconfig\`: folder names and AI options, never an API key) and the languages of the site; \`gitpagedocs info\` describes every feature and how the project is set up, also as JSON.
+\`gitpagedocs config\` edits the settings of the CLI (\`.gitpagedocsconfig\`: what every project starts from, what each project changes and how the CLI behaves; never an API key) and the languages of the site; \`gitpagedocs info\` describes every feature and how the project is set up, also as JSON.
 
 The official site renders a repository that has \`gitpagedocs/\`. For other folder names, add \`gitpagedocsconfig.json\` to the root of the repository, with \`{ "gitpagedocs": "docs", "gitpagelayouts": "layouts" }\`; \`gitpagedocsconfig.xml\`, \`gitpagedocsconfig.js\` and \`gitpagedocsconfig.ts\` work as well, and script files are read as data. Paths inside the documentation keep starting with \`gitpagedocs/\`. Each folder can be renamed on its own. The layouts of the project, in \`gitpagelayouts/\` or in the folder you name, are shown before the official ones; when one of their files is missing or broken, the official layouts are shown and a message names the file. The CLI writes the file when you set other folders. A repository with neither the folder nor the file is shown as not installed.
 

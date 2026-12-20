@@ -62,7 +62,7 @@ As ações PDF usam ícones por padrão. Configure \`site.icons.pdfDownload\` (\
 
 ## Exemplo de rota e menu
 
-Em \`gitpagedocs/docs/versions/0.0.58/config.json\`, mantenha as listas de rotas e menus no nível principal:
+Em \`gitpagedocs/docs/versions/0.0.59/config.json\`, mantenha as listas de rotas e menus no nível principal:
 
 \`\`\`json
 {
@@ -71,9 +71,9 @@ Em \`gitpagedocs/docs/versions/0.0.58/config.json\`, mantenha as listas de rotas
     "title": { "en": "Project guide (English)", "pt": "Guia do projeto (inglês)", "es": "Guía del proyecto (inglés)" },
     "pdf": {
       "pathPdf": {
-        "en": "gitpagedocs/docs/versions/0.0.58/en/pdfs/gitpagedocs-project-guide.pdf",
-        "pt": "gitpagedocs/docs/versions/0.0.58/en/pdfs/gitpagedocs-project-guide.pdf",
-        "es": "gitpagedocs/docs/versions/0.0.58/en/pdfs/gitpagedocs-project-guide.pdf"
+        "en": "gitpagedocs/docs/versions/0.0.59/en/pdfs/gitpagedocs-project-guide.pdf",
+        "pt": "gitpagedocs/docs/versions/0.0.59/en/pdfs/gitpagedocs-project-guide.pdf",
+        "es": "gitpagedocs/docs/versions/0.0.59/en/pdfs/gitpagedocs-project-guide.pdf"
       },
       "previewEnabled": true,
       "downloadEnabled": true,
@@ -165,7 +165,7 @@ O Git Page Docs separa os arquivos de documentação do visualizador. Instale a 
 
 ## Requisitos e instalação
 
-Use Node.js 20 ou superior para a CLI, o servidor MCP e as ferramentas compartilhadas. Para desenvolver ou compilar o runtime/frontend, use Node.js 20.9 ou superior. Git é necessário para publicar; GitHub CLI é necessário quando a CLI configura o Pages automaticamente.
+Use Node.js 22.12 ou superior para a CLI e para desenvolver ou compilar o runtime a partir do repositório; o servidor MCP e as ferramentas compartilhadas, usados isoladamente, funcionam com Node.js 20 ou superior. Git é necessário para publicar; GitHub CLI é necessário quando a CLI configura o Pages automaticamente.
 
 \`\`\`bash
 npm install --save-dev @gitpagedocs/cli
@@ -321,7 +321,7 @@ Para mostrar um vídeo sem som enquanto o rádio ou uma trilha de áudio o expli
 
 ## Variáveis de ambiente
 
-- \`GITPAGEDOCS_REPOSITORY_SEARCH\` – busca de repositório (local)
+- \`GITPAGEDOCS_REPOSITORY_SEARCH\` – o que é a página inicial: a busca de repositórios (\`true\`) ou a documentação (\`false\`)
 - \`GITHUB_ACTIONS\` – modo build GitHub Pages
 
 ## Assistente de IA
@@ -337,7 +337,7 @@ Os docs trazem um assistente de IA em duas superfícies: um **chat drawer** dent
 - **Uma IA por conversa** — a configuração do chat escolhe o provedor e o modelo de todas as conversas ou só da atual. A engrenagem de cada guia e de cada item do histórico troca a IA daquela conversa quando você quiser, ou devolve a de todas; a IA que responde recebe a conversa inteira, com o que outra IA disse.
 - **O que um site não consegue apagar** — a aba Rede das ferramentas de desenvolvedor, o histórico do navegador e o que o provedor já recebeu. Para a chave nunca chegar ao navegador, use um servidor seu.
 - **Provedores resilientes** — erros transitórios do provedor são repetidos (3 tentativas) e uma falha final vira uma mensagem simples terminando em "Tente novamente!".
-- **Geração de documentação com IA** — \`gitpagedocs ai\` varre os caminhos escolhidos e escreve markdown multilíngue (pt/en/es); reutilizável via \`.gitpagedocsconfig\`, que guarda só as configurações: a chave de API vem da variável de ambiente do provedor ou de um prompt mascarado, fica em memória só naquela execução e nunca é salva. \`gitpagedocs chat\` leva o mesmo assistente ao terminal.
+- **Geração de documentação com IA** — \`gitpagedocs ai\` lê os caminhos escolhidos (pastas e arquivos do projeto, pastas do GitHub, páginas da web) e escreve um site multilíngue completo (pt/en/es); suas configurações ficam em \`.gitpagedocsconfig\`, que guarda só as configurações: a chave de API é pedida em um prompt mascarado a cada execução, ou lida da variável de ambiente do provedor onde ninguém pode responder, fica em memória só naquela execução e nunca é salva. \`gitpagedocs chat\` leva o mesmo assistente ao terminal.
 
 ### Seu próprio servidor com JWT
 
@@ -712,7 +712,7 @@ Opções por rota em \`routesMd\`, \`routesHtml\` e \`routesVideo\`:
 
 ## Variáveis de ambiente
 
-- \`GITPAGEDOCS_REPOSITORY_SEARCH\`: ativa/desativa busca remota localmente
+- \`GITPAGEDOCS_REPOSITORY_SEARCH\`: \`true\` faz da página inicial a busca de repositórios e \`false\` a documentação; sem a variável, um build do GitHub Pages busca repositórios e qualquer outro abre a documentação
 - \`GITHUB_ACTIONS\`: ativa comportamento específico de GitHub Pages
 
 ## Comportamento do site e padrões
@@ -774,7 +774,9 @@ Requisitos: repositório Git, origin GitHub, permissão de push e GitHub CLI aut
 npx gitpagedocs pages deploy --owner OWNER --repo REPOSITORY
 \`\`\`
 
-O fluxo confirma o destino, gera docs e \`.github/workflows/gitpagedocs-pages.yml\`, faz commit e push e solicita GitHub Actions como fonte do Pages. Para mudar apenas a fonte, use \`npx gitpagedocs pages actions\`. Para publicar em subcaminho, passe \`--path docs\`.
+O fluxo confirma o destino, grava o site inicial quando o projeto não tem documentação e \`.github/workflows/gitpagedocs-pages.yml\`, faz commit e push e solicita GitHub Actions como fonte do Pages. Para mudar apenas a fonte, use \`npx gitpagedocs pages actions\`. Para publicar em subcaminho, passe \`--path docs\`.
+
+A página inicial do site publicado é a documentação do projeto, cada versão também tem um endereço próprio (\`/v/VERSION/\`) e um endereço desconhecido mostra a página 404 do site. Um workflow com esse nome que dizia outra coisa é substituído, e a CLI diz como ler o que ele dizia.
 
 Acompanhe o GitHub Actions até o deploy terminar; a URL impressa pela CLI pode aparecer antes do fim do build remoto. Sites de projeto normalmente usam \`https://OWNER.github.io/REPOSITORY/\`; sites de usuário/organização usam a raiz do repositório \`OWNER.github.io\`.
 
@@ -784,7 +786,7 @@ O workflow instala dependências do workspace com pnpm fixado, compila o visuali
 
 - \`GITHUB_ACTIONS=true\` ativa export estático do Next.js.
 - \`GITHUB_REPOSITORY=OWNER/REPOSITORY\` determina a base do repositório. Com \`GITHUB_SHA\`, que o GitHub Actions define com o commit do build, também diz ao site de qual repositório e de qual commit ele foi gerado: lido pelo endereço (\`/OWNER/REPOSITORY\`), esse repositório é a documentação do próprio site, lida nesse commit, seja qual for o conteúdo posterior do repositório, e as páginas HTML dela rodam junto com o site, não isoladas como as de um repositório visitado. Um build sem \`GITHUB_SHA\` lê esse repositório como qualquer repositório visitado.
-- \`GITPAGEDOCS_REPOSITORY_SEARCH=true\` ativa o build da busca inicial.
+- \`GITPAGEDOCS_REPOSITORY_SEARCH\` diz o que é a página inicial: a busca de repositórios (\`true\`) ou a documentação, com uma página para cada versão (\`false\`, a escolha do workflow que a CLI grava). Sem a variável, um build com \`GITHUB_ACTIONS=true\` busca repositórios.
 - \`GITPAGEDOCS_BASE_PATH\` sobrescreve explicitamente a base; \`GITPAGEDOCS_PATH\` define o subcaminho dos docs.
 - \`GITPAGEDOCS_DIST_DIR\` separa saídas de build/dev quando há dois servidores locais.
 
@@ -798,7 +800,7 @@ Em um checkout do runtime com dependências instaladas, \`node cli/index.mjs --h
 
 O monorepo pública \`@gitpagedocs/tools\`, \`@gitpagedocs/mcp\` e \`@gitpagedocs/cli\`; raiz e frontend são privados. O \`npm-publish.yml\` atual roda em pushes para \`main\` e ignora uma versão da CLI já publicada. Usa o secret \`NPM_TOKEN\` do repositório e pública workspaces na ordem de dependência. Criar somente uma release no GitHub não é seu gatilho.
 
-Sincronize versões e dependências internas, regenere docs/baselines, execute typecheck, lint, testes, smoke, build e Playwright e revise antes do push. Confirme as três versões no npm e o resultado do Pages. A CLI de configuração ignora \`prebuilt/\`; essa pasta não é exigida pelo workflow de publicação.
+Sincronize versões e dependências internas, regenere docs/baselines, execute typecheck, lint, testes, smoke, build e Playwright e revise antes do push. Confirme as três versões no npm e o resultado do Pages.
 `,
     architecture: `# Arquitetura
 
@@ -807,7 +809,7 @@ O projeto e organizado por fronteiras de feature e responsabilidades do runtime.
 ## Pacotes
 
 - **frontend/** — visualizador Next.js (Feature-Sliced: app / widgets / features / entities / shared); export estatico.
-- **cli/** — o bin publicado \`gitpagedocs\` (hexagonal) + \`cli/ai/\` (CLI de documentação com IA).
+- **cli/** — o bin publicado \`gitpagedocs\`. \`cli/src/\` guarda os comandos (\`commands/\`), as conversas que eles compartilham (\`flows/\`) e o que eles usam (\`ai/\`, \`config/\`, \`site/\`, \`publish/\`, \`ui/\`); o gerador do site inicial continua em \`builders/\`, \`content/\` e \`data/\`.
 - **tools/** — \`@gitpagedocs/tools\`: ai/ security/ crypto/ cache/ config/ logger/ errors/ filesystem/ documentation/ i18n/ ports/.
 - **mcp/** — \`@gitpagedocs/mcp\`: ferramentas + recursos MCP que delegam ao tools/.
 
@@ -965,7 +967,7 @@ O servidor Model Context Protocol expõe 22 tools e 7 resources por **stdio**. E
 
 ## Instalar e conectar
 
-Use Node.js 20+. Instale a CLI no projeto com \`npm install --save-dev @gitpagedocs/cli\`; ela inclui o servidor e o runtime TypeScript. A instalação global também permite \`gitpagedocs mcp start\`. Para execução avulsa, use \`npx --yes @gitpagedocs/cli mcp start\`.
+Use Node.js 22.12+ para iniciar o servidor pela CLI (o servidor sozinho funciona com Node.js 20+). Instale a CLI no projeto com \`npm install --save-dev @gitpagedocs/cli\`; ela inclui o servidor e o runtime TypeScript. A instalação global também permite \`gitpagedocs mcp start\`. Para execução avulsa, use \`npx --yes @gitpagedocs/cli mcp start\`.
 
 No VS Code, crie \`.vscode/mcp.json\` com a configuração abaixo. A pasta de trabalho do processo é a raiz do projeto; o comando MCP não possui flags \`--root\` ou \`--cwd\`.
 
@@ -1078,7 +1080,7 @@ A etapa de geração envia o conteúdo selecionado do projeto ao provedor config
 - Busca: até 5.000 entradas, 200 resultados e 240 caracteres por linha encontrada.
 - Coleta de documentação: primeiros 40 arquivos Markdown entre até 2.000 entradas; arquivos acima de 40.000 bytes são ignorados. O contexto coletado de arquivos e Markdown é limitado a 24.000 caracteres. Isso não é um limite global do prompt: árvore/pacote, documento existente e pergunta fornecida podem acrescentar conteúdo conforme a tool escolhida.
 - A listagem ignora pastas de dependências/build como \`node_modules\`, \`.git\`, \`.next\`, \`out\`, \`dist\`, \`prebuilt\`, \`.turbo\` e \`coverage\`. Não interpreta \`.gitignore\`; os demais arquivos ignorados continuam visíveis. Execute somente em projeto confiável e selecione o conteúdo que será exposto.
-- Caminhos protegidos: \`read_file\`, \`search_project\` e toda ferramenta que lê conteúdo de arquivo recusam \`.git/\`, \`.env\` e \`.env.*\` (exceto \`.env.example\`, \`.env.sample\` e \`.env.template\`), \`.npmrc\`, \`.netrc\`, \`.pypirc\`, chaves privadas SSH (\`id_rsa\`, \`id_dsa\`, \`id_ecdsa\`, \`id_ed25519\`) e arquivos terminados em \`.pem\`, \`.key\`, \`.p12\`, \`.pfx\`, \`.jks\` ou \`.keystore\`; o conteúdo deles nunca é devolvido nem enviado a um provedor. \`write_file\` e \`update_documentation\` recusam os mesmos caminhos e \`.github/workflows/\`. Os nomes ainda podem aparecer em uma listagem.
+- Caminhos protegidos: \`read_file\`, \`search_project\` e toda ferramenta que lê conteúdo de arquivo recusam \`.git/\`, \`.env\` e \`.env.*\` (exceto \`.env.example\`, \`.env.sample\` e \`.env.template\`), \`.npmrc\`, \`.netrc\`, \`.pypirc\`, chaves privadas SSH (\`id_rsa\`, \`id_dsa\`, \`id_ecdsa\`, \`id_ed25519\`), arquivos de dados com nome de credencial (como \`credentials.json\`, \`secrets.yml\` e \`service-account.json\`) e arquivos terminados em \`.pem\`, \`.key\`, \`.p12\`, \`.pfx\`, \`.jks\` ou \`.keystore\`; o conteúdo deles nunca é devolvido nem enviado a um provedor. \`write_file\` e \`update_documentation\` recusam os mesmos caminhos e \`.github/workflows/\`. Os nomes ainda podem aparecer em uma listagem.
 - As entradas são validadas antes de qualquer trabalho: IDs de provedor precisam existir no catálogo; nomes de modelo aceitam até 200 caracteres entre letras, dígitos e \`. : / @ _ -\`; caminhos aceitam até 1.024 caracteres, buscas 500, prompts 200.000 e conteúdo gravado 2.000.000.
 - Uma chamada ao provedor termina com erro após 300 segundos sem resposta. Defina \`GITPAGEDOCS_AI_TIMEOUT_MS\` (milissegundos, até 3.600.000) no ambiente do servidor para modelos locais lentos.
 - Recuperação: \`retrieve_context\` e \`ask_project\` leem até 1.000 arquivos de texto de no máximo 128.000 bytes, dividem-nos em trechos de cerca de 1.600 caracteres e os classificam em memória pela relevância dos termos (BM25) em relação à pergunta. Nada é indexado em disco e nenhum serviço de embeddings é chamado. Caminhos protegidos nunca são lidos. O contexto padrão é de 24.000 caracteres; \`maxChars\` aceita de 200 a 200.000.
@@ -1089,77 +1091,88 @@ A etapa de geração envia o conteúdo selecionado do projeto ao provedor config
 `,
     cli: `# Referência da CLI
 
+Instale globalmente com \`npm install -g @gitpagedocs/cli\` ou rode sem instalar com \`npx @gitpagedocs/cli\`. É necessário Node.js 22.12 ou mais recente. Em um terminal, os comandos perguntam, em inglês, o que a linha de comando não informa; \`--no-interactive\`, \`--yes\` ou \`-y\` não pergunta nada.
+
 ## Comandos da CLI
 
 | Comando | Descrição |
 |---------|------------|
-| \`npx @gitpagedocs/cli\` | Gera config e docs em \`gitpagedocs/\` |
-| \`npx @gitpagedocs/cli --layoutconfig\` | Também gera layouts/templates locais em \`gitpagelayouts/\` |
-| \`npx @gitpagedocs/cli --home\` | Distribuicao standalone (\`gitpagedocshome/\`) |
-| \`npx @gitpagedocs/cli --push --owner X --repo Y\` | Configura workflow, commit, push |
-| \`npx @gitpagedocs/cli --interactive\` / \`-i\` | Modo interativo com prompts (padrão em um terminal) |
-| \`npx @gitpagedocs/cli --no-interactive\` / \`--yes\` / \`-y\` | Nunca pergunta; usa flags e padrões |
-| \`npx @gitpagedocs/cli help\` / \`--help\` / \`-h\` | Lista todos os comandos e opções; nada é gerado. Um comando ou uma opção desconhecidos param com uma mensagem em vez de gerar |
-| \`gitpagedocs ai\` | Gerador interativo de documentação com IA |
-| \`gitpagedocs chat [pergunta]\` | Chat de IA com streaming no terminal (REPL em TTY; resposta única com pergunta ou stdin) |
+| \`gitpagedocs\` | Grava o site em \`gitpagedocs/\`; em um terminal pergunta os layouts, o repositório, o provedor de IA e onde publicar |
+| \`gitpagedocs --layoutconfig\` | Também gera layouts/templates locais em \`gitpagelayouts/\` |
+| \`gitpagedocs --home\` | Distribuição standalone (\`gitpagedocshome/\`) |
+| \`gitpagedocs --push --owner X --repo Y\` | Grava o site e o workflow, faz commit e push |
+| \`gitpagedocs --interactive\` / \`-i\` | Pergunta em um terminal mesmo com \`config.interactive\` desligado |
+| \`gitpagedocs --no-interactive\` / \`--yes\` / \`-y\` | Nunca pergunta; usa as opções, a configuração e os padrões |
+| \`gitpagedocs help [comando]\` / \`--help\` / \`-h\` | Lista todos os comandos e opções; nada é gerado. Um comando ou uma opção desconhecidos param com uma mensagem em vez de gerar |
+| \`gitpagedocs setup\` | Refaz as perguntas da primeira execução: onde a configuração fica e os padrões |
+| \`gitpagedocs ai\` | Configura a documentação com IA do projeto pergunta a pergunta, escreve e oferece a publicação |
+| \`gitpagedocs document [repo\\|file\\|folder] [caminho]\` | Escreve a documentação com IA usando a configuração salva (também \`document:repo\`, \`document:file\`, \`document:folder\`) |
+| \`gitpagedocs chat [pergunta]\` | Chat de IA com streaming no terminal (conversa em um terminal; resposta única com pergunta ou stdin) |
 | \`gitpagedocs provider [id]\` / \`models [provider]\` | Lista provedores de IA / modelos do catálogo |
-| \`gitpagedocs document[:repo\\|:file\\|:folder]\` | Gera documentação com IA |
-| \`gitpagedocs deploy\` / \`pages [actions\\|deploy]\` | Configura GitHub Pages via Actions + push |
-| \`gitpagedocs docs\` | Atualiza as regioes gerenciadas de README/CONTRIBUTING/SECURITY |
-| \`gitpagedocs password\` | Define a senha de acesso a documentação (chave pública em \`site.docsAccess\`) |
-| \`gitpagedocs config\` / \`config clear\` | Mostra a config resolvida / apaga a config salva e o cofre de chaves |
+| \`gitpagedocs deploy\` / \`pages [actions\\|deploy]\` | Publica com GitHub Pages / apenas define que o Pages é construído pelo GitHub Actions |
+| \`gitpagedocs docs\` | Atualiza as regiões gerenciadas de README/CONTRIBUTING/SECURITY |
+| \`gitpagedocs password\` | Define a senha de acesso à documentação (chave pública em \`site.docsAccess\`) |
+| \`gitpagedocs config\` | Altera cada configuração passo a passo; imprime a configuração onde ninguém pode responder |
+| \`gitpagedocs config show\` / \`path [pasta]\` / \`keys\` / \`get <chave>\` / \`set <chave> <valor>\` / \`clear\` | Lê, move, altera ou remove o arquivo de configuração |
+| \`gitpagedocs config languages\` / \`config language [nome] <on\\|off\\|path\\|add\\|remove> [arquivo]\` | Lista ou altera os idiomas do site |
+| \`gitpagedocs info [tópico] [--json]\` | O que a CLI faz e como este projeto está configurado |
 | \`gitpagedocs doctor\` / \`version\` / \`update\` | Diagnóstico / versão / verificação de atualização no registro |
 | \`gitpagedocs mcp start\` | Inicia o servidor MCP via stdio |
-
-Instale globalmente com \`npm install -g @gitpagedocs/cli\` ou rode sem instalar com \`npx @gitpagedocs/cli\`.
 
 ## Opções da CLI
 
 | Opção | Descrição |
 |-------|-----------|
-| \`--owner <user>\` | Owner do GitHub |
+| \`--owner <owner>\` | Owner do GitHub |
 | \`--repo <repo>\` | Repositório GitHub |
-| \`--path <subpath>\` | Subcaminho dos docs (ex: \`docs\`); sem ele, base path = nome do repo para CSS/JS em project sites |
-| \`--output <dir>\` | Diretório de saída (padrão: \`gitpagedocs\`) |
-| \`--search <true-or-false>\` | Habilita/desabilita busca de repositório (\`--home\`) |
+| \`--path <pasta>\` | Pasta do endereço em que os docs são publicados (ex: \`docs\`); sem ela, o site fica na raiz do project site |
+| \`--output <pasta>\` | Pasta da documentação (padrão: \`gitpagedocs\`) |
+| \`--search <true-or-false>\` | Com \`--home\`: a página inicial é a busca de repositórios (\`true\`) ou a documentação (\`false\`) |
 | \`--layoutconfig\` | Gera layouts locais em \`gitpagelayouts/\` |
-| \`--layouts-dir <dir>\` | Pasta dos layouts locais (padrão: \`gitpagelayouts\`) |
-| \`--push\` | Cria workflow, commit de artefatos, push |
-| \`--pages-actions\` | Apenas muda a fonte do GitHub Pages para GitHub Actions (igual a \`pages actions\`) |
-| \`--home\` | Gera \`gitpagedocshome/\` (estatico + .env + Dockerfile) |
+| \`--layouts-dir <pasta>\` | Pasta dos layouts locais (padrão: \`gitpagelayouts\`) |
+| \`--push\` | Cria o workflow, faz commit da documentação e push |
+| \`--provider <nome>\` / \`--model <nome>\` | Provedor de IA e modelo desta execução |
+| \`--project-name <nome>\` | Entrada da configuração a usar (padrão: o nome da pasta) |
+| \`--home\` | Gera \`gitpagedocshome/\` (estático + .env + Dockerfile) |
 
 ## Saída gerada
 
 - \`gitpagedocs/config.json\` – config raiz
 - \`gitpagedocs/icon.svg\` – ícone padrão
+- \`gitpagedocs/langs/<idioma>.json\` – textos da interface de cada idioma
 - \`gitpagedocs/docs/versions/<ver>/config.json\` – rotas por versão
 - \`gitpagedocs/docs/versions/<ver>/{en,pt,es}/md/*.md\` – docs em markdown
-- \`gitpagelayouts/\` – apenas com \`--layoutconfig\` (pasta configuravel com \`--layouts-dir\`)
+- \`gitpagelayouts/\` – apenas com \`--layoutconfig\` (pasta configurável com \`--layouts-dir\`)
 
 ## Exemplos e limites dos comandos
 
 \`\`\`bash
-npx gitpagedocs --no-interactive --owner octocat --repo handbook
-npx gitpagedocs --layoutconfig --layouts-dir assets/layouts --no-interactive
-npx gitpagedocs chat "Explique este projeto" --provider ollama --model llama3
-npx gitpagedocs pages deploy --owner octocat --repo handbook --path docs
-npx gitpagedocs mcp start
+npx @gitpagedocs/cli --no-interactive --owner octocat --repo handbook
+npx @gitpagedocs/cli --layoutconfig --layouts-dir assets/layouts --no-interactive
+npx @gitpagedocs/cli chat "Explique este projeto" --provider ollama --model llama3
+npx @gitpagedocs/cli document folder src/api --push
+npx @gitpagedocs/cli pages deploy --owner octocat --repo handbook --path docs
+npx @gitpagedocs/cli mcp start
 \`\`\`
 
-- \`init\` é um alias da geração. \`providers\` equivale a \`provider\`; \`--version\` e \`-v\` equivalem a \`version\`.
-- \`document\`, \`document:repo\`, \`document:file\`, \`document:folder\` e \`--ai\` selecionam o fluxo interativo de documentação. Escolha diretórios nos prompts; esses aliases não implementam uma API separada de arquivo/pasta por argumento posicional.
-- O fluxo de documentação termina perguntando se deve publicar. Ao responder sim, ele pede o proprietário e o repositório no GitHub (o remoto \`origin\` é sugerido), grava o workflow do Pages, faz o commit de \`gitpagedocs/\` e envia. Se o envio falhar, os arquivos gerados são mantidos e o comando para tentar de novo é exibido.
-- Fontes maiores que o tamanho do contexto são reduzidas aos trechos mais relevantes para a documentação. \`GITPAGEDOCS_AI_CONTEXT_CHARS\` (de 4.000 a 2.000.000; padrão 120.000) altera o tamanho.
+- \`--version\` e \`-v\` imprimem a versão, como \`version\`. As opções são aceitas antes ou depois de um comando.
+- \`ai\` pergunta o provedor, o modelo, os idiomas, o que ler (pastas e arquivos do projeto, pastas do GitHub, páginas da web), a pasta do site e o que a IA deve saber; salva as respostas como a configuração do projeto e escreve a documentação. \`document\` escreve com a configuração salva; \`document repo\`, \`document file <caminho>\` e \`document folder <caminho>\` documentam um escopo em vez dos caminhos salvos.
+- A chave do provedor é pedida em um prompt mascarado a cada execução, ou lida da variável de ambiente do provedor onde ninguém pode responder. Ela fica em memória só naquela execução e nunca é salva.
+- \`ai\` termina oferecendo a publicação; \`document\` publica somente com \`--push\`. Publicar grava o workflow do Pages, faz o commit da pasta da documentação e envia. O repositório é o \`origin\` do clone, que precisa estar no GitHub; \`--owner\` e \`--repo\` o indicam para um clone que ainda não tem origin. Antes de gravar qualquer coisa, a publicação para quando eles indicam um repositório diferente do origin, em uma pasta dentro de outro repositório git e em um clone que não está em nenhuma branch.
+- Quando a pasta já tem documentação do projeto, a execução diz o que substitui ou remove e pergunta antes; onde ninguém pode responder ela para, a menos que \`config.overwrite\` seja \`true\`. \`config.backup\` guarda uma cópia do que é substituído.
+- Quando o provedor para de responder antes de a documentação ficar completa, a execução diz o que falta e pergunta se deve gravá-la assim mesmo; onde ninguém pode responder, nada é gravado. Antes disso, um pedido que falha por um motivo passageiro é enviado de novo até \`config.ai.maxRetries\` vezes.
+- Escrever um site de novo deixa o que é seu: todas as configurações de \`gitpagedocs/config.json\` (inclusive a senha), os textos em \`langs/\`, o \`icon.svg\` e a pasta de layouts. Sem uma IA, a documentação que o site consegue mostrar também fica. Apague um desses arquivos para que ele seja escrito do zero. Um \`config.json\` que não pode ser lido interrompe o comando, que diz qual é o arquivo.
+- Arquivos instalados, compilados ou gerados, a documentação e os layouts do projeto, arquivos com mais de 200 KB e arquivos que guardam credenciais (\`.env\`, \`.npmrc\`, \`*.pem\`, \`credentials.json\`, \`secrets.yml\`) nunca são enviados a um modelo.
+- Fontes maiores que o tamanho do contexto são reduzidas aos trechos mais relevantes para a documentação. \`config.ai.contextChars\` (padrão 120.000) altera o tamanho.
 - \`chat --project\` responde com base nos arquivos de texto do diretório atual: os trechos mais relevantes para cada pergunta são enviados com ela e as fontes são exibidas.
-- \`chat\` aceita \`--provider <id>\`, \`--model <id>\` e \`--system <prompt>\`. Com pergunta ou stdin recebe resposta única; um terminal interativo sem pergunta inicia uma conversa.
-- \`--build\`, \`--serve\` e \`--full\` são flags de compatibilidade: o scaffold comum continua apenas configuração e elas não iniciam um servidor local.
-- \`--home\` compila \`frontend/\` a partir de um checkout do runtime e grava o export estático com arquivos auxiliares. A pasta de saída é recriada quando diferente de \`.\`; mantenha sua documentação fonte fora dela. Instalar apenas a CLI não fornece \`frontend/\`.
-- \`pages actions\` apenas configura a fonte do Pages; \`pages deploy\` e \`--push\` geram, fazem commit e push. Uma URL impressa não significa que o build remoto terminou: acompanhe o GitHub Actions.
-- \`update\` consulta o npm e imprime um comando de instalação; não atualiza a CLI silenciosamente.
+- \`chat\` aceita \`--provider <nome>\`, \`--model <nome>\` e \`--system <prompt>\`. Com pergunta ou stdin recebe resposta única; um terminal sem pergunta inicia uma conversa.
+- \`--home\` compila \`frontend/\` a partir de um checkout do runtime e grava o export estático com arquivos auxiliares em uma pasta dentro do projeto (\`gitpagedocshome/\`, ou \`--output\`). Uma pasta com arquivos que não são de um home anterior só é substituída após confirmação, ou com \`config.overwrite\`. Instalar apenas a CLI não fornece \`frontend/\`.
+- \`pages actions\` apenas configura a fonte do Pages; \`deploy\`, \`pages deploy\` e \`--push\` fazem commit e push. Uma URL impressa não significa que o build remoto terminou: acompanhe o GitHub Actions.
+- \`update\` consulta o npm e imprime um comando de instalação; não atualiza a CLI silenciosamente. Com \`config.autoUpdate\`, um terminal é avisado uma vez por dia quando existe versão mais nova.
 
 ## Configuração e credenciais
 
-As opções visuais ficam em \`gitpagedocs/config.json\`. O gerador interativo/chat salva \`.gitpagedocsconfig\` (só configurações, nunca uma chave de API) na pasta de configuração do usuário: \`%APPDATA%/gitpagedocs\` no Windows, \`~/Library/Application Support/gitpagedocs\` no macOS e a pasta XDG no Linux. \`config clear\` remove essas configurações. MCP usa \`.gitpagedocs-mcp.json\` na raiz do projeto e o ambiente do processo; consulte a página MCP.
+As opções visuais ficam em \`gitpagedocs/config.json\`. As configurações da CLI ficam em um único arquivo, \`.gitpagedocsconfig\` (só configurações, nunca uma chave de API), guardado em \`<home>/.gitpagedocs/\` no Windows, no macOS e no Linux até que \`gitpagedocs config path <pasta>\` o mova. \`global\` guarda o ponto de partida de todos os projetos; uma entrada de \`projects\` guarda o que um projeto altera (\`provider\`, \`model\`, \`languages\`, \`paths\`, \`outputDir\`, \`contextPrompt\`, \`publishPath\`); \`config\` diz como a CLI se comporta (\`interactive\`, \`autoUpdate\`, \`versionControl\`, \`backup\`, \`overwrite\`, \`logging\`, \`documentation\`, \`ai\`). \`gitpagedocs config keys\` lista todas as chaves e \`config clear\` remove o arquivo. MCP usa \`.gitpagedocs-mcp.json\` na raiz do projeto e o ambiente do processo; consulte a página MCP.
 
 \`gitpagedocs docs\` atualiza somente regiões delimitadas por marcadores em README.md, CONTRIBUTING.md e SECURITY.md, preservando o texto ao redor. \`password\` configura o par de chaves de acesso à documentação; controles de apresentação no cliente não tornam confidenciais arquivos de um repositório público.
 `,
@@ -1452,10 +1465,10 @@ Confira suporte do navegador, voz disponível, idioma, volume e saída de áudio
 
 ## Por que o MCP fica aguardando ou uma tool falha?
 
-\`mcp start\` aguarda um cliente MCP por stdio; não é um prompt de chat de terminal. Confira o cwd e use a entrada da CLI publicada ou \`mcp/src/bin.ts\`. Tools de arquivos/catálogo não precisam de provedor; geração exige credenciais no ambiente do processo MCP. O cofre da CLI e \`.env\` não são carregados automaticamente; inspecione \`isError\` e o stderr do cliente.
+\`mcp start\` aguarda um cliente MCP por stdio; não é um prompt de chat de terminal. Confira o cwd e use a entrada da CLI publicada ou \`mcp/src/bin.ts\`. Tools de arquivos/catálogo não precisam de provedor; geração exige credenciais no ambiente do processo MCP. \`.gitpagedocsconfig\` e \`.env\` não são carregados automaticamente; inspecione \`isError\` e o stderr do cliente.
 
 ## Por que a regeneração mudou minhas páginas?
 
-O scaffold regrava rotas, configs e documentação gerada. Revise o Git e mantenha conteúdo específico nas fontes escolhidas. Neste repositório, edite \`cli/content/docs-{en,pt,es}.mjs\` e metadados de rotas antes de regenerar; não use as cópias geradas como única fonte.
+Uma geração substitui as páginas e as rotas das versões que escreve; ela diz quais são e pergunta antes quando não são as que vêm com a CLI. As configurações de \`config.json\`, os textos em \`langs/\`, o ícone e os layouts ficam como estão. Com \`config.backup\`, as páginas substituídas ficam em \`<home>/.gitpagedocs/backups/<projeto>/\`. Revise o Git e mantenha conteúdo específico nas fontes escolhidas. Neste repositório, edite \`cli/content/docs-{en,pt,es}.mjs\` e metadados de rotas antes de regenerar; não use as cópias geradas como única fonte.
 `,
   };

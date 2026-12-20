@@ -1,7 +1,7 @@
 import { loadRootConfig } from "@/entities/docs/server";
 import { parseOwnerRepoFromUrl } from "@/shared/lib/runtime/parse-owner-repo";
 import { getRepoFromPackage } from "@/shared/config/repo-from-package";
-import { isRepositorySearchEnabled } from "@/shared/lib/repository-search";
+import { isGithubPagesBuild, isRepositorySearchEnabled } from "@/shared/lib/repository-search";
 import packageJson from "../../../package.json";
 
 const PACKAGE_VERSION = packageJson.version;
@@ -22,6 +22,9 @@ export async function generateDocsStaticParams(): Promise<{ repo: string[] }[]> 
   };
 
   const addRepoWithVersions = (owner: string, repo: string, versionIds: string[]) => {
+    // GitHub Pages answers the address of a repository with the 404 page, which reads it:
+    // prerendering it would store every version of the documentation again.
+    if (isGithubPagesBuild()) return;
     if (!params.some((entry) => entry.repo?.length >= 2 && entry.repo[0] === owner && entry.repo[1] === repo)) {
       params.push({ repo: [owner, repo] });
     }

@@ -86,7 +86,7 @@ To show a video without sound while the radio or an audio track explains it, set
 
 ## Environment variables
 
-- `GITPAGEDOCS_REPOSITORY_SEARCH` – repository search (local)
+- `GITPAGEDOCS_REPOSITORY_SEARCH` – what the home is: the search of repositories (`true`) or the documentation (`false`)
 - `GITHUB_ACTIONS` – GitHub Pages build mode
 
 ## AI assistant
@@ -102,7 +102,7 @@ The docs ship an AI assistant in two surfaces: an in-docs **chat drawer** (the A
 - **An AI per conversation** — the settings of the chat choose the provider and the model of every conversation or only of the current one. The gear of each tab and of each entry of the history changes the AI of that conversation at any time, or gives it back the one of all; the AI that answers receives the whole conversation, with what another one said.
 - **What a site cannot erase** — the Network tab of the developer tools, the browser history and what the provider already received. For the key never to reach the browser, use a server of your own.
 - **Resilient providers** — transient provider errors are retried (3 attempts) and a final failure is a plain message ending with "Try again!".
-- **AI documentation generation** — `gitpagedocs ai` scans chosen paths and writes multilingual markdown (pt/en/es); reusable via `.gitpagedocsconfig`, which stores settings only: the API key comes from the provider's environment variable or a masked prompt, lives in memory for that run and is never saved. `gitpagedocs chat` brings the same assistant to the terminal.
+- **AI documentation generation** — `gitpagedocs ai` reads the chosen paths (folders and files of the project, GitHub folders, web pages) and writes a complete multilingual site (pt/en/es); its settings are kept in `.gitpagedocsconfig`, which stores settings only: the API key is asked in a masked prompt on every run, or read from the provider's environment variable where nobody can answer, lives in memory for that run and is never saved. `gitpagedocs chat` brings the same assistant to the terminal.
 
 ### A server of your own with JWT
 

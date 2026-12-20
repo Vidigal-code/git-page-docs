@@ -41,8 +41,7 @@ export const RECIPE_ROOT_JSON = JSON.stringify({
     nestedMenusEnabled: true,
     activeNavigation: true,
     routeGuide: true,
-    focusMode: { enabled: true },
-    focusMode: { copyEnabled: true, downloadEnabled: true, sectionNavigationEnabled: true, documentNavigationEnabled: true },
+    focusMode: { enabled: true, copyEnabled: true, downloadEnabled: true, sectionNavigationEnabled: true, documentNavigationEnabled: true },
     icons: {
       defaults: { reactIcon: true, size: "22px", colorDark: "currentColor", colorLight: "currentColor" },
       languageSelector: { tag: "SiGoogletranslate" },

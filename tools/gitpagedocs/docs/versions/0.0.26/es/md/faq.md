@@ -42,10 +42,10 @@ Comprueba soporte del navegador, voz disponible, idioma, volumen y salida de aud
 
 ## ¿Por qué MCP espera o falla una tool?
 
-`mcp start` espera un cliente MCP por stdio; no es un chat de terminal. Comprueba cwd y utiliza la entrada de CLI publicada o `mcp/src/bin.ts`. Las tools de archivos/catálogo no necesitan proveedor; la generación requiere credenciales en el entorno del proceso MCP. La bóveda de CLI y `.env` no se cargan automáticamente; revisa `isError` y stderr del cliente.
+`mcp start` espera un cliente MCP por stdio; no es un chat de terminal. Comprueba cwd y utiliza la entrada de CLI publicada o `mcp/src/bin.ts`. Las tools de archivos/catálogo no necesitan proveedor; la generación requiere credenciales en el entorno del proceso MCP. `.gitpagedocsconfig` y `.env` no se cargan automáticamente; revisa `isError` y stderr del cliente.
 
 ## ¿Por qué regenerar cambió mis páginas?
 
-El scaffold vuelve a escribir rutas, configs y documentación generada. Revisa Git y conserva el contenido específico en sus fuentes. En este repositorio, edita `cli/content/docs-{en,pt,es}.mjs` y los metadatos de rutas antes de regenerar; no uses las copias generadas como única fuente.
+Una generación sustituye las páginas y las rutas de las versiones que escribe; dice cuáles son y pregunta antes cuando no son las que vienen con la CLI. Los ajustes de `config.json`, los textos de `langs/`, el icono y los layouts quedan como están. Con `config.backup`, las páginas sustituidas están en `<home>/.gitpagedocs/backups/<proyecto>/`. Revisa Git y conserva el contenido específico en sus fuentes. En este repositorio, edita `cli/content/docs-{en,pt,es}.mjs` y los metadatos de rutas antes de regenerar; no uses las copias generadas como única fuente.
 
 > Versión: 0.0.26

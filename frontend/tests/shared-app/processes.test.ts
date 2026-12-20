@@ -62,6 +62,14 @@ describe("generateDocsStaticParams", () => {
     ]);
   });
 
+  it("prerenders only the home and the versions on GitHub Pages, whose 404 page answers the addresses of a repository", async () => {
+    vi.stubEnv("GITHUB_ACTIONS", "true");
+    loadRootConfigMock.mockResolvedValue({ versionControl: { versions: [{ id: "2.0.0" }, { id: "1.0.0" }] }, site: { projectLink: "https://github.com/acme/site" } });
+    getRepoFromPackageMock.mockResolvedValue({ fromRepository: { owner: "Vidigal-code", repo: "git-page-docs" } });
+
+    expect(await generateDocsStaticParams()).toEqual([{ repo: [] }, { repo: ["v", "2.0.0"] }, { repo: ["v", "1.0.0"] }]);
+  });
+
   it("falls back to the built-in version when the config lists none and no repository is known", async () => {
     loadRootConfigMock.mockResolvedValue({ site: { projectLink: "not a url" } });
     getRepoFromPackageMock.mockResolvedValue(null);

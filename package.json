@@ -1,11 +1,11 @@
 {
   "name": "gitpagedocs-monorepo",
-  "version": "0.0.58",
+  "version": "0.0.59",
   "private": true,
   "description": "Workspace root for Git Page Docs — frontend (Next.js viewer), cli (published `gitpagedocs`), mcp, and tools (shared core).",
   "packageManager": "pnpm@10.33.2",
   "engines": {
-    "node": ">=20.9.0"
+    "node": ">=22.12.0"
   },
   "workspaces": [
     "frontend",
@@ -19,10 +19,9 @@
     "dev:e2e": "npm run predev && cross-env GITPAGEDOCS_REPOSITORY_SEARCH=false next dev frontend",
     "dev:e2e:guide": "npm run predev && cross-env GITPAGEDOCS_REPOSITORY_SEARCH=true GITPAGEDOCS_DIST_DIR=.next-guide next dev frontend",
     "clean": "node -e \"const fs=require('fs'); try{fs.rmSync('frontend/.next',{recursive:true})}catch(e){}\"",
-    "build": "node cli/index.mjs && node -e \"const fs=require('fs'); const src='gitpagedocs/icon.svg'; const dest='frontend/public/icon.svg'; if(fs.existsSync(src)){fs.mkdirSync('frontend/public',{recursive:true}); fs.copyFileSync(src,dest);}\" && next build frontend",
-    "build:prebuilt": "node cli/index.mjs && node -e \"const fs=require('fs'); const src='gitpagedocs/icon.svg'; const dest='frontend/public/icon.svg'; if(fs.existsSync(src)){fs.mkdirSync('frontend/public',{recursive:true}); fs.copyFileSync(src,dest);}\" && next build frontend && node -e \"const fs=require('fs'); if(fs.existsSync('cli/prebuilt')) fs.rmSync('cli/prebuilt',{recursive:true}); fs.cpSync('frontend/out','cli/prebuilt',{recursive:true}); fs.writeFileSync('cli/prebuilt/.nojekyll','')\"",
+    "build": "node cli/index.mjs --no-interactive && node -e \"const fs=require('fs'); const src='gitpagedocs/icon.svg'; const dest='frontend/public/icon.svg'; if(fs.existsSync(src)){fs.mkdirSync('frontend/public',{recursive:true}); fs.copyFileSync(src,dest);}\" && next build frontend",
     "prestart": "npm run build",
-    "start": "cross-env GITPAGEDOCS_REPOSITORY_SEARCH=true node cli/start.mjs",
+    "start": "cross-env GITPAGEDOCS_REPOSITORY_SEARCH=true next start frontend",
     "lint": "eslint .",
     "lint:src": "eslint \"frontend/src/**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit && tsc --noEmit -p frontend/tsconfig.json && tsc --noEmit -p tools/tsconfig.json && tsc --noEmit -p mcp/tsconfig.json",
@@ -33,7 +32,7 @@
     "typecheck:strict-unused": "tsc --noEmit --noUnusedLocals --noUnusedParameters",
     "smoke:cli": "node --import tsx tools/smoke/cli-smoke.mjs",
     "smoke:commands": "node tools/smoke/cli-commands-smoke.mjs",
-    "smoke:flags": "node --import tsx tools/smoke/flag-contract.ts",
+    "smoke:flags": "node tools/smoke/flag-contract.mjs",
     "smoke:core": "node --import tsx tools/smoke/core-selftest.ts",
     "smoke:ai": "node --import tsx tools/smoke/ai-selftest.ts",
     "smoke:secweb": "node --import tsx tools/smoke/security-web-selftest.ts",
@@ -43,7 +42,7 @@
     "test": "npm run smoke:all",
     "layouts:sync": "node --import tsx tools/gen-gitpagelayouts.mjs",
     "baseline:site": "node --import tsx tools/gen-site-baseline.mjs",
-    "baseline:create": "node --import tsx tools/gen-site-baseline.mjs && node --import tsx tools/smoke/create-baseline.mjs",
+    "baseline:create": "node --import tsx tools/smoke/create-baseline.mjs && node --import tsx tools/gen-site-baseline.mjs",
     "baseline:check": "node --import tsx tools/smoke/check-baseline.mjs",
     "turbo:build": "turbo run build",
     "turbo:lint": "turbo run lint",

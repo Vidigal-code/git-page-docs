@@ -1,37 +1,36 @@
 {
   "name": "@gitpagedocs/cli",
-  "version": "0.0.58",
-  "description": "CLI that scaffolds and maintains gitpagedocs documentation, generates docs with AI, configures GitHub Pages, and runs the MCP server.",
+  "version": "0.0.59",
+  "description": "CLI that writes the documentation site of a project, documents it with AI, publishes it with GitHub Pages and runs the MCP server.",
+  "type": "module",
   "bin": {
     "gitpagedocs": "index.mjs"
   },
   "main": "index.mjs",
   "files": [
     "index.mjs",
-    "start.mjs",
-    "ai",
-    "application",
+    "postinstall.mjs",
+    "generator.mjs",
+    "generator.d.mts",
+    "src",
     "builders",
     "content",
     "contracts",
     "data",
-    "domain",
-    "home",
-    "infrastructure",
-    "presentation",
     "runtime",
-    "settings",
-    "ui",
-    "prebuilt",
     "README.md"
   ],
+  "scripts": {
+    "postinstall": "node postinstall.mjs"
+  },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12.0"
   },
   "dependencies": {
     "@clack/prompts": "^1.5.1",
-    "@gitpagedocs/mcp": "^0.0.58",
-    "@gitpagedocs/tools": "^0.0.58",
+    "@gitpagedocs/mcp": "^0.0.59",
+    "@gitpagedocs/tools": "^0.0.59",
+    "commander": "15.1.0",
     "tsx": "^4.21.0"
   },
   "repository": {

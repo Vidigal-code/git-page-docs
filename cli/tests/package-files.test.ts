@@ -25,7 +25,7 @@ function publishedEntryOf(file: string): string {
 describe("published package", () => {
   it("contains every file its own sources import", () => {
     const leftOut = new Set<string>();
-    for (const source of PUBLISHED.filter((entry) => entry !== "prebuilt").flatMap(sourcesOf)) {
+    for (const source of PUBLISHED.flatMap(sourcesOf)) {
       for (const [, specifier] of fs.readFileSync(source, "utf8").matchAll(RELATIVE_IMPORT)) {
         const target = path.resolve(path.dirname(source), specifier);
         if (path.relative(CLI_ROOT, target).startsWith("..")) continue;

@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from "vitest";
-import type { ChildProcess, ExecFileSyncOptions, SpawnOptions } from "node:child_process";
+import type { ExecFileSyncOptions } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -11,10 +11,9 @@ interface ExecRuntime {
   resolveExecutable(name: string, options?: { env?: NodeJS.ProcessEnv }): string;
   runExecutable(name: string, args?: readonly string[], options?: ExecFileSyncOptions): Buffer | string;
   runExecutableCapture(name: string, args?: readonly string[], options?: ExecFileSyncOptions): string;
-  spawnExecutable(name: string, args?: readonly string[], options?: SpawnOptions): ChildProcess;
 }
 
-const { resolveExecutable, runExecutable, runExecutableCapture, spawnExecutable } = execRuntime as ExecRuntime;
+const { resolveExecutable, runExecutable, runExecutableCapture } = execRuntime as ExecRuntime;
 
 const IS_WINDOWS = process.platform === "win32";
 const DEFAULT_PATHEXT = ".COM;.EXE;.BAT;.CMD";
@@ -67,17 +66,6 @@ function expectSamePath(actual: string, expected: string): void {
   } else {
     expect(actual).toBe(expected);
   }
-}
-
-function waitForClose(child: ChildProcess): Promise<{ code: number | null; stdout: string }> {
-  return new Promise((resolve, reject) => {
-    let stdout = "";
-    child.stdout?.on("data", (chunk: Buffer) => {
-      stdout += chunk.toString();
-    });
-    child.on("error", reject);
-    child.on("close", (code) => resolve({ code, stdout }));
-  });
 }
 
 describe("resolveExecutable", () => {
@@ -290,33 +278,6 @@ describe("runExecutableCapture", () => {
   });
 });
 
-describe("spawnExecutable", () => {
-  it("spawns the resolved program and exits with the child's code", async () => {
-    const child = spawnExecutable("node", ["-e", "process.exit(0)"], { stdio: "ignore" });
-    const code = await new Promise<number | null>((resolve) => child.on("exit", resolve));
-    expect(code).toBe(0);
-  });
-
-  it("reports a non-zero exit code", async () => {
-    const child = spawnExecutable("node", ["-e", "process.exit(7)"], { stdio: "ignore" });
-    const { code } = await waitForClose(child);
-    expect(code).toBe(7);
-  });
-
-  it("streams stdout when piped and keeps arguments intact", async () => {
-    const child = spawnExecutable("node", ["-e", "process.stdout.write(process.argv[1])", "spawned value"], {
-      stdio: "pipe",
-    });
-    const { code, stdout } = await waitForClose(child);
-    expect(code).toBe(0);
-    expect(stdout).toBe("spawned value");
-  });
-
-  it("throws synchronously when the program is missing", () => {
-    expect(() => spawnExecutable(MISSING_PROGRAM)).toThrow(/was not found on PATH/);
-  });
-});
-
 describe.runIf(IS_WINDOWS)(".cmd launchers on Windows", () => {
   function createEchoLauncher(): { root: string; env: NodeJS.ProcessEnv } {
     const root = makeRoot();
@@ -341,15 +302,5 @@ describe.runIf(IS_WINDOWS)(".cmd launchers on Windows", () => {
     expect(() => runExecutableCapture("echoargs", ['say "hi"'], { env })).toThrow(/Cannot pass/);
     expect(() => runExecutableCapture("echoargs", ["line\nbreak"], { env })).toThrow(/Cannot pass/);
     expect(() => runExecutableCapture("echoargs", ["carriage\rreturn"], { env })).toThrow(/Cannot pass/);
-    expect(() => spawnExecutable("echoargs", ['"quoted"'], { env, stdio: "ignore" })).toThrow(/Cannot pass/);
-  });
-
-  it("spawns a .cmd asynchronously", async () => {
-    const { env } = createEchoLauncher();
-    const child = spawnExecutable("echoargs", ["one", "two"], { env, stdio: "pipe" });
-    const { code, stdout } = await waitForClose(child);
-    expect(code).toBe(0);
-    expect(stdout).toContain("one");
-    expect(stdout).toContain("two");
   });
 });

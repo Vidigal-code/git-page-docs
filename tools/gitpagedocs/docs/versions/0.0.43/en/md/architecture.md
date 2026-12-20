@@ -5,7 +5,7 @@ A pnpm + turborepo monorepo where all business logic lives in one shared core (`
 ## Packages
 
 - **frontend/** — Next.js viewer (Feature-Sliced: `app / widgets / features / entities / shared`); static export.
-- **cli/** — the published `gitpagedocs` bin (hexagonal: `presentation / application / domain / infrastructure`) + `cli/ai/` (the AI documentation CLI).
+- **cli/** — the published `gitpagedocs` bin. `cli/src/` holds the commands (`commands/`), the conversations they share (`flows/`) and what they use (`ai/`, `config/`, `site/`, `publish/`, `ui/`); the generator of the starting site stays in `builders/`, `content/` and `data/`.
 - **tools/** — `@gitpagedocs/tools`: `ai/ security/ crypto/ cache/ config/ logger/ errors/ filesystem/ documentation/ i18n/ ports/`.
 - **mcp/** — `@gitpagedocs/mcp`: MCP tools + resources delegating to `tools/`.
 

@@ -49,7 +49,6 @@ export default defineConfig({
         "**/*.d.ts",
         "cli/tests/**",
         "cli/node_modules/**",
-        "cli/prebuilt/**",
       ],
       reporter: ["text-summary"],
       thresholds: {

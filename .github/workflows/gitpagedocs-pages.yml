@@ -54,13 +54,13 @@ jobs:
             rm -rf .gitpagedocs-runtime/gitpagedocs
             cp -R gitpagedocs .gitpagedocs-runtime/gitpagedocs
           fi
-          mkdir -p .gitpagedocs-runtime/public
+          mkdir -p .gitpagedocs-runtime/frontend/public
           if [ -f icon.svg ]; then
-            cp icon.svg .gitpagedocs-runtime/public/icon.svg
+            cp icon.svg .gitpagedocs-runtime/frontend/public/icon.svg
           elif [ -f gitpagedocs/icon.svg ]; then
-            cp gitpagedocs/icon.svg .gitpagedocs-runtime/public/icon.svg
+            cp gitpagedocs/icon.svg .gitpagedocs-runtime/frontend/public/icon.svg
           elif [ -f /tmp/default-icon.svg ]; then
-            cp /tmp/default-icon.svg .gitpagedocs-runtime/public/icon.svg
+            cp /tmp/default-icon.svg .gitpagedocs-runtime/frontend/public/icon.svg
           fi
 
       - name: Install runtime dependencies

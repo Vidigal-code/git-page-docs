@@ -86,7 +86,7 @@ Para mostrar um vídeo sem som enquanto o rádio ou uma trilha de áudio o expli
 
 ## Variáveis de ambiente
 
-- `GITPAGEDOCS_REPOSITORY_SEARCH` – busca de repositório (local)
+- `GITPAGEDOCS_REPOSITORY_SEARCH` – o que é a página inicial: a busca de repositórios (`true`) ou a documentação (`false`)
 - `GITHUB_ACTIONS` – modo build GitHub Pages
 
 ## Assistente de IA
@@ -102,7 +102,7 @@ Os docs trazem um assistente de IA em duas superfícies: um **chat drawer** dent
 - **Uma IA por conversa** — a configuração do chat escolhe o provedor e o modelo de todas as conversas ou só da atual. A engrenagem de cada guia e de cada item do histórico troca a IA daquela conversa quando você quiser, ou devolve a de todas; a IA que responde recebe a conversa inteira, com o que outra IA disse.
 - **O que um site não consegue apagar** — a aba Rede das ferramentas de desenvolvedor, o histórico do navegador e o que o provedor já recebeu. Para a chave nunca chegar ao navegador, use um servidor seu.
 - **Provedores resilientes** — erros transitórios do provedor são repetidos (3 tentativas) e uma falha final vira uma mensagem simples terminando em "Tente novamente!".
-- **Geração de documentação com IA** — `gitpagedocs ai` varre os caminhos escolhidos e escreve markdown multilíngue (pt/en/es); reutilizável via `.gitpagedocsconfig`, que guarda só as configurações: a chave de API vem da variável de ambiente do provedor ou de um prompt mascarado, fica em memória só naquela execução e nunca é salva. `gitpagedocs chat` leva o mesmo assistente ao terminal.
+- **Geração de documentação com IA** — `gitpagedocs ai` lê os caminhos escolhidos (pastas e arquivos do projeto, pastas do GitHub, páginas da web) e escreve um site multilíngue completo (pt/en/es); suas configurações ficam em `.gitpagedocsconfig`, que guarda só as configurações: a chave de API é pedida em um prompt mascarado a cada execução, ou lida da variável de ambiente do provedor onde ninguém pode responder, fica em memória só naquela execução e nunca é salva. `gitpagedocs chat` leva o mesmo assistente ao terminal.
 
 ### Seu próprio servidor com JWT
 

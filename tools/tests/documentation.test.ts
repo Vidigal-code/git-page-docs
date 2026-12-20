@@ -71,7 +71,8 @@ describe("sections", () => {
   it("produce deterministic, complete content", () => {
     expect(providersSection()).toBe(providersSection());
     expect((providersSection().match(/\| `/g) ?? []).length).toBeGreaterThanOrEqual(14);
-    expect(cliCommandsSection(CLI_COMMANDS)).toContain("gitpagedocs init");
+    expect(cliCommandsSection(CLI_COMMANDS)).toContain("- `gitpagedocs config show | path [folder] | keys | get <key> | set <key> <value> | clear`");
+    expect(cliCommandsSection(CLI_COMMANDS)).not.toContain("gitpagedocs init");
   });
 
   it("devWorkflowSection + securityNoteSection are deterministic and accurate", () => {

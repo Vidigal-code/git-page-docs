@@ -14,32 +14,31 @@ This is a pnpm + turbo monorepo: `frontend/` (Next.js viewer), `cli/` (the publi
 
 ### CLI commands
 
-- `gitpagedocs init` — scaffold gitpagedocs config files
-- `gitpagedocs config` — edit every setting step by step in a terminal; prints the settings when not interactive
-- `gitpagedocs config show | path | keys | get <key> | set <key> <value>` — read or change one project setting (`--user` saves to the user profile)
-- `gitpagedocs config languages | language <name> on|off|path|add|remove [file]` — list or change the languages registered in the site configuration
-- `gitpagedocs info [topic] [--json]` — describe every feature, command and file, and how this project is set up
-- `gitpagedocs provider [id]` — list AI providers or show one
-- `gitpagedocs models [provider]` — list catalog models
-- `gitpagedocs ai` — interactive AI docs generator (writes pages in the gitpagedocs pattern)
-- `gitpagedocs chat [question]` — streaming AI chat in the terminal (REPL on a TTY; one-shot with a question or piped stdin)
-- `gitpagedocs document[:repo|:file|:folder]` — aliases of the interactive documentation generator; select input directories in its prompts
-- `gitpagedocs password` — set a documentation access password (writes the public key to config.json)
-- `gitpagedocs config clear` — delete the stored .gitpagedocsconfig (and a key vault left by an earlier version)
-- `gitpagedocs docs` — refresh the managed regions of README, CONTRIBUTING and SECURITY
-- `gitpagedocs deploy | pages` — configure GitHub Pages via Actions and push
-- `gitpagedocs pages actions` — switch the repository's GitHub Pages source to GitHub Actions (no docs generation or push)
-- `gitpagedocs pages deploy` — detect owner/repo, confirm, then generate, commit, push and print the site URL
-- `gitpagedocs doctor` — diagnose the environment
-- `gitpagedocs mcp start` — start the MCP server over stdio
-- `gitpagedocs version` — print the CLI version
-- `gitpagedocs help` — list every command and option (also `--help` and `-h`); nothing is generated
-- `gitpagedocs update` — check the registry for a newer CLI and print the install command
+- `gitpagedocs [options]` — write the site in the current folder (`config.json`, `langs/`, `docs/`, `icon.svg`); a terminal is asked for the layouts, the repository, the AI provider and where to publish
+- `gitpagedocs setup` — ask the questions of the first run again: where `.gitpagedocsconfig` is kept and the defaults of every project
+- `gitpagedocs config` — change every setting step by step in a terminal; print the configuration where nobody can answer
+- `gitpagedocs config show | path [folder] | keys | get <key> | set <key> <value> | clear` — read, move, change or remove the configuration file (`global.*`, `project.*` and `config.*` keys)
+- `gitpagedocs config languages | language [name] <on|off|path|add|remove> [file]` — list or change the languages registered in the site configuration
+- `gitpagedocs ai` — set up the AI documentation of the project question by question, write it, and offer to publish it
+- `gitpagedocs document [repo|file|folder] [path]` — write the documentation with AI from the saved settings (also `document:repo`, `document:file` and `document:folder`); `--push` publishes it
+- `gitpagedocs chat [question]` — talk to a model: one answer with a question or piped text, a conversation without (`--system`, `--project`)
+- `gitpagedocs provider [id]` — list the AI providers, or show what one of them offers
+- `gitpagedocs models [provider]` — list the models of one provider, or of all of them
+- `gitpagedocs deploy | pages | pages deploy` — publish the documentation with GitHub Pages: write the workflow, commit, push and set Pages up
+- `gitpagedocs pages actions` — set GitHub Pages of the repository to be built by GitHub Actions, and nothing else
+- `gitpagedocs password` — make the site ask for a password before it shows the documentation (writes the public key to `config.json`)
+- `gitpagedocs docs` — write the managed regions of README, CONTRIBUTING and SECURITY again
+- `gitpagedocs info [topic] [--json]` — describe what the CLI does and how this project is set up
+- `gitpagedocs doctor` — check what the CLI needs on this machine and in this project
+- `gitpagedocs mcp start` — start the MCP server of the project over stdio (`mcp` alone does the same)
+- `gitpagedocs version` — print the version (also `--version` and `-v`)
+- `gitpagedocs update` — tell whether a newer version was published and how to install it
+- `gitpagedocs help [command]` — show the commands and options, or the ones of one command (also `--help` and `-h`); nothing is generated
 
 ### User references
 
 The generated documentation includes 37 Markdown pages per language: focused references plus complete configuration recipes, migration/compatibility, troubleshooting, contributing/testing, document-guide configuration, narrow/foldable layouts and HTML-container guides. All pages are available in English, Portuguese and Spanish; Markdown filenames stay in English while titles and content preserve UTF-8 accents and special characters.
-The scaffold registers documentation versions 0.0.58, 0.0.57, 0.0.56, 0.0.55, 0.0.54, 0.0.53, 0.0.52, 0.0.51, 0.0.50, 0.0.49, 0.0.48, 0.0.47, 0.0.46, 0.0.45, 0.0.44, 0.0.43, 0.0.42, 0.0.41, 0.0.40, 0.0.39, 0.0.38, 0.0.37, 0.0.36, 0.0.35, 0.0.34, 0.0.33, 0.0.32, 0.0.31, 0.0.30, 0.0.29, 0.0.28, 0.0.27, 0.0.26, 0.0.25, 0.0.24, 0.0.23, 0.0.22, 0.0.21, 0.0.20, 0.0.19, 0.0.18, 0.0.17, 0.0.16, 0.0.15, 0.0.14, 0.0.13, 0.0.12, 0.0.11, 0.0.10 and 0.0.9 in descending order with the current examples; the npm package version is 0.0.58. Paths and version badges match each generated documentation version. Existing older version folders are preserved.
+The scaffold registers documentation versions 0.0.59, 0.0.58, 0.0.57, 0.0.56, 0.0.55, 0.0.54, 0.0.53, 0.0.52, 0.0.51, 0.0.50, 0.0.49, 0.0.48, 0.0.47, 0.0.46, 0.0.45, 0.0.44, 0.0.43, 0.0.42, 0.0.41, 0.0.40, 0.0.39, 0.0.38, 0.0.37, 0.0.36, 0.0.35, 0.0.34, 0.0.33, 0.0.32, 0.0.31, 0.0.30, 0.0.29, 0.0.28, 0.0.27, 0.0.26, 0.0.25, 0.0.24, 0.0.23, 0.0.22, 0.0.21, 0.0.20, 0.0.19, 0.0.18, 0.0.17, 0.0.16, 0.0.15, 0.0.14, 0.0.13, 0.0.12, 0.0.11, 0.0.10 and 0.0.9 in descending order with the current examples; the npm package version is 0.0.59. Paths and version badges match each generated documentation version. Existing older version folders are preserved.
 
 The scaffold has real nested sections: Guides → Configure your site / Read and explore / Automate and integrate → documents, plus Operations and development and Git/GitHub groups. Getting Started and Project overview remain the first destinations. Every parent section has its own localized Markdown overview: click its title to read it, or use the separate arrow to expand children. Breadcrumb ancestors such as Guides → Configure your site remain navigable. Recursive `submenus` can extend the hierarchy without a fixed depth limit; `site.nestedMenusEnabled: false` keeps every destination in a flat presentation.
 With the navigation padlock unlocked, Previous and Next center the current destination inside the desktop sidebar or mobile drawer, within its scroll range. Opening, unlocking or resizing the menu also centers it. Manual scrolling is preserved between page changes; a locked menu preserves its position. Theme and language icon buttons fill mobile-menu rows with centered icons; desktop-header controls remain compact. The responsive-layout reference covers widths of 280, 320, 344, 390 and 768 CSS pixels and folding/orientation checks.
@@ -91,7 +90,7 @@ Read or download the [GitPageDocs project guide (PDF, English)](cli/content/asse
 Configure `site.pdf` with `enabled`, `previewEnabled`, `downloadEnabled` and `openInNewTabEnabled` (all default to `true`). The version config uses `routesPdf`, `pdf.pathPdf` per language and `menusHeaderPdf` with `page:23` for the bundled example. Route-level preview/download/new-tab options go inside `pdf`; `hierarchyPage.pdf` and `hierarchyMenu.pdf` order the content and menu sections.
 
 ```json
-{ "id": 23, "pdf": { "pathPdf": { "en": "gitpagedocs/docs/versions/0.0.58/en/pdfs/gitpagedocs-project-guide.pdf", "pt": "gitpagedocs/docs/versions/0.0.58/en/pdfs/gitpagedocs-project-guide.pdf", "es": "gitpagedocs/docs/versions/0.0.58/en/pdfs/gitpagedocs-project-guide.pdf" }, "previewEnabled": true, "downloadEnabled": true, "openInNewTabEnabled": true } }
+{ "id": 23, "pdf": { "pathPdf": { "en": "gitpagedocs/docs/versions/0.0.59/en/pdfs/gitpagedocs-project-guide.pdf", "pt": "gitpagedocs/docs/versions/0.0.59/en/pdfs/gitpagedocs-project-guide.pdf", "es": "gitpagedocs/docs/versions/0.0.59/en/pdfs/gitpagedocs-project-guide.pdf" }, "previewEnabled": true, "downloadEnabled": true, "openInNewTabEnabled": true } }
 ```
 
 On narrow and touch screens the site draws the pages of a PDF itself, at the width of the container. Elsewhere, and in new tabs, the native browser viewer shows it through validated `application/pdf` Blob URLs. Preview, download and new-tab actions all require CORS permission for external files. Opening a new tab does not navigate to the raw repository URL, so that server's Content-Type/Content-Disposition does not force a download. Browser PDF support and user preferences still apply. With preview disabled, the first download or new-tab action loads the PDF; cached bytes are reused. File/network errors and blocked pop-ups are reported without silently falling back to the raw URL.
@@ -132,13 +131,13 @@ Keep both `routesHtml` and `menusHeaderHtml` in the version configuration. Menu 
     "title": { "en": "DOOM: HTML example", "pt": "DOOM: exemplo HTML", "es": "DOOM: ejemplo HTML" },
     "description": { "en": "Load an interactive HTML demo", "pt": "Carregue uma demonstração HTML interativa", "es": "Carga una demostración HTML interactiva" },
     "titleIsVisible": true, "descriptionIsVisible": true, "container": "full",
-    "path": { "en": "gitpagedocs/docs/versions/0.0.58/en/html/doom.html", "pt": "gitpagedocs/docs/versions/0.0.58/pt/html/doom.html", "es": "gitpagedocs/docs/versions/0.0.58/es/html/doom.html" }
+    "path": { "en": "gitpagedocs/docs/versions/0.0.59/en/html/doom.html", "pt": "gitpagedocs/docs/versions/0.0.59/pt/html/doom.html", "es": "gitpagedocs/docs/versions/0.0.59/es/html/doom.html" }
   }],
   "menusHeaderHtml": [{
     "id": 29,
-    "en": { "title": "DOOM: HTML example", "pathClick": "gitpagedocs/docs/versions/0.0.58/en/html/doom.html" },
-    "pt": { "title": "DOOM: exemplo HTML", "pathClick": "gitpagedocs/docs/versions/0.0.58/pt/html/doom.html" },
-    "es": { "title": "DOOM: ejemplo HTML", "pathClick": "gitpagedocs/docs/versions/0.0.58/es/html/doom.html" }
+    "en": { "title": "DOOM: HTML example", "pathClick": "gitpagedocs/docs/versions/0.0.59/en/html/doom.html" },
+    "pt": { "title": "DOOM: exemplo HTML", "pathClick": "gitpagedocs/docs/versions/0.0.59/pt/html/doom.html" },
+    "es": { "title": "DOOM: ejemplo HTML", "pathClick": "gitpagedocs/docs/versions/0.0.59/es/html/doom.html" }
   }]
 }
 ```
@@ -154,8 +153,8 @@ A `routesMmd` route shows a Mermaid diagram in its own container, opened whole a
   "hierarchyPage": { "md": 0, "sourceViewer": 1, "html": 2, "video": 3, "audio": 4, "pdf": 5, "mmd": 6 },
   "hierarchyMenu": { "md": 0, "sourceViewer": 1, "html": 2, "video": 3, "audio": 4, "pdf": 5, "mmd": 6 },
   "routesMmd": [
-    { "id": 70, "path": { "en": "gitpagedocs/docs/versions/0.0.58/en/mmd/mermaid.mmd", "pt": "gitpagedocs/docs/versions/0.0.58/pt/mmd/mermaid.mmd", "es": "gitpagedocs/docs/versions/0.0.58/es/mmd/mermaid.mmd" } },
-    { "id": 71, "path": { "en": "gitpagedocs/docs/versions/0.0.58/en/mmd/mermaid-config.json", "pt": "gitpagedocs/docs/versions/0.0.58/pt/mmd/mermaid-config.json", "es": "gitpagedocs/docs/versions/0.0.58/es/mmd/mermaid-config.json" } }
+    { "id": 70, "path": { "en": "gitpagedocs/docs/versions/0.0.59/en/mmd/mermaid.mmd", "pt": "gitpagedocs/docs/versions/0.0.59/pt/mmd/mermaid.mmd", "es": "gitpagedocs/docs/versions/0.0.59/es/mmd/mermaid.mmd" } },
+    { "id": 71, "path": { "en": "gitpagedocs/docs/versions/0.0.59/en/mmd/mermaid-config.json", "pt": "gitpagedocs/docs/versions/0.0.59/pt/mmd/mermaid-config.json", "es": "gitpagedocs/docs/versions/0.0.59/es/mmd/mermaid-config.json" } }
   ],
   "menusHeaderMmd": [
     { "id": 70, "en": { "title": "Diagram", "pathClick": "page:70" }, "pt": { "title": "Diagrama", "pathClick": "page:70" }, "es": { "title": "Diagrama", "pathClick": "page:70" } }
@@ -207,11 +206,11 @@ flowchart LR
 
 | Example | Live | Source |
 | --- | --- | --- |
-| Plain diagram | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=70) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=70&only=mmd) | [mermaid.mmd](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.58/en/mmd/mermaid.mmd) |
-| Scenarios in JSON | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=71) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=71&only=mmd) | [mermaid-config.json](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.58/en/mmd/mermaid-config.json) · [mermaid-checkout.mmd](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.58/en/mmd/mermaid-checkout.mmd) |
-| Scenarios in JavaScript | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=72) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=72&only=mmd) | [mermaid-config.js](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.58/en/mmd/mermaid-config.js) |
-| Scenarios in TypeScript | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=73) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=73&only=mmd) | [mermaid-config.ts](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.58/en/mmd/mermaid-config.ts) · [mermaid-login.mmd](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.58/en/mmd/mermaid-login.mmd) |
-| Guide | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=45) | [mermaid.md](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.58/en/md/mermaid.md) |
+| Plain diagram | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=70) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=70&only=mmd) | [mermaid.mmd](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/mmd/mermaid.mmd) |
+| Scenarios in JSON | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=71) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=71&only=mmd) | [mermaid-config.json](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/mmd/mermaid-config.json) · [mermaid-checkout.mmd](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/mmd/mermaid-checkout.mmd) |
+| Scenarios in JavaScript | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=72) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=72&only=mmd) | [mermaid-config.js](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/mmd/mermaid-config.js) |
+| Scenarios in TypeScript | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=73) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=73&only=mmd) | [mermaid-config.ts](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/mmd/mermaid-config.ts) · [mermaid-login.mmd](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/mmd/mermaid-login.mmd) |
+| Guide | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=45) | [mermaid.md](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/md/mermaid.md) |
 
 ### Code container
 
@@ -242,7 +241,7 @@ A `routesCode` route opens a program in a small development environment: the cod
 }
 ```
 
-JavaScript runs in the reader's browser, in a worker that is ended after `runner.timeoutMs`. The other languages run on the service named by `runner.url`, which receives the request of the Piston execution engine (`{ language, version, files, stdin }`); without one, the program, its expected output and its steps are still shown, and the play button beside Edit takes the steps straight to the last one. `editable` lets the reader change the program in the page, and `?only=code` opens the container on its own. The guide is in [code.md](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.58/en/code.md) and the nine examples start at [route 80](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=80).
+JavaScript runs in the reader's browser, in a worker that is ended after `runner.timeoutMs`. The other languages run on the service named by `runner.url`, which receives the request of the Piston execution engine (`{ language, version, files, stdin }`); without one, the program, its expected output and its steps are still shown, and the play button beside Edit takes the steps straight to the last one. `editable` lets the reader change the program in the page, and `?only=code` opens the container on its own. The guide is in [code.md](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/code.md) and the nine examples start at [route 80](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=80).
 
 ### Downloads container
 
@@ -276,11 +275,11 @@ Each file has `file` (a path inside the folder of the configuration) or `url` (a
 
 | Example | Page | Configuration |
 | --- | --- | --- |
-| `.json` | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=90) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=90&only=downloads) | [downloads.json](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.58/en/downloads/downloads.json) |
-| `.config.js` | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=91) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=91&only=downloads) | [downloads.config.js](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.58/en/downloads/downloads.config.js) |
-| `.config.ts` | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=92) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=92&only=downloads) | [downloads.config.ts](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.58/en/downloads/downloads.config.ts) |
-| `.xml` | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=93) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=93&only=downloads) | [downloads.xml](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.58/en/downloads/downloads.xml) |
-| Guide | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=47) | [downloads.md](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.58/en/md/downloads.md) |
+| `.json` | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=90) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=90&only=downloads) | [downloads.json](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/downloads/downloads.json) |
+| `.config.js` | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=91) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=91&only=downloads) | [downloads.config.js](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/downloads/downloads.config.js) |
+| `.config.ts` | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=92) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=92&only=downloads) | [downloads.config.ts](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/downloads/downloads.config.ts) |
+| `.xml` | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=93) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=93&only=downloads) | [downloads.xml](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/downloads/downloads.xml) |
+| Guide | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=47) | [downloads.md](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/md/downloads.md) |
 
 ### Links container
 
@@ -350,8 +349,8 @@ Every key is optional. An action has `route` (the id of a page, opened in the la
 
 | Example | Page | Configuration |
 | --- | --- | --- |
-| Cover | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=100) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=100&only=home) | [home.json](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.58/en/home/home.json) |
-| Guide | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=48) | [home.md](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.58/en/md/home.md) |
+| Cover | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=100) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=100&only=home) | [home.json](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/home/home.json) |
+| Guide | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=48) | [home.md](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/md/home.md) |
 
 ### Content-only links
 
@@ -406,36 +405,66 @@ Write `updateDate` of a version as an ISO date (`2026-12-06`, optionally `2026-1
 {
   "versionControl": {
     "updateDateFormat": { "pt": "dd/MM/yyyy", "en": "MMMM d, yyyy", "es": "d 'de' MMMM 'de' yyyy" },
-    "versions": [{ "id": "0.0.58", "path": "gitpagedocs/docs/versions/0.0.58/config.json", "updateDate": "2026-12-06" }]
+    "versions": [{ "id": "0.0.59", "path": "gitpagedocs/docs/versions/0.0.59/config.json", "updateDate": "2026-12-06" }]
   }
 }
 ```
 
-### Project settings and `gitpagedocs config`
+### Settings of the CLI: `.gitpagedocsconfig`
 
-`.gitpagedocsconfig` in the project root holds the folder names and the AI options. It is created on the first generation with the standard structure and never contains an API key. `gitpagedocs config` edits everything step by step in a terminal; the subcommands do one thing each for scripts.
+Every setting of the CLI lives in one file, `.gitpagedocsconfig`. It starts in the folder of the CLI in the home of the user, `<home>/.gitpagedocs/`, on Windows, macOS and Linux (for example `C:\Users\you\.gitpagedocs\.gitpagedocsconfig`); `gitpagedocs config path <folder>` keeps it in any other folder. The first run in a terminal asks where to keep it and which defaults to set now or later, and `gitpagedocs setup` asks again. The file never holds an API key.
 
 ```json
 {
-  "version": 1,
-  "structure": { "docsDir": "gitpagedocs", "layoutsDir": "gitpagelayouts" },
-  "ai": { "provider": "openai", "model": "gpt-4o-mini", "paths": ["src", "cli", "../another-repo/src"], "languages": ["pt", "en", "es"], "outputDir": "gitpagedocs/docs", "filePrefix": "ai-generated", "contextPrompt": "" }
+  "global": {
+    "provider": "Anthropic (Claude)",
+    "languages": ["pt", "en", "es"],
+    "contextPrompt": "Write clear technical documentation for this project."
+  },
+  "projects": [
+    { "project": "my-api-project", "provider": "OpenAI", "paths": ["src", "tests"], "languages": ["pt", "en"], "outputDir": "docs/api/config.json" },
+    { "project": "git-page-docs", "paths": ["https://github.com/Vidigal-code/git-page-docs/tree/main/cli", "https://github.com/Vidigal-code/git-page-docs/tree/main/tools"], "languages": ["pt", "en"], "outputDir": "gitpagedocs/config.json" }
+  ],
+  "config": {
+    "interactive": true,
+    "autoUpdate": true,
+    "versionControl": true,
+    "backup": true,
+    "overwrite": false,
+    "logging": { "enabled": true, "level": "info", "outputDir": "logs" },
+    "documentation": { "format": "markdown", "includeExamples": true, "includeDependencies": true, "includeArchitecture": true, "includeApiReference": true },
+    "ai": { "temperature": 0.3, "maxRetries": 3, "timeout": 120000 }
+  }
 }
 ```
 
+- `global` holds what every project starts from. An entry of `projects` holds what one project changes; it is found by `project`, the name of the folder the command runs in (`--project-name` names another).
+- `provider` is a name or an id of `gitpagedocs provider`; `model` and `baseUrl` (Ollama, Azure and other hosted endpoints) are optional.
+- `paths` is what the AI reads: folders and files of the project, a GitHub folder (`https://github.com/<owner>/<repo>/tree/<branch>/<folder>`) or a web page. Left out, the whole project is read.
+- `languages` are the languages of the pages (`pt`, `en`, `es`): they are written in the first one and translated to the others.
+- `outputDir` is the folder of the site, or the path of its `config.json`; `publishPath` is the folder of the address it is published under, as in `https://<owner>.github.io/<repo>/docs/`.
+- `config.interactive: false` stops the questions; `config.overwrite: true` replaces an existing documentation without asking; `config.backup` copies what a generation replaces to `<home>/.gitpagedocs/backups/` first; `config.versionControl` keeps the earlier versions of a generated documentation next to the new one; `config.autoUpdate` tells when a newer CLI was published.
+- Writing a site again replaces its pages only: every setting of its `config.json` (the password included), the texts in `langs/`, the icon and the layouts stay. Delete a file to have it written anew.
+- `config.logging` notes in a log file what a command wrote, published or changed, and why one failed (never a key); `config.documentation` says what the generated pages cover; `config.ai` holds the limits of the requests. `gitpagedocs config keys` lists every key.
+
 ```bash
-gitpagedocs config                                   # every setting, step by step
-gitpagedocs config show                              # settings and site configuration
-gitpagedocs config set structure.docsDir docs        # folder of config.json, langs/ and the pages
-gitpagedocs config set ai.provider ollama            # openai, claude, gemini or ollama
-gitpagedocs config set ai.model llama3.1:8b          # any model name the provider accepts
-gitpagedocs config set ai.paths src,cli --user       # --user saves to the user profile instead of the project
-gitpagedocs config languages                         # registered languages and their files
-gitpagedocs config language Deutsch add              # register a language and create its file
-gitpagedocs config language pt path i18n/pt.ts       # point a language to another file
-gitpagedocs config language es off                   # disable a language
-gitpagedocs info                                     # everything the tool does and how this project is set up
-gitpagedocs info commands --json                     # one topic, machine-readable
+gitpagedocs config                                        # every setting, step by step
+gitpagedocs config show                                   # the file, and what a run in this folder uses
+gitpagedocs config path                                   # where the file is
+gitpagedocs config path ~/Documents/gitpagedocs           # keep the file in another folder
+gitpagedocs config keys                                   # every setting with what it holds
+gitpagedocs config set global.provider "Anthropic (Claude)"
+gitpagedocs config set project.paths src,https://github.com/owner/repo/tree/main/docs
+gitpagedocs config set project.outputDir docs/config.json  # folder of config.json, langs/ and the pages
+gitpagedocs config set config.overwrite true
+gitpagedocs config get project.languages
+gitpagedocs config clear                                  # remove the file
+gitpagedocs config languages                              # registered languages and their files
+gitpagedocs config language Deutsch add                   # register a language and create its file
+gitpagedocs config language pt path i18n/pt.ts            # point a language to another file
+gitpagedocs config language es off                        # disable a language
+gitpagedocs info                                          # everything the tool does and how this project is set up
+gitpagedocs info commands --json                          # one topic, machine-readable
 ```
 
 ### Documentation in another folder: `gitpagedocsconfig`

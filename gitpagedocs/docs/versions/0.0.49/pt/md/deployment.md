@@ -14,7 +14,9 @@ Requisitos: repositório Git, origin GitHub, permissão de push e GitHub CLI aut
 npx gitpagedocs pages deploy --owner OWNER --repo REPOSITORY
 ```
 
-O fluxo confirma o destino, gera docs e `.github/workflows/gitpagedocs-pages.yml`, faz commit e push e solicita GitHub Actions como fonte do Pages. Para mudar apenas a fonte, use `npx gitpagedocs pages actions`. Para publicar em subcaminho, passe `--path docs`.
+O fluxo confirma o destino, grava o site inicial quando o projeto não tem documentação e `.github/workflows/gitpagedocs-pages.yml`, faz commit e push e solicita GitHub Actions como fonte do Pages. Para mudar apenas a fonte, use `npx gitpagedocs pages actions`. Para publicar em subcaminho, passe `--path docs`.
+
+A página inicial do site publicado é a documentação do projeto, cada versão também tem um endereço próprio (`/v/VERSION/`) e um endereço desconhecido mostra a página 404 do site. Um workflow com esse nome que dizia outra coisa é substituído, e a CLI diz como ler o que ele dizia.
 
 Acompanhe o GitHub Actions até o deploy terminar; a URL impressa pela CLI pode aparecer antes do fim do build remoto. Sites de projeto normalmente usam `https://OWNER.github.io/REPOSITORY/`; sites de usuário/organização usam a raiz do repositório `OWNER.github.io`.
 
@@ -24,7 +26,7 @@ O workflow instala dependências do workspace com pnpm fixado, compila o visuali
 
 - `GITHUB_ACTIONS=true` ativa export estático do Next.js.
 - `GITHUB_REPOSITORY=OWNER/REPOSITORY` determina a base do repositório. Com `GITHUB_SHA`, que o GitHub Actions define com o commit do build, também diz ao site de qual repositório e de qual commit ele foi gerado: lido pelo endereço (`/OWNER/REPOSITORY`), esse repositório é a documentação do próprio site, lida nesse commit, seja qual for o conteúdo posterior do repositório, e as páginas HTML dela rodam junto com o site, não isoladas como as de um repositório visitado. Um build sem `GITHUB_SHA` lê esse repositório como qualquer repositório visitado.
-- `GITPAGEDOCS_REPOSITORY_SEARCH=true` ativa o build da busca inicial.
+- `GITPAGEDOCS_REPOSITORY_SEARCH` diz o que é a página inicial: a busca de repositórios (`true`) ou a documentação, com uma página para cada versão (`false`, a escolha do workflow que a CLI grava). Sem a variável, um build com `GITHUB_ACTIONS=true` busca repositórios.
 - `GITPAGEDOCS_BASE_PATH` sobrescreve explicitamente a base; `GITPAGEDOCS_PATH` define o subcaminho dos docs.
 - `GITPAGEDOCS_DIST_DIR` separa saídas de build/dev quando há dois servidores locais.
 
@@ -38,6 +40,6 @@ Em um checkout do runtime com dependências instaladas, `node cli/index.mjs --ho
 
 O monorepo pública `@gitpagedocs/tools`, `@gitpagedocs/mcp` e `@gitpagedocs/cli`; raiz e frontend são privados. O `npm-publish.yml` atual roda em pushes para `main` e ignora uma versão da CLI já publicada. Usa o secret `NPM_TOKEN` do repositório e pública workspaces na ordem de dependência. Criar somente uma release no GitHub não é seu gatilho.
 
-Sincronize versões e dependências internas, regenere docs/baselines, execute typecheck, lint, testes, smoke, build e Playwright e revise antes do push. Confirme as três versões no npm e o resultado do Pages. A CLI de configuração ignora `prebuilt/`; essa pasta não é exigida pelo workflow de publicação.
+Sincronize versões e dependências internas, regenere docs/baselines, execute typecheck, lint, testes, smoke, build e Playwright e revise antes do push. Confirme as três versões no npm e o resultado do Pages.
 
 > Versão: 0.0.49

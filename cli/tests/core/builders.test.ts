@@ -567,6 +567,8 @@ describe("project links", () => {
   it("derives every link from the owner/repo pair", () => {
     expect(resolveProjectLink("acme", "docs")).toBe("https://github.com/acme/docs");
     expect(resolveRenderingUrl("acme", "docs")).toBe("https://acme.github.io/docs/");
+    expect(resolveRenderingUrl("acme", "Acme.github.io")).toBe("https://acme.github.io/");
+    expect(resolveRenderingUrl("acme", "someone.github.io")).toBe("https://acme.github.io/someone.github.io/");
     expect(resolveSourceViewerPath("acme", "docs")).toBe("https://github.com/acme/docs/tree/HEAD");
     expect(resolveLayoutsLinks("acme", "docs", "/themes/")).toEqual({
       config: "https://github.com/acme/docs/blob/HEAD/themes/config.json",

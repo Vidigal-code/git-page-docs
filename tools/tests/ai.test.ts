@@ -59,7 +59,7 @@ describe("catalog + registry + factory", () => {
 
   it("model registry returns models and defaults", () => {
     const models = new CatalogModelRegistry();
-    expect(models.defaultModel("anthropic")).toBe("claude-sonnet-4-6");
+    expect(models.defaultModel("anthropic")).toBe("claude-opus-5-5");
     expect(models.list("openai").length).toBeGreaterThan(0);
     expect(createModelRegistry().defaultModel("openai")).toBe(PROVIDER_CATALOG.openai.defaultModel);
   });
@@ -82,6 +82,62 @@ describe("provider streaming per family", () => {
     const h = f.lastInit()?.headers as Record<string, string>;
     expect(h["x-api-key"]).toBe("k");
     expect(h["anthropic-version"]).toBe("2023-06-01");
+  });
+
+  it("anthropic leaves the temperature out for the models that refuse one", async () => {
+    const sent = async (model: string): Promise<Record<string, unknown>> => {
+      const f = fakeFetch('data: {"type":"content_block_delta","delta":{"text":"ok"}}\n\n');
+      await createDefaultFactory(f.fetch).create("anthropic").generate({ ...REQ, temperature: 0.3 }, { providerId: "anthropic", model, apiKey: "k" });
+      return JSON.parse(f.lastInit()?.body as string) as Record<string, unknown>;
+    };
+
+    expect(await sent("claude-opus-5-5")).not.toHaveProperty("temperature");
+    expect(await sent("claude-opus-4-8")).not.toHaveProperty("temperature");
+    expect(await sent("claude-sonnet-4-6")).toMatchObject({ temperature: 0.3 });
+    expect(await sent("claude-haiku-4-5-20251001")).toMatchObject({ temperature: 0.3 });
+    expect(await sent("")).toMatchObject({ model: "claude-opus-5-5", max_tokens: 32000 });
+  });
+
+  it("anthropic answers an empty piece while the model reasons", async () => {
+    const f = fakeFetch(
+      'data: {"type":"content_block_delta","delta":{"type":"thinking_delta","thinking":"..."}}\n\n' +
+        'data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"Hi"}}\n\n',
+    );
+    const pieces: string[] = [];
+    for await (const piece of createDefaultFactory(f.fetch).create("anthropic").stream(REQ, { providerId: "anthropic", model: "", apiKey: "k" })) {
+      pieces.push(piece);
+    }
+
+    expect(pieces).toEqual(["", "Hi"]);
+  });
+
+  it("anthropic is known to be alive by every event, also the ones without text", async () => {
+    const events = [
+      '{"type":"message_start","message":{}}',
+      '{"type":"ping"}',
+      '{"type":"content_block_delta","delta":{"type":"text_delta","text":"Hi"}}',
+      '{"type":"message_stop"}',
+    ];
+    const f = fakeFetch(events.map((event) => `data: ${event}\n\n`).join(""));
+    const pieces: string[] = [];
+    for await (const piece of createDefaultFactory(f.fetch).create("anthropic").stream(REQ, { providerId: "anthropic", model: "", apiKey: "k" })) {
+      pieces.push(piece);
+    }
+
+    expect(pieces).toEqual(["", "", "Hi", ""]);
+  });
+
+  it("anthropic reports an error or a refusal that arrives in the middle of an answer", async () => {
+    const provider = (body: string) => createDefaultFactory(fakeFetch(body).fetch).create("anthropic");
+    const config: ProviderConfig = { providerId: "anthropic", model: "", apiKey: "k" };
+    const overloaded = 'data: {"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}\n\n';
+    const refusal = 'data: {"type":"message_delta","delta":{"stop_reason":"refusal"}}\n\n';
+
+    await expect(provider(overloaded).generate(REQ, config)).rejects.toMatchObject({
+      message: "Anthropic stopped the answer: Overloaded",
+      details: { type: "overloaded_error", retryable: true },
+    });
+    await expect(provider(refusal).generate(REQ, config)).rejects.toThrow("Anthropic declined to answer this request.");
   });
 
   it("gemini parses candidate parts", async () => {
@@ -172,6 +228,58 @@ describe("streaming helpers", () => {
   it("readJsonLines joins a line split across chunks, drops blank lines and yields the last line without newline", async () => {
     const body = chunkedBody(['{"a":', '1}\n\n{"b":2}\n', '{"c":3}']);
     await expect(collect(readJsonLines(body))).resolves.toEqual(['{"a":1}', '{"b":2}', '{"c":3}']);
+  });
+});
+
+/** How a provider refuses a request, as the failure of the request tells it. */
+async function refusal(body: string | null, init: ResponseInit): Promise<ProviderError> {
+  return ensureOk(new Response(body, init), "Anthropic").then(
+    () => {
+      throw new Error("The answer was accepted.");
+    },
+    (caught: unknown) => caught as ProviderError,
+  );
+}
+
+describe("a request a provider refuses", () => {
+  it.each([
+    ["an error with a message", '{"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"},"request_id":"req_1"}'],
+    ["a list that holds the error", '[{"error":{"code":401,"message":"invalid x-api-key"}}]'],
+    ["an error that is a text", '{"error":"invalid x-api-key"}'],
+    ["a message alone", '{"message":"invalid x-api-key"}'],
+    ["a text that is not JSON", "invalid x-api-key"],
+  ])("is told in the words of the provider, from %s", async (_form, body) => {
+    const error = await refusal(body, { status: 401, statusText: "Unauthorized" });
+
+    expect(error.message).toBe("Anthropic request failed: 401 Unauthorized: invalid x-api-key");
+    expect(error.details).toEqual({ status: 401 });
+  });
+
+  it.each(["null", '{"error":{}}', '{"error":null}', '{"detail":"no"}'])("is told with the whole body when it says why in no known place: %s", async (body) => {
+    expect((await refusal(body, { status: 500 })).message).toBe(`Anthropic request failed: 500: ${body}`);
+  });
+
+  it("is told by its status alone when the provider says nothing", async () => {
+    expect((await refusal(null, { status: 503, statusText: "Service Unavailable" })).message).toBe("Anthropic request failed: 503 Service Unavailable");
+  });
+
+  it("keeps how long the provider asks to wait, in seconds or as a date", async () => {
+    const inSeconds = await refusal("{}", { status: 429, headers: { "retry-after": "12" } });
+    const asDate = await refusal("{}", { status: 429, headers: { "retry-after": new Date(Date.now() + 60_000).toUTCString() } });
+    const { retryAfterMs } = asDate.details as { retryAfterMs: number };
+
+    expect(inSeconds.details).toEqual({ status: 429, retryAfterMs: 12_000 });
+    expect(retryAfterMs).toBeGreaterThan(50_000);
+    expect(retryAfterMs).toBeLessThanOrEqual(60_000);
+  });
+
+  it("keeps whether the provider says that another attempt is of any use", async () => {
+    expect((await refusal("{}", { status: 429, headers: { "x-should-retry": "false" } })).details).toEqual({ status: 429, retryable: false });
+    expect((await refusal("{}", { status: 429, headers: { "x-should-retry": "true" } })).details).toEqual({ status: 429, retryable: true });
+  });
+
+  it.each(["0", "soon", "Wed, 21 Oct 2015 07:28:00 GMT"])("asks for no wait with %j", async (retryAfter) => {
+    expect((await refusal("{}", { status: 429, headers: { "retry-after": retryAfter } })).details).toEqual({ status: 429 });
   });
 });
 

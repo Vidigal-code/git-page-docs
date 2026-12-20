@@ -1,6 +1,6 @@
 import { accessSync, constants, statSync } from "node:fs";
 import path from "node:path";
-import { execFileSync, spawn } from "node:child_process";
+import { execFileSync } from "node:child_process";
 
 /**
  * Child-process helpers that never rely on the OS resolving a bare command
@@ -8,7 +8,7 @@ import { execFileSync, spawn } from "node:child_process";
  *
  * Every entry point takes the program name (e.g. "git"), resolves it to an
  * absolute path up front by walking PATH ourselves, and hands that absolute
- * path plus an argument ARRAY to `execFileSync`/`spawn`. Owner, repo, branch
+ * path plus an argument ARRAY to `execFileSync`. Owner, repo, branch
  * and URL values therefore reach the child as discrete argv entries instead of
  * being interpolated into a shell string.
  */
@@ -151,18 +151,4 @@ export function runExecutableCapture(name, args = [], options = {}) {
   const output = runExecutable(name, args, { stdio: "pipe", ...options });
   // execFileSync yields null when the caller routes stdout away from "pipe".
   return output == null ? "" : output.toString().trim();
-}
-
-/**
- * Start `name` asynchronously (like `spawn`) with an argument array.
- *
- * @param {string} name Program name such as "npx".
- * @param {readonly string[]} [args] Arguments passed verbatim, one argv entry each.
- * @param {import("node:child_process").SpawnOptions} [options] Forwarded to `spawn` (cwd, env, stdio, ...).
- * @returns {import("node:child_process").ChildProcess} The spawned child.
- */
-export function spawnExecutable(name, args = [], options = {}) {
-  const resolved = resolveExecutable(name, { env: options.env });
-  const launch = launchOptions(resolved, args, options);
-  return spawn(launch.file, launch.args, launch.options);
 }

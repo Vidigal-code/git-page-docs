@@ -10,6 +10,7 @@ import { writeConfigOnlyOutput as writeOutput } from "../runtime/output.mjs";
 
 it("offers documentation versions from 0.0.9 through the current release in descending order", () => {
   expect(buildRootConfig().versionControl.versions).toMatchObject([
+    { id: "0.0.59", path: "gitpagedocs/docs/versions/0.0.59/config.json" },
     { id: "0.0.58", path: "gitpagedocs/docs/versions/0.0.58/config.json" },
     { id: "0.0.57", path: "gitpagedocs/docs/versions/0.0.57/config.json" },
     { id: "0.0.56", path: "gitpagedocs/docs/versions/0.0.56/config.json" },
@@ -84,7 +85,7 @@ const DOCS = documentationTemplates as Record<string, Record<string, string>>;
 const writeConfigOnlyOutput = writeOutput as (options: RecipeOutputOptions) => Promise<void>;
 const LANGUAGES = ["en", "pt", "es"] as const;
 const RECIPE_FILE = "configuration-recipes.md";
-const CURRENT_PACKAGE = "@gitpagedocs/cli@0.0.58";
+const CURRENT_PACKAGE = "@gitpagedocs/cli@0.0.59";
 const HISTORICAL_VERSIONS = ["0.0.32", "0.0.31", "0.0.30", "0.0.29", "0.0.28", "0.0.27", "0.0.26", "0.0.25", "0.0.24", "0.0.23", "0.0.22", "0.0.21", "0.0.20", "0.0.19", "0.0.18", "0.0.17", "0.0.16", "0.0.15", "0.0.14", "0.0.13", "0.0.12", "0.0.11", "0.0.10", "0.0.9"];
 
 it.each(["0.0.32", "0.0.31", "0.0.30", "0.0.29", "0.0.28", "0.0.27", "0.0.26", "0.0.25", "0.0.24", "0.0.23", "0.0.22", "0.0.21", "0.0.20", "0.0.19", "0.0.18", "0.0.17", "0.0.16", "0.0.15", "0.0.14", "0.0.9"])(
@@ -112,8 +113,8 @@ it.each(["0.0.32", "0.0.31", "0.0.30", "0.0.29", "0.0.28", "0.0.27", "0.0.26", "
       for (const language of LANGUAGES) {
         const content = await readFile(path.join(root, documentationPaths[language]), "utf8");
         const jsonExample = content.match(/```json\r?\n([\s\S]*?)\r?\n```/)?.[1];
-        expect(jsonExample).toBeDefined();
-        const recipe = JSON.parse(jsonExample!) as RecipeConfig;
+        if (jsonExample === undefined) throw new Error(`${documentationPaths[language]} holds no JSON example`);
+        const recipe = JSON.parse(jsonExample) as RecipeConfig;
         expect(recipe.site.docsVersion).toBe(versionId);
         expect(recipe.versionControl.versions).toEqual([
           { id: versionId, path: `gitpagedocs/docs/versions/${versionId}/config.json` },

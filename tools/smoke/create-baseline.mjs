@@ -2,14 +2,14 @@
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { execSync } from "node:child_process";
 import { BASELINE_FILE, collectFileHashes, getBaselineTargets } from "./_baseline-common.mjs";
+import { writeRepositorySite } from "../repository-site.mjs";
 
 const root = process.cwd();
 const normalizePath = (value) => String(value).replace(/[\\/]+/g, "/");
 
 console.log("[baseline:create] Generating CLI artifacts...");
-execSync("node cli/index.mjs", { cwd: root, stdio: "inherit" });
+await writeRepositorySite(root);
 
 const targets = getBaselineTargets().map(normalizePath);
 const hashes = collectFileHashes(root, targets);

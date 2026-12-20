@@ -14,8 +14,9 @@ const repositorySearchEnabledByEnv = process.env.GITPAGEDOCS_REPOSITORY_SEARCH =
 const emulateGithubPagesRuntime = isGithubPagesBuild || repositorySearchEnabledByEnv;
 /** The repository being built, as `owner/name`: the one the published site belongs to. */
 const buildRepository = process.env.GITHUB_REPOSITORY?.trim() ?? "";
-const repositoryName = buildRepository.split("/")[1] ?? "git-page-docs";
-const isUserPage = repositoryName.toLowerCase().endsWith(".github.io");
+const [repositoryOwner, repositoryName = "git-page-docs"] = buildRepository.split("/");
+/** GitHub Pages serves the repository named after its owner at the root of the owner's address, and any other one under its name. */
+const isUserPage = repositoryName.toLowerCase() === `${repositoryOwner}.github.io`.toLowerCase();
 
 const docsPathSegment = trimSlashes(process.env.GITPAGEDOCS_PATH?.trim() ?? "");
 

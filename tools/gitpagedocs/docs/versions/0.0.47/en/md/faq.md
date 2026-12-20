@@ -42,10 +42,10 @@ Check browser support, available voice, language, volume and system output. Voic
 
 ## Why does the MCP command wait or a tool fail?
 
-`mcp start` waits for an MCP client over stdio; it is not a terminal chat prompt. Confirm the process cwd and use the published CLI entry or `mcp/src/bin.ts`. Filesystem/catalog tools need no provider, but generation requires credentials in the MCP process environment. The CLI vault and `.env` are not loaded automatically; inspect `isError` and the client's stderr log.
+`mcp start` waits for an MCP client over stdio; it is not a terminal chat prompt. Confirm the process cwd and use the published CLI entry or `mcp/src/bin.ts`. Filesystem/catalog tools need no provider, but generation requires credentials in the MCP process environment. `.gitpagedocsconfig` and `.env` are not loaded automatically; inspect `isError` and the client's stderr log.
 
 ## Why did regeneration change my pages?
 
-Scaffolding writes generated routes, configs and documentation again. Review changes in Git and keep project-specific content in your chosen source files. In this repository, edit `cli/content/docs-{en,pt,es}.mjs` and route metadata before regeneration; do not edit generated copies as the only source.
+A generation replaces the pages and the routes of the versions it writes; it says which ones and asks first when they are not the bundled ones. The settings of `config.json`, the texts in `langs/`, the icon and the layouts stay. With `config.backup`, the pages that were replaced are in `<home>/.gitpagedocs/backups/<project>/`. Review changes in Git and keep project-specific content in your chosen source files. In this repository, edit `cli/content/docs-{en,pt,es}.mjs` and route metadata before regeneration; do not edit generated copies as the only source.
 
 > Version: 0.0.47

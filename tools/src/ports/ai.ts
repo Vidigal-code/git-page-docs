@@ -1,7 +1,6 @@
 /**
- * AI ports (Strategy + Registry + Factory). Implemented in Phase 5 in
- * tools/src/ai, unifying the current browser (src/features/ask-ai) and CLI
- * (src/cli/infrastructure/llm) provider implementations behind one contract.
+ * AI ports (Strategy + Registry + Factory), implemented in tools/src/ai: the
+ * browser and the CLI reach every provider through this one contract.
  */
 export type AiProviderId =
   | "openai"

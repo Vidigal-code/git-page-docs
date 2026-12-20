@@ -52,7 +52,7 @@ if (!rawConfig || typeof rawConfig.site !== "object" || rawConfig.site === null)
 
 const bundles = await loadConfigLanguageBundles(rawConfig, async (relativePath) => readRepoJson(relativePath), { readText: async (file) => readRepoText(file) });
 if (!bundles) {
-  throw new Error("Expected site.languages in gitpagedocs/config.json and its gitpagedocs/langs/ bundles; run `node cli/index.mjs` first.");
+  throw new Error("Expected site.languages in gitpagedocs/config.json and its gitpagedocs/langs/ bundles; run `pnpm run baseline:create`, which writes them first.");
 }
 const config = applyLanguageBundles(rawConfig, bundles);
 

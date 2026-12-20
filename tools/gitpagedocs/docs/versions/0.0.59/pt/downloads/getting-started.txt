@@ -1,0 +1,6 @@
+Primeiros passos
+================
+
+1. npx @gitpagedocs/cli          cria a pasta gitpagedocs
+2. Edite gitpagedocs/config.json  dê nome ao site e aos idiomas
+3. Publique o repositório         o site lê os arquivos dele

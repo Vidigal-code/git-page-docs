@@ -5,7 +5,7 @@ O projeto e organizado por fronteiras de feature e responsabilidades do runtime.
 ## Pacotes
 
 - **frontend/** — visualizador Next.js (Feature-Sliced: app / widgets / features / entities / shared); export estatico.
-- **cli/** — o bin publicado `gitpagedocs` (hexagonal) + `cli/ai/` (CLI de documentação com IA).
+- **cli/** — o bin publicado `gitpagedocs`. `cli/src/` guarda os comandos (`commands/`), as conversas que eles compartilham (`flows/`) e o que eles usam (`ai/`, `config/`, `site/`, `publish/`, `ui/`); o gerador do site inicial continua em `builders/`, `content/` e `data/`.
 - **tools/** — `@gitpagedocs/tools`: ai/ security/ crypto/ cache/ config/ logger/ errors/ filesystem/ documentation/ i18n/ ports/.
 - **mcp/** — `@gitpagedocs/mcp`: ferramentas + recursos MCP que delegam ao tools/.
 

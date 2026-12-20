@@ -6,7 +6,7 @@ The Next.js 15 App Router viewer for `git-page-docs` renders versioned, multilin
 
 ## Where it lives
 
-The runtime/frontend requires Node.js 20.9 or newer.
+The frontend requires Node.js 20.9 or newer; the repository root, which builds it together with the CLI, requires Node.js 22.12 or newer.
 
 The app lives in `frontend/` but is **built from the repository root** so the docs loaders can resolve `gitpagedocs/` via `process.cwd()`:
 
@@ -139,10 +139,10 @@ Standalone headers resolve `SITE_CONFIG_DEFAULTS` before remote settings arrive,
 
 | Variable | Purpose |
 | --- | --- |
-| `GITPAGEDOCS_REPOSITORY_SEARCH` | `true` shows the repo-search home; `false` opens docs directly (typical local dev) |
+| `GITPAGEDOCS_REPOSITORY_SEARCH` | `true` shows the repo-search home; `false` opens docs directly (typical local dev, and what the workflow of a project uses) |
 | `GITPAGEDOCS_PATH` | Optional base subpath for local dev (e.g. `localhost:3000/<path>`) |
 
-On GitHub Pages (`GITHUB_ACTIONS=true`) the runtime enables Pages behavior and base-path handling automatically.
+With `GITHUB_ACTIONS=true` the build is a static export under the name of the repository. Its home searches repositories unless `GITPAGEDOCS_REPOSITORY_SEARCH` is `false`: then it is the documentation, and each version also has a page at `/v/<version>/`.
 
 ## Testing
 

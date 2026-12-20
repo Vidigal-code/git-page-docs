@@ -12,10 +12,14 @@ export function resolveProjectLink(githubOwner, githubRepo) {
     : DEFAULT_PROJECT_LINK;
 }
 
+/**
+ * Where GitHub Pages serves the site of a repository: under its name, except
+ * for the repository named `<owner>.github.io`, which is the root itself.
+ */
 export function resolveRenderingUrl(githubOwner, githubRepo) {
-  return githubOwner && githubRepo
-    ? `https://${githubOwner}.github.io/${githubRepo}/`
-    : DEFAULT_RENDERING_URL;
+  if (!githubOwner || !githubRepo) return DEFAULT_RENDERING_URL;
+  const host = `${githubOwner}.github.io`;
+  return githubRepo.toLowerCase() === host.toLowerCase() ? `https://${host}/` : `https://${host}/${githubRepo}/`;
 }
 
 /**

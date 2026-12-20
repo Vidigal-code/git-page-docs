@@ -335,16 +335,16 @@
         {
           "type": "paragraph",
           "text": {
-            "en": "gitpagedocs deploy generates a GitHub Actions workflow that statically exports the site and publishes it to GitHub Pages on every push to the default branch.",
-            "pt": "gitpagedocs deploy gera um workflow do GitHub Actions que exporta o site estaticamente e publica no GitHub Pages a cada push na branch padrão.",
-            "es": "gitpagedocs deploy genera un workflow de GitHub Actions que exporta el sitio estáticamente y lo publica en GitHub Pages en cada push a la rama por defecto."
+            "en": "gitpagedocs deploy generates a GitHub Actions workflow that statically exports the site and publishes it to GitHub Pages on every push to the branch it was published from.",
+            "pt": "gitpagedocs deploy gera um workflow do GitHub Actions que exporta o site estaticamente e publica no GitHub Pages a cada push na branch de onde ele foi publicado.",
+            "es": "gitpagedocs deploy genera un workflow de GitHub Actions que exporta el sitio estáticamente y lo publica en GitHub Pages en cada push a la rama desde la que se publicó."
           }
         },
         {
           "type": "table",
           "headers": { "en": ["Variable", "Effect"], "pt": ["Variável", "Efeito"], "es": ["Variable", "Efecto"] },
           "rows": [
-            ["GITPAGEDOCS_REPOSITORY_SEARCH", { "en": "Enables repository search, the multi-repo home and this guide.", "pt": "Ativa a busca de repositórios, a home multi-repo e este guia.", "es": "Activa la búsqueda de repositorios, la home multi-repo y esta guía." }],
+            ["GITPAGEDOCS_REPOSITORY_SEARCH", { "en": "true: the home searches repositories, and this guide exists. false: the home is the documentation, as on the site of a project.", "pt": "true: a página inicial busca repositórios, e este guia existe. false: a página inicial é a documentação, como no site de um projeto.", "es": "true: la página de inicio busca repositorios, y esta guía existe. false: la página de inicio es la documentación, como en el sitio de un proyecto." }],
             ["GITHUB_ACTIONS", { "en": "Switches the build into GitHub Pages static-export mode.", "pt": "Coloca o build em modo de exportação estática do GitHub Pages.", "es": "Pone el build en modo de exportación estática de GitHub Pages." }]
           ]
         }

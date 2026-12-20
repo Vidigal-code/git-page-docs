@@ -43,10 +43,53 @@ export async function* readJsonLines(body: ReadableStream<Uint8Array>): AsyncGen
   }
 }
 
+/** The places the providers write what went wrong in: `error.message`, `error` itself or `message`. */
+interface FailedAnswer {
+  error?: string | { message?: string } | null;
+  message?: string;
+}
+
+/** What went wrong, in the words of the provider; the whole answer when it does not say it in a known place. */
+function reasonIn(body: string): string {
+  try {
+    const answer = JSON.parse(body) as FailedAnswer | FailedAnswer[] | null;
+    const failed = Array.isArray(answer) ? answer[0] : answer;
+    const told = typeof failed?.error === "string" ? failed.error : (failed?.error?.message ?? failed?.message);
+    return typeof told === "string" && told !== "" ? told : body;
+  } catch {
+    // Not every answer is JSON: the page of a proxy is shown as it came.
+    return body;
+  }
+}
+
+const MS_PER_SECOND = 1_000;
+const SECONDS = /^\d+(?:\.\d+)?$/;
+
+/** The wait a `retry-after` header asks for, written as seconds or as a date; nothing when it asks for none. */
+function askedWait(written: string | null): number | undefined {
+  if (written === null) return undefined;
+  const milliseconds = SECONDS.test(written) ? Number(written) * MS_PER_SECOND : Date.parse(written) - Date.now();
+  return milliseconds > 0 ? milliseconds : undefined;
+}
+
+/**
+ * What a service says about sending a refused request again: whether it is of
+ * any use (`retryable`) and how long to wait first (`retryAfterMs`). Each one
+ * is left out when the service does not say it.
+ */
+function retryAdvice(headers: Headers): { retryable?: boolean; retryAfterMs?: number } {
+  const told = headers.get("x-should-retry");
+  const retryAfterMs = askedWait(headers.get("retry-after"));
+  return {
+    ...(told === null ? {} : { retryable: told === "true" }),
+    ...(retryAfterMs === undefined ? {} : { retryAfterMs }),
+  };
+}
+
 export async function ensureOk(response: Response, providerLabel: string): Promise<Response> {
   if (response.ok && response.body) return response;
-  const detail = await response.text().catch(() => "");
-  throw new ProviderError(`${providerLabel} request failed: ${response.status} ${response.statusText} ${detail}`, {
-    details: { status: response.status },
-  });
+  const status = [response.status, response.statusText].filter(Boolean).join(" ");
+  const reason = reasonIn(await response.text().catch(() => ""));
+  const told = [`${providerLabel} request failed`, status, reason].filter(Boolean).join(": ");
+  throw new ProviderError(told, { details: { status: response.status, ...retryAdvice(response.headers) } });
 }

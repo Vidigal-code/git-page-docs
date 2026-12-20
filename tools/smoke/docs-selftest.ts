@@ -166,7 +166,7 @@ async function main(): Promise<void> {
   console.log("[smoke:docs] deterministic sections");
   check("providersSection lists 14 providers", (providersSection().match(/\| `/g) ?? []).length >= 14);
   check("providersSection deterministic", providersSection() === providersSection());
-  check("cliCommandsSection lists commands", cliCommandsSection(CLI_COMMANDS).includes("gitpagedocs init"));
+  check("cliCommandsSection lists commands", cliCommandsSection(CLI_COMMANDS).includes("- `gitpagedocs doctor`"));
 
   console.log("[smoke:docs] generated menu contract");
   assertGeneratedMenuContract();

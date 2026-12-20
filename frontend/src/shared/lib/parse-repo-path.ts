@@ -14,6 +14,7 @@ export type ParseLanguageFn = (langParam: string | null) => SupportedLanguage;
 /**
  * Parse owner, repo, version and language from the current window location.
  * Use parseLanguage to convert the raw lang param to SupportedLanguage.
+ * An address outside the folder the site is served under names no repository.
  */
 export function parseRepoPathFromLocation(
   parseLanguage: ParseLanguageFn,
@@ -24,8 +25,10 @@ export function parseRepoPathFromLocation(
   const path = window.location.pathname;
   const searchParams = new URLSearchParams(window.location.search);
   const base = getBasePath();
-  const withoutBase = base ? path.slice(base.length) : path;
-  const parts = withoutBase.split("/").filter(Boolean);
+  if (base && path !== base && !path.startsWith(`${base}/`)) {
+    return null;
+  }
+  const parts = path.slice(base.length).split("/").filter(Boolean);
   if (parts.length < 2) {
     return null;
   }

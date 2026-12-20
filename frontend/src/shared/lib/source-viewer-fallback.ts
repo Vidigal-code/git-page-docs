@@ -9,7 +9,9 @@ export const SOURCE_VIEWER_FALLBACK_PARAM = "src";
  * On a statically exported deploy only `/source-viewer/` (plus the official
  * sample) is prerendered, so any deeper source-viewer URL is served by
  * 404.html. Redirect those requests to the exported page, carrying the deep
- * route in a query param so it can be restored client-side.
+ * route in a query param so it can be restored client-side. The page itself is
+ * left alone: a site without the viewer shows "not found" there, and going to
+ * it again would never end.
  * Returns true when a redirect was issued.
  */
 export function redirectSourceViewerDeepLink(): boolean {
@@ -21,7 +23,9 @@ export function redirectSourceViewerDeepLink(): boolean {
     return false;
   }
   const deepRoute = trimSlashes(withoutBase.slice(SOURCE_VIEWER_PREFIX.length));
-  const query = deepRoute ? `?${SOURCE_VIEWER_FALLBACK_PARAM}=${encodeURIComponent(deepRoute)}` : "";
-  window.location.replace(`${base}${SOURCE_VIEWER_PREFIX}/${query}`);
+  if (!deepRoute) {
+    return false;
+  }
+  window.location.replace(`${base}${SOURCE_VIEWER_PREFIX}/?${SOURCE_VIEWER_FALLBACK_PARAM}=${encodeURIComponent(deepRoute)}`);
   return true;
 }

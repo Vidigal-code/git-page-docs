@@ -30,7 +30,7 @@ Cada contenedor (Markdown, visor de código, HTML, video, audio, PDF y Mermaid) 
 
 `versionControl.updateDateFormat` define cómo se muestra `updateDate` (una fecha ISO) en cada idioma, por ejemplo `{ "pt": "dd/MM/yyyy", "en": "MM/dd/yyyy" }`; una versión puede definir su propio formato.
 
-`gitpagedocs config` edita la configuración del proyecto (`.gitpagedocsconfig`: nombres de carpetas y opciones de IA, nunca una clave de API) y los idiomas del sitio; `gitpagedocs info` describe cada funcionalidad y cómo está configurado el proyecto, también en JSON.
+`gitpagedocs config` edita los ajustes de la CLI (`.gitpagedocsconfig`: el punto de partida de todos los proyectos, lo que cada proyecto cambia y cómo se comporta la CLI; nunca una clave de API) y los idiomas del sitio; `gitpagedocs info` describe cada funcionalidad y cómo está configurado el proyecto, también en JSON.
 
 El sitio oficial muestra un repositorio que tiene `gitpagedocs/`. Para otros nombres de carpeta, añade `gitpagedocsconfig.json` en la raíz del repositorio, con `{ "gitpagedocs": "docs", "gitpagelayouts": "layouts" }`; `gitpagedocsconfig.xml`, `gitpagedocsconfig.js` y `gitpagedocsconfig.ts` también funcionan, y los archivos de script se leen como datos. Las rutas dentro de la documentación siguen empezando por `gitpagedocs/`. Cada carpeta puede cambiar de nombre por separado. Los layouts del proyecto, en `gitpagelayouts/` o en la carpeta que indiques, se muestran antes que los oficiales; cuando falta un archivo de ellos o está dañado, se muestran los layouts oficiales y un mensaje indica el archivo. La CLI escribe el archivo cuando defines otras carpetas. Un repositorio sin la carpeta y sin el archivo aparece como no instalado.
 

@@ -3,7 +3,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["frontend/.next/**", "!frontend/.next/cache/**", "frontend/out/**", "cli/prebuilt/**", "dist/**"]
+      "outputs": ["frontend/.next/**", "!frontend/.next/cache/**", "frontend/out/**", "dist/**"]
     },
     "lint": {},
     "typecheck": {},

@@ -20,7 +20,6 @@ const config = [
             "**/.next-validation-*/**",
             ".scannerwork/**",
             "**/out/**",
-            "cli/prebuilt/**",
             "coverage/**",
             "**/*.tsbuildinfo",
         ],
@@ -161,26 +160,16 @@ const config = [
         },
     },
     {
-        files: ["cli/application/**/*.{js,mjs,ts,tsx}"],
+        // What a command needs (the configuration, the site, the publication, the models) knows nothing of the commands.
+        files: ["cli/src/{ai,config,info,logging,publish,site,ui,update}/**/*.ts"],
         rules: {
             "no-restricted-imports": [
                 "warn",
                 {
                     patterns: [
                         {
-                            group: [
-                                "../presentation/**",
-                                "../../presentation/**",
-                                "../ui/**",
-                                "../../ui/**",
-                                "../options/**",
-                                "../../options/**",
-                                "../runtime/**",
-                                "../../runtime/**",
-                                "../infrastructure/**",
-                                "../../infrastructure/**",
-                            ],
-                            message: "Application layer must stay independent from presentation and infrastructure details.",
+                            group: ["**/commands/**", "**/flows/**", "**/program", "**/run", "**/main"],
+                            message: "The modules the commands are built from must not depend on the commands or on the steps they share.",
                         },
                     ],
                 },
@@ -188,40 +177,15 @@ const config = [
         },
     },
     {
-        files: ["cli/domain/**/*.{js,mjs,ts,tsx}"],
+        files: ["cli/src/flows/**/*.ts"],
         rules: {
             "no-restricted-imports": [
                 "warn",
                 {
                     patterns: [
                         {
-                            group: [
-                                "../application/**",
-                                "../../application/**",
-                                "../presentation/**",
-                                "../../presentation/**",
-                                "../infrastructure/**",
-                                "../../infrastructure/**",
-                                "../runtime/**",
-                                "../../runtime/**",
-                            ],
-                            message: "Domain layer cannot depend on upper layers.",
-                        },
-                    ],
-                },
-            ],
-        },
-    },
-    {
-        files: ["cli/infrastructure/**/*.{js,mjs,ts,tsx}"],
-        rules: {
-            "no-restricted-imports": [
-                "warn",
-                {
-                    patterns: [
-                        {
-                            group: ["../presentation/**", "../../presentation/**"],
-                            message: "Infrastructure must not depend on presentation layer.",
+                            group: ["**/commands/**", "**/program", "**/run", "**/main"],
+                            message: "A step shared by commands must not depend on a command.",
                         },
                     ],
                 },
@@ -239,11 +203,8 @@ const config = [
                             group: [
                                 "../../cli/data/**",
                                 "../../cli/builders/**",
-                                "../../cli/application/**",
                                 "../../cli/runtime/**",
-                                "../../cli/options/**",
-                                "../../cli/ui/**",
-                                "../../cli/home/**",
+                                "../../cli/src/**",
                             ],
                             message: "Smoke tools should depend on stable contracts from cli/contracts.",
                         },

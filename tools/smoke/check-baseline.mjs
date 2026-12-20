@@ -2,8 +2,8 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { execSync } from "node:child_process";
 import { BASELINE_FILE, collectFileHashes, getBaselineTargets } from "./_baseline-common.mjs";
+import { writeRepositorySite } from "../repository-site.mjs";
 
 const root = process.cwd();
 const baselinePath = path.join(root, BASELINE_FILE);
@@ -20,7 +20,7 @@ const baselineHashes = Object.fromEntries(
 );
 
 console.log("[baseline:check] Regenerating CLI artifacts...");
-execSync("node cli/index.mjs", { cwd: root, stdio: "inherit" });
+await writeRepositorySite(root);
 
 const current = collectFileHashes(root, targets);
 const diffs = [];

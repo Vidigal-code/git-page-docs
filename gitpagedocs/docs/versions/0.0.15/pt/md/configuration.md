@@ -326,7 +326,7 @@ Opções por rota em `routesMd`, `routesHtml` e `routesVideo`:
 
 ## Variáveis de ambiente
 
-- `GITPAGEDOCS_REPOSITORY_SEARCH`: ativa/desativa busca remota localmente
+- `GITPAGEDOCS_REPOSITORY_SEARCH`: `true` faz da página inicial a busca de repositórios e `false` a documentação; sem a variável, um build do GitHub Pages busca repositórios e qualquer outro abre a documentação
 - `GITHUB_ACTIONS`: ativa comportamento específico de GitHub Pages
 
 ## Comportamento do site e padrões

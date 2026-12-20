@@ -86,7 +86,7 @@ Para mostrar un vídeo sin sonido mientras la radio o una pista de audio lo expl
 
 ## Variables de entorno
 
-- `GITPAGEDOCS_REPOSITORY_SEARCH` – búsqueda de repositorio (local)
+- `GITPAGEDOCS_REPOSITORY_SEARCH` – qué es la página de inicio: la búsqueda de repositorios (`true`) o la documentación (`false`)
 - `GITHUB_ACTIONS` – modo build GitHub Pages
 
 ## Asistente de IA
@@ -102,7 +102,7 @@ Los docs traen un asistente de IA en dos superficies: un **panel de chat** dentr
 - **Una IA por conversación** — la configuración del chat elige el proveedor y el modelo de todas las conversaciones o solo de la actual. El engranaje de cada pestaña y de cada entrada del historial cambia la IA de esa conversación cuando quieras, o le devuelve la de todas; la IA que responde recibe la conversación entera, con lo que dijo otra IA.
 - **Lo que un sitio no puede borrar** — la pestaña Red de las herramientas de desarrollador, el historial del navegador y lo que el proveedor ya recibió. Para que la clave nunca llegue al navegador, usa un servidor propio.
 - **Proveedores resilientes** — los errores transitorios del proveedor se reintentan (3 intentos) y un fallo final es un mensaje simple que termina en "¡Inténtalo de nuevo!".
-- **Generación de documentación con IA** — `gitpagedocs ai` recorre las rutas elegidas y escribe markdown multilingüe (pt/en/es); reutilizable vía `.gitpagedocsconfig`, que guarda solo la configuración: la clave de API viene de la variable de entorno del proveedor o de un prompt enmascarado, vive en memoria solo en esa ejecución y nunca se guarda. `gitpagedocs chat` lleva el mismo asistente a la terminal.
+- **Generación de documentación con IA** — `gitpagedocs ai` lee las rutas elegidas (carpetas y archivos del proyecto, carpetas de GitHub, páginas web) y escribe un sitio multilingüe completo (pt/en/es); sus ajustes se guardan en `.gitpagedocsconfig`, que guarda solo la configuración: la clave de API se pide en un prompt enmascarado en cada ejecución, o se lee de la variable de entorno del proveedor donde nadie puede responder, vive en memoria solo en esa ejecución y nunca se guarda. `gitpagedocs chat` lleva el mismo asistente a la terminal.
 
 ### Tu propio servidor con JWT
 

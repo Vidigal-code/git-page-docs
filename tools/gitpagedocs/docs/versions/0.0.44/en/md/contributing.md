@@ -18,7 +18,7 @@ Work from the source repository when changing the runtime, CLI, shared tools or 
 | Managed repository documents | `tools/src/documentation/sections.ts` | README, CONTRIBUTING and SECURITY regions |
 | Layout definitions | `gitpagelayouts/config.json` | Templates and layout documentation |
 
-After CLI/content changes run `node cli/index.mjs`, copy `gitpagedocs/` into `tools/gitpagedocs/` without deleting historical versions, then run `pnpm run baseline:create`. Use `node cli/index.mjs docs` for managed regions and `pnpm run layouts:sync` for layout changes. Inspect the diff: generation must not silently replace custom material you intended to retain.
+After CLI/content changes run `pnpm run baseline:create`, which writes `gitpagedocs/` of this repository from nothing and then the baselines, and copy `gitpagedocs/` into `tools/gitpagedocs/` without deleting historical versions. Use `node cli/index.mjs docs` for managed regions and `pnpm run layouts:sync` for layout changes. Inspect the diff: generation must not silently replace custom material you intended to retain.
 
 ## Verify behavior through public interfaces
 

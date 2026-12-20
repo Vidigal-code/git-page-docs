@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { trimSlashes } from "../contracts/path-segments.mjs";
+import { trimSlashes, trimTrailingSlashes } from "../contracts/path-segments.mjs";
 
 describe("trimSlashes", () => {
   it.each([
@@ -30,5 +30,19 @@ describe("trimSlashes", () => {
     const started = performance.now();
     expect(trimSlashes(value)).toBe("a");
     expect(performance.now() - started).toBeLessThan(1000);
+  });
+});
+
+describe("trimTrailingSlashes", () => {
+  it.each([
+    ["", ""],
+    ["///", ""],
+    ["docs", "docs"],
+    ["docs/", "docs"],
+    ["/docs//", "/docs"],
+    ["a//b///", "a//b"],
+    ["https://registry.example.com/", "https://registry.example.com"],
+  ])("trims %j to %j", (input, expected) => {
+    expect(trimTrailingSlashes(input)).toBe(expected);
   });
 });

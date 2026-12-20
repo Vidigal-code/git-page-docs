@@ -45,7 +45,7 @@ describe("project folders", () => {
     const content = await renderWithStructure({ docsDir: "site/docs", layoutsDir: "themes" });
     expect(content).toContain('cp -R "site/docs" .gitpagedocs-runtime/gitpagedocs');
     expect(content).toContain('cp -R "themes" .gitpagedocs-runtime/gitpagelayouts');
-    expect(content).toContain('cp "site/docs/icon.svg" .gitpagedocs-runtime/public/icon.svg');
+    expect(content).toContain('cp "site/docs/icon.svg" .gitpagedocs-runtime/frontend/public/icon.svg');
     expect(content).not.toContain('cp -R "gitpagedocs"');
   });
 
@@ -68,6 +68,24 @@ describe("ensureGitHubPagesWorkflow", () => {
   it("writes the workflow to the fixed GitHub Actions path", async () => {
     const { target } = await renderWorkflow("/docs/");
     expect(target).toBe(WORKFLOW_PATH);
+  });
+
+  it("builds the documentation of the project: only the official repository keeps the home that searches repositories", async () => {
+    const { content } = await renderWorkflow();
+    expect(content).toContain("GITPAGEDOCS_REPOSITORY_SEARCH: ${{ github.repository == 'Vidigal-code/git-page-docs' }}");
+  });
+
+  it("takes the version of pnpm from the runtime, which is there by then: the project may have no package.json", async () => {
+    const { content } = await renderWorkflow();
+    expect(content).toMatch(/uses: pnpm\/action-setup@v4\n +with:\n +package_json_file: \.gitpagedocs-runtime\/package\.json/);
+    expect(content.indexOf("Prepare runtime source")).toBeLessThan(content.indexOf("Setup pnpm"));
+    expect(content.indexOf("Setup pnpm")).toBeLessThan(content.indexOf("Install runtime dependencies"));
+  });
+
+  it("puts the page of an unknown address at the root of the site, also when the site is in a folder", async () => {
+    const inFolder = await renderWorkflow("docs");
+    expect(inFolder.content).toContain("cp .gitpagedocs-runtime/out/docs/404.html .gitpagedocs-runtime/out/404.html");
+    expect((await renderWorkflow()).content).not.toContain("404.html");
   });
 
   it("adds the custom docs path steps for a slash-wrapped path", async () => {
@@ -148,7 +166,6 @@ describe("ensureGitHubPagesWorkflow", () => {
     const { content } = await renderWorkflow("/docs/");
     expect(content.startsWith("name: Deploy GitPageDocs\n")).toBe(true);
     expect(content).toContain("workflow_dispatch:");
-    expect(content).toContain('GITPAGEDOCS_REPOSITORY_SEARCH: "true"');
     expect(content).toContain("git clone --depth 1 https://github.com/Vidigal-code/git-page-docs.git .gitpagedocs-runtime");
     expect(content).toContain("pnpm install --frozen-lockfile");
     expect(content).toContain("uses: actions/upload-pages-artifact@v3");

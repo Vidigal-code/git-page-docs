@@ -45,12 +45,11 @@ describe("redirectSourceViewerDeepLink", () => {
     });
 
     it.each(["/source-viewer", "/source-viewer/", "/source-viewer///"])(
-      "redirects the bare entry %j to /source-viewer/ without a query",
+      "leaves the bare entry %j alone: a site without the viewer answers it with this page, which would open itself for ever",
       (pathname) => {
         const replace = stubLocation(pathname);
-        expect(redirectSourceViewerDeepLink()).toBe(true);
-        expect(replace).toHaveBeenCalledTimes(1);
-        expect(replace).toHaveBeenCalledWith("/source-viewer/");
+        expect(redirectSourceViewerDeepLink()).toBe(false);
+        expect(replace).not.toHaveBeenCalled();
       },
     );
 
@@ -77,10 +76,10 @@ describe("redirectSourceViewerDeepLink", () => {
       expect(replace).toHaveBeenCalledWith("/git-page-docs/source-viewer/?src=x");
     });
 
-    it("redirects the bare entry under the base without a query", () => {
-      const replace = stubLocation("/git-page-docs/source-viewer");
-      expect(redirectSourceViewerDeepLink()).toBe(true);
-      expect(replace).toHaveBeenCalledWith("/git-page-docs/source-viewer/");
+    it("leaves the bare entry under the base alone too", () => {
+      const replace = stubLocation("/git-page-docs/source-viewer/");
+      expect(redirectSourceViewerDeepLink()).toBe(false);
+      expect(replace).not.toHaveBeenCalled();
     });
 
     it("ignores routes outside the source viewer under the base", () => {

@@ -93,11 +93,14 @@ importers:
         specifier: ^1.5.1
         version: 1.5.1
       '@gitpagedocs/mcp':
-        specifier: ^0.0.58
+        specifier: ^0.0.59
         version: link:../mcp
       '@gitpagedocs/tools':
-        specifier: ^0.0.58
+        specifier: ^0.0.59
         version: link:../tools
+      commander:
+        specifier: 15.1.0
+        version: 15.1.0
       tsx:
         specifier: ^4.21.0
         version: 4.22.4
@@ -172,7 +175,7 @@ importers:
   mcp:
     dependencies:
       '@gitpagedocs/tools':
-        specifier: ^0.0.58
+        specifier: ^0.0.59
         version: link:../tools
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.2
@@ -1629,6 +1632,10 @@ packages:
 
   comma-separated-tokens@2.0.3:
     resolution: {integrity: sha512-Fu4hJdvzeylCfQPp9SGWidpzrMs7tTrlu6Vb8XGaRGck8QSNZJJp538Wrb60Lax4fPwR64ViY468OIUTbRlGZg==}
+
+  commander@15.1.0:
+    resolution: {integrity: sha512-cgnQ88TRrWcC7pVq46RzJVRMktu3W2RcbnoidnfBsl1bmDCBwJS/udcIZpKoCrbAYYaCqsz1yZCVIgbIaU3ddQ==}
+    engines: {node: '>=22.12.0'}
 
   commander@7.2.0:
     resolution: {integrity: sha512-QrWXB+ZQSVPmIWIhtEO9H+gwHaMGYiF5ChvoJ+K9ZGHG/sVsa6yiesAD1GC/x46sET00Xlwo1u49RVVVzvcSkw==}
@@ -4931,6 +4938,8 @@ snapshots:
   color-name@1.1.4: {}
 
   comma-separated-tokens@2.0.3: {}
+
+  commander@15.1.0: {}
 
   commander@7.2.0: {}
 

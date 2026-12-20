@@ -12,6 +12,7 @@ describe("isProtectedPath", () => {
     "keys/server.pem", "certs/site.KEY", "store.p12", "store.pfx", "home/id_rsa", "home/id_ed25519",
     ".git/config", ".GIT/hooks/pre-commit", ".git", ".env.", ".env::$DATA", ".git./config",
     ".git\\config", "apps\\web\\.env", "keys\\server.pem",
+    "credentials.json", "config/secrets.yml", "Secret.TOML", "service-account.json", "keys/service_account_key.json",
   ])("denies reading %s", (candidate) => {
     expect(isProtectedPath(candidate, "read")).toBe(true);
     expect(isProtectedPath(candidate, "write")).toBe(true);
@@ -20,6 +21,7 @@ describe("isProtectedPath", () => {
   it.each([
     ".env.example", ".env.sample", ".env.template", "docs/environment.md", "src/keyboard.ts",
     ".gitignore", ".github/workflows/ci.yml", "README.md", "docs/.gitkeep", "monkey.md",
+    "src/secrets.ts", "docs/credentials.md", "secrets-guide.json",
   ])("allows reading %s", (candidate) => {
     expect(isProtectedPath(candidate, "read")).toBe(false);
   });

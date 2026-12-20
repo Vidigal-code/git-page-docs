@@ -68,7 +68,7 @@ async function main(): Promise<void> {
   console.log("[smoke:ai] model registry");
   const models = createModelRegistry();
   check("openai default model from catalog", models.defaultModel("openai") === PROVIDER_CATALOG.openai.defaultModel);
-  check("anthropic uses latest claude default", models.defaultModel("anthropic") === "claude-sonnet-4-6");
+  check("anthropic uses latest claude default", models.defaultModel("anthropic") === "claude-opus-5-5");
   check("openai lists models", models.list("openai").length > 0);
 
   console.log("[smoke:ai] streaming per family");

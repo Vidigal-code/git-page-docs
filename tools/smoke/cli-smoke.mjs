@@ -2,12 +2,12 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { execSync } from "node:child_process";
 import { DOC_VERSIONS } from "../../cli/contracts/doc-versions.mjs";
 import { languageArtifactPaths } from "../../cli/contracts/langs-paths.mjs";
 import { SUPPORTED_LANGUAGES } from "../../cli/contracts/languages.mjs";
 import { PDF_GUIDE_FILENAME } from "../../cli/contracts/index.mjs";
 import { getEnabledLanguages, parseLanguageBundle, parseLanguageToggles } from "../../tools/src/i18n/language-bundles.ts";
+import { writeRepositorySite } from "../repository-site.mjs";
 
 const root = process.cwd();
 /** Every shipped bundle carries at least this many langmenu keys (the full UI vocabulary). */
@@ -33,8 +33,8 @@ function readJson(relativePath) {
   return JSON.parse(readFileSync(absolutePath, "utf-8"));
 }
 
-console.log("[smoke:cli] Running config-only generation...");
-execSync("node cli/index.mjs", { cwd: root, stdio: "inherit" });
+console.log("[smoke:cli] Writing the site of the repository...");
+await writeRepositorySite(root);
 
 ensureExists(path.join("gitpagedocs", "config.json"));
 ensureExists(path.join("gitpagedocs", "icon.svg"));

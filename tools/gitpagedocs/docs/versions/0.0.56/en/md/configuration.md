@@ -330,7 +330,7 @@ Per-route options for `routesMd`, `routesHtml`, `routesVideo`, and `routesAudio`
 
 ## Environment variables
 
-- `GITPAGEDOCS_REPOSITORY_SEARCH`: enable/disable remote repository search in local runtime
+- `GITPAGEDOCS_REPOSITORY_SEARCH`: `true` makes the home the search of repositories and `false` the documentation; left out, a GitHub Pages build searches repositories and any other build opens the documentation
 - `GITHUB_ACTIONS`: enables GitHub Pages specific runtime behavior
 
 ## Site behavior and defaults

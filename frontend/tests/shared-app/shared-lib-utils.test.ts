@@ -165,6 +165,12 @@ describe("parseRepoPathFromLocation", () => {
     stubLocation("/only-owner");
     expect(parseRepoPathFromLocation(parseLanguage)).toBeNull();
   });
+
+  it.each(["/project/v/1.0.0/", "/project/old/page/of/the/site/", "/project/docsother/owner/repo/"])("returns null for %j, an address outside the folder the site is served under", (pathname) => {
+    vi.stubEnv(BASE_PATH_ENV, "/project/docs");
+    stubLocation(pathname);
+    expect(parseRepoPathFromLocation(parseLanguage)).toBeNull();
+  });
 });
 
 describe("runtime helpers", () => {
@@ -207,6 +213,7 @@ describe("runtime helpers", () => {
 
   it("enables repository search on GitHub Pages or by explicit flag", () => {
     expect(isRepositorySearchEnabled(env({ GITHUB_ACTIONS: "true" }))).toBe(true);
+    expect(isRepositorySearchEnabled(env({ GITHUB_ACTIONS: "true", GITPAGEDOCS_REPOSITORY_SEARCH: "false" }))).toBe(false);
     expect(isRepositorySearchEnabled(env({ GITPAGEDOCS_REPOSITORY_SEARCH: "true" }))).toBe(true);
     expect(isRepositorySearchEnabled(env({ GITPAGEDOCS_REPOSITORY_SEARCH: "false" }))).toBe(false);
     expect(isRepositorySearchEnabled(env({}))).toBe(false);

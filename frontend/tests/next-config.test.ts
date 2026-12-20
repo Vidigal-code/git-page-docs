@@ -8,6 +8,8 @@ it.each([
   { github: "true", search: "true", repository: "owner/project", docs: "docs", override: "/", expected: undefined },
   { github: "true", search: "true", repository: "owner/owner.github.io", docs: "", override: undefined, expected: undefined },
   { github: "true", search: "true", repository: "owner/owner.github.io", docs: "//docs//", override: undefined, expected: "/docs" },
+  { github: "true", search: "false", repository: "Owner/owner.GitHub.io", docs: "", override: undefined, expected: undefined },
+  { github: "true", search: "false", repository: "owner/someone.github.io", docs: "", override: undefined, expected: "/someone.github.io" },
   { github: "false", search: "false", repository: "owner/project", docs: "/docs/", override: undefined, expected: "/docs" },
   { github: "false", search: "false", repository: "owner/project", docs: "", override: undefined, expected: undefined },
   { github: "true", search: "true", repository: "owner/project", docs: "docs", override: "/custom", expected: "/custom" },

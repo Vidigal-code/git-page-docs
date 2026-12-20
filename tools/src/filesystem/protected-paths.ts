@@ -16,6 +16,9 @@ const ENV_TEMPLATE_SUFFIXES = new Set(["example", "sample", "template"]);
 /** Extensions of private keys and key stores. */
 const SECRET_FILE_EXTENSIONS = [".pem", ".key", ".p12", ".pfx", ".jks", ".keystore"];
 
+/** Data files named after the credentials they keep: `credentials.json`, `secrets.yml`, `service-account.json`. */
+const SECRET_DATA_FILE = /^(?:credentials?|secrets?|service[-_]?account(?:[-_]?key)?)\.(?:json|ya?ml|toml|ini)$/;
+
 const ENV_PREFIX = ".env.";
 
 /**
@@ -34,7 +37,7 @@ function startsWithSegments(segments: ReadonlyArray<string>, prefix: ReadonlyArr
 }
 
 function isSecretFileName(name: string): boolean {
-  if (SECRET_FILE_NAMES.has(name)) return true;
+  if (SECRET_FILE_NAMES.has(name) || SECRET_DATA_FILE.test(name)) return true;
   if (name.startsWith(ENV_PREFIX)) return !ENV_TEMPLATE_SUFFIXES.has(name.slice(ENV_PREFIX.length));
   return SECRET_FILE_EXTENSIONS.some((extension) => name.endsWith(extension));
 }

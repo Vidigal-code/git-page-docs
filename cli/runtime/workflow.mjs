@@ -9,6 +9,8 @@ function sanitizeDocsPath(docsPath) {
 /** Folders the site build reads; the folders of a project are copied onto them. */
 const STANDARD_STRUCTURE = Object.freeze({ docsDir: "gitpagedocs", layoutsDir: "gitpagelayouts" });
 const FOLDER_SEGMENT = /^[A-Za-z0-9._-]+$/;
+/** The repository of Git Page Docs: the site is built from its source, and its own site is the only one whose home searches repositories. */
+const RUNTIME_REPOSITORY = "Vidigal-code/git-page-docs";
 
 /** A folder inside the repository, safe to write into a shell step; anything else falls back to the standard one. */
 function sanitizeFolder(folder, fallback) {
@@ -50,6 +52,8 @@ export async function ensureGitHubPagesWorkflow(getCurrentGitBranch, writeText, 
           mv .gitpagedocs-runtime/out/* .gitpagedocs-runtime/out_new/${pathSegment}/
           rm -rf .gitpagedocs-runtime/out
           mv .gitpagedocs-runtime/out_new .gitpagedocs-runtime/out
+          # GitHub Pages only looks for the page of an unknown address at the root of the site.
+          cp .gitpagedocs-runtime/out/${pathSegment}/404.html .gitpagedocs-runtime/out/404.html
 
       - name: Redirect site root to custom docs path
         run: printf '%s' '<!doctype html><meta http-equiv="refresh" content="0; url=./${pathSegment}/"><title>Redirecting</title><a href="./${pathSegment}/">Documentation</a>' > .gitpagedocs-runtime/out/index.html`
@@ -84,13 +88,11 @@ jobs:
     env:
       GITHUB_ACTIONS: "true"
       GITHUB_REPOSITORY: \${{ github.repository }}
-      GITPAGEDOCS_REPOSITORY_SEARCH: "true"
+      # Off: the home of the site is the documentation of this project. Only Git Page Docs itself searches repositories.
+      GITPAGEDOCS_REPOSITORY_SEARCH: \${{ github.repository == '${RUNTIME_REPOSITORY}' }}
     steps:
       - name: Checkout target repository
         uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -104,7 +106,7 @@ jobs:
 
       - name: Prepare runtime source
         run: |
-          git clone --depth 1 https://github.com/Vidigal-code/git-page-docs.git .gitpagedocs-runtime
+          git clone --depth 1 https://github.com/${RUNTIME_REPOSITORY}.git .gitpagedocs-runtime
           cp .gitpagedocs-runtime/gitpagedocs/icon.svg /tmp/default-icon.svg 2>/dev/null || true
           if [ -d "${layoutsDir}" ]; then
             rm -rf .gitpagedocs-runtime/gitpagelayouts
@@ -114,14 +116,19 @@ ${missingLayoutsBranch}          fi
             rm -rf .gitpagedocs-runtime/gitpagedocs
             cp -R "${docsDir}" .gitpagedocs-runtime/gitpagedocs
 ${missingDocsBranch}          fi
-          mkdir -p .gitpagedocs-runtime/public
+          mkdir -p .gitpagedocs-runtime/frontend/public
           if [ -f icon.svg ]; then
-            cp icon.svg .gitpagedocs-runtime/public/icon.svg
+            cp icon.svg .gitpagedocs-runtime/frontend/public/icon.svg
           elif [ -f "${docsDir}/icon.svg" ]; then
-            cp "${docsDir}/icon.svg" .gitpagedocs-runtime/public/icon.svg
+            cp "${docsDir}/icon.svg" .gitpagedocs-runtime/frontend/public/icon.svg
           elif [ -f /tmp/default-icon.svg ]; then
-            cp /tmp/default-icon.svg .gitpagedocs-runtime/public/icon.svg
+            cp /tmp/default-icon.svg .gitpagedocs-runtime/frontend/public/icon.svg
           fi
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          package_json_file: .gitpagedocs-runtime/package.json
 
       - name: Install runtime dependencies
         run: pnpm install --frozen-lockfile

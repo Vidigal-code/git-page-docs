@@ -30,7 +30,7 @@ Cada container (Markdown, visualizador de código, HTML, vídeo, áudio, PDF e M
 
 `versionControl.updateDateFormat` define como `updateDate` (uma data ISO) é exibida em cada idioma, por exemplo `{ "pt": "dd/MM/yyyy", "en": "MM/dd/yyyy" }`; uma versão pode definir o seu próprio formato.
 
-`gitpagedocs config` edita as configurações do projeto (`.gitpagedocsconfig`: nomes das pastas e opções de IA, nunca uma chave de API) e os idiomas do site; `gitpagedocs info` descreve cada funcionalidade e como o projeto está configurado, também em JSON.
+`gitpagedocs config` edita as configurações da CLI (`.gitpagedocsconfig`: o ponto de partida de todos os projetos, o que cada projeto altera e como a CLI se comporta; nunca uma chave de API) e os idiomas do site; `gitpagedocs info` descreve cada funcionalidade e como o projeto está configurado, também em JSON.
 
 O site oficial renderiza um repositório que tem `gitpagedocs/`. Para outros nomes de pasta, adicione `gitpagedocsconfig.json` na raiz do repositório, com `{ "gitpagedocs": "docs", "gitpagelayouts": "layouts" }`; `gitpagedocsconfig.xml`, `gitpagedocsconfig.js` e `gitpagedocsconfig.ts` também funcionam, e os arquivos de script são lidos como dados. Os caminhos dentro da documentação continuam começando com `gitpagedocs/`. Cada pasta pode ser renomeada sozinha. Os layouts do projeto, em `gitpagelayouts/` ou na pasta que você informar, são exibidos antes dos oficiais; quando um arquivo deles está faltando ou quebrado, os layouts oficiais são exibidos e uma mensagem informa o arquivo. A CLI grava o arquivo quando você define outras pastas. Um repositório sem a pasta e sem o arquivo aparece como não instalado.
 
