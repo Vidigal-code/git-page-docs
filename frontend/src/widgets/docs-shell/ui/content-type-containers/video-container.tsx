@@ -50,7 +50,6 @@ function MediaElement({ type, src, muted, captions, attach }: Readonly<MediaElem
         muted={muted}
         className={styles.videoNative}
         src={src}
-        style={{ width: "100%", maxWidth: "100%" }}
       >
         <track kind="captions" {...captions} />
         Your browser does not support the {NativeMedia} element.
@@ -58,15 +57,17 @@ function MediaElement({ type, src, muted, captions, attach }: Readonly<MediaElem
     );
   }
   return (
-    <iframe
-      ref={attach}
-      data-testid={ROUTE_VIDEO_TEST_ID}
-      title="Video embed"
-      className={styles.videoIframe}
-      src={src}
-      allow={EMBED_ALLOW}
-      allowFullScreen
-    />
+    <div className={styles.videoWrapper}>
+      <iframe
+        ref={attach}
+        data-testid={ROUTE_VIDEO_TEST_ID}
+        title="Video embed"
+        className={styles.videoIframe}
+        src={src}
+        allow={EMBED_ALLOW}
+        allowFullScreen
+      />
+    </div>
   );
 }
 
@@ -91,15 +92,13 @@ export function VideoContainer(props: Readonly<VideoContainerProps>) {
 
   return (
     <MediaCard frame={props} header={header} fullscreenContent="persistent">
-      <div className={styles.videoWrapper}>
-        <MediaElement
-          type={type}
-          src={embedUrl}
-          muted={muted}
-          captions={resolveCaptionsTrackProps(config?.video?.captions, language)}
-          attach={attachMedia}
-        />
-      </div>
+      <MediaElement
+        type={type}
+        src={embedUrl}
+        muted={muted}
+        captions={resolveCaptionsTrackProps(config?.video?.captions, language)}
+        attach={attachMedia}
+      />
     </MediaCard>
   );
 }

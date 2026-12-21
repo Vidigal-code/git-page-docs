@@ -122,6 +122,15 @@ describe("ServerContext.resolveProvider", () => {
     expect(config.baseUrl).toBe("https://example.openai.azure.com");
   });
 
+  it("keeps the saved model specific to its provider when a call overrides the provider", async () => {
+    const ctx = new ServerContext(makeDir());
+    await ctx.saveSelection({ provider: "groq", model: "saved-model" });
+
+    expect((await ctx.resolveProvider("ollama")).config.model).toBe(PROVIDER_CATALOG.ollama.defaultModel);
+    expect((await ctx.resolveProvider("ollama", "local-model")).config.model).toBe("local-model");
+    expect(await ctx.loadSelection()).toEqual({ provider: "groq", model: "saved-model" });
+  });
+
   it("prefers an explicit model, then the saved selection, then the catalog default", async () => {
     clearProviderKeys();
     vi.stubEnv("GROQ_API_KEY", "groq-key");
@@ -129,6 +138,7 @@ describe("ServerContext.resolveProvider", () => {
     await ctx.saveSelection({ provider: "groq", model: "saved-model" });
 
     expect((await ctx.resolveProvider()).config).toMatchObject({ providerId: "groq", model: "saved-model" });
+    expect((await ctx.resolveProvider("groq")).config.model).toBe("saved-model");
     expect((await ctx.resolveProvider(undefined, "explicit-model")).config.model).toBe("explicit-model");
 
     await ctx.saveSelection({ provider: "groq" });
@@ -158,10 +168,16 @@ describe("gather helpers", () => {
   it("returns an empty package context and git log when they are unavailable", async () => {
     const ctx = new ServerContext(makeDir());
     expect(await packageContext(ctx)).toBe("");
-    expect(gitLog(ctx)).toBe("");
+    await expect(gitLog(ctx)).resolves.toBe("");
   });
 
-  it("returns the recent commits of a repository", () => {
+  it("distinguishes an oversized manifest from a missing package", async () => {
+    const dir = makeDir();
+    writeFileSync(path.join(dir, "package.json"), "x".repeat(512_001));
+    await expect(packageContext(new ServerContext(dir))).rejects.toThrow(ValidationError);
+  });
+
+  it("returns the recent commits of a repository", async () => {
     const dir = makeDir();
     writeFileSync(path.join(dir, "file.txt"), "one\n", "utf8");
     const git = (...args: string[]) =>
@@ -175,7 +191,7 @@ describe("gather helpers", () => {
     writeFileSync(path.join(dir, "file.txt"), "two\n", "utf8");
     git("commit", "-q", "-am", "second commit");
 
-    const log = gitLog(new ServerContext(dir), 1);
+    const log = await gitLog(new ServerContext(dir), 1);
     expect(log.startsWith("Recent commits:\n")).toBe(true);
     expect(log).toContain("second commit");
     expect(log).not.toContain("first commit");
@@ -191,6 +207,27 @@ describe("gather helpers", () => {
     expect(context).not.toContain("not docs");
     // big.markdown exceeds the 40 kB per-file limit, so it is skipped.
     expect(context).not.toContain("### big.markdown");
+  });
+
+  it("stops reading after headings, separators and text exceed the documentation budget", async () => {
+    const dir = makeDir();
+    const first = "x".repeat(23_980);
+    writeFileSync(path.join(dir, "a.md"), first, "utf8");
+    writeFileSync(path.join(dir, "b.md"), "!", "utf8");
+    writeFileSync(path.join(dir, "c.md"), "unused", "utf8");
+    const ctx = new ServerContext(dir);
+    const reads = vi.spyOn(ctx.files, "read");
+
+    expect(await docsContext(ctx)).toBe(`### a.md\n${first}\n\n### b.md\n\n…[truncated]`);
+    expect(reads).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps an exact fit unmarked when the only remaining file is unreadable", async () => {
+    const dir = makeDir();
+    const body = "x".repeat(23_991);
+    writeFileSync(path.join(dir, "a.md"), body, "utf8");
+    writeFileSync(path.join(dir, "b.md"), "y".repeat(40_001), "utf8");
+    expect(await docsContext(new ServerContext(dir))).toBe(`### a.md\n${body}`);
   });
 });
 

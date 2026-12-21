@@ -5,6 +5,7 @@ import type { ResolvedNavMenuIconConfig } from "@/shared/lib/resolve-nav-menu-ic
 import type { MenuNode } from "../model/menu-tree";
 import { ConfiguredIcon } from "./docs-shell-icon";
 import { DocsShellControls } from "./docs-shell-controls";
+import { DocsShellControlsAudio } from "./docs-shell-controls-audio";
 import { DocsShellMenuTree } from "./docs-shell-menu-tree";
 import { useActiveMenuScroll } from "../model/use-active-menu-scroll";
 import styles from "../docs-shell.module.css";
@@ -25,6 +26,7 @@ interface DocsShellMobileDrawerProps {
   setBlockMenuOnNav: (value: boolean) => void;
   backgroundControl?: React.ReactNode;
   onOpenAiChat: () => void;
+  chatLabel: string;
   aiChatIconConfig?: { open: ResolvedNavMenuIconConfig };
 }
 
@@ -44,6 +46,7 @@ export function DocsShellMobileDrawer({
   setBlockMenuOnNav,
   backgroundControl,
   onOpenAiChat,
+  chatLabel,
   aiChatIconConfig,
 }: Readonly<DocsShellMobileDrawerProps>): React.JSX.Element | null {
   const drawerRef = useActiveMenuScroll(isOpen && !blockMenuOnNav ? menuNodes : []);
@@ -56,13 +59,16 @@ export function DocsShellMobileDrawer({
       <button type="button" className={styles.overlayBackdrop} onClick={onClose} aria-label={menuCloseLabel} tabIndex={-1} />
       <aside ref={drawerRef} className={styles.mobileDrawer}>
         <div className={styles.mobileDrawerHeader}>
-          {aiChatIconConfig && (
-            <button type="button" data-testid="ai-chat-open" className={`${styles.button} ${styles.mobileDrawerClose}`} onClick={onOpenAiChat} aria-label="Abrir Chat Inteligencia Artificial" title="Assistente de IA">
-              <ConfiguredIcon icon={aiChatIconConfig.open} fallback={<BsRobot aria-hidden />} alt="IA" />
-            </button>
-          )}
+          <div className={styles.mobileDrawerTools}>
+            {aiChatIconConfig && (
+              <button type="button" data-testid="ai-chat-open" className={styles.button} onClick={onOpenAiChat} aria-label={chatLabel} title={chatLabel}>
+                <ConfiguredIcon icon={aiChatIconConfig.open} fallback={<BsRobot aria-hidden />} />
+              </button>
+            )}
+            <DocsShellControlsAudio {...controls} />
+          </div>
           <strong>{siteName}</strong>
-          <button className={`${styles.button} ${styles.mobileDrawerClose}`} onClick={onClose} aria-label={menuCloseLabel} title={menuCloseLabel}>
+          <button type="button" className={styles.button} onClick={onClose} aria-label={menuCloseLabel} title={menuCloseLabel}>
             <ConfiguredIcon icon={navMenuCloseIcon} fallback={<FiX aria-hidden />} />
           </button>
         </div>
@@ -88,7 +94,7 @@ export function DocsShellMobileDrawer({
           {backgroundControl}
         </div>
         <div className={styles.mobileControls}>
-          <DocsShellControls {...controls} />
+          <DocsShellControls {...controls} showAudioPlayer={false} />
         </div>
       </aside>
     </div>

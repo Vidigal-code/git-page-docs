@@ -26,6 +26,7 @@
 import { resolveConfigExtends, type ConfigPartReader, type NamedConfigPart } from "../config-format/config-extends";
 import { readConfigFile } from "../config-format/config-part";
 import { ConfigModuleError } from "../config-format/parse-config-module";
+import { readingOnce } from "../config-format/reading-once";
 
 export const LANGS_DIRNAME = "langs";
 export const DEFAULT_LANGS_DIR = `gitpagedocs/${LANGS_DIRNAME}`;
@@ -228,19 +229,6 @@ export interface LoadLanguageBundlesOptions {
   paths?: Readonly<Record<string, string>>;
   /** Needed for bundles that are not JSON, and for the files a bundle names by their path in `extends`; without it they are skipped. */
   readText?: TextReader;
-}
-
-/** Remembers what `read` gave for each path, so a file several languages name is read once. */
-function readingOnce<T>(read: (path: string) => Promise<T>): (path: string) => Promise<T> {
-  const held = new Map<string, Promise<T>>();
-  return (path) => {
-    let value = held.get(path);
-    if (value === undefined) {
-      value = read(path);
-      held.set(path, value);
-    }
-    return value;
-  };
 }
 
 /** How the files of the bundles of a site are found and read. */

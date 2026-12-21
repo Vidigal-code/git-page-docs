@@ -53,6 +53,16 @@ describe("DocUpdater", () => {
   });
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
+  it("keeps the original file when it exceeds the managed update read limit", async () => {
+    const target = path.join(dir, "large.md");
+    const original = "x".repeat(2_000_001);
+    writeFileSync(target, original);
+    const updater = new DocUpdater(new FileService(dir));
+
+    await expect(updater.updateManagedFile("large.md", "replacement")).rejects.toThrow(/too large/i);
+    expect(readFileSync(target, "utf8")).toBe(original);
+  });
+
   it("updates idempotently and creates missing files", async () => {
     writeFileSync(path.join(dir, "README.md"), "# T\n\nmanual\n", "utf8");
     const updater = new DocUpdater(new FileService(dir));

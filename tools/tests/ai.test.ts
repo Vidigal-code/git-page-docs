@@ -284,10 +284,18 @@ describe("a request a provider refuses", () => {
 });
 
 describe("legacy adapter", () => {
-  it("maps legacy ids and parses provider:model", () => {
-    expect(legacyProviderToCatalogId("claude")).toBe("anthropic");
-    expect(legacyProviderToCatalogId("openai")).toBe("openai");
-    expect(legacyProviderToCatalogId("???")).toBe("openai");
+  it("uses the default selection for a null provider setting", () => {
+    expect(parseLegacyProviderAndModel(null)).toEqual(parseLegacyProviderAndModel(undefined));
+  });
+
+  it("preserves the model tag after the provider separator", () => {
+    expect(parseLegacyProviderAndModel("ollama:llama3.2:3b")).toEqual({
+      providerId: "ollama",
+      model: "llama3.2:3b",
+    });
+  });
+
+  it("parses a provider with an explicit or default model", () => {
     const p = parseLegacyProviderAndModel("claude:claude-sonnet-4-6");
     expect(p.providerId).toBe("anthropic");
     expect(p.model).toBe("claude-sonnet-4-6");
@@ -296,6 +304,11 @@ describe("legacy adapter", () => {
 });
 
 describe("legacyProviderToCatalogId", () => {
+  it("rejects object prototype names as unknown providers", () => {
+    expect(legacyProviderToCatalogId("constructor")).toBe("openai");
+    expect(legacyProviderToCatalogId("__proto__")).toBe("openai");
+  });
+
   it("maps the legacy alias, accepts any catalog id and falls back to openai", () => {
     expect(legacyProviderToCatalogId("claude")).toBe("anthropic");
     expect(legacyProviderToCatalogId(" Mistral ")).toBe("mistral");

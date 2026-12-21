@@ -223,14 +223,24 @@ describe("resolveConfigExtends", () => {
     await expect(resolveConfigExtends({ extends: "a.json" }, "config.json", readText)).rejects.toThrow(/config\.json extends itself \(config\.json → a\.json → b\.json → config\.json\)/);
   });
 
-  it("accepts the same part in two branches, which is not a cycle", async () => {
-    const { readText } = filesOf({
+  it("reads a shared part once per resolution and gives each branch independent values", async () => {
+    const parts = {
       "a.json": JSON.stringify({ extends: "shared.json", a: 1 }),
       "b.json": JSON.stringify({ extends: "shared.json", b: 1 }),
-      "shared.json": JSON.stringify({ shared: [1] }),
-    });
-    const resolved = await resolveConfigExtends({ extends: ["a.json", "b.json"] }, "config.json", readText);
-    expect(resolved.config).toEqual({ shared: [1, 1], a: 1, b: 1 });
+      "shared.json": JSON.stringify({ shared: [{ id: 1 }] }),
+    };
+    const { readText, asked } = filesOf(parts);
+    const root: { extends: string[]; shared: { id: number }[] } = { extends: ["a.json", "b.json"], shared: [] };
+    const { config, files } = await resolveConfigExtends(root, "config.json", readText);
+    expect(asked).toEqual(["a.json", "b.json", "shared.json"]);
+    expect(files).toEqual(["shared.json", "a.json", "shared.json", "b.json"]);
+    expect(config).toEqual({ shared: [{ id: 1 }, { id: 1 }], a: 1, b: 1 });
+    config.shared[0].id = 2;
+    expect(config.shared[1].id).toBe(1);
+
+    parts["shared.json"] = JSON.stringify({ shared: [{ id: 3 }] });
+    const refreshed = await resolveConfigExtends(root, "config.json", readText);
+    expect(refreshed.config.shared).toEqual([{ id: 3 }, { id: 3 }]);
   });
 
   it("stops at the limits of depth and of files", async () => {
@@ -246,7 +256,7 @@ describe("resolveConfigExtends", () => {
   it("joins as many files and levels as the caller allows, for a tool that reads its own files", async () => {
     const many = Array.from({ length: 129 }, (_, index) => `p${index}.json`);
     const wide = Object.fromEntries(many.map((name, index) => [name, JSON.stringify({ items: [index] })]));
-    const { config, files } = await resolveConfigExtends<{ items?: number[] }>({ extends: many }, "config.json", filesOf(wide).readText, { maxFiles: 200 });
+    const { config, files } = await resolveConfigExtends<{ extends?: string[]; items?: number[] }>({ extends: many }, "config.json", filesOf(wide).readText, { maxFiles: 200 });
     expect(config.items).toHaveLength(129);
     expect(files).toHaveLength(129);
     await expect(resolveConfigExtends({ extends: many }, "config.json", filesOf(wide).readText, { maxFiles: 100 })).rejects.toThrow(/more than 100 files/);
@@ -254,6 +264,16 @@ describe("resolveConfigExtends", () => {
 });
 
 describe("a file that extends names in a way of the caller's", () => {
+  it("keeps caller-provided readers distinct when their paths match a shared text file", async () => {
+    const path = "shared.json";
+    const { readText, asked } = filesOf({ [path]: '{"items":["file"]}' });
+    const { config } = await resolveConfigExtends({ extends: [path, "first", "second", path] }, "config.json", readText, {
+      locatePart: (name) => name === path ? undefined : { path, read: async () => ({ items: [name] }) },
+    });
+    expect(config).toEqual({ items: ["file", "first", "second", "file"] });
+    expect(asked).toEqual([path]);
+  });
+
   it("is found where the caller says, even outside the folder, and read like any other file", async () => {
     const { readText, asked } = filesOf({ "shared/brand.txt": "site.name = Docs", "docs/local.json": '{"site":{"footer":"Made here"}}' });
 

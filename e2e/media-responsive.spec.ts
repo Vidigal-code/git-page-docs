@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { installFlowerWebmRoute } from "./fixtures/serve-flower-webm";
 
-const WIDTHS = [320, 360, 414, 600, 768, 1024, 1280] as const;
+const FOLDED_SCREEN = { width: 412, height: 968 };
+const WIDTHS = [320, 360, FOLDED_SCREEN.width, 414, 600, 768, 1024, 1280] as const;
 const HEIGHT = 800;
 const READY_TIMEOUT_MS = 30_000;
 const ROUTES = { "video file": 63, "embedded video": 5, PDF: 23 } as const;
@@ -38,6 +39,27 @@ for (const [kind, id] of Object.entries(ROUTES).filter(([name]) => name !== "PDF
     await page.screenshot({ path: `test-results/responsive-${id}-${test.info().project.name}.png` });
   });
 }
+
+test("the embedded player follows the card when its host supplies fixed dimensions", async ({ page }) => {
+  await page.setViewportSize(FOLDED_SCREEN);
+  await page.goto("/?theme=chrome-ripple-light&lang=pt&menu=pt&id=11");
+  const video = page.getByRole("main").locator('iframe[data-testid="route-video"]');
+  await expect(video).toBeVisible({ timeout: READY_TIMEOUT_MS });
+  await video.evaluate(frame => {
+    frame.setAttribute("width", "135");
+    frame.setAttribute("height", "76");
+  });
+  for (const width of [FOLDED_SCREEN.width, 320, 768, 1280, FOLDED_SCREEN.width]) {
+    await page.setViewportSize({ ...FOLDED_SCREEN, width });
+    const size = await video.evaluate(frame => {
+      const { width, height } = frame.getBoundingClientRect();
+      return { width, height, available: frame.parentElement?.clientWidth };
+    });
+    expect(size.width).toBeCloseTo(size.available ?? 0, 0);
+    expect(size.height).toBeCloseTo(size.width * 9 / 16, 0);
+    expect(await sidewaysScroll(page)).toBeLessThanOrEqual(1);
+  }
+});
 
 test("the pages of a PDF take the width of the card on a small screen", async ({ page }) => {
   await page.setViewportSize({ width: WIDTHS[0], height: HEIGHT });

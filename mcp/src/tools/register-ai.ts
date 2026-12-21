@@ -28,10 +28,7 @@ export function registerAiTools(server: McpServer, ctx: ServerContext): void {
       description: "List the catalog models for a provider (or all providers).",
       inputSchema: { provider: providerSchema.optional() },
     },
-    safe(async ({ provider }) => {
-      const ids = provider ? [provider] : ALL_PROVIDER_IDS;
-      return json(ids.map((id) => ({ provider: id, models: ctx.models.list(id).map((m) => m.id) })));
-    }),
+    safe(async ({ provider }) => json(ctx.listModels(provider))),
   );
 
   server.registerTool(

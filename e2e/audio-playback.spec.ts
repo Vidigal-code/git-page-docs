@@ -57,6 +57,30 @@ test.describe("audio playback", () => {
   });
 });
 
+test("the mobile menu keeps equal radio and chat controls together above a deep selection", async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 968 });
+  await page.goto("/?lang=pt&menu=pt&id=11", { waitUntil: "domcontentloaded" });
+  await page.getByRole("banner").getByRole("button", { name: "Menu", exact: true }).click();
+  const drawer = page.locator("aside:visible").filter({ has: page.getByTestId("ai-chat-open") });
+  const chat = drawer.getByTestId("ai-chat-open");
+  const radio = drawer.getByTestId("audio-player-toggle");
+  for (const width of [412, 320, 360, 600]) {
+    await page.setViewportSize({ width, height: 968 });
+    await expect(chat).toBeInViewport({ ratio: 1 });
+    await expect(radio).toBeInViewport({ ratio: 1 });
+    const [left, right] = await Promise.all([chat.boundingBox(), radio.boundingBox()]);
+    if (!left || !right) throw new Error("Missing menu controls");
+    expect(right).toMatchObject({ y: left.y, width: left.width, height: left.height });
+    expect(left.width).toBe(left.height);
+    expect(left.width).toBeGreaterThanOrEqual(44);
+    const gap = right.x - left.x - left.width;
+    expect(gap).toBeGreaterThanOrEqual(0);
+    expect(gap).toBeLessThan(12);
+  }
+  await radio.click();
+  await expect(page.getByTestId("audio-track-option").first()).toBeVisible();
+});
+
 for (const viewport of [{ width: 360, height: 760 }, { width: 600, height: 900 }]) {
   test(`the radio playlist opens in the middle of a ${viewport.width}px screen`, async ({ page }) => {
     await page.setViewportSize(viewport);

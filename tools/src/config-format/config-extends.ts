@@ -5,6 +5,7 @@
  */
 import { isConfigRecord, mergeConfigParts, parseConfigPart, type ConfigRecord } from "./config-part";
 import { ConfigModuleError } from "./parse-config-module";
+import { readingOnce } from "./reading-once";
 
 export const EXTENDS_KEY = "extends";
 
@@ -158,7 +159,8 @@ export async function resolveConfigExtends<T = unknown>(
   { locatePart, ...limits }: ExtendsOptions = {},
 ): Promise<ResolvedConfig<T>> {
   if (!isConfigRecord(config) || !Object.hasOwn(config, EXTENDS_KEY)) return { config, files: [] };
-  const resolver = new ExtendsResolver(readText, { ...DEFAULT_EXTENDS_LIMITS, ...limits }, locatePart);
+  // Share only the text so each inclusion gets its own mutable configuration.
+  const resolver = new ExtendsResolver(readingOnce(readText), { ...DEFAULT_EXTENDS_LIMITS, ...limits }, locatePart);
   const { record, files } = await resolver.resolve(config, configPath, [configPath]);
   return { config: record as T, files };
 }

@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { Stats } from "node:fs";
+import type { Dirent, Stats } from "node:fs";
 import { readFile, writeFile, mkdir, readdir, stat, realpath, lstat } from "node:fs/promises";
 import { RepositoryError, ValidationError } from "../errors/app-error";
 import { isProtectedPath, type FileAccess } from "./protected-paths";
@@ -7,6 +7,10 @@ import { isProtectedPath, type FileAccess } from "./protected-paths";
 const DEFAULT_IGNORE = new Set([
   "node_modules", ".git", ".next", "out", "dist", "prebuilt", ".turbo", "coverage",
 ]);
+
+const MAX_SCAN_ENTRIES = 5_000;
+const DEFAULT_MAX_BYTES = 512_000;
+const MAX_LINE_LENGTH = 240;
 
 export interface ListOptions {
   recursive?: boolean;
@@ -56,30 +60,37 @@ function isTextFile(file: string): boolean {
   return dot !== -1 && TEXT_EXTENSIONS.has(file.slice(dot).toLowerCase());
 }
 
-/** Line matches of `needle` (already lower-cased) in one file, at most `limit`. */
-function collectLineMatches(file: string, content: string, needle: string, limit: number): SearchMatch[] {
-  const found: SearchMatch[] = [];
-  const lines = content.split("\n");
-  for (let i = 0; i < lines.length && found.length < limit; i += 1) {
-    if (lines[i].toLowerCase().includes(needle)) {
-      found.push({ file, line: i + 1, text: lines[i].trim().slice(0, 240) });
+/** Scan one line at a time so reaching the result limit also stops splitting the file. */
+function* lineMatches({ path, content }: TextFile, needle: string): Generator<SearchMatch> {
+  let start = 0;
+  let line = 1;
+  while (start < content.length) {
+    const end = content.indexOf("\n", start);
+    const text = content.slice(start, end === -1 ? content.length : end);
+    if (text.toLowerCase().includes(needle)) {
+      yield { file: path, line, text: text.trim().slice(0, MAX_LINE_LENGTH) };
     }
+    if (end === -1) break;
+    start = end + 1;
+    line += 1;
   }
-  return found;
 }
 
-/** Plain UTF-16 code-unit order (the default `sort()` order), independent of locale. */
 function compareCodeUnits(a: string, b: string): number {
   if (a < b) return -1;
   if (a > b) return 1;
   return 0;
 }
 
+function isMissingPath(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "code" in error && error.code === "ENOENT";
+}
+
 async function inspectExistingPath(absolute: string): Promise<Stats | undefined> {
   try {
     return await lstat(absolute);
   } catch (cause) {
-    if (cause instanceof Error && "code" in cause && cause.code === "ENOENT") return undefined;
+    if (isMissingPath(cause)) return undefined;
     throw cause;
   }
 }
@@ -170,7 +181,7 @@ export class FileService {
     const walk = async (dir: string): Promise<void> => {
       if (out.length >= maxEntries) return;
       const resolved = await this.resolvePhysicalPath(this.toRel(dir));
-      let entries: import("node:fs").Dirent[];
+      let entries: Dirent[];
       try {
         entries = await readdir(resolved.absolute, { withFileTypes: true });
       } catch (cause) {
@@ -189,7 +200,7 @@ export class FileService {
     return out.sort(compareCodeUnits);
   }
 
-  async read(relativePath: string, maxBytes = 512_000): Promise<string> {
+  async read(relativePath: string, maxBytes = DEFAULT_MAX_BYTES): Promise<string> {
     const { absolute: abs } = await this.resolvePhysicalPath(relativePath);
     const info = await stat(abs).catch((cause) => {
       throw new RepositoryError(`File not found: ${relativePath}`, { cause });
@@ -201,6 +212,15 @@ export class FileService {
     return readFile(abs, "utf8");
   }
 
+  async readOptional(relativePath: string, maxBytes?: number): Promise<string | undefined> {
+    try {
+      return await this.read(relativePath, maxBytes);
+    } catch (error) {
+      if (error instanceof RepositoryError && isMissingPath(error.cause)) return undefined;
+      throw error;
+    }
+  }
+
   async write(relativePath: string, content: string): Promise<string> {
     const abs = await this.resolveWritablePath(relativePath);
     await mkdir(path.dirname(abs), { recursive: true });
@@ -209,18 +229,19 @@ export class FileService {
     return this.toRel(this.resolveInside(relativePath));
   }
 
-  /** Directories are skipped; an explicit extension filter replaces the text-extension default. */
-  private static isSearchable(entry: string, extension?: string): boolean {
-    if (entry.endsWith("/")) return false;
-    return extension ? entry.endsWith(extension) : isTextFile(entry);
-  }
-
-  /** File content for searching, or undefined when it is missing, too large or unreadable. */
-  private async readForSearch(file: string, maxFileBytes: number): Promise<string | undefined> {
-    try {
-      return await this.read(file, maxFileBytes);
-    } catch {
-      return undefined;
+  private async *scan(relativeDir: string, maxFileBytes: number, extension?: string): AsyncGenerator<TextFile> {
+    const entries = await this.list(relativeDir, { recursive: true, maxEntries: MAX_SCAN_ENTRIES });
+    for (const path of entries) {
+      if (path.endsWith("/")) continue;
+      if (extension ? !path.endsWith(extension) : !isTextFile(path)) continue;
+      let content: string;
+      try {
+        content = await this.read(path, maxFileBytes);
+      } catch {
+        // Searches skip unreadable, oversized and protected files.
+        continue;
+      }
+      yield { path, content };
     }
   }
 
@@ -230,31 +251,27 @@ export class FileService {
    */
   async readTextFiles(relativeDir = ".", options: ReadTextFilesOptions = {}): Promise<TextFile[]> {
     const { maxFiles = 1_000, maxFileBytes = 128_000 } = options;
-    const entries = await this.list(relativeDir, { recursive: true, maxEntries: 5000 });
+    if (maxFiles <= 0) return [];
     const files: TextFile[] = [];
-
-    for (const entry of entries) {
+    for await (const file of this.scan(relativeDir, maxFileBytes)) {
+      files.push(file);
       if (files.length >= maxFiles) break;
-      if (!FileService.isSearchable(entry)) continue;
-      const content = await this.readForSearch(entry, maxFileBytes);
-      if (content !== undefined) files.push({ path: entry, content });
     }
     return files;
   }
 
   async search(query: string, options: SearchOptions = {}): Promise<SearchMatch[]> {
     if (!query.trim()) throw new ValidationError("Search query must not be empty.");
-    const { extension, maxResults = 200, maxFileBytes = 512_000 } = options;
-    const files = await this.list(".", { recursive: true, maxEntries: 5000 });
+    const { extension, maxResults = 200, maxFileBytes = DEFAULT_MAX_BYTES } = options;
+    if (maxResults <= 0) return [];
     const matches: SearchMatch[] = [];
     const needle = query.toLowerCase();
 
-    for (const file of files) {
-      if (matches.length >= maxResults) break;
-      if (!FileService.isSearchable(file, extension)) continue;
-      const content = await this.readForSearch(file, maxFileBytes);
-      if (content === undefined) continue;
-      matches.push(...collectLineMatches(file, content, needle, maxResults - matches.length));
+    for await (const file of this.scan(".", maxFileBytes, extension)) {
+      for (const match of lineMatches(file, needle)) {
+        matches.push(match);
+        if (matches.length >= maxResults) return matches;
+      }
     }
     return matches;
   }

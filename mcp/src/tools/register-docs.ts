@@ -1,78 +1,65 @@
+import { relative, resolve, sep } from "node:path";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { DocumentationService, RepositoryError, patchManagedRegion, type DocKind, type AiProviderId } from "@gitpagedocs/tools";
+import { DocumentationService, DocUpdater, type GenerateDocInput, type AiProviderId } from "@gitpagedocs/tools";
 import type { ServerContext } from "../context";
 import { text, safe } from "../result";
 import { pathSchema, promptSchema, providerSchema } from "../schemas";
 import { repoListing, fileContext, packageContext, gitLog, docsContext } from "../gather";
 import { withProviderDeadline } from "../deadline";
 
-async function generate(
-  ctx: ServerContext,
-  kind: DocKind,
-  context: string,
-  instructions?: string,
-  provider?: AiProviderId,
-): Promise<string> {
-  const { provider: impl, config } = await ctx.resolveProvider(provider);
-  const service = new DocumentationService(impl, config);
-  return withProviderDeadline((signal) => service.generate({ kind, context, instructions, signal }));
-}
-
+const HISTORY_LIMIT = 80;
+const MAX_DOCUMENT_BYTES = 512_000;
 const providerOpt = providerSchema.optional().describe("Override the configured AI provider id.");
 
-function isMissingFile(error: unknown): boolean {
-  const cause = error instanceof RepositoryError ? error.cause : undefined;
-  return typeof cause === "object" && cause !== null && "code" in cause && cause.code === "ENOENT";
+async function generate(ctx: ServerContext, input: GenerateDocInput, providerId?: AiProviderId): Promise<string> {
+  const { provider, config } = await ctx.resolveProvider(providerId);
+  const service = new DocumentationService(provider, config);
+  return withProviderDeadline((signal) => service.generate({ ...input, signal }));
 }
 
-/** Documentation generators and analyzers (AI-backed, delegating to tools). */
+async function projectContext(ctx: ServerContext): Promise<string> {
+  const [listing, manifest] = await Promise.all([repoListing(ctx), packageContext(ctx)]);
+  return `${listing}\n\n${manifest}`;
+}
+
+async function historyContext(ctx: ServerContext): Promise<string> {
+  return (await gitLog(ctx, HISTORY_LIMIT)) || repoListing(ctx);
+}
+
+const FILE_TOOLS = [
+  { name: "generate_documentation", kind: "documentation", description: "Generate developer documentation for a source file." },
+  { name: "generate_api_docs", kind: "api", description: "Generate API reference docs for a file." },
+  { name: "generate_database_docs", kind: "database", description: "Generate data-model documentation for a file." },
+  { name: "analyze_source_code", kind: "analyze-source", description: "Analyze a source file: responsibilities, issues, suggestions." },
+] as const;
+
+const PROJECT_TOOLS = [
+  { name: "generate_readme", kind: "readme", gather: projectContext, description: "Generate a README from the repository." },
+  { name: "generate_architecture_docs", kind: "architecture", gather: repoListing, description: "Generate architecture documentation for the repository." },
+  { name: "analyze_repository", kind: "analyze-repository", gather: repoListing, description: "Analyze the repository structure and stack." },
+  { name: "analyze_project", kind: "analyze-project", gather: projectContext, description: "Analyze the project: architecture, dependencies, risks." },
+  { name: "generate_changelog", kind: "changelog", gather: historyContext, description: "Generate a CHANGELOG from recent commits." },
+  { name: "generate_release_notes", kind: "release-notes", gather: historyContext, description: "Generate release notes from recent commits." },
+  { name: "validate_docs", kind: "validate", gather: docsContext, description: "Review docs for accuracy, completeness and broken references." },
+] as const;
+
 export function registerDocsTools(server: McpServer, ctx: ServerContext): void {
-  const def = (
-    name: string,
-    description: string,
-    kind: DocKind,
-    gather: (args: { path?: string }) => Promise<string>,
-    withPath = false,
-  ): void => {
+  for (const { name, description, kind } of FILE_TOOLS) {
     server.registerTool(
       name,
-      {
-        description,
-        inputSchema: withPath
-          ? { path: pathSchema.describe("Relative file path."), provider: providerOpt }
-          : { provider: providerOpt },
-      },
-      safe(async (args: { path?: string; provider?: AiProviderId }) =>
-        text(await generate(ctx, kind, await gather(args), undefined, args.provider)),
-      ),
+      { description, inputSchema: { path: pathSchema.describe("Relative file path."), provider: providerOpt } },
+      safe(async ({ path, provider }) => text(await generate(ctx, { kind, context: await fileContext(ctx, path) }, provider))),
     );
-  };
+  }
 
-  def("generate_documentation", "Generate developer documentation for a source file.", "documentation",
-    ({ path }) => fileContext(ctx, path as string), true);
-  def("generate_api_docs", "Generate API reference docs for a file.", "api",
-    ({ path }) => fileContext(ctx, path as string), true);
-  def("generate_database_docs", "Generate data-model documentation for a file.", "database",
-    ({ path }) => fileContext(ctx, path as string), true);
-  def("analyze_source_code", "Analyze a source file: responsibilities, issues, suggestions.", "analyze-source",
-    ({ path }) => fileContext(ctx, path as string), true);
+  for (const { name, description, kind, gather } of PROJECT_TOOLS) {
+    server.registerTool(
+      name,
+      { description, inputSchema: { provider: providerOpt } },
+      safe(async ({ provider }) => text(await generate(ctx, { kind, context: await gather(ctx) }, provider))),
+    );
+  }
 
-  def("generate_readme", "Generate a README from the repository.", "readme",
-    async () => `${await repoListing(ctx)}\n\n${await packageContext(ctx)}`);
-  def("generate_architecture_docs", "Generate architecture documentation for the repository.", "architecture",
-    () => repoListing(ctx));
-  def("analyze_repository", "Analyze the repository structure and stack.", "analyze-repository",
-    () => repoListing(ctx));
-  def("analyze_project", "Analyze the project: architecture, dependencies, risks.", "analyze-project",
-    async () => `${await repoListing(ctx)}\n\n${await packageContext(ctx)}`);
-  def("generate_changelog", "Generate a CHANGELOG from recent commits.", "changelog",
-    async () => gitLog(ctx, 80) || (await repoListing(ctx)));
-  def("generate_release_notes", "Generate release notes from recent commits.", "release-notes",
-    async () => gitLog(ctx, 80) || (await repoListing(ctx)));
-  def("validate_docs", "Review docs for accuracy, completeness and broken references.", "validate",
-    () => docsContext(ctx));
-
-  // update_documentation patches the managed region of an existing file.
   server.registerTool(
     "update_documentation",
     {
@@ -84,22 +71,14 @@ export function registerDocsTools(server: McpServer, ctx: ServerContext): void {
       },
     },
     safe(async ({ path, instructions, provider }) => {
-      let existing = "";
-      try {
-        existing = await ctx.files.read(path);
-      } catch (error) {
-        if (!isMissingFile(error)) throw error;
-      }
-      const generated = await generate(
-        ctx,
-        "update",
-        `Existing file:\n${existing}`,
-        instructions,
-        provider,
-      );
-      const patched = patchManagedRegion(existing, generated);
-      const written = await ctx.files.write(path, patched.content);
-      return text(`Updated ${written} (${patched.replaced ? "replaced" : "appended"} managed region).`);
+      const existing = await ctx.files.readOptional(path, MAX_DOCUMENT_BYTES);
+      const generated = await generate(ctx, { kind: "update", context: `Existing file:\n${existing ?? ""}`, instructions }, provider);
+      const updated = await new DocUpdater(ctx.files).updateManagedFile(path, generated, {
+        maxBytes: MAX_DOCUMENT_BYTES,
+        ifMissing: existing === undefined ? "create" : "error",
+      });
+      const written = relative(ctx.root, resolve(ctx.root, updated.path)).replaceAll(sep, "/");
+      return text(`Updated ${written} (${updated.replaced ? "replaced" : "appended"} managed region).`);
     }),
   );
 }

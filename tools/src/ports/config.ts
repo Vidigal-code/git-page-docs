@@ -1,8 +1,10 @@
+import type { MainConfigExtension } from "../config-format/config-part";
+
 /**
  * Config-loading port: finds the main configuration file of a site, in any of
  * the formats it may be written in, and returns it with its parts joined.
  */
-export type ConfigExtension = ".json" | ".js" | ".ts" | ".xml" | ".txt" | ".ini";
+export type ConfigExtension = MainConfigExtension;
 
 export interface LoadedConfig<TConfig = Record<string, unknown>> {
   readonly config: TConfig;
@@ -12,7 +14,7 @@ export interface LoadedConfig<TConfig = Record<string, unknown>> {
 }
 
 export interface ConfigLoader {
-  /** Resolve gitpagedocs/config.{json,js,ts} relative to a working directory. */
+  /** Resolve the main configuration file relative to a working directory. */
   resolveConfigPath(cwd: string): Promise<string | undefined>;
   loadGitPageDocsConfig<TConfig = Record<string, unknown>>(
     cwd: string,

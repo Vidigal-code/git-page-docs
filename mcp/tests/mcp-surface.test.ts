@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from "vitest
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { ALL_PROVIDER_IDS, PROVIDER_CATALOG } from "@gitpagedocs/tools";
@@ -129,9 +129,11 @@ describe("discovery", () => {
     expect(tools).toHaveLength(EXPECTED_TOOLS.length);
     for (const name of EXPECTED_TOOLS) expect(tools).toContain(name);
 
-    const resources = (await session.client.listResources()).resources.map((resource) => resource.uri);
+    const { resources } = await session.client.listResources();
     expect(resources).toHaveLength(EXPECTED_RESOURCES.length);
-    for (const uri of EXPECTED_RESOURCES) expect(resources).toContain(uri);
+    for (const uri of EXPECTED_RESOURCES) expect(resources).toContainEqual(expect.objectContaining({ uri }));
+    expect(resources).toContainEqual(expect.objectContaining({ name: "ai-models", uri: "project://ai/models", mimeType: "application/json" }));
+    expect(resources).toContainEqual(expect.objectContaining({ name: "ai-providers", uri: "project://ai/providers", mimeType: "application/json" }));
   });
 });
 
@@ -157,8 +159,9 @@ describe("AI catalog tools", () => {
     expect(one[0].provider).toBe("anthropic");
     expect(one[0].models.some((model) => model.includes("claude"))).toBe(true);
 
-    const all = JSON.parse(textOf(await session.client.callTool({ name: "list_ai_models", arguments: {} }))) as Array<{ provider: string }>;
-    expect(all.map((entry) => entry.provider)).toEqual([...ALL_PROVIDER_IDS]);
+    const all: unknown = JSON.parse(textOf(await session.client.callTool({ name: "list_ai_models", arguments: {} })));
+    expect(all).toEqual(JSON.parse(await readResourceText("project://ai/models")));
+    expect(all).toContainEqual(one[0]);
   });
 
   it("persists the provider selection with and without a model", async () => {
@@ -225,32 +228,33 @@ describe("filesystem tools", () => {
   });
 });
 
+async function readResourceText(uri: string, client: Client = session.client): Promise<string> {
+  const { contents: [content] } = await client.readResource({ uri });
+  if (!content || !("text" in content)) throw new Error(`Expected text from ${uri}`);
+  expect(content.uri).toBe(uri);
+  return content.text;
+}
+
 describe("resources", () => {
-  async function read(uri: string): Promise<string> {
-    const result = await session.client.readResource({ uri });
-    const [content] = result.contents;
-    expect(content.uri).toBe(uri);
-    return String(content.text);
-  }
-
   it("serves the project structure, docs, config, package, readme and AI catalog", async () => {
-    expect(await read("project://structure")).toContain("Project files:\n");
-    expect(await read("project://structure")).toContain("src/index.ts");
+    const structure = await readResourceText("project://structure");
+    expect(structure).toContain("Project files:\n");
+    expect(structure).toContain("src/index.ts");
 
-    const docs = await read("project://docs");
+    const docs = await readResourceText("project://docs");
     expect(docs).toContain("### README.md\n# Sample project");
     expect(docs).toContain("### docs/guide.md\n# Guide");
 
-    const config = JSON.parse(await read("project://config")) as { sourcePath: string; config: { site: { name: string } } };
+    const config = JSON.parse(await readResourceText("project://config")) as { sourcePath: string; config: { site: { name: string } } };
     expect(config.sourcePath.endsWith("config.json")).toBe(true);
     expect(config.config.site.name).toBe("Sample docs");
 
-    expect(await read("project://repository")).toContain('package.json:\n{"name":"sample"');
-    expect(await read("project://readme")).toBe("# Sample project\n");
+    expect(await readResourceText("project://repository")).toContain('package.json:\n{"name":"sample"');
+    expect(await readResourceText("project://readme")).toBe("# Sample project\n");
 
-    const providers = JSON.parse(await read("project://ai/providers")) as Array<{ id: string; label: string; defaultModel: string }>;
+    const providers = JSON.parse(await readResourceText("project://ai/providers")) as Array<{ id: string; label: string; defaultModel: string }>;
     expect(providers.map((provider) => provider.id)).toEqual([...ALL_PROVIDER_IDS]);
-    const models = JSON.parse(await read("project://ai/models")) as Array<{ provider: string; models: string[] }>;
+    const models = JSON.parse(await readResourceText("project://ai/models")) as Array<{ provider: string; models: string[] }>;
     expect(models.map((entry) => entry.provider)).toEqual([...ALL_PROVIDER_IDS]);
     expect(models.every((entry) => Array.isArray(entry.models))).toBe(true);
   });
@@ -259,12 +263,9 @@ describe("resources", () => {
     const empty = mkdtempSync(path.join(os.tmpdir(), "gpd-mcp-empty-"));
     const other = await connect(empty);
     try {
-      const config = await other.client.readResource({ uri: "project://config" });
-      expect(String(config.contents[0].text)).toMatch(/^Unavailable: /);
-      const readme = await other.client.readResource({ uri: "project://readme" });
-      expect(String(readme.contents[0].text)).toMatch(/^Unavailable: .*README\.md/);
-      const repository = await other.client.readResource({ uri: "project://repository" });
-      expect(String(repository.contents[0].text)).toBe("");
+      expect(await readResourceText("project://config", other.client)).toMatch(/^Unavailable: /);
+      expect(await readResourceText("project://readme", other.client)).toMatch(/^Unavailable: .*README\.md/);
+      expect(await readResourceText("project://repository", other.client)).toBe("");
     } finally {
       await other.close();
       rmSync(empty, { recursive: true, force: true });
@@ -273,6 +274,76 @@ describe("resources", () => {
 });
 
 describe("documentation tools", () => {
+  function respondAfterEdit(edit: () => void): void {
+    process.env.OPENAI_API_KEY = "sk-test";
+    const respond = mockFetch("UPDATED", []);
+    globalThis.fetch = (url, init) => {
+      edit();
+      return respond(url, init);
+    };
+  }
+
+  it("preserves edits before and after the managed region made while the provider responds", async () => {
+    const target = path.join(dir, "docs", "editing.md");
+    const region = "<!-- gitpagedocs:start -->\nOLD\n<!-- gitpagedocs:end -->";
+    writeFileSync(target, `Original\n${region}\n`, "utf8");
+    respondAfterEdit(() => writeFileSync(target, `Edited title\n${region}\nNew notes\n`, "utf8"));
+
+    const result = await session.client.callTool({ name: "update_documentation", arguments: { path: "docs/editing.md" } });
+    expect(textOf(result)).toBe("Updated docs/editing.md (replaced managed region).");
+    expect(readFileSync(target, "utf8")).toBe("Edited title\n<!-- gitpagedocs:start -->\nUPDATED\n<!-- gitpagedocs:end -->\nNew notes\n");
+  });
+
+  it("does not recreate a document deleted while the provider responds", async () => {
+    const target = path.join(dir, "docs", "removed.md");
+    writeFileSync(target, "", "utf8");
+    respondAfterEdit(() => rmSync(target));
+    const result = await session.client.callTool({ name: "update_documentation", arguments: { path: "docs/removed.md" } });
+    expect(isError(result)).toBe(true);
+    expect(textOf(result)).toMatch(/^REPOSITORY_ERROR: File not found/);
+    expect(existsSync(target)).toBe(false);
+  });
+
+  it("keeps the normalized path in the response when the managed region is already current", async () => {
+    const target = path.join(dir, "docs", "current.md");
+    const content = "<!-- gitpagedocs:start -->\nUPDATED\n<!-- gitpagedocs:end -->\n";
+    writeFileSync(target, content, "utf8");
+    const timestamp = new Date("2020-01-01T00:00:00Z");
+    utimesSync(target, timestamp, timestamp);
+    process.env.OPENAI_API_KEY = "sk-test";
+    globalThis.fetch = mockFetch("UPDATED", []);
+    const result = await session.client.callTool({ name: "update_documentation", arguments: { path: "./docs/current.md" } });
+    expect(textOf(result)).toBe("Updated docs/current.md (replaced managed region).");
+    expect(readFileSync(target, "utf8")).toBe(content);
+    expect(statSync(target).mtime).toEqual(timestamp);
+  });
+
+  it("applies the same byte limit to manual edits made during generation", async () => {
+    const target = path.join(dir, "docs", "growing.md");
+    writeFileSync(target, "Original", "utf8");
+    const edit = "x".repeat(512_001);
+    respondAfterEdit(() => writeFileSync(target, edit, "utf8"));
+    const result = await session.client.callTool({ name: "update_documentation", arguments: { path: "docs/growing.md" } });
+    expect(isError(result)).toBe(true);
+    expect(textOf(result)).toMatch(/^VALIDATION_ERROR: File too large/);
+    expect(readFileSync(target, "utf8")).toBe(edit);
+  });
+
+  it("leaves an oversized document untouched and rejects the update before contacting a provider", async () => {
+    const bodies: string[] = [];
+    process.env.OPENAI_API_KEY = "sk-test";
+    globalThis.fetch = mockFetch("GENERATED", bodies) as unknown as typeof globalThis.fetch;
+    const target = path.join(dir, "docs", "large.md");
+    const content = "x".repeat(512_001);
+    writeFileSync(target, content, "utf8");
+
+    const result = await session.client.callTool({ name: "update_documentation", arguments: { path: "docs/large.md" } });
+    expect(isError(result)).toBe(true);
+    expect(textOf(result)).toMatch(/^VALIDATION_ERROR: File too large/);
+    expect(bodies).toHaveLength(0);
+    expect(readFileSync(target, "utf8")).toBe(content);
+  });
+
   it("gathers the right context for each generator and returns the provider output", async () => {
     const bodies: string[] = [];
     process.env.OPENAI_API_KEY = "sk-test";

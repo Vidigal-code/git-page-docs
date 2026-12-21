@@ -690,7 +690,18 @@ dialog.contentContainerFullscreen {
 
 .videoWrapper {
   width: 100%;
-  max-width: 100%;
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.videoIframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
 }
 
 /* The frame is all there is in this area and takes the whole of it: only the page inside the frame scrolls. */
@@ -787,15 +798,6 @@ dialog.contentContainerFullscreen {
 
 .standaloneView[data-content-type="html"] .framedPageLink {
   display: none;
-}
-
-/* The height follows the width, so that no screen leaves an empty space under the video. */
-.videoIframe {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border: none;
-  border-radius: 8px;
 }
 
 .externalLinkCard {
@@ -1165,6 +1167,7 @@ video.videoNative {
 
 .mobileDrawer {
   --mobile-drawer-content-width: min(100%, 340px);
+  --mobile-drawer-header-height: 78px;
 
   width: min(400px, 90vw);
   height: 100vh;
@@ -1176,7 +1179,8 @@ video.videoNative {
       color-mix(in srgb, var(--background) 88%, transparent)
     );
   border-left: 1px solid var(--card-border);
-  padding: 18px 16px;
+  padding: 0 16px 18px;
+  scroll-padding-top: var(--mobile-drawer-header-height);
   box-shadow: -16px 0 48px rgba(0, 0, 0, 0.45);
   overflow-y: auto;
   display: flex;
@@ -1185,18 +1189,32 @@ video.videoNative {
 }
 
 .mobileDrawerHeader {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  flex: 0 0 var(--mobile-drawer-header-height);
+  background: var(--card-background);
   display: grid;
-  grid-template-columns: 42px minmax(0, 1fr) 42px;
+  grid-template-columns: 1fr minmax(0, max-content) 1fr;
   align-items: center;
-  justify-items: center;
-  gap: 12px;
+  gap: 6px;
   width: var(--mobile-drawer-content-width);
-  margin-bottom: 16px;
+}
+
+.mobileDrawerTools {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+}
+
+.mobileDrawerHeader > button {
+  justify-self: end;
 }
 
 .mobileDrawerHeader strong {
   min-width: 0;
   max-width: 100%;
+  font-size: clamp(0.875rem, 4vw, 1rem);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1214,10 +1232,20 @@ video.videoNative {
   width: 100%;
 }
 
-.mobileDrawerClose {
-  width: 42px;
-  min-width: 42px;
+.mobileDrawerHeader .button {
+  width: 44px;
+  min-width: 44px;
   padding: 0;
+}
+
+.mobileDrawerHeader .button > span {
+  display: inline-flex;
+}
+
+.mobileDrawerHeader .button :is(svg, img) {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
 }
 
 .quickNavOverlay {

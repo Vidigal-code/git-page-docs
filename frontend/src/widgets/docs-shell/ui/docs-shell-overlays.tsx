@@ -42,7 +42,7 @@ export interface DocsShellOverlaysProps {
   setBlockMenuOnNav: (value: boolean) => void;
   backgroundControl?: ReactNode;
   controlsConfig: DocsShellOverlaysControlsConfig;
-  labels: ContentLabels & Pick<DocsShellLabels, "focusFirstSectionLabel" | "focusLastSectionLabel" | "focusPreviousSectionLabel" | "focusNextSectionLabel" | "focusSectionsLabel" | "focusDocumentsLabel">;
+  labels: ContentLabels & Pick<DocsShellLabels, "focusFirstSectionLabel" | "focusLastSectionLabel" | "focusPreviousSectionLabel" | "focusNextSectionLabel" | "focusSectionsLabel" | "focusDocumentsLabel" | "aiChatOpenBtnAriaLabel">;
   versionLinksPopupOpen: boolean;
   setVersionLinksPopupOpen: (v: boolean) => void;
   infoPopupOpen: boolean;
@@ -104,6 +104,7 @@ export function DocsShellOverlays(props: Readonly<DocsShellOverlaysProps>) {
         setBlockMenuOnNav={props.setBlockMenuOnNav}
         backgroundControl={props.backgroundControl}
         onOpenAiChat={props.onOpenAiChat}
+        chatLabel={labels.aiChatOpenBtnAriaLabel}
         aiChatIconConfig={props.aiChatIconConfig}
       />
       {controlsConfig.activeNavigation && props.quickNavOpen && <DocsShellQuickNavOverlay

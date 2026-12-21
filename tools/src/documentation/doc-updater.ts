@@ -1,6 +1,13 @@
 import type { FileService } from "../filesystem/file-service";
 import { patchManagedRegion } from "./marker-patcher";
 
+const MAX_DOCUMENT_BYTES = 2_000_000;
+
+interface UpdateOptions {
+  readonly ifMissing?: "create" | "error";
+  readonly maxBytes?: number;
+}
+
 export interface ManagedUpdate {
   /** Target file relative to the project root. */
   readonly path: string;
@@ -24,13 +31,11 @@ export interface UpdateResult {
 export class DocUpdater {
   constructor(private readonly files: FileService) {}
 
-  async updateManagedFile(path: string, generated: string): Promise<UpdateResult> {
-    let existing = "";
-    try {
-      existing = await this.files.read(path, 2_000_000);
-    } catch {
-      existing = "";
-    }
+  async updateManagedFile(path: string, generated: string, options: UpdateOptions = {}): Promise<UpdateResult> {
+    const maxBytes = options.maxBytes ?? MAX_DOCUMENT_BYTES;
+    const existing = options.ifMissing === "error"
+      ? await this.files.read(path, maxBytes)
+      : await this.files.readOptional(path, maxBytes) ?? "";
     const { content, replaced } = patchManagedRegion(existing, generated);
     const changed = content !== existing;
     if (changed) await this.files.write(path, content);

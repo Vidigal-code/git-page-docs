@@ -7,6 +7,7 @@ import {
   CatalogModelRegistry,
   createDefaultFactory,
   resolveApiKeyFromEnv,
+  ALL_PROVIDER_IDS,
   PROVIDER_CATALOG,
   ConfigurationError,
   ProviderError,
@@ -64,6 +65,14 @@ export class ServerContext {
     this.files = new FileService(root);
   }
 
+  listModels(providerId?: AiProviderId): Array<{ provider: AiProviderId; models: string[] }> {
+    const providers = providerId ? [providerId] : ALL_PROVIDER_IDS;
+    return providers.map((provider) => ({
+      provider,
+      models: this.models.list(provider).map((model) => model.id),
+    }));
+  }
+
   /**
    * The saved provider/model. A missing file or one that is not JSON yields the
    * default; readable JSON with an unknown provider or a wrong shape is an error.
@@ -95,11 +104,12 @@ export class ServerContext {
     if (spec.auth !== "none" && !apiKey) {
       throw new ProviderError(`No API key for ${spec.label}. Set ${spec.envVars.join(" or ")} in the environment.`);
     }
+    const savedModel = selection.provider === id ? selection.model : undefined;
     return {
       provider: this.factory.create(id),
       config: {
         providerId: id,
-        model: model ?? selection.model ?? spec.defaultModel,
+        model: model ?? savedModel ?? spec.defaultModel,
         apiKey,
         baseUrl: resolveBaseUrlFromEnv(id),
       },
