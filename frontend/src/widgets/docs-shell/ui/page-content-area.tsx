@@ -110,22 +110,20 @@ function contentAccessOf(navigation: BrowseNavigationProps, data: LoadedDocsData
 
 export function PageContentArea(props: Readonly<PageContentAreaProps>) {
   const blocks = props.currentPage?.blocks;
-  if (!blocks) return <LegacyPageContentArea {...props} />;
+  if (!blocks) return <RouteContentArea {...props} />;
   const canAccess = contentAccessOf(props.navigation, props.data);
   if (!props.currentPage || !canAccess({ id: props.currentPage.id, authorization: props.currentPage.authorization })) return props.documentActions ?? null;
   const visibleBlocks = blocks.filter((block) => canAccess(block.content.config));
   if (visibleBlocks.length === 0) return props.documentActions ?? null;
   const actionsBlock = visibleBlocks.findLast((block) => block.type === "md") ?? visibleBlocks.at(-1);
   return <div className={styles.contentBlocksStack}>{visibleBlocks.map((block) => (
-    <LegacyPageContentArea
+    <RouteContentArea
       key={block.id}
       {...props}
       documentActions={block === actionsBlock ? props.documentActions : undefined}
       navigation={{ ...props.navigation, canAccessPdf: canAccess }}
       instanceId={`page-${props.currentPage?.id}-${block.id}`}
-      currentPage={{ id: block.content.routeId, [block.type]: {
-        ...block.content, config: { ...block.content.config, browseAll: false },
-      } }}
+      currentPage={{ id: block.content.routeId, [block.type]: block.content }}
     />
   ))}</div>;
 }
@@ -149,7 +147,7 @@ function MissingPageContent({ data, language, isDarkMode = false, activeThemeId,
   );
 }
 
-function LegacyPageContentArea({
+function RouteContentArea({
   documentActions,
   instanceId,
   currentPage,
@@ -169,11 +167,11 @@ function LegacyPageContentArea({
 }: Readonly<PageContentAreaProps & { instanceId?: string }>) {
   const types = resolvePageHierarchy(currentPage, data.config, contentTypeFilter);
 
-  const mdBrowseAll = isBrowseAllEnabled(currentPage?.md?.config);
-  const htmlBrowseAll = isBrowseAllEnabled(currentPage?.html?.config);
-  const videoBrowseAll = isBrowseAllEnabled(currentPage?.video?.config);
-  const audioBrowseAll = isBrowseAllEnabled(currentPage?.audio?.config);
-  const pdfBrowseAll = isBrowseAllEnabled(currentPage?.pdf?.config);
+  const mdBrowseAll = !instanceId && isBrowseAllEnabled(currentPage?.md?.config);
+  const htmlBrowseAll = !instanceId && isBrowseAllEnabled(currentPage?.html?.config);
+  const videoBrowseAll = !instanceId && isBrowseAllEnabled(currentPage?.video?.config);
+  const audioBrowseAll = !instanceId && isBrowseAllEnabled(currentPage?.audio?.config);
+  const pdfBrowseAll = !instanceId && isBrowseAllEnabled(currentPage?.pdf?.config);
 
   const currentMd = resolveBrowseContent(currentPage, currentPage?.md, { enabled: mdBrowseAll, items: browse.mdItems, index: browse.mdBrowseIndex });
   // The source viewer has no browse-all list here (no items/index props are
@@ -196,7 +194,8 @@ function LegacyPageContentArea({
     { enabled: audioBrowseAll, items: browse.audioItems, index: browse.audioBrowseIndex },
   );
   const pdfAccess = { authConfig: data.config.auth, canAccessPdf: navigation.canAccessPdf };
-  const pdfBrowse = resolvePdfBrowseState(browse, pdfAccess);
+  const pdfBrowse = pdfBrowseAll ? resolvePdfBrowseState(browse, pdfAccess)
+    : { items: [], index: 0, setIndex: browse.setPdfBrowseIndex };
   const currentPdf = canAccessPdfContent(currentPage?.pdf, pdfAccess)
     ? resolveBrowseContent(currentPage, currentPage.pdf, { enabled: pdfBrowseAll, items: pdfBrowse.items, index: pdfBrowse.index })
     : undefined;
@@ -296,36 +295,35 @@ function LegacyPageContentArea({
     md: currentMd, "source-viewer": currentSourceViewer, html: currentHtml, video: currentVideo, audio: currentAudio, pdf: currentPdf,
     mmd: currentMmd, code: currentCode, downloads: currentDownloads, home: currentHome, links: currentLinks,
   };
-  const backToTopFor = (type: ContentType): ContainerBackToTopSlot | undefined => {
+  const backToTopFor = (type: ContentType, container: ReturnType<typeof containerFor>): ContainerBackToTopSlot | undefined => {
     if (!pageTopId) return undefined;
-    const settings = resolveContainerBackToTop({ site: data.config.site.containerBackToTop, route: contentByType[type]?.config.backToTop, pagination: containerFor(type)?.options });
+    const settings = resolveContainerBackToTop({ site: data.config.site.containerBackToTop, route: contentByType[type]?.config.backToTop, pagination: container?.options });
     if (!settings) return undefined;
     return { alignment: settings.alignment, content: <ContainerBackToTop settings={settings} label={backToTopLabel(langmenu, language)} pageTopId={pageTopId} /> };
   };
 
-  // The content-only link is not offered inside a view that already shows the content alone.
-  const framePropsFor = (type: ContentType) => ({
-    ...fullscreenLabels,
-    standaloneLink: isUrlFullscreen ? undefined : navigation.standaloneLink?.(type),
-    backToTop: backToTopFor(type),
-  });
+  const framePropsFor = (type: ContentType, container = containerFor(type)) => {
+    const pagination = navigation.pagination;
+    const controls: ContainerPaginationSlot | undefined = container && pagination ? {
+      placement: container.options.placement,
+      position: container.index,
+      content: <ContainerPagination container={container} language={language} onSelect={pagination.select} />,
+    } : undefined;
+    return {
+      ...fullscreenLabels,
+      standaloneLink: isUrlFullscreen ? undefined : navigation.standaloneLink?.(type),
+      backToTop: backToTopFor(type, container),
+      pagination: controls,
+    };
+  };
 
   const sourceViewerFrame = framePropsFor("source-viewer");
-
-  // One block per content type; the page hierarchy decides which render, in
-  // which order. Types whose content is missing render nothing.
-  const paginationFor = (type: ContentType): ContainerPaginationSlot | undefined => {
-    const pagination = navigation.pagination;
-    const container = containerFor(type);
-    if (!container || !pagination) return undefined;
-    return { placement: container.options.placement, position: container.index, content: <ContainerPagination container={container} language={language} onSelect={pagination.select} /> };
-  };
+  const markdownContainer = currentMd && containerFor("md");
   const blocks: Record<ContentType, React.ReactNode> = {
     md: currentMd ? (
       <MdContainer
         key="md"
-        documentActions={documentActions}
-        pagination={paginationFor("md")}
+        documentActions={markdownContainer?.options.replaceDocumentNavigation === true ? undefined : documentActions}
         instanceId={instanceId}
         html={currentMd.markdownByLanguage[language] ?? ""}
         markdownMarkerDefaults={data.config.site.markdownMarkers}
@@ -335,7 +333,7 @@ function LegacyPageContentArea({
         activeThemeId={activeThemeId}
         activeThemeMode={activeThemeMode}
         fullscreenEnabled={resolveInlineFullscreen({ isUrlFullscreen, enabled: currentMd.fullscreenEnabled })}
-        {...framePropsFor("md")}
+        {...framePropsFor("md", markdownContainer)}
         useDefaultScrollBehavior={isUrlFullscreen}
         contentOnly={isUrlFullscreen}
         browseNav={mdBrowseNav}
@@ -378,7 +376,6 @@ function LegacyPageContentArea({
       <HtmlContainer
         key="html"
         source={resolveFrameSource(data.activeRepository)}
-        pagination={paginationFor("html")}
         html={currentHtml.htmlByLanguage[language] ?? ""}
         url={currentHtml.config.url?.[language] ?? currentHtml.config.url?.en}
         config={currentHtml.config}
@@ -395,7 +392,6 @@ function LegacyPageContentArea({
     video: currentVideo ? (
       <VideoContainer
         key="video"
-        pagination={paginationFor("video")}
         videoType={currentVideo.videoTypeByLanguage[language] ?? "youtube"}
         pathVideo={currentVideo.pathVideoByLanguage[language] ?? ""}
         language={language}
@@ -413,7 +409,6 @@ function LegacyPageContentArea({
     audio: currentAudio ? (
       <AudioContainer
         key="audio"
-        pagination={paginationFor("audio")}
         audioType={currentAudio.audioTypeByLanguage[language] ?? "youtube"}
         pathAudio={currentAudio.pathAudioByLanguage[language] ?? ""}
         language={language}
@@ -430,7 +425,6 @@ function LegacyPageContentArea({
     pdf: currentPdf ? (
       <PdfContainer
         key="pdf"
-        pagination={paginationFor("pdf")}
         pathPdf={currentPdf.pathPdfByLanguage[language] ?? ""}
         language={language}
         config={currentPdf.config}
@@ -446,7 +440,6 @@ function LegacyPageContentArea({
     mmd: currentMmd ? (
       <MmdContainer
         key="mmd"
-        pagination={paginationFor("mmd")}
         document={currentMmd.documentByLanguage[language] ?? currentMmd.documentByLanguage.en}
         language={language}
         config={currentMmd.config}
@@ -460,7 +453,6 @@ function LegacyPageContentArea({
     code: currentCode ? (
       <CodeContainer
         key="code"
-        pagination={paginationFor("code")}
         document={currentCode.documentByLanguage[language] ?? currentCode.documentByLanguage.en}
         language={language}
         config={currentCode.config}
@@ -474,7 +466,6 @@ function LegacyPageContentArea({
     downloads: currentDownloads ? (
       <DownloadsContainer
         key="downloads"
-        pagination={paginationFor("downloads")}
         document={currentDownloads.documentByLanguage[language] ?? currentDownloads.documentByLanguage.en}
         language={language}
         config={currentDownloads.config}
@@ -487,7 +478,6 @@ function LegacyPageContentArea({
     home: currentHome ? (
       <HomeContainer
         key="home"
-        pagination={paginationFor("home")}
         document={currentHome.documentByLanguage[language] ?? currentHome.documentByLanguage.en}
         language={language}
         config={currentHome.config}
@@ -501,7 +491,6 @@ function LegacyPageContentArea({
     links: currentLinks ? (
       <LinksContainer
         key="links"
-        pagination={paginationFor("links")}
         document={currentLinks.documentByLanguage[language] ?? currentLinks.documentByLanguage.en}
         language={language}
         config={currentLinks.config}

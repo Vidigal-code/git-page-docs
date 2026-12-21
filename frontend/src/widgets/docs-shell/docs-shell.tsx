@@ -19,6 +19,8 @@ import {
   toDocsShellCssVars,
   type LoadedDocsData,
   type LoadedPage,
+  type DocumentNavigationOptions,
+  type MenuEntry,
   type ContentTypeRouteConfig,
   type ThemeMode,
 } from "@/entities/docs";
@@ -85,6 +87,16 @@ function getCurrentPagePath(page: LoadedPage | undefined, language: string): str
 
 function getFocusFileName(page: LoadedPage | undefined, language: string): string {
   return page?.blocks ? `page-${page.id}.md` : markdownFileName(page?.md?.config.path?.[language]);
+}
+
+interface DocumentSequence {
+  entries: readonly MenuEntry[];
+  index: number;
+}
+
+function documentSequence(mode: DocumentNavigationOptions["mode"], menu: DocumentSequence, markdown: DocumentSequence) {
+  if (mode === "markdown" && markdown.index >= 0) return { ...markdown, paginated: true };
+  return { ...menu, paginated: mode === "pagination" };
 }
 
 export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
@@ -314,15 +326,15 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
     [onMenuClick],
   );
 
-  const goToLinearNavigation = useCallback(
-    (offset: -1 | 1) => {
-      if (currentLinearNavigationIndex < 0) return;
-      const targetEntry = linearNavigationEntries[currentLinearNavigationIndex + offset];
-      if (!targetEntry) return;
-      onMenuClick(targetEntry.pathClick, targetEntry.ancestorKeys, { origin: "linear" });
-    },
-    [currentLinearNavigationIndex, linearNavigationEntries, onMenuClick],
+  const sequence = documentSequence(
+    data.config.site.documentNavigation?.mode,
+    { entries: linearNavigationEntries, index: currentLinearNavigationIndex },
+    { entries: focusDocuments.documents, index: focusDocuments.currentDocumentIndex },
   );
+  function selectDocument(index: number): void {
+    const target = sequence.entries[index];
+    if (target && sequence.index >= 0) onMenuClick(target.pathClick, target.ancestorKeys, { origin: "linear" });
+  }
 
   const openRoute = useOpenRoute(data, language, onMenuClick);
 
@@ -707,10 +719,10 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
           navigation={{ ...navigation, openRoute }}
           onFullscreenOpen={handleInlineFullscreenOpen}
           onFullscreenClose={handleInlineFullscreenClose}
-          linearNavigationEntries={linearNavigationEntries}
+          documents={{ index: sequence.index, count: sequence.entries.length, onSelect: selectDocument }}
+          showPagination={sequence.paginated}
           canGoPrevious={canGoPrevious}
           canGoNext={canGoNext}
-          goToLinearNavigation={goToLinearNavigation}
           footerEnabled={footerEnabled}
           footerConfig={footerConfig}
         />

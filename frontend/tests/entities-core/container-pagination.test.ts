@@ -16,6 +16,18 @@ it("reuses one Markdown container and updates file, title and description from t
   expect(result.issues).toEqual([]);
 });
 
+it("keeps untouched pages and selects the first matching accessible source when a route is repeated", () => {
+  const pages: LoadedPage[] = [
+    { id: 1, md: { routeId: 1, config: { id: 1, pagination: { items: [{ routeId: 2 }] } }, markdownByLanguage: { en: "Owner" } } },
+    { id: 2, md: { routeId: 2, config: { id: 2 }, markdownByLanguage: { en: "Original" } } },
+    { id: 3, blocks: [{ id: "copy", type: "md", content: { routeId: 2, config: { id: 2 }, markdownByLanguage: { en: "Copy" } } }] },
+  ];
+  const result = resolveContainerPages({ pages, positions: {}, canAccess: () => true });
+  expect(result.pages[0]?.md?.markdownByLanguage.en).toBe("Original");
+  expect(result.pages[1]).toBe(pages[1]);
+  expect(result.pages[2]).toBe(pages[2]);
+});
+
 it("supports disabling pagination and merges per-document controls with site defaults", () => {
   const pages: LoadedPage[] = [{ id: 1, md: { routeId: 1, config: { id: 1, pagination: { items: [{ routeId: 1 }], controls: { last: false } } }, markdownByLanguage: { en: "One" } } }];
   expect(resolveContainerPages({ pages, positions: {}, defaults: { enabled: false }, canAccess: () => true }).containers).toEqual([]);

@@ -58,7 +58,7 @@ function isPaginationItem(value: unknown): value is ContainerPaginationItem {
 
 function resolveItem(owner: LoadedContentBlock, item: unknown, options: BlockResolutionOptions): { item?: ResolvedContainerItem; issue?: string } {
   if (!isPaginationItem(item)) return { issue: `${owner.type} pagination item requires an integer routeId and localized text` };
-  const source = options.blocks.find((block) => block.type === owner.type && block.content.routeId === item.routeId);
+  const source = options.sources.get(`${owner.type}:${item.routeId}`);
   if (!source) return { issue: `${owner.type} route ${item.routeId} was not found` };
   const sourceConfig: ContentTypeRouteConfig = source.content.config;
   if (!options.canAccess(sourceConfig.authorization)) return {};
@@ -73,43 +73,92 @@ function resolveItem(owner: LoadedContentBlock, item: unknown, options: BlockRes
   return { item: { block: { ...source, content: { ...source.content, config } } as LoadedContentBlock, title: config.title } };
 }
 
-interface BlockResolutionOptions extends ContainerPagesOptions {
-  blocks: LoadedContentBlock[];
-  ownerPageId: number;
+type PaginationInput = Omit<ContainerPagesOptions, "positions">;
+type ContainerPageResolver = (positions: ContainerPagesOptions["positions"]) => ResolvedContainerPages;
+
+interface BlockResolutionOptions extends Pick<PaginationInput, "defaults" | "canAccess"> {
+  sources: ReadonlyMap<string, LoadedContentBlock>;
 }
 
-function resolveBlock(owner: LoadedContentBlock, options: BlockResolutionOptions): { block: LoadedContentBlock; container?: PaginatedContainer; issues: string[] } {
-    const config: ContentTypeRouteConfig = owner.content.config;
-    if (!config.pagination || !options.canAccess(config.authorization)) return { block: owner, issues: [] };
-    if ((config.pagination.enabled ?? options.defaults?.enabled) === false) return { block: owner, issues: [] };
-    if (!Array.isArray(config.pagination.items)) return { block: owner, issues: [`${owner.type} pagination.items must be an array`] };
-    const resolved = config.pagination.items.map((item) => resolveItem(owner, item, options));
-    const items = resolved.flatMap((result) => result.item ? [result.item] : []);
-    const issues = resolved.flatMap((result) => result.issue ? [result.issue] : []);
-    if (!items.length) return { block: owner, issues };
-    const key = `page-${options.ownerPageId}-${owner.id}`;
-    const position = options.positions[key] ?? 0;
-    const index = Number.isSafeInteger(position) ? Math.min(Math.max(position, 0), items.length - 1) : 0;
-    const settings = {
-      ...options.defaults, ...config.pagination,
-      controls: { ...options.defaults?.controls, ...config.pagination.controls },
-      icons: { ...options.defaults?.icons, ...config.pagination.icons },
-      labels: { ...options.defaults?.labels, ...config.pagination.labels },
-    };
-    const container = { key, ownerPageId: options.ownerPageId, type: owner.type, index, items, options: settings };
-    return { block: { ...items[index].block, id: owner.id }, container, issues };
+interface ContainerOwner {
+  pageIndex: number;
+  blockIndex: number;
+  block: LoadedContentBlock;
+}
+
+interface ContainerResolution {
+  container?: Omit<PaginatedContainer, "index">;
+  issues: string[];
+}
+
+function resolveBlock(owner: LoadedContentBlock, ownerPageId: number, options: BlockResolutionOptions): ContainerResolution {
+  const config: ContentTypeRouteConfig = owner.content.config;
+  const pagination = config.pagination;
+  if (!pagination || (pagination.enabled ?? options.defaults?.enabled) === false || !options.canAccess(config.authorization)) return { issues: [] };
+  if (!Array.isArray(pagination.items)) return { issues: [`${owner.type} pagination.items must be an array`] };
+  const items: ResolvedContainerItem[] = [];
+  const issues: string[] = [];
+  for (const entry of pagination.items) {
+    const { item, issue } = resolveItem(owner, entry, options);
+    if (item) items.push(item);
+    if (issue) issues.push(issue);
+  }
+  if (!items.length) return { issues };
+  const settings = {
+    ...options.defaults, ...pagination,
+    controls: { ...options.defaults?.controls, ...pagination.controls },
+    icons: { ...options.defaults?.icons, ...pagination.icons },
+    labels: { ...options.defaults?.labels, ...pagination.labels },
+  };
+  const key = `page-${ownerPageId}-${owner.id}`;
+  return { container: { key, ownerPageId, type: owner.type, items, options: settings }, issues };
+}
+
+function indexBlocks({ pages, canAccess }: PaginationInput) {
+  const sources = new Map<string, LoadedContentBlock>();
+  const owners: ContainerOwner[] = [];
+  pages.forEach((page, pageIndex) => {
+    if (!canAccess(page.authorization)) return;
+    getPageContentBlocks(page).forEach((block, blockIndex) => {
+      const key = `${block.type}:${block.content.routeId}`;
+      if (!sources.has(key)) sources.set(key, block);
+      const config: ContentTypeRouteConfig = block.content.config;
+      if (config.pagination) owners.push({ pageIndex, blockIndex, block });
+    });
+  });
+  return { sources, owners };
+}
+
+export function createContainerPageResolver(input: PaginationInput): ContainerPageResolver {
+  const { pages, defaults, canAccess } = input;
+  const { sources, owners } = indexBlocks(input);
+  const issues: string[] = [];
+  const entries = owners.flatMap(({ pageIndex, blockIndex, block }) => {
+    const result = resolveBlock(block, pages[pageIndex].id, { sources, defaults, canAccess });
+    for (const issue of result.issues) issues.push(issue);
+    return result.container ? [{ pageIndex, blockIndex, container: result.container }] : [];
+  });
+
+  return (positions) => {
+    const selected = entries.length ? pages.slice() : pages;
+    const containers = entries.map(({ pageIndex, blockIndex, container }) => {
+      const position = positions[container.key] ?? 0;
+      const index = Number.isSafeInteger(position) ? Math.min(Math.max(position, 0), container.items.length - 1) : 0;
+      const block = container.items[index].block;
+      const page = selected[pageIndex];
+      if (page.blocks) {
+        const blocks = page === pages[pageIndex] ? page.blocks.slice() : page.blocks;
+        blocks[blockIndex] = { ...block, id: blocks[blockIndex].id };
+        selected[pageIndex] = { ...page, blocks };
+      } else {
+        selected[pageIndex] = { ...page, [block.type]: block.content };
+      }
+      return { ...container, index };
+    });
+    return { pages: selected, containers, issues };
+  };
 }
 
 export function resolveContainerPages(options: ContainerPagesOptions): ResolvedContainerPages {
-  const blocks = options.pages.filter(page => options.canAccess(page.authorization)).flatMap(getPageContentBlocks);
-  const results = options.pages.map((page) => {
-    const resolved = getPageContentBlocks(page).map((block) => options.canAccess(page.authorization)
-      ? resolveBlock(block, { ...options, blocks, ownerPageId: page.id }) : { block, issues: [] });
-    const content = resolved.map((result) => result.block);
-    const resolvedPage = page.blocks ? { ...page, blocks: content } : { ...page, ...Object.fromEntries(content.map((block) => [block.type, block.content])) };
-    return { page: resolvedPage, containers: resolved.flatMap((result) => result.container ? [result.container] : []), issues: resolved.flatMap((result) => result.issues) };
-  });
-  const pages = results.map((result) => result.page);
-  const containers = results.flatMap((result) => result.containers);
-  return { pages, containers, issues: results.flatMap((result) => result.issues) };
+  return createContainerPageResolver(options)(options.positions);
 }

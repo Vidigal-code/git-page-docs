@@ -22,7 +22,7 @@ export { scopeMarkdownHtml, scopeMarkdownId } from "./lib/markdown/scope-markdow
 export { useMarkdownContent } from "./lib/markdown/use-markdown-content";
 export { usePageMarkdownHtml } from "./lib/markdown/use-page-markdown-html";
 export { buildContainerSearchEntries } from "./lib/pagination/container-search-entries";
-export { resolveContainerPages, type PaginatedContainer, type ResolvedContainerPages } from "./lib/pagination/resolve-container-pages";
+export { createContainerPageResolver, resolveContainerPages, type PaginatedContainer, type ResolvedContainerPages } from "./lib/pagination/resolve-container-pages";
 export { resolveContainerBackToTop } from "./lib/back-to-top/resolve-container-back-to-top";
 export { resolveRouteGuideAlignment } from "./lib/route-guide/resolve-route-guide-alignment";
 export { buildVersionPath } from "./lib/routing/version-path";

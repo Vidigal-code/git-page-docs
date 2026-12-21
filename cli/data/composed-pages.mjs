@@ -20,6 +20,6 @@ export const COMPOSED_PAGES = [{
     { id: "audio-second", type: "audio", routeId: 12 },
     { id: "pdf-first", type: "pdf", routeId: 23 },
     { id: "pdf-second", type: "pdf", routeId: 23 },
-    { id: "pdf-third", type: "pdf", routeId: 23 },
+    { id: "pdf-third", type: "pdf", routeId: 23, backToTop: { enabled: true } },
   ],
 }];

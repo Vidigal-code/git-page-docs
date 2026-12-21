@@ -1,5 +1,6 @@
-import type { LoadedContentBlock, LoadedPage, PageContentBlockConfig, PathToPageEntry } from "./types";
+import type { ContentTypeRouteConfig, LoadedContentBlock, LoadedPage, PageContentBlockConfig, PathToPageEntry } from "./types";
 import { getPageCompositions } from "../lib/validate-page-compositions";
+import { validBackToTopOptions } from "../lib/back-to-top/resolve-container-back-to-top";
 
 interface PageCompositionInput {
   pages: LoadedPage[];
@@ -13,9 +14,13 @@ interface ComposedPages {
 }
 
 function resolveBlock(block: PageContentBlockConfig, page: LoadedPage | undefined): LoadedContentBlock | undefined {
-  // A block type names the field of the page that holds its content.
-  const content = page?.[block.type];
-  return content ? ({ id: block.id, type: block.type, content } as LoadedContentBlock) : undefined;
+  const source = page?.[block.type];
+  if (!source) return undefined;
+  const config: ContentTypeRouteConfig = source.config;
+  const content = block.backToTop
+    ? { ...source, config: { ...config, backToTop: { ...config.backToTop, ...validBackToTopOptions(block.backToTop) } } }
+    : source;
+  return { id: block.id, type: block.type, content } as LoadedContentBlock;
 }
 
 export function composePages(input: PageCompositionInput): ComposedPages {

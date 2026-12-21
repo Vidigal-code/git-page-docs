@@ -43,8 +43,7 @@ function parseStoredList(rawValue: string | null): string[] {
   }
 }
 
-function parseRolesFromQuery(searchParams: URLSearchParams): string[] {
-  const value = searchParams.get("authRoles");
+function parseRolesFromQuery(value: string | null): string[] {
   if (!value) return [];
   return value
     .split(",")
@@ -114,7 +113,8 @@ export function useRouteAuthorization(data: LoadedDocsData, language: LanguageCo
     }
   }, [rolesStorageKey]);
 
-  const queryRoles = useMemo(() => parseRolesFromQuery(searchParams), [searchParams]);
+  const roles = searchParams.get("authRoles");
+  const queryRoles = useMemo(() => parseRolesFromQuery(roles), [roles]);
 
   useEffect(() => {
     let cancelled = false;

@@ -15,6 +15,7 @@ export interface PageContentBlockConfig {
   id: string;
   type: PageBlockType;
   routeId: number;
+  backToTop?: ContainerBackToTopOptions;
 }
 
 export interface PageCompositionConfig {

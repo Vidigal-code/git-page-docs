@@ -1,0 +1,36 @@
+<config>
+  <site name="Navigation" defaultLanguage="en">
+    <documentNavigation mode="markdown" position="right"/>
+    <containerPagination display="icon" showCount="true">
+      <controls first="true" previous="true" next="true" last="true"/>
+    </containerPagination>
+  </site>
+  <pages>
+    <item id="39">
+      <blocks>
+        <item id="firstPdf" routeId="23"><type>pdf</type></item>
+        <item id="lastPdf" routeId="23"><type>pdf</type><backToTop enabled="true"/></item>
+      </blocks>
+    </item>
+  </pages>
+  <routesMd>
+    <item id="51">
+      <path><en>gitpagedocs/docs/versions/0.0.59/en/md/pagination-first.md</en></path>
+      <backToTop enabled="true"/>
+      <pagination replaceDocumentNavigation="true">
+        <items><item routeId="51"/><item routeId="1"/><item routeId="13"/></items>
+      </pagination>
+    </item>
+    <item id="1"><path><en>gitpagedocs/docs/versions/0.0.59/en/md/getting-started.md</en></path></item>
+    <item id="13"><path><en>gitpagedocs/docs/versions/0.0.59/en/md/configuration.md</en></path></item>
+  </routesMd>
+  <routesPdf>
+    <item id="23"><pdf><pathPdf><en>gitpagedocs/docs/versions/0.0.59/en/pdfs/gitpagedocs-project-guide.pdf</en></pathPdf></pdf></item>
+  </routesPdf>
+  <menusHeaderMd>
+    <item id="51"><en title="Lessons" pathClick="gitpagedocs/docs/versions/0.0.59/en/md/pagination-first.md"/></item>
+    <item id="1"><en title="Getting started" pathClick="gitpagedocs/docs/versions/0.0.59/en/md/getting-started.md"/></item>
+    <item id="13"><en title="Configuration" pathClick="gitpagedocs/docs/versions/0.0.59/en/md/configuration.md"/></item>
+    <item id="39"><en title="PDFs" pathClick="page:39"/></item>
+  </menusHeaderMd>
+</config>

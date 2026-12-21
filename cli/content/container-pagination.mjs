@@ -5,7 +5,8 @@ const defaults = JSON.stringify({ site: { containerPagination: getDefaultSiteCon
 const route = JSON.stringify({
   id: 51,
   path: { en: "gitpagedocs/docs/versions/<version>/en/md/pagination-first.md", pt: "gitpagedocs/docs/versions/<version>/pt/md/pagination-first.md", es: "gitpagedocs/docs/versions/<version>/es/md/pagination-first.md" },
-  pagination: { items: [
+  backToTop: { enabled: true },
+  pagination: { replaceDocumentNavigation: true, items: [
     { routeId: 51, title: { en: "First lesson", pt: "Primeira lição", es: "Primera lección" } },
     { routeId: 1, title: { en: "Getting started", pt: "Primeiros passos", es: "Primeros pasos" }, description: { en: "Configure your project", pt: "Configure seu projeto", es: "Configura tu proyecto" } },
   ] },
@@ -53,7 +54,11 @@ ${CONTAINER_BACK_TO_TOP_POINTERS.en}
 
 Markdown containers retain their pagination inside focus mode. Changing a file keeps focus open, updates the title, description and source actions, and returns to the first section. Ctrl+K indexes every available item of a container with a menu destination; selecting a result opens that item inside its owner page. The current selection is kept while navigating the loaded documentation and resets on a language/version change or reload.
 
-The selected route keeps the existing metadata layout options. Markdown title and description remain outside its rendered Markdown. Media changes replace the previous player, preserving the site's exclusive-playback behavior. Normal footer navigation is separate: \`site.documentNavigation.position\` still defaults to \`center\`.
+The selected route keeps the existing metadata layout options. Markdown title and description remain outside its rendered Markdown. Media changes replace the previous player, preserving the site's exclusive-playback behavior.
+
+Set \`site.documentNavigation.mode\` to \`markdown\` for the four controls across readable Markdown documents, \`pagination\` for all menu pages or \`linear\` for the default previous and next buttons. \`site.documentNavigation.position\` sets alignment. The counter, icons, labels and controls use \`site.containerPagination\`.
+
+In a Markdown route, \`pagination.replaceDocumentNavigation: true\` replaces the document footer while local pagination is active. Set \`backToTop.enabled\` on the route or on a single entry of \`pages[].blocks[]\`. On page 39 only \`pdf-third\` enables it, even though three blocks share route 23.
 
 ## Included validation example
 
@@ -100,7 +105,11 @@ ${CONTAINER_BACK_TO_TOP_POINTERS.pt}
 
 A paginação Markdown aparece no modo foco. Trocar de arquivo mantém o foco aberto, atualiza título, descrição e ações de origem, e retorna à primeira seção. O Ctrl+K inclui os itens disponíveis de containers com destino no menu; o resultado abre o item na página proprietária. A seleção é mantida durante a navegação na documentação carregada e reiniciada ao mudar idioma, versão ou recarregar.
 
-O arquivo selecionado utiliza as opções existentes de disposição dos metadados. Título e descrição do Markdown permanecem fora do Markdown renderizado. A troca de mídia substitui o player anterior e preserva a reprodução exclusiva. A navegação geral do rodapé é independente: \`site.documentNavigation.position\` continua com padrão \`center\`.
+O arquivo selecionado utiliza as opções existentes de disposição dos metadados. Título e descrição do Markdown permanecem fora do Markdown renderizado. A troca de mídia substitui o player anterior e preserva a reprodução exclusiva.
+
+Use \`site.documentNavigation.mode\` com \`markdown\` para percorrer os documentos Markdown disponíveis com os quatro botões, \`pagination\` para percorrer todas as páginas do menu ou \`linear\` para manter anterior e próxima, o padrão. \`site.documentNavigation.position\` define o alinhamento. O contador, os ícones, os rótulos e os controles usam \`site.containerPagination\`.
+
+Em uma rota Markdown, \`pagination.replaceDocumentNavigation: true\` substitui o rodapé de navegação enquanto a paginação local estiver ativa. Defina \`backToTop.enabled\` na rota ou em uma entrada de \`pages[].blocks[]\`. Na página 39, só \`pdf-third\` ativa o botão, embora três blocos usem a rota 23.
 
 ## Exemplo para validar
 
@@ -147,7 +156,11 @@ ${CONTAINER_BACK_TO_TOP_POINTERS.es}
 
 La paginación Markdown aparece en el modo enfoque. Cambiar el archivo mantiene el enfoque abierto, actualiza título, descripción y acciones del archivo, y vuelve a la primera sección. Ctrl+K incluye los elementos disponibles de contenedores con un destino en el menú; abre el elemento dentro de su página. La selección se conserva durante la navegación y se reinicia al cambiar idioma, versión o recargar.
 
-El archivo seleccionado utiliza la disposición de metadatos existente. Título y descripción de Markdown permanecen fuera del Markdown renderizado. Cambiar de medio sustituye el reproductor anterior y conserva la reproducción exclusiva. La navegación general es independiente: \`site.documentNavigation.position\` mantiene \`center\` como valor predeterminado.
+El archivo seleccionado utiliza la disposición de metadatos existente. Título y descripción de Markdown permanecen fuera del Markdown renderizado. Cambiar de medio sustituye el reproductor anterior y conserva la reproducción exclusiva.
+
+Usa \`site.documentNavigation.mode\` con \`markdown\` para recorrer los documentos Markdown disponibles con los cuatro botones, \`pagination\` para todas las páginas del menú o \`linear\` para mantener anterior y siguiente, la opción predeterminada. \`site.documentNavigation.position\` define la alineación. El contador, los iconos, las etiquetas y los controles usan \`site.containerPagination\`.
+
+En una ruta Markdown, \`pagination.replaceDocumentNavigation: true\` sustituye el pie de navegación mientras la paginación local esté activa. Define \`backToTop.enabled\` en la ruta o en una entrada de \`pages[].blocks[]\`. En la página 39 solo \`pdf-third\` activa el botón, aunque tres bloques usan la ruta 23.
 
 ## Ejemplo de validación
 

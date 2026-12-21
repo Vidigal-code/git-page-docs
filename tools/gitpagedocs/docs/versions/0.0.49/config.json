@@ -1720,7 +1720,11 @@
           }
         ]
       },
+      "backToTop": {
+        "enabled": true
+      },
       "pagination": {
+        "replaceDocumentNavigation": true,
         "items": [
           {
             "routeId": 51,
@@ -3068,7 +3072,10 @@
         {
           "id": "pdf-third",
           "type": "pdf",
-          "routeId": 23
+          "routeId": 23,
+          "backToTop": {
+            "enabled": true
+          }
         }
       ]
     },

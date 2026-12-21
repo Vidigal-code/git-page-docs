@@ -23,6 +23,28 @@ function coveredTexts(page: Page): Promise<string[]> {
     const actions = [...main.querySelectorAll<HTMLElement>('[data-testid="standalone-link"]')]
       .flatMap((link) => [link, ...(link.parentElement?.querySelectorAll<HTMLElement>(":scope > button") ?? [])])
       .filter((action) => action.checkVisibility());
+    const boxes = actions.map((action) => action.getBoundingClientRect());
+    const overlapsVisibleText = (line: DOMRect, box: DOMRect, owner: Element): boolean => {
+      let left = Math.max(line.left, box.left);
+      let right = Math.min(line.right, box.right);
+      let top = Math.max(line.top, box.top);
+      let bottom = Math.min(line.bottom, box.bottom);
+      for (let element: Element | null = owner; element; element = element.parentElement) {
+        if (right - left <= 1 || bottom - top <= 1) return false;
+        const { overflowX, overflowY } = getComputedStyle(element);
+        if (overflowX === "visible" && overflowY === "visible") continue;
+        const bounds = element.getBoundingClientRect();
+        if (overflowX !== "visible") {
+          left = Math.max(left, bounds.left);
+          right = Math.min(right, bounds.right);
+        }
+        if (overflowY !== "visible") {
+          top = Math.max(top, bounds.top);
+          bottom = Math.min(bottom, bounds.bottom);
+        }
+      }
+      return right - left > 1 && bottom - top > 1;
+    };
     const covered: string[] = [];
     const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -32,11 +54,7 @@ function coveredTexts(page: Page): Promise<string[]> {
       const range = document.createRange();
       range.selectNodeContents(node);
       const lines = [...range.getClientRects()];
-      for (const action of actions) {
-        const box = action.getBoundingClientRect();
-        const covers = lines.some((line) => Math.min(line.right, box.right) - Math.max(line.left, box.left) > 1 && Math.min(line.bottom, box.bottom) - Math.max(line.top, box.top) > 1);
-        if (covers) covered.push(text.slice(0, 40));
-      }
+      if (boxes.some(box => lines.some(line => overlapsVisibleText(line, box, owner)))) covered.push(text.slice(0, 40));
     }
     return covered;
   });
@@ -77,7 +95,11 @@ for (const [kind, id] of Object.entries(ROUTES)) {
   test(`the actions of a ${kind} container never cover a text, on any screen`, async ({ page }) => {
     await page.setViewportSize({ width: WIDTHS[0], height: HEIGHT });
     await page.goto(`/?lang=pt&menu=pt&id=${id}`);
-    await expect(page.getByRole("main").getByTestId("standalone-link").first()).toBeVisible({ timeout: READY_TIMEOUT_MS });
+    const main = page.getByRole("main");
+    await expect(main.getByTestId("standalone-link").first()).toBeVisible({ timeout: READY_TIMEOUT_MS });
+    if (kind === "diagram") {
+      await expect(main.getByTestId("mmd-viewport")).toHaveAttribute("data-status", "ready", { timeout: READY_TIMEOUT_MS });
+    }
 
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: HEIGHT });

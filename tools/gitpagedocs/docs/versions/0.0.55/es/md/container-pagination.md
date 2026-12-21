@@ -45,7 +45,11 @@ Añade este ejemplo a `routesMd` en la configuración de la versión. La ruta 1 
     "pt": "gitpagedocs/docs/versions/<version>/pt/md/pagination-first.md",
     "es": "gitpagedocs/docs/versions/<version>/es/md/pagination-first.md"
   },
+  "backToTop": {
+    "enabled": true
+  },
   "pagination": {
+    "replaceDocumentNavigation": true,
     "items": [
       {
         "routeId": 51,
@@ -94,7 +98,11 @@ Un contenedor también puede terminar con un botón que vuelve al inicio de la p
 
 La paginación Markdown aparece en el modo enfoque. Cambiar el archivo mantiene el enfoque abierto, actualiza título, descripción y acciones del archivo, y vuelve a la primera sección. Ctrl+K incluye los elementos disponibles de contenedores con un destino en el menú; abre el elemento dentro de su página. La selección se conserva durante la navegación y se reinicia al cambiar idioma, versión o recargar.
 
-El archivo seleccionado utiliza la disposición de metadatos existente. Título y descripción de Markdown permanecen fuera del Markdown renderizado. Cambiar de medio sustituye el reproductor anterior y conserva la reproducción exclusiva. La navegación general es independiente: `site.documentNavigation.position` mantiene `center` como valor predeterminado.
+El archivo seleccionado utiliza la disposición de metadatos existente. Título y descripción de Markdown permanecen fuera del Markdown renderizado. Cambiar de medio sustituye el reproductor anterior y conserva la reproducción exclusiva.
+
+Usa `site.documentNavigation.mode` con `markdown` para recorrer los documentos Markdown disponibles con los cuatro botones, `pagination` para todas las páginas del menú o `linear` para mantener anterior y siguiente, la opción predeterminada. `site.documentNavigation.position` define la alineación. El contador, los iconos, las etiquetas y los controles usan `site.containerPagination`.
+
+En una ruta Markdown, `pagination.replaceDocumentNavigation: true` sustituye el pie de navegación mientras la paginación local esté activa. Define `backToTop.enabled` en la ruta o en una entrada de `pages[].blocks[]`. En la página 39 solo `pdf-third` activa el botón, aunque tres bloques usan la ruta 23.
 
 ## Ejemplo de validación
 

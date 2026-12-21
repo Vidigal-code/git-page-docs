@@ -10,6 +10,7 @@ import { FiChevronLeft } from "@react-icons/all-files/fi/FiChevronLeft";
 import { FiChevronRight } from "@react-icons/all-files/fi/FiChevronRight";
 import { DocsShellControls, type DocsShellControlsProps } from "./docs-shell-controls";
 import { DocsShellHeader } from "./docs-shell-header";
+import { PaginationControls, type PageNavigation } from "./content-type-containers/container-pagination";
 import { PageContentArea } from "./page-content-area";
 import type { FullscreenParams } from "../model/use-docs-shell-url-params";
 import type { NavMenuConfig } from "../model/use-docs-shell-config";
@@ -40,10 +41,10 @@ export interface DocsShellMainContentProps {
   navigation: BrowseNavigationProps;
   onFullscreenOpen: (params: FullscreenParams) => void;
   onFullscreenClose: () => void;
-  linearNavigationEntries: { pathClick: string; ancestorKeys: string[] }[];
+  documents: PageNavigation;
+  showPagination: boolean;
   canGoPrevious: boolean;
   canGoNext: boolean;
-  goToLinearNavigation: (offset: -1 | 1) => void;
   footerEnabled: boolean;
   footerConfig: FooterConfig;
 }
@@ -71,24 +72,30 @@ export function DocsShellMainContent(props: Readonly<DocsShellMainContentProps>)
     navigation,
     onFullscreenOpen,
     onFullscreenClose,
-    linearNavigationEntries,
+    documents,
+    showPagination,
     canGoPrevious,
     canGoNext,
-    goToLinearNavigation,
     footerEnabled,
     footerConfig,
   } = props;
   const previousIcon = resolveControlIcon(data.config.site, { name: "DocumentPrevious", mode: activeLayoutMode ?? "dark" });
   const nextIcon = resolveControlIcon(data.config.site, { name: "DocumentNext", mode: activeLayoutMode ?? "dark" });
 
+  const position = data.config.site.documentNavigation?.position;
+  const paginated = showPagination && documents.index >= 0;
   const documentActions = (
-    <div className={styles.footerActions} data-position={data.config.site.documentNavigation?.position}>
-      {linearNavigationEntries.length > 1 && (
+    <div className={styles.footerActions} data-position={position}>
+      {documents.count > 1 && paginated && (
+        <PaginationControls {...documents} language={language}
+          options={{ ...navigation.pagination?.defaults, alignment: position ?? "center" }} />
+      )}
+      {documents.count > 1 && !paginated && (
         <div className={styles.footerNavigation}>
-          <button type="button" className={previousIcon ? `${styles.documentActionButton} ${styles.documentActionIcon}` : styles.documentActionButton} onClick={() => goToLinearNavigation(-1)} disabled={!canGoPrevious} aria-label={labels.previousLabel} title={labels.previousLabel}>
+          <button type="button" className={previousIcon ? `${styles.documentActionButton} ${styles.documentActionIcon}` : styles.documentActionButton} onClick={() => documents.onSelect(documents.index - 1)} disabled={!canGoPrevious} aria-label={labels.previousLabel} title={labels.previousLabel}>
             {previousIcon ? <ControlIcon icon={previousIcon} fallback={<FiChevronLeft aria-hidden />} /> : labels.previousLabel}
           </button>
-          <button type="button" className={nextIcon ? `${styles.documentActionButton} ${styles.documentActionIcon}` : styles.documentActionButton} onClick={() => goToLinearNavigation(1)} disabled={!canGoNext} aria-label={labels.nextLabel} title={labels.nextLabel}>
+          <button type="button" className={nextIcon ? `${styles.documentActionButton} ${styles.documentActionIcon}` : styles.documentActionButton} onClick={() => documents.onSelect(documents.index + 1)} disabled={!canGoNext} aria-label={labels.nextLabel} title={labels.nextLabel}>
             {nextIcon ? <ControlIcon icon={nextIcon} fallback={<FiChevronRight aria-hidden />} /> : labels.nextLabel}
           </button>
         </div>

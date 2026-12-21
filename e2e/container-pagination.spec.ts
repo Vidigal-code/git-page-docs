@@ -295,11 +295,13 @@ test("the PDF container of the example ends with the way back to the top, beside
   if (isMobile) await page.setViewportSize(MOBILE_VIEWPORT);
   const main = await openPaginatedPage(page);
   await expect(main.getByRole("region", { name: "Project guide", exact: true })).toBeVisible({ timeout: 30_000 });
-  // Only the route that asks for it has the row: the other four containers end as they always did.
-  const end = main.getByTestId("container-end");
-  await expect(end).toHaveCount(1);
-  const pdf = main.locator("[data-paginated]").nth(CONTAINER_INDEX.pdf);
-  await expect(pdf.getByTestId("container-end")).toHaveCount(1);
+  const containers = main.locator("[data-paginated]");
+  const markdown = containers.nth(CONTAINER_INDEX.md);
+  await expect(markdown.getByTestId("container-back-to-top")).toBeVisible();
+  await expect(markdown.getByRole("button", { name: "Next", exact: true })).toHaveCount(0);
+  await expect(main.getByTestId("container-end")).toHaveCount(2);
+  const pdf = containers.nth(CONTAINER_INDEX.pdf);
+  const end = pdf.getByTestId("container-end");
   const backToTop = end.getByRole("button", { name: "Back to top", exact: true });
   await backToTop.scrollIntoViewIfNeeded();
   await expect(backToTop).toBeVisible();
@@ -319,4 +321,18 @@ test("the PDF container of the example ends with the way back to the top, beside
   await backToTop.click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   await expect(main).toBeFocused();
+});
+
+test("only the last repeated PDF offers a way back to the top", async ({ page }) => {
+  await page.goto("/v/0.0.13/?lang=en&menu=en&id=39", { waitUntil: "domcontentloaded" });
+  const main = page.getByRole("main");
+  const button = main.getByTestId("container-back-to-top").getByRole("button", { name: "Back to top" });
+  await expect(button).toHaveCount(1);
+  const blocks = main.locator('[class*="contentBlocksStack"] > div');
+  await expect(blocks.last().getByTestId("container-back-to-top")).toBeVisible();
+  await button.scrollIntoViewIfNeeded();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await button.click();
+  await expect(main).toBeFocused();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });

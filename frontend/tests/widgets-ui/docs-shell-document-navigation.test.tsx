@@ -68,3 +68,50 @@ it.each([
   expect(next.getAttribute("title")).toBe("Next");
   expect(screen.queryByRole("button", { name: "Ctrl+K" })).toBeNull();
 });
+
+it("paginates the accessible Markdown documents without including HTML pages", async () => {
+  const site = makeSite({ documentNavigation: { mode: "markdown" } });
+  const config = withConfigDefaults({ ...makeConfig(), site });
+  render(<DocsShell data={makeDocsData({ config })} />);
+  const first = await screen.findByRole("button", { name: "First page" });
+  const last = screen.getByRole("button", { name: "Last page" });
+  expect(first.matches(":disabled")).toBe(true);
+  expect(screen.getByText("Pages 1 / 2")).toBeTruthy();
+  fireEvent.click(last);
+  await screen.findByText("Pages 2 / 2");
+  expect(last.matches(":disabled")).toBe(true);
+  fireEvent.click(first);
+  await screen.findByText("Pages 1 / 2");
+  fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+  await screen.findByText("Pages 2 / 2");
+  fireEvent.click(screen.getByRole("button", { name: "Previous page" }));
+  await screen.findByText("Pages 1 / 2");
+});
+
+it("replaces linear actions only while the local Markdown pagination is active", async () => {
+  const pages = makePages();
+  const owner = pages[0].md;
+  if (!owner) throw new Error("Markdown fixture required");
+  owner.config = {
+    ...owner.config, backToTop: { enabled: true },
+    pagination: { replaceDocumentNavigation: true, items: [{ routeId: 1 }, { routeId: 2 }] },
+  };
+  const config = withConfigDefaults(makeConfig());
+  render(<DocsShell data={makeDocsData({ pages, config })} />);
+  await screen.findByText("Pages 1 / 2");
+  expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+  await screen.findByText("Pages 2 / 2");
+  expect(screen.queryByRole("button", { name: "Previous" })).toBeNull();
+});
+
+it("includes HTML when paginating all menu destinations and respects control overrides", async () => {
+  const site = makeSite({ documentNavigation: { mode: "pagination" }, containerPagination: { controls: { previous: false } } });
+  const config = withConfigDefaults({ ...makeConfig(), site });
+  render(<DocsShell data={makeDocsData({ config })} />);
+  await screen.findByText("Pages 1 / 3");
+  expect(screen.queryByRole("button", { name: "Previous page" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Last page" }));
+  await screen.findByText("Pages 3 / 3");
+  expect(screen.getByTitle("HTML content")).toBeTruthy();
+});

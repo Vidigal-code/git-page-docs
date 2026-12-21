@@ -20,7 +20,7 @@ export const SMALL_SCREEN_MEDIA_QUERY = "(max-width: 768px)";
 export const CONFIG_BASE = "gitpagedocs/config";
 
 /** Supported config file extensions. */
-export const CONFIG_EXTENSIONS = [".json", ".js", ".ts", ".xml", ".txt", ".ini"] as const;
+export { MAIN_CONFIG_EXTENSIONS as CONFIG_EXTENSIONS } from "@gitpagedocs/tools/config-format";
 
 /** Default config path for remote repository config. */
 export const DEFAULT_CONFIG_PATH = "gitpagedocs/config.json";

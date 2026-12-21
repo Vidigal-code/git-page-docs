@@ -14,6 +14,7 @@ export interface ContainerPaginationOptions {
   placement?: "top" | "bottom" | "both";
   display?: ContainerControlDisplay;
   showCount?: boolean;
+  replaceDocumentNavigation?: boolean;
   controls?: Partial<Record<ContainerPageAction, boolean>>;
   labels?: Partial<Record<ContainerPageAction | "pages", string | Record<LanguageCode, string>>>;
   icons?: Partial<Record<ContainerPageAction, string>>;

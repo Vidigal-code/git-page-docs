@@ -983,6 +983,11 @@ video.videoNative {
   justify-content: flex-end;
 }
 
+.footerActions > nav {
+  width: auto;
+  margin-block: 0;
+}
+
 .footerActions:empty {
   display: none;
 }

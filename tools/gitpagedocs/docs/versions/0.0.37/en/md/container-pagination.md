@@ -45,7 +45,11 @@ Add the following to `routesMd` in the version configuration. Route 1 must alrea
     "pt": "gitpagedocs/docs/versions/<version>/pt/md/pagination-first.md",
     "es": "gitpagedocs/docs/versions/<version>/es/md/pagination-first.md"
   },
+  "backToTop": {
+    "enabled": true
+  },
   "pagination": {
+    "replaceDocumentNavigation": true,
     "items": [
       {
         "routeId": 51,
@@ -94,7 +98,11 @@ A container can also end with a button that returns to the top of the page, righ
 
 Markdown containers retain their pagination inside focus mode. Changing a file keeps focus open, updates the title, description and source actions, and returns to the first section. Ctrl+K indexes every available item of a container with a menu destination; selecting a result opens that item inside its owner page. The current selection is kept while navigating the loaded documentation and resets on a language/version change or reload.
 
-The selected route keeps the existing metadata layout options. Markdown title and description remain outside its rendered Markdown. Media changes replace the previous player, preserving the site's exclusive-playback behavior. Normal footer navigation is separate: `site.documentNavigation.position` still defaults to `center`.
+The selected route keeps the existing metadata layout options. Markdown title and description remain outside its rendered Markdown. Media changes replace the previous player, preserving the site's exclusive-playback behavior.
+
+Set `site.documentNavigation.mode` to `markdown` for the four controls across readable Markdown documents, `pagination` for all menu pages or `linear` for the default previous and next buttons. `site.documentNavigation.position` sets alignment. The counter, icons, labels and controls use `site.containerPagination`.
+
+In a Markdown route, `pagination.replaceDocumentNavigation: true` replaces the document footer while local pagination is active. Set `backToTop.enabled` on the route or on a single entry of `pages[].blocks[]`. On page 39 only `pdf-third` enables it, even though three blocks share route 23.
 
 ## Included validation example
 

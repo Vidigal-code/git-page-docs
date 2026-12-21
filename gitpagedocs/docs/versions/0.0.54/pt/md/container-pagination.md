@@ -45,7 +45,11 @@ Adicione este exemplo a `routesMd` na configuração da versão. A rota 1 já de
     "pt": "gitpagedocs/docs/versions/<version>/pt/md/pagination-first.md",
     "es": "gitpagedocs/docs/versions/<version>/es/md/pagination-first.md"
   },
+  "backToTop": {
+    "enabled": true
+  },
   "pagination": {
+    "replaceDocumentNavigation": true,
     "items": [
       {
         "routeId": 51,
@@ -94,7 +98,11 @@ Um container também pode terminar com um botão que volta ao topo da página, l
 
 A paginação Markdown aparece no modo foco. Trocar de arquivo mantém o foco aberto, atualiza título, descrição e ações de origem, e retorna à primeira seção. O Ctrl+K inclui os itens disponíveis de containers com destino no menu; o resultado abre o item na página proprietária. A seleção é mantida durante a navegação na documentação carregada e reiniciada ao mudar idioma, versão ou recarregar.
 
-O arquivo selecionado utiliza as opções existentes de disposição dos metadados. Título e descrição do Markdown permanecem fora do Markdown renderizado. A troca de mídia substitui o player anterior e preserva a reprodução exclusiva. A navegação geral do rodapé é independente: `site.documentNavigation.position` continua com padrão `center`.
+O arquivo selecionado utiliza as opções existentes de disposição dos metadados. Título e descrição do Markdown permanecem fora do Markdown renderizado. A troca de mídia substitui o player anterior e preserva a reprodução exclusiva.
+
+Use `site.documentNavigation.mode` com `markdown` para percorrer os documentos Markdown disponíveis com os quatro botões, `pagination` para percorrer todas as páginas do menu ou `linear` para manter anterior e próxima, o padrão. `site.documentNavigation.position` define o alinhamento. O contador, os ícones, os rótulos e os controles usam `site.containerPagination`.
+
+Em uma rota Markdown, `pagination.replaceDocumentNavigation: true` substitui o rodapé de navegação enquanto a paginação local estiver ativa. Defina `backToTop.enabled` na rota ou em uma entrada de `pages[].blocks[]`. Na página 39, só `pdf-third` ativa o botão, embora três blocos usem a rota 23.
 
 ## Exemplo para validar
 

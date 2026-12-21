@@ -38,6 +38,7 @@ export interface BackToTopOptions {
 }
 
 export interface DocumentNavigationOptions {
+  mode?: "linear" | "pagination" | "markdown";
   position?: "left" | "center" | "right";
 }
 

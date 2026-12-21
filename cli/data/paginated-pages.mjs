@@ -49,7 +49,8 @@ export function buildPaginatedRoutes(versionId) {
         text: { en: "This highlighted sentence is a navigation target.", pt: "Esta frase realçada é um destino de navegação.", es: "Esta frase resaltada es un destino de navegación." },
         label: { en: "Highlighted example", pt: "Exemplo realçado", es: "Ejemplo resaltado" },
       }] },
-      pagination: { items: [
+      backToTop: { enabled: true },
+      pagination: { replaceDocumentNavigation: true, items: [
         { routeId: 51, title: { en: "Lesson 1: try the controls", pt: "Lição 1: experimente os controles", es: "Lección 1: prueba los controles" }, description: { en: "Three files in one Markdown container.", pt: "Três arquivos em um container Markdown.", es: "Tres archivos en un contenedor Markdown." } },
         { routeId: 1, title: { en: "Lesson 2: getting started", pt: "Lição 2: primeiros passos", es: "Lección 2: primeros pasos" } },
         { routeId: 13, title: { en: "Lesson 3: configuration", pt: "Lição 3: configuração", es: "Lección 3: configuración" } },

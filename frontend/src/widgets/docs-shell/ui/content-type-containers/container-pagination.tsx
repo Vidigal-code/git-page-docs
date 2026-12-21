@@ -6,12 +6,13 @@ import { FiSkipForward } from "@react-icons/all-files/fi/FiSkipForward";
 import { FiChevronLeft } from "@react-icons/all-files/fi/FiChevronLeft";
 import { FiChevronRight } from "@/shared/ui/fallback-icons";
 import { ControlIcon } from "@/shared/ui/control-icon";
+import siteBaseline from "@/shared/config/site-baseline.json";
 import type { ContainerPageAction, ContainerPageSelection, PaginatedContainer } from "@/entities/docs";
 import { containerControlClassName, containerControlIcon } from "./container-controls";
 import paginationStyles from "./container-pagination.module.css";
 
 const DEFAULT_LABELS = { first: "First page", previous: "Previous page", next: "Next page", last: "Last page", pages: "Pages" };
-const DEFAULT_ICONS = { first: "FiSkipBack", previous: "FiChevronLeft", next: "FiChevronRight", last: "FiSkipForward" };
+const DEFAULT_ICONS = siteBaseline.containerPagination.icons;
 
 interface ContainerPaginationProps {
   container: PaginatedContainer;
@@ -20,8 +21,23 @@ interface ContainerPaginationProps {
 }
 
 export function ContainerPagination({ container, language, onSelect }: Readonly<ContainerPaginationProps>): ReactElement {
-  const { index, items, options, key } = container;
-  const last = items.length - 1;
+  return <PaginationControls index={container.index} count={container.items.length} options={container.options}
+    language={language} onSelect={(index) => onSelect({ key: container.key, index })} />;
+}
+
+export interface PageNavigation {
+  index: number;
+  count: number;
+  onSelect: (index: number) => void;
+}
+
+interface PaginationControlsProps extends PageNavigation {
+  language: string;
+  options: PaginatedContainer["options"];
+}
+
+export function PaginationControls({ index, count, options, language, onSelect }: Readonly<PaginationControlsProps>): ReactElement {
+  const last = count - 1;
   const labelFor = (action: ContainerPageAction | "pages"): string => {
     const label = options.labels?.[action];
     return (typeof label === "string" ? label : label?.[language] ?? label?.en) || DEFAULT_LABELS[action];
@@ -34,11 +50,11 @@ export function ContainerPagination({ container, language, onSelect }: Readonly<
   ] as const;
   return (
     <nav className={paginationStyles.pagination} data-alignment={options.alignment ?? "right"} aria-label={labelFor("pages")}>
-      {options.showCount !== false && <output className={paginationStyles.counter}>{labelFor("pages")} {index + 1} / {items.length}</output>}
+      {options.showCount !== false && <output className={paginationStyles.counter}>{labelFor("pages")} {index + 1} / {count}</output>}
       <div className={paginationStyles.buttons}>
         {controls.filter(({ action }) => options.controls?.[action] !== false).map(({ action, destination, disabled, icon }) => (
           <button key={action} type="button" className={containerControlClassName(options.display)}
-            disabled={disabled} aria-label={labelFor(action)} title={labelFor(action)} onClick={() => onSelect({ key, index: destination })}>
+            disabled={disabled} aria-label={labelFor(action)} title={labelFor(action)} onClick={() => onSelect(destination)}>
             {options.display === "text" ? labelFor(action) : <ControlIcon icon={containerControlIcon(options.icons?.[action] ?? DEFAULT_ICONS[action], options.iconSize)} fallback={icon} />}
           </button>
         ))}

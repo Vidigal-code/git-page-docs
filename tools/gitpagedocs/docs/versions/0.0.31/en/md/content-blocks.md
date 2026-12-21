@@ -70,7 +70,10 @@ The scaffold's page 39 combines three Markdown blocks, two HTML blocks, two vide
         {
           "id": "pdf-third",
           "type": "pdf",
-          "routeId": 23
+          "routeId": 23,
+          "backToTop": {
+            "enabled": true
+          }
         }
       ]
     }

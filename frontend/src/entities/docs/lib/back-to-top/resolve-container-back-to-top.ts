@@ -13,12 +13,6 @@ export interface ContainerBackToTopSources {
   pagination?: ContainerPaginationOptions;
 }
 
-type OptionName = keyof ContainerBackToTopOptions;
-
-/** Options as a configuration file gives them: each value still has to be checked. */
-type WrittenOptions = Partial<Record<OptionName, unknown>>;
-
-/** The options the site ships with, which stand in for the ones a configuration leaves out or cannot use. */
 const SHIPPED = siteBaseline.containerBackToTop as ContainerBackToTopSettings & { enabled: boolean };
 const SHIPPED_PAGINATION_ALIGNMENT = siteBaseline.containerPagination.alignment as ContainerAlignment;
 
@@ -33,8 +27,20 @@ function isNonEmptyText(value: unknown): value is string {
   return typeof value === "string" && value.trim() !== "";
 }
 
-function writtenOptions(options: ContainerBackToTopOptions | undefined): WrittenOptions {
-  return isRecord(options) ? options : {};
+const validators = {
+  enabled: isBoolean,
+  minPageHeightViewports: isMinPageHeightViewports,
+  alignment: isAlignment,
+  display: isDisplay,
+  icon: isNonEmptyText,
+  iconSize: isNonEmptyText,
+} satisfies Record<keyof ContainerBackToTopOptions, (value: unknown) => boolean>;
+
+const optionNames = Object.keys(validators) as (keyof ContainerBackToTopOptions)[];
+
+export function validBackToTopOptions(value: unknown): ContainerBackToTopOptions {
+  if (!isRecord(value)) return {};
+  return Object.fromEntries(optionNames.filter(name => validators[name](value[name])).map(name => [name, value[name]]));
 }
 
 /** Where the pagination that closes a container stands; nothing when the container has none at its end. */
@@ -49,15 +55,7 @@ function closingPaginationAlignment(pagination: ContainerPaginationOptions | und
  * a value that cannot be used counts as left out.
  */
 export function resolveContainerBackToTop({ site, route, pagination }: ContainerBackToTopSources): ContainerBackToTopSettings | undefined {
-  const written = [writtenOptions(route), writtenOptions(site)];
-  const option = <T>(name: OptionName, isUsable: (value: unknown) => value is T, shipped: T): T =>
-    written.map((options) => options[name]).find(isUsable) ?? shipped;
-  if (!option("enabled", isBoolean, SHIPPED.enabled)) return undefined;
-  return {
-    minPageHeightViewports: option("minPageHeightViewports", isMinPageHeightViewports, SHIPPED.minPageHeightViewports),
-    alignment: closingPaginationAlignment(pagination) ?? option("alignment", isAlignment, SHIPPED.alignment),
-    display: option("display", isDisplay, SHIPPED.display),
-    icon: option("icon", isNonEmptyText, SHIPPED.icon),
-    iconSize: option("iconSize", isNonEmptyText, SHIPPED.iconSize),
-  };
+  const { enabled, ...settings } = { ...SHIPPED, ...validBackToTopOptions(site), ...validBackToTopOptions(route) };
+  if (!enabled) return undefined;
+  return { ...settings, alignment: closingPaginationAlignment(pagination) ?? settings.alignment };
 }

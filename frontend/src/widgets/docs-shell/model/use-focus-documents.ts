@@ -32,7 +32,7 @@ export function useFocusDocuments({ data, entries, language, currentPageIndex, i
       const pageIndex = getPageIndexByPathClick(data, entry.pathClick);
       if (pageIndex < 0 || seenPages.has(pageIndex)) return [];
       const markdown = resolvePageMarkdownHtml(data.pages?.[pageIndex], {
-        legacyDocs: data.pages ? undefined : data.docs, pageIndex, language, canAccessRoute,
+        legacyDocs: data.pages ? undefined : data.docs, pageIndex, language, canAccessRoute, render: ({ html }) => html,
       });
       if (!hasMarkdownDocument(markdown)) return [];
       seenPages.add(pageIndex);
