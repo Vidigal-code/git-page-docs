@@ -213,7 +213,8 @@ export function AudioPlayerPopover({
                     style={{
                       width: "100%",
                       padding: "10px 16px",
-                      textAlign: "left",
+                      textAlign: "center",
+                      overflowWrap: "anywhere",
                       borderRadius: "8px",
                       border: isActive ? "1px solid var(--secondary)" : "1px solid var(--card-border)",
                       background: isActive ? "color-mix(in srgb, var(--secondary) 12%, var(--card-background))" : "transparent",

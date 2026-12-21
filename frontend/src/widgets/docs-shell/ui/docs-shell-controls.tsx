@@ -6,6 +6,9 @@ import { ThemeModeToggle } from "@/features/theme-switcher";
 import { ThemeSelector } from "@/features/theme-selector";
 import { VersionSelector } from "@/features/version-selector";
 import { ControlIcon } from "@/shared/ui/control-icon";
+import { FiLayout } from "@react-icons/all-files/fi/FiLayout";
+import { DropdownSelector } from "@/shared/ui/dropdown-selector";
+import { selectContainerMode } from "../model/container-mode";
 import { LuScanEye } from "@/shared/ui/fallback-icons";
 import type {
   DocsShellControlsBaseProps,
@@ -63,6 +66,8 @@ export function DocsShellControls({
   languageLabelResolver,
   selectorDialogLabels,
   languageSelectorIcon,
+  containerModeSelector,
+  containerMode,
   themeSelectorIcon,
   hideThemeSelector,
   activeThemeId,
@@ -166,6 +171,18 @@ export function DocsShellControls({
           getLabel={languageLabelResolver}
           ariaLabel="Language selector"
           dialogTitle={selectorDialogLabels?.language}
+          closeLabel={selectorDialogLabels?.close}
+          themeVarsStyle={themeVarsStyle}
+        />
+      )}
+      {containerModeSelector && containerMode && (
+        <DropdownSelector
+          className={containerModeSelector.icon ? `${styles.button} ${styles.modeIconButton}` : styles.select}
+          triggerIcon={containerModeSelector.icon && <ControlIcon icon={containerModeSelector.icon} fallback={<FiLayout aria-hidden />} />}
+          label={containerModeSelector.label}
+          options={containerModeSelector.options}
+          selectedId={containerMode}
+          onSelect={selectContainerMode}
           closeLabel={selectorDialogLabels?.close}
           themeVarsStyle={themeVarsStyle}
         />

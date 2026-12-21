@@ -3,11 +3,11 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: var(--action-bar-align, flex-end);
   gap: 6px;
   min-width: 0;
   /* Keeps to the end of a row it shares. */
-  margin-inline-start: auto;
+  margin-inline-start: var(--action-bar-start, auto);
   /* A bar inside a row of its owner sets it to none. */
   margin-bottom: var(--action-bar-space, 12px);
 }

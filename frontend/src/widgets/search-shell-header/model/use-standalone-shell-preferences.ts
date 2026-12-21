@@ -1,14 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { resolveThemeByMode, type LanguageCode, type LayoutItem } from "@/entities/docs";
-import { THEME_URL_PARAM } from "@/shared/config/constants";
+import type { LanguageCode, LayoutItem } from "@/entities/docs";
+import { useThemeSelection } from "@/features/theme-switcher";
 import { toFullPath } from "@/shared/lib/base-path";
-import { useIsomorphicLayoutEffect } from "@/shared/lib/use-isomorphic-layout-effect";
-import {
-  parseThemeMode, readThemePreference, resolveStartingTheme, resolveStoredTheme, saveThemePreference, useFixedFamilyMode, useThemePreferenceSync,
-} from "@/features/theme-switcher";
 
 const STORAGE_KEY_PREFIX = "git-page-docs";
 
@@ -38,7 +34,7 @@ export function useStandaloneShellPreferences({
   initialThemeBaseId,
   fallbackPathname = "/",
 }: UseStandaloneShellPreferencesArgs) {
-  const router = useRouter();
+  const { replace } = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const safeSearchParams = useMemo(
@@ -49,29 +45,9 @@ export function useStandaloneShellPreferences({
   const languageStorageKey = buildStorageKey("language", siteName);
   const themeModeStorageKey = buildStorageKey("mode", siteName);
   const themeLayoutStorageKey = buildStorageKey("theme", siteName);
-  const preferenceKeys = useMemo(() => ({ layout: themeLayoutStorageKey, mode: themeModeStorageKey }), [themeLayoutStorageKey, themeModeStorageKey]);
 
   const [language, setLanguage] = useState<LanguageCode>(defaultLanguage);
   const [languageRestored, setLanguageRestored] = useState(false);
-
-  const initialThemeBase = layouts.find((l) => l.id === initialThemeBaseId) ?? layouts[0];
-  const initialThemeId = initialThemeBase
-    ? resolveThemeByMode(layouts, initialThemeBase, configuredDefaultMode).id
-    : layouts[0]?.id ?? "";
-
-  const [preferredThemeId, setPreferredThemeId] = useState(initialThemeId);
-  const { mode: fixedFamilyMode, selectMode: setFixedFamilyMode } = useFixedFamilyMode({
-    selectionMode: themeSelectionMode, defaultMode: configuredDefaultMode,
-    storageKey: themeModeStorageKey, requestedMode: parseThemeMode(safeSearchParams.get("modetheme")),
-  });
-  const fixedThemeId = initialThemeBase ? resolveThemeByMode(layouts, initialThemeBase, fixedFamilyMode).id : "";
-  const activeThemeId = themeSelectionMode === "fixed" ? fixedThemeId : preferredThemeId;
-  const [themeRestored, setThemeRestored] = useState(false);
-  // True only when the theme came from the URL or a user action. The internal
-  // default must never be written back to the URL: standalone wrappers mount
-  // before remote repository configs load, and a polluted `theme` param would
-  // override the repository's defaultTheme.
-  const [themeExplicit, setThemeExplicit] = useState(false);
 
   function getCurrentPathname(): string {
     if (typeof window !== "undefined") {
@@ -85,23 +61,37 @@ export function useStandaloneShellPreferences({
     return pathname ?? fallbackPathname;
   }
 
-  function getCurrentSearchParams(): URLSearchParams {
+  const getCurrentSearchParams = useCallback((): URLSearchParams => {
     if (typeof window !== "undefined") {
       return new URLSearchParams(window.location.search);
     }
     return new URLSearchParams(searchParams?.toString() ?? "");
-  }
+  }, [searchParams]);
 
-  function replaceUrl(path: string, params: URLSearchParams) {
+  const replaceUrl = useCallback((path: string, params: URLSearchParams) => {
     const qs = params.toString();
     const fullPath = toFullPath(path || "/");
     const nextUrl = qs ? `${fullPath}?${qs}` : fullPath;
     if (typeof window !== "undefined") {
       window.history.replaceState({}, "", nextUrl);
     } else {
-      router.replace(qs ? `${path || "/"}?${qs}` : path || "/");
+      replace(qs ? `${path || "/"}?${qs}` : path || "/");
     }
-  }
+  }, [replace]);
+
+  const { nextMode, ...theme } = useThemeSelection({
+    scope: "standalone",
+    layouts,
+    themeSelectionMode,
+    configuredDefaultMode,
+    initialThemeBaseId,
+    searchParams: safeSearchParams,
+    themeModeStorageKey,
+    themeLayoutStorageKey,
+    pathname: getCurrentPathname(),
+    getCurrentSearchParams,
+    replaceUrlWithoutNavigation: replaceUrl,
+  });
 
   // Restore language from URL → localStorage
   useEffect(() => {
@@ -123,34 +113,6 @@ export function useStandaloneShellPreferences({
     setLanguageRestored(true);
   }, [safeSearchParams, availableLanguages, languageStorageKey, languageRestored]);
 
-  // Follow explicit URL themes while restoring storage only once layouts are available.
-  // Standalone pages load `layouts` asynchronously; without the length guard the
-  // effect would "restore" against an empty array and lock onto layouts[0].
-  // This runs before paint so that when the layouts arrive from cache, the
-  // requested theme is already active in the first painted frame.
-  useIsomorphicLayoutEffect(() => {
-    if (themeSelectionMode === "fixed" || layouts.length === 0) return;
-    const urlThemeId = safeSearchParams.get(THEME_URL_PARAM);
-    const layoutFromUrl = urlThemeId ? layouts.find((l) => l.id === urlThemeId) : null;
-    if (layoutFromUrl) {
-      setPreferredThemeId(layoutFromUrl.id);
-      setThemeExplicit(true);
-      setThemeRestored(true);
-      return;
-    }
-    // A cached catalogue can precede a newly published theme; keep its URL intact.
-    if (urlThemeId || themeRestored) return;
-    const urlMode = parseThemeMode(safeSearchParams.get("modetheme"));
-    // Precedence: the address (theme, then modetheme) > the theme the browser keeps > the default of the site.
-    // Only a mode the address asks for is explicit: a theme the browser keeps is never written back to it (see themeExplicit).
-    if (urlMode) setThemeExplicit(true);
-    const startingTheme = resolveStartingTheme(preferenceKeys, {
-      layouts, requestedMode: urlMode, baseThemeId: initialThemeBaseId, defaultMode: configuredDefaultMode,
-    });
-    if (startingTheme) setPreferredThemeId(startingTheme.id);
-    setThemeRestored(true);
-  }, [themeSelectionMode, safeSearchParams, configuredDefaultMode, layouts, initialThemeBaseId, preferenceKeys]);
-
   // Persist language when changed
   useEffect(() => {
     if (!languageRestored) return;
@@ -161,49 +123,6 @@ export function useStandaloneShellPreferences({
     }
   }, [language, languageStorageKey, languageRestored]);
 
-  // Persist theme mode and layout when changed
-  useEffect(() => {
-    if (themeSelectionMode === "fixed" || !themeRestored) return;
-    const activeLayout = layouts.find((l) => l.id === activeThemeId);
-    if (activeLayout?.mode) {
-      try {
-        window.localStorage.setItem(themeModeStorageKey, activeLayout.mode);
-        window.localStorage.setItem(themeLayoutStorageKey, activeThemeId);
-      } catch {
-        /* ignore */
-      }
-    }
-  }, [themeSelectionMode, themeRestored, activeThemeId, layouts, themeModeStorageKey, themeLayoutStorageKey]);
-
-  // Reflect the theme in the URL only when it was explicitly chosen (URL param
-  // or user action) — never for the internal default (see themeExplicit).
-  useEffect(() => {
-    if (themeSelectionMode === "fixed" || !themeRestored || !themeExplicit || !activeThemeId) return;
-    const activeLayout = layouts.find((l) => l.id === activeThemeId);
-    if (!activeLayout?.mode) return;
-    const params = getCurrentSearchParams();
-    if (params.get(THEME_URL_PARAM) !== activeThemeId) {
-      params.set(THEME_URL_PARAM, activeThemeId);
-      params.set("modetheme", activeLayout.mode);
-      replaceUrl(getCurrentPathname(), params);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- sync once when restored
-  }, [themeSelectionMode, themeRestored, themeExplicit, activeThemeId]);
-
-  // A theme chosen in another tab, or on a page left open, is followed here too.
-  useThemePreferenceSync(preferenceKeys, () => {
-    if (layouts.length === 0) return;
-    if (themeSelectionMode === "fixed") {
-      setFixedFamilyMode(readThemePreference(preferenceKeys, layouts).mode ?? configuredDefaultMode);
-      return;
-    }
-    const stored = resolveStoredTheme(preferenceKeys, layouts, layouts.find((l) => l.id === activeThemeId));
-    if (!stored || stored.id === activeThemeId) return;
-    setPreferredThemeId(stored.id);
-    // An address that names a theme must name the one on screen, or a reload would bring the old one back.
-    if (getCurrentSearchParams().has(THEME_URL_PARAM)) syncThemeToUrl(stored.id, stored.mode === "dark" || stored.mode === "light" ? stored.mode : undefined);
-  });
-
   function onLanguageChange(newLang: LanguageCode) {
     setLanguage(newLang);
     const params = getCurrentSearchParams();
@@ -211,49 +130,5 @@ export function useStandaloneShellPreferences({
     replaceUrl(getCurrentPathname(), params);
   }
 
-  function syncThemeToUrl(themeId: string, mode?: "dark" | "light") {
-    const params = getCurrentSearchParams();
-    params.set(THEME_URL_PARAM, themeId);
-    if (mode) params.set("modetheme", mode);
-    replaceUrl(getCurrentPathname(), params);
-  }
-
-  function onThemeChange(themeId: string) {
-    if (themeSelectionMode === "fixed") return;
-
-    setThemeExplicit(true);
-    setPreferredThemeId(themeId);
-    const layout = layouts.find((l) => l.id === themeId);
-    // Saved at once: a page opened right after the choice already starts from it.
-    if (layout) saveThemePreference(preferenceKeys, layout.id, layout.mode);
-    syncThemeToUrl(themeId, layout?.mode === "dark" || layout?.mode === "light" ? layout.mode : undefined);
-  }
-
-  function onToggleMode() {
-    if (!canToggleMode || !pairedLayout) return;
-    if (themeSelectionMode === "fixed") setFixedFamilyMode(nextMode);
-    else {
-      setThemeExplicit(true);
-      setPreferredThemeId(pairedLayout.id);
-    }
-    saveThemePreference(preferenceKeys, themeSelectionMode === "fixed" ? undefined : pairedLayout.id, nextMode);
-    syncThemeToUrl(pairedLayout.id, nextMode);
-  }
-
-  const activeLayout = layouts.find((l) => l.id === activeThemeId) ?? layouts[0];
-  const nextMode = activeLayout?.mode === "dark" ? "light" : "dark";
-  const pairedLayout = activeLayout ? resolveThemeByMode(layouts, activeLayout, nextMode) : undefined;
-  const nextModeIsDark = nextMode === "dark";
-  const canToggleMode = Boolean(pairedLayout && pairedLayout.id !== activeLayout?.id);
-
-  return {
-    language,
-    onLanguageChange,
-    activeThemeId,
-    onThemeChange,
-    onToggleMode,
-    activeLayout,
-    nextModeIsDark,
-    canToggleMode,
-  };
+  return { language, onLanguageChange, ...theme, nextModeIsDark: nextMode === "dark" };
 }

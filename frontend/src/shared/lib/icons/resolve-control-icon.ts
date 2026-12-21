@@ -5,6 +5,7 @@ const CONTROL_ICON_TAGS = {
   QuickNavigation: "FiSearch",
   LanguageSelector: "FiGlobe",
   ThemeSelector: "BsSunFill",
+  ContainerModeSelector: "FiLayout",
   VersionSelector: "FiGitBranch",
   FocusMode: "LuScanEye",
   PdfDownload: "FiDownload",

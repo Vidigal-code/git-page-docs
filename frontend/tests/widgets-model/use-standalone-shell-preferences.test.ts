@@ -81,6 +81,15 @@ describe("useStandaloneShellPreferences", () => {
     expect(window.localStorage.getItem(STORAGE_KEYS.theme)).toBe("aurora-dark");
   });
 
+  it("does not reread theme storage on unrelated renders of a standalone page", () => {
+    const layouts = makeLayouts();
+    const { rerender } = setup("", {}, layouts);
+    const read = vi.spyOn(Storage.prototype, "getItem");
+    rerender({ layouts });
+    expect(read).not.toHaveBeenCalledWith(STORAGE_KEYS.theme);
+    expect(read).not.toHaveBeenCalledWith(STORAGE_KEYS.mode);
+  });
+
   it("resolves the requested mode within a fixed family when layouts arrive", () => {
     window.localStorage.setItem(STORAGE_KEYS.theme, "mono-dark");
     window.localStorage.setItem(STORAGE_KEYS.mode, "dark");

@@ -1,7 +1,7 @@
 "use client";
 
 import type { ResolvedThemeBackground } from "@/entities/docs";
-import type { ReactElement } from "react";
+import { memo, type ReactElement } from "react";
 import { LazyMotion, domAnimation } from "motion/react";
 import { allocateParticleBudget } from "../model/particle-budget";
 import { useBackgroundEnvironment } from "../model/use-background-environment";
@@ -19,7 +19,7 @@ const DESKTOP_PARTICLE_BUDGET = 8;
 const COMPACT_PARTICLE_INTERVAL = 4;
 const DESKTOP_PARTICLE_INTERVAL = 2;
 
-export function ThemeBackground({ config, paused }: Readonly<ThemeBackgroundProps>): ReactElement {
+export const ThemeBackground = memo(function ThemeBackground({ config, paused }: Readonly<ThemeBackgroundProps>): ReactElement {
   const environment = useBackgroundEnvironment();
   const running = environment.ready && !environment.reduced && !environment.hidden && !paused;
   const compact = environment.compact || !environment.ready;
@@ -41,4 +41,4 @@ export function ThemeBackground({ config, paused }: Readonly<ThemeBackgroundProp
     </div>
     </LazyMotion>
   );
-}
+});

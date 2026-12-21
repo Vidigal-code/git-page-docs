@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, renderHook, cleanup } from "@testing-library/react";
-import { useDocsShellThemeState } from "@/widgets/docs-shell/model/use-docs-shell-theme-state";
+import { useThemeSelection } from "@/features/theme-switcher";
 import { STORAGE_KEYS, flushMicrotasks, makeLayouts, setWindowUrl } from "./fixtures";
 
-type Args = Parameters<typeof useDocsShellThemeState>[0];
+type Args = Parameters<typeof useThemeSelection>[0];
 
 function setup(search = "", overrides: Partial<Args> = {}) {
   setWindowUrl(`/docs${search}`);
@@ -14,13 +14,13 @@ function setup(search = "", overrides: Partial<Args> = {}) {
     setWindowUrl(qs ? `${path}?${qs}` : path);
   });
   const getCurrentSearchParams = vi.fn(() => new URLSearchParams(window.location.search));
-  const searchParams = new URLSearchParams(search);
   const hook = renderHook(() =>
-    useDocsShellThemeState({
+    useThemeSelection({
+      scope: "document",
       layouts: makeLayouts(),
       configuredDefaultMode: "dark",
       initialThemeBaseId: "aurora-dark",
-      searchParams,
+      searchParams: getCurrentSearchParams(),
       themeModeStorageKey: STORAGE_KEYS.mode,
       themeLayoutStorageKey: STORAGE_KEYS.theme,
       pathname: "/docs",
@@ -45,7 +45,7 @@ function lastUrlSync(replace: ReturnType<typeof vi.fn>): string | undefined {
 
 afterEach(cleanup);
 
-describe("useDocsShellThemeState", () => {
+describe("document theme selection", () => {
   beforeEach(() => {
     window.localStorage.clear();
   });
@@ -75,6 +75,18 @@ describe("useDocsShellThemeState", () => {
     expect(result.current.activeThemeId).toBe("mono-dark");
     expect(result.current.canToggleMode).toBe(false);
     expect(replaceUrlWithoutNavigation).not.toHaveBeenCalled();
+  });
+
+  it("follows the theme on a history navigation without losing the new query", async () => {
+    const { result, rerender } = setup("?theme=aurora-dark&modetheme=dark&menu=pt");
+    await restore();
+    expect(result.current.activeThemeId).toBe("aurora-dark");
+    const query = "?theme=aurora-light&modetheme=light&menu=es&containerMode=modern&id=6";
+    setWindowUrl(`/docs${query}`);
+    rerender();
+    expect(result.current.activeThemeId).toBe("aurora-light");
+    expect(window.location.search).toBe(query);
+    expect(localStorage.getItem(STORAGE_KEYS.theme)).toBe("aurora-light");
   });
 
   it("lets a fixed family switch to its light counterpart", async () => {

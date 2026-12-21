@@ -147,10 +147,12 @@ describe("useDocsShellState", () => {
     expect(result.current.menuOpen).toBe(false);
   });
 
-  it("derives the default mode and base theme from the site, falling back to the first layout", () => {
+  it("derives the default mode and base theme from the site", () => {
     const light = setupState(makeDocsData({ config: makeConfig({ site: makeSite({ defaultThemeMode: "light" }) }) }));
     expect(light.result.current.activeThemeId).toBe("aurora-light");
+  });
 
+  it("falls back to the first layout when the site has no default theme", () => {
     const noDefault = setupState(makeDocsData({ config: makeConfig({ site: makeSite({ defaultTheme: "" }) }) }));
     expect(noDefault.result.current.activeThemeId).toBe("aurora-dark");
   });

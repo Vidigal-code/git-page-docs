@@ -1,3 +1,8 @@
+.section:is([data-type="images"], [data-type="cards"]) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 24rem;
+}
+
 .section {
   display: flex;
   flex-direction: column;

@@ -22,32 +22,30 @@ export function BackgroundParticle({ particle, layer, running, speed, keyframes,
   useEffect(() => () => {
     animationRef.current?.cancel();
     animationRef.current = null;
-  }, [durationSeconds, phase]);
+  }, [durationSeconds, phase, keyframes]);
 
   useEffect(() => {
     const element = elementRef.current;
     if (!element?.animate) return;
+    if (!running) {
+      animationRef.current?.pause();
+      return;
+    }
     let animation = animationRef.current;
     if (!animation) {
-      if (!visible) return;
       const duration = durationSeconds * MILLISECONDS_PER_SECOND;
       animation = element.animate(keyframes, { duration, iterations: Infinity, easing: "linear" });
-      animation.pause();
       animation.currentTime = phase * duration;
       animationRef.current = animation;
-    } else {
-      const effect = animation.effect as KeyframeEffect | null;
-      effect?.setKeyframes(keyframes);
     }
     animation.updatePlaybackRate(speed);
-    if (running) animation.play();
-    else animation.pause();
-  }, [running, speed, durationSeconds, phase, keyframes, visible]);
+    animation.play();
+  }, [running, speed, durationSeconds, phase, keyframes]);
 
   return (
     <span ref={elementRef} hidden={!visible} data-background-particle={layer.kind} className={styles.particle}
-      style={particleStyle(particle, layer)}>
-      {layer.kind === "matrix" ? particle.text : null}
+      style={visible ? particleStyle(particle, layer) : undefined}>
+      {visible && layer.kind === "matrix" ? particle.text : null}
     </span>
   );
 }

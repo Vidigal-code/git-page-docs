@@ -18,14 +18,15 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: var(--action-bar-align, space-between);
   gap: 0.5rem 0.75rem;
   min-width: 0;
 }
 
 .file {
   display: inline-flex;
-  flex: 1 1 8rem;
+  flex: 1 1 var(--code-file-basis, 8rem);
+  justify-content: var(--action-bar-align, flex-start);
   align-items: center;
   gap: 0.5rem;
   min-width: 0;
@@ -397,6 +398,16 @@ button.gutter[aria-pressed="true"]::before {
  * of its own. The actions of the program stay squares, as in every container.
  */
 @container (max-width: 28rem) {
+  .toolbar {
+    --action-bar-align: center;
+    --action-bar-start: 0;
+  }
+
+  .speed,
+  .debugBar .hint {
+    text-align: center;
+  }
+
   /* Rows a finger can hit. */
   .debugBar {
     --code-action-size: 44px;

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { BackgroundAnimationControl, useThemeBackgroundPlayback } from "@/features/theme-background";
 import { LayoutsFallbackNotice } from "@/features/layouts-fallback";
 import { resolveControlIcon } from "@/shared/lib/icons/resolve-control-icon";
-import { useSearchParams } from "next/navigation";
+import { resolveContainerMode } from "./model/container-mode";
 import { getBasePath, toFullPath } from "@/shared/lib/base-path";
 import { STANDALONE_PARAM, buildStandaloneHref, parseStandaloneType } from "./model/standalone-view";
 import { DocsShellStandaloneView } from "./ui/docs-shell-standalone-view";
@@ -99,9 +99,13 @@ function documentSequence(mode: DocumentNavigationOptions["mode"], menu: Documen
   return { ...menu, paginated: mode === "pagination" };
 }
 
+function resolvePageIndex(index: number, count: number): number {
+  return index >= 0 && index < count ? index : 0;
+}
+
 export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
-  const { getCurrentSearchParams, replaceUrlWithoutNavigation, pathname, router } = useDocsShellUrl();
-  const searchParams = useSearchParams() ?? new URLSearchParams();
+  const { getCurrentSearchParams, replaceUrlWithoutNavigation, pathname, router, searchParams } = useDocsShellUrl();
+  const containerMode = resolveContainerMode(data.config.site.containerMode, searchParams);
 
   const { languageStorageKey, versionStorageKey, themeModeStorageKey, themeLayoutStorageKey } = useDocsPreferences(
     data.config.site.name,
@@ -177,7 +181,7 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
     routerReplace: router.replace,
   });
 
-  const safePageIndex = pageIndex >= 0 && pageIndex < (data.pages?.length ?? data.docs.length) ? pageIndex : 0;
+  const safePageIndex = resolvePageIndex(pageIndex, data.pages?.length ?? data.docs.length);
   const safeAccessiblePageIndex = isPageAccessible(safePageIndex) ? safePageIndex : firstAccessiblePageIndex;
   const sourceCurrentPage = data.pages?.[safeAccessiblePageIndex];
   const containerPagination = useContainerPagination({ data, language, canAccess: isRouteAccessible });
@@ -397,7 +401,7 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [pageIndex]);
 
-  const activeTheme = data.themes[activeLayout?.id];
+  const activeTheme = activeLayout && data.themes[activeLayout.id];
   const background = useMemo(
     () => resolveThemeBackground({ theme: activeTheme, settings: data.config.site.backgroundEffects }),
     [activeTheme, data.config.site.backgroundEffects],
@@ -568,6 +572,7 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
 
   const controlsProps = {
     ...controlsConfig,
+    containerMode,
     themeVarsStyle: cssVars,
     onOpenVersionLinksPopup: openVersionLinksPopup,
     onOpenInfoPopup: openInfoPopup,
@@ -629,7 +634,7 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
       <DocsShellProvider value={contextValue}>
       <MarkdownViewLabelsProvider value={markdownViewLabels}>
         <AudioPlayerProvider config={controlsConfig.audioPlayerConfig} enabled={false} language={language}>
-          <div style={cssVars}>
+          <div style={cssVars} data-container-mode={containerMode}>
             <DocsShellStandaloneView
               type={standaloneType}
               currentPage={currentPage}
@@ -658,8 +663,8 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
         enabled={controlsConfig.showAudioPlayer}
         language={language}
       >
-      <div className={`${styles.wrapper} ${!sidebarOpen ? styles.wrapperCollapsed : ""}`} style={cssVars} data-background-effects={Boolean(background)}>
-        {background && <ThemeBackground key={activeTheme.id} config={background} paused={backgroundPlayback.paused} />}
+      <div className={`${styles.wrapper} ${!sidebarOpen ? styles.wrapperCollapsed : ""}`} style={cssVars} data-container-mode={containerMode} data-background-effects={Boolean(background)}>
+        {background && <ThemeBackground key={activeThemeId} config={background} paused={backgroundPlayback.paused} />}
         <DocsShellSidebar
           sidebarOpen={sidebarOpen}
           siteName={headerName}

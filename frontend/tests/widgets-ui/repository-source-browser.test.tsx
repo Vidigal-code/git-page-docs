@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { RepositorySourceBrowser, buildSourceViewerLabels } from "@/widgets/repository-source-browser";
 
@@ -15,6 +15,117 @@ const TREE = [
 ];
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+
+it("reports loading outside the collapsible file tree on small screens", async () => {
+  const tree = Promise.withResolvers<Response>();
+  vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockReturnValueOnce(tree.promise));
+  render(<RepositorySourceBrowser initialRoute={INITIAL_ROUTE} labels={buildSourceViewerLabels({}, "en")} />);
+
+  const files = screen.getByRole("complementary", { name: "Files" });
+  const status = screen.getByRole("status");
+  expect(files.contains(status)).toBe(false);
+  expect(status.textContent).toBe("Loading source tree...");
+  tree.resolve(Response.json({ tree: TREE }));
+  await screen.findByRole("table", { name: "Files" });
+  expect(screen.queryByRole("status")).toBeNull();
+});
+
+it("retries a failed preview without downloading the repository again", async () => {
+  const requests = vi.fn<typeof fetch>()
+    .mockResolvedValueOnce(Response.json({ tree: TREE }))
+    .mockResolvedValueOnce(new Response(null, { status: 503 }))
+    .mockResolvedValueOnce(new Response("Recovered"));
+  vi.stubGlobal("fetch", requests);
+  render(<RepositorySourceBrowser initialRoute={{ ...INITIAL_ROUTE, path: "docs/guide.txt" }} labels={buildSourceViewerLabels({}, "en")} />);
+
+  const alert = await screen.findByRole("alert");
+  fireEvent.click(within(alert).getByRole("button", { name: "Try again" }));
+  await screen.findByText("Recovered");
+  expect(requests.mock.calls.map(([url]) => String(url))).toEqual([TREE_URL, FILE_URL, FILE_URL]);
+});
+
+it("uses the resolved branch once and keeps its file open when labels change", async () => {
+  const requests = vi.fn<typeof fetch>()
+    .mockResolvedValueOnce(new Response(null, { status: 404 }))
+    .mockResolvedValueOnce(Response.json({ tree: TREE }))
+    .mockResolvedValueOnce(new Response("Release notes"));
+  vi.stubGlobal("fetch", requests);
+  const initialRoute = { ...INITIAL_ROUTE, branch: "release", path: "v2/docs/guide.txt" };
+  const onRouteChange = vi.fn();
+  const props = { initialRoute, onRouteChange };
+  const labels = buildSourceViewerLabels({}, "en");
+  const { rerender } = render(<RepositorySourceBrowser {...props} labels={labels} />);
+
+  await screen.findByText("Release notes");
+  expect(onRouteChange).toHaveBeenCalledWith({ ...INITIAL_ROUTE, branch: "release/v2", path: "docs/guide.txt" }, { replace: true });
+  rerender(<RepositorySourceBrowser {...props} labels={{ ...labels, notFound: "Não encontrado", files: "Arquivos" }} />);
+  expect(screen.getByRole("complementary", { name: "Arquivos" })).toBeTruthy();
+  expect(screen.getByText("Release notes")).toBeTruthy();
+  expect(requests.mock.calls.map(([url]) => String(url))).toEqual([
+    TREE_URL.replace("main", "release"),
+    TREE_URL.replace("main", "release%2Fv2"),
+    FILE_URL.replace("main", "release%2Fv2"),
+  ]);
+});
+
+it("uses an icon-only GitHub link with an accessible name for the current path", async () => {
+  vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json({ tree: TREE })));
+  render(<RepositorySourceBrowser initialRoute={INITIAL_ROUTE} labels={buildSourceViewerLabels({}, "en")} showSearchForm={false} />);
+
+  await screen.findByRole("table", { name: "Files" });
+  const link = screen.getByRole("link", { name: "GitHub" });
+  expect(link.getAttribute("href")).toBe("https://github.com/reader/handbook/tree/main/docs");
+  expect(link.textContent).toBe("");
+  expect(link.querySelector("svg")).toBeTruthy();
+});
+
+it("reopens files without downloading their contents again in the current repository", async () => {
+  const fetch = vi.fn<typeof globalThis.fetch>()
+    .mockResolvedValueOnce(Response.json({ tree: TREE }))
+    .mockResolvedValueOnce(new Response("Already downloaded"));
+  vi.stubGlobal("fetch", fetch);
+  await act(async () => {
+    render(<RepositorySourceBrowser initialRoute={{ ...INITIAL_ROUTE, path: "docs/guide.txt" }} labels={buildSourceViewerLabels({}, "en")} />);
+  });
+
+  expect(screen.getByText("Already downloaded")).toBeTruthy();
+  const breadcrumb = screen.getByRole("navigation", { name: "Repository path" });
+  fireEvent.click(within(breadcrumb).getByRole("button", { name: "docs" }));
+  const files = screen.getByRole("table", { name: "Files" });
+  fireEvent.click(within(files).getByRole("button", { name: "guide.txt" }));
+  await screen.findByText("Already downloaded");
+  expect(fetch.mock.calls.map(([url]) => String(url))).toEqual([TREE_URL, FILE_URL]);
+});
+
+it("keeps the latest selection when the initial preview finishes late", async () => {
+  const readme = Promise.withResolvers<Response>();
+  vi.stubGlobal("fetch", vi.fn<typeof fetch>()
+    .mockResolvedValueOnce(Response.json({ tree: TREE }))
+    .mockReturnValueOnce(readme.promise)
+    .mockResolvedValueOnce(new Response("Hello reader")));
+  render(<RepositorySourceBrowser initialRoute={{ ...INITIAL_ROUTE, path: "" }} labels={buildSourceViewerLabels({}, "en")} />);
+
+  const root = await screen.findByRole("table", { name: "Files" });
+  fireEvent.click(within(root).getByRole("button", { name: "docs" }));
+  fireEvent.click(within(root).getByRole("button", { name: "guide.txt" }));
+  await screen.findByText("Hello reader");
+  await act(async () => readme.resolve(new Response("# Late preview")));
+  expect(screen.queryByText("Late preview")).toBeNull();
+  expect(screen.getByText("Hello reader")).toBeTruthy();
+});
+
+it("shows the file list while the automatic README preview is still loading", async () => {
+  const readme = Promise.withResolvers<Response>();
+  vi.stubGlobal("fetch", vi.fn<typeof fetch>()
+    .mockResolvedValueOnce(Response.json({ tree: TREE }))
+    .mockReturnValueOnce(readme.promise));
+  render(<RepositorySourceBrowser initialRoute={{ ...INITIAL_ROUTE, path: "" }} labels={buildSourceViewerLabels({}, "en")} />);
+
+  const files = await screen.findByRole("table", { name: "Files" });
+  expect(within(files).getByRole("button", { name: "docs" })).toBeTruthy();
+  readme.resolve(new Response("# Repository readme"));
+  await screen.findByRole("heading", { name: "Repository readme" });
+});
 
 it("navigates a directory table and full file breadcrumb without refetching the tree", async () => {
   const fetch = vi.fn(async (input: RequestInfo | URL) => {
@@ -55,7 +166,7 @@ it("keeps unrelated folders collapsed and displays and opens an empty file", asy
   render(<RepositorySourceBrowser initialRoute={{ ...INITIAL_ROUTE, path: "" }} labels={buildSourceViewerLabels({}, "en")} />);
 
   const files = await screen.findByRole("table", { name: "Files" });
-  expect(screen.getByRole("heading", { name: "Repository readme" })).toBeTruthy();
+  await screen.findByRole("heading", { name: "Repository readme" });
   const tree = screen.getByRole("complementary", { name: "Files" });
   expect(within(tree).getByRole("button", { name: "docs" }).getAttribute("aria-expanded")).toBe("false");
   expect(within(tree).queryByText("hidden.txt")).toBeNull();

@@ -218,6 +218,14 @@ export function useBuildDocsControlsConfig({
         close: getLabel(site, language, { key: "menuClose", fallback: "Close" }),
       },
       languageSelectorIcon: resolveControlIcon(site, { name: "LanguageSelector", mode }),
+      containerModeSelector: site.containerMode?.enabled === true ? {
+        icon: resolveControlIcon(site, { name: "ContainerModeSelector", mode }),
+        label: getLabel(site, language, { key: "containerModeSelector", fallback: "Container style" }),
+        options: [
+          { id: "classic", label: getLabel(site, language, { key: "containerModeClassic", fallback: "Classic" }) },
+          { id: "modern", label: getLabel(site, language, { key: "containerModeModern", fallback: "Modern" }) },
+        ],
+      } : undefined,
       hideThemeSelector: Boolean(site.hideThemeSelector),
       themeSelectorIcon: resolveControlIcon(site, { name: "ThemeSelector", mode }),
       activeThemeId,

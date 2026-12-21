@@ -327,6 +327,7 @@ Opções por rota em `routesMd`, `routesHtml` e `routesVideo`:
 | `focusMode` | Habilitação geral (true) e controles independentes de cópia, download, seção e documento; consulte Modo foco |
 | `pdf` | Habilitação geral, prévia, download e nova aba; todos true |
 | `containerPagination` | Ativo; abaixo/à direita, quatro ícones e contador; consulte Containers paginados |
+| `containerMode` | Use `defaultMode` com `classic` (padrão) ou `modern` para remover apenas as bordas externas dos containers de conteúdo. Com `enabled: true`, escolha pelo menu ou por `?containerMode=modern` e `?containerMode=classic`. Use `enabled: false` para fixar o padrão. Personalize `site.icons.containerModeSelector` e as chaves de idioma `containerModeSelector`, `containerModeClassic` e `containerModeModern`. |
 | `containerBackToTop` | Desligado; um botão no fim de um container que volta ao topo de uma página longa; consulte Voltar ao topo no fim de um container |
 | `markdownMarkers` | Ativo; cores do tema para alvos realçados e links no índice; consulte Marcadores de Markdown |
 | `nestedMenusEnabled` | true; árvore recursiva, ou destinos em lista plana quando false |

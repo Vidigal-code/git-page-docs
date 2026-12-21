@@ -15,6 +15,7 @@ import type { RouteGuideAlignment, RouteGuidePosition } from "./route-guide";
 export type LanguageCode = `${string}`;
 
 export type ThemeMode = "light" | "dark";
+export type ContainerMode = "classic" | "modern";
 
 export interface PdfOptions {
   enabled?: boolean;
@@ -67,6 +68,7 @@ export interface SiteConfig extends IconConfigFields<StandardIconName> {
   hideThemeSelector: boolean;
   defaultTheme: string;
   defaultThemeMode?: ThemeMode;
+  containerMode?: { enabled?: boolean; defaultMode?: ContainerMode };
   backgroundEffects?: SiteBackgroundEffectsConfig;
   projectLink?: string;
   docsVersion?: string;
@@ -218,6 +220,7 @@ export type StandardIconName =
   | "QuickNavigation"
   | "LanguageSelector"
   | "ThemeSelector"
+  | "ContainerModeSelector"
   | "FocusMode"
   | "PdfDownload"
   | "PdfOpenInNewTab"

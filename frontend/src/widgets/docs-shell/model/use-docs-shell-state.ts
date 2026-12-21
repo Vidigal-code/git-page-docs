@@ -1,6 +1,6 @@
 import type { LoadedDocsData } from "@/entities/docs";
 import { useDocsShellPopups } from "./use-docs-shell-popups";
-import { useDocsShellThemeState } from "./use-docs-shell-theme-state";
+import { useThemeSelection } from "@/features/theme-switcher";
 import { useDocsShellLanguageState } from "./use-docs-shell-language-state";
 import { useDocsShellNavigationState } from "./use-docs-shell-navigation-state";
 
@@ -24,7 +24,8 @@ export function useDocsShellState(
 
   const pathname = opts.pathname ?? "/";
 
-  const themeState = useDocsShellThemeState({
+  const themeState = useThemeSelection({
+    scope: "document",
     layouts: data.layoutsConfig.layouts,
     themeSelectionMode: data.config.site.hideThemeSelector ? "fixed" : "selectable",
     configuredDefaultMode,

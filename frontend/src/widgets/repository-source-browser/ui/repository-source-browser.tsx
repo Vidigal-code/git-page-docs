@@ -1,23 +1,24 @@
 "use client";
 
 import { memo, useDeferredValue, useEffect, useId, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { FaGithub } from "@react-icons/all-files/fa/FaGithub";
 import { markdownToHtml } from "@/entities/docs";
-import { FiAlertCircle, FiArrowLeft, FiChevronDown, FiChevronRight, FiCode, FiExternalLink, FiFile, FiFolder, FiRefreshCw, FiX } from "@/shared/ui/fallback-icons";
+import { FiAlertCircle, FiArrowLeft, FiChevronDown, FiChevronRight, FiCode, FiFile, FiFolder, FiRefreshCw, FiX } from "@/shared/ui/fallback-icons";
 import { trimSlashes } from "@/shared/lib/base-path";
+import { ActionLink } from "@/shared/ui/action-bar";
 import { PageLink } from "@/shared/ui/page-link";
 import {
   buildGithubTreeUrl,
   DEFAULT_SOURCE_VIEWER_BRANCH,
-  loadSourceFile,
   resolveSourceRepository,
   type SourceFileContent,
   type SourceTreeEntry,
-  type SourceViewerRepository,
   type SourceViewerRoute,
 } from "@/entities/source-viewer";
 import { SourceViewerSearchForm } from "@/features/source-viewer-search";
 import { HighlightedMarkdown, type HighlightThemeMode } from "@/features/source-code-highlight";
 import { searchTreeEntries } from "../model/search-tree-entries";
+import { createSourceFileReader, type SourceFileReader } from "../model/source-file-reader";
 import type { SourceViewerLabels } from "../model/source-viewer-labels";
 import { CodeViewer, type CodeViewerProps } from "./code-viewer";
 import styles from "./repository-source-browser.module.css";
@@ -34,18 +35,7 @@ interface TreeNode {
   children: TreeNode[];
 }
 
-/** Tree fetched for a branch-corrected route, handed to the re-entry that follows the correction. */
-interface CorrectionCache {
-  key: string;
-  repository: SourceViewerRepository;
-}
-
-interface ResolvedTree {
-  repository: SourceViewerRepository;
-  effectivePath: string;
-  /** Set when a slashed branch name was folded out of the path: the route to re-enter with. */
-  correctedRoute?: SourceViewerRoute;
-}
+type ResolvedSource = Awaited<ReturnType<typeof resolveSourceRepository>>;
 
 interface RepositorySourceBrowserProps {
   initialRoute: SourceViewerRoute;
@@ -80,10 +70,6 @@ function isMarkdownFile(path: string): boolean {
 /** Markdown opens rendered; everything else opens as code. */
 function defaultViewMode(path: string): ViewMode {
   return isMarkdownFile(path) ? "preview" : "code";
-}
-
-function routeKey(owner: string, repo: string, branch: string): string {
-  return `${owner}/${repo}/${branch}`;
 }
 
 function getParentPath(path: string): string {
@@ -171,19 +157,6 @@ function buildCrumbs(path: string, repositoryName: string): Array<{ label: strin
   return crumbs;
 }
 
-/**
- * Resolves the tree for `route` from the network. When the service folds a
- * slashed branch name out of the path, the corrected route is returned with
- * the tree so the caller can re-enter without fetching it again.
- */
-async function resolveTreeForRoute(route: SourceViewerRoute): Promise<ResolvedTree> {
-  const resolved = await resolveSourceRepository(route);
-  if (resolved.route.branch !== route.branch) {
-    return { repository: resolved.repository, effectivePath: resolved.route.path, correctedRoute: resolved.route };
-  }
-  return { repository: resolved.repository, effectivePath: resolved.route.path };
-}
-
 const MarkdownPreview = memo(function MarkdownPreview({ content, themeId, themeMode }: Readonly<Omit<CodeViewerProps, "filePath">>) {
   const html = useMemo(() => markdownToHtml(content), [content]);
   return <HighlightedMarkdown className={styles.markdownPreview} html={html} theme={{ id: themeId, mode: themeMode }} />;
@@ -249,65 +222,72 @@ function DirectoryListing({
   );
 }
 
-interface SelectedFileViewerProps {
-  selectedFile: SourceFileContent | null;
-  selectedIsMarkdown: boolean;
-  viewMode: ViewMode;
-  onViewModeChange: (mode: ViewMode) => void;
+interface ViewerErrorProps {
   error: string;
-  isLoadingFile: boolean;
-  labels: SourceViewerLabels;
+  retry: string;
   onRetry: () => void;
+}
+
+function ViewerError({ error, retry, onRetry }: Readonly<ViewerErrorProps>): ReactElement {
+  return (
+    <div className={`${styles.state} ${styles.stateCard}`} role="alert">
+      <FiAlertCircle aria-hidden className={`${styles.stateIcon} ${styles.error}`} />
+      <p className={`${styles.stateMessage} ${styles.error}`}>{error}</p>
+      <button type="button" className={styles.button} onClick={onRetry}>
+        <FiRefreshCw aria-hidden /> {retry}
+      </button>
+    </div>
+  );
+}
+
+interface SelectedFileViewerProps {
+  readFile: SourceFileReader;
+  path: string;
+  labels: SourceViewerLabels;
   themeId: string | undefined;
   themeMode: HighlightThemeMode;
 }
 
-/** The viewer pane: mode switch for markdown, then error / loading / preview / code / empty states. */
-function SelectedFileViewer({
-  selectedFile,
-  selectedIsMarkdown,
-  viewMode,
-  onViewModeChange,
-  error,
-  isLoadingFile,
-  labels,
-  onRetry,
-  themeId,
-  themeMode,
-}: Readonly<SelectedFileViewerProps>) {
-  const showPreview = !isLoadingFile && selectedFile && viewMode === "preview" && selectedIsMarkdown;
-  const showCode = !isLoadingFile && selectedFile && (viewMode === "code" || !selectedIsMarkdown);
-  const showEmpty = !isLoadingFile && !selectedFile && !error;
+function SelectedFileViewer({ readFile, path, labels, themeId, themeMode }: Readonly<SelectedFileViewerProps>): ReactElement {
+  const [viewMode, setViewMode] = useState(() => defaultViewMode(path));
+  const [file, setFile] = useState<SourceFileContent | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let current = true;
+    readFile(path).then(
+      (result) => { if (current) setFile(result); },
+      () => { if (current) setFailed(true); },
+    );
+    return () => { current = false; };
+  }, [readFile, path, attempt]);
+
+  function retry() {
+    setFailed(false);
+    setAttempt(previous => previous + 1);
+  }
+
+  if (failed) return <ViewerError error={labels.fileError} retry={labels.retry} onRetry={retry} />;
+  if (!file) return <div className={styles.state}>{labels.loadingFile}</div>;
+
   return (
     <section className={styles.viewer}>
       <div className={styles.viewerHeader}>
-        <div className={styles.viewerTitle}>{selectedFile?.path ?? labels.selectFile}</div>
-        {selectedIsMarkdown ? (
+        <div className={styles.viewerTitle}>{path}</div>
+        {isMarkdownFile(path) ? (
           <div className={styles.modeGroup}>
-            <button type="button" className={`${styles.modeButton} ${viewMode === "preview" ? styles.modeButtonActive : ""}`} onClick={() => onViewModeChange("preview")}>
+            <button type="button" className={`${styles.modeButton} ${viewMode === "preview" ? styles.modeButtonActive : ""}`} onClick={() => setViewMode("preview")}>
               {labels.preview}
             </button>
-            <button type="button" className={`${styles.modeButton} ${viewMode === "code" ? styles.modeButtonActive : ""}`} onClick={() => onViewModeChange("code")}>
+            <button type="button" className={`${styles.modeButton} ${viewMode === "code" ? styles.modeButtonActive : ""}`} onClick={() => setViewMode("code")}>
               {labels.code}
             </button>
           </div>
         ) : null}
       </div>
-      {error ? (
-        <div className={`${styles.state} ${styles.stateCard}`} role="alert">
-          <FiAlertCircle aria-hidden className={`${styles.stateIcon} ${styles.error}`} />
-          <p className={`${styles.stateMessage} ${styles.error}`}>{error}</p>
-          <button type="button" className={styles.button} onClick={onRetry}>
-            <FiRefreshCw aria-hidden /> {labels.retry}
-          </button>
-        </div>
-      ) : null}
-      {isLoadingFile ? <div className={styles.state}>{labels.loadingFile}</div> : null}
-      {showPreview ? <MarkdownPreview content={selectedFile.content} themeId={themeId} themeMode={themeMode} /> : null}
-      {showCode ? (
-        <CodeViewer content={selectedFile.content} filePath={selectedFile.path} themeId={themeId} themeMode={themeMode} />
-      ) : null}
-      {showEmpty ? <div className={styles.state}>{labels.selectFile}</div> : null}
+      {viewMode === "preview"
+        ? <MarkdownPreview content={file.content} themeId={themeId} themeMode={themeMode} />
+        : <CodeViewer content={file.content} filePath={path} themeId={themeId} themeMode={themeMode} />}
     </section>
   );
 }
@@ -322,26 +302,24 @@ export function RepositorySourceBrowser({
   backLink,
   actions,
 }: Readonly<RepositorySourceBrowserProps>): ReactElement {
-  const [route, setRoute] = useState(initialRoute);
+  const [requestedRoute, setRequestedRoute] = useState(initialRoute);
   const [ownerInput, setOwnerInput] = useState(initialRoute.owner);
   const [repoInput, setRepoInput] = useState(initialRoute.repo);
   const [branchInput, setBranchInput] = useState(initialRoute.branch);
   const [treeQuery, setTreeQuery] = useState("");
-  const [repository, setRepository] = useState<SourceViewerRepository | null>(null);
-  const [selectedFile, setSelectedFile] = useState<SourceFileContent | null>(null);
-  const [activePath, setActivePath] = useState(initialRoute.path);
+  const [source, setSource] = useState<ResolvedSource | null>(null);
+  const [treeFailed, setTreeFailed] = useState(false);
+  const [selection, setSelection] = useState<SourceSelection>({ path: initialRoute.path, file: undefined });
+  const { path: activePath, file: selectedFile } = selection;
+  const repository = source?.repository;
+  const route = source?.route ?? requestedRoute;
+  const readFile = useMemo(() => createSourceFileReader(route), [route]);
+  const isLoadingTree = !source && !treeFailed;
   const [isTreeOpen, setIsTreeOpen] = useState(false);
   const treeId = useId();
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
-  const [viewMode, setViewMode] = useState<ViewMode>("code");
-  const [isLoadingTree, setIsLoadingTree] = useState(true);
-  const [isLoadingFile, setIsLoadingFile] = useState(false);
-  const [error, setError] = useState("");
   const onRouteChangeRef = useRef(onRouteChange);
   onRouteChangeRef.current = onRouteChange;
-  // One-shot handoff of an already-fetched tree across the branch-correction
-  // re-entry, so a slashed-branch URL does not fetch the same tree twice.
-  const correctionCacheRef = useRef<CorrectionCache | null>(null);
 
   const [treeResultPages, setTreeResultPages] = useState(1);
   // The field answers each key at once; the results follow when the page is free.
@@ -351,102 +329,44 @@ export function RepositorySourceBrowser({
     [repository?.entries, deferredTreeQuery, treeResultPages],
   );
   const treeNodes = useMemo(() => buildTree(repository?.entries ?? []), [repository?.entries]);
-  const activeEntry = useMemo(() => repository?.entries.find((entry) => entry.path === activePath), [repository?.entries, activePath]);
-  const isFileView = activeEntry?.type === "blob";
+  const isFileView = selectedFile?.path === activePath;
   const currentDirectory = isFileView ? getParentPath(activePath) : activePath;
   const directoryEntries = useMemo(() => getDirectoryEntries(repository?.entries ?? [], currentDirectory), [repository?.entries, currentDirectory]);
-  const selectedIsMarkdown = Boolean(selectedFile && isMarkdownFile(selectedFile.path));
 
   useEffect(() => {
     let cancelled = false;
-
-    async function loadTree() {
-      setIsLoadingTree(true);
-      setError("");
-      setSelectedFile(null);
-      try {
-        const cached = correctionCacheRef.current;
-        correctionCacheRef.current = null;
-        let resolved: ResolvedTree;
-        if (cached?.key === routeKey(route.owner, route.repo, route.branch)) {
-          resolved = { repository: cached.repository, effectivePath: route.path };
-        } else {
-          resolved = await resolveTreeForRoute(route);
-          if (cancelled) return;
-        }
-        if (resolved.correctedRoute) {
-          // Hand the tree to the corrected re-entry and replace (not push) the
-          // URL so the Back button is not trapped on the mis-parsed address.
-          correctionCacheRef.current = {
-            key: routeKey(route.owner, route.repo, resolved.correctedRoute.branch),
-            repository: resolved.repository,
-          };
-          setRoute(resolved.correctedRoute);
-          onRouteChangeRef.current?.(resolved.correctedRoute, { replace: true });
-          return;
-        }
-        setRepository(resolved.repository);
-        const initialSelection = findInitialSelection(resolved.repository.entries, resolved.effectivePath);
-        setActivePath(initialSelection.path);
+    resolveSourceRepository(requestedRoute).then(
+      (resolved) => {
+        if (cancelled) return;
+        setSource(resolved);
+        setSelection(findInitialSelection(resolved.repository.entries, resolved.route.path));
         setExpanded({});
-        if (initialSelection.file) {
-          setIsLoadingFile(true);
-          const file = await loadSourceFile({ ...route, path: initialSelection.file.path });
-          if (!cancelled) {
-            setSelectedFile(file);
-            setViewMode(defaultViewMode(file.path));
-          }
+        if (resolved.route.branch !== requestedRoute.branch) {
+          setBranchInput(resolved.route.branch);
+          onRouteChangeRef.current?.(resolved.route, { replace: true });
         }
-      } catch {
-        if (!cancelled) {
-          setError(labels.notFound);
-          setRepository(null);
-        }
-      } finally {
-        if (!cancelled) {
-          setIsLoadingTree(false);
-          setIsLoadingFile(false);
-        }
-      }
-    }
+      },
+      () => { if (!cancelled) setTreeFailed(true); },
+    );
+    return () => { cancelled = true; };
+  }, [requestedRoute]);
 
-    loadTree();
-    return () => {
-      cancelled = true;
-    };
-  }, [labels.notFound, route]);
-
-  function updateRoute(nextRoute: SourceViewerRoute) {
-    setRoute(nextRoute);
-    onRouteChange?.(nextRoute);
-  }
-
-  async function selectFile(entry: SourceTreeEntry) {
-    setIsLoadingFile(true);
-    setError("");
-    try {
-      const file = await loadSourceFile({ ...route, path: entry.path });
-      setSelectedFile(file);
-      setActivePath(entry.path);
-      setViewMode(defaultViewMode(entry.path));
-      onRouteChange?.({ ...route, path: entry.path });
-    } catch {
-      setError(labels.fileError);
-    } finally {
-      setIsLoadingFile(false);
-    }
+  function selectFile(entry: SourceTreeEntry) {
+    setSelection({ path: entry.path, file: entry });
+    onRouteChange?.({ ...route, path: entry.path });
   }
 
   function selectDirectory(path: string) {
-    setActivePath(path);
-    setSelectedFile(null);
+    setSelection({ path, file: undefined });
     setExpanded((prev) => ({ ...prev, [path]: true }));
     onRouteChange?.({ ...route, path });
   }
 
-  function retryLoad() {
-    // A fresh route identity re-runs the tree effect for the same target.
-    setRoute((previous) => ({ ...previous }));
+  function requestTree(next: SourceViewerRoute) {
+    setSource(null);
+    setTreeFailed(false);
+    setSelection({ path: next.path, file: undefined });
+    setRequestedRoute(next);
   }
 
   function submitSearch() {
@@ -457,7 +377,8 @@ export function RepositorySourceBrowser({
       path: "",
     };
     if (!nextRoute.owner || !nextRoute.repo || !nextRoute.branch) return;
-    updateRoute(nextRoute);
+    requestTree(nextRoute);
+    onRouteChange?.(nextRoute);
   }
 
   /** A new search begins again from its first results. */
@@ -500,13 +421,13 @@ export function RepositorySourceBrowser({
   function renderTreeContent(): React.ReactNode {
     if (isLoadingTree) {
       return (
-        <output className={styles.state} aria-label={labels.loadingTree}>
+        <div className={styles.state}>
           <div className={styles.skeletonTree} aria-hidden>
             {SKELETON_ROW_WIDTHS.map((width) => (
               <span key={width} className={styles.skeletonRow} style={{ width }} />
             ))}
           </div>
-        </output>
+        </div>
       );
     }
     if (treeQuery) {
@@ -553,9 +474,9 @@ export function RepositorySourceBrowser({
                 <FiArrowLeft aria-hidden /> {backLink.label}
               </PageLink>
             )}
-            <a className={styles.externalLink} href={buildGithubTreeUrl({ ...route, path: activePath })} target="_blank" rel="noreferrer">
-              <FiExternalLink aria-hidden /> GitHub
-            </a>
+            <ActionLink label="GitHub" href={buildGithubTreeUrl({ ...route, path: activePath })} target="_blank" rel="noreferrer">
+              <FaGithub aria-hidden />
+            </ActionLink>
             {actions}
           </div>
         </div>
@@ -607,6 +528,7 @@ export function RepositorySourceBrowser({
           </div>
         </aside>
         <div className={styles.main}>
+          {isLoadingTree && <output className={styles.state}>{labels.loadingTree}</output>}
           {!isFileView && !isLoadingTree && repository ? (
             <section className={styles.panel}>
               <div className={styles.fileList}>
@@ -614,9 +536,10 @@ export function RepositorySourceBrowser({
               </div>
             </section>
           ) : null}
-          {selectedFile || isLoadingFile || isLoadingTree || error ? (
-            <SelectedFileViewer selectedFile={selectedFile} selectedIsMarkdown={selectedIsMarkdown} viewMode={viewMode} onViewModeChange={setViewMode} error={error} isLoadingFile={isLoadingFile || isLoadingTree} labels={labels} onRetry={retryLoad} themeId={themeId} themeMode={themeMode} />
-          ) : null}
+          {treeFailed && <ViewerError error={labels.notFound} retry={labels.retry} onRetry={() => requestTree({ ...requestedRoute })} />}
+          {selectedFile && (
+            <SelectedFileViewer key={selectedFile.path} readFile={readFile} path={selectedFile.path} labels={labels} themeId={themeId} themeMode={themeMode} />
+          )}
         </div>
       </section>
     </div>

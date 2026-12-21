@@ -480,6 +480,10 @@
   min-width: 0;
 }
 
+[data-container-mode="modern"] article.card {
+  border: 0;
+}
+
 .contentHeaderAboveCard {
   margin-bottom: 1.5rem;
   padding: 0;
@@ -647,11 +651,13 @@ dialog.contentContainerFullscreen {
 }
 
 .contentContainerFullscreenInner {
+  --action-bar-align: center;
+  --action-bar-start: 0;
+  --code-file-basis: 100%;
   flex: 1;
   min-height: 0;
   overflow-x: auto;
   overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
   width: 100%;
   max-width: 100%;
 }
@@ -2113,5 +2119,28 @@ dialog.versionLinksCard {
 @media (max-width: 640px) {
   .focusModeOverlay.audioPlayerPopoverOverlay {
     align-items: safe center;
+  }
+
+  .audioPlayerPopoverOverlay .focusModeHeader:has(> .focusModeCloseButton) {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center;
+    padding: 0;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .audioPlayerPopoverOverlay .focusModeHeader > strong {
+    grid-column: 2;
+  }
+
+  .audioPlayerPopoverOverlay .focusModeCloseButton {
+    position: static;
+    width: 44px;
+    height: 44px;
+  }
+
+  .contentContainerFullscreenInner .card {
+    overflow-wrap: anywhere;
   }
 }

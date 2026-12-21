@@ -19,6 +19,10 @@
     "hideThemeSelector": false,
     "defaultTheme": "aurora-dark",
     "defaultThemeMode": "dark",
+    "containerMode": {
+      "enabled": true,
+      "defaultMode": "classic"
+    },
     "backToTop": {
       "enabled": true,
       "minPageHeightViewports": 3
@@ -112,6 +116,13 @@
       },
       "themeSelector": {
         "tag": "LuPencil",
+        "imgDark": null,
+        "imgLight": null,
+        "imgWidth": null,
+        "imgHeight": null
+      },
+      "containerModeSelector": {
+        "tag": "FiLayout",
         "imgDark": null,
         "imgLight": null,
         "imgWidth": null,

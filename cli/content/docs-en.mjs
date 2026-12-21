@@ -848,6 +848,7 @@ Per-route options for \`routesMd\`, \`routesHtml\`, \`routesVideo\`, and \`route
 | \`focusMode\` | Master switch (true) and independent copy, download, section and document controls; see Focus mode |
 | \`pdf\` | PDF master switch, preview, download and new-tab defaults; all true |
 | \`containerPagination\` | Enabled; bottom/right, four icon controls and count; see Paginated containers |
+| \`containerMode\` | Set \`defaultMode\` to \`classic\` (default) or \`modern\` to remove only outer content borders. With \`enabled: true\`, readers can use the menu or \`?containerMode=modern\` and \`?containerMode=classic\`. Set \`enabled: false\` to lock the default. Customize \`site.icons.containerModeSelector\` and the language keys \`containerModeSelector\`, \`containerModeClassic\` and \`containerModeModern\`. |
 | \`containerBackToTop\` | Off; a button at the end of a container that returns to the top of a long page; see Back to top at the end of a container |
 | \`markdownMarkers\` | Enabled; theme colors for highlighted targets and their index links; see Markdown markers |
 | \`nestedMenusEnabled\` | true; recursive menu tree, or flat destinations when false |

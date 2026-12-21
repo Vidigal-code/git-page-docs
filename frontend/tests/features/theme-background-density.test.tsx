@@ -28,10 +28,11 @@ it.each([
   { width: 1280, budget: 8 },
   { width: 344, budget: 4 },
 ])("allocates native animations only for visible automatic particles at $width px", ({ width, budget }) => {
+  const setKeyframes = vi.fn();
   const animate = vi.fn(() => ({
     currentTime: 0,
     pause: vi.fn(), play: vi.fn(), cancel: vi.fn(), updatePlaybackRate: vi.fn(),
-    effect: { setKeyframes: vi.fn() },
+    effect: { setKeyframes },
   }));
   Object.defineProperty(Element.prototype, "animate", { configurable: true, value: animate });
   vi.stubGlobal("matchMedia", (query: string) => ({
@@ -41,8 +42,13 @@ it.each([
     enabled: true, layers: [{ id: "stars", kind: "stars", count: 50 }],
   } } });
   if (!config) throw new Error("Expected background configuration");
-  render(<ThemeBackground config={config} paused={false} />);
+  const { rerender } = render(<ThemeBackground config={config} paused />);
+  expect(animate).not.toHaveBeenCalled();
+  rerender(<ThemeBackground config={config} paused={false} />);
+  rerender(<ThemeBackground config={config} paused />);
+  rerender(<ThemeBackground config={config} paused={false} />);
   expect(animate).toHaveBeenCalledTimes(budget);
+  expect(setKeyframes).not.toHaveBeenCalled();
 });
 
 it("keeps every layer visible with a lighter particle budget on narrow screens", () => {
@@ -62,6 +68,7 @@ it("keeps every layer visible with a lighter particle budget on narrow screens",
   const particles = [...screen.getByTestId("theme-background").querySelectorAll<HTMLElement>("[data-background-particle]")];
   expect(particles).toHaveLength(35);
   expect(particles.filter(particle => !particle.hidden)).toHaveLength(4);
+  expect(particles.filter(particle => particle.hasAttribute("style"))).toHaveLength(4);
   expect(particles.find(particle => particle.dataset.backgroundParticle === "grid")?.hidden).toBe(false);
 });
 

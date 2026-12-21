@@ -88,6 +88,11 @@ interface SelectorDialogLabels {
 
 /** Theme and navigation controls config */
 export interface DocsShellThemeNavConfig {
+  containerModeSelector?: {
+    icon?: ControlIconConfig;
+    label: string;
+    options: { id: string; label: string }[];
+  };
   selectorDialogLabels?: SelectorDialogLabels;
   quickNavigationIcon?: ControlIconConfig;
   focusModeIcon?: ControlIconConfig;
@@ -111,62 +116,8 @@ export interface DocsShellThemeNavConfig {
 }
 
 /** Base controls props (header, version, theme, nav) */
-export interface DocsShellControlsBaseProps {
-  selectorDialogLabels?: SelectorDialogLabels;
-  versionSelectorIcon?: ControlIconConfig;
-  quickNavigationIcon?: ControlIconConfig;
-  focusModeIcon?: ControlIconConfig;
-  languageSelectorIcon?: ControlIconConfig;
-  themeSelectorIcon?: ControlIconConfig;
-  fallbackProjectLink: string | undefined;
-  projectLabel: string;
-  useReactProjectLinkIcon: boolean;
-  projectLinkReactIconTag: string | undefined;
-  projectLinkReactIconStyle: React.CSSProperties;
-  versionLinkOptionsWithLabels: VersionLinkOption[];
-  versionLinksLabel: string;
-  useReactVersionLinksIcon: boolean;
-  versionLinksIconTag: string | undefined;
-  versionLinksIconStyle: React.CSSProperties;
-  versionLinksIconImage: string | undefined;
-  versionLinksIconImgWidth: number;
-  versionLinksIconImgHeight: number;
-  infoIconImgWidth: number;
-  infoIconImgHeight: number;
-  previewIconImgWidth: number;
-  previewIconImgHeight: number;
-  showInfoButton: boolean;
-  updateDate: string;
-  lastUpdateLabel: string;
-  useReactInfoIcon: boolean;
-  infoIconTag: string | undefined;
-  infoIconStyle: React.CSSProperties;
-  infoIconImage: string | undefined;
-  showPreviewButton: boolean;
-  previewProjectUrl: string;
-  useReactPreviewIcon: boolean;
-  previewIconTag: string | undefined;
-  previewIconStyle: React.CSSProperties;
-  previewIconImage: string | undefined;
-  focusModeEnabled: boolean;
-  focusModeLabel: string;
-  activeNavigation: boolean;
-  quickNavLabel: string;
-  showVersionSelector: boolean;
-  availableVersions: VersionEntry[];
-  selectedVersionValue: string;
-  versionLabel: string;
-  isLanguageSelectVisible: boolean;
-  availableLanguages: LanguageCode[];
-  language: LanguageCode;
-  languageLabelResolver: (lang: LanguageCode) => string;
-  hideThemeSelector: boolean;
-  activeThemeId: string;
-  layouts: LayoutItem[];
-  canToggleMode: boolean;
-  nextModeIsDark: boolean;
-  darkModeLabel: string;
-  lightModeLabel: string;
+export interface DocsShellControlsBaseProps extends DocsShellHeaderConfig, DocsShellVersionConfig, DocsShellThemeNavConfig {
+  containerMode?: string;
   onOpenVersionLinksPopup: () => void;
   onOpenInfoPopup: () => void;
   onOpenFocusMode: () => void;
