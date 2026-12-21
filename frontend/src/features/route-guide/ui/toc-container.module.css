@@ -226,3 +226,7 @@
     -webkit-overflow-scrolling: touch;
   }
 }
+
+[data-container-mode="modern"] .tocAside {
+  background: transparent;
+}

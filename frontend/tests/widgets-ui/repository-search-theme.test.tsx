@@ -84,11 +84,12 @@ it("keeps the entries in one group, with what each one offers as a tooltip inste
 
   const group = screen.getByTestId("search-entries");
   const links = Array.from(group.querySelectorAll("a"));
-  expect(links.map((link) => link.textContent)).toEqual(["Introduction", "Open the source viewer", "Open the code studio"]);
+  expect(links.map((link) => link.textContent)).toEqual(["Introduction", "Open the source viewer", "Open the code studio", "Create"]);
   expect(links.map((link) => link.getAttribute("title"))).toEqual([
     "See what GitPageDocs does, step by step.",
     "Browse a repository's files without opening its documentation.",
     "Write a code example from nothing and see it run.",
+    "Edit and export documentation.",
   ]);
   expect(screen.queryByText("Write a code example from nothing and see it run.")).toBeNull();
   expect(screen.queryByText("Browse a repository's files without opening its documentation.")).toBeNull();

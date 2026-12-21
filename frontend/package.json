@@ -14,6 +14,7 @@
     "@gitpagedocs/tools": "workspace:*",
     "@react-icons/all-files": "^4.1.0",
     "entities": "6.0.1",
+    "fflate": "^0.8.4",
     "gray-matter": "^4.0.3",
     "hast-util-from-html": "2.1.0",
     "hast-util-sanitize": "5.0.2",

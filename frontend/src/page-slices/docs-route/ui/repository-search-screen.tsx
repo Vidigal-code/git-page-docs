@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FiBookOpen } from "@react-icons/all-files/fi/FiBookOpen";
+import { FiEdit3 } from "@react-icons/all-files/fi/FiEdit3";
 import { FiTerminal } from "@react-icons/all-files/fi/FiTerminal";
 import { getLangMenuLabelFromMenu, type ShellDocsData } from "@/entities/docs";
 import { RepositorySearchForm } from "@/features/repository-search-form";
@@ -142,6 +143,13 @@ function RepositorySearchCard({
           actionLabel={getLangMenuLabelFromMenu(langmenu, language, "codeStudioEntryAction", "Open the code studio")}
           icon={<FiTerminal aria-hidden />}
           testId="open-code-studio"
+        />
+        <EntryLink
+          href="/create-docs"
+          hint="Edit and export documentation."
+          actionLabel="Create"
+          icon={<FiEdit3 aria-hidden />}
+          testId="open-create-docs"
         />
       </EntryLinkGroup>
     </section>

@@ -228,6 +228,10 @@
   background: color-mix(in srgb, var(--card-background) 80%, transparent);
 }
 
+[data-container-mode="modern"] .feature {
+  background: transparent;
+}
+
 .featureIcon {
   display: inline-flex;
   font-size: 1.3rem;

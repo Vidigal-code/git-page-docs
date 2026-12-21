@@ -140,7 +140,7 @@
   box-sizing: border-box;
   width: 100%;
   min-height: 12rem;
-  max-height: min(70vh, 36rem);
+  max-height: var(--fullscreen-panel-height, min(70vh, 36rem));
   margin: 0;
   font-family: var(--code-font);
   font-size: 0.875rem;
@@ -287,7 +287,7 @@ button.gutter[aria-pressed="true"]::before {
 }
 
 .output {
-  max-height: 14rem;
+  max-height: var(--fullscreen-panel-height, 14rem);
   overflow: auto;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -388,7 +388,7 @@ button.gutter[aria-pressed="true"]::before {
 
   .listing,
   .source {
-    max-height: min(60vh, 28rem);
+    max-height: var(--fullscreen-panel-height, min(60vh, 28rem));
   }
 }
 

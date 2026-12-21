@@ -86,6 +86,11 @@ for (const width of [280, 320, 344, 390, 768, 1280]) {
         const fullscreen = page.getByRole("dialog").filter({ has: page.getByRole("heading", { name: document.title, exact: true }) });
         await expectActionsAboveContent(fullscreen, fullscreen.getByRole("heading", { name: document.title, exact: true }), SOURCE_ACTIONS);
         await expectNoOverflow(fullscreen);
+        if (width <= 1024) {
+          await expect(page.locator("html")).toHaveCSS("overflow-y", "hidden");
+          const bar = fullscreen.getByRole("button", { name: "Copy markdown" }).locator("..");
+          await expect(bar).toHaveCSS("justify-content", "flex-end");
+        }
         await expectCloseClearOf(fullscreen.getByRole("article"), fullscreen.getByRole("button", { name: "Close", exact: true }));
         await fullscreen.getByRole("button", { name: "Close", exact: true }).click();
 

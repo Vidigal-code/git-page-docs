@@ -144,6 +144,10 @@
     padding: 14px 10px 0;
   }
 
+  .input {
+    text-align: center;
+  }
+
   .form {
     grid-template-columns: 1fr;
   }

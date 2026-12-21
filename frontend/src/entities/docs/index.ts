@@ -11,6 +11,7 @@ export {
 export { buildFooterConfigFromData } from "./lib/footer/build-footer-config";
 export { toShellDocsData } from "./lib/shell/to-shell-docs-data";
 export { markdownToHtml } from "./api/utils/markdown";
+export { renderMarkdownBody } from "./api/utils/markdown-body";
 export { SITE_CONFIG_DEFAULTS } from "./lib/with-config-defaults";
 export { getLanguageLabelFromMenu, getLangMenuLabelFromMenu } from "./lib/i18n/lang-menu";
 export { findConfigError } from "./lib/config-error";

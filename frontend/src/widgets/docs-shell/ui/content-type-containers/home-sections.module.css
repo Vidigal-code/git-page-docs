@@ -93,6 +93,10 @@
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
+[data-container-mode="modern"] .card {
+  background: transparent;
+}
+
 .card:has(.cardLink:hover) {
   border-color: color-mix(in srgb, var(--secondary) 60%, var(--card-border));
   box-shadow: 0 10px 28px -14px color-mix(in srgb, var(--secondary) 60%, transparent);

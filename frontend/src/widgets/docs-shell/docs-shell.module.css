@@ -482,6 +482,8 @@
 
 [data-container-mode="modern"] article.card {
   border: 0;
+  background: transparent;
+  --markdown-background: transparent;
 }
 
 .contentHeaderAboveCard {
@@ -624,6 +626,29 @@ dialog.contentContainerFullscreen {
   color: inherit;
 }
 
+@media (max-width: 1024px) {
+  :global(html):has(.contentContainerFullscreen),
+  :global(body):has(.contentContainerFullscreen) {
+    overflow-y: hidden;
+  }
+
+  .card:has(> .markdown) {
+    --action-bar-align: flex-end;
+    --action-bar-start: auto;
+  }
+
+  .contentContainerFullscreenInner {
+    --fullscreen-panel-height: none;
+  }
+
+  .contentContainerFullscreenInner .htmlWrapperExternalLink,
+  .contentContainerFullscreenInner .markdown {
+    max-height: none !important;
+    height: auto !important;
+    overflow-y: visible !important;
+  }
+}
+
 .fullscreenCloseButton {
   position: absolute;
   top: 12px;
@@ -651,6 +676,7 @@ dialog.contentContainerFullscreen {
 }
 
 .contentContainerFullscreenInner {
+  overscroll-behavior-y: contain;
   --action-bar-align: center;
   --action-bar-start: 0;
   --code-file-basis: 100%;
