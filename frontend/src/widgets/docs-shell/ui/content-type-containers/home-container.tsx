@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { LazyMotion, MotionConfig } from "motion/react";
 import { FiCheck } from "@react-icons/all-files/fi/FiCheck";
 import { FiCopy } from "@react-icons/all-files/fi/FiCopy";
-import { DEFAULT_HOME_MOTION, type HomeDocument, type HomeFeature, type LanguageCode, type SiteConfig } from "@/entities/docs";
+import { DEFAULT_HOME_LAYOUT, DEFAULT_HOME_MOTION, type HomeDocument, type HomeFeature, type LanguageCode, type SiteConfig } from "@/entities/docs";
 import { ReactIconByTag } from "@/shared/ui/react-icon-by-tag";
 import { resolveHomeLabels, type HomeLabels } from "../../model/home-labels";
 import { useCopyFeedback } from "../../model/use-copy-feedback";
@@ -56,7 +56,7 @@ function coverAttributes(document: HomeDocument | undefined) {
   return {
     "data-align": document?.align ?? "auto",
     "data-media-position": document?.mediaPosition ?? "end",
-    "data-full-height": document?.fullHeight ?? true,
+    "data-full-height": document?.fullHeight ?? DEFAULT_HOME_LAYOUT.fullHeight,
   };
 }
 

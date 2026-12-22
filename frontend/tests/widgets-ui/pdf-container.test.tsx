@@ -8,6 +8,7 @@ import { resolveRouteGuideIconConfig } from "@/shared/lib/resolve-site-assets";
 import { makeDocsData } from "../widgets-model/fixtures";
 import type { LoadedDocsData } from "@/entities/docs";
 import { PdfContainer } from "@/widgets/docs-shell/ui/content-type-containers/pdf-container";
+import { pdfFileName } from "@/widgets/docs-shell/model/pdf-source";
 
 const previewUrl = "blob:https://docs.example.com/pdf-preview";
 const fetchPdf = vi.fn();
@@ -64,6 +65,25 @@ it.each(["javascript:alert(1)", "data:application/pdf;base64,AAAA", "//untrusted
   expect(screen.getByRole("status").textContent).toContain("PDF unavailable");
 });
 
+it("shows a document the page keeps itself, read and checked like any other", async () => {
+  const keptUrl = "blob:https://docs.example.com/2f1c9a52-6f0e-4c58-9c1c-0d5f6f1f7a10";
+  render(<PdfContainer {...baseProps} pathPdf={keptUrl} />);
+
+  await waitFor(() => expect(screen.getByTitle("PDF").getAttribute("src")).toBe(previewUrl));
+  expect(fetchPdf).toHaveBeenCalledWith(keptUrl, expect.anything());
+  expect(screen.getByRole("button", { name: "Download PDF" })).not.toBeNull();
+  // The address of a file the page keeps says nothing of the name of the file.
+  expect(pdfFileName(keptUrl)).toBe("document.pdf");
+  expect(pdfFileName("https://docs.example.com/files/guide.pdf")).toBe("guide.pdf");
+});
+
+it.each(["blob:", "blob:javascript:alert(1)", "blob:null/2f1c9a52", "blob:https://user:secret@docs.example.com/2f1c9a52"])("refuses an address that is not one a page gives a file it keeps: %s", (pathPdf) => {
+  render(<PdfContainer {...baseProps} pathPdf={pathPdf} />);
+  expect(screen.queryByTitle("PDF")).toBeNull();
+  expect(fetchPdf).not.toHaveBeenCalled();
+  expect(screen.getByRole("status").textContent).toContain("PDF unavailable");
+});
+
 it("downloads the validated document using the preview cache and releases its temporary URL", async () => {
   let downloadedFile: { href: string; name: string } | undefined;
   vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
@@ -84,10 +104,65 @@ it.each(["http", "network", "html"])("reports %s download errors and keeps the o
   render(<PdfContainer {...baseProps} sitePdf={{ previewEnabled: false }} />);
   expect(fetchPdf).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Download PDF" }));
-  expect((screen.getByRole("button", { name: "Downloading PDF..." }) as HTMLButtonElement).disabled).toBe(true);
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Download PDF" }).disabled).toBe(true);
   expect((await screen.findByRole("alert")).textContent).toBe("Could not download PDF.");
   expect(screen.queryByTitle("PDF")).toBeNull();
   expect(screen.getByRole("button", { name: "Open in new tab" })).not.toBeNull();
+});
+
+/** A request for the document that is answered when the test says so. */
+function pendingRequest(): { answer: (response: Response) => void } {
+  const request = { answer: (_response: Response): void => undefined };
+  fetchPdf.mockImplementationOnce(() => new Promise<Response>((resolve) => {
+    request.answer = resolve;
+  }));
+  return request;
+}
+
+const LOADING_TEXT = "Downloading PDF...";
+
+it("writes nothing on the page while the document loads, and says it is loading to assistive technology", async () => {
+  const request = pendingRequest();
+  render(<PdfContainer {...baseProps} />);
+
+  const loading = screen.getByRole("status");
+  expect(loading.getAttribute("aria-busy")).toBe("true");
+  expect(loading.getAttribute("aria-label")).toBe(LOADING_TEXT);
+  expect(loading.textContent).toBe("");
+  expect(screen.queryByText(LOADING_TEXT)).toBeNull();
+
+  request.answer(new Response("%PDF-1.7 sample", { status: 200 }));
+  expect((await screen.findByTitle("PDF")).getAttribute("src")).toBe(previewUrl);
+  expect(screen.queryByRole("status")).toBeNull();
+});
+
+it("keeps the name of the download button while the file is downloaded, and marks it as busy", async () => {
+  const request = pendingRequest();
+  render(<PdfContainer {...baseProps} sitePdf={{ previewEnabled: false }} />);
+
+  fireEvent.click(screen.getByRole("button", { name: "Download PDF" }));
+
+  const button = screen.getByRole<HTMLButtonElement>("button", { name: "Download PDF" });
+  expect(button.disabled).toBe(true);
+  expect(button.getAttribute("aria-busy")).toBe("true");
+  expect(screen.queryByText(LOADING_TEXT)).toBeNull();
+  // No place is taken on the page for a document that is not shown on it.
+  expect(screen.queryByRole("status")).toBeNull();
+
+  request.answer(new Response("<html>Not a PDF</html>", { status: 200 }));
+  expect((await screen.findByRole("alert")).textContent).toBe("Could not download PDF.");
+});
+
+it("takes no place on the page for a document that is only opened in a new tab, whose button says it is busy", async () => {
+  pendingRequest();
+  vi.stubGlobal("open", vi.fn(() => ({ closed: false, close: vi.fn(), opener: null })));
+  render(<PdfContainer {...baseProps} sitePdf={{ previewEnabled: false }} />);
+
+  fireEvent.click(screen.getByRole("button", { name: "Open in new tab" }));
+
+  await waitFor(() => expect(screen.getByRole("button", { name: "Open in new tab" }).getAttribute("aria-busy")).toBe("true"));
+  expect(screen.queryByRole("status")).toBeNull();
+  expect(screen.queryByText(LOADING_TEXT)).toBeNull();
 });
 
 it("localizes PDF actions and status messages from langmenu", async () => {

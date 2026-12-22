@@ -7,6 +7,13 @@ vi.mock("react-icons/fa6", () => ({ Fa6Probe: () => null, Fa6NotAComponent: "nop
 vi.mock("react-icons/wi", () => {
   throw new Error("icon set unavailable");
 });
+// A set that cannot be fetched the first time it is asked for, as when the connection drops, and can be the next time.
+const flaky = vi.hoisted(() => ({ fetches: 0 }));
+vi.mock("react-icons/cg", () => {
+  flaky.fetches += 1;
+  if (flaky.fetches === 1) throw new Error("icon set unavailable");
+  return { CgProbe: () => null };
+});
 
 import { FiSearch } from "react-icons/fi";
 import { resolveReactIconByTag } from "@/shared/lib/react-icon-tag/resolve-react-icon-by-tag";
@@ -40,6 +47,18 @@ describe("resolveReactIconByTag", () => {
 
   it("degrades to null when the icon set fails to load", async () => {
     expect(await resolveReactIconByTag("WiDaySunny")).toBeNull();
+  });
+
+  it("asks again for a set that could not be fetched, and keeps what it then draws", async () => {
+    expect(await resolveReactIconByTag("CgProbe")).toBeNull();
+
+    const drawn = await resolveReactIconByTag("CgProbe");
+    expect(typeof drawn).toBe("function");
+    expect(await resolveReactIconByTag("CgProbe")).toBe(drawn);
+    expect(flaky.fetches).toBe(2);
+    // An icon the set does not have is none, and the set is not fetched again for it.
+    expect(await resolveReactIconByTag("CgNoSuchIcon")).toBeNull();
+    expect(flaky.fetches).toBe(2);
   });
 
   it("serves repeated lookups from the cache", async () => {

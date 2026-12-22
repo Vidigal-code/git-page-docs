@@ -196,6 +196,9 @@ export type HomeNavigationPlacement = (typeof HOME_NAVIGATION_PLACEMENTS)[number
 export const HOME_NAVIGATION_DISPLAYS = ["icon", "text", "both"] as const;
 export type HomeNavigationDisplay = (typeof HOME_NAVIGATION_DISPLAYS)[number];
 
+/** How the navigation of a cover that says nothing about it is laid out. */
+export const DEFAULT_HOME_NAVIGATION = { alignment: "right", placement: "bottom", display: "icon" } as const satisfies Pick<HomeNavigation, "alignment" | "placement" | "display">;
+
 /** The navigation of a cover: a link back and a link forward, each to a page of the documentation or to a web address. */
 export interface HomeNavigation {
   alignment: HomeNavigationAlignment;

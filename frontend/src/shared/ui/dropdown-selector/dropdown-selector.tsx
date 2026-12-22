@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 import { FiChevronDown } from "@react-icons/all-files/fi/FiChevronDown";
 import { SelectionDialog } from "@/shared/ui/selection-dialog";
 import type { SelectionDialogOption } from "@/shared/ui/selection-dialog";
+import { OptionSearchEmpty, OptionSearchField, useOptionSearch, type OptionSearchLabels } from "@/shared/ui/option-search";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
 import { SMALL_SCREEN_MEDIA_QUERY } from "@/shared/config/constants";
 import styles from "./dropdown-selector.module.css";
@@ -35,12 +36,59 @@ interface DropdownSelectorProps {
   triggerIcon?: ReactNode;
   /** Lists the options in the modal on every screen, for a place that would cut the dropdown. */
   alwaysModal?: boolean;
+  /** The words of a search of the options: with them, a list of more than one option gets a field that filters it. */
+  search?: OptionSearchLabels;
   /** Theme CSS variables forwarded to the small-screen modal (portaled to <body>). */
   themeVarsStyle?: React.CSSProperties;
 }
 
 function supportsHover(): boolean {
   return window.matchMedia("(hover: hover)").matches;
+}
+
+interface DropdownMenuProps {
+  label: string;
+  listId: string;
+  menuRef: RefObject<HTMLDivElement | null>;
+  listRef: RefObject<HTMLUListElement | null>;
+  options: ReadonlyArray<DropdownSelectorOption>;
+  selectedId: string;
+  search: OptionSearchLabels | undefined;
+  onSelect: (id: string) => void;
+}
+
+/** The panel of a dropdown: its options and, for a list that is searched, the field over them. It is new each time it opens, so a search starts empty. */
+function DropdownMenu({ label, listId, menuRef, listRef, options, selectedId, search, onSelect }: Readonly<DropdownMenuProps>) {
+  const searched = useOptionSearch(options, search);
+  return (
+    <div ref={menuRef} className={styles.menu} data-searched={searched.labels ? "" : undefined}>
+      {searched.labels && (
+        <OptionSearchField label={searched.labels.search} value={searched.query} onChange={searched.setQuery}
+          onSubmit={() => {
+            const first = searched.found[0];
+            if (first) onSelect(first.id);
+          }} />
+      )}
+      <ul id={listId} ref={listRef} className={styles.list} aria-label={label}>
+        {searched.found.map((option) => {
+          const isSelected = option.id === selectedId;
+          return (
+            <li key={option.id} className={styles.item}>
+              <button
+                type="button"
+                aria-current={isSelected || undefined}
+                onClick={() => onSelect(option.id)}
+                className={`${styles.option} ${isSelected ? styles.optionSelected : ""}`}
+              >
+                {option.label}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {searched.labels && searched.found.length === 0 && <OptionSearchEmpty text={searched.labels.empty} />}
+    </div>
+  );
 }
 
 /**
@@ -58,6 +106,7 @@ export function DropdownSelector({
   className,
   triggerIcon,
   alwaysModal = false,
+  search,
   themeVarsStyle,
 }: Readonly<DropdownSelectorProps>) {
   const [isOpen, setIsOpen] = useState(false);
@@ -124,7 +173,9 @@ export function DropdownSelector({
 
   const handleMouseLeave = () => {
     hoverDismissedRef.current = false;
-    if (!usesModal && supportsHover()) {
+    // A search being typed keeps the list open when the pointer wanders off: it closes when the field is left.
+    const isSearching = document.activeElement instanceof HTMLInputElement && containerRef.current?.contains(document.activeElement);
+    if (!usesModal && supportsHover() && !isSearching) {
       setIsOpen(false);
     }
   };
@@ -182,25 +233,7 @@ export function DropdownSelector({
       </button>
 
       {isOpen && !usesModal && (
-        <div ref={menuRef} className={styles.menu}>
-          <ul id={listId} ref={listRef} className={styles.list} aria-label={label}>
-            {options.map((option) => {
-              const isSelected = option.id === selectedId;
-              return (
-                <li key={option.id} className={styles.item}>
-                  <button
-                    type="button"
-                    aria-current={isSelected || undefined}
-                    onClick={() => selectOption(option.id)}
-                    className={`${styles.option} ${isSelected ? styles.optionSelected : ""}`}
-                  >
-                    {option.label}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+        <DropdownMenu label={label} listId={listId} menuRef={menuRef} listRef={listRef} options={options} selectedId={selectedId} search={search} onSelect={selectOption} />
       )}
 
       {isOpen && usesModal && (
@@ -211,6 +244,7 @@ export function DropdownSelector({
           selectedId={selectedId}
           onSelect={selectOption}
           onClose={closeAndRefocusTrigger}
+          search={search}
           themeVarsStyle={themeVarsStyle}
         />
       )}

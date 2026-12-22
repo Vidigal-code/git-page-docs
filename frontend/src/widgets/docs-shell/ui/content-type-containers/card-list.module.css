@@ -191,3 +191,17 @@
     width: 100%;
   }
 }
+
+/* Modern container style: drawn only under data-container-mode="modern", with the settings of `site.containerMode.modern`. */
+
+/* A card: a flat surface with a fine line around it, which takes the accent when pointed at. */
+[data-container-mode="modern"] .item {
+  border: var(--modern-surface-border-width) solid var(--modern-surface-border-color);
+  border-radius: var(--modern-surface-radius);
+  background: var(--modern-surface-background);
+  box-shadow: var(--modern-surface-shadow);
+}
+
+[data-container-mode="modern"] .item:hover {
+  border-color: var(--modern-surface-hover-border-color);
+}

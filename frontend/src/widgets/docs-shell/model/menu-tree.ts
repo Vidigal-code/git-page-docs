@@ -177,6 +177,7 @@ export function buildUnifiedHeaderMenuTree(
         ancestorKeys: [],
         children: [],
         isSectionHeader: true,
+        sectionType: type,
       });
     }
     // Section labels are sibling rows, not hierarchy parents: the title trail

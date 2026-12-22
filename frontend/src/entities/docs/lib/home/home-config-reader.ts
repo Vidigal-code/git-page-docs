@@ -1,4 +1,5 @@
 import {
+  DEFAULT_HOME_NAVIGATION,
   HOME_ACTION_STYLES,
   HOME_LINK_OPENS,
   HOME_MEDIA_PROVIDERS,
@@ -171,9 +172,9 @@ export class HomeConfigReader extends ConfigValueReader {
     const value = this.object(record.navigation, name);
     if (!value) return undefined;
     const navigation: ParsedHomeNavigation = {
-      alignment: this.choice(value, "alignment", HOME_NAVIGATION_ALIGNMENTS, "right", `${name}.alignment`),
-      placement: this.choice(value, "placement", HOME_NAVIGATION_PLACEMENTS, "bottom", `${name}.placement`),
-      display: this.choice(value, "display", HOME_NAVIGATION_DISPLAYS, "icon", `${name}.display`),
+      alignment: this.choice(value, "alignment", HOME_NAVIGATION_ALIGNMENTS, DEFAULT_HOME_NAVIGATION.alignment, `${name}.alignment`),
+      placement: this.choice(value, "placement", HOME_NAVIGATION_PLACEMENTS, DEFAULT_HOME_NAVIGATION.placement, `${name}.placement`),
+      display: this.choice(value, "display", HOME_NAVIGATION_DISPLAYS, DEFAULT_HOME_NAVIGATION.display, `${name}.display`),
       ...this.texts(value, ["iconSize", "css", "darkCss", "lightCss"], name),
     };
     for (const link of HOME_NAVIGATION_LINKS) {

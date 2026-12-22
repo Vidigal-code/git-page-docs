@@ -1,6 +1,37 @@
-import type { ContainerMode, SiteConfig } from "@/entities/docs/model/types/site";
+import type { CSSProperties } from "react";
+import { modernLayout, toModernCssVars, type ContainerMode, type RouteGuideAlignment, type SiteConfig } from "@/entities/docs";
 
 const PARAM = "containerMode";
+
+/** What a container style adds to the page besides the theme. */
+export interface ContainerModeLook {
+  /** The variables its stylesheets read. */
+  cssVars: CSSProperties;
+  /** On a wide screen the menu stands beside the page instead of floating over it. */
+  menuDocked: boolean;
+  /** The menu is open until the reader closes it. */
+  menuOpenByDefault: boolean;
+  /** Where the entries of a guide stand when neither its route nor the site says; left to the page when the style names no side. */
+  guideAlignment?: RouteGuideAlignment;
+}
+
+const CLASSIC_LOOK: ContainerModeLook = { cssVars: {}, menuDocked: false, menuOpenByDefault: false };
+
+/**
+ * The look of a style. The Classic one is the page as the theme draws it; the
+ * Modern one is drawn with the settings of `containerMode.modern`. A menu that
+ * floats over the page starts closed: open, it would cover what is read.
+ */
+export function containerModeLook(settings: SiteConfig["containerMode"], mode: ContainerMode): ContainerModeLook {
+  if (mode !== "modern") return CLASSIC_LOOK;
+  const layout = modernLayout(settings?.modern);
+  return {
+    cssVars: toModernCssVars(settings?.modern),
+    menuDocked: layout.menuDocked,
+    menuOpenByDefault: layout.menuDocked && layout.menuOpenOnLoad,
+    guideAlignment: layout.guideAlignment,
+  };
+}
 
 function isContainerMode(value: unknown): value is ContainerMode {
   return value === "classic" || value === "modern";

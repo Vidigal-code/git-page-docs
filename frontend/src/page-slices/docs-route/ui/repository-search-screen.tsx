@@ -146,8 +146,8 @@ function RepositorySearchCard({
         />
         <EntryLink
           href="/create-docs"
-          hint="Edit and export documentation."
-          actionLabel="Create"
+          hint={getLangMenuLabelFromMenu(langmenu, language, "docsStudioEntryHint", "Edit the official documentation or write yours from nothing, and export it.")}
+          actionLabel={getLangMenuLabelFromMenu(langmenu, language, "docsStudioEntryAction", "Open the documentation studio")}
           icon={<FiEdit3 aria-hidden />}
           testId="open-create-docs"
         />

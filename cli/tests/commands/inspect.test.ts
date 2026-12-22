@@ -233,6 +233,17 @@ describe("gitpagedocs info", () => {
     expect(LANGUAGE_BUNDLE_EXTENSIONS.filter((extension) => !context.out.text.includes(extension))).toEqual([]);
   });
 
+  it("tells where the JSON context of a documentation is and what writes it", async () => {
+    const context = await testContext();
+
+    await run(context, "info", "structure");
+    await run(context, "info", "ai");
+
+    expect(context.out.text).toContain("gitpagedocs/docs/versions/<version>/<language>/jsoncontext/contextjsondocs.json is the JSON context");
+    expect(context.out.text).toContain('"gitpagedocs context" writes it again');
+    expect(context.out.text).toContain("site.jsonContext");
+  });
+
   it("names the topics when asked for one it does not have", async () => {
     const context = await testContext();
 

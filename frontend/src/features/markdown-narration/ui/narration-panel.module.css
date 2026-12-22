@@ -153,3 +153,11 @@
   .settings input::-webkit-slider-runnable-track, .settings input::-webkit-slider-thumb { all: revert; }
   .settings input::-moz-range-track, .settings input::-moz-range-progress, .settings input::-moz-range-thumb { all: revert; }
 }
+
+/* Modern container style: the panel is a flat surface, drawn with the settings of `site.containerMode.modern`. */
+[data-container-mode="modern"] .panel {
+  border: var(--modern-surface-border-width) solid var(--modern-surface-border-color);
+  border-radius: var(--modern-surface-radius);
+  background: var(--modern-surface-background);
+  box-shadow: var(--modern-surface-shadow);
+}

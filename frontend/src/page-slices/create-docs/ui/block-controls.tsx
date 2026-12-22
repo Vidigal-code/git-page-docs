@@ -1,0 +1,130 @@
+"use client";
+
+import { FiArrowDown } from "@react-icons/all-files/fi/FiArrowDown";
+import { FiArrowUp } from "@react-icons/all-files/fi/FiArrowUp";
+import { FiCopy } from "@react-icons/all-files/fi/FiCopy";
+import { FiEdit2 } from "@react-icons/all-files/fi/FiEdit2";
+import { FiLayers } from "@react-icons/all-files/fi/FiLayers";
+import { FiSliders } from "@react-icons/all-files/fi/FiSliders";
+import { FiTrash2 } from "@react-icons/all-files/fi/FiTrash2";
+import { MENU_LIST_KEY } from "@gitpagedocs/tools/config-format";
+import { PAGE_BLOCK_TYPES } from "@/entities/docs";
+import type { HostedContainer, HostedMenuItem } from "@/widgets/docs-shell";
+import { positionIn, type BlockPlace, type PageBlock } from "../model/arrangement";
+import { isOneOf } from "../model/project";
+import { ContainerControls, type ControlAction, type ControlDrag } from "./container-controls";
+import { partTitle } from "./part-title";
+import { useStudioScope, type ContainerPartRef, type StudioScope } from "./studio-scope";
+import styles from "./studio.module.css";
+
+/** How what is read stands to the container its page shows in that place. */
+type Standing =
+  /** It is that container. */
+  | { kind: "itself" }
+  /** It is another page of the ones that container shows one at a time. */
+  | { kind: "page"; owner: ContainerPartRef }
+  /** It is shown in the place of that container, which does not page through it. */
+  | { kind: "guest" };
+
+/** A container where its page shows it. */
+interface BlockTarget {
+  /** What is read now. */
+  ref: ContainerPartRef;
+  standing: Standing;
+  place: BlockPlace;
+  /** How many containers the page shows. */
+  count: number;
+}
+
+/** What is copied and what is removed when a bar says so: what is read, as the page of a sequence or as the container its page shows. */
+function ownActions(scope: StudioScope, { ref, standing, place }: BlockTarget): { canCopy: boolean; copy: () => void; remove: () => void } {
+  const isShown = place.position >= 0;
+  if (standing.kind === "page") return { canCopy: true, copy: () => scope.duplicatePage(standing.owner, ref), remove: () => scope.askRemoval(ref) };
+  // What stands in the place of another is removed as the container it is, and is copied where its own page shows it.
+  if (standing.kind === "guest") return { canCopy: false, copy: () => undefined, remove: () => scope.askRemoval(ref) };
+  return { canCopy: isShown, copy: () => scope.duplicateBlock(place), remove: () => scope.askRemoval(ref, isShown ? place : undefined) };
+}
+
+/** Everything done to a container, in the order its bar shows it. */
+function blockActions(scope: StudioScope, target: BlockTarget): ControlAction[] {
+  const { texts } = scope;
+  const { ref, standing, place, count } = target;
+  const isShown = place.position >= 0;
+  const { canCopy, copy, remove } = ownActions(scope, target);
+  // A page is made of some types only, and the site pages through those alone: the others are neither copied beside themselves nor given pages.
+  const isPageBlock = isOneOf(PAGE_BLOCK_TYPES, ref.type);
+  return [
+    // The pencil opens what the container shows, to be written.
+    { id: "content", label: texts.content, icon: <FiEdit2 aria-hidden />, isNamed: true, isMain: true, onAct: () => scope.edit(ref, { opensOn: "content" }) },
+    { id: "options", label: texts.options, icon: <FiSliders aria-hidden />, isNamed: true, onAct: () => scope.edit(ref) },
+    // A copy stands on the page beside what it copies, so only what shares a page is copied.
+    { id: "duplicate", label: texts.duplicate, icon: <FiCopy aria-hidden />, isNamed: true, isDisabled: !canCopy || !isPageBlock, onAct: copy },
+    // The place in the page is the one of the container, whatever page of it is read.
+    { id: "moveUp", label: texts.moveUp, icon: <FiArrowUp aria-hidden />, isDisabled: place.position <= 0, onAct: () => scope.moveBlock(place, place.position - 1) },
+    { id: "moveDown", label: texts.moveDown, icon: <FiArrowDown aria-hidden />, isDisabled: !isShown || place.position >= count - 1, onAct: () => scope.moveBlock(place, place.position + 1) },
+    // The next page is one more of the sequence being read.
+    { id: "sequence", label: texts.sequence, icon: <FiLayers aria-hidden />, isDisabled: !isPageBlock, onAct: () => scope.askSequencePage(standing.kind === "page" ? standing.owner : ref) },
+    { id: "remove", label: texts.remove, icon: <FiTrash2 aria-hidden />, isNamed: true, onAct: remove },
+  ];
+}
+
+/** How the route a container shows stands to the container its page has in that place. */
+function standingOf(scope: StudioScope, owner: PageBlock | undefined, shown: ContainerPartRef): Standing {
+  if (!owner || owner.id === shown.id) return { kind: "itself" };
+  if (!scope.pagesOf(owner).some(page => page.id === shown.id)) return { kind: "guest" };
+  return { kind: "page", owner: { kind: "container", type: owner.type, id: owner.id } };
+}
+
+/**
+ * The bar the studio puts above a container: what it shows and its options
+ * are edited, it is copied below itself, moved among what its page shows,
+ * given another page of its own, and removed. A container that shows several
+ * pages one at a time has the bar of the page being read.
+ */
+export function BlockControls({ container }: Readonly<{ container: HostedContainer }>) {
+  const scope = useStudioScope();
+  const { texts, names, dragged, setDragged } = scope;
+  const ref: ContainerPartRef = { kind: "container", type: container.type, id: container.routeId };
+  const { pageId } = container;
+  const page = scope.blocksOf(pageId);
+  const position = positionIn(page, { type: container.type, name: container.blockName });
+  const place: BlockPlace = { pageId, position };
+  const name = partTitle(ref, names);
+  const actions = blockActions(scope, { ref, standing: standingOf(scope, page.blocks[position], ref), place, count: page.blocks.length });
+  const drag: ControlDrag | undefined = position >= 0 && page.blocks.length > 1
+    ? {
+      label: texts.drag,
+      accepts: dragged?.pageId === pageId && dragged.position !== position,
+      onStart: () => setDragged(place),
+      onEnd: () => setDragged(null),
+      onDrop: () => {
+        if (dragged) scope.moveBlock(dragged, position);
+        setDragged(null);
+      },
+    }
+    : undefined;
+  return <ContainerControls name={name} actions={actions} moreLabel={texts.actions} onMore={() => scope.listActions(name, actions)} drag={drag} />;
+}
+
+/** The bar the studio puts above a page made of several containers: what it is made of is edited, and it is removed. */
+export function PageControls({ pageId }: Readonly<{ pageId: number }>) {
+  const { texts, names, edit, askRemoval, listActions } = useStudioScope();
+  const ref = { kind: "page", id: pageId } as const;
+  const name = partTitle(ref, names);
+  const actions: ControlAction[] = [
+    { id: "edit", label: texts.edit, icon: <FiEdit2 aria-hidden />, isNamed: true, isMain: true, onAct: () => edit(ref) },
+    { id: "remove", label: texts.remove, icon: <FiTrash2 aria-hidden />, isNamed: true, onAct: () => askRemoval(ref) },
+  ];
+  return <ContainerControls name={name} actions={actions} moreLabel={texts.actions} onMore={() => listActions(name, actions)} />;
+}
+
+/** The pencil the studio puts beside a row of the menu: it opens the menu where the item is, or on the list a heading is above. */
+export function MenuItemControls({ item }: Readonly<{ item: HostedMenuItem }>) {
+  const { texts, edit } = useStudioScope();
+  return (
+    <button type="button" className={styles.menuItemEdit} aria-label={`${texts.editInMenu}: ${item.title}`} title={texts.editInMenu}
+      onClick={() => edit({ kind: "menu" }, { field: item.section ? MENU_LIST_KEY[item.section] : item.title })}>
+      <FiEdit2 aria-hidden />
+    </button>
+  );
+}

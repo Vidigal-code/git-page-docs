@@ -10,6 +10,7 @@ import { resolveDocsSource } from "./resolve-docs-source";
 import { isLocalRuntime } from "@/shared/lib/runtime";
 import { mergeVersionConfig } from "./config/merge-version-config";
 import { buildEffectiveConfig } from "./config/build-effective-config";
+import { jsonContextFolderAddresses } from "../lib/json-context/json-context-address";
 import { dedupeVersionEntriesById } from "../lib/dedupe-version-entries";
 
 export async function loadDocsData(slug: string[] | undefined, selectedVersionId?: string): Promise<LoadedDocsData> {
@@ -104,6 +105,7 @@ export async function loadDocsData(slug: string[] | undefined, selectedVersionId
       source,
     },
     availableLanguages: languages,
+    jsonContextFolders: jsonContextFolderAddresses(activeVersion?.path, languages, { source, owner, repo, folders }),
     ...layouts,
     configError: rootConfigError ?? versionConfigError,
   };

@@ -1,0 +1,146 @@
+/*
+ * The JSON context in place of the pages. As a file it is the text alone, from
+ * the corner of the page, the way a browser shows a JSON file. As a page it
+ * comes under a heading; the page scrolls as any page does, by keyboard too,
+ * and on a screen with room for it the heading and its actions stay at the top
+ * while the file goes by.
+ */
+.view {
+  /* The widest the heading and the file are drawn. */
+  --json-context-width: 1200px;
+  --json-context-space: clamp(1rem, 4vw, 2rem);
+
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-block-end: var(--json-context-space);
+  /* The sides take what the width leaves over, so the content stands in the middle. */
+  padding-inline: max(var(--json-context-space), calc((100% - var(--json-context-width)) / 2));
+  background: var(--background);
+  color: var(--text);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding-block: var(--json-context-space) 1rem;
+  /* The file goes by under the heading, which is drawn over it in the colors of the page. */
+  background: inherit;
+}
+
+/* A short screen leaves its room to the file: there the heading goes by with it. */
+@media (min-height: 32rem) {
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+}
+
+.heading {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(1.4rem, 3.5vw, 1.9rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.description,
+.summary {
+  margin: 0.4rem 0 0;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.notice {
+  display: block;
+  margin: 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius, 12px);
+  background: var(--card-background);
+  overflow-wrap: anywhere;
+}
+
+.notice p {
+  margin: 0;
+}
+
+.notice p + p {
+  margin-top: 0.5rem;
+}
+
+.notice code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.95em;
+}
+
+.text {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius, 12px);
+  background: var(--card-background);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  tab-size: 2;
+  /* A long text is one line of the file: it is wrapped, so a narrow screen reads it with no sideways scroll. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .text {
+    padding: 0.75rem;
+    font-size: 0.78rem;
+  }
+}
+
+/* The file itself: no frame around the text and no column in the middle of the page. */
+.view[data-view="file"] {
+  /* The room a browser leaves around a file it shows. */
+  --json-context-file-margin: 0.5rem;
+
+  padding: var(--json-context-file-margin);
+}
+
+.view[data-view="file"] .text,
+.view[data-view="file"] .notice {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.view[data-view="file"] .notice {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+/* The Modern style: the page of the style, and in a page the file drawn as the style draws code. */
+[data-container-mode="modern"] .view {
+  background: var(--modern-page-background);
+  font-family: var(--modern-page-font-family);
+}
+
+[data-container-mode="modern"] .view[data-view="page"] .text,
+[data-container-mode="modern"] .view[data-view="page"] .notice {
+  border: var(--modern-code-border-width) solid var(--modern-code-border-color);
+  border-radius: var(--modern-code-radius);
+  background: var(--modern-code-background);
+}

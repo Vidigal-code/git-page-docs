@@ -77,8 +77,12 @@ function renderPage(type: ContentType, backToTop: ContentTypeRouteConfig["backTo
   render(<Harness data={makeDocsData({ pages: [{ id: ROUTE_ID, ...PAGES[type]({ id: ROUTE_ID, backToTop }) }] })} />);
 }
 
-it.each(CONTENT_TYPES)("offers the way back to the top of the page at the end of a %s container whose route asks for it", async (type) => {
+/** A container that arrives after the page, as the cover does, is read and prepared the first time it is asked for, which takes a while under test. */
+const ARRIVAL = { timeout: 30_000 };
+
+it.each(CONTENT_TYPES)("offers the way back to the top of the page at the end of a %s container whose route asks for it", { timeout: 2 * ARRIVAL.timeout }, async (type) => {
   renderPage(type, { enabled: true });
-  const end = await screen.findByTestId("container-end");
-  expect(within(end).getByRole("button", { name: "Back to top" })).toBeTruthy();
+  const end = await screen.findByTestId("container-end", undefined, ARRIVAL);
+  // Such a container measures the page once it is there.
+  expect(await within(end).findByRole("button", { name: "Back to top" }, ARRIVAL)).toBeTruthy();
 });

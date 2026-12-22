@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { FiCheck } from "@react-icons/all-files/fi/FiCheck";
 import { FiX } from "@react-icons/all-files/fi/FiX";
+import { OptionSearchEmpty, OptionSearchField, useOptionSearch, type OptionSearchLabels } from "@/shared/ui/option-search";
 import styles from "./selection-dialog.module.css";
 
 export interface SelectionDialogOption {
@@ -21,14 +22,16 @@ interface SelectionDialogProps {
   onSelect: (id: string) => void;
   onClose: () => void;
   size?: "compact" | "wide";
+  /** The words of a search of the options: with them, a list of more than one option gets a field that filters it. */
+  search?: OptionSearchLabels;
   /** Theme CSS variables - required when rendered via portal to body so the dialog inherits them */
   themeVarsStyle?: React.CSSProperties;
 }
 
 function containKeyboardFocus(dialog: HTMLDialogElement, event: KeyboardEvent): void {
-  const buttons = dialog.querySelectorAll<HTMLButtonElement>("button:not(:disabled)");
-  const first = buttons[0];
-  const last = buttons[buttons.length - 1];
+  const stops = dialog.querySelectorAll<HTMLElement>("button:not(:disabled), input");
+  const first = stops[0];
+  const last = stops[stops.length - 1];
   const boundary = event.shiftKey ? first : last;
   const target = event.shiftKey ? last : first;
   if (target && document.activeElement === boundary) {
@@ -55,9 +58,11 @@ export function SelectionDialog({
   onSelect,
   onClose,
   size = "compact",
+  search,
   themeVarsStyle,
 }: SelectionDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const searched = useOptionSearch(options, search);
   const closeDialog = useCallback(() => {
     closeModal(dialogRef.current);
     onClose();
@@ -120,8 +125,16 @@ export function SelectionDialog({
           <FiX aria-hidden />
         </button>
       </div>
+      {searched.labels && (
+        <OptionSearchField label={searched.labels.search} value={searched.query} onChange={searched.setQuery}
+          onSubmit={() => {
+            const first = searched.found[0];
+            if (first) selectOption(first.id);
+          }} />
+      )}
       <div className={styles.optionList}>
-        {options.map((option) => {
+        {searched.labels && searched.found.length === 0 && <OptionSearchEmpty text={searched.labels.empty} />}
+        {searched.found.map((option) => {
           const isSelected = option.id === selectedId;
           return (
             <button

@@ -8,6 +8,8 @@ export interface DocumentUrlContext {
   repo?: string;
   /** Folders of a remote repository; the standard ones when omitted. */
   folders?: ProjectFolders;
+  /** The address the page has for a file it keeps itself, by the path of the file; a file it does not keep is fetched from the source. */
+  fileAddress?: (path: string) => string | undefined;
 }
 
 const LOCAL_URL_BASE = "https://gitpagedocs.local/";
@@ -18,9 +20,11 @@ function resolveSafePath(path: string, context: DocumentUrlContext): string {
   const url = new URL(path, LOCAL_URL_BASE);
   if (url.protocol !== "http:" && url.protocol !== "https:") return "";
   if (/^https?:\/\//i.test(path)) return url.href;
+  const repositoryPath = resolveProjectPath(path, context.folders ?? STANDARD_PROJECT_FOLDERS);
+  const keptAddress = context.fileAddress?.(repositoryPath.replace(/^\//, ""));
+  if (keptAddress) return keptAddress;
   if (context.source === "remote") {
     if (!context.owner || !context.repo) return "";
-    const repositoryPath = resolveProjectPath(path, context.folders ?? STANDARD_PROJECT_FOLDERS);
     return new URL(repositoryPath.replace(/^\//, ""), `https://raw.githubusercontent.com/${encodeURIComponent(context.owner)}/${encodeURIComponent(context.repo)}/${resolveRepositoryRef(context.owner, context.repo)}/`).href;
   }
   return toFullPath(`${url.pathname}${url.search}${url.hash}`);

@@ -82,3 +82,27 @@
     text-align: center;
   }
 }
+
+/* Modern container style: drawn only under data-container-mode="modern", with the settings of `site.containerMode.modern`. */
+
+/* The way to the page: rounded entries, tinted when pointed at and where the reader is. */
+[data-container-mode="modern"] .list {
+  font-size: var(--modern-breadcrumb-font-size);
+}
+
+[data-container-mode="modern"] :is(.link, .text) {
+  padding: var(--modern-breadcrumb-item-padding);
+  border-radius: var(--modern-breadcrumb-item-radius);
+  color: var(--modern-breadcrumb-color);
+}
+
+[data-container-mode="modern"] .link:hover {
+  background: var(--modern-breadcrumb-hover-background);
+  color: var(--modern-breadcrumb-color);
+  text-decoration: none;
+}
+
+[data-container-mode="modern"] .text[aria-current="page"] {
+  background: var(--modern-breadcrumb-active-background);
+  color: var(--modern-breadcrumb-active-color);
+}

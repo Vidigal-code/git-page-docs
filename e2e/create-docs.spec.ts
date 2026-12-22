@@ -1,26 +1,775 @@
-import { expect, test } from "@playwright/test";
+import { readFileSync, writeFileSync } from "node:fs";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
-test("creates a page and reopens the exported project", async ({ page }) => {
-  await page.goto("/create-docs/");
-  await expect(page.getByLabel("Source", { exact: true })).toHaveValue(/Getting Started/i);
-  await expect(page.getByRole("article")).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
-  page.once("dialog", dialog => dialog.accept("My new page"));
-  await page.getByRole("button", { name: "+ Page" }).click();
-  const source = page.getByLabel("Source", { exact: true });
-  await expect(source).toHaveValue("# My new page\n");
-  await source.fill("# Edited page");
-  await expect(page.getByRole("heading", { name: "Edited page" })).toBeVisible();
+const VERSION_FOLDER = "gitpagedocs/docs/versions/0.0.59/";
+const JSON_CONTEXT = `${VERSION_FOLDER}pt/jsoncontext/contextjsondocs.json`;
+/** The actions a screen with no room for all of them offers in a dialog of their own. */
+const MORE_ACTIONS = ["Header", "Footer", "Navigation", "Menu", "Appearance", "Themes", "Settings", "Import", "Export", "Reset", "Clear all"];
+const GETTING_STARTED = "Text (Markdown): Getting Started";
+
+/** The button every bar of a container keeps, however narrow: the one that edits what the container shows. */
+const contentButton = (page: Page, name: string): Locator => page.getByRole("button", { name: `Content: ${name}`, exact: true });
+const done = (page: Page, text: string): Locator => page.getByRole("status").filter({ hasText: text });
+
+async function openStudio(page: Page): Promise<void> {
+  await page.goto("/create-docs/", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("navigation", { name: "Documentation studio" })).toBeVisible();
+  await expect(contentButton(page, GETTING_STARTED)).toBeVisible();
+}
+
+/** Presses something the bar above a container does. A bar with no room for its buttons lists them in a dialog. */
+async function onBar(page: Page, action: string, name: string): Promise<void> {
+  const direct = page.getByRole("button", { name: `${action}: ${name}`, exact: true });
+  const more = page.getByRole("button", { name: `Actions: ${name}`, exact: true });
+  await expect(direct.or(more).first()).toBeVisible();
+  if (await direct.isVisible()) {
+    await direct.click();
+    return;
+  }
+  await more.click();
+  await page.getByRole("dialog", { name, exact: true }).getByRole("button", { name: action, exact: true }).click();
+}
+
+/** Opens a sheet of the editor: a tab where there is room for tabs, and a list on a small screen. */
+async function openSheet(editor: Locator, name: string, isMobile: boolean): Promise<void> {
+  if (isMobile) await editor.getByRole("combobox", { name: "Editing", exact: true }).selectOption({ label: name });
+  else await editor.getByRole("tab", { name, exact: true }).click();
+}
+
+/** Presses an action of the bar, which a small screen keeps in a dialog. */
+async function act(page: Page, name: string, isMobile: boolean): Promise<void> {
+  const dock = page.getByRole("navigation", { name: "Documentation studio" });
+  if (isMobile && MORE_ACTIONS.includes(name)) {
+    await dock.getByRole("button", { name: "More", exact: true }).click();
+    await page.getByRole("dialog", { name: "Actions", exact: true }).getByRole("button", { name, exact: true }).click();
+  } else {
+    await dock.getByRole("button", { name, exact: true }).click();
+  }
+}
+
+async function confirm(page: Page, title: string, button: string): Promise<void> {
+  const question = page.getByRole("dialog").filter({ hasText: title });
+  await question.getByRole("button", { name: button, exact: true }).click();
+  await expect(question).toBeHidden();
+}
+
+const overflow = (page: Page): Promise<number> => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+/** How far the pointer goes, in pixels, for a browser to take a press for the start of a drag. */
+const DRAG_START = 16;
+
+/** Where the list at the end of a ZIP starts each of its entries, how far in the entry its name is, and where the length of the name is written. */
+const ZIP_ENTRY = { mark: "PK\u0001\u0002", nameLength: 28, name: 46 } as const;
+
+/** The names of the files of a ZIP, as the list at its end says them. */
+function zipNames(file: Buffer): string[] {
+  const names: string[] = [];
+  for (let at = file.indexOf(ZIP_ENTRY.mark, 0, "latin1"); at >= 0; at = file.indexOf(ZIP_ENTRY.mark, at + ZIP_ENTRY.name, "latin1")) {
+    const start = at + ZIP_ENTRY.name;
+    names.push(file.toString("utf8", start, start + file.readUInt16LE(at + ZIP_ENTRY.nameLength)));
+  }
+  return names;
+}
+
+/** Whether an element is at the center of the screen, give or take what its borders take. */
+async function expectCentered(page: Page, element: Locator): Promise<void> {
+  const box = await element.boundingBox();
+  const screen = page.viewportSize();
+  if (!box || !screen) throw new Error("The dialog is not on the screen.");
+  expect(Math.abs(box.x + box.width / 2 - screen.width / 2)).toBeLessThanOrEqual(2);
+  expect(Math.abs(box.y + box.height / 2 - screen.height / 2)).toBeLessThanOrEqual(2);
+}
+
+test("draws the official documentation and edits a container through its text, its form and its JSON", async ({ page, isMobile }) => {
+  await openStudio(page);
+  await expect(page.getByRole("heading", { name: "Getting Started", level: 1 }).first()).toBeVisible();
+  expect(await overflow(page)).toBeLessThanOrEqual(1);
+
+  await onBar(page, "Options", GETTING_STARTED);
+  const editor = page.getByRole("dialog", { name: GETTING_STARTED, exact: true });
+  // It opens on the options of the container: the form above, the JSON of that part alone below, each writing the other.
+  const form = editor.getByRole("region", { name: "Form", exact: true });
+  const json = editor.getByRole("textbox", { name: "JSON of this part", exact: true });
+  await expect(form).toBeVisible();
+  await expect(json).toBeVisible();
+  await expect(json).toHaveValue(/"id": 1,/);
+  await expect(json).not.toHaveValue(/routesMd|menusHeaderMd/);
+  await expect(form.getByRole("spinbutton", { name: "id", exact: true })).toBeDisabled();
+  await form.getByRole("textbox", { name: "title › en", exact: true }).fill("Started in the studio");
+  await expect(json).toHaveValue(/"en": "Started in the studio"/);
+  await json.fill((await json.inputValue()).replace("Started in the studio", "Written as JSON"));
+  await expect(form.getByRole("textbox", { name: "title › en", exact: true })).toHaveValue("Written as JSON");
+
+  // JSON that cannot be read says why, and is not saved.
+  const valid = await json.inputValue();
+  await json.fill(valid.slice(0, -3));
+  await expect(editor.getByRole("alert")).toContainText("This JSON is not valid");
+  await expect(editor.getByRole("button", { name: "Save", exact: true })).toBeDisabled();
+  await json.fill(valid);
+
+  // Its text in each language is a sheet of its own, with what it draws beside it.
+  await openSheet(editor, "Content (en)", isMobile);
+  await editor.getByRole("textbox", { name: "Text", exact: true }).fill("# Edited in the studio\n\nA line of its own.");
+  await expect(editor.getByRole("region", { name: "Preview", exact: true }).getByRole("heading", { name: "Edited in the studio" })).toBeVisible();
+  expect(await overflow(page)).toBeLessThanOrEqual(1);
+  await editor.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(editor).toBeHidden();
+
+  const written = page.getByRole("heading", { name: "Edited in the studio", level: 1 });
+  await expect(written).toBeVisible();
+  await expect(contentButton(page, "Text (Markdown): Written as JSON")).toBeVisible();
+
+  // The button of the content opens what the container shows at once. Cancelling keeps what was saved.
+  await contentButton(page, "Text (Markdown): Written as JSON").click();
+  const again = page.getByRole("dialog", { name: "Text (Markdown): Written as JSON", exact: true });
+  await expect(again.getByRole("textbox", { name: "Text", exact: true })).toHaveValue(/^# Edited in the studio/);
+  await again.getByRole("textbox", { name: "Text", exact: true }).fill("# Thrown away");
+  await again.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(again).toBeHidden();
+  await expect(written).toBeVisible();
+
+  // Undo and redo, by their buttons and by their keys.
+  await act(page, "Undo", isMobile);
+  await expect(written).toBeHidden();
+  await expect(contentButton(page, GETTING_STARTED)).toBeVisible();
+  await act(page, "Redo", isMobile);
+  await expect(written).toBeVisible();
+  await page.keyboard.press("Control+z");
+  await expect(written).toBeHidden();
+  await page.keyboard.press("Control+y");
+  await expect(written).toBeVisible();
+
+  // What was saved is there on the next visit, until the documentation is reset.
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(written).toBeVisible();
+  await act(page, "Reset", isMobile);
+  await confirm(page, "Reset to the original documentation?", "Reset");
+  await expect(written).toBeHidden();
+  await expect(contentButton(page, GETTING_STARTED)).toBeVisible();
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(contentButton(page, GETTING_STARTED)).toBeVisible();
+});
+
+test("starts a documentation from nothing with every kind of container, a page made of them and its menu", async ({ page, isMobile }) => {
+  test.slow();
+  await openStudio(page);
+  await act(page, "Clear all", isMobile);
+  await confirm(page, "Clear everything?", "Clear all");
+  await expect(page.getByRole("heading", { name: "This documentation has no page yet." })).toBeVisible();
+
+  const kinds = [
+    "Text (Markdown)", "Source code of a repository", "HTML page", "Video", "Audio", "PDF",
+    "Diagram (Mermaid)", "Program", "Files to download", "Cover", "Links",
+  ];
+  for (const kind of kinds) {
+    const title = `My ${kind.split(" ")[0].toLowerCase()}`;
+    await act(page, "Add", isMobile);
+    const dialog = page.getByRole("dialog", { name: "Add to the documentation", exact: true });
+    await dialog.getByRole("combobox", { name: "Type", exact: true }).selectOption({ label: kind });
+    await dialog.getByRole("textbox", { name: "Title", exact: true }).fill(title);
+    await dialog.getByRole("button", { name: "Create", exact: true }).click();
+    // What was added opens at once, to be written.
+    const editor = page.getByRole("dialog", { name: `${kind}: ${title}`, exact: true });
+    await expect(editor).toBeVisible();
+    await editor.getByRole("button", { name: "Cancel", exact: true }).click();
+    await expect(contentButton(page, `${kind}: ${title}`)).toBeVisible();
+  }
+
+  // A title that is taken is refused where it was written.
+  await act(page, "Add", isMobile);
+  const taken = page.getByRole("dialog", { name: "Add to the documentation", exact: true });
+  await taken.getByRole("textbox", { name: "Title", exact: true }).fill("My text");
+  await taken.getByRole("button", { name: "Create", exact: true }).click();
+  await expect(taken.getByRole("alert")).toContainText("There is already a file with that name");
+  await taken.getByRole("button", { name: "Cancel", exact: true }).click();
+
+  // The video is given its address through the form.
+  await page.getByRole("tab", { name: "Search", exact: true }).click();
+  const search = page.getByRole("tabpanel", { name: "Search", exact: true });
+  await search.getByRole("searchbox", { name: "Search", exact: true }).fill("my video");
+  await search.getByRole("region", { name: "Containers", exact: true }).getByRole("button", { name: "Edit: My video", exact: true }).click();
+  const video = page.getByRole("dialog", { name: "Video: My video", exact: true });
+  await video.getByRole("combobox", { name: "video › videoType › en", exact: true }).selectOption("vimeo");
+  await video.getByRole("textbox", { name: "video › pathVideo › en", exact: true }).fill("76979871");
+  await expect(video.getByRole("textbox", { name: "JSON of this part", exact: true })).toHaveValue(/"en": "vimeo"[\s\S]*"en": "76979871"/);
+  await video.getByRole("button", { name: "Save", exact: true }).click();
+  await search.getByRole("button", { name: "Open: My video", exact: true }).click();
+  await expect(page.locator('iframe[src*="76979871"]')).toBeVisible();
+
+  // A page made of two of the containers.
+  await act(page, "Add", isMobile);
+  const adding = page.getByRole("dialog", { name: "Add to the documentation", exact: true });
+  await adding.getByRole("combobox", { name: "Type", exact: true }).selectOption({ label: "Page made of containers" });
+  await adding.getByRole("textbox", { name: "Title", exact: true }).fill("Both");
+  await adding.getByRole("button", { name: "Create", exact: true }).click();
+  const composed = page.getByRole("dialog", { name: /^Page made of containers: #\d+$/ });
+  await composed.getByRole("button", { name: "Add item: blocks", exact: true }).click();
+  await composed.getByRole("button", { name: "Add item: blocks", exact: true }).click();
+  await composed.getByRole("combobox", { name: "blocks › 1 › type", exact: true }).selectOption("links");
+  await composed.getByRole("combobox", { name: "blocks › 1 › routeId", exact: true }).selectOption("11");
+  await composed.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(composed).toBeHidden();
+  await expect(contentButton(page, "Text (Markdown): My text")).toBeVisible();
+  await expect(contentButton(page, "Links: My links")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Edit: Page made of containers: #\d+$/ })).toBeVisible();
+
+  // The menu: an item is renamed and given an item of its own under it.
+  await act(page, "Menu", isMobile);
+  const menu = page.getByRole("dialog", { name: "Menu and submenus", exact: true });
+  await menu.getByRole("button", { name: "My text", exact: true }).click();
+  await menu.getByRole("textbox", { name: "menusHeaderMd › 0 › en › title", exact: true }).fill("Start here");
+  await menu.getByRole("combobox", { name: "menusHeaderMd › 0 › Add option", exact: true }).selectOption("submenus");
+  await menu.getByRole("button", { name: "Add item: menusHeaderMd › 0 › submenus", exact: true }).click();
+  await menu.getByRole("textbox", { name: "menusHeaderMd › 0 › submenus › 0 › en › title", exact: true }).fill("Watch the video");
+  // What an item opens is written, or chosen among what the documentation has.
+  const target = "menusHeaderMd › 0 › submenus › 0 › en › pathClick";
+  await menu.getByRole("button", { name: `Choose from the documentation: ${target}`, exact: true }).click();
+  const targets = page.getByRole("dialog", { name: target, exact: true });
+  await targets.getByRole("searchbox", { name: "Filter the fields", exact: true }).fill("my video");
+  await targets.getByRole("button", { name: "My video · video 4", exact: true }).click();
+  await expect(menu.getByRole("textbox", { name: target, exact: true })).toHaveValue("page:4");
+  await menu.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(menu).toBeHidden();
+  await page.getByRole("tab", { name: "Search", exact: true }).click();
+  await search.getByRole("searchbox", { name: "Search", exact: true }).fill("watch the video");
+  await expect(search.getByText("Start here / Watch the video", { exact: true })).toBeVisible();
+  expect(await overflow(page)).toBeLessThanOrEqual(1);
+
+  // A container is taken out of the page made of it where that page shows it, and stays in the documentation while its menu opens it.
+  await page.getByRole("tab", { name: "Documentation", exact: true }).click();
+  await onBar(page, "Remove", "Links: My links");
+  await confirm(page, "Remove this?", "Remove");
+  await expect(done(page, "Removed.")).toBeVisible();
+  await expect(contentButton(page, "Links: My links")).toBeHidden();
+  await expect(contentButton(page, "Text (Markdown): My text")).toBeVisible();
+  await page.getByRole("tab", { name: "Search", exact: true }).click();
+  await search.getByRole("searchbox", { name: "Search", exact: true }).fill("my links");
+  await expect(search.getByRole("button", { name: "Open: My links", exact: true })).toBeVisible();
+
+  // On a page of its own, a container another page is made of is kept; another one goes with its menu item.
+  await search.getByRole("searchbox", { name: "Search", exact: true }).fill("my text");
+  await search.getByRole("button", { name: "Open: My text", exact: true }).click();
+  await onBar(page, "Remove", "Text (Markdown): My text");
+  await confirm(page, "Remove this?", "Remove");
+  await expect(page.getByRole("alert").filter({ hasText: "A page is made of this container" })).toBeVisible();
+  await page.getByRole("alert").getByRole("button", { name: "Close", exact: true }).click();
+  await page.getByRole("tab", { name: "Search", exact: true }).click();
+  await search.getByRole("searchbox", { name: "Search", exact: true }).fill("my pdf");
+  await search.getByRole("button", { name: "Open: My pdf", exact: true }).click();
+  await onBar(page, "Remove", "PDF: My pdf");
+  await confirm(page, "Remove this?", "Remove");
+  await page.getByRole("tab", { name: "Search", exact: true }).click();
+  await search.getByRole("searchbox", { name: "Search", exact: true }).fill("my pdf");
+  await expect(search.getByRole("status")).toHaveText("Nothing found.");
+});
+
+test("finds a setting, exports the documentation and imports it again", async ({ page, isMobile }) => {
+  await openStudio(page);
+  await page.keyboard.press("/");
+  const search = page.getByRole("tabpanel", { name: "Search", exact: true });
+  const query = search.getByRole("searchbox", { name: "Search", exact: true });
+  await expect(query).toBeFocused();
+  await query.fill("headername");
+  await search.getByRole("button", { name: "Edit: headerName", exact: true }).click();
+  const settings = page.getByRole("dialog", { name: "Settings of the site", exact: true });
+  // The form opens on the setting that was found.
+  await expect(settings.getByRole("searchbox", { name: "Filter the fields", exact: true })).toHaveValue("headerName");
+  await settings.getByRole("textbox", { name: "headerName", exact: true }).fill("Studio Docs");
+  await settings.getByRole("button", { name: "Save", exact: true }).click();
+  await page.getByRole("tab", { name: "Documentation", exact: true }).click();
+  await expect(page.getByRole("banner").getByText("Studio Docs", { exact: true })).toBeVisible();
+
+  // The JSON context is not kept while the documentation is written: it is written when the documentation is exported.
+  await page.getByRole("tab", { name: "Search", exact: true }).click();
+  await query.fill(JSON_CONTEXT);
+  await expect(search.getByRole("status").first()).toHaveText("Nothing found.");
+  await page.getByRole("tab", { name: "Documentation", exact: true }).click();
+
   const ready = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Export", exact: true }).click();
+  await act(page, "Export", isMobile);
+  await page.getByRole("dialog", { name: "Export as", exact: true }).getByRole("button", { name: "ZIP", exact: true }).click();
   const file = await ready;
-  const saved = test.info().outputPath("workspace.zip");
+  expect(file.suggestedFilename()).toBe("gitpagedocs.zip");
+  const saved = test.info().outputPath("documentation.zip");
   await file.saveAs(saved);
-  await source.fill("# Temporary");
-  page.once("dialog", dialog => dialog.accept());
-  await page.locator('input[type="file"]').first().setInputFiles(saved);
-  await expect(source).not.toHaveValue("# Temporary");
-  await page.getByRole("searchbox").fill("my-new-page");
-  await page.getByRole("button", { name: "en/md/my-new-page.md" }).click();
-  await expect(source).toHaveValue("# Edited page");
+
+  await act(page, "Clear all", isMobile);
+  await confirm(page, "Clear everything?", "Clear all");
+  await expect(page.getByRole("heading", { name: "This documentation has no page yet." })).toBeVisible();
+  await act(page, "Import", isMobile);
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("dialog", { name: "Import", exact: true }).getByRole("button", { name: "Files or ZIP", exact: true }).click();
+  await (await chooser).setFiles(saved);
+  // A whole documentation takes the place of the one being written, which is asked first.
+  await confirm(page, "Replace the whole documentation?", "Replace");
+  await expect(page.getByRole("banner").getByText("Studio Docs", { exact: true })).toBeVisible();
+  await expect(contentButton(page, GETTING_STARTED)).toBeVisible();
+
+  // What was exported carries the JSON context of each language, with the documentation as it was by then.
+  await page.getByRole("tab", { name: "Search", exact: true }).click();
+  await query.fill(JSON_CONTEXT);
+  await search.getByRole("region", { name: "Files", exact: true }).getByRole("button", { name: "File actions: contextjsondocs.json", exact: true }).click();
+  const stored = page.waitForEvent("download");
+  await page.getByRole("dialog", { name: "File: contextjsondocs.json", exact: true }).getByRole("button", { name: "Download", exact: true }).click();
+  const context = JSON.parse(readFileSync(await (await stored).path(), "utf8"));
+  expect(context).toMatchObject({ format: "gitpagedocs-json-context", language: "pt", configuration: { site: { headerName: "Studio Docs" } } });
+  expect(context.pages.length).toBeGreaterThan(50);
+});
+
+test("saves, moves and removes a file from the search, and shows the PDF the documentation keeps", async ({ page, isMobile }) => {
+  await openStudio(page);
+  await page.getByRole("tab", { name: "Search", exact: true }).click();
+  const search = page.getByRole("tabpanel", { name: "Search", exact: true });
+  const query = search.getByRole("searchbox", { name: "Search", exact: true });
+  const files = search.getByRole("region", { name: "Files", exact: true });
+  /** Opens what is done to a file, which is a list at the center of the screen. */
+  const fileActions = async (path: string): Promise<Locator> => {
+    const name = path.slice(path.lastIndexOf("/") + 1);
+    await query.fill(path);
+    await files.getByRole("button", { name: `File actions: ${name}`, exact: true }).click();
+    const actions = page.getByRole("dialog", { name: `File: ${name}`, exact: true });
+    await expect(actions).toBeVisible();
+    return actions;
+  };
+
+  // A file is given another path, and what showed it shows it where it is now.
+  const page1 = `${VERSION_FOLDER}en/md/getting-started.md`;
+  const moved = `${VERSION_FOLDER}en/md/first-steps.md`;
+  const actions = await fileActions(page1);
+  if (isMobile) await expectCentered(page, actions);
+  await actions.getByRole("button", { name: "Rename", exact: true }).click();
+  const rename = page.getByRole("dialog", { name: "Rename", exact: true });
+  const path = rename.getByRole("textbox", { name: "Path", exact: true });
+  await expect(path).toHaveValue(page1);
+  await path.fill(`${VERSION_FOLDER}pt/md/getting-started.md`);
+  await rename.getByRole("button", { name: "Rename", exact: true }).click();
+  await expect(rename.getByRole("alert")).toContainText("There is already a file with that name");
+  await path.fill(moved);
+  await rename.getByRole("button", { name: "Rename", exact: true }).click();
+  await expect(rename).toBeHidden();
+  await expect(page.getByRole("status").filter({ hasText: "The file has its new path." })).toBeVisible();
+  await query.fill(page1);
+  await expect(search.getByRole("status").first()).toHaveText("Nothing found.");
+  await page.getByRole("tab", { name: "Documentation", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Getting Started", level: 1 }).first()).toBeVisible();
+
+  // It is saved as it is, under its own name.
+  await page.getByRole("tab", { name: "Search", exact: true }).click();
+  const saved = page.waitForEvent("download");
+  await (await fileActions(moved)).getByRole("button", { name: "Download", exact: true }).click();
+  expect((await saved).suggestedFilename()).toBe("first-steps.md");
+
+  // A file the documentation cannot do without is kept; another one is removed once it is confirmed.
+  await (await fileActions("gitpagedocs/config.json")).getByRole("button", { name: "Remove", exact: true }).click();
+  await confirm(page, "Remove this file?", "Remove");
+  await expect(page.getByRole("alert").filter({ hasText: "The documentation cannot do without this file" })).toBeVisible();
+  await page.getByRole("alert").getByRole("button", { name: "Close", exact: true }).click();
+  await (await fileActions(moved)).getByRole("button", { name: "Remove", exact: true }).click();
+  await confirm(page, "Remove this file?", "Remove");
+  await expect(page.getByRole("status").filter({ hasText: "Removed." })).toBeVisible();
+  // What showed the file still names it, and has nothing to show: only the file is gone.
+  await query.fill(moved);
+  await expect(search.getByRole("region", { name: "Containers", exact: true })).toBeVisible();
+  await expect(files).toBeHidden();
+  expect(await overflow(page)).toBeLessThanOrEqual(1);
+
+  // A PDF the documentation keeps among its files is shown, not fetched from a site.
+  await query.fill("project guide pdf english");
+  await search.getByRole("button", { name: "Open: Project guide PDF (English)", exact: true }).click();
+  const pdf = page.getByRole("main").getByRole("article").filter({ has: page.getByRole("button", { name: "Download PDF", exact: true }) });
+  await expect(pdf.getByRole("button", { name: "Download PDF", exact: true })).toBeVisible();
+  await expect(pdf.getByText("PDF unavailable")).toBeHidden();
+});
+
+test("starts a version as a copy of the one being written", async ({ page, isMobile }) => {
+  await openStudio(page);
+  await act(page, "Add", isMobile);
+  const dialog = page.getByRole("dialog", { name: "Add to the documentation", exact: true });
+  await dialog.getByRole("combobox", { name: "Type", exact: true }).selectOption({ label: "Version" });
+  const name = dialog.getByRole("textbox", { name: "Name of the version", exact: true });
+  await name.fill("0.0.59");
+  await dialog.getByRole("button", { name: "Create", exact: true }).click();
+  await expect(dialog.getByRole("alert")).toContainText("There is already a version with that name");
+  await name.fill("not a version");
+  await dialog.getByRole("button", { name: "Create", exact: true }).click();
+  await expect(dialog.getByRole("alert")).toContainText("Name a version with letters, numbers, dots and hyphens.");
+  await name.fill("1.0.0-next");
+  await dialog.getByRole("button", { name: "Create", exact: true }).click();
+  await expect(dialog).toBeHidden();
+  // The documentation is the copy now: the same pages, written in the new version.
+  await expect(contentButton(page, GETTING_STARTED)).toBeVisible();
+
+  await page.getByRole("tab", { name: "Search", exact: true }).click();
+  const search = page.getByRole("tabpanel", { name: "Search", exact: true });
+  const query = search.getByRole("searchbox", { name: "Search", exact: true });
+  await query.fill("docsversion");
+  await expect(search.getByRole("region", { name: "Settings of the site", exact: true }).getByText("1.0.0-next", { exact: true })).toBeVisible();
+  await query.fill("versions/1.0.0-next/en/md/getting-started.md");
+  await expect(search.getByRole("region", { name: "Files", exact: true }).getByText("gitpagedocs/docs/versions/1.0.0-next/en/md/getting-started.md", { exact: true })).toBeVisible();
+  // Undo goes back to the version it was copied from.
+  await page.getByRole("tab", { name: "Documentation", exact: true }).click();
+  await act(page, "Undo", isMobile);
+  await page.getByRole("tab", { name: "Search", exact: true }).click();
+  await query.fill("versions/1.0.0-next/");
+  await expect(search.getByRole("status").first()).toHaveText("Nothing found.");
+});
+
+test("speaks the language of the documentation and opens its choices at the center of a small screen", async ({ page, isMobile }) => {
+  await page.goto("/create-docs/?lang=pt", { waitUntil: "domcontentloaded" });
+  const dock = page.getByRole("navigation", { name: "Estúdio de documentação" });
+  await expect(dock).toBeVisible();
+  await expect(dock.getByRole("tab", { name: "Pesquisar", exact: true })).toBeVisible();
+  await dock.getByRole("button", { name: "Adicionar", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Adicionar à documentação", exact: true });
+  const type = dialog.getByRole("combobox", { name: "Tipo", exact: true });
+  await expect(type).toHaveValue("md");
+  await type.focus();
+  await page.keyboard.press("Enter");
+  const choices = page.getByRole("dialog", { name: "Tipo", exact: true });
+  if (!isMobile) {
+    // A large screen keeps the list of the field itself.
+    await expect(choices).toBeHidden();
+    return;
+  }
+  await expect(choices).toBeVisible();
+  await expectCentered(page, choices);
+  await choices.getByRole("button", { name: "Vídeo", exact: true }).click();
+  await expect(choices).toBeHidden();
+  await expect(type).toHaveValue("video");
+  await dialog.getByRole("button", { name: "Cancelar", exact: true }).click();
+
+  await dock.getByRole("button", { name: "Mais", exact: true }).click();
+  const more = page.getByRole("dialog", { name: "Ações", exact: true });
+  await expectCentered(page, more);
+  for (const name of ["Cabeçalho", "Rodapé", "Navegação", "Menu", "Aparência", "Temas", "Configurações", "Importar", "Exportar", "Resetar", "Apagar tudo"]) {
+    await expect(more.getByRole("button", { name, exact: true })).toBeVisible();
+  }
+  expect(await overflow(page)).toBeLessThanOrEqual(1);
+});
+
+test("keeps the end of the page, its footer included, above the bar of the studio, which fits every screen", async ({ page }) => {
+  await openStudio(page);
+  const dock = page.getByRole("navigation", { name: "Documentation studio" });
+  const footer = page.getByRole("tabpanel", { name: "Documentation", exact: true }).locator("footer");
+  await expect(footer).toBeAttached();
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  // At the very end of the page, the footer is read above the bar, not under it.
+  await expect.poll(async () => {
+    const [low, bar] = [await footer.boundingBox(), await dock.boundingBox()];
+    return low && bar ? Math.round(bar.y - (low.y + low.height)) : -1;
+  }).toBeGreaterThanOrEqual(0);
+
+  const fit = await dock.evaluate((bar) => {
+    const box = bar.getBoundingClientRect();
+    return { scrolls: bar.scrollWidth - bar.clientWidth, left: Math.round(box.left), right: Math.round(innerWidth - box.right) };
+  });
+  expect(fit.scrolls).toBeLessThanOrEqual(1);
+  expect(fit.left).toBeGreaterThanOrEqual(0);
+  expect(fit.right).toBeGreaterThanOrEqual(0);
+  // The bar is at the center of the screen, whatever it has room to show.
+  expect(Math.abs(fit.left - fit.right)).toBeLessThanOrEqual(2);
+  expect(await overflow(page)).toBeLessThanOrEqual(1);
+});
+
+test("edits what a container shows, copies it below, moves it, gives it more pages and removes it", async ({ page, isMobile }) => {
+  test.slow();
+  await openStudio(page);
+  const copy = `${GETTING_STARTED} (2)`;
+  const SECOND_PART = "Text (Markdown): Second part";
+  const top = async (name: string): Promise<number> => (await contentButton(page, name).boundingBox())?.y ?? Number.NaN;
+  const isAbove = (first: string, second: string) => async (): Promise<boolean> => (await top(first)) < (await top(second));
+
+  // What the container shows opens at once, in the language being read.
+  await contentButton(page, GETTING_STARTED).click();
+  const editor = page.getByRole("dialog", { name: GETTING_STARTED, exact: true });
+  await expect(editor.getByRole("textbox", { name: "Text", exact: true })).toHaveValue(/^# Getting Started/);
+  await editor.getByRole("button", { name: "Cancel", exact: true }).click();
+
+  // A copy stands right below what it copies, on a page made of both.
+  await onBar(page, "Duplicate below", GETTING_STARTED);
+  await expect(done(page, "Duplicated.")).toBeVisible();
+  await expect(contentButton(page, copy)).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Edit: Page made of containers: #\d+$/ })).toBeVisible();
+  await expect.poll(isAbove(GETTING_STARTED, copy)).toBe(true);
+
+  // It is moved by its buttons, on every screen.
+  await onBar(page, "Move up", copy);
+  await expect(done(page, "Moved.")).toBeVisible();
+  await expect.poll(isAbove(copy, GETTING_STARTED)).toBe(true);
+  if (!isMobile) {
+    // Where there is a pointer that drags, it is also dragged by its handle onto the bar of another.
+    const bar = contentButton(page, GETTING_STARTED).locator("xpath=ancestor::div[1]");
+    const grip = page.getByTitle("Drag to move").first();
+    const held = await grip.boundingBox();
+    if (!held) throw new Error("The handle is not on the screen.");
+    await grip.hover();
+    await page.mouse.down();
+    // The drag starts where the handle is, before the page scrolls to where it ends.
+    await page.mouse.move(held.x + held.width / 2 + DRAG_START, held.y + held.height / 2 + DRAG_START);
+    // A pointer moves more than once over where it drops.
+    await bar.hover();
+    await bar.hover();
+    await expect(bar).toHaveAttribute("data-drop", "true");
+    await page.mouse.up();
+    await expect.poll(isAbove(GETTING_STARTED, copy)).toBe(true);
+  } else {
+    await onBar(page, "Move down", copy);
+    await expect.poll(isAbove(GETTING_STARTED, copy)).toBe(true);
+  }
+  expect(await overflow(page)).toBeLessThanOrEqual(1);
+
+  // A container is given another page, which it shows after itself, one at a time.
+  await onBar(page, "New page in sequence", GETTING_STARTED);
+  const naming = page.getByRole("dialog", { name: "Add a page to this container", exact: true });
+  await naming.getByRole("textbox", { name: "Title", exact: true }).fill("Second part");
+  await naming.getByRole("button", { name: "Create", exact: true }).click();
+  const second = page.getByRole("dialog", { name: SECOND_PART, exact: true });
+  await second.getByRole("textbox", { name: "Text", exact: true }).fill("# Written after the first\n\nThe second page.");
+  await second.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(second).toBeHidden();
+  const pages = page.getByRole("main").getByRole("navigation", { name: "Pages", exact: true });
+  const written = page.getByRole("heading", { name: "Written after the first", level: 1 });
+  await expect(pages.getByRole("status")).toHaveText("Pages 1 / 2");
+  await pages.getByRole("button", { name: "Next page", exact: true }).click();
+  await expect(written).toBeVisible();
+  await expect(pages.getByRole("status")).toHaveText("Pages 2 / 2");
+
+  // The bar is the one of the page being read: that page is copied after itself, and the next one joins the same sequence.
+  await onBar(page, "Duplicate below", SECOND_PART);
+  await expect(done(page, "Duplicated.")).toBeVisible();
+  await expect(pages.getByRole("status")).toHaveText("Pages 2 / 3");
+  await onBar(page, "New page in sequence", SECOND_PART);
+  await naming.getByRole("textbox", { name: "Title", exact: true }).fill("Last part");
+  await naming.getByRole("button", { name: "Create", exact: true }).click();
+  await page.getByRole("dialog", { name: "Text (Markdown): Last part", exact: true }).getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(pages.getByRole("status")).toHaveText("Pages 2 / 4");
+
+  // The bar of the studio edits whatever the page shows: each container, and each page of the one that shows several.
+  await act(page, "Content", isMobile);
+  const shown = page.getByRole("dialog", { name: "Edit the content of", exact: true });
+  for (const name of [GETTING_STARTED, SECOND_PART, `${SECOND_PART} (2)`, "Text (Markdown): Last part", copy]) {
+    await expect(shown.getByRole("button", { name, exact: true })).toBeVisible();
+  }
+  await shown.getByRole("button", { name: "Close", exact: true }).click();
+
+  // The page being read leaves the sequence, which goes on with the others.
+  await onBar(page, "Remove", SECOND_PART);
+  await confirm(page, "Remove this?", "Remove");
+  await expect(pages.getByRole("status")).toHaveText("Pages 2 / 3");
+  await expect(contentButton(page, `${SECOND_PART} (2)`)).toBeVisible();
+  await expect(written).toBeVisible();
+
+  // The copy of the container is removed from the page; what it copied stays.
+  await onBar(page, "Remove", copy);
+  await confirm(page, "Remove this?", "Remove");
+  await expect(contentButton(page, copy)).toBeHidden();
+  await expect(written).toBeVisible();
+  expect(await overflow(page)).toBeLessThanOrEqual(1);
+});
+
+test("edits the header, the footer, the navigation and the look of the site, each by a button of the bar", async ({ page, isMobile }) => {
+  await openStudio(page);
+  const json = (dialog: Locator): Locator => dialog.getByRole("textbox", { name: "JSON of this part", exact: true });
+
+  await act(page, "Header", isMobile);
+  const header = page.getByRole("dialog", { name: "Settings of the site: Header", exact: true });
+  // Only what the header is made of is edited here.
+  await expect(json(header)).toHaveValue(/"headerName"/);
+  await expect(json(header)).not.toHaveValue(/footerEnabled|defaultTheme|nestedMenusEnabled/);
+  await header.getByRole("textbox", { name: "headerName", exact: true }).fill("Studio Header");
+  await header.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("banner").getByText("Studio Header", { exact: true })).toBeVisible();
+
+  await act(page, "Footer", isMobile);
+  const footer = page.getByRole("dialog", { name: "Settings of the site: Footer", exact: true });
+  await expect(json(footer)).toHaveValue(/"footerEnabled"/);
+  await expect(json(footer)).not.toHaveValue(/headerName|defaultTheme/);
+  await footer.getByRole("textbox", { name: "footerLinkName", exact: true }).fill("Studio Footer");
+  await footer.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("tabpanel", { name: "Documentation", exact: true }).locator("footer")).toContainText("Studio Footer");
+
+  await act(page, "Navigation", isMobile);
+  const navigation = page.getByRole("dialog", { name: "Settings of the site: Navigation", exact: true });
+  await expect(json(navigation)).toHaveValue(/"nestedMenusEnabled"/);
+  await expect(json(navigation)).not.toHaveValue(/headerName|footerEnabled/);
+  await navigation.getByRole("button", { name: "Cancel", exact: true }).click();
+
+  await act(page, "Appearance", isMobile);
+  const look = page.getByRole("dialog", { name: "Settings of the site: Appearance", exact: true });
+  await expect(json(look)).toHaveValue(/"defaultTheme"/);
+  await expect(json(look)).not.toHaveValue(/headerName|footerEnabled|nestedMenusEnabled/);
+  expect(await overflow(page)).toBeLessThanOrEqual(1);
+  await look.getByRole("button", { name: "Cancel", exact: true }).click();
+
+  // What was saved in a part of the settings is in the settings as a whole, with everything else as it was.
+  await act(page, "Settings", isMobile);
+  const settings = page.getByRole("dialog", { name: "Settings of the site", exact: true });
+  await expect(json(settings)).toHaveValue(/"headerName": "Studio Header"[\s\S]*"footerLinkName": "Studio Footer"|"footerLinkName": "Studio Footer"[\s\S]*"headerName": "Studio Header"/);
+  await settings.getByRole("button", { name: "Cancel", exact: true }).click();
+});
+
+test("arranges the menu: an item goes under another and out again, and each row of the menu opens it where it is", async ({ page, isMobile }) => {
+  await openStudio(page);
+  await act(page, "Menu", isMobile);
+  const menu = page.getByRole("dialog", { name: "Menu and submenus", exact: true });
+  const json = menu.getByRole("textbox", { name: "JSON of this part", exact: true });
+  const firstIds = async (): Promise<number[]> => (JSON.parse(await json.inputValue()) as { menusHeaderMd: { id: number }[] }).menusHeaderMd.map(item => item.id);
+  const before = await firstIds();
+
+  // The first item has none above it to go under.
+  await expect(menu.getByRole("button", { name: "Move under the item above: menusHeaderMd › Getting Started", exact: true })).toBeDisabled();
+  await menu.getByRole("button", { name: "Move under the item above: menusHeaderMd › Project overview", exact: true }).click();
+  expect(await firstIds()).toEqual(before.filter((_, position) => position !== 1));
+  await menu.getByRole("button", { name: "Getting Started", exact: true }).click();
+  await menu.getByRole("button", { name: "Move out of the submenu: menusHeaderMd › 0 › submenus › Project overview", exact: true }).click();
+  expect(await firstIds()).toEqual(before);
+
+  // The order of the menus, by the type of what each opens, is edited with them.
+  await menu.getByRole("button", { name: "hierarchyMenu", exact: true }).click();
+  await menu.getByRole("spinbutton", { name: "hierarchyMenu › md", exact: true }).fill("42");
+  await expect(json).toHaveValue(/"hierarchyMenu": \{[^}]*"md": 42/);
+  await menu.getByRole("button", { name: "Cancel", exact: true }).click();
+
+  // Each row of the menu of the documentation has a pencil, which opens the menu on that row.
+  await page.getByRole("button", { name: "Menu", exact: true }).first().click();
+  const pencil = page.getByRole("button", { name: "Edit in the menu: Project overview", exact: true });
+  await expect(pencil).toBeVisible();
+  await pencil.click();
+  await expect(menu.getByRole("searchbox", { name: "Filter the fields", exact: true })).toHaveValue("Project overview");
+  await expect(menu.getByRole("button", { name: "Project overview", exact: true })).toBeVisible();
+  expect(await overflow(page)).toBeLessThanOrEqual(1);
+  await menu.getByRole("button", { name: "Cancel", exact: true }).click();
+});
+
+test("chooses an icon among all there are, and a color with the color field of the browser", async ({ page, isMobile }) => {
+  await openStudio(page);
+  await act(page, "Header", isMobile);
+  const header = page.getByRole("dialog", { name: "Settings of the site: Header", exact: true });
+  await header.getByRole("searchbox", { name: "Filter the fields", exact: true }).fill("themeSelector");
+  const tag = header.getByRole("textbox", { name: "icons › themeSelector › tag", exact: true });
+  const before = await tag.inputValue();
+
+  // One click opens every icon there is, on the family of the one the field names.
+  await header.getByRole("button", { name: "Choose an icon: icons › themeSelector › tag", exact: true }).click();
+  const picker = page.getByRole("dialog", { name: "Choose an icon", exact: true });
+  await expect(picker.getByRole("status")).toHaveText(/^\d+ icons$/);
+  if (isMobile) await expectCentered(page, picker);
+  await picker.getByRole("searchbox", { name: "Search the icons", exact: true }).fill("no such icon at all");
+  await expect(picker.getByText("No icon with that name.", { exact: true })).toBeVisible();
+  // Another family is searched as the first was.
+  await picker.getByRole("combobox", { name: "Icon family", exact: true }).selectOption("Fi");
+  await picker.getByRole("searchbox", { name: "Search the icons", exact: true }).fill("droplet");
+  await picker.getByRole("button", { name: "FiDroplet", exact: true }).click();
+  await expect(picker).toBeHidden();
+  await expect(tag).toHaveValue("FiDroplet");
+  expect(before).not.toBe("FiDroplet");
+  expect(await overflow(page)).toBeLessThanOrEqual(1);
+  await header.getByRole("button", { name: "Cancel", exact: true }).click();
+});
+
+test("makes themes of the project, brings a template in, offers some of the official ones and names the folders", async ({ page, isMobile }) => {
+  test.slow();
+  await openStudio(page);
+  await act(page, "Themes", isMobile);
+  const themes = page.getByRole("dialog", { name: "Themes of the site", exact: true });
+  const offered = themes.getByRole("status");
+  await expect(offered).toHaveText(/^(\d+) of \1 offered$/);
+  if (isMobile) await expectCentered(page, themes);
+
+  // The themes are searched by name.
+  const themeSearch = themes.getByRole("searchbox", { name: "Search the themes", exact: true });
+  await themeSearch.fill("nord");
+  await expect(themes.getByRole("listitem").first()).toContainText("Nord");
+  await themeSearch.fill("no theme is called this");
+  await expect(themes.getByText("No theme with that name.", { exact: true })).toBeVisible();
+  await themeSearch.fill("");
+
+  // A new theme is two, one for each mode, unless one mode is asked for. Its colors open to be chosen.
+  await themes.getByRole("button", { name: "New theme", exact: true }).click();
+  const fresh = page.getByRole("dialog", { name: "New theme", exact: true });
+  await expect(fresh.getByRole("combobox", { name: "Mode", exact: true })).toHaveValue("pair");
+  await fresh.getByRole("textbox", { name: "Name of the theme", exact: true }).fill("Ocean");
+  await fresh.getByRole("button", { name: "Create", exact: true }).click();
+  const colors = page.getByRole("dialog", { name: "File: gitpagelayouts/templates/ocean-dark.json", exact: true });
+  await expect(colors.getByRole("searchbox", { name: "Filter the fields", exact: true })).toHaveValue("colors");
+  await expect(colors.getByLabel("Choose a color: colors › primary", { exact: true })).toBeVisible();
+  await colors.getByLabel("Choose a color: colors › primary", { exact: true }).fill("#0ea5e9");
+  await expect(colors.getByRole("textbox", { name: "colors › primary", exact: true })).toHaveValue("#0ea5e9");
+  expect(await overflow(page)).toBeLessThanOrEqual(1);
+  await colors.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(colors).toBeHidden();
+
+  // The project keeps a list of its own now: its two themes, and the theme the site opens with.
+  await act(page, "Themes", isMobile);
+  await expect(themes.getByRole("listitem").filter({ hasText: "Ocean Dark" })).toContainText("yours");
+  await expect(themes.getByRole("listitem").filter({ hasText: "Ocean Light" })).toContainText("yours");
+  await expect(offered).not.toHaveText(/^(\d+) of \1 offered$/);
+
+  // A template is brought in from a file of JSON. One named as a theme there already is stays out, and the dialog says why.
+  const bringIn = async (id: string, name: string): Promise<void> => {
+    const template = test.info().outputPath(`${id}.json`);
+    writeFileSync(template, JSON.stringify({
+      id, name, author: "Tests", version: "1.0.0", mode: "dark", supportsLightAndDarkModes: false,
+      colors: { background: "#1a0f0a", primary: "#f97316", text: "#fff7ed" }, typography: {}, components: {}, animations: {},
+    }));
+    const chooser = page.waitForEvent("filechooser");
+    await themes.getByRole("button", { name: "Import a template (JSON)", exact: true }).click();
+    await (await chooser).setFiles(template);
+  };
+  // One of the official themes is ticked first: what is ticked and not saved yet stays ticked while a template comes in.
+  await themeSearch.fill("nord dark");
+  await themes.getByRole("checkbox", { name: "Nord Dark", exact: true }).check();
+  await themeSearch.fill("");
+  await bringIn("nord-dark", "Nord Dark");
+  await expect(themes.getByRole("alert")).toHaveText("There is already a theme with that name: nord-dark");
+  await bringIn("brand-dark", "Brand Dark");
+  await expect(themes.getByRole("listitem").filter({ hasText: "Brand Dark" })).toContainText("yours");
+  await expect(themes.getByRole("alert")).toBeHidden();
+
+  // The official theme is offered besides, and a theme of the project is removed.
+  await themeSearch.fill("nord dark");
+  await expect(themes.getByRole("checkbox", { name: "Nord Dark", exact: true })).toBeChecked();
+  await themes.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(themes).toBeHidden();
+  await act(page, "Themes", isMobile);
+  await themeSearch.fill("nord dark");
+  await expect(themes.getByRole("checkbox", { name: "Nord Dark", exact: true })).toBeChecked();
+  await themeSearch.fill("brand");
+  await themes.getByRole("button", { name: "Remove: Brand Dark", exact: true }).click();
+  await confirm(page, "Remove this?", "Remove");
+
+  // The folders are given other names, which the exported documentation is written under.
+  await act(page, "Themes", isMobile);
+  await expect(themes.getByRole("listitem").filter({ hasText: "Brand Dark" })).toHaveCount(0);
+  await themes.getByRole("button", { name: "Folders", exact: true }).click();
+  const folders = page.getByRole("dialog", { name: "Folders of the project", exact: true });
+  await expect(folders.getByRole("textbox", { name: "Documentation folder", exact: true })).toHaveValue("gitpagedocs");
+  await folders.getByRole("textbox", { name: "Documentation folder", exact: true }).fill("docs");
+  await folders.getByRole("textbox", { name: "Layouts folder", exact: true }).fill("docs");
+  await folders.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(folders.getByRole("alert")).toContainText("Name a folder inside the project");
+  await folders.getByRole("textbox", { name: "Layouts folder", exact: true }).fill("layouts");
+  await folders.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(folders).toBeHidden();
+
+  const ready = page.waitForEvent("download");
+  await act(page, "Export", isMobile);
+  await page.getByRole("dialog", { name: "Export as", exact: true }).getByRole("button", { name: "ZIP", exact: true }).click();
+  const names = zipNames(readFileSync(await (await ready).path()));
+  expect(names).toContain("gitpagedocsconfig.json");
+  expect(names).toContain("docs/config.json");
+  expect(names).toContain("layouts/templates/ocean-dark.json");
+  expect(names.filter(name => name.startsWith("gitpagedocs/") || name.startsWith("gitpagelayouts/"))).toEqual([]);
+
+  // A theme whose file is gone cannot be opened: its dialog leaves, and the studio says why with nothing over it.
+  await page.getByRole("tab", { name: "Search", exact: true }).click();
+  const search = page.getByRole("tabpanel", { name: "Search", exact: true });
+  await search.getByRole("searchbox", { name: "Search", exact: true }).fill("gitpagelayouts/templates/ocean-light.json");
+  await search.getByRole("region", { name: "Files", exact: true }).getByRole("button", { name: "File actions: ocean-light.json", exact: true }).click();
+  await page.getByRole("dialog", { name: "File: ocean-light.json", exact: true }).getByRole("button", { name: "Remove", exact: true }).click();
+  await confirm(page, "Remove this file?", "Remove");
+  await page.getByRole("tab", { name: "Documentation", exact: true }).click();
+  await act(page, "Themes", isMobile);
+  await themes.getByRole("button", { name: "Edit: Ocean Light", exact: true }).click();
+  await expect(themes).toBeHidden();
+  await expect(page.getByRole("alert").filter({ hasText: "This part of the documentation no longer exists." })).toBeVisible();
 });

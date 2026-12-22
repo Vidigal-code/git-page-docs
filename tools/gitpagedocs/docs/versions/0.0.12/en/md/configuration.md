@@ -341,7 +341,8 @@ Per-route options for `routesMd`, `routesHtml`, `routesVideo`, and `routesAudio`
 | `focusMode` | Master switch (true) and independent copy, download, section and document controls; see Focus mode |
 | `pdf` | PDF master switch, preview, download and new-tab defaults; all true |
 | `containerPagination` | Enabled; bottom/right, four icon controls and count; see Paginated containers |
-| `containerMode` | Set `defaultMode` to `classic` (default) or `modern` to remove only outer content borders. With `enabled: true`, readers can use the menu or `?containerMode=modern` and `?containerMode=classic`. Set `enabled: false` to lock the default. Customize `site.icons.containerModeSelector` and the language keys `containerModeSelector`, `containerModeClassic` and `containerModeModern`. |
+| `containerMode` | Set `defaultMode` to `classic` (default) or `modern`, a flat page with the menu beside it whose whole look is set under `modern`; see Modern container style below. With `enabled: true`, readers can use the menu or `?containerMode=modern` and `?containerMode=classic`. Set `enabled: false` to lock the default. Customize `site.icons.containerModeSelector` and the language keys `containerModeSelector`, `containerModeClassic` and `containerModeModern`. |
+| `jsonContext` | The whole documentation of each language in one JSON file, written with the site and shown when an address asks for it with `?jsoncontext=<file name>`; see JSON context below. `enabled`, `fileName`, `siteAddress`, `versions`, `indent`, `maxFileCharacters`, `view`, `include` and `contentTypes` set what it carries |
 | `containerBackToTop` | Off; a button at the end of a container that returns to the top of a long page; see Back to top at the end of a container |
 | `markdownMarkers` | Enabled; theme colors for highlighted targets and their index links; see Markdown markers |
 | `nestedMenusEnabled` | true; recursive menu tree, or flat destinations when false |
@@ -368,6 +369,330 @@ Per-route options for `routesMd`, `routesHtml`, `routesVideo`, and `routesAudio`
 | `routeGuideBrandAlignmentDefault` | Not set; `left`, `center` or `right` aligns the entries of every heading outline at every screen width. Left out, they are centered when the position is `center` and on screens up to 1024 CSS pixels wide, and at the left otherwise |
 | `tocScrollMaxHeightDesktop` | min(65vh, 400px); configured outline scroll limit. Since 0.0.25, side guides on screens wider than 1024 CSS pixels use the available viewport height instead; other layouts keep their previous sizing rules |
 | `tocScrollMaxHeightMobile` | min(45vh, 280px); mobile outline scroll limit, unchanged by the desktop side-guide rule |
+
+## Modern container style
+
+The Modern style draws the same documentation as a flat page: one surface for the page, the header and the menu, fine lines instead of boxes, a reading column with larger headings and a heading outline marked by a line at its side. What is read keeps the width and the place the Classic style gives it, and the menu opens over the page as it does there, so changing the style moves nothing. Nothing of the Classic style changes. Choose the style with `site.containerMode.defaultMode`, or let readers choose it (see `containerMode` above).
+
+Every measure, color and switch of the Modern style is a setting under `site.containerMode.modern`, in one group for each part of the page. A setting that is left out keeps what it starts as, so a site writes only what it changes:
+
+```json
+{
+  "site": {
+    "containerMode": {
+      "defaultMode": "modern",
+      "modern": {
+        "header": {
+          "shadow": "none",
+          "borderWidth": "1px"
+        },
+        "menu": {
+          "width": "280px",
+          "itemActiveColor": "var(--secondary)"
+        },
+        "heading": {
+          "h1Size": "2.25rem"
+        }
+      }
+    }
+  }
+}
+```
+
+| Group | What it draws |
+| --- | --- |
+| `page` | The page behind everything, its typeface, and the width, the text size and the line height of what is read. `contentPadding` is the room around the content on screens wider than 1024 CSS pixels. `contentMaxWidth` and `contentPadding` start as the Classic style has them |
+| `header` | The bar at the top: its surface, the line under it, its shadow, its padding and `blur`, which blurs what scrolls behind it (`0px` draws no blur) |
+| `control` | The buttons of the header, of the menu and of a content (copy, download, fullscreen). `radius` rounds every button and field of the site |
+| `menu` | The menu and its entries, with `itemGap` between them. The menu opens over the page, as in the Classic style; `docked: true` keeps it beside the page on screens wider than 1024 CSS pixels, which moves what is read to the side, and `openOnLoad` shows a docked menu when the page loads |
+| `container` | What a content is read on: surface, border, rounding, shadow and padding |
+| `surface` | The cards of downloads, links and covers, the pictures and the players |
+| `guide` | The heading outline: the line at its side, its text and the entry being read. `alignment` sets its entries at the `left`, the `center` or the `right` when neither the route nor the site says (`routeGuideBrandAlignment`), and `markerWidth` draws a bar beside the entry being read |
+| `breadcrumb` | The way from the home page to the page being read |
+| `navigation` | The buttons to the previous and the next document, of a paginated container and back to the top |
+| `heading`, `link`, `code`, `table`, `quote`, `alert` | What a Markdown document is drawn with: headings, links, code, tables, quotes and the notes that start with `[!NOTE]` |
+| `footer` | The bar at the bottom |
+
+Values are written as a stylesheet writes them:
+
+- **A measure** has a unit (`12px`, `0.4rem`, `50%`) or is `0`, and can be worked out with `calc()`, `min()`, `max()` or `clamp()`. A padding takes one to four measures.
+- **A color** is a code (`#1f2328`), a name, a function such as `rgb()` or `color-mix()`, or a color of the theme: `var(--primary)`, `var(--secondary)`, `var(--text)`, `var(--text-secondary)`, `var(--background)`, `var(--card-background)`, `var(--card-border)`. A background also takes a gradient.
+- **A shadow** is `none` or one or more shadows.
+- `fontFamily` lists the names of typefaces with no quotes; `lineHeight` is a number from 1 to 3 and a font weight a number from 100 to 900.
+- `itemAlignment` and `alignment` are `left`, `center` or `right`; `decoration` and `hoverDecoration` are `none` or `underline`; `tint` is a percentage.
+
+A value that is none of these (a text with `;`, quotes or `url()`, a measure with no unit) is ignored, and the setting keeps what it starts as. The text colors start as the ones the theme keeps readable on its reading surface (`var(--markdown-text)`, `var(--markdown-muted)`, `var(--markdown-link)`); links start underlined, so they are told apart from the text by more than their color.
+
+What every setting starts as:
+
+| Setting | Starts as |
+| --- | --- |
+| `page.background` | `var(--card-background)` |
+| `page.contentMaxWidth` | `1200px` |
+| `page.contentPadding` | `24px 18px 80px` |
+| `page.fontFamily` | `system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif` |
+| `page.fontSize` | `1rem` |
+| `page.lineHeight` | `1.65` |
+| `header.background` | `var(--card-background)` |
+| `header.borderWidth` | `1px` |
+| `header.borderColor` | `var(--card-border)` |
+| `header.shadow` | `0 1px 2px 0 rgb(0 0 0 / 0.1)` |
+| `header.blur` | `0px` |
+| `header.padding` | `0.5rem 18px` |
+| `control.background` | `transparent` |
+| `control.hoverBackground` | `color-mix(in srgb, var(--text) 10%, transparent)` |
+| `control.borderWidth` | `0px` |
+| `control.borderColor` | `var(--card-border)` |
+| `control.radius` | `0.4rem` |
+| `menu.docked` | `false` |
+| `menu.openOnLoad` | `true` |
+| `menu.width` | `300px` |
+| `menu.background` | `var(--card-background)` |
+| `menu.borderWidth` | `1px` |
+| `menu.borderColor` | `var(--card-border)` |
+| `menu.padding` | `0.75rem 0.5rem` |
+| `menu.itemPadding` | `0.375rem 0.75rem` |
+| `menu.itemRadius` | `0.25rem` |
+| `menu.itemGap` | `2px` |
+| `menu.itemAlignment` | `left` |
+| `menu.itemFontSize` | `0.95rem` |
+| `menu.itemFontWeight` | `500` |
+| `menu.itemColor` | `var(--markdown-text, var(--text))` |
+| `menu.itemHoverBackground` | `color-mix(in srgb, var(--text) 6%, transparent)` |
+| `menu.itemActiveBackground` | `color-mix(in srgb, var(--text) 6%, transparent)` |
+| `menu.itemActiveColor` | `var(--markdown-link, var(--primary))` |
+| `container.background` | `transparent` |
+| `container.borderWidth` | `0px` |
+| `container.borderColor` | `var(--card-border)` |
+| `container.radius` | `0.4rem` |
+| `container.shadow` | `none` |
+| `container.padding` | `0px` |
+| `surface.background` | `var(--card-background)` |
+| `surface.borderWidth` | `1px` |
+| `surface.borderColor` | `var(--card-border)` |
+| `surface.hoverBorderColor` | `var(--markdown-link, var(--primary))` |
+| `surface.radius` | `0.4rem` |
+| `surface.shadow` | `0 1px 2px 0 rgb(0 0 0 / 0.1)` |
+| `guide.alignment` | `left` |
+| `guide.background` | `transparent` |
+| `guide.ruleWidth` | `1px` |
+| `guide.ruleColor` | `var(--card-border)` |
+| `guide.padding` | `0.25rem 0 0.25rem 1rem` |
+| `guide.fontSize` | `0.8rem` |
+| `guide.linkColor` | `var(--markdown-muted, var(--text-secondary))` |
+| `guide.activeColor` | `var(--markdown-link, var(--primary))` |
+| `guide.activeFontWeight` | `600` |
+| `guide.markerWidth` | `0px` |
+| `breadcrumb.fontSize` | `0.8rem` |
+| `breadcrumb.itemPadding` | `0.4rem 0.8rem` |
+| `breadcrumb.itemRadius` | `1.5rem` |
+| `breadcrumb.color` | `var(--markdown-text, var(--text))` |
+| `breadcrumb.hoverBackground` | `color-mix(in srgb, var(--text) 6%, transparent)` |
+| `breadcrumb.activeBackground` | `color-mix(in srgb, var(--text) 6%, transparent)` |
+| `breadcrumb.activeColor` | `var(--markdown-link, var(--primary))` |
+| `navigation.background` | `transparent` |
+| `navigation.borderWidth` | `1px` |
+| `navigation.borderColor` | `var(--card-border)` |
+| `navigation.hoverBorderColor` | `var(--markdown-link, var(--primary))` |
+| `navigation.radius` | `0.4rem` |
+| `navigation.color` | `var(--markdown-text, var(--text))` |
+| `navigation.hoverColor` | `var(--markdown-link, var(--primary))` |
+| `heading.fontWeight` | `700` |
+| `heading.ruleWidth` | `0px` |
+| `heading.ruleColor` | `var(--card-border)` |
+| `heading.h1Size` | `clamp(2rem, 1.4rem + 2.4vw, 3rem)` |
+| `heading.h2Size` | `clamp(1.5rem, 1.25rem + 1vw, 2rem)` |
+| `heading.h3Size` | `1.5rem` |
+| `link.color` | `var(--markdown-link, var(--primary))` |
+| `link.decoration` | `underline` |
+| `link.hoverDecoration` | `underline` |
+| `code.background` | `var(--markdown-code-background, var(--card-background))` |
+| `code.borderWidth` | `1px` |
+| `code.borderColor` | `var(--card-border)` |
+| `code.radius` | `0.4rem` |
+| `table.borderColor` | `var(--card-border)` |
+| `table.stripeBackground` | `color-mix(in srgb, var(--text) 4%, transparent)` |
+| `table.headerBackground` | `transparent` |
+| `table.cellPadding` | `0.75rem` |
+| `quote.borderWidth` | `2px` |
+| `quote.borderColor` | `var(--card-border)` |
+| `quote.color` | `var(--markdown-muted, var(--text-secondary))` |
+| `alert.borderWidth` | `5px` |
+| `alert.radius` | `0.4rem` |
+| `alert.padding` | `1rem` |
+| `alert.tint` | `10%` |
+| `alert.shadow` | `0 1px 2px 0 rgb(0 0 0 / 0.1)` |
+| `footer.background` | `var(--background)` |
+| `footer.borderWidth` | `1px` |
+| `footer.borderColor` | `var(--card-border)` |
+| `footer.padding` | `1.5rem` |
+| `footer.color` | `var(--text-secondary)` |
+
+## JSON context: the whole documentation in one file
+
+For each language, the command line writes one JSON file that carries the whole documentation of the newest version, to be handed to an AI model or read by a program:
+
+```text
+gitpagedocs/docs/versions/<version>/<language>/jsoncontext/contextjsondocs.json
+```
+
+It carries the site and its settings, the layouts of the project, every menu and submenu with its id, and every page with its title, its description, its address in the site, what its files say (Markdown, HTML, diagrams, code, covers, downloads and links) and every address it names: links, pictures, videos, audios, PDFs and files to download. A video or an audio a service keeps is given by the address that opens it, and a file of the documentation by the address the site serves it at, with its place in the project.
+
+**Opening it in the site.** Add `jsoncontext=<file name>` to the address of the documentation. The site shows the file of the language the address names (`lang`, or else `menu`; with neither, the language being read) and of the version shown (`version`). It shows it as a browser shows a JSON file: the whole text of the file and nothing else, so whoever selects the page and copies it takes the file as it is stored:
+
+```text
+https://<owner>.github.io/<repo>/?lang=pt&jsoncontext=contextjsondocs.json
+https://vidigal-code.github.io/git-page-docs/<owner>/<repo>?menu=en&id=1&jsoncontext=contextjsondocs.json
+```
+
+Add `jsoncontextview=page` to read the same file in a page of the site, under its title and what it holds, with buttons to copy it, save it, open the stored file and go back to the documentation. A site whose `site.jsonContext.view` is `page` shows that page first, and `jsoncontextview=file` asks it for the file itself.
+
+**When it is written.** Every time the command line writes the site (`gitpagedocs`, `gitpagedocs ai`, `gitpagedocs document`), from the files as they are on disk, so it always carries every page, whoever wrote them. The documentation studio writes it too, into what it exports. After a change made by hand, write it again:
+
+```bash
+gitpagedocs context
+```
+
+**Settings.** Everything about it is a setting under `site.jsonContext`; a setting that is left out keeps what it starts as:
+
+```json
+{
+  "site": {
+    "jsonContext": {
+      "fileName": "ai-context.json",
+      "versions": "all",
+      "include": {
+        "layouts": false
+      },
+      "contentTypes": [
+        "md",
+        "video",
+        "audio",
+        "downloads"
+      ]
+    }
+  }
+}
+```
+
+| Setting | Starts as | What it does |
+| --- | --- | --- |
+| `enabled` | `true` | Writes the files and lets the site show one when an address asks for it |
+| `fileName` | `"contextjsondocs.json"` | Name of the file written in each language: one file name ending in `.json`, with no folder |
+| `siteAddress` | `""` | The address the site is served at, which pages and files are linked from. Empty takes the address the site is published at (its repository and its publish path), then `site.rendering` |
+| `versions` | `"latest"` | `latest` writes the newest version only; `all` writes every version the site lists |
+| `indent` | `2` | Spaces each level is indented with, from 0 to 8; `0` writes the file in one line |
+| `maxFileCharacters` | `200000` | A file longer than this is listed without what it says, marked `"textOmitted": "tooLong"` |
+| `view` | `"file"` | How the site shows the file: `file` is its text and nothing else, as a browser shows a JSON file; `page` is a page of the site with buttons to copy it and save it |
+| `include.site` | `true` | The name of the site, its address, its languages and its versions |
+| `include.configuration` | `true` | The settings of the site, what the version says for all its pages and the settings of each page |
+| `include.layouts` | `true` | The layouts the project keeps in its layouts folder, with their colors |
+| `include.menus` | `true` | The menus and submenus, with their ids, in the order the site shows them |
+| `include.pages` | `true` | One entry for each page |
+| `include.text` | `true` | What the files of a page say: Markdown, HTML, diagrams, code and the content of covers, downloads and links |
+| `include.links` | `true` | The addresses each page names: links, pictures, videos, audios, PDFs and files to download |
+| `include.protectedPages` | `false` | Also the pages only some readers may open, and the file of a site that asks for a password |
+| `contentTypes` | `md`, `source-viewer`, `html`, `video`, `audio`, `pdf`, `mmd`, `code`, `downloads`, `home`, `links` | The kinds of content whose pages and menus are described, by the names an address gives them in `only=<type>` |
+
+**What stays out.** The file is open to everyone who reaches the site or the repository. A site that asks for a password gets none, and a page with `authorization` is left out, unless `include.protectedPages` is on. The settings are copied without `docsAccess`, `auth`, `authorization` and any value kept under a name that tells of a key, a secret, a token, a password or a credential. Only files of the project are read, and none that keeps a secret (`.env`, private keys).
+
+**The shape of the file:**
+
+```json
+{
+  "format": "gitpagedocs-json-context",
+  "formatVersion": 1,
+  "language": "en",
+  "version": "1.0.0",
+  "site": {
+    "name": "Engine",
+    "address": "https://ada.github.io/engine/",
+    "defaultLanguage": "en",
+    "languages": [
+      "en",
+      "pt",
+      "es"
+    ],
+    "versions": [
+      "1.0.0"
+    ]
+  },
+  "configuration": {
+    "site": {
+      "defaultTheme": "aurora-dark"
+    },
+    "version": {
+      "routeDefaults": {
+        "titlePosition": "center"
+      }
+    }
+  },
+  "layouts": [
+    {
+      "id": "aurora-dark",
+      "name": "Aurora Dark",
+      "mode": "dark",
+      "colors": {
+        "primary": "#22c55e"
+      }
+    }
+  ],
+  "menus": [
+    {
+      "id": 1,
+      "title": "Guides",
+      "type": "md",
+      "pageId": 1,
+      "submenus": [
+        {
+          "id": 2,
+          "title": "Install",
+          "type": "md",
+          "pageId": 2
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "id": 1,
+      "type": "md",
+      "title": "Overview",
+      "description": "What the project does",
+      "address": "https://ada.github.io/engine/?version=1.0.0&menu=en&lang=en&id=1",
+      "file": "gitpagedocs/docs/versions/1.0.0/en/md/overview.md",
+      "text": "# Overview\n\nRead the [guide](https://example.com/guide).",
+      "links": [
+        {
+          "url": "https://example.com/guide",
+          "text": "guide",
+          "kind": "link"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "video",
+      "title": "Tour",
+      "address": "https://ada.github.io/engine/?version=1.0.0&menu=en&lang=en&id=5",
+      "media": {
+        "kind": "youtube",
+        "url": "https://www.youtube.com/watch?v=r8jQ9hVA2qs"
+      },
+      "links": [
+        {
+          "url": "https://www.youtube.com/watch?v=r8jQ9hVA2qs",
+          "text": "Tour",
+          "kind": "video"
+        }
+      ]
+    }
+  ]
+}
+```
+
+A page made of several contents has `"type": "composed"` and lists its `blocks` by the pages they show. A page whose file is a configuration (cover, downloads, links, code, a diagram with a scenario) carries it under `data`, and the files it names under `files`.
+
 
 ## Adding a version or document
 

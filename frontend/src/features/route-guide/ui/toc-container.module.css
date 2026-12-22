@@ -227,6 +227,14 @@
   }
 }
 
+/* Modern container style: drawn only under data-container-mode="modern", with the settings of `site.containerMode.modern`. */
+
+/* The guide: a list beside what is read, marked by a line at its side. */
 [data-container-mode="modern"] .tocAside {
-  background: transparent;
+  border: 0;
+  border-inline-start: var(--modern-guide-rule-width) solid var(--modern-guide-rule-color);
+  border-radius: 0;
+  background: var(--modern-guide-background);
+  box-shadow: none;
+  padding: var(--modern-guide-padding);
 }

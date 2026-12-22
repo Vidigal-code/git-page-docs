@@ -52,7 +52,7 @@ function ViewHarness({ view }: Readonly<{ view: View }>) {
     },
   };
   return view === "content-only"
-    ? <DocsShellStandaloneView {...shared} type="md" currentPage={data.pages?.[0]} unavailableLabel="Not available" />
+    ? <DocsShellStandaloneView {...shared} type="md" currentPage={data.pages?.[0]} />
     : <DocsShellUrlFullscreenOverlay {...shared} isOpen params={{ type: "md", lang: "en", file: INTRO }} onClose={() => undefined} />;
 }
 

@@ -1,0 +1,1071 @@
+.studio {
+  --studio-surface: var(--card-background, #0f172a);
+  --studio-border: var(--card-border, #334155);
+  --studio-page: var(--background, #0b0f15);
+  --studio-text: var(--text, #e2e8f0);
+  --studio-muted: var(--text-secondary, #94a3b8);
+  --studio-accent: var(--primary, #7c3aed);
+  /* What went wrong is said in one color, on the page and in everything that opens over it. */
+  --studio-problem: #f87171;
+  --studio-radius: min(var(--button-radius, 10px), 12px);
+  --studio-dock-space: calc(84px + env(safe-area-inset-bottom, 0px));
+  min-height: 100dvh;
+  color: var(--studio-text);
+}
+
+/* Room under the documentation for the bar: the documentation ends above it, footer and menu included, and so does the end of a long page. */
+.live {
+  --docs-shell-bottom-inset: var(--studio-dock-space);
+  padding-bottom: var(--studio-dock-space);
+}
+
+.state {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: calc(100dvh - var(--studio-dock-space));
+  padding: 24px 16px;
+  background: var(--studio-page);
+  color: var(--studio-text);
+  text-align: center;
+}
+
+.stateTitle {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.hint {
+  display: block;
+  margin: 0;
+  color: var(--studio-muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.problem {
+  margin: 0;
+  color: var(--studio-problem);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+/* Buttons */
+.button,
+.primaryButton,
+.controlButton,
+.addItem,
+.iconButton,
+.dockButton,
+.dockTab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-height: 40px;
+  border: 1px solid var(--studio-border);
+  border-radius: var(--studio-radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.button,
+.primaryButton {
+  padding: 8px 16px;
+}
+
+.primaryButton {
+  border-color: var(--studio-accent);
+  background: var(--studio-accent);
+  color: var(--primary-foreground, #fff);
+  font-weight: 600;
+}
+
+.controlButton,
+.addItem {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 4px 9px;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.controlButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.addItem {
+  justify-self: start;
+  border-style: dashed;
+}
+
+.iconButton {
+  flex-shrink: 0;
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+}
+
+.button:disabled,
+.primaryButton:disabled,
+.iconButton:disabled,
+.dockButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.button:hover:not(:disabled),
+.controlButton:hover:not(:disabled),
+.addItem:hover,
+.iconButton:hover:not(:disabled),
+.dockButton:hover:not(:disabled),
+.dockTab:hover {
+  border-color: var(--studio-accent);
+}
+
+.studio :focus-visible,
+.editor :focus-visible,
+.smallDialog :focus-visible {
+  outline: 2px solid var(--studio-accent);
+  outline-offset: 2px;
+}
+
+/* The controls above each container of the documentation. What they show follows the room the bar itself has. */
+.controls {
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 4px 6px 4px 12px;
+  border: 1px dashed color-mix(in srgb, var(--studio-accent) 60%, transparent);
+  border-radius: var(--studio-radius);
+  background: color-mix(in srgb, var(--studio-accent) 9%, transparent);
+  color: var(--studio-text);
+  font-size: 0.8125rem;
+}
+
+/* Where what is being dragged can be dropped. */
+.controls[data-drop] {
+  border-style: solid;
+  background: color-mix(in srgb, var(--studio-accent) 24%, transparent);
+}
+
+.controlsName {
+  flex: 1 1 4rem;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--studio-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The handle a container is dragged by, where there is a pointer that drags; the buttons move it anywhere else. */
+.dragHandle {
+  display: none;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 34px;
+  margin-inline-start: -6px;
+  color: var(--studio-muted);
+  cursor: grab;
+}
+
+.dragHandle:active {
+  cursor: grabbing;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dragHandle {
+    display: inline-flex;
+  }
+}
+
+/* The narrowest bar has the button used most and one that lists what else is done; a wider one has a button for each thing, and the widest names the main ones. */
+.actionGroup {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+
+.controlButton[data-action]:not([data-main]) {
+  display: none;
+}
+
+.controlLabel {
+  display: none;
+}
+
+.controlsMore {
+  flex-shrink: 0;
+}
+
+@container (min-width: 380px) {
+  .controlButton[data-action]:not([data-main]) {
+    display: inline-flex;
+  }
+
+  .controlsMore {
+    display: none;
+  }
+}
+
+@container (min-width: 780px) {
+  .controlButton[data-named] .controlLabel {
+    display: inline;
+  }
+}
+
+/* The bar of the studio. Above the menu of the documentation, under what it opens over the page. */
+.dock {
+  position: fixed;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: calc(100vw - 16px);
+  padding: 6px;
+  overflow-x: auto;
+  transform: translateX(-50%);
+  border: 1px solid var(--studio-border);
+  border-radius: 16px;
+  background: var(--studio-surface);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 35%);
+  color: var(--studio-text);
+  color-scheme: var(--color-scheme, dark);
+}
+
+.dockGroup {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.dockGroup + .dockGroup {
+  padding-left: 8px;
+  border-left: 1px solid var(--studio-border);
+}
+
+.dockButton,
+.dockTab {
+  flex-shrink: 0;
+  min-width: 40px;
+  padding: 6px 10px;
+  border-color: transparent;
+  white-space: nowrap;
+}
+
+.dockTab[aria-selected="true"] {
+  border-color: var(--studio-accent);
+  background: color-mix(in srgb, var(--studio-accent) 18%, transparent);
+  font-weight: 600;
+}
+
+.dockMore {
+  display: none;
+}
+
+/* An action is its icon, with what it is called for whoever rests on it. */
+.dockLabel {
+  display: none;
+}
+
+/* Where every action fits with its name, the name is written under the icon. */
+@media (min-width: 1366px) {
+  .dockButton,
+  .dockTab {
+    flex-direction: column;
+    gap: 3px;
+    min-width: 58px;
+    padding: 5px 7px;
+  }
+
+  .dockButton svg,
+  .dockTab svg {
+    font-size: 1.0625rem;
+  }
+
+  .dockLabel,
+  .dockTab span {
+    display: block;
+    font-size: 0.6875rem;
+    line-height: 1.15;
+  }
+}
+
+/* A screen with no room for every action keeps the ones used most, and lists the others in a dialog. */
+@media (max-width: 1023px) {
+  .dockButton[data-secondary] {
+    display: none;
+  }
+
+  .dockMore {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 768px) {
+  .dockTab {
+    padding: 6px 8px;
+  }
+}
+
+@media (max-width: 420px) {
+  .dockTab span {
+    display: none;
+  }
+}
+
+.notice {
+  position: fixed;
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  z-index: 36;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  max-width: calc(100vw - 16px);
+  padding: 8px 12px;
+  transform: translateX(-50%);
+  border: 1px solid var(--studio-border);
+  border-radius: var(--studio-radius);
+  background: var(--studio-surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 30%);
+  color: var(--studio-text);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.notice[data-kind="problem"] {
+  border-color: var(--studio-problem);
+}
+
+/* The search, over the whole page and under the bar. */
+.search {
+  position: fixed;
+  inset: 0;
+  z-index: 34;
+  box-sizing: border-box;
+  padding: 16px max(16px, calc(50vw - 440px)) var(--studio-dock-space);
+  overflow: hidden auto;
+  background: var(--studio-page);
+  color: var(--studio-text);
+  color-scheme: var(--color-scheme, dark);
+}
+
+.searchBar {
+  position: sticky;
+  top: -16px;
+  z-index: 1;
+  display: grid;
+  gap: 6px;
+  padding: 16px 0 10px;
+  background: var(--studio-page);
+}
+
+.searchInput,
+.filter,
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--studio-border);
+  border-radius: var(--studio-radius);
+  background: color-mix(in srgb, var(--studio-page) 55%, var(--studio-surface));
+  color: inherit;
+  font: inherit;
+  font-size: 0.9375rem;
+}
+
+.input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.searchInput {
+  min-height: 48px;
+  font-size: 1rem;
+}
+
+.resultGroup {
+  margin-top: 14px;
+}
+
+.resultHeading {
+  margin: 0 0 6px;
+  color: var(--studio-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.results {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--studio-border);
+  border-radius: var(--studio-radius);
+  background: var(--studio-surface);
+}
+
+.resultText {
+  display: grid;
+  flex: 1 1 12rem;
+  gap: 2px;
+  min-width: 0;
+}
+
+.resultTitle {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.resultDetail {
+  color: var(--studio-muted);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+/* The editor of a part, over the whole page. */
+.editor {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  background: var(--background, #0b0f15);
+  color: var(--text, #e2e8f0);
+  color-scheme: var(--color-scheme, dark);
+}
+
+.editorFrame {
+  --studio-surface: var(--card-background, #0f172a);
+  --studio-border: var(--card-border, #334155);
+  --studio-page: var(--background, #0b0f15);
+  --studio-text: var(--text, #e2e8f0);
+  --studio-muted: var(--text-secondary, #94a3b8);
+  --studio-accent: var(--primary, #7c3aed);
+  --studio-radius: min(var(--button-radius, 10px), 12px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  box-sizing: border-box;
+  width: min(1100px, 100%);
+  height: 100%;
+  margin: 0 auto;
+  padding: 12px max(12px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+}
+
+.editorHeader {
+  display: grid;
+  grid-template-areas: "title sheet close";
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.editorTitle {
+  grid-area: title;
+  min-width: 0;
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.sheetSelect {
+  grid-area: sheet;
+  min-width: 12rem;
+  max-width: 100%;
+}
+
+/* The sheets of a part, each a click away where there is room for them. */
+.sheetTabs {
+  display: flex;
+  gap: 4px;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 3px;
+  overflow-x: auto;
+  border: 1px solid var(--studio-border);
+  border-radius: var(--studio-radius);
+}
+
+.sheetTab {
+  flex-shrink: 0;
+  min-height: 34px;
+  padding: 4px 12px;
+  border: 1px solid transparent;
+  border-radius: max(calc(var(--studio-radius) - 3px), 4px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sheetTab:hover {
+  border-color: var(--studio-border);
+}
+
+.sheetTab[aria-selected="true"] {
+  border-color: var(--studio-accent);
+  background: color-mix(in srgb, var(--studio-accent) 18%, transparent);
+  font-weight: 600;
+}
+
+.editorClose {
+  grid-area: close;
+}
+
+.panes {
+  display: grid;
+  gap: 10px;
+  min-height: 0;
+}
+
+.panes[data-panes="1"] {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.panes[data-panes="2"] {
+  grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
+}
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--studio-border);
+  border-radius: 12px;
+  background: var(--studio-surface);
+}
+
+.paneHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 0 0;
+}
+
+.paneHeading > .paneTitle {
+  flex: 1 1 auto;
+}
+
+.paneTitle {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 8px 12px;
+  color: var(--studio-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.filter {
+  flex: 0 1 16rem;
+  min-height: 34px;
+  padding: 4px 10px;
+  font-size: 0.8125rem;
+}
+
+.paneBody,
+.previewBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 4px 12px 12px;
+  overflow: auto;
+}
+
+.source {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 0;
+  padding: 4px 12px 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  resize: none;
+  tab-size: 2;
+}
+
+.source[aria-invalid="true"] {
+  box-shadow: inset 3px 0 0 var(--studio-problem);
+}
+
+.pane > .problem {
+  padding: 6px 12px 10px;
+}
+
+.previewPaper {
+  min-width: 0;
+}
+
+.previewFrame {
+  width: 100%;
+  height: 100%;
+  min-height: 12rem;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.editorFooter,
+.dialogActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.editorFooter > .problem {
+  flex: 1 1 12rem;
+}
+
+/* A screen too short for two panes lets the editor scroll instead of squeezing them. */
+@media (max-height: 520px) {
+  .editorFrame {
+    height: auto;
+    min-height: 100%;
+  }
+
+  .panes[data-panes="2"] {
+    grid-template-rows: 16rem 12rem;
+  }
+
+  .panes[data-panes="1"] {
+    grid-template-rows: 18rem;
+  }
+}
+
+/* The form of a part. */
+.form {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(6rem, 30%) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.fieldName {
+  min-width: 0;
+  color: var(--studio-muted);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+/* A field, and beside it what chooses its value: every icon, a color, what the documentation has. */
+.fieldControl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fieldControl > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.fieldControl > .checkbox {
+  flex: 0 0 auto;
+}
+
+.colorInput {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  padding: 3px;
+  border: 1px solid var(--studio-border);
+  border-radius: var(--studio-radius);
+  background: transparent;
+  cursor: pointer;
+}
+
+.colorInput:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.checkbox {
+  width: 20px;
+  height: 20px;
+  margin: 10px 0;
+  accent-color: var(--studio-accent);
+}
+
+textarea.input {
+  display: block;
+  resize: vertical;
+}
+
+.group {
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--studio-border) 75%, transparent);
+  border-radius: 10px;
+}
+
+.groupHeader {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 2px 6px 2px 2px;
+}
+
+.groupToggle {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+
+.groupName {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.groupMeta {
+  flex-shrink: 0;
+  color: var(--studio-muted);
+  font-weight: 400;
+}
+
+.groupBody {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 10px 10px;
+  border-top: 1px solid color-mix(in srgb, var(--studio-border) 75%, transparent);
+}
+
+.itemActions {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+.additions {
+  max-width: 20rem;
+}
+
+/* A small dialog at the center of the page. */
+.smallDialog {
+  box-sizing: border-box;
+  width: min(440px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--card-border, #334155);
+  border-radius: 14px;
+  background: var(--card-background, #0f172a);
+  box-shadow: 0 18px 60px rgb(0 0 0 / 35%);
+  color: var(--text, #e2e8f0);
+  color-scheme: var(--color-scheme, dark);
+}
+
+.smallDialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+  backdrop-filter: blur(3px);
+}
+
+.dialogTitle {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* A dialog that lists a lot to choose from: every icon, every theme. */
+.pickerDialog {
+  width: min(720px, calc(100% - 24px));
+}
+
+.pickerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pickerTools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dialogTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.iconGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 6px;
+  box-sizing: border-box;
+  min-height: 6rem;
+  max-height: min(50dvh, 420px);
+  padding: 2px;
+  overflow-y: auto;
+}
+
+.iconCell {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--studio-page) 55%, var(--studio-surface));
+  color: inherit;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.iconCell:hover,
+.iconCell[aria-pressed="true"] {
+  border-color: var(--studio-accent);
+}
+
+.iconCell[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--studio-accent) 22%, transparent);
+}
+
+.themeList {
+  display: grid;
+  gap: 4px;
+  box-sizing: border-box;
+  max-height: min(44dvh, 420px);
+  margin: 0;
+  padding: 2px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+/* A row is laid out when it is about to be seen: the official themes are many. */
+.themeRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 46px;
+  padding: 2px 6px 2px 10px;
+  border: 1px solid color-mix(in srgb, var(--studio-border) 75%, transparent);
+  border-radius: 10px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 46px;
+}
+
+.themeChoice {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.themeChoice > .checkbox {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.themeName {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.themeBadge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border: 1px solid var(--studio-border);
+  border-radius: 999px;
+  color: var(--studio-muted);
+  font-size: 0.6875rem;
+  white-space: nowrap;
+}
+
+/* The pencil beside an item of the menu of the documentation. The menu of a small screen is drawn outside the studio, so the colors are named with what they fall back to. */
+.menuItemEdit {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px dashed color-mix(in srgb, var(--studio-accent, var(--primary, #7c3aed)) 60%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--studio-accent, var(--primary, #7c3aed)) 9%, transparent);
+  color: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.menuItemEdit:hover {
+  border-style: solid;
+}
+
+.smallDialogBody {
+  --studio-surface: var(--card-background, #0f172a);
+  --studio-border: var(--card-border, #334155);
+  --studio-page: var(--background, #0b0f15);
+  --studio-muted: var(--text-secondary, #94a3b8);
+  --studio-accent: var(--primary, #7c3aed);
+  --studio-radius: min(var(--button-radius, 10px), 12px);
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+}
+
+@media (max-width: 768px) {
+  /* A field has its name above it. What is done to it stays beside it, and goes under it where both do not fit. */
+  .field {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .fieldName {
+    flex: 1 0 100%;
+  }
+
+  .fieldControl {
+    flex: 1 1 9rem;
+  }
+
+  /* A heading keeps its name whole in the same way, and what it holds steps in less at each level. */
+  .groupHeader {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .groupToggle {
+    flex-basis: 9rem;
+  }
+
+  .groupBody {
+    padding: 6px 6px 8px;
+  }
+
+  .editorHeader {
+    grid-template-areas: "title close" "sheet sheet";
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .sheetSelect {
+    min-width: 0;
+  }
+
+  .pickerTools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filter {
+    flex-basis: 100%;
+    margin: 0 0 6px 8px;
+  }
+}
+
+@media (pointer: coarse) {
+  .iconButton,
+  .colorInput {
+    width: 44px;
+    min-height: 44px;
+  }
+
+  .menuItemEdit {
+    width: 40px;
+    height: 40px;
+  }
+
+  .controlButton,
+  .addItem {
+    min-height: 40px;
+  }
+}

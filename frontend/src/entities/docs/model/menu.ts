@@ -1,4 +1,5 @@
 /** Menu and breadcrumb domain types (FSD: entities layer) */
+import type { ContentType } from "./types/config";
 import type { ContainerPageSelection } from "./types/container-pagination";
 
 export interface MenuEntry {
@@ -24,6 +25,8 @@ export interface MenuNode {
   ancestorKeys: string[];
   children: MenuNode[];
   isSectionHeader?: boolean;
+  /** The type whose menu a section heading is above. */
+  sectionType?: ContentType;
 }
 
 export interface BreadcrumbItem {

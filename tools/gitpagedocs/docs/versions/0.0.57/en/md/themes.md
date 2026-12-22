@@ -34,7 +34,7 @@ Each template usually includes:
 
 ## Choose and customize
 
-Select an installed theme through the theme selector or configure `site.defaultTheme` with its exact ID. `defaultThemeMode` sets the initial light/dark mode.
+Select an installed theme through the theme selector or configure `site.defaultTheme` with its exact ID. `defaultThemeMode` sets the initial light/dark mode. With more than one theme installed, the selector has a field that searches them by name.
 
 With `hideThemeSelector: true`, `defaultTheme` fixes the theme family and the theme selector stays hidden. A different theme from the URL, saved storage or another tab cannot replace that family. The light/dark button remains available when the catalog contains a compatible pair. `defaultThemeMode` is the initial fallback; a valid URL mode, saved mode or button selection can choose either supported variant. Mode changes survive navigation and reload. With `false` or the option omitted, readers can also choose another theme family.
 

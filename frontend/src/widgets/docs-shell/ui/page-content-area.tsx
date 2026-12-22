@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { Fragment, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { HighlightedMarkdown } from "@/features/source-code-highlight";
 import {
@@ -27,6 +27,7 @@ import type { ContainerBackToTopSlot, ContainerPaginationSlot } from "./content-
 import { backToTopLabel } from "../model/back-to-top-label";
 import { resolveFrameSource } from "../model/framed-page";
 import { resolveContainerFullscreenRequest } from "../model/use-docs-shell-fullscreen.helpers";
+import { useShellHost } from "../model/shell-host";
 import { markdownFileName } from "./content-type-containers/md-source-actions";
 import styles from "../docs-shell.module.css";
 
@@ -109,20 +110,24 @@ function contentAccessOf(navigation: BrowseNavigationProps, data: LoadedDocsData
 }
 
 export function PageContentArea(props: Readonly<PageContentAreaProps>) {
+  const host = useShellHost();
   const blocks = props.currentPage?.blocks;
   if (!blocks) return <RouteContentArea {...props} />;
   const canAccess = contentAccessOf(props.navigation, props.data);
   if (!props.currentPage || !canAccess({ id: props.currentPage.id, authorization: props.currentPage.authorization })) return props.documentActions ?? null;
+  // What the page that hosts the documentation adds above a page made of several containers.
+  const pageControls = props.isUrlFullscreen ? null : host?.pageControls?.(props.currentPage.id);
   const visibleBlocks = blocks.filter((block) => canAccess(block.content.config));
-  if (visibleBlocks.length === 0) return props.documentActions ?? null;
+  if (visibleBlocks.length === 0) return <>{pageControls}{props.documentActions}</>;
   const actionsBlock = visibleBlocks.findLast((block) => block.type === "md") ?? visibleBlocks.at(-1);
-  return <div className={styles.contentBlocksStack}>{visibleBlocks.map((block) => (
+  return <div className={styles.contentBlocksStack}>{pageControls}{visibleBlocks.map((block) => (
     <RouteContentArea
       key={block.id}
       {...props}
       documentActions={block === actionsBlock ? props.documentActions : undefined}
       navigation={{ ...props.navigation, canAccessPdf: canAccess }}
       instanceId={`page-${props.currentPage?.id}-${block.id}`}
+      hostBlock={props.currentPage ? { pageId: props.currentPage.id, name: block.id } : undefined}
       currentPage={{ id: block.content.routeId, [block.type]: block.content }}
     />
   ))}</div>;
@@ -147,9 +152,17 @@ function MissingPageContent({ data, language, isDarkMode = false, activeThemeId,
   );
 }
 
+/** What a container is drawn with when it is one of several a page shows. */
+interface BlockPlacement {
+  instanceId?: string;
+  /** Where it is in that page, as the page that hosts the documentation is told. */
+  hostBlock?: { pageId: number; name: string };
+}
+
 function RouteContentArea({
   documentActions,
   instanceId,
+  hostBlock,
   currentPage,
   data,
   language,
@@ -164,7 +177,8 @@ function RouteContentArea({
   onFullscreenOpen,
   onFullscreenClose,
   pageTopId,
-}: Readonly<PageContentAreaProps & { instanceId?: string }>) {
+}: Readonly<PageContentAreaProps & BlockPlacement>) {
+  const host = useShellHost();
   const types = resolvePageHierarchy(currentPage, data.config, contentTypeFilter);
 
   const mdBrowseAll = !instanceId && isBrowseAllEnabled(currentPage?.md?.config);
@@ -319,7 +333,8 @@ function RouteContentArea({
 
   const sourceViewerFrame = framePropsFor("source-viewer");
   const markdownContainer = currentMd && containerFor("md");
-  const blocks: Record<ContentType, React.ReactNode> = {
+  // The containers are drawn by family, each in a function of its own. The pages that are read:
+  const pageBlocks = () => ({
     md: currentMd ? (
       <MdContainer
         key="md"
@@ -345,6 +360,7 @@ function RouteContentArea({
         routeGuideIconConfig={navigation.routeGuideIconConfig}
         tocPositionDefault={data.config.site?.routeGuideBrandPositionDefault ?? "center"}
         tocAlignmentDefault={data.config.site?.routeGuideBrandAlignmentDefault}
+        tocAlignmentStyle={navigation.routeGuideStyleAlignment}
         tocContainerTopDefault={data.config.site?.routeGuideBrandContainerTopDefault ?? false}
         onFullscreenOpen={mdFullscreenOpen}
         onFullscreenClose={onFullscreenClose}
@@ -389,6 +405,9 @@ function RouteContentArea({
         hideHeader={isUrlFullscreen}
       />
     ) : null,
+  });
+  // What is played or leafed through.
+  const mediaBlocks = () => ({
     video: currentVideo ? (
       <VideoContainer
         key="video"
@@ -437,6 +456,9 @@ function RouteContentArea({
         browseNav={pdfBrowseNav}
       />
     ) : null,
+  });
+  // What a file of a format of its own shows: a diagram, code, files to download, a cover and links.
+  const fileBlocks = () => ({
     mmd: currentMmd ? (
       <MmdContainer
         key="mmd"
@@ -500,10 +522,20 @@ function RouteContentArea({
         {...framePropsFor("links")}
       />
     ) : null,
+  });
+  const blocks: Record<ContentType, React.ReactNode> = { ...pageBlocks(), ...mediaBlocks(), ...fileBlocks() };
+
+  // What the page that hosts the documentation adds above each container it shows.
+  const hostControlsFor = (type: ContentType): React.ReactNode => {
+    const content = contentByType[type];
+    if (!content || isUrlFullscreen || !host?.containerControls) return null;
+    return host.containerControls({ type, routeId: content.config.id, pageId: hostBlock?.pageId ?? currentPage.id, blockName: hostBlock?.name });
   };
 
   return <>
-    <div className={styles.contentBlocksStack}>{types.map((type) => blocks[type])}</div>
+    <div className={styles.contentBlocksStack}>{types.map((type) => (
+      <Fragment key={type}>{hostControlsFor(type)}{blocks[type]}</Fragment>
+    ))}</div>
     {(!currentMd || !types.includes("md")) && documentActions}
   </>;
 }

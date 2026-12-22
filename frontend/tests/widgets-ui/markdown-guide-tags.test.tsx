@@ -1,7 +1,7 @@
 ﻿// @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { markdownToHtml } from "@/entities/docs";
+import { markdownToHtml } from "@/entities/docs/markdown";
 import { MdContainer } from "@/widgets/docs-shell/ui/content-type-containers/md-container";
 import type { ContentTypeRouteConfig } from "@/entities/docs";
 

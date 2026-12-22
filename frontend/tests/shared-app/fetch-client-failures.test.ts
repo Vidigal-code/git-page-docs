@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchRepoJson, fetchUrlJson, fetchUrlText, fetchWithTimeout, tryFetchText } from "@/shared/api/fetch-client";
+import { fetchRepoText, fetchUrlJson, fetchUrlText, fetchWithTimeout, tryFetchText } from "@/shared/api/fetch-client";
+
+/** A file of a repository by its address, which is read through every mirror of the repository. */
+const REPOSITORY_FILE = "https://raw.githubusercontent.com/owner/repo/main/x.json";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -16,20 +19,22 @@ describe("fetch-client failure handling", () => {
   it("walks every mirror before giving up on a repository file", async () => {
     const fetchMock = vi.fn(async () => ({ ok: false, status: 503, text: async () => "" }));
     vi.stubGlobal("fetch", fetchMock);
-    expect(await fetchRepoJson("owner", "repo", "gitpagedocs/config.json")).toBeNull();
+    expect(await fetchRepoText("owner", "repo", "gitpagedocs/config.json")).toBeNull();
     expect(fetchMock).toHaveBeenCalledTimes(6);
+    expect(await fetchUrlJson(REPOSITORY_FILE)).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(12);
   });
 
   it("returns null for content that is not JSON", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, text: async () => "<html>rate limited</html>" })));
-    expect(await fetchRepoJson("owner", "repo", "x.json")).toBeNull();
+    expect(await fetchUrlJson(REPOSITORY_FILE)).toBeNull();
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, text: async () => "" })));
     expect(await fetchUrlJson("https://example.com/empty.json")).toBeNull();
   });
 
   it("parses JSON served by the first healthy mirror", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, text: async () => '{"hello":"world"}' })));
-    expect(await fetchRepoJson<{ hello: string }>("owner", "repo", "/x.json")).toEqual({ hello: "world" });
+    expect(await fetchUrlJson<{ hello: string }>(REPOSITORY_FILE)).toEqual({ hello: "world" });
   });
 
   it("aborts a request that outlives the timeout", async () => {

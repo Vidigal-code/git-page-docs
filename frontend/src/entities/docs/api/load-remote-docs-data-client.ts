@@ -1,4 +1,4 @@
-import { STANDARD_PROJECT_FOLDERS, expandSiteIcons, findMainConfigFile, resolveProjectPath, settlePathStyle } from "@gitpagedocs/tools/config-format";
+import { STANDARD_PROJECT_FOLDERS, expandSiteIcons, findMainConfigFile, readConfigFile, resolveProjectPath, settlePathStyle, type ProjectFolders } from "@gitpagedocs/tools/config-format";
 import type { ControlIconSettings } from "@/shared/lib/icons/resolve-control-icon";
 import { mapWithLimit } from "@/shared/lib/map-with-limit";
 import type {
@@ -24,7 +24,6 @@ import { readLayouts, type LoadedLayouts } from "./layouts/read-layouts";
 import { CONFIG_BASE, DEFAULT_CONFIG_PATH, DEFAULT_HIERARCHY } from "@/shared/config/constants";
 import {
   fetchRepoText,
-  fetchRepoJson,
   fetchUrlJson,
   fetchUrlText,
   fetchWithTimeout,
@@ -36,8 +35,8 @@ import { localizeConfig } from "./config/localize-config";
 import { joinConfigParts } from "./config/join-config-parts";
 import { locateRepositoryFolders, readRepositoryFile, type ProjectRepository } from "./io/project-repository";
 import { applyLanguageToggles } from "./utils/route-utils";
-import { markdownToHtml } from "./utils/markdown";
 import { resolveDocumentUrl, type DocumentUrlContext } from "../lib/media/resolve-document-url";
+import { jsonContextFolderAddresses } from "../lib/json-context/json-context-address";
 import { resolveMediaPaths } from "../lib/media/resolve-media-paths";
 import { getPdfRoutes, isPdfRoute } from "../lib/pdf/validate-pdf-route";
 import { loadCodeDocument } from "../lib/code/load-code-document";
@@ -117,26 +116,67 @@ export interface OfficialSiteConfig extends ControlIconSettings {
   langmenu?: Record<string, Record<string, string>>;
 }
 
-const OFFICIAL_REPO: ProjectRepository = { owner: "Vidigal-code", repo: "git-page-docs", folders: STANDARD_PROJECT_FOLDERS };
-
-/** Reads a path as the configuration writes it, from the folder the repository keeps it in. */
-function fetchProjectText({ owner, repo, folders }: ProjectRepository, path: string): Promise<string | null> {
-  return fetchRepoText(owner, repo, resolveProjectPath(path, folders));
+/**
+ * Where the files of a documentation are kept: a repository on GitHub, or the
+ * memory of the page that edits one. A documentation is loaded the same way
+ * from either, since everything it is made of is asked of this.
+ */
+export interface DocsSource {
+  /** The folders the documentation is in. */
+  folders: ProjectFolders;
+  /** The text of a file by its path; null when there is none. */
+  readFile: (path: string) => Promise<string | null>;
+  /** The same file as it is now: what decides how every other file is read is never an older copy. */
+  readFreshFile: (path: string) => Promise<string | null>;
+  /** Where the files a page links to (media, documents) are fetched from. */
+  document: DocumentUrlContext;
+  /** The layouts the documentation is drawn with. */
+  loadLayouts: (site: GitPageDocsConfig["site"], folders: ProjectFolders) => Promise<LoadedLayouts>;
+  /** What the loaded documentation says of where it came from. */
+  repository: LoadedDocsData["activeRepository"];
 }
 
-function fetchProjectJson<T>({ owner, repo, folders }: ProjectRepository, path: string): Promise<T | null> {
-  return fetchRepoJson<T>(owner, repo, resolveProjectPath(path, folders));
+/** What of a documentation is loaded: the version and the language the reader asked for; without either, the ones of the documentation. */
+export interface DocsSelection {
+  versionId?: string;
+  language?: SupportedLanguage;
+}
+
+/** A repository on GitHub, read through its mirrors. */
+function githubSource({ owner, repo, folders }: ProjectRepository): DocsSource {
+  const readFreshFile = (path: string) => readRepositoryFile({ owner, repo }, path, requestFresh);
+  return {
+    folders,
+    readFile: (path) => fetchRepoText(owner, repo, path),
+    readFreshFile,
+    document: { source: "remote", owner, repo },
+    loadLayouts: (site, located) => readLayouts(planLayouts(site, located), { readAddress: fetchUrlText, readPath: readFreshFile }),
+    repository: { owner, repo, requested: true, hasGitPageDocs: true, source: "remote" },
+  };
+}
+
+const OFFICIAL_SOURCE = githubSource({ owner: "Vidigal-code", repo: "git-page-docs", folders: STANDARD_PROJECT_FOLDERS });
+
+/** Reads a path as the configuration writes it, from the folder the source keeps it in. */
+function fetchProjectText({ readFile, folders }: DocsSource, path: string): Promise<string | null> {
+  return readFile(resolveProjectPath(path, folders));
+}
+
+async function fetchProjectJson<T>({ readFile, folders }: DocsSource, path: string): Promise<T | null> {
+  const location = resolveProjectPath(path, folders);
+  const text = await readFile(location);
+  return text ? readConfigFile(text, location) as T | null : null;
 }
 
 interface LocalizedRepoConfig {
   config: GitPageDocsConfig;
-  repository: ProjectRepository;
+  source: DocsSource;
   /** Set when a file the configuration names in `extends` cannot be used. */
   configError?: ConfigError;
 }
 
-/** Reads a repo's config.json and folds its language bundles in, and settles how its paths are read (null when the repo has none). */
-async function fetchLocalizedRepoConfig(located: ProjectRepository): Promise<LocalizedRepoConfig | null> {
+/** Reads the main configuration of a source and folds its language bundles in, and settles how its paths are read (null when it has none). */
+async function fetchLocalizedRepoConfig(located: DocsSource): Promise<LocalizedRepoConfig | null> {
   // The main file can be written in any accepted format; the JSON one is asked for first.
   const found = await findMainConfigFile(CONFIG_BASE, (path) => fetchProjectText(located, path));
   const stored = found?.config as GitPageDocsConfig | null | undefined;
@@ -144,17 +184,17 @@ async function fetchLocalizedRepoConfig(located: ProjectRepository): Promise<Loc
     return null;
   }
   const { config: rawConfig, configError } = await joinConfigParts(stored, found.path, (path) => fetchProjectText(located, path));
-  const folders = await settlePathStyle(located.folders, rawConfig, (path) => readRepositoryFile(located, path, requestFresh));
-  const repository = { ...located, folders };
+  const folders = await settlePathStyle(located.folders, rawConfig, located.readFreshFile);
+  const source = { ...located, folders };
   const config = await localizeConfig(rawConfig, {
-    readJson: (relativePath) => fetchProjectJson(repository, relativePath),
-    readText: (relativePath) => fetchProjectText(repository, relativePath),
+    readJson: (relativePath) => fetchProjectJson(source, relativePath),
+    readText: (relativePath) => fetchProjectText(source, relativePath),
   });
-  return { config, repository, configError };
+  return { config, source, configError };
 }
 
 export async function fetchOfficialSiteConfig(): Promise<OfficialSiteConfig | null> {
-  const { config } = await fetchLocalizedRepoConfig(OFFICIAL_REPO) ?? {};
+  const { config } = await fetchLocalizedRepoConfig(OFFICIAL_SOURCE) ?? {};
   return config?.site ? expandSiteIcons(config.site) as OfficialSiteConfig : null;
 }
 
@@ -268,7 +308,7 @@ interface FoundVersionConfig {
   readText: (path: string) => Promise<string | null>;
 }
 
-async function loadVersionConfig(repository: ProjectRepository, versionEntry: VersionEntry): Promise<VersionConfigResult> {
+async function loadVersionConfig(source: DocsSource, versionEntry: VersionEntry): Promise<VersionConfigResult> {
   const versionPath = versionEntry.path;
   if (!versionPath) {
     return { config: null };
@@ -283,9 +323,9 @@ async function loadVersionConfig(repository: ProjectRepository, versionEntry: Ve
     new Set([versionPath, versionPath.replace(/^gitpagedocs\//, ""), versionPath.startsWith("docs/") ? `gitpagedocs/${versionPath}` : versionPath]),
   );
   for (const pathCandidate of normalizedPathCandidates) {
-    const candidateConfig = await fetchProjectJson<VersionConfig>(repository, pathCandidate);
+    const candidateConfig = await fetchProjectJson<VersionConfig>(source, pathCandidate);
     if (candidateConfig) {
-      return toVersionConfigResult(versionPath, { stored: candidateConfig, location: pathCandidate, readText: (path) => fetchProjectText(repository, path) });
+      return toVersionConfigResult(versionPath, { stored: candidateConfig, location: pathCandidate, readText: (path) => fetchProjectText(source, path) });
     }
   }
 
@@ -294,10 +334,7 @@ async function loadVersionConfig(repository: ProjectRepository, versionEntry: Ve
 
 /** The layouts of a repository, or the official ones when it has none or they are broken. */
 export function loadLayoutsAndThemes({ site }: GitPageDocsConfig, repository: ProjectRepository): Promise<LoadedLayouts> {
-  return readLayouts(planLayouts(site, repository.folders), {
-    readAddress: fetchUrlText,
-    readPath: (path) => readRepositoryFile(repository, path, requestFresh),
-  });
+  return githubSource(repository).loadLayouts(site, repository.folders);
 }
 
 /** Whether the documentation was found; `issue` says what is wrong with the project file that should lead to it. */
@@ -346,15 +383,15 @@ type ContentSections = {
   hierarchyMenu: HierarchyConfig;
 };
 
-type PageBuildContext = ProjectRepository & {
+type PageBuildContext = DocsSource & {
   availableLanguages: LanguageCode[];
   preferredLanguage: LanguageCode;
   pathToPageMap: Record<string, PathToPageEntry>;
 };
 
-/** Where the files a page links to (media, documents) are fetched from. */
-function remoteDocument({ owner, repo, folders }: ProjectRepository): DocumentUrlContext {
-  return { source: "remote", owner, repo, folders };
+/** Where the files a page links to (media, documents) are fetched from, in the folders the source settled on. */
+function documentOf({ document, folders }: DocsSource): DocumentUrlContext {
+  return { ...document, folders };
 }
 
 /** The first version-level list with entries, else the first root-level list that is set, else none. */
@@ -409,8 +446,8 @@ function resolveContentSections(config: GitPageDocsConfig, versionConfig: Versio
 }
 
 /** The selected language when the content offers it, else the site default when offered, else the first available. */
-function resolvePreferredLanguage(availableLanguages: LanguageCode[], selectedLanguage: LanguageCode, defaultLanguage: LanguageCode): LanguageCode {
-  if (availableLanguages.includes(selectedLanguage)) {
+function resolvePreferredLanguage(availableLanguages: LanguageCode[], selectedLanguage: LanguageCode | undefined, defaultLanguage: LanguageCode): LanguageCode {
+  if (selectedLanguage !== undefined && availableLanguages.includes(selectedLanguage)) {
     return selectedLanguage;
   }
   if (availableLanguages.includes(defaultLanguage)) {
@@ -518,6 +555,9 @@ async function fetchTextByLanguage(
 const MD_MISSING_PATH_HTML = "<p>Missing language file path in config.</p>";
 const MD_UNAVAILABLE_HTML = "<p>Unable to load remote markdown file.</p>";
 
+/** The Markdown renderer, asked for when a page is rendered here: what only reads the configuration never loads it. */
+const loadMarkdownRenderer = () => import("./utils/markdown");
+
 /**
  * Fetches each language's markdown once: the HTML is rendered for display and
  * the original text is kept (readable files only) for the copy / download actions.
@@ -535,7 +575,8 @@ async function fetchMarkdownByLanguage(
         markdownByLanguage[langCode] = MD_MISSING_PATH_HTML;
         return;
       }
-      const markdown = await fetchProjectText(ctx, relativePath);
+      // The renderer arrives while the text is fetched, so the page waits for the slower of the two alone.
+      const [markdown, { markdownToHtml }] = await Promise.all([fetchProjectText(ctx, relativePath), loadMarkdownRenderer()]);
       markdownByLanguage[langCode] = markdown ? markdownToHtml(markdown) : MD_UNAVAILABLE_HTML;
       if (markdown) sourceByLanguage[langCode] = markdown;
     }),
@@ -636,7 +677,7 @@ function resolveVideoSection(
   }
   const videoTypeByLanguage = localizeByLanguage(videoRoute.video.videoType, ctx.availableLanguages, "youtube");
   const paths = localizeByLanguage(videoRoute.video.pathVideo, ctx.availableLanguages, "");
-  const pathVideoByLanguage = resolveMediaPaths(paths, videoTypeByLanguage, remoteDocument(ctx));
+  const pathVideoByLanguage = resolveMediaPaths(paths, videoTypeByLanguage, documentOf(ctx));
   ctx.pathToPageMap[`page:${id}`] = { pageIndex, contentType: "video" };
   registerLanguagePaths(ctx, paths, pageIndex, "video");
   registerLanguagePaths(ctx, pathVideoByLanguage, pageIndex, "video");
@@ -661,7 +702,7 @@ function resolveAudioSection(
   }
   const audioTypeByLanguage = localizeByLanguage(audioRoute.audio.audioType, ctx.availableLanguages, "youtube");
   const paths = localizeByLanguage(audioRoute.audio.pathAudio, ctx.availableLanguages, "");
-  const pathAudioByLanguage = resolveMediaPaths(paths, audioTypeByLanguage, remoteDocument(ctx));
+  const pathAudioByLanguage = resolveMediaPaths(paths, audioTypeByLanguage, documentOf(ctx));
   ctx.pathToPageMap[`page:${id}`] = { pageIndex, contentType: "audio" };
   registerLanguagePaths(ctx, paths, pageIndex, "audio");
   registerLanguagePaths(ctx, pathAudioByLanguage, pageIndex, "audio");
@@ -679,7 +720,7 @@ function resolvePdfSection(ctx: PageBuildContext, route: ContentTypeRouteConfig 
   const pathPdfByLanguage: Record<LanguageCode, string> = {};
   for (const language of ctx.availableLanguages) {
     const raw = route.pdf.pathPdf[language];
-    const url = resolveDocumentUrl(raw, remoteDocument(ctx));
+    const url = resolveDocumentUrl(raw, documentOf(ctx));
     pathPdfByLanguage[language] = url;
     if (url) {
       ctx.pathToPageMap[raw] = { pageIndex, contentType: "pdf" };
@@ -717,7 +758,7 @@ async function loadCodeSection(ctx: PageBuildContext, route: ContentTypeRouteCon
 
 async function loadDownloadsSection(ctx: PageBuildContext, route: ContentTypeRouteConfig | undefined, pageIndex: number): Promise<LoadedPage["downloads"]> {
   if (!isDownloadsRoute(route)) return undefined;
-  const resolveUrl = (file: string) => resolveDocumentUrl(file, remoteDocument(ctx));
+  const resolveUrl = (file: string) => resolveDocumentUrl(file, documentOf(ctx));
   return loadFileSection(ctx, route, pageIndex, { contentType: "downloads", load: (path, readText) => loadDownloadsDocument(path, readText, resolveUrl) });
 }
 
@@ -727,7 +768,7 @@ async function loadLinksSection(ctx: PageBuildContext, route: ContentTypeRouteCo
 
 async function loadHomeSection(ctx: PageBuildContext, route: ContentTypeRouteConfig | undefined, pageIndex: number): Promise<LoadedPage["home"]> {
   if (!isHomeRoute(route)) return undefined;
-  const resolveUrl = (file: string) => resolveDocumentUrl(file, remoteDocument(ctx));
+  const resolveUrl = (file: string) => resolveDocumentUrl(file, documentOf(ctx));
   return loadFileSection(ctx, route, pageIndex, { contentType: "home", load: (path, readText) => loadHomeDocument(path, readText, resolveUrl, resolveHomeEmbedUrl) });
 }
 
@@ -777,21 +818,13 @@ async function buildPages(ctx: PageBuildContext, sections: ContentSections): Pro
   return built.map(({ page }) => page);
 }
 
-export async function loadRemoteDocsData(
-  owner: string,
-  repo: string,
-  selectedVersionId?: string,
-  selectedLanguage: SupportedLanguage = "en",
-): Promise<LoadedDocsData | null> {
-  const located = await locateRepositoryFolders(owner, repo, requestFresh);
-  if ("issue" in located) {
-    return null;
-  }
-  const loaded = await fetchLocalizedRepoConfig({ owner, repo, folders: located.folders });
+/** Loads a documentation from where its files are kept; null when it has no main configuration. */
+export async function loadSourceDocsData(located: DocsSource, { versionId: selectedVersionId, language: selectedLanguage }: DocsSelection): Promise<LoadedDocsData | null> {
+  const loaded = await fetchLocalizedRepoConfig(located);
   if (!loaded) {
     return null;
   }
-  const { config: localizedConfig, repository, configError: partError } = loaded;
+  const { config: localizedConfig, source, configError: partError } = loaded;
   // Backfill the `site` section so OLD config.json files inherit the current
   // config.json defaults (header control icons, en/pt/es langmenu, language).
   const rootConfigError = partError ?? findConfigError(DEFAULT_CONFIG_PATH, localizedConfig);
@@ -801,7 +834,7 @@ export async function loadRemoteDocsData(
   const activeVersion = resolveActiveVersion(versions, selectedVersionId, config.site.docsVersion);
   const activeVersionId = activeVersion?.id;
   const { config: versionConfig, configError: versionConfigError }: VersionConfigResult =
-    activeVersion && !rootConfigError ? await loadVersionConfig(repository, activeVersion) : { config: null };
+    activeVersion && !rootConfigError ? await loadVersionConfig(source, activeVersion) : { config: null };
   const sections = resolveContentSections(config, versionConfig);
 
   const availableLanguages = applyLanguageToggles(
@@ -817,8 +850,8 @@ export async function loadRemoteDocsData(
   const sourcePaths: Record<string, PathToPageEntry> = {};
   // The layouts are asked for while the pages are read: neither waits for the other.
   const [sourcePages, layouts] = await Promise.all([
-    buildPages({ ...repository, availableLanguages, preferredLanguage, pathToPageMap: sourcePaths }, sections),
-    loadLayoutsAndThemes(effectiveConfig, repository),
+    buildPages({ ...source, availableLanguages, preferredLanguage, pathToPageMap: sourcePaths }, sections),
+    source.loadLayouts(effectiveConfig.site, source.folders),
   ]);
   const { pages, pathToPageMap } = composePages({ pages: sourcePages, pathToPageMap: sourcePaths, definitions: sections.pageCompositions });
   const docs = pages
@@ -837,15 +870,23 @@ export async function loadRemoteDocsData(
     availableVersions: versions,
     activeVersionId,
     activeVersion,
-    activeRepository: {
-      owner,
-      repo,
-      requested: true,
-      hasGitPageDocs: true,
-      source: "remote",
-    },
+    activeRepository: source.repository,
     availableLanguages,
+    jsonContextFolders: jsonContextFolderAddresses(activeVersion?.path, availableLanguages, documentOf(source)),
     ...layouts,
     configError: rootConfigError ?? versionConfigError,
   };
+}
+
+export async function loadRemoteDocsData(
+  owner: string,
+  repo: string,
+  selectedVersionId?: string,
+  selectedLanguage: SupportedLanguage = "en",
+): Promise<LoadedDocsData | null> {
+  const located = await locateRepositoryFolders(owner, repo, requestFresh);
+  if ("issue" in located) {
+    return null;
+  }
+  return loadSourceDocsData(githubSource({ owner, repo, folders: located.folders }), { versionId: selectedVersionId, language: selectedLanguage });
 }

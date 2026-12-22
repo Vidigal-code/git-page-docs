@@ -1,4 +1,4 @@
-export type { LanguageCode, ThemeMode, SiteConfig, PdfOptions, FocusModeOptions, BackToTopOptions, DocumentNavigationOptions, AccessibilitySettings, NarrationSettings, UiTranslationEntry, UiTranslationsConfig } from "./types/site";
+export type { LanguageCode, ThemeMode, ContainerMode, SiteConfig, PdfOptions, FocusModeOptions, BackToTopOptions, DocumentNavigationOptions, AccessibilitySettings, NarrationSettings, UiTranslationEntry, UiTranslationsConfig } from "./types/site";
 export type { VersionEntry, VersionControlConfig, VersionRepositoryLink } from "./types/version";
 export type {
   LayoutItem,
@@ -81,6 +81,7 @@ export type { CodeDebugStep, CodeDocument, CodeLanguage, CodePlayback, CodeVaria
 export type { MarkdownMarker, MarkdownMarkerText, MarkdownMarkerStyle, MarkdownMarkersConfig, MarkdownMarkersOptions } from "./types/markdown-markers";
 export type { ContainerAlignment, ContainerControlDisplay, ContainerPageAction, ContainerPageSelection, ContainerPaginationConfig, ContainerPaginationItem, ContainerPaginationOptions } from "./types/container-pagination";
 export type { ContainerBackToTopOptions, ContainerBackToTopSettings } from "./types/container-back-to-top";
+export type { ModernStyleGroup, ModernStyleKind, ModernStyleSettings } from "./types/modern-style";
 export type { RouteGuideAlignment, RouteGuideEntryAlignment, RouteGuidePosition } from "./types/route-guide";
 export type {
   BackgroundRange,

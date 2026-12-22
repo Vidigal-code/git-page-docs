@@ -50,3 +50,16 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+/* Modern container style: drawn only under data-container-mode="modern", with the settings of `site.containerMode.modern`. */
+
+/* The actions of a content are quiet until they are pointed at. */
+[data-container-mode="modern"] .action {
+  border: var(--modern-control-border-width) solid var(--modern-control-border-color);
+  border-radius: var(--modern-control-radius);
+  background: var(--modern-control-background);
+}
+
+[data-container-mode="modern"] .action:is(:hover, :focus-visible) {
+  background: var(--modern-control-hover-background);
+}

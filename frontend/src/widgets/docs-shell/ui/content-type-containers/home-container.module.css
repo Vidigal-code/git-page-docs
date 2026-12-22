@@ -1,6 +1,15 @@
-.cover {
-  /* What stays above and below the cover inside the documentation: its header and its footer. */
+/* What stays above and below the cover inside the documentation: its header and its footer. */
+.cover,
+.loading {
   --home-chrome: 11rem;
+}
+
+/* The place of a cover while it arrives: one that fills the screen keeps the screen, so what follows it does not move. */
+.loading[data-full-height="true"] {
+  min-height: calc(100dvh - var(--home-chrome));
+}
+
+.cover {
   --home-gap: clamp(1.5rem, 4vw, 3rem);
   /* The gap already parts the actions from the cover. */
   --action-bar-space: 0;
@@ -228,8 +237,12 @@
   background: color-mix(in srgb, var(--card-background) 80%, transparent);
 }
 
+/* Modern container style: a feature is a flat surface, drawn with the settings of `site.containerMode.modern`. */
 [data-container-mode="modern"] .feature {
-  background: transparent;
+  border: var(--modern-surface-border-width) solid var(--modern-surface-border-color);
+  border-radius: var(--modern-surface-radius);
+  background: var(--modern-surface-background);
+  box-shadow: var(--modern-surface-shadow);
 }
 
 .featureIcon {

@@ -1,6 +1,7 @@
 import type { LanguageCode, LayoutItem, ResolvedBackgroundAudioConfig, VersionEntry, VersionLinkOption } from "@/entities/docs";
 import type { ResolvedNavMenuIconConfig } from "@/shared/lib/resolve-nav-menu-icon";
 import type { ControlIconConfig } from "@/shared/ui/control-icon";
+import type { OptionSearchLabels } from "@/shared/ui/option-search";
 
 /** Version selector and repository links config */
 export interface DocsShellVersionConfig {
@@ -83,6 +84,8 @@ export interface DocsShellAudioConfig {
 interface SelectorDialogLabels {
   language?: string;
   theme?: string;
+  /** The words the themes are searched with. */
+  themeSearch?: OptionSearchLabels;
   close?: string;
 }
 

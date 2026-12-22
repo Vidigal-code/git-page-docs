@@ -539,6 +539,148 @@ test("on a wide page the controls of the editor bar have one size, and so have t
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 
+/** What is typed in, chosen from or pressed in a row of the editor, in the order it is written. */
+const ROW_CONTROLS = "input, select, button:not([aria-hidden])";
+const widthOf = (box: ControlBox): number => box.right - box.left;
+
+/** The controls of a group, line by line, from the top. */
+function linesOf(boxes: readonly ControlBox[]): ControlBox[][] {
+  const lines = new Map<number, ControlBox[]>();
+  for (const box of boxes) {
+    const top = Math.round(box.top);
+    lines.set(top, [...(lines.get(top) ?? []), box]);
+  }
+  return [...lines.entries()].sort(([first], [second]) => first - second).map(([, line]) => line);
+}
+
+/** Cell under cell: the controls of one row start and end where those of the other do. */
+function expectSameEdges(first: readonly ControlBox[], second: readonly ControlBox[]): void {
+  expect(second).toHaveLength(first.length);
+  for (const [index, box] of first.entries()) {
+    expect(Math.abs(box.left - second[index].left)).toBeLessThanOrEqual(1);
+    expect(Math.abs(box.right - second[index].right)).toBeLessThanOrEqual(1);
+  }
+}
+
+/** The editor in its drag mode with the second block of the diagram selected: the rows of its fields and of the connection that leaves it. */
+async function selectBlock(page: Page, width: number): Promise<Locator> {
+  await page.setViewportSize({ width, height: 900 });
+  const { main, viewport } = await openDiagram(page, PLAIN_ROUTE);
+  await main.getByRole("button", { name: "Edit diagram", exact: true }).click();
+  await main.getByTestId("mmd-editor").getByRole("button", { name: "Drag and create", exact: true }).click();
+  await expect(viewport).toHaveAttribute("data-editing", "");
+  await viewport.locator("g.node").nth(1).click({ force: true });
+  const rows = main.getByTestId("mmd-selection").getByRole("listitem");
+  await expect(rows).toHaveCount(2);
+  return rows;
+}
+
+for (const width of [1366, 1130]) {
+  test(`in a ${width}px page a block and its connection show their four fields and two buttons on one line, cell under cell`, POINTER_ONLY, async ({ page }) => {
+    const rows = await selectBlock(page, width);
+    const block = await controlBoxes(rows.nth(0), ROW_CONTROLS);
+    const connection = await controlBoxes(rows.nth(1), ROW_CONTROLS);
+
+    expect(block).toHaveLength(6);
+    expect(linesOf(block)).toHaveLength(1);
+    expect(linesOf(connection)).toHaveLength(1);
+    expectSameEdges(block, connection);
+    // Four fields of one width, then two square buttons.
+    for (const field of block.slice(0, 4)) expect(Math.abs(widthOf(field) - widthOf(block[0]))).toBeLessThanOrEqual(1);
+    for (const button of block.slice(4)) expect(Math.round(widthOf(button))).toBe(44);
+  });
+}
+
+test("in a medium page a row takes two lines of two fields, with its two buttons one above the other at the end", POINTER_ONLY, async ({ page }) => {
+  const rows = await selectBlock(page, 700);
+  const block = await controlBoxes(rows.nth(0), ROW_CONTROLS);
+  const connection = await controlBoxes(rows.nth(1), ROW_CONTROLS);
+  expectSameEdges(block, connection);
+
+  for (const row of [block, connection]) {
+    const [first, second, third, fourth, upper, lower] = row;
+    expect(linesOf(row)).toHaveLength(2);
+    // Two columns of fields of one width.
+    expect(Math.abs(widthOf(first) - widthOf(second))).toBeLessThanOrEqual(1);
+    expect(Math.abs(first.left - third.left)).toBeLessThanOrEqual(1);
+    expect(Math.abs(second.left - fourth.left)).toBeLessThanOrEqual(1);
+    expect(Math.abs(second.right - fourth.right)).toBeLessThanOrEqual(1);
+    // The buttons close each line, in a column of their own.
+    expect(Math.abs(upper.top - first.top)).toBeLessThanOrEqual(1);
+    expect(Math.abs(lower.top - third.top)).toBeLessThanOrEqual(1);
+    expect(Math.abs(upper.left - lower.left)).toBeLessThanOrEqual(1);
+    expect(upper.left).toBeGreaterThan(second.right);
+  }
+});
+
+for (const width of [390, 320]) {
+  test(`in a ${width}px page a row shows one field to a line, the last beside its two buttons, and the selected block stays in sight with its connection`, POINTER_ONLY, async ({ page }) => {
+    const rows = await selectBlock(page, width);
+    const block = await controlBoxes(rows.nth(0), ROW_CONTROLS);
+    const connection = await controlBoxes(rows.nth(1), ROW_CONTROLS);
+    expectSameEdges(block, connection);
+
+    for (const row of [block, connection]) {
+      const [first, second, third, fourth, , last] = row;
+      expect(linesOf(row)).toHaveLength(4);
+      for (const field of [second, third]) {
+        expect(Math.abs(field.left - first.left)).toBeLessThanOrEqual(1);
+        expect(Math.abs(field.right - first.right)).toBeLessThanOrEqual(1);
+      }
+      expect(Math.abs(fourth.left - first.left)).toBeLessThanOrEqual(1);
+      expect(Math.abs(last.top - fourth.top)).toBeLessThanOrEqual(1);
+      expect(Math.abs(last.right - first.right)).toBeLessThanOrEqual(1);
+    }
+    // Both rows are read without scrolling inside the panel.
+    const hidden = await rows.first().evaluate((row) => {
+      const list = row.parentElement as HTMLElement;
+      return list.scrollHeight - list.clientHeight;
+    });
+    expect(hidden).toBeLessThanOrEqual(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+}
+
+for (const [width, barLines] of [[1366, 2], [1130, 2], [700, 4], [390, 7], [320, 7]] as const) {
+  test(`in a ${width}px page every line of the editor bar and of the shapes is full`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const { main } = await openDiagram(page, PLAIN_ROUTE);
+    await main.getByRole("button", { name: "Edit diagram", exact: true }).click();
+    const editor = main.getByTestId("mmd-editor");
+    await editor.getByRole("button", { name: "Drag and create", exact: true }).click();
+
+    // The bar: the two modes, the direction and the four actions end every line at the same edge.
+    const bar = linesOf(await controlBoxes(editor.locator("> div").first(), "select, button:not([aria-hidden])"));
+    expect(bar).toHaveLength(barLines);
+    const barEnd = Math.max(...bar.flat().map((box) => box.right));
+    for (const line of bar) expect(Math.abs(Math.max(...line.map((box) => box.right)) - barEnd)).toBeLessThanOrEqual(1);
+
+    // The shapes: twelve cells of one size, the same number on every line.
+    const shapes = await controlBoxes(editor, "[data-shape]");
+    expect(shapes).toHaveLength(12);
+    const shapeLines = linesOf(shapes);
+    for (const line of shapeLines) expect(line).toHaveLength(shapeLines[0].length);
+    for (const shape of shapes) expect(Math.abs(widthOf(shape) - widthOf(shapes[0]))).toBeLessThanOrEqual(1);
+
+    // What adds a group is not a shape: it comes below them, from the same side.
+    const [addGroup] = await controlBoxes(editor.getByRole("button", { name: "Add group", exact: true }), ":scope");
+    expect(addGroup.top).toBeGreaterThanOrEqual(Math.max(...shapes.map((shape) => shape.bottom)));
+    expect(Math.abs(addGroup.left - shapes[0].left)).toBeLessThanOrEqual(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+}
+
+test("in the lists of the form, blocks and connections share the same cells", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  const { main } = await openDiagram(page, PLAIN_ROUTE);
+  await main.getByRole("button", { name: "Edit diagram", exact: true }).click();
+  const editor = main.getByTestId("mmd-editor");
+  const block = await controlBoxes(editor.getByRole("group", { name: "Blocks", exact: true }).getByRole("listitem").first(), ROW_CONTROLS);
+  const connection = await controlBoxes(editor.getByRole("group", { name: "Connections", exact: true }).getByRole("listitem").first(), ROW_CONTROLS);
+  expect(block).toHaveLength(6);
+  expectSameEdges(block, connection);
+});
+
 test("the wheel scrolls the page once the diagram cannot scroll further", POINTER_ONLY, async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 600 });
   const { viewport } = await openDiagram(page, 71);

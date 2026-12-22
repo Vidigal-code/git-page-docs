@@ -22,11 +22,25 @@ it("reports loading outside the collapsible file tree on small screens", async (
   render(<RepositorySourceBrowser initialRoute={INITIAL_ROUTE} labels={buildSourceViewerLabels({}, "en")} />);
 
   const files = screen.getByRole("complementary", { name: "Files" });
-  const status = screen.getByRole("status");
+  const status = screen.getByRole("status", { name: "Loading source tree..." });
   expect(files.contains(status)).toBe(false);
-  expect(status.textContent).toBe("Loading source tree...");
+  // Rows that pulse, with no text: only a screen reader is told what is loading.
+  expect(status.textContent).toBe("");
   tree.resolve(Response.json({ tree: TREE }));
   await screen.findByRole("table", { name: "Files" });
+  expect(screen.queryByRole("status")).toBeNull();
+});
+
+it("shows that a file is loading with no text either", async () => {
+  const file = Promise.withResolvers<Response>();
+  vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json({ tree: TREE })).mockReturnValueOnce(file.promise));
+  render(<RepositorySourceBrowser initialRoute={{ ...INITIAL_ROUTE, path: "docs/guide.txt" }} labels={buildSourceViewerLabels({}, "en")} />);
+
+  const status = await screen.findByRole("status", { name: "Loading file..." });
+  expect(status.textContent).toBe("");
+  expect(screen.queryByText("Loading file...")).toBeNull();
+  file.resolve(new Response("Written by hand"));
+  await screen.findByText("Written by hand");
   expect(screen.queryByRole("status")).toBeNull();
 });
 
@@ -84,11 +98,9 @@ it("reopens files without downloading their contents again in the current reposi
     .mockResolvedValueOnce(Response.json({ tree: TREE }))
     .mockResolvedValueOnce(new Response("Already downloaded"));
   vi.stubGlobal("fetch", fetch);
-  await act(async () => {
-    render(<RepositorySourceBrowser initialRoute={{ ...INITIAL_ROUTE, path: "docs/guide.txt" }} labels={buildSourceViewerLabels({}, "en")} />);
-  });
+  render(<RepositorySourceBrowser initialRoute={{ ...INITIAL_ROUTE, path: "docs/guide.txt" }} labels={buildSourceViewerLabels({}, "en")} />);
 
-  expect(screen.getByText("Already downloaded")).toBeTruthy();
+  expect(await screen.findByText("Already downloaded")).toBeTruthy();
   const breadcrumb = screen.getByRole("navigation", { name: "Repository path" });
   fireEvent.click(within(breadcrumb).getByRole("button", { name: "docs" }));
   const files = screen.getByRole("table", { name: "Files" });

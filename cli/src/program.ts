@@ -2,6 +2,7 @@ import { Command, Option } from "commander";
 import { type DocumentScope, runAi, runDocument } from "./commands/ai";
 import { runChat } from "./commands/chat";
 import { clearConfig, configPath, getKey, setKey, showConfig, showKeys } from "./commands/config";
+import { runContext } from "./commands/context";
 import { LANGUAGE_USAGE, type LanguageChange, changeLanguage, isLanguageAction, listLanguages } from "./commands/config-languages";
 import { runConfig } from "./commands/config-menu";
 import { runDocs } from "./commands/docs";
@@ -91,6 +92,11 @@ function addDocumentCommands(program: Command, context: CliContext, options: () 
     .command("document [scope] [path]")
     .description("write the documentation with AI from the saved settings; scope: repo, file or folder")
     .action((scope: string | undefined, target: string | undefined) => runDocument(context, options(), readScope(scope, target)));
+
+  program
+    .command("context")
+    .description("write the JSON context again: the whole documentation of each language in one file, to hand to a model")
+    .action(() => runContext(context, options()));
 
   program
     .command("chat [question...]")

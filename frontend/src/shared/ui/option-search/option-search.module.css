@@ -1,0 +1,54 @@
+/* The field a list of choices is searched in: as wide as the list, with the colors of the theme. */
+.field {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  min-width: 0;
+}
+
+.icon {
+  position: absolute;
+  inset-inline-start: 12px;
+  width: 1rem;
+  height: 1rem;
+  color: var(--text-secondary, currentColor);
+  pointer-events: none;
+}
+
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  /* As tall as a button a finger can press. */
+  min-height: 44px;
+  padding-block: 8px;
+  padding-inline: 36px 12px;
+  border: var(--control-border, 1px solid var(--card-border, rgba(127, 127, 127, 0.3)));
+  /* A field, not a pill: it follows the rounding of the theme up to a point. */
+  border-radius: min(var(--control-radius, 10px), 12px);
+  background: color-mix(in srgb, var(--card-background, #0f172a) 92%, var(--text, #e2e8f0) 8%);
+  color: var(--text, inherit);
+  font-family: inherit;
+  /* A phone zooms into a field with smaller letters. */
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.input::placeholder {
+  color: var(--text-secondary, currentColor);
+  opacity: 0.85;
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--primary, currentColor);
+  outline-offset: 2px;
+}
+
+.empty {
+  display: block;
+  padding: 12px;
+  color: var(--text-secondary, inherit);
+  text-align: center;
+  overflow-wrap: anywhere;
+}

@@ -3,6 +3,7 @@
 import { DropdownSelector } from "@/shared/ui/dropdown-selector";
 import { BsSunFill } from "@/shared/ui/fallback-icons";
 import { ControlIcon, type ControlIconConfig } from "@/shared/ui/control-icon";
+import type { OptionSearchLabels } from "@/shared/ui/option-search";
 
 export interface ThemeSelectorOption {
   id: string;
@@ -18,6 +19,8 @@ interface ThemeSelectorProps {
   dialogTitle?: string;
   closeLabel?: string;
   icon?: ControlIconConfig;
+  /** The words of the search of the themes: with them, a site of more than one theme gets a field that filters them. */
+  search?: OptionSearchLabels;
   /** Theme CSS variables forwarded to the small-screen modal (portaled to <body>). */
   themeVarsStyle?: React.CSSProperties;
 }
@@ -36,6 +39,7 @@ export function ThemeSelector({
   dialogTitle,
   closeLabel,
   icon,
+  search,
   themeVarsStyle,
 }: Readonly<ThemeSelectorProps>) {
   return (
@@ -48,6 +52,7 @@ export function ThemeSelector({
       onSelect={onChange}
       className={className}
       triggerIcon={icon && <ControlIcon icon={icon} fallback={<BsSunFill aria-hidden />} />}
+      search={search}
       themeVarsStyle={themeVarsStyle}
     />
   );

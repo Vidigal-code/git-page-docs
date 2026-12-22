@@ -28,6 +28,26 @@
   height: 100%;
 }
 
+/* A document that is loading: the height of the reader of the browser, which the PDF container gives its frame. */
+.loading {
+  display: block;
+  width: 100%;
+  height: 75vh;
+  min-height: 24rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  animation: pdfLoadingPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pdfLoadingPulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading { animation: none; }
+}
+
 /* For screen readers: the drawing has no text of its own. */
 .text {
   position: absolute;

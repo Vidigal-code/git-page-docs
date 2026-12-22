@@ -77,6 +77,13 @@ describe("document theme selection", () => {
     expect(replaceUrlWithoutNavigation).not.toHaveBeenCalled();
   });
 
+  it("corrects a mode that contradicts the theme its address names, since a documentation knows its own settings", async () => {
+    const { result } = setup("?theme=aurora-light&modetheme=dark");
+    await restore();
+    expect(result.current.activeThemeId).toBe("aurora-light");
+    expect(window.location.search).toBe("?theme=aurora-light&modetheme=light");
+  });
+
   it("follows the theme on a history navigation without losing the new query", async () => {
     const { result, rerender } = setup("?theme=aurora-dark&modetheme=dark&menu=pt");
     await restore();

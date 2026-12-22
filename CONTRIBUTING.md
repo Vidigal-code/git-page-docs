@@ -21,6 +21,7 @@ This is a pnpm + turbo monorepo: `frontend/` (Next.js viewer), `cli/` (the publi
 - `gitpagedocs config languages | language [name] <on|off|path|add|remove> [file]` — list or change the languages registered in the site configuration
 - `gitpagedocs ai` — set up the AI documentation of the project question by question, write it, and publish it when you say so
 - `gitpagedocs document [repo|file|folder] [path]` — write the documentation with AI from the saved settings (also `document:repo`, `document:file` and `document:folder`); `--push` publishes it
+- `gitpagedocs context` — write the JSON context again: the whole documentation of each language in one file (`<language>/jsoncontext/`), to hand to a model; writing the site does it too
 - `gitpagedocs chat [question]` — talk to a model: one answer with a question or piped text, a conversation without (`--system`, `--project`)
 - `gitpagedocs provider [id]` — list the AI providers, or show what one of them offers
 - `gitpagedocs models [provider]` — list the models of one provider, or of all of them
@@ -354,7 +355,7 @@ Every key is optional. An action has `route` (the id of a page, opened in the la
 
 ### Content-only links
 
-Every container (Markdown, source viewer, HTML, video, audio, PDF, Mermaid, code, downloads, cover and links) has a link beside its fullscreen button that opens that content on its own in a new tab: no header, menu or footer around it, in the middle of the screen when it is shorter than the screen. An HTML page takes the whole screen instead, with nothing around it. The address can be shared; it is the page address plus `only=<type>`, where the type is `md`, `source-viewer`, `html`, `video`, `audio`, `pdf`, `mmd`, `code`, `downloads`, `home` or `links`. Access rules still apply, and fullscreen keeps working as before.
+Every container (Markdown, source viewer, HTML, video, audio, PDF, Mermaid, code, downloads, cover and links) has a link beside its fullscreen button that opens that content on its own in a new tab: no header, menu or footer around it, in the middle of the screen when it is shorter than the screen. An HTML page takes the whole screen instead, with nothing around it. The address can be shared; it is the page address plus `only=<type>`, where the type is `md`, `source-viewer`, `html`, `video`, `audio`, `pdf`, `mmd`, `code`, `downloads`, `home` or `links`. A page that has none of that content opens in the documentation as usual, and so does another page reached from a content opened on its own. Access rules still apply, and fullscreen keeps working as before.
 
 | Content | Page | Content only |
 | --- | --- | --- |
@@ -365,6 +366,18 @@ Every container (Markdown, source viewer, HTML, video, audio, PDF, Mermaid, code
 | Audio | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=12) | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=12&only=audio) |
 | PDF | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=23) | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=23&only=pdf) |
 | Mermaid | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=71) | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=71&only=mmd) |
+
+### JSON context: the whole documentation in one file
+
+Writing the site also writes, for each language, one JSON file with the whole documentation of the newest version, to hand to an AI model or to read with a program: the site and its settings, the layouts of the project, every menu and submenu with its id, and every page with its title, its address, what its files say and every address it names (links, pictures, videos, audios, PDFs and files to download). It is built from the files of the site, so it carries every page, whoever wrote them; `gitpagedocs context` writes it again after a change made by hand, and the documentation studio writes it into what it exports.
+
+```text
+gitpagedocs/docs/versions/<version>/<language>/jsoncontext/contextjsondocs.json
+```
+
+Add `jsoncontext=<file name>` to the address of a documentation and the site shows the file of the language the address names (`lang`, or else `menu`) as a browser shows a JSON file, its whole text and nothing else: [English](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?lang=en&jsoncontext=contextjsondocs.json) · [Português](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?lang=pt&jsoncontext=contextjsondocs.json) · [Español](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?lang=es&jsoncontext=contextjsondocs.json). With `jsoncontextview=page` the same file comes in a page of the site, with buttons to copy it, save it and open the stored file.
+
+`site.jsonContext` sets the name of the file, the address its pages are linked from, the versions it is written for, how the site shows it (`view`), what it carries (`include`) and the kinds of content it describes (`contentTypes`). The file is open to everyone who reaches the site: a site that asks for a password gets none, a page with `authorization` is left out, and the settings are copied without anything that opens a door.
 
 ### Languages and translation files
 

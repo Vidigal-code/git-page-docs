@@ -156,6 +156,22 @@ describe("useStandaloneShellPreferences", () => {
     expect(window.location.search).toBe("?theme=aurora-light&modetheme=light");
   });
 
+  it("leaves the mode its address asks for as it is, since the settings that arrive later may fix the family", () => {
+    // The catalogue the browser keeps arrives before the settings of the site, so the shell starts as one that offers every theme.
+    const options: Partial<Args> = { themeSelectionMode: "selectable" };
+    const search = "?theme=mono-dark&modetheme=light";
+    const { result, rerender } = setup(search, options);
+    expect(result.current.activeThemeId).toBe("mono-dark");
+    expect(window.location.search).toBe(search);
+
+    // The settings arrive and fix the family: what reads the address next reads what the reader wrote.
+    options.themeSelectionMode = "fixed";
+    nav.searchParams = new URLSearchParams(window.location.search);
+    rerender({ layouts: makeLayouts() });
+    expect(result.current.activeThemeId).toBe("aurora-light");
+    expect(window.location.search).toBe(search);
+  });
+
   it("waits for the layouts before restoring the theme requested in the URL", () => {
     const { result, rerender } = setup("?theme=mono-dark", {}, []);
     expect(result.current.activeThemeId).toBe("");

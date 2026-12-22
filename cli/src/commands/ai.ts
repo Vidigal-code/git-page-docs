@@ -84,7 +84,7 @@ async function document(context: CliContext, run: ProjectRun, request: DocumentR
   const repository = knownRepository(context, options);
   const plan = options.push || request.offersPublishing ? await choosePublication(context, { run, options, repository }) : undefined;
   const connection = await connect(context, choice, { canAsk: run.canAsk });
-  const target = siteTarget(context, { folders, localLayouts: options.layoutconfig, repository });
+  const target = siteTarget(context, { folders, localLayouts: options.layoutconfig, repository, publishPath: plan?.sitePath ?? run.settings.publishPath });
   context.out.line();
   await documentProject(context, { ...run, settings: { ...run.settings, paths } }, { target, connection });
   if (plan) await publishProject(context, run, { ...plan, docsFolder: folders.docsFolder, layoutsFolder: folders.layoutsFolder });

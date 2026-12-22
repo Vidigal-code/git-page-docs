@@ -107,3 +107,47 @@ for (const theme of THEMES) {
     }
   });
 }
+
+const THEME_SEARCH = [
+  { id: "en", theme: "Theme", search: "Search themes", empty: "No theme found", menu: "Menu" },
+  { id: "pt", theme: "Tema", search: "Pesquisar temas", empty: "Nenhum tema encontrado", menu: "Menu" },
+  { id: "es", theme: "Tema", search: "Buscar temas", empty: "Ningún tema encontrado", menu: "Menú" },
+];
+/** The least a finger can press, in CSS pixels. */
+const TOUCH_TARGET_PX = 44;
+
+/** The size an element is laid out with: what it keeps once the list has finished opening, whatever is still being drawn of that. */
+const laidOutSize = (target: Locator): Promise<{ width: number; height: number }> =>
+  target.evaluate((element: HTMLElement) => ({ width: element.offsetWidth, height: element.offsetHeight }));
+
+for (const language of THEME_SEARCH) {
+  test(`the themes are searched in ${language.id}: the field filters the list and fits the screen`, async ({ page, isMobile }) => {
+    await page.goto(`/?menu=${language.id}&lang=${language.id}&id=13&theme=github-dark&modetheme=dark`, { waitUntil: "domcontentloaded" });
+    if (isMobile) await page.getByRole("button", { name: language.menu, exact: true }).click();
+    await page.getByRole("button", { name: "Theme selector", exact: true }).filter({ visible: true }).first().click();
+    const list = isMobile ? page.getByRole("dialog", { name: language.theme, exact: true }) : page.getByRole("list", { name: "Theme selector" });
+    const panel = isMobile ? list : list.locator("..");
+    const field = panel.getByRole("searchbox", { name: language.search });
+    await expect(field).toBeVisible();
+    const all = await list.getByRole("button").count();
+    expect(all).toBeGreaterThan(2);
+
+    // The field is as wide as the list under it, as tall as a button, and inside the screen.
+    await expectInsideViewport(field);
+    const fieldSize = await laidOutSize(field);
+    const optionSize = await laidOutSize(list.locator("button[aria-current]"));
+    expect(fieldSize.height).toBeGreaterThanOrEqual(TOUCH_TARGET_PX);
+    expect(Math.abs(fieldSize.width - optionSize.width)).toBeLessThanOrEqual(isMobile ? 2 : 16);
+
+    await field.fill("nord");
+    await expect(list.getByRole("button", { name: "Nord Dark", exact: true })).toBeVisible();
+    expect(await list.getByRole("button", { name: /nord/i }).count()).toBeLessThan(all);
+    await field.fill("zzzz");
+    await expect(panel.getByText(language.empty, { exact: true })).toBeVisible();
+
+    // Enter takes the first theme found.
+    await field.fill("nord dark");
+    await field.press("Enter");
+    await expect(page).toHaveURL(/theme=nord-dark/);
+  });
+}

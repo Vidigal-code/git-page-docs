@@ -103,6 +103,20 @@ export function resolvePageTarget(data: LoadedDocsData, language: LanguageCode, 
   return pageIndex < 0 ? null : buildPageTarget(data, language, { pathClick, pageIndex });
 }
 
+/**
+ * True while the address names a page the reader may open that is not the one shown yet: the page is about
+ * to change, so what is on screen does not answer the address.
+ */
+export function isAddressedPagePending(
+  data: LoadedDocsData,
+  params: URLSearchParams,
+  shown: { pageIndex: number; canOpen?: (pathClick: string) => boolean },
+): boolean {
+  const selection = resolveMenuSelection(data, params);
+  if (!selection || shown.canOpen?.(selection.pathClick) === false) return false;
+  return resolveMenuNavigationTarget(data, selection, shown.pageIndex) !== null;
+}
+
 /** The navigation a menu selection triggers, or null when it points nowhere or at the current page. */
 export function resolveMenuNavigationTarget(
   data: LoadedDocsData,

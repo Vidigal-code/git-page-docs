@@ -39,7 +39,8 @@ export function RouteGuideBreadcrumb({
           >
             {useReactIcon ? (
               <span className={styles.icon} style={reactIconStyle}>
-                <ReactIconByTag tag={reactIconTag ?? "FiHome"} fallback={<FiHome aria-hidden />} />
+                {/* A site that names no icon gets the home drawn here: asking for it by name would fetch its whole family. */}
+                {reactIconTag ? <ReactIconByTag tag={reactIconTag} fallback={<FiHome aria-hidden />} /> : <FiHome aria-hidden />}
               </span>
             ) : (
               <Image

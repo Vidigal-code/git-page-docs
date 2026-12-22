@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { useState } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { SelectionDialog } from "@/shared/ui/selection-dialog";
@@ -8,7 +9,11 @@ beforeAll(() => {
   Element.prototype.scrollIntoView = vi.fn();
 });
 
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  // A test that stands in for the modal opening of a browser leaves none behind.
+  Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal");
+});
 
 const OPTIONS = [
   { id: "en", label: "English" },
@@ -86,7 +91,7 @@ describe("ConfirmPopup", () => {
     expect(screen.getByText("This cannot be undone.")).toBeTruthy();
   });
 
-  it("confirms then closes, cancels, and closes on Escape or the backdrop", () => {
+  it("confirms then closes, and cancels", () => {
     const onConfirm = vi.fn();
     const onCancel = vi.fn();
     render(<ConfirmPopup {...baseProps} isOpen onConfirm={onConfirm} onCancel={onCancel} />);
@@ -98,13 +103,76 @@ describe("ConfirmPopup", () => {
 
     fireEvent.click(screen.getByText("Keep"));
     expect(onCancel).toHaveBeenCalledTimes(2);
+  });
+});
 
-    fireEvent.keyDown(document, { key: "Escape" });
-    expect(onCancel).toHaveBeenCalledTimes(3);
+const QUESTION = { title: "Delete everything?", description: "This cannot be undone.", confirmText: "Delete", cancelText: "Keep" };
 
-    const backdrop = screen.getAllByRole("button", { name: "Keep" }).find((button) => button.tabIndex === -1);
-    expect(backdrop).toBeDefined();
-    fireEvent.click(backdrop as HTMLButtonElement);
-    expect(onCancel).toHaveBeenCalledTimes(4);
+/** Something that asks before it acts, as every user of the question does: its answer handlers are made again at each render. */
+function Asker({ onConfirm }: Readonly<{ onConfirm: () => void }>) {
+  const [isAsking, setIsAsking] = useState(false);
+  const [renders, setRenders] = useState(0);
+  return (
+    <>
+      <button type="button" onClick={() => setIsAsking(true)}>Delete all</button>
+      <button type="button" onClick={() => setRenders(renders + 1)}>Again {renders}</button>
+      <ConfirmPopup {...QUESTION} isOpen={isAsking} onConfirm={onConfirm} onCancel={() => setIsAsking(false)} />
+    </>
+  );
+}
+
+describe("the question asked before something is taken away", () => {
+  it("opens over the page as a modal dialog, once, however often what asks is drawn again", () => {
+    // What a browser does when a dialog is shown as a modal one, as much of it as is read here.
+    const showModal = vi.fn(function open(this: HTMLDialogElement) {
+      this.setAttribute("open", "");
+    });
+    HTMLDialogElement.prototype.showModal = showModal;
+    render(<Asker onConfirm={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Delete all" }));
+    const dialog = screen.getByRole("dialog", { name: "Delete everything?" });
+    expect(dialog.tagName).toBe("DIALOG");
+    expect(showModal).toHaveBeenCalledTimes(1);
+    // The page behind is out of reach: nothing of it is a button of the question.
+    expect(dialog.querySelectorAll("button")).toHaveLength(2);
+
+    fireEvent.click(screen.getByRole("button", { name: /^Again/, hidden: true }));
+    expect(showModal).toHaveBeenCalledTimes(1);
+  });
+
+  it("is left with Escape or a press beside it, and gives the focus back to what asked", () => {
+    const onConfirm = vi.fn();
+    render(<Asker onConfirm={onConfirm} />);
+    const opener = screen.getByRole("button", { name: "Delete all" });
+
+    opener.focus();
+    fireEvent.click(opener);
+    const asked = screen.getByRole("dialog", { name: "Delete everything?" });
+    // Escape is told to the dialog by the browser, as a cancel.
+    fireEvent(asked, new Event("cancel", { cancelable: true }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(opener);
+
+    fireEvent.click(opener);
+    const again = screen.getByRole("dialog", { name: "Delete everything?" });
+    fireEvent.pointerDown(again);
+    fireEvent.click(again);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(onConfirm).not.toHaveBeenCalled();
+  });
+
+  it("does what was asked and then closes; a press inside it is no press beside it", () => {
+    const onConfirm = vi.fn();
+    render(<Asker onConfirm={onConfirm} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Delete all" }));
+    fireEvent.pointerDown(screen.getByText("This cannot be undone."));
+    fireEvent.click(screen.getByText("This cannot be undone."));
+    expect(screen.getByRole("dialog", { name: "Delete everything?" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

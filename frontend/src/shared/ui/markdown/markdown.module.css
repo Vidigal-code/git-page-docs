@@ -429,3 +429,75 @@
     transition: none;
   }
 }
+
+/* Modern container style: drawn only under data-container-mode="modern", with the settings of `site.containerMode.modern`. */
+
+[data-container-mode="modern"] .content {
+  font-size: var(--modern-page-font-size);
+  line-height: var(--modern-page-line-height);
+}
+
+/* Headings: heavier and larger, with a line under the first two levels only when the style draws one. */
+[data-container-mode="modern"] .content :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: var(--modern-heading-font-weight);
+}
+
+[data-container-mode="modern"] .content :is(h1, h2) {
+  border-bottom: var(--modern-heading-rule-width) solid var(--modern-heading-rule-color);
+}
+
+[data-container-mode="modern"] .content h1 { font-size: var(--modern-heading-h1-size); }
+[data-container-mode="modern"] .content h2 { font-size: var(--modern-heading-h2-size); }
+[data-container-mode="modern"] .content h3 { font-size: var(--modern-heading-h3-size); }
+
+[data-container-mode="modern"] .content a {
+  color: var(--modern-link-color);
+  text-decoration: var(--modern-link-decoration);
+}
+
+[data-container-mode="modern"] .content a:hover {
+  text-decoration: var(--modern-link-hover-decoration);
+}
+
+[data-container-mode="modern"] .content blockquote {
+  border-left: var(--modern-quote-border-width) solid var(--modern-quote-border-color);
+  color: var(--modern-quote-color);
+}
+
+/* Code: the words in a line and the blocks share a surface and a rounding; only a block is framed. */
+[data-container-mode="modern"] .content :is(code, kbd, samp) {
+  border-radius: var(--modern-code-radius);
+  background: var(--modern-code-background);
+}
+
+[data-container-mode="modern"] .content pre {
+  border: var(--modern-code-border-width) solid var(--modern-code-border-color);
+  border-radius: var(--modern-code-radius);
+  background: var(--modern-code-background);
+}
+
+[data-container-mode="modern"] .content pre code {
+  background: transparent;
+}
+
+[data-container-mode="modern"] .content :is(th, td) {
+  padding: var(--modern-table-cell-padding);
+  border-color: var(--modern-table-border-color);
+}
+
+[data-container-mode="modern"] .content tr:nth-child(2n) {
+  background: var(--modern-table-stripe-background);
+}
+
+[data-container-mode="modern"] .content th {
+  background: var(--modern-table-header-background);
+}
+
+/* A note: a thick line of its color at the side, over a light tint of it. */
+[data-container-mode="modern"] .content [data-markdown-alert] {
+  padding: var(--modern-alert-padding);
+  border-left: var(--modern-alert-border-width) solid var(--markdown-alert-color);
+  border-radius: var(--modern-alert-radius);
+  background: color-mix(in srgb, var(--markdown-alert-color) var(--modern-alert-tint), transparent);
+  box-shadow: var(--modern-alert-shadow);
+}

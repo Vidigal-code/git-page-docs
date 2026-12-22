@@ -294,6 +294,8 @@
   border: 1px solid var(--source-browser-line);
   border-radius: var(--source-browser-radius);
   background: var(--source-browser-editor);
+  /* What has just loaded comes in softly, where its rows were pulsing. */
+  animation: sourceAppear 0.24s ease-out;
 }
 
 .breadcrumb {
@@ -582,9 +584,16 @@ output.state {
   50% { opacity: 1; }
 }
 
+@keyframes sourceAppear {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .skeletonRow,
-  .skeletonInline { animation: none; }
+  .skeletonInline,
+  .panel,
+  .viewer { animation: none; }
 }
 
 @media (max-width: 900px) {

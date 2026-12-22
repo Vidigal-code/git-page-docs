@@ -3,12 +3,11 @@ import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useHighlightedLines } from "@/features/source-code-highlight/model/use-highlighted-lines";
 
-const { codeToTokens } = vi.hoisted(() => ({ codeToTokens: vi.fn() }));
+const { codeToTokens, KNOWN_LANGUAGES } = vi.hoisted(() => ({ codeToTokens: vi.fn(), KNOWN_LANGUAGES: new Set(["typescript", "css", "javascript"]) }));
 
-vi.mock("shiki", () => ({
-  bundledLanguages: { typescript: {}, css: {} },
-  bundledLanguagesAlias: { javascript: {} },
+vi.mock("@/features/source-code-highlight/lib/code-highlighter", () => ({
   codeToTokens,
+  isKnownLanguage: (language: string) => KNOWN_LANGUAGES.has(language),
 }));
 
 function tokensFor(code: string) {

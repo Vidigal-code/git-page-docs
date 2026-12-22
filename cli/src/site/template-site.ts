@@ -19,6 +19,8 @@ export interface SiteTarget {
   localLayouts?: boolean;
   /** The GitHub repository the site is published from, when it is known. */
   repository?: Repository;
+  /** Folder of the site the documentation is published under, when it is known; the root when left out. */
+  publishPath?: string;
 }
 
 /** What tells an entry of the bundled documentation from one that was written for a project or changed by hand. */

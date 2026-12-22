@@ -1,5 +1,6 @@
 import { FiChevronDown, FiChevronRight } from "@/shared/ui/fallback-icons";
 import type { MenuNode } from "../model/menu-tree";
+import { useShellHost } from "../model/shell-host";
 import styles from "../docs-shell.module.css";
 
 interface DocsShellMenuTreeProps {
@@ -18,12 +19,15 @@ function MenuTreeNode({ node, keyPrefix, onMenuClick, onToggleNode, isNodeExpand
   const hasChildren = node.children.length > 0;
   const expanded = isNodeExpanded(node.key);
   const childrenId = useId();
+  // What the page that hosts the documentation adds beside the item.
+  const hostControls = useShellHost()?.menuItemControls?.({ title: node.title, pathClick: node.pathClick, section: node.sectionType });
 
   if (node.isSectionHeader === true) {
     return (
       <div className={styles.menuNode}>
         <div className={styles.menuNodeRow}>
           <span className={styles.menuSectionLabel}>{node.title}</span>
+          {hostControls}
         </div>
       </div>
     );
@@ -68,6 +72,7 @@ function MenuTreeNode({ node, keyPrefix, onMenuClick, onToggleNode, isNodeExpand
           </button>
         )}
         {!hasChildren && !node.pathClick && <span className={styles.menuGroupLabel}>{node.title}</span>}
+        {hostControls}
       </div>
       {hasChildren && expanded && (
         <div id={childrenId} className={styles.menuChildren}>

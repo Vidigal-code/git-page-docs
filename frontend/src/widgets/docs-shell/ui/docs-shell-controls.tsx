@@ -197,6 +197,7 @@ export function DocsShellControls({
           ariaLabel="Theme selector"
           dialogTitle={selectorDialogLabels?.theme}
           closeLabel={selectorDialogLabels?.close}
+          search={selectorDialogLabels?.themeSearch}
           themeVarsStyle={themeVarsStyle}
         />
       )}

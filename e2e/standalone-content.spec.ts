@@ -121,11 +121,34 @@ test("the fullscreen button stays beside the new link", async ({ page }) => {
   expect(linkBox.x + linkBox.width).toBeLessThanOrEqual(buttonBox.x);
 });
 
-test("a page without the requested content says so", async ({ page }) => {
+test("a page without the requested content opens in the documentation as usual", async ({ page }) => {
   await page.goto("/?menu=en&id=71&only=video");
+  await expect(page.getByRole("banner")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("standalone-view")).toHaveCount(0);
+  // What the page does have is there to be read, with the documentation around it.
+  await expect(page.getByRole("main").getByTestId("mmd-viewport")).toBeVisible({ timeout: 30_000 });
+});
+
+test("a cover asked for as a document opens as the home page of the documentation", async ({ page }) => {
+  await page.goto(`/?menu=en&id=${COVER_ROUTE_ID}&only=md`);
+  await expect(page.getByRole("banner")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("standalone-view")).toHaveCount(0);
+  await expect(page.getByRole("main").getByRole("heading", { level: 1 }).first()).toBeVisible({ timeout: 30_000 });
+});
+
+test("the way home from a document opened on its own opens the home page in the documentation", async ({ page }) => {
+  await page.goto("/?menu=en&id=1&only=md");
   const view = page.getByTestId("standalone-view");
-  await expect(view.getByTestId("standalone-unavailable")).toHaveText("This content is not available.", { timeout: 30_000 });
-  await expect(page.getByRole("banner")).toHaveCount(0);
+  const home = view.getByRole("navigation", { name: "Breadcrumb" }).getByRole("button", { name: "Home", exact: true });
+  await expect(home).toBeVisible({ timeout: 30_000 });
+  await home.click();
+
+  // Another page is not the content that was opened on its own: it comes with the documentation around it.
+  await expect(page).toHaveURL(new RegExp(`[?&]id=${COVER_ROUTE_ID}(&|$)`));
+  await expect(page).not.toHaveURL(/[?&]only=/);
+  await expect(page.getByTestId("standalone-view")).toHaveCount(0);
+  await expect(page.getByRole("banner")).toBeVisible();
+  await expect(page.getByRole("main").getByRole("heading", { level: 1 }).first()).toBeVisible({ timeout: 30_000 });
 });
 
 test("an unknown content type opens the documentation as usual", async ({ page }) => {

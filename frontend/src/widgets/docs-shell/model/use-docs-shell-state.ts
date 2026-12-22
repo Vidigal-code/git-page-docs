@@ -11,13 +11,15 @@ export function useDocsShellState(
     themeModeStorageKey: string;
     themeLayoutStorageKey: string;
     blockMenuOnNav: boolean;
+    /** How the desktop sidebar is until the reader opens or closes it; closed when left out. */
+    sidebarOpenByDefault?: boolean;
     searchParams: URLSearchParams;
     pathname: string | null;
     getCurrentSearchParams: () => URLSearchParams;
     replaceUrlWithoutNavigation: (path: string, params: URLSearchParams) => void;
   },
 ) {
-  const popups = useDocsShellPopups();
+  const popups = useDocsShellPopups(opts.sidebarOpenByDefault);
   const defaultLanguage = data.config.site.defaultLanguage;
   const configuredDefaultMode = data.config.site.defaultThemeMode === "light" ? "light" : "dark";
   const initialThemeBaseId = data.config.site.defaultTheme || data.layoutsConfig.layouts[0]?.id;

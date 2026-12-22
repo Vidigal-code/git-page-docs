@@ -98,7 +98,7 @@ export async function runGenerate(context: CliContext, options: GenerateOptions)
   };
   // What was answered is what the next run offers first.
   if (run.canAsk && Object.keys(answered).length > 0) run = await rememberForProject(context, run, answered);
-  const target = siteTarget(context, { folders: layouts.folders, localLayouts: layouts.local, repository });
+  const target = siteTarget(context, { folders: layouts.folders, localLayouts: layouts.local, repository, publishPath: plan?.sitePath ?? run.settings.publishPath });
   context.out.line();
   if (connection) await documentProject(context, run, { target, connection });
   else await writeStartingSite(context, run, target);

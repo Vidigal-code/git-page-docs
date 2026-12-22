@@ -93,13 +93,22 @@
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
-[data-container-mode="modern"] .card {
-  background: transparent;
-}
-
 .card:has(.cardLink:hover) {
   border-color: color-mix(in srgb, var(--secondary) 60%, var(--card-border));
   box-shadow: 0 10px 28px -14px color-mix(in srgb, var(--secondary) 60%, transparent);
+}
+
+/* Modern container style: a card is a flat surface, drawn with the settings of `site.containerMode.modern`. */
+[data-container-mode="modern"] .card {
+  border: var(--modern-surface-border-width) solid var(--modern-surface-border-color);
+  border-radius: var(--modern-surface-radius);
+  background: var(--modern-surface-background);
+  box-shadow: var(--modern-surface-shadow);
+}
+
+[data-container-mode="modern"] .card:has(.cardLink:hover) {
+  border-color: var(--modern-surface-hover-border-color);
+  box-shadow: var(--modern-surface-shadow);
 }
 
 .cardLink {
@@ -151,4 +160,10 @@
   .card {
     transition: none;
   }
+}
+
+/* Modern container style: a picture is framed as the surfaces of the style are. */
+[data-container-mode="modern"] .image {
+  border: var(--modern-surface-border-width) solid var(--modern-surface-border-color);
+  border-radius: var(--modern-surface-radius);
 }

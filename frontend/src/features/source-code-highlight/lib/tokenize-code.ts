@@ -20,12 +20,9 @@ export async function tokenizeCode(options: CodeHighlightOptions): Promise<Highl
   const { content, language, themeId, mode } = options;
   if (!language || !content || content.length > MAX_HIGHLIGHT_CHARS) return null;
   try {
-    const shiki = await import("shiki");
-    if (!(language in shiki.bundledLanguages || language in shiki.bundledLanguagesAlias)) return null;
-    const result = await shiki.codeToTokens(content, {
-      lang: language as keyof typeof shiki.bundledLanguages,
-      theme: resolveShikiTheme(themeId, mode),
-    });
+    const { codeToTokens, isKnownLanguage } = await import("./code-highlighter");
+    if (!isKnownLanguage(language)) return null;
+    const result = await codeToTokens(content, { lang: language, theme: resolveShikiTheme(themeId, mode) });
     return { lines: result.tokens, background: result.bg, foreground: result.fg };
   } catch {
     // Code remains readable when an optional grammar or theme cannot load.

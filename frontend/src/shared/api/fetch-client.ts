@@ -76,11 +76,6 @@ export async function fetchUrlText(url: string): Promise<string | null> {
   return tryFetchText(toRawGithubUrl(url));
 }
 
-export async function fetchRepoJson<T>(owner: string, repo: string, relativePath: string): Promise<T | null> {
-  const text = await fetchRepoText(owner, repo, relativePath);
-  return text ? readConfigFile(text, relativePath) as T | null : null;
-}
-
 export async function fetchUrlJson<T>(url: string): Promise<T | null> {
   const text = await fetchUrlText(url);
   return text ? readConfigFile(text, url) as T | null : null;

@@ -14,6 +14,8 @@ import { PAGINATION_DOCS, PAGINATION_FIRST_DOCS } from "./container-pagination.m
 import { CONTAINER_BACK_TO_TOP_DOCS } from "./container-back-to-top.mjs";
 import { MARKDOWN_MARKER_DOCS } from "./markdown-markers.mjs";
 import { MARKDOWN_GUIDE_DOCS, RESPONSIVE_LAYOUT_DOCS } from "./markdown-guide.mjs";
+import { JSON_CONTEXT_DOCS } from "./json-context.mjs";
+import { MODERN_STYLE_DOCS } from "./modern-style.mjs";
 
 export const docsEn = {
     containerPagination: PAGINATION_DOCS.en,
@@ -848,7 +850,8 @@ Per-route options for \`routesMd\`, \`routesHtml\`, \`routesVideo\`, and \`route
 | \`focusMode\` | Master switch (true) and independent copy, download, section and document controls; see Focus mode |
 | \`pdf\` | PDF master switch, preview, download and new-tab defaults; all true |
 | \`containerPagination\` | Enabled; bottom/right, four icon controls and count; see Paginated containers |
-| \`containerMode\` | Set \`defaultMode\` to \`classic\` (default) or \`modern\` to remove only outer content borders. With \`enabled: true\`, readers can use the menu or \`?containerMode=modern\` and \`?containerMode=classic\`. Set \`enabled: false\` to lock the default. Customize \`site.icons.containerModeSelector\` and the language keys \`containerModeSelector\`, \`containerModeClassic\` and \`containerModeModern\`. |
+| \`containerMode\` | Set \`defaultMode\` to \`classic\` (default) or \`modern\`, a flat page with the menu beside it whose whole look is set under \`modern\`; see Modern container style below. With \`enabled: true\`, readers can use the menu or \`?containerMode=modern\` and \`?containerMode=classic\`. Set \`enabled: false\` to lock the default. Customize \`site.icons.containerModeSelector\` and the language keys \`containerModeSelector\`, \`containerModeClassic\` and \`containerModeModern\`. |
+| \`jsonContext\` | The whole documentation of each language in one JSON file, written with the site and shown when an address asks for it with \`?jsoncontext=<file name>\`; see JSON context below. \`enabled\`, \`fileName\`, \`siteAddress\`, \`versions\`, \`indent\`, \`maxFileCharacters\`, \`view\`, \`include\` and \`contentTypes\` set what it carries |
 | \`containerBackToTop\` | Off; a button at the end of a container that returns to the top of a long page; see Back to top at the end of a container |
 | \`markdownMarkers\` | Enabled; theme colors for highlighted targets and their index links; see Markdown markers |
 | \`nestedMenusEnabled\` | true; recursive menu tree, or flat destinations when false |
@@ -876,6 +879,8 @@ Per-route options for \`routesMd\`, \`routesHtml\`, \`routesVideo\`, and \`route
 | \`tocScrollMaxHeightDesktop\` | min(65vh, 400px); configured outline scroll limit. Since 0.0.25, side guides on screens wider than 1024 CSS pixels use the available viewport height instead; other layouts keep their previous sizing rules |
 | \`tocScrollMaxHeightMobile\` | min(45vh, 280px); mobile outline scroll limit, unchanged by the desktop side-guide rule |
 
+${MODERN_STYLE_DOCS.en}
+${JSON_CONTEXT_DOCS.en}
 ## Adding a version or document
 
 Create a version directory and its config, then register it in \`versionControl.versions\` with \`id\` and \`path\`. Add a \`routesMd\` entry with a unique page ID and localized paths; add matching menu destinations. Keep \`routeDefaults\` for values shared by all routes; explicit route fields win. See Navigation for recursive menus and \`routeGuide\` overrides.
@@ -1000,7 +1005,7 @@ Each template usually includes:
 
 ## Choose and customize
 
-Select an installed theme through the theme selector or configure \`site.defaultTheme\` with its exact ID. \`defaultThemeMode\` sets the initial light/dark mode.
+Select an installed theme through the theme selector or configure \`site.defaultTheme\` with its exact ID. \`defaultThemeMode\` sets the initial light/dark mode. With more than one theme installed, the selector has a field that searches them by name.
 
 With \`hideThemeSelector: true\`, \`defaultTheme\` fixes the theme family and the theme selector stays hidden. A different theme from the URL, saved storage or another tab cannot replace that family. The light/dark button remains available when the catalog contains a compatible pair. \`defaultThemeMode\` is the initial fallback; a valid URL mode, saved mode or button selection can choose either supported variant. Mode changes survive navigation and reload. With \`false\` or the option omitted, readers can also choose another theme family.
 
@@ -1256,7 +1261,7 @@ Viewer version 0.0.18 advances or returns one chapter per wheel/trackpad gesture
 
 One play/pause button in the header controls the guide effects and the selected theme's animated background together, including the fallback backdrop for legacy themes. Effects start enabled; pausing preserves the current chapter and content. The operating system's reduced-motion preference always takes precedence; the disabled control explains when the system has reduced animations. The title is visible from the first render without animated blur or per-character stagger; optional parallax uses small offsets and section reveals are brief. The controls do not alter existing theme palettes.
 
-Expanding video, audio or HTML preserves the selected file and the same player or iframe instance when opening and closing. The viewer requests native fullscreen when available; Escape or browser controls close it and synchronize the URL. If fullscreen is unavailable or denied, the same content expands inside the page without a modal, with a close button and Escape handling within the expanded region. Markdown and PDF keep their existing viewing behavior.
+Expanding video, audio or HTML preserves the selected file and the same player or iframe instance when opening and closing. The viewer requests native fullscreen when available; Escape or browser controls close it and synchronize the URL. If fullscreen is unavailable or denied, the same content expands inside the page without a modal, with a close button and Escape handling within the expanded region. Markdown and PDF keep their existing viewing behavior. While a container fills the screen, the page under it does not scroll: the container is the only thing that scrolls, and its buttons stay at the end of its bar.
 
 ## Build a menu tree
 

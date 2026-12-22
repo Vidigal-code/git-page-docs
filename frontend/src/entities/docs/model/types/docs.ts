@@ -46,9 +46,17 @@ export interface LoadedDocsData {
     repo?: string;
     requested?: boolean;
     hasGitPageDocs?: boolean;
-    source: "local" | "remote";
+    /**
+     * Whose documentation it is: the one of this site ("local"), the one of a
+     * repository the reader visits ("remote"), or one kept in the memory of
+     * the page that edits it ("memory"). Only the one of this site is given
+     * the origin of the site and decides the settings of its chat.
+     */
+    source: "local" | "remote" | "memory";
   };
   availableLanguages: LanguageCode[];
+  /** The address of the folder that holds the JSON contexts of each language of the version shown; a language without one is not listed. */
+  jsonContextFolders?: Record<LanguageCode, string>;
   layoutsConfig: LayoutsConfig;
   themes: Record<string, ThemeTemplate>;
   /** Set when the official layouts are shown because the ones of the project cannot be used. */

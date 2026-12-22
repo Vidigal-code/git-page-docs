@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useId, useRef } from 'react';
+import { useModalDialog } from '@/shared/lib/use-modal-dialog';
 import styles from './confirm-popup.module.css';
 
 interface ConfirmPopupProps {
@@ -12,33 +13,27 @@ interface ConfirmPopupProps {
     isDestructive?: boolean;
 }
 
-export const ConfirmPopup: React.FC<ConfirmPopupProps> = ({
-    isOpen,
-    title,
-    description,
-    confirmText,
-    cancelText,
-    onConfirm,
-    onCancel,
-    isDestructive = true
-}) => {
-    useEffect(() => {
-        const handleEscape = (e: KeyboardEvent) => {
-            if (isOpen && e.key === 'Escape') {
-                onCancel();
-            }
-        };
-        document.addEventListener('keydown', handleEscape);
-        return () => document.removeEventListener('keydown', handleEscape);
-    }, [isOpen, onCancel]);
+type QuestionProps = Omit<ConfirmPopupProps, 'isOpen'>;
 
-    if (!isOpen) return null;
+/**
+ * The question itself, while it is asked: a native modal dialog, so the page
+ * behind it is out of reach, the keyboard stays inside it, Escape and a press
+ * beside it leave it, and the focus goes back to what asked.
+ */
+function Question({ title, description, confirmText, cancelText, onConfirm, onCancel, isDestructive = true }: Readonly<QuestionProps>) {
+    // What asks usually makes its handlers again at each render: the dialog is opened once and leaves through the newest.
+    const cancelRef = useRef(onCancel);
+    useEffect(() => {
+        cancelRef.current = onCancel;
+    }, [onCancel]);
+    const cancel = useCallback(() => cancelRef.current(), []);
+    const { dialogRef, closeOnCancel } = useModalDialog(cancel);
+    const titleId = useId();
 
     return (
-        <div className={styles.overlay}>
-            <button type="button" className={styles.backdrop} onClick={onCancel} aria-label={cancelText} tabIndex={-1} />
-            <dialog open className={styles.modal} aria-modal="true" aria-labelledby="modal-title">
-                <h3 id="modal-title" className={styles.title}>{title}</h3>
+        <dialog ref={dialogRef} className={styles.dialog} aria-modal="true" aria-labelledby={titleId} onCancel={closeOnCancel}>
+            <div className={styles.modal}>
+                <h3 id={titleId} className={styles.title}>{title}</h3>
                 <p className={styles.description}>{description}</p>
                 <div className={styles.actions}>
                     <button
@@ -59,7 +54,10 @@ export const ConfirmPopup: React.FC<ConfirmPopupProps> = ({
                         {confirmText}
                     </button>
                 </div>
-            </dialog>
-        </div>
+            </div>
+        </dialog>
     );
-};
+}
+
+/** Asks before something is taken away. It is drawn only while it is asked. */
+export const ConfirmPopup: React.FC<ConfirmPopupProps> = ({ isOpen, ...question }) => (isOpen ? <Question {...question} /> : null);

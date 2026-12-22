@@ -34,7 +34,7 @@ Cada template normalmente contém:
 
 ## Escolher e personalizar
 
-Escolha um tema pelo seletor ou configure `site.defaultTheme` com seu ID exato. `defaultThemeMode` define o modo inicial claro/escuro.
+Escolha um tema pelo seletor ou configure `site.defaultTheme` com seu ID exato. `defaultThemeMode` define o modo inicial claro/escuro. Com mais de um tema instalado, o seletor tem um campo que os pesquisa pelo nome.
 
 Com `hideThemeSelector: true`, `defaultTheme` fixa a família do tema e o seletor permanece oculto. Outro tema vindo da URL, do armazenamento salvo ou de outra aba não pode substituir essa família. O botão claro/escuro continua disponível quando o catálogo contém um par compatível. `defaultThemeMode` é o padrão inicial; um modo válido da URL, do armazenamento ou escolhido pelo botão pode selecionar uma das variantes suportadas. A escolha do modo permanece ao navegar e recarregar. Com `false` ou a opção ausente, o leitor também pode escolher outra família de tema.
 

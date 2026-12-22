@@ -36,7 +36,7 @@ function isLayoutsConfig(value: unknown): value is LayoutsConfig {
 }
 
 /** The page is drawn with the colors and the components of a template; the rest has defaults. */
-function isThemeTemplate(value: unknown): value is ThemeTemplate {
+export function isThemeTemplate(value: unknown): value is ThemeTemplate {
   return isRecord(value) && isRecord(value.colors) && Object.values(value.colors).every(isOptionalText)
     && isRecord(value.components) && Object.values(value.components).every(isRecord);
 }
@@ -110,14 +110,33 @@ async function readOfficialLayouts(sources: readonly LayoutsSource[], reader: La
   return buildFallbackLayoutsAndThemes();
 }
 
-/** The layouts of the project when every file of them can be used, or else the official ones and the reason. */
-export async function readLayouts({ project, absence, official }: LayoutsPlan, reader: LayoutsReader): Promise<LoadedLayouts> {
+/** The layouts of the project when every file of them can be used, or else what `otherwise` gives and the reason. */
+async function ownLayoutsOr(
+  { project, absence }: Pick<LayoutsPlan, "project" | "absence">,
+  reader: LayoutsReader,
+  otherwise: () => Promise<LoadedLayouts>,
+): Promise<LoadedLayouts> {
   for (const source of project) {
     const own = await readSource(source, reader);
     if (!own) continue;
     const { layoutsIssues, ...layouts } = own;
-    return layoutsIssues.length === 0 ? layouts : { ...await readOfficialLayouts(official, reader), layoutsIssues };
+    return layoutsIssues.length === 0 ? layouts : { ...await otherwise(), layoutsIssues };
   }
-  const layouts = await readOfficialLayouts(official, reader);
+  const layouts = await otherwise();
   return absence ? { ...layouts, layoutsIssues: [absence] } : layouts;
+}
+
+/** The layouts of the project when every file of them can be used, or else the official ones and the reason. */
+export function readLayouts(plan: LayoutsPlan, reader: LayoutsReader): Promise<LoadedLayouts> {
+  return ownLayoutsOr(plan, reader, () => readOfficialLayouts(plan.official, reader));
+}
+
+/**
+ * The layouts of a documentation a page keeps in its memory: its own when
+ * every file of them can be used, or else the ones the page already has, and
+ * the reason. Nothing is fetched, so a file kept at an address counts as one
+ * the documentation does not have.
+ */
+export function readMemoryLayouts(plan: Pick<LayoutsPlan, "project" | "absence">, readPath: LayoutsReader["readPath"], given: LoadedLayouts): Promise<LoadedLayouts> {
+  return ownLayoutsOr(plan, { readAddress: async () => null, readPath }, async () => given);
 }

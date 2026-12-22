@@ -1,0 +1,1498 @@
+{
+  "FiArrowUp": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "line",
+        "attr": {
+          "x1": "12",
+          "y1": "19",
+          "x2": "12",
+          "y2": "5"
+        },
+        "child": []
+      },
+      {
+        "tag": "polyline",
+        "attr": {
+          "points": "5 12 12 5 19 12"
+        },
+        "child": []
+      }
+    ]
+  },
+  "FiChevronLeft": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "polyline",
+        "attr": {
+          "points": "15 18 9 12 15 6"
+        },
+        "child": []
+      }
+    ]
+  },
+  "FiChevronRight": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "polyline",
+        "attr": {
+          "points": "9 18 15 12 9 6"
+        },
+        "child": []
+      }
+    ]
+  },
+  "FiLayout": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "rect",
+        "attr": {
+          "x": "3",
+          "y": "3",
+          "width": "18",
+          "height": "18",
+          "rx": "2",
+          "ry": "2"
+        },
+        "child": []
+      },
+      {
+        "tag": "line",
+        "attr": {
+          "x1": "3",
+          "y1": "9",
+          "x2": "21",
+          "y2": "9"
+        },
+        "child": []
+      },
+      {
+        "tag": "line",
+        "attr": {
+          "x1": "9",
+          "y1": "21",
+          "x2": "9",
+          "y2": "9"
+        },
+        "child": []
+      }
+    ]
+  },
+  "FiPause": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "rect",
+        "attr": {
+          "x": "6",
+          "y": "4",
+          "width": "4",
+          "height": "16"
+        },
+        "child": []
+      },
+      {
+        "tag": "rect",
+        "attr": {
+          "x": "14",
+          "y": "4",
+          "width": "4",
+          "height": "16"
+        },
+        "child": []
+      }
+    ]
+  },
+  "FiPlay": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "polygon",
+        "attr": {
+          "points": "5 3 19 12 5 21 5 3"
+        },
+        "child": []
+      }
+    ]
+  },
+  "FiSkipBack": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "polygon",
+        "attr": {
+          "points": "19 20 9 12 19 4 19 20"
+        },
+        "child": []
+      },
+      {
+        "tag": "line",
+        "attr": {
+          "x1": "5",
+          "y1": "19",
+          "x2": "5",
+          "y2": "5"
+        },
+        "child": []
+      }
+    ]
+  },
+  "FiSkipForward": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "polygon",
+        "attr": {
+          "points": "5 4 15 12 5 20 5 4"
+        },
+        "child": []
+      },
+      {
+        "tag": "line",
+        "attr": {
+          "x1": "19",
+          "y1": "5",
+          "x2": "19",
+          "y2": "19"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuBookOpenText": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M12 7v14"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M16 12h2"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M16 8h2"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M6 12h2"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M6 8h2"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuChevronLeft": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "path",
+        "attr": {
+          "d": "m15 18-6-6 6-6"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuChevronRight": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "path",
+        "attr": {
+          "d": "m9 18 6-6-6-6"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuCirclePause": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "circle",
+        "attr": {
+          "cx": "12",
+          "cy": "12",
+          "r": "10"
+        },
+        "child": []
+      },
+      {
+        "tag": "line",
+        "attr": {
+          "x1": "10",
+          "x2": "10",
+          "y1": "15",
+          "y2": "9"
+        },
+        "child": []
+      },
+      {
+        "tag": "line",
+        "attr": {
+          "x1": "14",
+          "x2": "14",
+          "y1": "15",
+          "y2": "9"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuCirclePlay": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "circle",
+        "attr": {
+          "cx": "12",
+          "cy": "12",
+          "r": "10"
+        },
+        "child": []
+      },
+      {
+        "tag": "polygon",
+        "attr": {
+          "points": "10 8 16 12 10 16 10 8"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuCircleStop": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "circle",
+        "attr": {
+          "cx": "12",
+          "cy": "12",
+          "r": "10"
+        },
+        "child": []
+      },
+      {
+        "tag": "rect",
+        "attr": {
+          "x": "9",
+          "y": "9",
+          "width": "6",
+          "height": "6",
+          "rx": "1"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuDatabaseZap": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "ellipse",
+        "attr": {
+          "cx": "12",
+          "cy": "5",
+          "rx": "9",
+          "ry": "3"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M3 5V19A9 3 0 0 0 15 21.84"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M21 5V8"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M21 12L18 17H22L19 22"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M3 12A9 3 0 0 0 14.59 14.87"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuDownload": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+        },
+        "child": []
+      },
+      {
+        "tag": "polyline",
+        "attr": {
+          "points": "7 10 12 15 17 10"
+        },
+        "child": []
+      },
+      {
+        "tag": "line",
+        "attr": {
+          "x1": "12",
+          "x2": "12",
+          "y1": "15",
+          "y2": "3"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuExternalLink": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M15 3h6v6"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M10 14 21 3"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuGitBranch": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "line",
+        "attr": {
+          "x1": "6",
+          "x2": "6",
+          "y1": "3",
+          "y2": "15"
+        },
+        "child": []
+      },
+      {
+        "tag": "circle",
+        "attr": {
+          "cx": "18",
+          "cy": "6",
+          "r": "3"
+        },
+        "child": []
+      },
+      {
+        "tag": "circle",
+        "attr": {
+          "cx": "6",
+          "cy": "18",
+          "r": "3"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M18 9a9 9 0 0 1-9 9"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuGithub": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M9 18c-4.51 2-5-2-7-2"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuGlobe": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "circle",
+        "attr": {
+          "cx": "12",
+          "cy": "12",
+          "r": "10"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M2 12h20"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuInfo": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "circle",
+        "attr": {
+          "cx": "12",
+          "cy": "12",
+          "r": "10"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M12 16v-4"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M12 8h.01"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuLockKeyhole": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "circle",
+        "attr": {
+          "cx": "12",
+          "cy": "16",
+          "r": "1"
+        },
+        "child": []
+      },
+      {
+        "tag": "rect",
+        "attr": {
+          "x": "3",
+          "y": "10",
+          "width": "18",
+          "height": "12",
+          "rx": "2"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M7 10V7a5 5 0 0 1 10 0v3"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuLockKeyholeOpen": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "circle",
+        "attr": {
+          "cx": "12",
+          "cy": "16",
+          "r": "1"
+        },
+        "child": []
+      },
+      {
+        "tag": "rect",
+        "attr": {
+          "width": "18",
+          "height": "12",
+          "x": "3",
+          "y": "10",
+          "rx": "2"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M7 10V7a5 5 0 0 1 9.33-2.5"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuMaximize2": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "polyline",
+        "attr": {
+          "points": "15 3 21 3 21 9"
+        },
+        "child": []
+      },
+      {
+        "tag": "polyline",
+        "attr": {
+          "points": "9 21 3 21 3 15"
+        },
+        "child": []
+      },
+      {
+        "tag": "line",
+        "attr": {
+          "x1": "21",
+          "x2": "14",
+          "y1": "3",
+          "y2": "10"
+        },
+        "child": []
+      },
+      {
+        "tag": "line",
+        "attr": {
+          "x1": "3",
+          "x2": "10",
+          "y1": "21",
+          "y2": "14"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuMenu": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "line",
+        "attr": {
+          "x1": "4",
+          "x2": "20",
+          "y1": "12",
+          "y2": "12"
+        },
+        "child": []
+      },
+      {
+        "tag": "line",
+        "attr": {
+          "x1": "4",
+          "x2": "20",
+          "y1": "6",
+          "y2": "6"
+        },
+        "child": []
+      },
+      {
+        "tag": "line",
+        "attr": {
+          "x1": "4",
+          "x2": "20",
+          "y1": "18",
+          "y2": "18"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuMessageSquareX": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "m14.5 7.5-5 5"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "m9.5 7.5 5 5"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuMessagesSquare": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuMinimize2": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "polyline",
+        "attr": {
+          "points": "4 14 10 14 10 20"
+        },
+        "child": []
+      },
+      {
+        "tag": "polyline",
+        "attr": {
+          "points": "20 10 14 10 14 4"
+        },
+        "child": []
+      },
+      {
+        "tag": "line",
+        "attr": {
+          "x1": "14",
+          "x2": "21",
+          "y1": "10",
+          "y2": "3"
+        },
+        "child": []
+      },
+      {
+        "tag": "line",
+        "attr": {
+          "x1": "3",
+          "x2": "10",
+          "y1": "21",
+          "y2": "14"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuPanelLeftClose": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "rect",
+        "attr": {
+          "width": "18",
+          "height": "18",
+          "x": "3",
+          "y": "3",
+          "rx": "2"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M9 3v18"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "m16 15-3-3 3-3"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuPanelLeftOpen": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "rect",
+        "attr": {
+          "width": "18",
+          "height": "18",
+          "x": "3",
+          "y": "3",
+          "rx": "2"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M9 3v18"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "m14 9 3 3-3 3"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuPause": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "rect",
+        "attr": {
+          "x": "14",
+          "y": "4",
+          "width": "4",
+          "height": "16",
+          "rx": "1"
+        },
+        "child": []
+      },
+      {
+        "tag": "rect",
+        "attr": {
+          "x": "6",
+          "y": "4",
+          "width": "4",
+          "height": "16",
+          "rx": "1"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuPencil": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "m15 5 4 4"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuPlay": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "polygon",
+        "attr": {
+          "points": "6 3 20 12 6 21 6 3"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuRepeat": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "path",
+        "attr": {
+          "d": "m17 2 4 4-4 4"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M3 11v-1a4 4 0 0 1 4-4h14"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "m7 22-4-4 4-4"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M21 13v1a4 4 0 0 1-4 4H3"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuRepeat2": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "path",
+        "attr": {
+          "d": "m2 9 3-3 3 3"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M13 18H7a2 2 0 0 1-2-2V6"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "m22 15-3 3-3-3"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M11 6h6a2 2 0 0 1 2 2v10"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuRotateCcw": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M3 3v5h5"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuScanEye": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M3 7V5a2 2 0 0 1 2-2h2"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M17 3h2a2 2 0 0 1 2 2v2"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M21 17v2a2 2 0 0 1-2 2h-2"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M7 21H5a2 2 0 0 1-2-2v-2"
+        },
+        "child": []
+      },
+      {
+        "tag": "circle",
+        "attr": {
+          "cx": "12",
+          "cy": "12",
+          "r": "1"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M18.944 12.33a1 1 0 0 0 0-.66 7.5 7.5 0 0 0-13.888 0 1 1 0 0 0 0 .66 7.5 7.5 0 0 0 13.888 0"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuSearch": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "circle",
+        "attr": {
+          "cx": "11",
+          "cy": "11",
+          "r": "8"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "m21 21-4.3-4.3"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuSend": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "m21.854 2.147-10.94 10.939"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuSettings2": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M20 7h-9"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M14 17H5"
+        },
+        "child": []
+      },
+      {
+        "tag": "circle",
+        "attr": {
+          "cx": "17",
+          "cy": "17",
+          "r": "3"
+        },
+        "child": []
+      },
+      {
+        "tag": "circle",
+        "attr": {
+          "cx": "7",
+          "cy": "7",
+          "r": "3"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuTrash2": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M3 6h18"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"
+        },
+        "child": []
+      },
+      {
+        "tag": "line",
+        "attr": {
+          "x1": "10",
+          "x2": "10",
+          "y1": "11",
+          "y2": "17"
+        },
+        "child": []
+      },
+      {
+        "tag": "line",
+        "attr": {
+          "x1": "14",
+          "x2": "14",
+          "y1": "11",
+          "y2": "17"
+        },
+        "child": []
+      }
+    ]
+  },
+  "LuX": {
+    "tag": "svg",
+    "attr": {
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "child": [
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M18 6 6 18"
+        },
+        "child": []
+      },
+      {
+        "tag": "path",
+        "attr": {
+          "d": "m6 6 12 12"
+        },
+        "child": []
+      }
+    ]
+  },
+  "SiGoogletranslate": {
+    "tag": "svg",
+    "attr": {
+      "role": "img",
+      "viewBox": "0 0 24 24"
+    },
+    "child": [
+      {
+        "tag": "path",
+        "attr": {
+          "d": "M22.401 4.818h-9.927L10.927 0H1.599C.72 0 .002.719.002 1.599v16.275c0 .878.72 1.597 1.597 1.597h10L13.072 24H22.4c.878 0 1.597-.707 1.597-1.572V6.39c0-.865-.72-1.572-1.597-1.572zm-15.66 8.68c-2.07 0-3.75-1.68-3.75-3.75 0-2.07 1.68-3.75 3.75-3.75 1.012 0 1.86.375 2.512.976l-.99.952a2.194 2.194 0 0 0-1.522-.584c-1.305 0-2.363 1.08-2.363 2.409S5.436 12.16 6.74 12.16c1.507 0 2.13-1.08 2.19-1.808l-2.188-.002V9.066h3.51c.05.23.09.457.09.764 0 2.147-1.434 3.669-3.602 3.669zm16.757 8.93c0 .59-.492 1.072-1.097 1.072h-8.875l3.649-4.03h.005l-.74-2.302.006-.005s.568-.488 1.277-1.24c.712.771 1.63 1.699 2.818 2.805l.771-.772c-1.272-1.154-2.204-2.07-2.89-2.805.919-1.087 1.852-2.455 2.049-3.707h2.034v.002h.002v-.94h-4.532v-1.52h-1.471v1.52H14.3l-1.672-5.21.006.022h9.767c.605 0 1.097.48 1.097 1.072v16.038zm-6.484-7.311c-.536.548-.943.873-.943.873l-.008.004-1.46-4.548h4.764c-.307 1.084-.988 2.108-1.651 2.904-1.176-1.392-1.18-1.844-1.18-1.844h-1.222s.05.678 1.7 2.61z"
+        },
+        "child": []
+      }
+    ]
+  }
+}

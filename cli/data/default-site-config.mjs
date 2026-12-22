@@ -3,7 +3,9 @@
  * language; the UI strings themselves live in langs/<lang>.json.
  */
 import { buildLanguageEntries } from "@gitpagedocs/tools/i18n";
+import { DEFAULT_JSON_CONTEXT_SETTINGS } from "@gitpagedocs/tools/json-context";
 import { SUPPORTED_LANGUAGES } from "../contracts/languages.mjs";
+import { getModernStyleDefaults } from "./modern-style.mjs";
 
 export function getDefaultSiteConfig(projectLink, languageToggles = buildLanguageEntries(SUPPORTED_LANGUAGES)) {
     return {
@@ -13,7 +15,12 @@ export function getDefaultSiteConfig(projectLink, languageToggles = buildLanguag
         hideThemeSelector: false,
         defaultTheme: "aurora-dark",
         defaultThemeMode: "dark",
-        containerMode: { enabled: true, defaultMode: "classic" },
+        containerMode: { enabled: true, defaultMode: "classic", modern: getModernStyleDefaults() },
+        jsonContext: {
+            ...DEFAULT_JSON_CONTEXT_SETTINGS,
+            include: { ...DEFAULT_JSON_CONTEXT_SETTINGS.include },
+            contentTypes: [...DEFAULT_JSON_CONTEXT_SETTINGS.contentTypes],
+        },
         backToTop: {
             enabled: true,
             minPageHeightViewports: 3,

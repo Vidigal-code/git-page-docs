@@ -277,6 +277,8 @@ describe("buildUnifiedHeaderMenuTree", () => {
         ancestorKeys: [],
         children: [],
         isSectionHeader: true,
+        // A heading says which menu it is the heading of, for what edits that menu.
+        sectionType: "md",
       },
       { key: "Intro-1", id: 1, title: "Intro", pathClick: INTRO, active: true, level: 1, searchLabel: "Intro", ancestorKeys: [], children: [] },
       {
@@ -290,6 +292,7 @@ describe("buildUnifiedHeaderMenuTree", () => {
         ancestorKeys: [],
         children: [],
         isSectionHeader: true,
+        sectionType: "html",
       },
       { key: "Landing-20", id: 20, title: "Landing", pathClick: REFERENCE, active: false, level: 1, searchLabel: "Landing", ancestorKeys: [], children: [] },
     ]);

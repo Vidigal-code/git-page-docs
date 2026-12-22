@@ -6,6 +6,8 @@ const CLIENT_READY_TIMEOUT_MS = 30_000;
 const LANGUAGE_SHOWN_TIMEOUT_MS = 1_000;
 const MAX_OVERFLOW_PX = 2;
 const STUDIO_URL = "/code-studio?theme=aurora-dark&modetheme=dark";
+/** The pages the search screen leads to, in the order it lists them. */
+const SEARCH_ENTRIES = ["Introduction", "Open the source viewer", "Open the code studio", "Open the documentation studio"];
 
 /**
  * The studio only exists in repository-search builds, so this spec runs in the
@@ -98,35 +100,37 @@ test("the entries of the search screen have one size, side by side on a wide scr
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/?theme=aurora-dark&modetheme=dark", { waitUntil: "domcontentloaded" });
   const entries = page.getByTestId("search-entries").locator("a");
-  await expect(entries).toHaveCount(3, { timeout: CLIENT_READY_TIMEOUT_MS });
-  await expect(entries.nth(0)).toHaveText("Introduction");
+  await expect(entries).toHaveText(SEARCH_ENTRIES, { timeout: CLIENT_READY_TIMEOUT_MS });
   await expect(page.getByTestId("search-entries").locator("p")).toHaveCount(0);
 
   const boxes = async () => {
-    const all = await Promise.all([0, 1, 2].map((index) => entries.nth(index).boundingBox()));
+    const all = await Promise.all(SEARCH_ENTRIES.map((_, index) => entries.nth(index).boundingBox()));
     return all.map((box) => {
       if (!box) throw new Error("the entries of the search screen are not laid out");
       return box;
     });
   };
+  type Boxes = Awaited<ReturnType<typeof boxes>>;
   const spread = (values: number[]) => Math.max(...values) - Math.min(...values);
-  const expectOneSize = (all: Awaited<ReturnType<typeof boxes>>) => {
+  const expectOneSize = (all: Boxes) => {
     expect(spread(all.map((box) => box.width))).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
     expect(spread(all.map((box) => box.height))).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
+  };
+  /** Every entry starts where the one before it ends, or after it, along the line they are laid on. */
+  const expectOneAfterAnother = (all: Boxes, start: "x" | "y", extent: "width" | "height") => {
+    all.slice(1).forEach((box, index) => expect(box[start]).toBeGreaterThanOrEqual(all[index][start] + all[index][extent]));
   };
 
   const wide = await boxes();
   expect(spread(wide.map((box) => box.y))).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
-  expect(wide[1].x).toBeGreaterThanOrEqual(wide[0].x + wide[0].width);
-  expect(wide[2].x).toBeGreaterThanOrEqual(wide[1].x + wide[1].width);
+  expectOneAfterAnother(wide, "x", "width");
   expectOneSize(wide);
 
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 800 });
     await expect.poll(async () => { const all = await boxes(); return all[1].y - all[0].y; }).toBeGreaterThan(MAX_OVERFLOW_PX);
     const narrow = await boxes();
-    expect(narrow[1].y).toBeGreaterThanOrEqual(narrow[0].y + narrow[0].height);
-    expect(narrow[2].y).toBeGreaterThanOrEqual(narrow[1].y + narrow[1].height);
+    expectOneAfterAnother(narrow, "y", "height");
     expect(spread(narrow.map((box) => box.x))).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
     expectOneSize(narrow);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(MAX_OVERFLOW_PX);

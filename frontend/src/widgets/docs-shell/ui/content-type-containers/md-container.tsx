@@ -36,6 +36,8 @@ interface MdContainerProps extends RouteContainerFrameProps {
   tocPositionDefault?: TocPosition;
   /** Where the entries of the guide stand when the route does not say: `routeGuideBrandAlignmentDefault` of the site. */
   tocAlignmentDefault?: RouteGuideAlignment;
+  /** Where the container style places them when neither the route nor the site says. */
+  tocAlignmentStyle?: RouteGuideAlignment;
   /** Default for routeGuideBrandContainerTop when not set in config. */
   tocContainerTopDefault?: boolean;
   /** When true, TOC links use default anchor behavior (for fullscreen mode) */
@@ -67,6 +69,7 @@ export function MdContainer(props: Readonly<MdContainerProps>): ReactElement {
     routeGuideIconConfig,
     tocPositionDefault = "center",
     tocAlignmentDefault,
+    tocAlignmentStyle,
     tocContainerTopDefault = false,
     useDefaultScrollBehavior = false,
     contentOnly = false,
@@ -104,7 +107,7 @@ export function MdContainer(props: Readonly<MdContainerProps>): ReactElement {
   const tocPosition: TocPosition =
     (fromConfig && VALID_TOC_POSITIONS.has(fromConfig) ? fromConfig : null) ??
     (VALID_TOC_POSITIONS.has(tocPositionDefault) ? tocPositionDefault : "center");
-  const tocAlignment = resolveRouteGuideAlignment({ position: tocPosition, route: config?.routeGuideBrandAlignment, site: tocAlignmentDefault });
+  const tocAlignment = resolveRouteGuideAlignment({ position: tocPosition, route: config?.routeGuideBrandAlignment, site: tocAlignmentDefault, style: tocAlignmentStyle });
 
   const markdownContent = (
     <HighlightedMarkdown className={styles.markdown} style={containerStyle} html={renderedHtml} theme={{ id: activeThemeId, mode: activeThemeMode ?? (isDarkMode ? "dark" : "light") }} />

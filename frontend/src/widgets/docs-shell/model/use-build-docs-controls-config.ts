@@ -215,6 +215,10 @@ export function useBuildDocsControlsConfig({
       selectorDialogLabels: {
         language: getLabel(site, language, { key: "languageSelector", fallback: "Language" }),
         theme: getLabel(site, language, { key: "themeSelector", fallback: "Theme" }),
+        themeSearch: {
+          search: getLabel(site, language, { key: "themeSearch", fallback: "Search themes" }),
+          empty: getLabel(site, language, { key: "themeSearchEmpty", fallback: "No theme found" }),
+        },
         close: getLabel(site, language, { key: "menuClose", fallback: "Close" }),
       },
       languageSelectorIcon: resolveControlIcon(site, { name: "LanguageSelector", mode }),

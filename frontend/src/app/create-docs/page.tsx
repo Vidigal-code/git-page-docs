@@ -1,26 +1,19 @@
-import { readFileSync, readdirSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { resolve } from "node:path";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { loadWorkspaceLayouts } from "@/processes/docs-loading";
 import { isRepositorySearchEnabled } from "@/shared/lib/repository-search";
-import { Studio, decode, folder, format, root, version, type Project } from "@/page-slices/create-docs";
+import { Studio } from "@/page-slices/create-docs";
+import { readOfficialProject } from "@/page-slices/create-docs/server";
 
 export const dynamic = "force-static";
 export const metadata = { title: "Create documentation" };
 
-export default function CreateDocs() {
+export default async function CreateDocs() {
   if (!isRepositorySearchEnabled()) notFound();
-  const base = resolve(process.cwd(), "tools");
-  const config = JSON.parse(readFileSync(join(base, root), "utf8"));
-  config.versionControl.versions = config.versionControl.versions.filter((entry: { id: string }) => entry.id === version);
-  const files: Project = { [root]: format(config) };
-  function load(path: string): void {
-    files[path] = decode(path, new Uint8Array(readFileSync(join(base, path))));
-  }
-  load("gitpagedocs/icon.svg");
-  for (const dir of [folder + version, "gitpagedocs/langs"]) {
-    for (const entry of readdirSync(join(base, dir), { recursive: true, withFileTypes: true })) {
-      if (entry.isFile()) load(join(entry.parentPath, entry.name).slice(base.length + 1).replaceAll("\\", "/"));
-    }
-  }
-  return <Studio initial={files} />;
+  const { files, layoutsSettings } = readOfficialProject(resolve(process.cwd(), "tools"));
+  // The studio draws the documentation with the layouts of the workspace, as the site itself does.
+  const layouts = await loadWorkspaceLayouts(layoutsSettings);
+  // The documentation reads its address, which a page built ahead of time has only in the browser.
+  return <Suspense fallback={null}><Studio initial={files} layouts={layouts} /></Suspense>;
 }

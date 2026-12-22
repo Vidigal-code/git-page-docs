@@ -47,7 +47,7 @@ export async function runDeploy(context: CliContext, options: PagesOptions): Pro
   }
   context.out.line();
   if (!existing) {
-    await writeStartingSite(context, run, siteTarget(context, { folders, localLayouts: options.layoutconfig, repository }));
+    await writeStartingSite(context, run, siteTarget(context, { folders, localLayouts: options.layoutconfig, repository, publishPath: sitePath }));
   }
   await publishProject(context, run, { repository, sitePath, docsFolder: folders.docsFolder, layoutsFolder: folders.layoutsFolder });
   context.out.line();

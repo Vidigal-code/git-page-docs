@@ -16,15 +16,21 @@
 }
 
 /*
- * One grid for every control of the bar: each takes a cell of the same width and height, and the rows fill with as
- * many cells as the container has room for.
+ * The bar and the shapes are grids of equal cells. The bar holds eight (the direction takes two) and the shapes
+ * twelve: the number of cells to a line follows the width of the container and always divides them, so every line
+ * is full.
  */
 .bar,
 .palette {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--mmd-cell-width), 1fr));
+  grid-template-columns: repeat(var(--mmd-cells), minmax(0, 1fr));
   gap: 0.5rem;
-  --mmd-cell-width: 10.5rem;
+  --mmd-cells: 4;
+}
+
+/* What adds a group is not a shape: it comes below them, like the button that adds to a list of the form. */
+.palette + .textButton {
+  margin-top: 0.6rem;
 }
 
 /* The name of the field and its select share two cells. */
@@ -125,6 +131,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
+  /* About five rows on one line each; containers that give a row more lines raise this. */
   max-height: 17rem;
   margin: 0;
   /* Room for the focus ring of the controls inside the scrolling list. */
@@ -146,29 +153,16 @@
   min-width: 0;
 }
 
-.row[data-row="block"] {
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 2fr);
-}
-
-.row[data-row="connection"] {
-  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.6fr);
+/*
+ * A block and a connection have four fields and two buttons. One grid serves both, so the fields of a row sit
+ * under those of the row above: four fields of one width and the two buttons on a line.
+ */
+.row:is([data-row="block"], [data-row="connection"]) {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) repeat(2, auto);
 }
 
 .row[data-row="group"] {
   grid-template-columns: minmax(0, 1fr) auto;
-}
-
-/* The last field of a row and the buttons that act on the row: the field takes what the buttons leave. */
-.rowEnd {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-}
-
-.rowEnd > :first-child {
-  flex: 1 1 0;
-  min-width: 0;
 }
 
 .input {
@@ -178,11 +172,10 @@
   height: var(--mmd-control-height);
 }
 
-/* Selects keep their own height, which the other controls follow, and give more room to their text. */
+/* Selects keep their own height, which the other controls follow. */
 .row select,
 .direction select {
   min-height: var(--mmd-control-height);
-  padding-inline-end: 2.25rem;
 }
 
 .input,
@@ -275,24 +268,49 @@
   scrollbar-color: var(--scrollbar-thumb, var(--card-border)) var(--scrollbar-track, transparent);
 }
 
-/* Medium containers: a row takes two lines of equal fields, the last with the buttons of the row. */
-@container (max-width: 40rem) {
-  .row[data-row="block"] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+/* Very wide containers, as in full screen: the bar on one line and the shapes on two. */
+@container (min-width: 100rem) {
+  .bar {
+    --mmd-cells: 8;
   }
 
-  .row[data-row="connection"] {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .palette {
+    --mmd-cells: 6;
+  }
+}
+
+/* Medium and narrow containers: a row takes several lines, so a line under it tells it from the next. */
+@container (max-width: 50rem) {
+  .bar {
+    --mmd-cells: 2;
   }
 
-  .row[data-row="block"] > .input,
-  .row:is([data-row="block"], [data-row="connection"]) > .rowEnd {
-    grid-column: 1 / -1;
+  .palette {
+    --mmd-cells: 3;
   }
 
-  .row:is([data-row="block"], [data-row="connection"]) {
+  .rows {
+    max-height: 22rem;
+  }
+
+  .row:is([data-row="block"], [data-row="connection"]):not(:last-child) {
     padding-bottom: 0.5rem;
     border-bottom: 1px dashed var(--card-border);
+  }
+}
+
+/* Medium containers: two lines of two fields, each closed by one of the two buttons of the row. */
+@container (min-width: 32.01rem) and (max-width: 50rem) {
+  .row:is([data-row="block"], [data-row="connection"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  }
+
+  .row:is([data-row="block"], [data-row="connection"]) > .iconButton:nth-last-child(2) {
+    grid-area: 1 / 3;
+  }
+
+  .row:is([data-row="block"], [data-row="connection"]) > .iconButton:last-child {
+    grid-area: 2 / 3;
   }
 }
 
@@ -302,12 +320,17 @@
  */
 @container (max-width: 32rem) {
   .bar {
-    grid-template-columns: minmax(0, 1fr);
+    --mmd-cells: 1;
   }
 
   /* Shapes cannot be swiped over, since they are dragged: two equal columns keep the list short and leave room to scroll beside it. */
   .palette {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    --mmd-cells: 2;
+  }
+
+  /* Two rows of four lines stay in sight. */
+  .rows {
+    max-height: 28rem;
   }
 
   /* The name of the field above its select, which is as wide as the buttons around it. */
@@ -334,7 +357,12 @@
     color: inherit;
   }
 
+  /* One field to a line; the last shares its line with the two buttons of the row. */
   .row:is([data-row="block"], [data-row="connection"]) {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) repeat(2, auto);
+  }
+
+  .row:is([data-row="block"], [data-row="connection"]) > :nth-child(-n + 3) {
+    grid-column: 1 / -1;
   }
 }

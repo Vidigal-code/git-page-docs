@@ -1,10 +1,12 @@
 import type { LanguageEntries } from "@gitpagedocs/tools/i18n";
+import type { JsonContextInclude, JsonContextSettings } from "@gitpagedocs/tools/json-context/viewer";
 import type { IconConfigFields } from "@/shared/lib/icons/icon-config-fields";
 import type { SiteBackgroundEffectsConfig } from "./theme-background";
 import type { MarkdownMarkersOptions } from "./markdown-markers";
 import type { ContainerPaginationOptions } from "./container-pagination";
 import type { ContainerBackToTopOptions } from "./container-back-to-top";
 import type { RouteGuideAlignment, RouteGuidePosition } from "./route-guide";
+import type { ModernStyleSettings } from "./modern-style";
 
 /**
  * Any language code a site may ship ("pt", "en" and "es" are the bundled ones).
@@ -68,7 +70,10 @@ export interface SiteConfig extends IconConfigFields<StandardIconName> {
   hideThemeSelector: boolean;
   defaultTheme: string;
   defaultThemeMode?: ThemeMode;
-  containerMode?: { enabled?: boolean; defaultMode?: ContainerMode };
+  /** The style the containers are drawn in; `modern` holds every measure, color and switch of the Modern one. */
+  containerMode?: { enabled?: boolean; defaultMode?: ContainerMode; modern?: ModernStyleSettings };
+  /** The file that carries the whole documentation of a language, shown when an address asks for it with `?jsoncontext=<file name>`. */
+  jsonContext?: Partial<Omit<JsonContextSettings, "include">> & { include?: Partial<JsonContextInclude> };
   backgroundEffects?: SiteBackgroundEffectsConfig;
   projectLink?: string;
   docsVersion?: string;

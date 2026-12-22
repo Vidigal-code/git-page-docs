@@ -6,7 +6,7 @@ import { FiDownload } from "@react-icons/all-files/fi/FiDownload";
 import { FiExternalLink } from "@react-icons/all-files/fi/FiExternalLink";
 import { resolveControlIcon, type ControlIconSettings } from "@/shared/lib/icons/resolve-control-icon";
 import { ControlIcon, type ControlIconConfig } from "@/shared/ui/control-icon";
-import { PdfPages } from "@/features/pdf-pages";
+import { PdfLoading, PdfPages } from "@/features/pdf-pages";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
 import { ActionBar, ActionButton } from "@/shared/ui/action-bar";
 import { resolvePdfSource } from "../../model/pdf-source";
@@ -74,10 +74,9 @@ function PdfAction({ label, icon, fallback, busy, onClick }: Readonly<PdfActionP
 function PdfDocument({ source, title, previewEnabled, downloadEnabled, openInNewTabEnabled, labels, icons }: Readonly<PdfDocumentProps>) {
   const resource = usePdfDocument(source, { previewEnabled });
   const actions = usePdfActions(source, resource);
-  const downloadLabel = actions.downloading ? labels.downloading : labels.download;
   return <>
     <ActionBar>
-      {downloadEnabled && <PdfAction label={downloadLabel} icon={icons.download} fallback={<FiDownload aria-hidden />}
+      {downloadEnabled && <PdfAction label={labels.download} icon={icons.download} fallback={<FiDownload aria-hidden />}
         busy={actions.downloading} onClick={() => void actions.download()} />}
       {openInNewTabEnabled && <PdfAction label={labels.openInNewTab} icon={icons.openInNewTab} fallback={<FiExternalLink aria-hidden />}
         busy={actions.opening} onClick={() => void actions.openInNewTab()} />}
@@ -85,7 +84,8 @@ function PdfDocument({ source, title, previewEnabled, downloadEnabled, openInNew
     {actions.downloadError && <p role="alert">{labels.downloadError}</p>}
     {actions.openError && <p role="alert">{labels.openError}</p>}
     {previewEnabled && resource.document && <PdfPreview document={resource.document} title={title} labels={labels} />}
-    {(previewEnabled || actions.opening) && resource.state === "loading" && <output aria-busy="true">{labels.downloading}</output>}
+    {/* A document that is only downloaded or opened elsewhere takes no place here: its button says it is busy. */}
+    {previewEnabled && resource.state === "loading" && <PdfLoading label={labels.downloading} />}
     {previewEnabled && resource.state === "error" && <output>{labels.unavailable}</output>}
   </>;
 }

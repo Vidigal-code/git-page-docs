@@ -127,6 +127,10 @@ export function SearchShellHeader({
   const menuCloseLabel = "Close menu";
   const languageDialogTitle = getLangMenuLabelFromMenu(langmenu, language, "languageSelector", "Language");
   const themeDialogTitle = getLangMenuLabelFromMenu(langmenu, language, "themeSelector", "Theme");
+  const themeSearch = {
+    search: getLangMenuLabelFromMenu(langmenu, language, "themeSearch", "Search themes"),
+    empty: getLangMenuLabelFromMenu(langmenu, language, "themeSearchEmpty", "No theme found"),
+  };
   const selectorCloseLabel = getLangMenuLabelFromMenu(langmenu, language, "menuClose", "Close");
 
   const controls = (
@@ -141,6 +145,7 @@ export function SearchShellHeader({
           ariaLabel="Theme selector"
           dialogTitle={themeDialogTitle}
           closeLabel={selectorCloseLabel}
+          search={themeSearch}
           icon={themeSelectorIcon}
           themeVarsStyle={themeVarsStyle}
         />

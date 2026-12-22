@@ -21,7 +21,173 @@
     "defaultThemeMode": "dark",
     "containerMode": {
       "enabled": true,
-      "defaultMode": "classic"
+      "defaultMode": "classic",
+      "modern": {
+        "page": {
+          "background": "var(--card-background)",
+          "contentMaxWidth": "1200px",
+          "contentPadding": "24px 18px 80px",
+          "fontFamily": "system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif",
+          "fontSize": "1rem",
+          "lineHeight": 1.65
+        },
+        "header": {
+          "background": "var(--card-background)",
+          "borderWidth": "1px",
+          "borderColor": "var(--card-border)",
+          "shadow": "0 1px 2px 0 rgb(0 0 0 / 0.1)",
+          "blur": "0px",
+          "padding": "0.5rem 18px"
+        },
+        "control": {
+          "background": "transparent",
+          "hoverBackground": "color-mix(in srgb, var(--text) 10%, transparent)",
+          "borderWidth": "0px",
+          "borderColor": "var(--card-border)",
+          "radius": "0.4rem"
+        },
+        "menu": {
+          "docked": false,
+          "openOnLoad": true,
+          "width": "300px",
+          "background": "var(--card-background)",
+          "borderWidth": "1px",
+          "borderColor": "var(--card-border)",
+          "padding": "0.75rem 0.5rem",
+          "itemPadding": "0.375rem 0.75rem",
+          "itemRadius": "0.25rem",
+          "itemGap": "2px",
+          "itemAlignment": "left",
+          "itemFontSize": "0.95rem",
+          "itemFontWeight": 500,
+          "itemColor": "var(--markdown-text, var(--text))",
+          "itemHoverBackground": "color-mix(in srgb, var(--text) 6%, transparent)",
+          "itemActiveBackground": "color-mix(in srgb, var(--text) 6%, transparent)",
+          "itemActiveColor": "var(--markdown-link, var(--primary))"
+        },
+        "container": {
+          "background": "transparent",
+          "borderWidth": "0px",
+          "borderColor": "var(--card-border)",
+          "radius": "0.4rem",
+          "shadow": "none",
+          "padding": "0px"
+        },
+        "surface": {
+          "background": "var(--card-background)",
+          "borderWidth": "1px",
+          "borderColor": "var(--card-border)",
+          "hoverBorderColor": "var(--markdown-link, var(--primary))",
+          "radius": "0.4rem",
+          "shadow": "0 1px 2px 0 rgb(0 0 0 / 0.1)"
+        },
+        "guide": {
+          "alignment": "left",
+          "background": "transparent",
+          "ruleWidth": "1px",
+          "ruleColor": "var(--card-border)",
+          "padding": "0.25rem 0 0.25rem 1rem",
+          "fontSize": "0.8rem",
+          "linkColor": "var(--markdown-muted, var(--text-secondary))",
+          "activeColor": "var(--markdown-link, var(--primary))",
+          "activeFontWeight": 600,
+          "markerWidth": "0px"
+        },
+        "breadcrumb": {
+          "fontSize": "0.8rem",
+          "itemPadding": "0.4rem 0.8rem",
+          "itemRadius": "1.5rem",
+          "color": "var(--markdown-text, var(--text))",
+          "hoverBackground": "color-mix(in srgb, var(--text) 6%, transparent)",
+          "activeBackground": "color-mix(in srgb, var(--text) 6%, transparent)",
+          "activeColor": "var(--markdown-link, var(--primary))"
+        },
+        "navigation": {
+          "background": "transparent",
+          "borderWidth": "1px",
+          "borderColor": "var(--card-border)",
+          "hoverBorderColor": "var(--markdown-link, var(--primary))",
+          "radius": "0.4rem",
+          "color": "var(--markdown-text, var(--text))",
+          "hoverColor": "var(--markdown-link, var(--primary))"
+        },
+        "heading": {
+          "fontWeight": 700,
+          "ruleWidth": "0px",
+          "ruleColor": "var(--card-border)",
+          "h1Size": "clamp(2rem, 1.4rem + 2.4vw, 3rem)",
+          "h2Size": "clamp(1.5rem, 1.25rem + 1vw, 2rem)",
+          "h3Size": "1.5rem"
+        },
+        "link": {
+          "color": "var(--markdown-link, var(--primary))",
+          "decoration": "underline",
+          "hoverDecoration": "underline"
+        },
+        "code": {
+          "background": "var(--markdown-code-background, var(--card-background))",
+          "borderWidth": "1px",
+          "borderColor": "var(--card-border)",
+          "radius": "0.4rem"
+        },
+        "table": {
+          "borderColor": "var(--card-border)",
+          "stripeBackground": "color-mix(in srgb, var(--text) 4%, transparent)",
+          "headerBackground": "transparent",
+          "cellPadding": "0.75rem"
+        },
+        "quote": {
+          "borderWidth": "2px",
+          "borderColor": "var(--card-border)",
+          "color": "var(--markdown-muted, var(--text-secondary))"
+        },
+        "alert": {
+          "borderWidth": "5px",
+          "radius": "0.4rem",
+          "padding": "1rem",
+          "tint": "10%",
+          "shadow": "0 1px 2px 0 rgb(0 0 0 / 0.1)"
+        },
+        "footer": {
+          "background": "var(--background)",
+          "borderWidth": "1px",
+          "borderColor": "var(--card-border)",
+          "padding": "1.5rem",
+          "color": "var(--text-secondary)"
+        }
+      }
+    },
+    "jsonContext": {
+      "enabled": true,
+      "fileName": "contextjsondocs.json",
+      "siteAddress": "",
+      "versions": "latest",
+      "indent": 2,
+      "maxFileCharacters": 200000,
+      "view": "file",
+      "include": {
+        "site": true,
+        "configuration": true,
+        "layouts": true,
+        "menus": true,
+        "pages": true,
+        "text": true,
+        "links": true,
+        "protectedPages": false
+      },
+      "contentTypes": [
+        "md",
+        "source-viewer",
+        "html",
+        "video",
+        "audio",
+        "pdf",
+        "mmd",
+        "code",
+        "downloads",
+        "home",
+        "links"
+      ]
     },
     "backToTop": {
       "enabled": true,

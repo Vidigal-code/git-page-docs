@@ -1,12 +1,15 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
+import type { JsonContextReport } from "@gitpagedocs/tools/json-context";
 import { layoutsArtifactPaths } from "../../generator.mjs";
 import type { CliContext } from "../context";
 import type { ExistingSite } from "../site/existing-site";
 import { type DeclarationChange, FoldersDeclaration } from "../site/folders";
+import { writeSiteJsonContext } from "../site/json-context";
 import { type Loss, Replacement } from "../site/replacement";
 import { SITE_CONFIG_FILE } from "../site/site-config";
 import type { SiteTarget } from "../site/template-site";
+import { publishedAddress, writtenContextLines } from "./json-context";
 import { type ProjectRun, replacementRules } from "./project";
 
 /** A site about to be written: where, over what, and what the project loses with it. */
@@ -25,6 +28,8 @@ export interface WrittenSite extends Pick<SitePlan, "target" | "existing"> {
   backup: string | undefined;
   /** What was done to the file that tells the site where the documentation is. */
   declaration: DeclarationChange;
+  /** The JSON context written from the site: the whole documentation in one file for each language. */
+  jsonContext: JsonContextReport;
 }
 
 /**
@@ -45,26 +50,31 @@ function hasLayouts({ projectDir, folders }: SiteTarget): boolean {
   return existsSync(path.join(projectDir, layoutsArtifactPaths(folders.layoutsFolder).config));
 }
 
-/** Writes the site in place of what was agreed on, and points the site to its folders. */
+/**
+ * Writes the site in place of what was agreed on, points the site to its
+ * folders and writes its JSON context from the files as the run left them.
+ */
 export async function writeSite(context: CliContext, { target, existing }: SitePlan, replacement: Replacement, write: () => Promise<void>): Promise<WrittenSite> {
   const hadLayouts = hasLayouts(target);
   context.progress.start("Writing the site");
   try {
     const backup = await replacement.apply(write);
     const declaration = await new FoldersDeclaration(target.projectDir).declare(target.folders);
-    return { target, existing, hadLayouts, backup, declaration };
+    const jsonContext = await writeSiteJsonContext(target.projectDir, target.folders, publishedAddress(target.repository, target.publishPath));
+    return { target, existing, hadLayouts, backup, declaration, jsonContext };
   } finally {
     context.progress.stop();
   }
 }
 
 /** Tells what a run did to the project; `summary` says in one line what was written. */
-export function reportSite({ out }: CliContext, { target, existing, hadLayouts, backup, declaration }: WrittenSite, summary: string): void {
+export function reportSite({ out }: CliContext, { target, existing, hadLayouts, backup, declaration, jsonContext }: WrittenSite, summary: string): void {
   const { docsFolder, layoutsFolder } = target.folders;
   if (backup) out.line(`  Copy of what was replaced: ${backup}`);
   out.line(`  ${summary}`);
   if (target.localLayouts) out.line(hadLayouts ? `  ${layoutsFolder}/ already holds layouts: they were left as they are.` : `  Layouts written to ${layoutsFolder}/.`);
   if (declaration) out.line(`  ${declaration.file} ${declaration.change}: it tells the site where the documentation is.`);
+  for (const line of writtenContextLines(jsonContext)) out.line(line);
   const configFile = `${docsFolder}/${SITE_CONFIG_FILE}`;
   const readBefore = existing?.config?.file ?? configFile;
   if (readBefore !== configFile) out.warn(`  The site now reads ${configFile}, written from ${readBefore}: the earlier file is no longer read and can be deleted.`);

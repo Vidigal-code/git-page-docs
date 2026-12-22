@@ -4,10 +4,15 @@ import path from "node:path";
 
 const requireAssets = createRequire(import.meta.url);
 const { NATIVE_AUDIO_TYPES, NATIVE_VIDEO_TYPES } = requireAssets("../src/shared/lib/media-types.ts") as typeof import("../src/shared/lib/media-types");
+const { JSON_CONTEXT_DIRECTORY } = requireAssets("../../tools/src/json-context/location.ts") as typeof import("../../tools/src/json-context/location");
 
 const DOCUMENT_ASSET_EXTENSIONS = new Set(["pdf", ...NATIVE_AUDIO_TYPES, ...NATIVE_VIDEO_TYPES]);
-/** Folders whose files are all served, whatever their format: the files a reader downloads and the picture and captions of a cover. */
-const SERVED_FOLDERS: ReadonlySet<string> = new Set(["downloads", "home"]);
+/**
+ * Folders whose files are all served, whatever their format: the files a
+ * reader downloads, the picture and captions of a cover, and the JSON context
+ * of a language.
+ */
+const SERVED_FOLDERS: ReadonlySet<string> = new Set(["downloads", "home", JSON_CONTEXT_DIRECTORY]);
 
 function assertNotSymbolicLink(directory: string): void {
   if (lstatSync(directory, { throwIfNoEntry: false })?.isSymbolicLink()) {

@@ -25,7 +25,7 @@
 
 .file {
   display: inline-flex;
-  flex: 1 1 var(--code-file-basis, 8rem);
+  flex: 1 1 8rem;
   justify-content: var(--action-bar-align, flex-start);
   align-items: center;
   gap: 0.5rem;
@@ -398,9 +398,10 @@ button.gutter[aria-pressed="true"]::before {
  * of its own. The actions of the program stay squares, as in every container.
  */
 @container (max-width: 28rem) {
+  /* Centered in the page; at the end of the row when the program fills the screen. */
   .toolbar {
-    --action-bar-align: center;
-    --action-bar-start: 0;
+    --action-bar-align: var(--expanded-bar-align, center);
+    --action-bar-start: var(--expanded-bar-start, 0);
   }
 
   .speed,

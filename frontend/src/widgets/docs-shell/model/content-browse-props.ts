@@ -10,6 +10,7 @@ import type {
   LoadedMdContent,
   LoadedPdfContent,
   LoadedVideoContent,
+  RouteGuideAlignment,
 } from "@/entities/docs";
 import type { ResolvedRouteGuideIconConfig } from "@/shared/lib/resolve-site-assets";
 // Type-only (erased at runtime): the audio route controls config is shaped by its UI component.
@@ -54,6 +55,8 @@ export interface BrowseNavigationProps {
   canAccessContent?: (config: ContentTypeRouteConfig) => boolean;
   canAccessPdf?: (config: ContentTypeRouteConfig) => boolean;
   routeGuideEnabled: boolean;
+  /** Where the container style places the entries of a guide whose alignment is not written. */
+  routeGuideStyleAlignment?: RouteGuideAlignment;
   breadcrumbTrail: BreadcrumbItem[];
   onMenuClick: (pathClick: string, ancestorKeys: string[]) => void;
   /** Shows a page of the documentation in place, by the id of its route; false when there is no such page. Absent where a content stands on its own. */

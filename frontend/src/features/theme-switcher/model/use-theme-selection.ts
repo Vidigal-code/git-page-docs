@@ -94,7 +94,10 @@ export function useThemeSelection({
       saveThemePreference(preferenceKeys, theme.id, theme.mode);
     }
     if (scope === "standalone" && !requestedId && !requestedMode) return;
-    if (theme.id !== requestedId || (requestedMode && requestedMode !== theme.mode)) syncThemeToUrl(theme.id, theme.mode);
+    // A standalone shell can stand before a documentation that is still loading, and learns only from the settings of its
+    // site whether the family is fixed: the mode its address asks for is read by what comes next, so it stays as written.
+    const modeContradictsTheme = scope === "document" && requestedMode !== null && requestedMode !== theme.mode;
+    if (theme.id !== requestedId || modeContradictsTheme) syncThemeToUrl(theme.id, theme.mode);
   }, [fixed, scope, preferenceKeys, configuredDefaultMode, layouts, initialThemeBaseId, initialLayout, activeLayout?.mode,
     requestedId, requestedMode, preferredThemeId, getCurrentSearchParams, syncThemeToUrl]);
 

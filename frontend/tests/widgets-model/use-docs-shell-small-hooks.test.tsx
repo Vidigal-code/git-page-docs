@@ -56,6 +56,23 @@ describe("useDocsShellPopups", () => {
       infoPopupOpen: true,
     });
   });
+
+  it("keeps the sidebar as its style starts it until the reader opens or closes it", () => {
+    const { result, rerender } = renderHook(({ open }) => useDocsShellPopups(open), { initialProps: { open: true } });
+    expect(result.current.sidebarOpen).toBe(true);
+
+    // The style is changed while the page is open: the sidebar follows it.
+    rerender({ open: false });
+    expect(result.current.sidebarOpen).toBe(false);
+    rerender({ open: true });
+    expect(result.current.sidebarOpen).toBe(true);
+
+    // Once the reader closes it, it stays closed whatever the style starts with.
+    act(() => result.current.setSidebarOpen(false));
+    expect(result.current.sidebarOpen).toBe(false);
+    rerender({ open: true });
+    expect(result.current.sidebarOpen).toBe(false);
+  });
 });
 
 describe("useBuildNavMenuConfig", () => {

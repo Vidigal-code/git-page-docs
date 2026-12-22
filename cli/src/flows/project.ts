@@ -5,7 +5,6 @@ import { checkProjectName } from "../config/settings";
 import { UsageError } from "../errors";
 import { type ProjectSettings, joinedSettings, projectNameOf, resolveProjectSettings, withProject } from "../config/resolve";
 import { type AskingOptions, type CliContext, mayAsk, runLogger } from "../context";
-import type { Repository } from "../publish/git";
 import { FoldersDeclaration, STANDARD_FOLDERS, type SiteFolders, projectFolder } from "../site/folders";
 import type { ReplacementRules } from "../site/replacement";
 import type { SiteTarget } from "../site/template-site";
@@ -77,9 +76,9 @@ export function localProject(projectDir: string, { docsFolder, layoutsFolder }: 
   return { projectDir, excludedFolders: [docsFolder, layoutsFolder] };
 }
 
-/** Where a site of the project is written and what it points to. */
-export function siteTarget(context: CliContext, site: { folders: SiteFolders; localLayouts?: boolean; repository?: Repository }): SiteTarget {
-  return { projectDir: context.cwd, packageDir: context.packageDir, ...site };
+/** Where a site of the project is written and what it points to. A site published at the root names no folder. */
+export function siteTarget(context: CliContext, site: Pick<SiteTarget, "folders" | "localLayouts" | "repository" | "publishPath">): SiteTarget {
+  return { projectDir: context.cwd, packageDir: context.packageDir, ...site, publishPath: site.publishPath || undefined };
 }
 
 /** How an existing documentation is replaced, from the settings of `config`. */

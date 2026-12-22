@@ -1,5 +1,6 @@
 import { CONTENT_TYPE_IDS, MENU_LIST_KEYS, PROJECT_FILE_NAMES, ROUTE_LIST_KEYS, STANDARD_DOCS_DIR } from "@gitpagedocs/tools/config-format";
 import { LANGS_DIRNAME, LANGUAGE_BUNDLE_EXTENSIONS } from "@gitpagedocs/tools/i18n";
+import { DEFAULT_JSON_CONTEXT_SETTINGS, JSON_CONTEXT_DIRECTORY } from "@gitpagedocs/tools/json-context";
 import { CONFIG_FILE_NAME } from "../config/model";
 import type { SiteFolders } from "../site/folders";
 
@@ -62,6 +63,8 @@ export function buildInfoTopics(facts: InfoFacts): InfoTopic[] {
         `${docsFolder}/${LANGS_DIRNAME}/<language>.json holds the texts of the site in one language (or any file set in site.languages).`,
         `${docsFolder}/docs/versions/<version>/config.json lists the pages and menus of one version.`,
         `${docsFolder}/docs/versions/<version>/<language>/ holds the pages of that version in one language.`,
+        `${docsFolder}/docs/versions/<version>/<language>/${JSON_CONTEXT_DIRECTORY}/${DEFAULT_JSON_CONTEXT_SETTINGS.fileName} is the JSON context: the whole documentation of that language in one file, to hand to a model.`,
+        'The JSON context carries the menus, the pages with what they say, the addresses they name, the settings and the layouts; "site.jsonContext" sets its name and what it carries.',
         `${docsFolder}/icon.svg is the icon of the site.`,
         'The folders can have other names: set "outputDir" and "layoutsDir", or pass --output and --layouts-dir.',
         `Folders with other names are declared to the site in one file at the root of the project: ${PROJECT_FILE_NAMES.join(", ")}.`,
@@ -112,6 +115,7 @@ export function buildInfoTopics(facts: InfoFacts): InfoTopic[] {
         'Any model the provider accepts can be used: gitpagedocs config set project.model <name>.',
         "The key of a provider is asked at each run, or read from its environment variable; it is never written to a file.",
         "What is written is one version of the site: its pages in each language, its menus and its configuration.",
+        'Writing the site also writes its JSON context, from the files as they are; "gitpagedocs context" writes it again after a change made by hand.',
       ],
     },
   ];

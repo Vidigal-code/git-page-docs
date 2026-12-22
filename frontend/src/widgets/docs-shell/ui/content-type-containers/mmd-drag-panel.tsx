@@ -33,8 +33,8 @@ function Palette({ chart, labels, update, drag }: DragPanelProps) {
             </button>
           );
         })}
-        <button type="button" className={styles.textButton} onClick={createGroup}><FiPlus aria-hidden /><span>{labels.addGroup}</span></button>
       </div>
+      <button type="button" className={styles.textButton} onClick={createGroup}><FiPlus aria-hidden /><span>{labels.addGroup}</span></button>
     </fieldset>
   );
 }

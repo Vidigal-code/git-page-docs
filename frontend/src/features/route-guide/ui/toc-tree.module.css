@@ -179,6 +179,32 @@
   }
 }
 
+/* Modern container style: drawn only under data-container-mode="modern", with the settings of `site.containerMode.modern`. */
+
+/* The entries stand on the guide itself, with no box of their own at any width. */
 [data-container-mode="modern"] .toc {
+  border: 0;
   background: transparent;
+  box-shadow: none;
+}
+
+[data-container-mode="modern"] .link {
+  background: transparent;
+  color: var(--modern-guide-link-color);
+  font-size: var(--modern-guide-font-size);
+}
+
+[data-container-mode="modern"] .link:hover {
+  color: var(--modern-guide-active-color);
+}
+
+[data-container-mode="modern"] .link.active {
+  background: transparent;
+  color: var(--modern-guide-active-color);
+  font-weight: var(--modern-guide-active-font-weight);
+}
+
+/* The mark beside the entry being read is as wide as the style says: none by default. */
+[data-container-mode="modern"] .link.active::before {
+  width: var(--modern-guide-marker-width);
 }

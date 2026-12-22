@@ -47,7 +47,8 @@ const config = [
                 {
                     patterns: [
                         {
-                            group: ["@/widgets/*/*", "@/features/*/*", "@/entities/*/*", "@/processes/*/*", "@/page-slices/*/*"],
+                            // A page built ahead of time reads the files of the workspace through the server entry of its slice.
+                            group: ["@/widgets/*/*", "@/features/*/*", "@/entities/*/*", "@/processes/*/*", "@/page-slices/*/*", "!@/page-slices/*/server"],
                             message: "Use each slice public API (`@/<layer>/<slice>`) instead of deep imports.",
                         },
                     ],
@@ -63,7 +64,8 @@ const config = [
                 {
                     patterns: [
                         {
-                            group: ["@/app/**", "@/widgets/*/*", "@/features/*/*", "@/entities/*/*", "@/processes/*/*", "@/page-slices/*/*"],
+                            // The Markdown renderer has an entry of its own, so only what renders in the browser carries it.
+                            group: ["@/app/**", "@/widgets/*/*", "@/features/*/*", "@/entities/*/*", "!@/entities/*/markdown", "@/processes/*/*", "@/page-slices/*/*"],
                             message: "Pages must not depend on app internals and should consume public APIs only.",
                         },
                     ],
@@ -103,7 +105,8 @@ const config = [
                 {
                     patterns: [
                         {
-                            group: ["@/app/**", "@/page-slices/**", "@/processes/**", "@/entities/*/*", "@/features/*/*"],
+                            // The Markdown renderer has an entry of its own, so only what renders in the browser carries it.
+                            group: ["@/app/**", "@/page-slices/**", "@/processes/**", "@/entities/*/*", "!@/entities/*/markdown", "@/features/*/*"],
                             message: "Widgets can depend on features/entities via public API only.",
                         },
                     ],

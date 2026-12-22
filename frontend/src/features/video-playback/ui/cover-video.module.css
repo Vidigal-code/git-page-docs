@@ -14,3 +14,10 @@
   outline: 2px solid var(--primary);
   outline-offset: 3px;
 }
+
+/* Modern container style: the video is framed as the surfaces of the style are, with the settings of `site.containerMode.modern`. */
+[data-container-mode="modern"] .video {
+  border: var(--modern-surface-border-width) solid var(--modern-surface-border-color);
+  border-radius: var(--modern-surface-radius);
+  box-shadow: var(--modern-surface-shadow);
+}

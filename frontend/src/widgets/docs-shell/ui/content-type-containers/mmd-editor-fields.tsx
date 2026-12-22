@@ -89,7 +89,7 @@ interface BlockFieldsProps extends FlowchartEditProps {
   onDuplicate?: () => void;
 }
 
-/** Text, shape, group, color, duplication and removal of one block: the cells of a block row. */
+/** Text, shape, group, color, duplication and removal of one block: the six cells of a block row. */
 export function BlockFields({ chart, labels, update, node, textRef, onDuplicate }: Readonly<BlockFieldsProps>) {
   const name = node.label || node.id;
   return <>
@@ -101,17 +101,15 @@ export function BlockFields({ chart, labels, update, node, textRef, onDuplicate 
     <ModalSelect label={`${labels.group}: ${node.id}`} closeLabel={labels.close} value={node.group ?? ""} disabled={chart.groups.length === 0}
       onValueChange={(group) => update(updateNode(chart, node.id, { group: group || undefined }))}
       options={[{ id: "", label: labels.noGroup }, ...chart.groups.map((group) => ({ id: group.id, label: group.title }))]} />
-    <span className={styles.rowEnd}>
-      <ModalSelect label={`${labels.color}: ${node.id}`} closeLabel={labels.close} value={node.color ?? ""}
-        onValueChange={(color) => update(updateNode(chart, node.id, { color: FLOW_COLORS.find((item) => item === color) }))}
-        options={[{ id: "", label: labels.noColor }, ...FLOW_COLORS.map((color) => ({ id: color, label: labels[COLOR_LABELS[color]] }))]} />
-      <IconButton label={`${labels.duplicate}: ${name}`} onClick={onDuplicate ?? (() => update(duplicateNode(chart, node.id)))}><FiCopy aria-hidden /></IconButton>
-      <RemoveButton label={`${labels.remove}: ${name}`} onClick={() => update(removeNode(chart, node.id))} />
-    </span>
+    <ModalSelect label={`${labels.color}: ${node.id}`} closeLabel={labels.close} value={node.color ?? ""}
+      onValueChange={(color) => update(updateNode(chart, node.id, { color: FLOW_COLORS.find((item) => item === color) }))}
+      options={[{ id: "", label: labels.noColor }, ...FLOW_COLORS.map((color) => ({ id: color, label: labels[COLOR_LABELS[color]] }))]} />
+    <IconButton label={`${labels.duplicate}: ${name}`} onClick={onDuplicate ?? (() => update(duplicateNode(chart, node.id)))}><FiCopy aria-hidden /></IconButton>
+    <RemoveButton label={`${labels.remove}: ${name}`} onClick={() => update(removeNode(chart, node.id))} />
   </>;
 }
 
-/** Ends, line, text, reversal and removal of the connection at `index`: the cells of a connection row. */
+/** Ends, line, text, reversal and removal of the connection at `index`: the six cells of a connection row, which sit under those of a block. */
 export function ConnectionFields({ chart, labels, update, index }: Readonly<FlowchartEditProps & { index: number }>) {
   const edge = chart.edges[index];
   // Connections have no id of their own: their place in the list names them.
@@ -122,12 +120,10 @@ export function ConnectionFields({ chart, labels, update, index }: Readonly<Flow
     <ModalSelect label={`${labels.to}: ${name}`} closeLabel={labels.close} value={edge.to} options={nodeOptions} onValueChange={(to) => update(updateEdge(chart, index, { to }))} />
     <ModalSelect label={`${labels.line}: ${name}`} closeLabel={labels.close} value={edge.line} onValueChange={(line) => update(updateEdge(chart, index, { line: line as FlowLine }))}
       options={FLOW_LINES.map((line) => ({ id: line, label: labels[LINE_LABELS[line]] }))} />
-    <span className={styles.rowEnd}>
-      <input className={styles.input} type="text" value={edge.label ?? ""} placeholder={labels.text} aria-label={`${labels.text}: ${name}`}
-        onChange={(event) => update(updateEdge(chart, index, { label: event.target.value }), TYPED)} />
-      <IconButton label={`${labels.reverse}: ${name}`} onClick={() => update(reverseEdge(chart, index))}><FiRepeat aria-hidden /></IconButton>
-      <RemoveButton label={`${labels.remove}: ${name}`} onClick={() => update(removeEdge(chart, index))} />
-    </span>
+    <input className={styles.input} type="text" value={edge.label ?? ""} placeholder={labels.text} aria-label={`${labels.text}: ${name}`}
+      onChange={(event) => update(updateEdge(chart, index, { label: event.target.value }), TYPED)} />
+    <IconButton label={`${labels.reverse}: ${name}`} onClick={() => update(reverseEdge(chart, index))}><FiRepeat aria-hidden /></IconButton>
+    <RemoveButton label={`${labels.remove}: ${name}`} onClick={() => update(removeEdge(chart, index))} />
   </>;
 }
 

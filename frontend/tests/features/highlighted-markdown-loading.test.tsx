@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { HighlightedMarkdown } from "@/features/source-code-highlight";
 
 const { codeToTokens } = vi.hoisted(() => ({ codeToTokens: vi.fn() }));
-vi.mock("shiki", () => ({ bundledLanguages: { json: {} }, bundledLanguagesAlias: {}, codeToTokens }));
+vi.mock("@/features/source-code-highlight/lib/code-highlighter", () => ({ codeToTokens, isKnownLanguage: (language: string) => language === "json" }));
 
 function tokensFor(content: string, color = "#00ff00") {
   return { tokens: [[{ content, offset: 0, color }]], bg: "#000000", fg: "#ffffff" };

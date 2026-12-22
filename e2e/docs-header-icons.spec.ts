@@ -1,10 +1,13 @@
 import { expect, test } from "@playwright/test";
 
+/** What icons are drawn from once the page is there: the drawings of the icons every site starts with, and the icon families. */
+const LAZY_ICON_CHUNKS = /\/_next\/static\/chunks\/[^?]*(?:icons-baseline_json|react-icons_\d)[^?]*\.js/;
+
 test("header repository controls have visible icons while lazy icon chunks are pending", async ({ page, isMobile }) => {
   let releaseIcons: () => void = () => {};
   const pendingIcons = new Promise<void>(resolve => { releaseIcons = resolve; });
   let blockedIconRequests = 0;
-  await page.route(/\/_next\/static\/chunks\/[^?]*react-icons_\d[^?]*\.js/, async route => {
+  await page.route(LAZY_ICON_CHUNKS, async route => {
     blockedIconRequests += 1;
     await pendingIcons;
     await route.continue();

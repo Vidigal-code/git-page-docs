@@ -2,7 +2,7 @@
 
 import { memo, useDeferredValue, useEffect, useId, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { FaGithub } from "@react-icons/all-files/fa/FaGithub";
-import { markdownToHtml } from "@/entities/docs";
+import { markdownToHtml } from "@/entities/docs/markdown";
 import { FiAlertCircle, FiArrowLeft, FiChevronDown, FiChevronRight, FiCode, FiFile, FiFolder, FiRefreshCw, FiX } from "@/shared/ui/fallback-icons";
 import { trimSlashes } from "@/shared/lib/base-path";
 import { ActionLink } from "@/shared/ui/action-bar";
@@ -21,6 +21,7 @@ import { searchTreeEntries } from "../model/search-tree-entries";
 import { createSourceFileReader, type SourceFileReader } from "../model/source-file-reader";
 import type { SourceViewerLabels } from "../model/source-viewer-labels";
 import { CodeViewer, type CodeViewerProps } from "./code-viewer";
+import { PANEL_ROW_WIDTHS, SIDEBAR_ROW_WIDTHS, SkeletonRows, VIEWER_ROW_WIDTHS } from "./source-browser-skeleton";
 import styles from "./repository-source-browser.module.css";
 
 type ViewMode = "code" | "preview";
@@ -52,8 +53,6 @@ interface RepositorySourceBrowserProps {
   actions?: ReactNode;
 }
 
-/** Sidebar placeholder line widths while the tree loads (mimics a file tree). */
-const SKELETON_ROW_WIDTHS = ["72%", "58%", "84%", "64%", "48%", "76%"];
 const TREE_BASE_PADDING = 8;
 const TREE_LEVEL_INDENT = 16;
 /** Results of a search drawn at a time; the reader asks for the next ones. */
@@ -268,10 +267,11 @@ function SelectedFileViewer({ readFile, path, labels, themeId, themeMode }: Read
   }
 
   if (failed) return <ViewerError error={labels.fileError} retry={labels.retry} onRetry={retry} />;
-  if (!file) return <div className={styles.state}>{labels.loadingFile}</div>;
+  // Rows pulse where the file will be; the file then comes in softly, in a box of its own.
+  if (!file) return <section key="loading" className={styles.viewer}><SkeletonRows widths={VIEWER_ROW_WIDTHS} label={labels.loadingFile} /></section>;
 
   return (
-    <section className={styles.viewer}>
+    <section key="file" className={styles.viewer}>
       <div className={styles.viewerHeader}>
         <div className={styles.viewerTitle}>{path}</div>
         {isMarkdownFile(path) ? (
@@ -419,17 +419,7 @@ export function RepositorySourceBrowser({
 
   /** Sidebar tree: loading skeleton, flat filter results, or the nested tree. */
   function renderTreeContent(): React.ReactNode {
-    if (isLoadingTree) {
-      return (
-        <div className={styles.state}>
-          <div className={styles.skeletonTree} aria-hidden>
-            {SKELETON_ROW_WIDTHS.map((width) => (
-              <span key={width} className={styles.skeletonRow} style={{ width }} />
-            ))}
-          </div>
-        </div>
-      );
-    }
+    if (isLoadingTree) return <SkeletonRows widths={SIDEBAR_ROW_WIDTHS} />;
     if (treeQuery) {
       const { matches, total } = treeResults;
       return (
@@ -528,7 +518,7 @@ export function RepositorySourceBrowser({
           </div>
         </aside>
         <div className={styles.main}>
-          {isLoadingTree && <output className={styles.state}>{labels.loadingTree}</output>}
+          {isLoadingTree && <section className={styles.panel}><SkeletonRows widths={PANEL_ROW_WIDTHS} label={labels.loadingTree} /></section>}
           {!isFileView && !isLoadingTree && repository ? (
             <section className={styles.panel}>
               <div className={styles.fileList}>

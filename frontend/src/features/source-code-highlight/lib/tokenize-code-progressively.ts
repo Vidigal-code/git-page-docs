@@ -43,14 +43,14 @@ export async function tokenizeCodeProgressively(options: ProgressiveHighlightOpt
   const { lines, language, themeId, mode, signal } = options;
   if (!language || lines.every((line) => line === "")) return;
   try {
-    const shiki = await import("shiki");
-    if (!(language in shiki.bundledLanguages || language in shiki.bundledLanguagesAlias)) return;
+    const { codeToTokens, isKnownLanguage } = await import("./code-highlighter");
+    if (!isKnownLanguage(language)) return;
     const colored: ThemedToken[][] = [];
     let grammarState: GrammarState | undefined;
     for (let first = 0; first < lines.length && !signal.aborted;) {
       const end = blockEnd(lines, first);
-      const result = await shiki.codeToTokens(lines.slice(first, end).join("\n"), {
-        lang: language as keyof typeof shiki.bundledLanguages,
+      const result = await codeToTokens(lines.slice(first, end).join("\n"), {
+        lang: language,
         theme: resolveShikiTheme(themeId, mode),
         tokenizeMaxLineLength: MAX_TOKENIZED_LINE_LENGTH,
         grammarState,

@@ -7,7 +7,6 @@ import { StandaloneLinkButton } from "@/widgets/docs-shell/ui/content-type-conta
 import { DocsShellStandaloneView } from "@/widgets/docs-shell/ui/docs-shell-standalone-view";
 
 const contentArea = vi.hoisted(() => vi.fn());
-const hierarchy = vi.hoisted(() => vi.fn());
 
 vi.mock("@/widgets/docs-shell/ui/page-content-area", () => ({
   PageContentArea: (props: Record<string, unknown>) => {
@@ -16,17 +15,10 @@ vi.mock("@/widgets/docs-shell/ui/page-content-area", () => ({
   },
 }));
 
-vi.mock("@/entities/docs", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/entities/docs")>()),
-  resolvePageHierarchy: hierarchy,
-}));
-
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
 });
-
-const UNAVAILABLE = "This content is not available.";
 
 function renderView(type: "md" | "mmd" | "video" | "home", page: unknown) {
   return render(
@@ -39,38 +31,25 @@ function renderView(type: "md" | "mmd" | "video" | "home", page: unknown) {
       labels={{} as ContentLabels}
       browse={{} as BrowseState}
       navigation={{} as BrowseNavigationProps}
-      unavailableLabel={UNAVAILABLE}
     />,
   );
 }
 
 describe("DocsShellStandaloneView", () => {
   it("renders only the requested content of the page, expanded", () => {
-    hierarchy.mockReturnValue(["mmd"]);
     renderView("mmd", { id: 71 });
 
     expect(screen.getByTestId("standalone-view").dataset.contentType).toBe("mmd");
     expect(screen.getByTestId("content-area")).toBeTruthy();
     expect(contentArea).toHaveBeenCalledWith(expect.objectContaining({ contentTypeFilter: "mmd", isUrlFullscreen: true }));
-    expect(screen.queryByTestId("standalone-unavailable")).toBeNull();
   });
 
-  it("accepts the content of a page made of ordered blocks", () => {
-    renderView("video", { id: 39, blocks: [{ id: "a", type: "md", routeId: 1 }, { id: "b", type: "video", routeId: 5 }] });
+  it("draws nothing of another page while the page of the address is still being opened", () => {
+    renderView("video", undefined);
 
-    expect(screen.getByTestId("content-area")).toBeTruthy();
-    expect(hierarchy).not.toHaveBeenCalled();
-  });
-
-  it.each([
-    ["the page does not exist", undefined],
-    ["the page has no content of that type", { id: 71 }],
-    ["no block of the page has that type", { id: 39, blocks: [{ id: "a", type: "md", routeId: 1 }] }],
-  ])("says the content is not available when %s", (_reason, page) => {
-    hierarchy.mockReturnValue([]);
-    renderView("video", page);
-
-    expect(screen.getByRole("status").textContent).toBe(UNAVAILABLE);
+    const view = screen.getByTestId("standalone-view");
+    expect(view.dataset.contentType).toBe("video");
+    expect(view.textContent).toBe("");
     expect(screen.queryByTestId("content-area")).toBeNull();
   });
 });
@@ -82,19 +61,16 @@ describe("side margin of the content-only view", () => {
   };
 
   it("is the default one for a content that does not configure it", () => {
-    hierarchy.mockReturnValue(["mmd"]);
     renderView("mmd", { id: 71 });
     expect(sideMargin()).toEqual(["20px", "4vw", "64px"]);
   });
 
   it("is the one the cover configures, in the language shown", () => {
-    hierarchy.mockReturnValue(["home"]);
     renderView("home", { id: 100, home: { documentByLanguage: { en: { sideMargin: { min: 8, max: 96, fluid: 6 } }, pt: { sideMargin: { min: 0, max: 0, fluid: 0 } } } } });
     expect(sideMargin()).toEqual(["8px", "6vw", "96px"]);
   });
 
   it("stays the default one when another content of a page with a cover is shown", () => {
-    hierarchy.mockReturnValue(["mmd"]);
     renderView("mmd", { id: 100, home: { documentByLanguage: { en: { sideMargin: { min: 8, max: 96, fluid: 6 } } } } });
     expect(sideMargin()).toEqual(["20px", "4vw", "64px"]);
   });

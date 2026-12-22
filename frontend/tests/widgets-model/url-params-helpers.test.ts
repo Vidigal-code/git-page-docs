@@ -3,6 +3,7 @@ import { describe, it, expect } from "vitest";
 import type { LoadedDocsData } from "@/entities/docs";
 import {
   findPathClickBySlug,
+  isAddressedPagePending,
   parseFullscreenParams,
   resolveMenuNavigationTarget,
   resolveMenuSelection,
@@ -108,5 +109,25 @@ describe("resolvePageTarget / resolveMenuNavigationTarget", () => {
       ancestorKeys: ["Guide-2", "Guide-Install-3"],
     });
     expect(resolveMenuNavigationTarget(data, { lang: "en", pathClick: "nope" }, 0)).toBeNull();
+  });
+});
+
+describe("isAddressedPagePending", () => {
+  const data = makeDocsData();
+
+  it("is true while the address names a page that is not the one shown yet", () => {
+    expect(isAddressedPagePending(data, params("menu=en&id=20&only=html"), { pageIndex: PAGE_INDEX.intro })).toBe(true);
+  });
+
+  it("is false once the page of the address is the one shown, and for an address that names no page", () => {
+    expect(isAddressedPagePending(data, params("menu=en&id=20&only=html"), { pageIndex: PAGE_INDEX.landing })).toBe(false);
+    expect(isAddressedPagePending(data, params("only=md"), { pageIndex: PAGE_INDEX.intro })).toBe(false);
+    expect(isAddressedPagePending(data, params("menu=en&id=999"), { pageIndex: PAGE_INDEX.intro })).toBe(false);
+  });
+
+  it("is false for a page the reader may not open: it is never shown", () => {
+    const address = params("menu=en&id=20&only=html");
+    expect(isAddressedPagePending(data, address, { pageIndex: PAGE_INDEX.intro, canOpen: () => false })).toBe(false);
+    expect(isAddressedPagePending(data, address, { pageIndex: PAGE_INDEX.intro, canOpen: () => true })).toBe(true);
   });
 });

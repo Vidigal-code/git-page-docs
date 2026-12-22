@@ -30,3 +30,18 @@ it.each([
   expect(resolveRouteGuideAlignment({ position: "left", route: written, site: "right" })).toEqual({ wide: "right", narrow: "right" });
   expect(resolveRouteGuideAlignment({ position: "center", site: written })).toEqual({ wide: "center", narrow: "center" });
 });
+
+it("sets the entries where the container style places them when neither the route nor the site says", () => {
+  expect(resolveRouteGuideAlignment({ position: "center", style: "left" })).toEqual({ wide: "left", narrow: "left" });
+  expect(resolveRouteGuideAlignment({ position: "right", style: "center" })).toEqual({ wide: "center", narrow: "center" });
+});
+
+it("sets the entries where the route or the site says, whatever the container style", () => {
+  expect(resolveRouteGuideAlignment({ position: "center", site: "right", style: "left" })).toEqual({ wide: "right", narrow: "right" });
+  expect(resolveRouteGuideAlignment({ position: "center", route: "center", site: "right", style: "left" })).toEqual({ wide: "center", narrow: "center" });
+});
+
+it("leaves the entries where they stood when the container style names no side", () => {
+  expect(resolveRouteGuideAlignment({ position: "center", style: "middle" })).toEqual({ wide: "center", narrow: "center" });
+  expect(resolveRouteGuideAlignment({ position: "left", style: undefined })).toEqual({ wide: "left", narrow: "center" });
+});

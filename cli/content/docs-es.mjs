@@ -13,6 +13,8 @@ import { PAGINATION_DOCS, PAGINATION_FIRST_DOCS } from "./container-pagination.m
 import { CONTAINER_BACK_TO_TOP_DOCS } from "./container-back-to-top.mjs";
 import { MARKDOWN_MARKER_DOCS } from "./markdown-markers.mjs";
 import { MARKDOWN_GUIDE_DOCS, RESPONSIVE_LAYOUT_DOCS } from "./markdown-guide.mjs";
+import { JSON_CONTEXT_DOCS } from "./json-context.mjs";
+import { MODERN_STYLE_DOCS } from "./modern-style.mjs";
 
 export const docsEs = {
     containerPagination: PAGINATION_DOCS.es,
@@ -713,7 +715,8 @@ Opciones por ruta en \`routesMd\`, \`routesHtml\` y \`routesVideo\`:
 | \`focusMode\` | Activación general (true) y controles independientes de copia, descarga, sección y documento; consulta Modo foco |
 | \`pdf\` | Activación general, vista previa, descarga y nueva pestaña; todos true |
 | \`containerPagination\` | Activo; abajo/a la derecha, cuatro iconos y contador; consulta Contenedores paginados |
-| \`containerMode\` | Usa \`defaultMode\` con \`classic\` (predeterminado) o \`modern\` para quitar solo los bordes exteriores de los contenedores de contenido. Con \`enabled: true\`, elige desde el menú o con \`?containerMode=modern\` y \`?containerMode=classic\`. Usa \`enabled: false\` para fijar el modo. Personaliza \`site.icons.containerModeSelector\` y las claves de idioma \`containerModeSelector\`, \`containerModeClassic\` y \`containerModeModern\`. |
+| \`containerMode\` | Usa \`defaultMode\` con \`classic\` (predeterminado) o \`modern\`, una página plana con el menú al lado, cuyo aspecto completo se configura en \`modern\`; consulta Estilo Modern de los contenedores abajo. Con \`enabled: true\`, elige desde el menú o con \`?containerMode=modern\` y \`?containerMode=classic\`. Usa \`enabled: false\` para fijar el modo. Personaliza \`site.icons.containerModeSelector\` y las claves de idioma \`containerModeSelector\`, \`containerModeClassic\` y \`containerModeModern\`. |
+| \`jsonContext\` | Toda la documentación de cada idioma en un archivo JSON, escrito junto con el sitio y mostrado cuando la dirección lo pide con \`?jsoncontext=<nombre del archivo>\`; consulta Contexto JSON abajo. \`enabled\`, \`fileName\`, \`siteAddress\`, \`versions\`, \`indent\`, \`maxFileCharacters\`, \`view\`, \`include\` y \`contentTypes\` definen lo que lleva |
 | \`containerBackToTop\` | Desactivado; un botón al final de un contenedor que vuelve al inicio de una página larga; consulta Volver arriba al final de un contenedor |
 | \`markdownMarkers\` | Activo; colores del tema para destinos resaltados y enlaces del índice; consulta Marcadores de Markdown |
 | \`nestedMenusEnabled\` | true; árbol recursivo, o destinos planos con false |
@@ -741,6 +744,8 @@ Opciones por ruta en \`routesMd\`, \`routesHtml\` y \`routesVideo\`:
 | \`tocScrollMaxHeightDesktop\` | min(65vh, 400px); límite configurado de desplazamiento del índice. Desde 0.0.25, las guías laterales en pantallas de más de 1024 píxeles CSS usan la altura disponible de la ventana; los demás diseños mantienen sus reglas anteriores |
 | \`tocScrollMaxHeightMobile\` | min(45vh, 280px); límite de desplazamiento del índice móvil, sin cambios por la regla de la guía lateral de escritorio |
 
+${MODERN_STYLE_DOCS.es}
+${JSON_CONTEXT_DOCS.es}
 ## Añadir una versión o documento
 
 Crea la carpeta de versión con su config y regístrala en \`versionControl.versions\` con \`id\` y \`path\`. Añade una entrada \`routesMd\` con ID único y rutas por idioma; añade destinos correspondientes en el menú. Usa \`routeDefaults\` para valores compartidos por las rutas; los campos explícitos de la ruta tienen prioridad. Consulta Navegación para submenús y valores de \`routeGuide\`.
@@ -940,7 +945,7 @@ Cada template normalmente incluye:
 
 ## Elegir y personalizar
 
-Elige un tema mediante el selector o configura \`site.defaultTheme\` con su ID exacto. \`defaultThemeMode\` define el modo inicial claro/oscuro.
+Elige un tema mediante el selector o configura \`site.defaultTheme\` con su ID exacto. \`defaultThemeMode\` define el modo inicial claro/oscuro. Con más de un tema instalado, el selector tiene un campo que los busca por su nombre.
 
 Con \`hideThemeSelector: true\`, \`defaultTheme\` fija la familia del tema y el selector permanece oculto. Otro tema de la URL, del almacenamiento o de otra pestaña no puede sustituir esa familia. El botón claro/oscuro sigue disponible cuando el catálogo contiene un par compatible. \`defaultThemeMode\` es el valor inicial; un modo válido de la URL, del almacenamiento o elegido mediante el botón puede seleccionar una variante compatible. La elección del modo persiste al navegar y recargar. Con \`false\` o la opción omitida, el lector también puede elegir otra familia de tema.
 
@@ -1196,7 +1201,7 @@ En la versión 0.0.18 del visor, cada gesto de rueda/trackpad, paso con el tecla
 
 Un único botón de reproducir/pausar en la cabecera controla los efectos de la guía y el fondo animado del tema seleccionado, incluido el fondo alternativo de los temas antiguos. Los efectos empiezan activos; pausarlos conserva el capítulo y el contenido actuales. La preferencia de movimiento reducido del sistema operativo siempre prevalece; el control deshabilitado explica cuándo el sistema ha reducido las animaciones. El título es visible desde el primer renderizado, sin desenfoque animado ni entrada escalonada por carácter; el parallax opcional utiliza desplazamientos pequeños y las apariciones de las secciones son breves. Los controles no modifican las paletas de los temas existentes.
 
-Expandir vídeo, audio o HTML conserva el archivo seleccionado y la misma instancia del reproductor o iframe al abrir y cerrar. El visor solicita pantalla completa nativa cuando está disponible; Escape o los controles del navegador cierran la expansión y sincronizan la URL. Si la pantalla completa no está disponible o se rechaza, el mismo contenido se expande dentro de la página, sin un modal, con un botón de cierre y Escape dentro de la región expandida. Markdown y PDF mantienen su comportamiento de visualización existente.
+Expandir vídeo, audio o HTML conserva el archivo seleccionado y la misma instancia del reproductor o iframe al abrir y cerrar. El visor solicita pantalla completa nativa cuando está disponible; Escape o los controles del navegador cierran la expansión y sincronizan la URL. Si la pantalla completa no está disponible o se rechaza, el mismo contenido se expande dentro de la página, sin un modal, con un botón de cierre y Escape dentro de la región expandida. Markdown y PDF mantienen su comportamiento de visualización existente. Mientras un contenedor ocupa la pantalla, la página bajo él no se desplaza: el contenedor es lo único que se desplaza, y sus botones quedan al final de su barra.
 
 ## Crear el árbol de menús
 

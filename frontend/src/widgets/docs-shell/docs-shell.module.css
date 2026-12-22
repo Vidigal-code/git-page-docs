@@ -1,5 +1,6 @@
 .wrapper {
-  min-height: 100vh;
+  /* A page that hosts the documentation says how much room it keeps under it (--docs-shell-bottom-inset): the documentation ends above that room. */
+  min-height: calc(100vh - var(--docs-shell-bottom-inset, 0px));
   display: grid;
   /* Only the collapsed rail lives in the grid: the expanded sidebar floats
      over the content (position: fixed below), so opening the menu never
@@ -36,7 +37,7 @@
   position: fixed;
   top: 0;
   left: 0;
-  height: 100dvh;
+  height: calc(100dvh - var(--docs-shell-bottom-inset, 0px));
   width: 280px;
   z-index: 30;
   overflow-y: auto;
@@ -61,7 +62,7 @@
 }
 
 .collapsedNavRail {
-  height: 100vh;
+  height: calc(100vh - var(--docs-shell-bottom-inset, 0px));
   position: sticky;
   top: 0;
   border-right: 1px solid var(--card-border);
@@ -286,7 +287,7 @@
   min-width: 0;
   width: 100%;
   max-width: 100%;
-  min-height: 100vh;
+  min-height: calc(100vh - var(--docs-shell-bottom-inset, 0px));
   display: flex;
   flex-direction: column;
 }
@@ -480,12 +481,6 @@
   min-width: 0;
 }
 
-[data-container-mode="modern"] article.card {
-  border: 0;
-  background: transparent;
-  --markdown-background: transparent;
-}
-
 .contentHeaderAboveCard {
   margin-bottom: 1.5rem;
   padding: 0;
@@ -588,14 +583,6 @@
   color: var(--text);
 }
 
-.standaloneNotice {
-  display: block;
-  margin: 20vh auto 0;
-  max-width: 40rem;
-  text-align: center;
-  color: var(--text-secondary);
-}
-
 .contentContainerFullscreen {
   position: fixed;
   inset: 0;
@@ -626,17 +613,13 @@ dialog.contentContainerFullscreen {
   color: inherit;
 }
 
+/* What fills the screen is the only thing that scrolls up and down: the page under it stays where it is, at every width. */
+:global(html):has(.contentContainerFullscreen),
+:global(body):has(.contentContainerFullscreen) {
+  overflow-y: hidden;
+}
+
 @media (max-width: 1024px) {
-  :global(html):has(.contentContainerFullscreen),
-  :global(body):has(.contentContainerFullscreen) {
-    overflow-y: hidden;
-  }
-
-  .card:has(> .markdown) {
-    --action-bar-align: flex-end;
-    --action-bar-start: auto;
-  }
-
   .contentContainerFullscreenInner {
     --fullscreen-panel-height: none;
   }
@@ -677,9 +660,9 @@ dialog.contentContainerFullscreen {
 
 .contentContainerFullscreenInner {
   overscroll-behavior-y: contain;
-  --action-bar-align: center;
-  --action-bar-start: 0;
-  --code-file-basis: 100%;
+  /* What fills the screen keeps its buttons at the end of their row at every width: a row that would center them reads this. */
+  --expanded-bar-align: flex-end;
+  --expanded-bar-start: auto;
   flex: 1;
   min-height: 0;
   overflow-x: auto;
@@ -2117,14 +2100,20 @@ dialog.versionLinksCard {
   cursor: default;
 }
 
+/*
+ * Read aloud, never seen. It is held at the start edge of what holds it: left
+ * where the text would put it, it can stand one pixel past the end of a row,
+ * and a box that scrolls would then scroll sideways for nothing.
+ */
 .visuallyHidden {
   position: absolute;
+  inset-inline-start: 0;
   width: 1px;
   height: 1px;
   padding: 0;
-  margin: -1px;
+  margin: -1px 0 0;
   overflow: hidden;
-  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
 }
@@ -2168,5 +2157,161 @@ dialog.versionLinksCard {
 
   .contentContainerFullscreenInner .card {
     overflow-wrap: anywhere;
+  }
+}
+
+/*
+ * ───────── Modern container style ─────────
+ * Everything below is drawn only where the page says data-container-mode="modern":
+ * the Classic style has no rule here. Each measure and color is a setting of
+ * `site.containerMode.modern`, read from the variable named after it
+ * (`header.shadow` is --modern-header-shadow).
+ */
+
+/* The page: one flat surface, in the typeface of the style. */
+.wrapper[data-container-mode="modern"] {
+  background: var(--modern-page-background);
+  font-family: var(--modern-page-font-family);
+}
+
+[data-container-mode="modern"] .standaloneView {
+  background: var(--modern-page-background);
+  font-family: var(--modern-page-font-family);
+}
+
+[data-container-mode="modern"] .main {
+  max-width: var(--modern-page-content-max-width);
+}
+
+/* The header: a flat bar, set apart from the page by a line or by a light shadow. */
+[data-container-mode="modern"] .header {
+  border-bottom: var(--modern-header-border-width) solid var(--modern-header-border-color);
+  background: var(--modern-header-background);
+  box-shadow: var(--modern-header-shadow);
+  backdrop-filter: var(--modern-header-blur);
+}
+
+[data-container-mode="modern"] .headerInner {
+  max-width: var(--modern-page-content-max-width);
+  padding: var(--modern-header-padding);
+}
+
+/* The controls of the header and of the menu: quiet until they are pointed at. */
+[data-container-mode="modern"] :is(.header, .sidebarFooter, .collapsedNavRail) :is(.select, .button) {
+  border: var(--modern-control-border-width) solid var(--modern-control-border-color);
+  border-radius: var(--modern-control-radius);
+  background: var(--modern-control-background);
+  box-shadow: none;
+}
+
+[data-container-mode="modern"] :is(.header, .sidebarFooter, .collapsedNavRail) :is(.select, .button):hover {
+  border-color: var(--modern-control-border-color);
+  background: var(--modern-control-hover-background);
+  box-shadow: none;
+}
+
+/* With no border to light up, the control the keyboard is on is said by a ring. */
+[data-container-mode="modern"] :is(.header, .sidebarFooter, .collapsedNavRail) :is(.select, .button):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* The menu: a flat column with a line at its side. */
+[data-container-mode="modern"] :is(.sidebar, .collapsedNavRail) {
+  border-right: var(--modern-menu-border-width) solid var(--modern-menu-border-color);
+  background: var(--modern-menu-background);
+}
+
+/* As wide as the style says, over the page or beside it, and never wider than the screen. */
+[data-container-mode="modern"] .sidebar {
+  width: var(--modern-menu-width);
+  max-width: 100vw;
+  padding: var(--modern-menu-padding);
+}
+
+[data-container-mode="modern"] :is(.menuList, .menuNode, .menuChildren) {
+  gap: var(--modern-menu-item-gap);
+}
+
+/* Its entries: a text in a row, tinted when it is pointed at and when it is the page being read. */
+[data-container-mode="modern"] :is(.menuButton, .menuActionContainer) {
+  border: 0;
+  border-radius: var(--modern-menu-item-radius);
+  color: var(--modern-menu-item-color);
+}
+
+[data-container-mode="modern"] :is(.menuButton, .menuActionMain) {
+  padding: var(--modern-menu-item-padding);
+  font-family: inherit;
+  font-size: var(--modern-menu-item-font-size);
+  font-weight: var(--modern-menu-item-font-weight);
+}
+
+/* An entry that opens a group keeps its title and its arrow at the two ends. */
+[data-container-mode="modern"] .menuNodeRow :is(.menuButton:not(.menuCategoryButton), .menuActionMain) {
+  justify-content: var(--modern-menu-item-alignment);
+  text-align: var(--modern-menu-item-alignment);
+}
+
+[data-container-mode="modern"] :is(.menuButton, .menuActionContainer):hover {
+  background: var(--modern-menu-item-hover-background);
+  color: var(--modern-menu-item-color);
+}
+
+[data-container-mode="modern"] :is(.menuButtonActive, .menuButtonActive:hover) {
+  background: var(--modern-menu-item-active-background);
+  color: var(--modern-menu-item-active-color);
+}
+
+/* A container: what a content is read on. What is read shows the surface of its container. */
+[data-container-mode="modern"] article.card {
+  border: var(--modern-container-border-width) solid var(--modern-container-border-color);
+  border-radius: var(--modern-container-radius);
+  background: var(--modern-container-background);
+  box-shadow: var(--modern-container-shadow);
+  padding: var(--modern-container-padding);
+  --markdown-background: transparent;
+}
+
+/* The buttons that lead to another document, to another page of a container or back to the top. */
+[data-container-mode="modern"] .documentActionButton {
+  border: var(--modern-navigation-border-width) solid var(--modern-navigation-border-color);
+  border-radius: var(--modern-navigation-radius);
+  background: var(--modern-navigation-background);
+  color: var(--modern-navigation-color);
+}
+
+[data-container-mode="modern"] .documentActionButton:hover {
+  border-color: var(--modern-navigation-hover-border-color);
+  color: var(--modern-navigation-hover-color);
+}
+
+@media (min-width: 1025px) {
+  /* The room around what is read; a narrow screen keeps the one it has. */
+  [data-container-mode="modern"] .main {
+    padding: var(--modern-page-content-padding);
+  }
+
+  /* A docked menu stands beside the page, in a column of its own, instead of floating over it. */
+  .wrapper[data-menu-docked="true"]:not(.wrapperCollapsed) {
+    grid-template-columns: var(--modern-menu-width) minmax(0, 1fr);
+  }
+
+  .wrapper[data-menu-docked="true"] .sidebar {
+    position: sticky;
+    grid-area: 1 / 1;
+    align-self: start;
+    width: auto;
+    box-shadow: none;
+    animation: none;
+  }
+
+  .wrapper[data-menu-docked="true"] .contentArea {
+    grid-row: 1;
+  }
+
+  /* The name of the site is at the top of the open menu: the header does not say it again. */
+  .wrapper[data-menu-docked="true"]:not(.wrapperCollapsed) .headerLeft {
+    visibility: hidden;
   }
 }

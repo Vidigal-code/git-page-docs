@@ -3,6 +3,7 @@
  * Generates the config baselines from the canonical gitpagedocs/ output:
  *   - frontend/src/shared/config/site-baseline.json         (the `site` section + langmenu)
  *   - frontend/src/shared/config/translations-baseline.json (the `translations` section)
+ *   - frontend/src/shared/config/icons-baseline.json        (the drawings of the icons the `site` section names)
  *
  * The UI strings live in gitpagedocs/langs/<lang>.json, one file per language
  * that `site.languages` (gitpagedocs/config.json) enables; they are folded back
@@ -27,12 +28,14 @@ import { fileURLToPath } from "node:url";
 import { applyLanguageBundles, loadConfigLanguageBundles } from "./src/i18n/language-bundles.ts";
 import { expandSiteIcons } from "./src/config-format/site-icons.ts";
 import { resolveConfigExtends } from "./src/config-format/config-extends.ts";
+import { readIconDrawings } from "./baseline-icons.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const configPath = path.join(root, "gitpagedocs", "config.json");
 const sharedConfigDir = path.join(root, "frontend", "src", "shared", "config");
 const siteOutPath = path.join(sharedConfigDir, "site-baseline.json");
 const translationsOutPath = path.join(sharedConfigDir, "translations-baseline.json");
+const iconsOutPath = path.join(sharedConfigDir, "icons-baseline.json");
 
 function readRepoJson(relativePath) {
   const absolutePath = path.join(root, ...relativePath.split("/"));
@@ -69,3 +72,7 @@ console.log(
 const translations = config.translations ?? {};
 writeFileSync(translationsOutPath, JSON.stringify(translations, null, 2) + "\n", "utf-8");
 console.log(`[gen-site-baseline] wrote ${path.relative(root, translationsOutPath)} (${Object.keys(translations).length} translation groups)`);
+
+const icons = readIconDrawings(siteBaseline, path.join(root, "frontend"));
+writeFileSync(iconsOutPath, JSON.stringify(icons, null, 2) + "\n", "utf-8");
+console.log(`[gen-site-baseline] wrote ${path.relative(root, iconsOutPath)} (${Object.keys(icons).length} icons)`);

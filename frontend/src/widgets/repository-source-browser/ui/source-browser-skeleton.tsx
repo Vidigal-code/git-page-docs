@@ -2,9 +2,9 @@ import type { ReactElement } from "react";
 import styles from "./repository-source-browser.module.css";
 
 /** Placeholder rows per pane, sized to read as a file tree and a file listing. */
-const SIDEBAR_ROW_WIDTHS = ["72%", "58%", "84%", "64%", "48%", "76%"] as const;
-const PANEL_ROW_WIDTHS = ["46%", "62%", "38%"] as const;
-const VIEWER_ROW_WIDTHS = ["88%", "74%", "92%", "60%", "80%", "68%", "84%"] as const;
+export const SIDEBAR_ROW_WIDTHS = ["72%", "58%", "84%", "64%", "48%", "76%"] as const;
+export const PANEL_ROW_WIDTHS = ["46%", "62%", "38%"] as const;
+export const VIEWER_ROW_WIDTHS = ["88%", "74%", "92%", "60%", "80%", "68%", "84%"] as const;
 /** Fields of the browser's owner/repo/branch/submit toolbar form. */
 const FORM_FIELDS = ["owner", "repo", "branch"] as const;
 
@@ -18,10 +18,16 @@ interface SourceBrowserSkeletonProps {
   showSearchForm?: boolean;
 }
 
-/** Widths are distinct per pane, so each one doubles as its row's key. */
-function SkeletonRows({ widths }: Readonly<{ widths: ReadonlyArray<string> }>) {
+interface SkeletonRowsProps {
+  widths: ReadonlyArray<string>;
+  /** What is loading, said only to a screen reader: the rows show no text. Left out, the rows are decoration. */
+  label?: string;
+}
+
+/** Rows that pulse where something is still to come. Widths are distinct per pane, so each one doubles as its row's key. */
+export function SkeletonRows({ widths, label }: Readonly<SkeletonRowsProps>) {
   return (
-    <div className={`${styles.skeletonTree} ${styles.skeletonPane}`} aria-hidden>
+    <div className={`${styles.skeletonTree} ${styles.skeletonPane}`} {...(label ? { role: "status", "aria-label": label } : { "aria-hidden": true })}>
       {widths.map((width) => (
         <span key={width} className={styles.skeletonRow} style={{ width }} />
       ))}

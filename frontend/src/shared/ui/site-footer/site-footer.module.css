@@ -54,3 +54,16 @@
     width: 100%;
   }
 }
+
+/* Modern container style: drawn only under data-container-mode="modern", with the settings of `site.containerMode.modern`. */
+
+[data-container-mode="modern"] .footer {
+  border-top: var(--modern-footer-border-width) solid var(--modern-footer-border-color);
+  background: var(--modern-footer-background);
+  padding: var(--modern-footer-padding);
+}
+
+[data-container-mode="modern"] .inner {
+  max-width: var(--modern-page-content-max-width);
+  color: var(--modern-footer-color);
+}

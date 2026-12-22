@@ -8,7 +8,9 @@ vi.mock("@/features/pdf-pages/lib/open-pdf", () => reader);
 
 const LABELS = { pages: "Páginas", loading: "Loading", unavailable: "Unavailable" };
 const BLOB = new Blob(["%PDF-"]);
-let showPages: (isIntersecting: boolean) => void;
+/** What each page that is watched does when it comes near the screen or leaves it. */
+let watchers: ((isIntersecting: boolean) => void)[];
+const showPages = (isIntersecting: boolean): void => watchers.forEach((notify) => notify(isIntersecting));
 
 function pageOf(pageNumber: number) {
   const drawing = { promise: Promise.resolve(), cancel: vi.fn() };
@@ -31,8 +33,7 @@ function serve(pages: ReturnType<typeof pageOf>[]) {
 }
 
 beforeEach(() => {
-  const observers: ((isIntersecting: boolean) => void)[] = [];
-  showPages = (isIntersecting) => observers.forEach((notify) => notify(isIntersecting));
+  watchers = [];
   vi.stubGlobal("devicePixelRatio", 3);
   vi.stubGlobal("ResizeObserver", class {
     constructor(private readonly notify: (entries: unknown[]) => void) {}
@@ -40,7 +41,7 @@ beforeEach(() => {
     disconnect() {}
   });
   vi.stubGlobal("IntersectionObserver", class {
-    constructor(notify: (entries: unknown[]) => void) { observers.push((isIntersecting) => notify([{ isIntersecting }])); }
+    constructor(notify: (entries: unknown[]) => void) { watchers.push((isIntersecting) => notify([{ isIntersecting }])); }
     observe() {}
     disconnect() {}
   });
@@ -56,9 +57,15 @@ it("draws the pages near the screen at the width of the container, with a name a
   const pages = [pageOf(1), pageOf(2)];
   serve(pages);
   const { container } = render(<PdfPages blob={BLOB} title="Guide" labels={LABELS} />);
-  expect(screen.getByText("Loading")).toBeTruthy();
+  // While the document is read nothing is written on the page: its place says it is loading to assistive technology.
+  const loading = screen.getByRole("status", { name: "Loading" });
+  expect(loading.getAttribute("aria-busy")).toBe("true");
+  expect(loading.textContent).toBe("");
   await screen.findByRole("region", { name: "Guide" });
+  expect(screen.queryByRole("status")).toBeNull();
   expect(container.querySelector("canvas")).toBeNull();
+  // A page starts to be watched in an effect, which can run a moment after the page is in the document.
+  await vi.waitFor(() => expect(watchers).toHaveLength(pages.length));
 
   act(() => showPages(true));
   const first = screen.getByRole("listitem", { name: "Páginas 1 / 2" }).querySelector("canvas");

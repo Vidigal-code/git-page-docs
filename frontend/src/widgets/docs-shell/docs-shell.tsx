@@ -4,9 +4,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { BackgroundAnimationControl, useThemeBackgroundPlayback } from "@/features/theme-background";
 import { LayoutsFallbackNotice } from "@/features/layouts-fallback";
 import { resolveControlIcon } from "@/shared/lib/icons/resolve-control-icon";
-import { resolveContainerMode } from "./model/container-mode";
+import { containerModeLook, resolveContainerMode } from "./model/container-mode";
 import { getBasePath, toFullPath } from "@/shared/lib/base-path";
-import { STANDALONE_PARAM, buildStandaloneHref, parseStandaloneType } from "./model/standalone-view";
+import { buildStandaloneHref, parseStandaloneType, queryAfterPageChange, standaloneRequest } from "./model/standalone-view";
 import { DocsShellStandaloneView } from "./ui/docs-shell-standalone-view";
 import {
   hasMarkdownDocument,
@@ -59,6 +59,7 @@ import { DocsShellAudioSurface } from "./ui/docs-shell-audio-surface";
 import { buildAudioRouteControlsConfig } from "./ui/content-type-containers/audio-route-controls-config";
 import type { BrowseNavigationProps } from "./model/content-browse-props";
 import { DocsShellProvider } from "./model/docs-shell-context";
+import { useShellHost } from "./model/shell-host";
 import { AudioPlayerProvider } from "@/features/audio-player";
 import dynamic from "next/dynamic";
 
@@ -75,6 +76,8 @@ const AiChatDrawer = dynamic(
 );
 import { resolveAiChatOpenIconConfig, resolveAiChatCloseIconConfig, resolveAiChatSettingsIconConfig, resolveAiChatSendIconConfig, resolveAiChatCancelIconConfig, resolveAiChatTrashIconConfig, resolveAiChatClearChatIconConfig, resolveAiChatClearDataIconConfig, resolveAiChatExpandIconConfig, resolveAiChatCollapseIconConfig, resolveAiChatLockIconConfig } from "@/shared/lib/icons/ai-chat/resolve-ai-chat-icon";
 import { MarkdownViewLabelsProvider } from "@/features/source-code-highlight";
+import { useJsonContextRequest } from "./model/use-json-context-request";
+import { DocsShellJsonContext } from "./ui/docs-shell-json-context";
 import { resolveMarkdownViewLabels } from "./model/markdown-view-labels";
 import styles from "./docs-shell.module.css";
 
@@ -106,6 +109,7 @@ function resolvePageIndex(index: number, count: number): number {
 export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
   const { getCurrentSearchParams, replaceUrlWithoutNavigation, pathname, router, searchParams } = useDocsShellUrl();
   const containerMode = resolveContainerMode(data.config.site.containerMode, searchParams);
+  const modeLook = useMemo(() => containerModeLook(data.config.site.containerMode, containerMode), [data.config.site.containerMode, containerMode]);
 
   const { languageStorageKey, versionStorageKey, themeModeStorageKey, themeLayoutStorageKey } = useDocsPreferences(
     data.config.site.name,
@@ -118,6 +122,7 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
     themeModeStorageKey,
     themeLayoutStorageKey,
     blockMenuOnNav,
+    sidebarOpenByDefault: modeLook.menuOpenByDefault,
     searchParams,
     pathname,
     getCurrentSearchParams,
@@ -149,6 +154,13 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
     onThemeChange,
     onToggleMode,
   } = state;
+
+  // A page that hosts the documentation follows the language its reader chose.
+  const host = useShellHost();
+  const reportLanguage = host?.onLanguage;
+  useEffect(() => {
+    reportLanguage?.(language);
+  }, [language, reportLanguage]);
 
   const {
     evaluatePathAccess,
@@ -187,6 +199,12 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
   const containerPagination = useContainerPagination({ data, language, canAccess: isRouteAccessible });
   const selectContainerPage = containerPagination.select;
   const currentPage = containerPagination.pages[safeAccessiblePageIndex];
+  // A page that hosts the documentation acts on the page being read.
+  const reportPage = host?.onPage;
+  const currentPageId = currentPage?.id;
+  useEffect(() => {
+    if (currentPageId !== undefined) reportPage?.(currentPageId);
+  }, [currentPageId, reportPage]);
   const markdownOptions = { legacyDocs: data.docs, pageIndex: safeAccessiblePageIndex, language, canAccessRoute: isRouteAccessible };
   const markdownHtml = usePageMarkdownHtml(currentPage, { ...markdownOptions, markerDefaults: data.config.site.markdownMarkers });
   // Focus mode reads the page's markdown, so routes without one (source-viewer,
@@ -303,7 +321,8 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
         setQuickNavOpen(false);
         if (options?.origin !== "focus") setFocusModeOpen(false);
         if (pathClick && typeof window !== "undefined") {
-          const params = getUrlParamsForPathClick(data, pathClick, language, getCurrentSearchParams());
+          const current = getCurrentSearchParams();
+          const params = queryAfterPageChange(current, getUrlParamsForPathClick(data, pathClick, language, current));
           replaceUrlWithoutNavigation(pathname ?? "/", params);
         }
       })();
@@ -422,13 +441,15 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
       className={`${styles.button} ${styles.backgroundAnimationButton}`}
     />
   );
-  const cssVars = useMemo(
+  const themeVars = useMemo(
     () => toDocsShellCssVars(activeTheme, data.config.site),
     [activeTheme, data.config.site],
   );
   // Keeps the window scrollbar (owned by <html>, outside the themed wrapper)
   // on the active palette across live theme switches.
-  useDocumentThemeVars(cssVars);
+  useDocumentThemeVars(themeVars);
+  // What the page is drawn with: the theme, and over it what the container style sets.
+  const cssVars = useMemo(() => ({ ...themeVars, ...modeLook.cssVars }), [themeVars, modeLook]);
   const labels = useDocsShellLabels(data, language);
   const markdownViewLabels = useMemo(() => resolveMarkdownViewLabels(data.config.site.langmenu, language), [data.config.site.langmenu, language]);
   const focusFileName = getFocusFileName(currentPage, language);
@@ -590,6 +611,7 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
     canAccessContent: (config) => isRouteAccessible(config.authorization),
     canAccessPdf: (config) => isRouteAccessible(config.authorization),
     routeGuideEnabled,
+    routeGuideStyleAlignment: modeLook.guideAlignment,
     breadcrumbTrail,
     onMenuClick: onBreadcrumbNavigate,
     homePathClick,
@@ -605,8 +627,10 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
       };
     },
   };
-  const standaloneType = parseStandaloneType(searchParams.get(STANDALONE_PARAM));
+  // The page an address names is opened after the first drawing: until then nothing of another page is drawn.
+  const standalone = standaloneRequest(data, searchParams, { pageIndex, page: currentPage, canOpen: isPathAllowed });
   const enabledAiChatIconConfig = isAiChatEnabledGlobal ? aiChatIconConfig : undefined;
+  const jsonContextFile = useJsonContextRequest(searchParams, data.config.site.jsonContext);
 
   if (docsAccess.state === "loading") {
     return <div className={styles.wrapper} style={cssVars} />;
@@ -629,15 +653,20 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
     );
   }
 
-  if (standaloneType) {
+  // Shown once the documentation is open to the reader: a site that asks for a password asks for it first.
+  if (jsonContextFile) {
+    return <DocsShellJsonContext data={data} fileName={jsonContextFile} language={language} searchParams={searchParams} pathname={pathnameValue} style={cssVars} containerMode={containerMode} />;
+  }
+
+  if (standalone.type) {
     return (
       <DocsShellProvider value={contextValue}>
       <MarkdownViewLabelsProvider value={markdownViewLabels}>
         <AudioPlayerProvider config={controlsConfig.audioPlayerConfig} enabled={false} language={language}>
           <div style={cssVars} data-container-mode={containerMode}>
             <DocsShellStandaloneView
-              type={standaloneType}
-              currentPage={currentPage}
+              type={standalone.type}
+              currentPage={standalone.page}
               data={data}
               language={language}
               isDarkMode={activeLayout?.mode === "dark"}
@@ -646,7 +675,6 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
               labels={labels}
               browse={browse}
               navigation={navigation}
-              unavailableLabel={getLangMenuLabelFromMenu(data.config.site.langmenu, language, "contentOnlyUnavailable", "This content is not available.")}
             />
           </div>
         </AudioPlayerProvider>
@@ -663,7 +691,7 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
         enabled={controlsConfig.showAudioPlayer}
         language={language}
       >
-      <div className={`${styles.wrapper} ${!sidebarOpen ? styles.wrapperCollapsed : ""}`} style={cssVars} data-container-mode={containerMode} data-background-effects={Boolean(background)}>
+      <div className={`${styles.wrapper} ${!sidebarOpen ? styles.wrapperCollapsed : ""}`} style={cssVars} data-container-mode={containerMode} data-menu-docked={modeLook.menuDocked} data-background-effects={Boolean(background)}>
         {background && <ThemeBackground key={activeThemeId} config={background} paused={backgroundPlayback.paused} />}
         <DocsShellSidebar
           sidebarOpen={sidebarOpen}

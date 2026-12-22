@@ -7,11 +7,12 @@ export {
   type OfficialSiteConfig,
   type SupportedLanguage,
 } from "./api/load-remote-docs-data-client";
+export { loadMemoryDocsData, type MemoryDocs } from "./api/load-memory-docs-data";
+export { isThemeTemplate, type LoadedLayouts } from "./api/layouts/read-layouts";
+export type { LayoutsSettings } from "./api/layouts/plan-layouts";
 
 export { buildFooterConfigFromData } from "./lib/footer/build-footer-config";
 export { toShellDocsData } from "./lib/shell/to-shell-docs-data";
-export { markdownToHtml } from "./api/utils/markdown";
-export { renderMarkdownBody } from "./api/utils/markdown-body";
 export { SITE_CONFIG_DEFAULTS } from "./lib/with-config-defaults";
 export { getLanguageLabelFromMenu, getLangMenuLabelFromMenu } from "./lib/i18n/lang-menu";
 export { findConfigError } from "./lib/config-error";
@@ -25,6 +26,9 @@ export { usePageMarkdownHtml } from "./lib/markdown/use-page-markdown-html";
 export { buildContainerSearchEntries } from "./lib/pagination/container-search-entries";
 export { createContainerPageResolver, resolveContainerPages, type PaginatedContainer, type ResolvedContainerPages } from "./lib/pagination/resolve-container-pages";
 export { resolveContainerBackToTop } from "./lib/back-to-top/resolve-container-back-to-top";
+export { MODERN_STYLE_VARIABLES, modernLayout, toModernCssVars, type ModernLayout } from "./lib/container-mode/modern-style";
+export { jsonContextAddress } from "./lib/json-context/json-context-address";
+export { MODERN_STYLE_FIELDS } from "./model/types/modern-style";
 export { resolveRouteGuideAlignment } from "./lib/route-guide/resolve-route-guide-alignment";
 export { buildVersionPath } from "./lib/routing/version-path";
 export { resolveThemeByMode } from "./lib/theme/resolve-theme-by-mode";
@@ -53,6 +57,28 @@ export { type MenuNode, type MenuEntry, type BreadcrumbItem, getBreadcrumbTrail 
 export { getRouteIndexByPath, getPageIndexByPathClick, getPathClickByRouteId, getUrlParamsForPathClick } from "./model/menu-utils";
 export type { BrowseItem } from "./model/navigation";
 export { CODE_LANGUAGES } from "./model/types/code";
-export { DEFAULT_HOME_MOTION, DEFAULT_HOME_SIDE_MARGIN } from "./model/types/home";
+export { PAGE_BLOCK_TYPES } from "./model/types/config";
+export { getPageCompositions } from "./lib/validate-page-compositions";
+export { CARD_BUTTON_WIDTHS } from "./model/types/card-button";
+export { LINK_TARGETS } from "./model/types/links";
+export {
+  DEFAULT_HOME_MOTION,
+  DEFAULT_HOME_NAVIGATION,
+  DEFAULT_HOME_SIDE_MARGIN,
+  HOME_ACTION_STYLES,
+  HOME_ALIGNMENTS,
+  HOME_LINK_OPENS,
+  HOME_MEDIA_POSITIONS,
+  HOME_MEDIA_PROVIDERS,
+  HOME_MOTION_EASINGS,
+  HOME_MOTION_EFFECTS,
+  HOME_NAVIGATION_ALIGNMENTS,
+  HOME_NAVIGATION_DISPLAYS,
+  HOME_NAVIGATION_PLACEMENTS,
+  HOME_SECTION_TYPES,
+} from "./model/types/home";
+export { DEFAULT_CARD_BUTTON, DEFAULT_CARD_PAGE_SIZE, resolveCardColumns } from "./lib/config/card-list-reader";
+export { DEFAULT_HOME_LAYOUT } from "./lib/home/parse-home-config";
+export { DEFAULT_LINK_TARGET } from "./lib/links/parse-links-config";
 export { parseCodeConfig } from "./lib/code/parse-code-config";
 export { CODE_EXTENSIONS } from "./lib/code/load-code-document";
