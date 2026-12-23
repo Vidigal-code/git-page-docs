@@ -1,7 +1,8 @@
 import type { ThemedToken } from "shiki";
+import { MAX_HIGHLIGHT_CHARS } from "./highlight-limits";
 import { resolveShikiTheme, type HighlightThemeMode } from "./resolve-shiki-theme";
 
-export const MAX_HIGHLIGHT_CHARS = 400_000;
+export { MAX_HIGHLIGHT_CHARS } from "./highlight-limits";
 
 export interface HighlightedCode {
   lines: ThemedToken[][];

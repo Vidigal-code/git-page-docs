@@ -93,10 +93,11 @@ it.each([
   const { container } = render(<HighlightedMarkdown html={html} theme={{ id: 'vscode-dark', mode: 'dark' }} />);
   const block = container.querySelector('pre code')!;
   expect(block.classList.contains('language-' + language)).toBe(true);
+  // Each alias brings a grammar that was not prepared yet, and the one of C++ alone takes more than a second.
   await waitFor(() => {
     const colors = new Set([...block.querySelectorAll<HTMLElement>('span')].map(token => token.style.color));
     expect(colors.size).toBeGreaterThan(1);
-  });
+  }, { timeout: INITIAL_HIGHLIGHT_TIMEOUT_MS });
   expect(block.textContent).toBe(source);
   expect(container.querySelector('script')).toBeNull();
 });

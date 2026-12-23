@@ -2,8 +2,7 @@ import type { GrammarState, ThemedToken } from "shiki";
 import { resolveShikiTheme, type HighlightThemeMode } from "./resolve-shiki-theme";
 import type { HighlightedCode } from "./tokenize-code";
 
-/** A line longer than this is shown as plain text: coloring it costs seconds and nobody reads it by color. */
-export const MAX_TOKENIZED_LINE_LENGTH = 2000;
+export { MAX_TOKENIZED_LINE_LENGTH } from "./highlight-limits";
 /** How much is colored before the page gets time to scroll, paint and answer a touch. */
 const BLOCK_LINES = 400;
 const BLOCK_CHARACTERS = 24_000;
@@ -52,7 +51,6 @@ export async function tokenizeCodeProgressively(options: ProgressiveHighlightOpt
       const result = await codeToTokens(lines.slice(first, end).join("\n"), {
         lang: language,
         theme: resolveShikiTheme(themeId, mode),
-        tokenizeMaxLineLength: MAX_TOKENIZED_LINE_LENGTH,
         grammarState,
       });
       if (signal.aborted) return;
