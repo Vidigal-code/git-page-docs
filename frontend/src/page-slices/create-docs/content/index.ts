@@ -3,6 +3,7 @@ import type { AddableType } from "../model/containers";
 import type { PartRef } from "../model/parts";
 import { StudioError, type Problem } from "../model/project";
 import type { SearchGroup } from "../model/search";
+import type { SiteControlId } from "../model/site-controls";
 import type { SiteSection } from "../model/site-sections";
 import type { NewThemeMode } from "../model/themes";
 import studioContent from "./studio.content.json";
@@ -13,7 +14,7 @@ export type ExportFormat = "zip" | "rar" | "7z" | "folder";
 type EnglishTexts = (typeof studioContent)["en"];
 
 /** Every text of the studio. A text with a name in braces takes what it names in its place. */
-export interface StudioTexts extends Omit<EnglishTexts, "groups" | "parts" | "types" | "formats" | "problems" | "sections" | "themeModes"> {
+export interface StudioTexts extends Omit<EnglishTexts, "groups" | "parts" | "types" | "formats" | "problems" | "sections" | "themeModes" | "controls"> {
   groups: Record<SearchGroup, string>;
   parts: Record<PartRef["kind"], string>;
   types: Record<AddableType, string>;
@@ -23,6 +24,8 @@ export interface StudioTexts extends Omit<EnglishTexts, "groups" | "parts" | "ty
   sections: Record<SiteSection, string>;
   /** What a new theme is made for: one mode, or a theme for each. */
   themeModes: Record<NewThemeMode, string>;
+  /** What a part of the site draws that is turned on or off, or given another icon. */
+  controls: Record<SiteControlId, string>;
 }
 
 const TEXTS: Readonly<Record<string, StudioTexts>> = studioContent;

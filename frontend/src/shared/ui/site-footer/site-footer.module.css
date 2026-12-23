@@ -60,10 +60,13 @@
 [data-container-mode="modern"] .footer {
   border-top: var(--modern-footer-border-width) solid var(--modern-footer-border-color);
   background: var(--modern-footer-background);
-  padding: var(--modern-footer-padding);
+  padding: 0;
 }
 
+/* The room around the footer is inside the width of the page, as it is in the header and around what is read: the three end at the same lines. */
 [data-container-mode="modern"] .inner {
+  box-sizing: border-box;
   max-width: var(--modern-page-content-max-width);
+  padding: var(--modern-footer-padding);
   color: var(--modern-footer-color);
 }

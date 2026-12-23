@@ -25,6 +25,8 @@ interface ThemeSelectionOptions {
 }
 
 interface ThemeSelection {
+  /** The theme a visit starts with, before its reader chooses one; undefined for a site with no theme. */
+  startingThemeId: string | undefined;
   activeThemeId: string;
   activeLayout: LayoutItem | undefined;
   nextMode: ThemeMode;
@@ -132,5 +134,5 @@ export function useThemeSelection({
     syncThemeToUrl(pairedLayout.id, nextMode);
   }
 
-  return { activeThemeId, activeLayout, nextMode, canToggleMode, onThemeChange, onToggleMode };
+  return { startingThemeId: initialLayout?.id, activeThemeId, activeLayout, nextMode, canToggleMode, onThemeChange, onToggleMode };
 }

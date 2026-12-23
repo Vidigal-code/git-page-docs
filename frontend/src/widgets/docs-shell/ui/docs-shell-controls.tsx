@@ -1,3 +1,4 @@
+import { showsHeaderControl, type HeaderControl, type VersionLinkOption } from "@/entities/docs";
 import { DocsShellControlsAudio } from "./docs-shell-controls-audio";
 import { DocsShellControlsIcons } from "./docs-shell-controls-icons";
 import { LanguageSelector } from "@/features/language-selector";
@@ -18,7 +19,15 @@ import styles from "../docs-shell.module.css";
 
 export type DocsShellControlsProps = DocsShellControlsBaseProps & DocsShellControlsAudioProps;
 
+/** What the button of the repository links opens when the site leaves it out of the header. */
+const NO_VERSION_LINKS: VersionLinkOption[] = [];
+
+/**
+ * The controls of the header. Each is drawn when the site has what it opens
+ * and does not leave it out with `headerControls`.
+ */
 export function DocsShellControls({
+  headerControls,
   fallbackProjectLink,
   projectLabel,
   useReactProjectLinkIcon,
@@ -93,15 +102,16 @@ export function DocsShellControls({
   onThemeChange,
   onToggleMode,
 }: DocsShellControlsProps) {
+  const shows = (control: HeaderControl): boolean => showsHeaderControl(headerControls, control);
   return (
     <>
       <DocsShellControlsIcons
-        fallbackProjectLink={fallbackProjectLink}
+        fallbackProjectLink={shows("projectLink") ? fallbackProjectLink : undefined}
         projectLabel={projectLabel}
         useReactProjectLinkIcon={useReactProjectLinkIcon}
         projectLinkReactIconTag={projectLinkReactIconTag}
         projectLinkReactIconStyle={projectLinkReactIconStyle}
-        versionLinkOptionsWithLabels={versionLinkOptionsWithLabels}
+        versionLinkOptionsWithLabels={shows("versionLinks") ? versionLinkOptionsWithLabels : NO_VERSION_LINKS}
         versionLinksLabel={versionLinksLabel}
         useReactVersionLinksIcon={useReactVersionLinksIcon}
         versionLinksIconTag={versionLinksIconTag}
@@ -113,13 +123,13 @@ export function DocsShellControls({
         infoIconImgHeight={infoIconImgHeight}
         previewIconImgWidth={previewIconImgWidth}
         previewIconImgHeight={previewIconImgHeight}
-        showInfoButton={showInfoButton}
+        showInfoButton={showInfoButton && shows("info")}
         lastUpdateLabel={lastUpdateLabel}
         useReactInfoIcon={useReactInfoIcon}
         infoIconTag={infoIconTag}
         infoIconStyle={infoIconStyle}
         infoIconImage={infoIconImage}
-        showPreviewButton={showPreviewButton}
+        showPreviewButton={showPreviewButton && shows("preview")}
         previewProjectUrl={previewProjectUrl}
         useReactPreviewIcon={useReactPreviewIcon}
         previewIconTag={previewIconTag}
@@ -148,8 +158,8 @@ export function DocsShellControls({
           {focusModeIcon ? <ControlIcon icon={focusModeIcon} fallback={<LuScanEye aria-hidden />} /> : focusModeLabel}
         </button>
       )}
-      {activeNavigation && <QuickNavigationTrigger className={quickNavigationIcon ? `${styles.button} ${styles.modeIconButton}` : styles.button} label={quickNavLabel} icon={quickNavigationIcon} onClick={onOpenQuickNavigation} />}
-      {showVersionSelector && (
+      {activeNavigation && shows("quickNavigation") && <QuickNavigationTrigger className={quickNavigationIcon ? `${styles.button} ${styles.modeIconButton}` : styles.button} label={quickNavLabel} icon={quickNavigationIcon} onClick={onOpenQuickNavigation} />}
+      {showVersionSelector && shows("versionSelector") && (
         <VersionSelector
           className={versionSelectorIcon ? `${styles.button} ${styles.modeIconButton}` : styles.select}
           icon={versionSelectorIcon}
@@ -161,7 +171,7 @@ export function DocsShellControls({
           themeVarsStyle={themeVarsStyle}
         />
       )}
-      {isLanguageSelectVisible && (
+      {isLanguageSelectVisible && shows("languageSelector") && (
         <LanguageSelector
           className={languageSelectorIcon ? `${styles.button} ${styles.modeIconButton}` : styles.select}
           icon={languageSelectorIcon}
@@ -175,7 +185,7 @@ export function DocsShellControls({
           themeVarsStyle={themeVarsStyle}
         />
       )}
-      {containerModeSelector && containerMode && (
+      {containerModeSelector && containerMode && shows("containerModeSelector") && (
         <DropdownSelector
           className={containerModeSelector.icon ? `${styles.button} ${styles.modeIconButton}` : styles.select}
           triggerIcon={containerModeSelector.icon && <ControlIcon icon={containerModeSelector.icon} fallback={<FiLayout aria-hidden />} />}
@@ -187,7 +197,7 @@ export function DocsShellControls({
           themeVarsStyle={themeVarsStyle}
         />
       )}
-      {!hideThemeSelector && (
+      {!hideThemeSelector && shows("themeSelector") && (
         <ThemeSelector
           className={themeSelectorIcon ? `${styles.button} ${styles.modeIconButton}` : styles.select}
           icon={themeSelectorIcon}
@@ -204,7 +214,7 @@ export function DocsShellControls({
       <ThemeModeToggle
         className={`${styles.button} ${styles.modeIconButton}`}
         isDarkMode={nextModeIsDark}
-        canToggle={canToggleMode}
+        canToggle={canToggleMode && shows("themeModeToggle")}
         label={nextModeIsDark ? darkModeLabel : lightModeLabel}
         onToggle={onToggleMode}
       />

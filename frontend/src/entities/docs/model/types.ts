@@ -1,4 +1,5 @@
 export type { LanguageCode, ThemeMode, ContainerMode, SiteConfig, PdfOptions, FocusModeOptions, BackToTopOptions, DocumentNavigationOptions, AccessibilitySettings, NarrationSettings, UiTranslationEntry, UiTranslationsConfig } from "./types/site";
+export type { HeaderControl, HeaderControlsOptions } from "./types/header-controls";
 export type { VersionEntry, VersionControlConfig, VersionRepositoryLink } from "./types/version";
 export type {
   LayoutItem,

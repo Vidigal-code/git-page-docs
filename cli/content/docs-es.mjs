@@ -499,6 +499,7 @@ Claves principales:
 - \`name\`: título del proyecto en UI
 - \`defaultLanguage\`: idioma por defecto
 - \`hideThemeSelector\`: oculta el selector y fija la familia del tema; el cambio claro/oscuro sigue disponible cuando es compatible
+- \`headerControls\`: quita cualquier control del encabezado, cada uno por su nombre, conservando lo que hace
 - \`defaultTheme\`: id del tema inicial
 - \`defaultThemeMode\`: modo inicial (\`light\` o \`dark\`)
 - \`projectLink\`: URL de repositorio para acciones de cabecera
@@ -723,6 +724,7 @@ Opciones por ruta en \`routesMd\`, \`routesHtml\` y \`routesVideo\`:
 | \`routeGuide\` | true; breadcrumbs, con prioridad para valores de versión y ruta Markdown |
 | \`accessibility\` | Activado por defecto; opciones de narración en Accesibilidad |
 | \`hideThemeSelector\` | false; true fija la familia de defaultTheme y oculta su selector, manteniendo los modos claro/oscuro compatibles |
+| \`headerControls\` | Todos los controles se dibujan; \`false\` quita uno del encabezado, en cualquier pantalla: \`projectLink\`, \`versionLinks\`, \`info\`, \`preview\`, \`audioPlayer\`, \`quickNavigation\`, \`versionSelector\`, \`languageSelector\`, \`containerModeSelector\`, \`themeSelector\` y \`themeModeToggle\`. Un control quitado conserva lo que hace: Ctrl+K sigue abriendo la navegación rápida, y una dirección sigue nombrando la versión, el idioma, el tema, su modo y el estilo de los contenedores. Solo la música de fondo, que nada más reproduce, se detiene con su botón. El modo enfoque se desactiva con \`focusMode.enabled\` |
 | \`footerEnabled\` | true; muestra el pie de página |
 | \`footerLinkName / footerLinkUrl\` | Texto y destino del enlace del pie |
 | \`footerDateMode / footerDateCustom\` | browser, year o custom; custom utiliza el texto configurado |
@@ -781,7 +783,7 @@ Revisa GitHub Actions hasta que termine el despliegue; la URL impresa por la CLI
 El workflow instala las dependencias del workspace con pnpm fijado, compila el visor y sube el artefacto estático mediante las actions oficiales de Pages. El job de despliegue necesita \`pages: write\`, \`id-token: write\` y el entorno \`github-pages\`.
 
 - \`GITHUB_ACTIONS=true\` activa el export estático de Next.js.
-- \`GITHUB_REPOSITORY=OWNER/REPOSITORY\` determina la base del repositorio. Con \`GITHUB_SHA\`, que GitHub Actions define con el commit del build, también indica al sitio de qué repositorio y de qué commit se generó: leído por su dirección (\`/OWNER/REPOSITORY\`), ese repositorio es la documentación del propio sitio, leída en ese commit, sea cual sea el contenido posterior del repositorio, y sus páginas HTML se ejecutan junto con el sitio, no aisladas como las de un repositorio visitado. Un build sin \`GITHUB_SHA\` lee ese repositorio como cualquier repositorio visitado.
+- \`GITHUB_REPOSITORY=OWNER/REPOSITORY\` determina la base del repositorio. Con \`GITHUB_SHA\`, que GitHub Actions define con el commit del build, también indica al sitio de qué repositorio y de qué commit se generó: leído por su dirección (\`/OWNER/REPOSITORY\`), ese repositorio es la documentación del propio sitio, leída en ese commit, sea cual sea el contenido posterior del repositorio, y sus páginas HTML se ejecutan junto con el sitio, no aisladas como las de un repositorio visitado. Un build sin \`GITHUB_SHA\` lee ese repositorio como cualquier repositorio visitado. Un build que conoce su commit también guarda, en \`site-files.json\`, cada archivo que la documentación de ese repositorio pide, tal como ese commit lo tiene, cuando la carpeta en la que se ejecuta, o la que indica \`GITHUB_WORKSPACE\`, es un clon que tiene el commit: la página de ese repositorio se carga entonces con una sola solicitud al sitio, y solo pide a GitHub lo que el build no guardó, como otra versión.
 - \`GITPAGEDOCS_REPOSITORY_SEARCH\` dice qué es la página de inicio: la búsqueda de repositorios (\`true\`) o la documentación, con una página para cada versión (\`false\`, la elección del workflow que escribe la CLI). Sin la variable, un build con \`GITHUB_ACTIONS=true\` busca repositorios.
 - \`GITPAGEDOCS_BASE_PATH\` sobrescribe explícitamente la base; \`GITPAGEDOCS_PATH\` define la subruta de docs.
 - \`GITPAGEDOCS_DIST_DIR\` separa las salidas de build/dev para dos servidores locales.

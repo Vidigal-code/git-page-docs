@@ -37,10 +37,15 @@ function isContainerMode(value: unknown): value is ContainerMode {
   return value === "classic" || value === "modern";
 }
 
+/** The style a visit starts with: the one the site names, or else the Classic one. */
+export function startingContainerMode(settings: SiteConfig["containerMode"]): ContainerMode {
+  return isContainerMode(settings?.defaultMode) ? settings.defaultMode : "classic";
+}
+
 export function resolveContainerMode(settings: SiteConfig["containerMode"], params: URLSearchParams): ContainerMode {
   const requested = params.get(PARAM);
   if (settings?.enabled === true && isContainerMode(requested)) return requested;
-  return isContainerMode(settings?.defaultMode) ? settings.defaultMode : "classic";
+  return startingContainerMode(settings);
 }
 
 export function selectContainerMode(value: string): void {

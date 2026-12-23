@@ -77,6 +77,8 @@ interface DockProps {
   texts: StudioTexts;
   /** The actions that cannot be done now. */
   disabled: ReadonlySet<DockAction>;
+  /** Whether the bar leaves the screen, and keeps the focus it is given back: the editor of a part takes its place. */
+  isHidden?: boolean;
   onView: (view: StudioView) => void;
   onAction: (action: DockAction) => void;
   /** Opens the dialog with the actions a small screen has no room for. */
@@ -89,7 +91,7 @@ interface DockProps {
  * away. A small screen keeps the views and the actions used most, and offers
  * the others in a dialog.
  */
-export function Dock({ view, texts, disabled, onView, onAction, onMore }: Readonly<DockProps>) {
+export function Dock({ view, texts, disabled, isHidden = false, onView, onAction, onMore }: Readonly<DockProps>) {
   const views: readonly TabItem<StudioView>[] = [
     { id: "documentation", label: texts.documentation, icon: <FiBookOpen aria-hidden /> },
     { id: "search", label: texts.search, icon: <FiSearch aria-hidden />, keys: SHORTCUTS.search.aria },
@@ -108,7 +110,7 @@ export function Dock({ view, texts, disabled, onView, onAction, onMore }: Readon
   };
 
   return (
-    <nav className={styles.dock} aria-label={texts.title}>
+    <nav className={styles.dock} aria-label={texts.title} hidden={isHidden}>
       <TabList label={texts.views} tabs={views} selected={view} onSelect={onView} className={styles.dockGroup} tabClassName={styles.dockTab} />
       <fieldset className={styles.dockGroup} aria-label={texts.actions}>
         {MAIN_ACTIONS.map(name => action(name))}

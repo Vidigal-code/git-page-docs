@@ -5,6 +5,8 @@ export const EMPTY_CAPTIONS_PATH = "/captions/empty.vtt";
 export const INTRODUCTION_GUIDE_PATH = "/introduction-guide";
 /** Page where a code example is written from nothing; it only exists in repository-search builds. */
 export const CODE_STUDIO_PATH = "/code-studio";
+/** Site-relative path of what a build keeps of the repository its site is built from, which the page of that repository reads at once. */
+export const SITE_FILES_PATH = "/site-files.json";
 
 /**
  * URL query param for active theme layout id (e.g. theme=aurora-dark).

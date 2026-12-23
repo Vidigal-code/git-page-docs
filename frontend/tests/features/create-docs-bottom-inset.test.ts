@@ -23,12 +23,34 @@ function ruleOf(sheet: string, selector: string): Record<string, string> {
 
 describe("the documentation under the bar of a page that hosts it", () => {
   it.each([
-    [".wrapper", "min-height"],
-    [".contentArea", "min-height"],
-    [".sidebar", "height"],
-    [".collapsedNavRail", "height"],
-  ])("ends above that bar: %s leaves its room free", (selector, property) => {
-    expect(ruleOf(SHELL_SHEET, selector)[property]).toContain(`- ${INSET}`);
+    [".wrapper", "min-height", "100vh"],
+    [".contentArea", "min-height", "100vh"],
+    [".collapsedNavRail", "height", "100vh"],
+    [".sidebar", "height", "100dvh"],
+  ])("goes down to the end of the window, so no strip of the page shows behind that bar: %s", (selector, property, value) => {
+    // What ended above the bar looked cut: the background of the page showed under it.
+    expect(ruleOf(SHELL_SHEET, selector)[property]).toBe(value);
+  });
+
+  it("keeps what its menu holds above that bar, open over the page or at its side", () => {
+    expect(ruleOf(SHELL_SHEET, ".sidebar::after").flex).toBe(`0 0 ${INSET}`);
+    // At the side of the page the menu is as tall and ends the same way: nothing takes that room away.
+    expect(ruleOf(SHELL_SHEET, "  .wrapper[data-menu-docked=\"true\"] .sidebar").height).toBeUndefined();
+    expect(SHELL_SHEET).not.toContain(".wrapper[data-menu-docked=\"true\"] .sidebar::after");
+  });
+
+  it("keeps what the menu of a narrow screen holds above that bar too, in the drawer it opens as", () => {
+    // The drawer is as tall as the window: its last controls were under the bar, out of reach.
+    expect(ruleOf(SHELL_SHEET, ".mobileDrawer").height).toBe("100vh");
+    expect(ruleOf(SHELL_SHEET, ".mobileDrawer::after")).toMatchObject({ content: "\"\"", flex: `0 0 ${INSET}` });
+  });
+
+  it("ends with its footer, which goes down to the end of the window and is read above that bar", () => {
+    expect(ruleOf(SHELL_SHEET, ".contentArea > footer::after")).toMatchObject({ content: "\"\"", display: "block", height: INSET });
+  });
+
+  it("keeps the end of a page that has no footer above that bar", () => {
+    expect(ruleOf(SHELL_SHEET, ".contentArea:not(:has(> footer))::after")).toMatchObject({ content: "\"\"", flex: `0 0 ${INSET}` });
   });
 
   it("is as tall as the screen where no page hosts it", () => {
@@ -36,10 +58,34 @@ describe("the documentation under the bar of a page that hosts it", () => {
     expect(SHELL_SHEET).not.toMatch(/--docs-shell-bottom-inset\s*:/);
   });
 
-  it("is told by the studio how much room its bar takes", () => {
+  it("is told by the studio how much room its bar takes, and the studio keeps none of its own under it", () => {
     const live = ruleOf(STUDIO_SHEET, ".live");
     expect(live["--docs-shell-bottom-inset"]).toBe("var(--studio-dock-space)");
-    // The same room is kept under the page, so the end of a long one is read above the bar too.
-    expect(live["padding-bottom"]).toBe("var(--studio-dock-space)");
+    // Room kept under the documentation was a strip of the page behind the bar.
+    expect(live["padding-bottom"]).toBeUndefined();
+  });
+
+  it("is told how much room the editor of a part takes while it is open under the page", () => {
+    const live = ruleOf(STUDIO_SHEET, ".studio[data-editing] .live");
+    expect(live["--docs-shell-bottom-inset"]).toBe("var(--studio-sheet-height)");
+    expect(live["padding-bottom"]).toBeUndefined();
+  });
+
+  it("gives a page that is not drawn yet, or cannot be, the whole window too", () => {
+    const state = ruleOf(STUDIO_SHEET, ".state");
+    expect(state["min-height"]).toBe("100dvh");
+    expect(state["padding-bottom"]).toBe("calc(24px + var(--studio-dock-space))");
+  });
+
+  it("stays under the editor of a part with every layer of its own, its open menu included", () => {
+    // A menu or a panel the page opens over itself covered the buttons of the editor, which is no longer over everything.
+    expect(ruleOf(STUDIO_SHEET, ".studio[data-editing] .live").isolation).toBe("isolate");
+    expect(ruleOf(STUDIO_SHEET, ".live").isolation).toBeUndefined();
+  });
+
+  it("keeps its whole height where the editor stands at its side", () => {
+    const live = ruleOf(STUDIO_SHEET, "  .studio[data-editing] .live");
+    expect(live["--docs-shell-bottom-inset"]).toBe("0px");
+    expect(live["margin-right"]).toBe("var(--studio-panel-width)");
   });
 });

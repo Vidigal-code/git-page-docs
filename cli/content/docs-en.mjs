@@ -622,6 +622,7 @@ Important keys:
 - \`docsVersion\`
 - \`rendering\`
 - \`hideThemeSelector\`: hide the theme selector and keep the configured theme family; supported light/dark switching remains available
+- \`headerControls\`: leave any control out of the header, each by its name, while it keeps what it does
 - \`defaultTheme\`
 - \`defaultThemeMode\`
 - \`projectLink\`
@@ -858,6 +859,7 @@ Per-route options for \`routesMd\`, \`routesHtml\`, \`routesVideo\`, and \`route
 | \`routeGuide\` | true; breadcrumbs, overridable by version defaults and individual Markdown routes |
 | \`accessibility\` | Enabled by default; narration settings are explained in Accessibility |
 | \`hideThemeSelector\` | false; true fixes the defaultTheme family and hides its selector, while supported light/dark modes remain available |
+| \`headerControls\` | Every control is drawn; \`false\` leaves one out of the header, on every screen: \`projectLink\`, \`versionLinks\`, \`info\`, \`preview\`, \`audioPlayer\`, \`quickNavigation\`, \`versionSelector\`, \`languageSelector\`, \`containerModeSelector\`, \`themeSelector\` and \`themeModeToggle\`. A control that is left out keeps what it does: Ctrl+K still opens the quick navigation, and an address still names the version, the language, the theme, its mode and the container style. Only the background music, which nothing else plays, stops with its button. The focus mode is turned off with \`focusMode.enabled\` |
 | \`footerEnabled\` | true; show the footer |
 | \`footerLinkName / footerLinkUrl\` | Footer link label and destination |
 | \`footerDateMode / footerDateCustom\` | browser, year or custom; custom uses the configured text |
@@ -916,7 +918,7 @@ Watch the GitHub Actions run until deployment succeeds; the CLI's printed URL ca
 The workflow installs the pinned pnpm workspace dependencies, builds the viewer and uploads the static artifact with the official Pages actions. Its deploy job needs \`pages: write\`, \`id-token: write\` and the \`github-pages\` environment.
 
 - \`GITHUB_ACTIONS=true\` enables Next.js static export.
-- \`GITHUB_REPOSITORY=OWNER/REPOSITORY\` supplies the repository base path. With \`GITHUB_SHA\`, which GitHub Actions sets to the commit being built, it also tells the site which repository and which commit it is made from: read by its address (\`/OWNER/REPOSITORY\`), that repository is the documentation of the site itself, read at that commit whatever the repository holds later, and its HTML pages run with the site, not isolated like those of a visited repository. A build without \`GITHUB_SHA\` reads it like any visited repository.
+- \`GITHUB_REPOSITORY=OWNER/REPOSITORY\` supplies the repository base path. With \`GITHUB_SHA\`, which GitHub Actions sets to the commit being built, it also tells the site which repository and which commit it is made from: read by its address (\`/OWNER/REPOSITORY\`), that repository is the documentation of the site itself, read at that commit whatever the repository holds later, and its HTML pages run with the site, not isolated like those of a visited repository. A build without \`GITHUB_SHA\` reads it like any visited repository. A build that knows its commit also keeps, in \`site-files.json\`, every file the documentation of that repository asks for, as that commit holds it, when the folder it runs in, or the one \`GITHUB_WORKSPACE\` names, is a clone that has the commit: the page of that repository then loads with one request to the site, and asks GitHub only for what the build did not keep, such as another version.
 - \`GITPAGEDOCS_REPOSITORY_SEARCH\` says what the home is: the search of repositories (\`true\`) or the documentation, with a page for each version (\`false\`, the choice of the workflow the CLI writes). Left out, a build with \`GITHUB_ACTIONS=true\` searches repositories.
 - \`GITPAGEDOCS_BASE_PATH\` can explicitly override the base path; \`GITPAGEDOCS_PATH\` supplies the docs subpath.
 - \`GITPAGEDOCS_DIST_DIR\` separates build/dev output when running two local servers.

@@ -18,9 +18,9 @@ interface SectionParts {
 
 const SECTION_PARTS: Readonly<Record<SiteSection, SectionParts>> = {
   header: {
-    keys: ["name", "headerName", "iconPath", "projectLink", "hideThemeSelector", "defaultLanguage"],
+    keys: ["name", "headerName", "iconPath", "projectLink", "hideThemeSelector", "defaultLanguage", "headerControls", "focusMode"],
     icons: [
-      "imageMenuHeader", "projectLink", "previewProjectLink", "versionLinks", "infoHeaderMenu", "quickNavigation",
+      "imageMenuHeader", "projectLink", "previewProjectLink", "versionLinks", "infoHeaderMenu", "audioPlay", "audioPause", "focusMode", "quickNavigation",
       "languageSelector", "themeSelector", "containerModeSelector", "versionSelector", "backgroundAnimationPause", "backgroundAnimationResume",
     ],
   },
@@ -31,11 +31,11 @@ const SECTION_PARTS: Readonly<Record<SiteSection, SectionParts>> = {
   navigation: {
     keys: [
       "activeNavigation", "nestedMenusEnabled", "documentNavigation", "backToTop", "containerPagination", "containerBackToTop",
-      "focusMode", "routeGuide", "routeGuideBrandPositionDefault", "routeGuideBrandContainerTopDefault", "tocScrollMaxHeightDesktop", "tocScrollMaxHeightMobile",
+      "routeGuide", "routeGuideBrandPositionDefault", "routeGuideBrandContainerTopDefault", "tocScrollMaxHeightDesktop", "tocScrollMaxHeightMobile",
     ],
     icons: [
       "navMenuOpen", "navMenuClose", "navMenuMobileOpen", "navMenuMobileClose", "navMenuBlockActive", "navMenuBlockInactive",
-      "sidebarCollapse", "sidebarExpand", "documentPrevious", "documentNext", "focusMode",
+      "sidebarCollapse", "sidebarExpand", "documentPrevious", "documentNext",
     ],
   },
   appearance: {

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T14:27:26.914Z",
+  "generatedAt": "2026-12-23T01:45:45.791Z",
   "targets": [
     "gitpagedocs/config.json",
     "gitpagedocs/langs/en.json",
@@ -58,7 +58,7 @@
     "gitpagedocs/docs/versions/0.0.9/config.json"
   ],
   "hashes": {
-    "gitpagedocs/config.json": "d60b65713715dda9a3e6492c7a332aaf5f248816800ea12da16c1c3a2e443476",
+    "gitpagedocs/config.json": "77e00db56b054d45a83b965c424fb50e8c82f962f54cfb52dff05459cd8e0cf0",
     "gitpagedocs/langs/en.json": "f531af88a7064a2a4918c71034781c34cdc3568599f0110d9b1062dfa2d39837",
     "gitpagedocs/langs/pt.json": "8eea239aef2fe8d3b04e324501deb628b7a01e3e4b4fd7f590869402e985aa25",
     "gitpagedocs/langs/es.json": "93b7f1438a327a0b2a72d9c4865082be74bed01af25f5b4c3cd0d861e0544606",

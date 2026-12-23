@@ -5,6 +5,7 @@ import type { SiteBackgroundEffectsConfig } from "./theme-background";
 import type { MarkdownMarkersOptions } from "./markdown-markers";
 import type { ContainerPaginationOptions } from "./container-pagination";
 import type { ContainerBackToTopOptions } from "./container-back-to-top";
+import type { HeaderControlsOptions } from "./header-controls";
 import type { RouteGuideAlignment, RouteGuidePosition } from "./route-guide";
 import type { ModernStyleSettings } from "./modern-style";
 
@@ -68,6 +69,8 @@ export interface SiteConfig extends IconConfigFields<StandardIconName> {
   /** The languages whose gitpagedocs/langs/<lang>.json loaded; legacy configs may list it inline. */
   supportedLanguages?: LanguageCode[];
   hideThemeSelector: boolean;
+  /** The controls the header leaves out, each by its name: one that is left out keeps what it does. */
+  headerControls?: HeaderControlsOptions;
   defaultTheme: string;
   defaultThemeMode?: ThemeMode;
   /** The style the containers are drawn in; `modern` holds every measure, color and switch of the Modern one. */

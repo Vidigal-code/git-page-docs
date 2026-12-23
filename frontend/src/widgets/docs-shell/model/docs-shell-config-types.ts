@@ -1,4 +1,4 @@
-import type { LanguageCode, LayoutItem, ResolvedBackgroundAudioConfig, VersionEntry, VersionLinkOption } from "@/entities/docs";
+import type { HeaderControlsOptions, LanguageCode, LayoutItem, ResolvedBackgroundAudioConfig, VersionEntry, VersionLinkOption } from "@/entities/docs";
 import type { ResolvedNavMenuIconConfig } from "@/shared/lib/resolve-nav-menu-icon";
 import type { ControlIconConfig } from "@/shared/ui/control-icon";
 import type { OptionSearchLabels } from "@/shared/ui/option-search";
@@ -24,6 +24,8 @@ export interface DocsShellVersionConfig {
 
 /** Header/project links config (info, preview, project) */
 export interface DocsShellHeaderConfig {
+  /** The controls the site leaves out of the header; every other one is drawn when it has something to open. */
+  headerControls?: HeaderControlsOptions;
   fallbackProjectLink: string | undefined;
   projectLabel: string;
   useReactProjectLinkIcon: boolean;

@@ -17,6 +17,19 @@
       }
     },
     "hideThemeSelector": false,
+    "headerControls": {
+      "projectLink": true,
+      "versionLinks": true,
+      "info": true,
+      "preview": true,
+      "audioPlayer": true,
+      "quickNavigation": true,
+      "versionSelector": true,
+      "languageSelector": true,
+      "containerModeSelector": true,
+      "themeSelector": true,
+      "themeModeToggle": true
+    },
     "defaultTheme": "aurora-dark",
     "defaultThemeMode": "dark",
     "containerMode": {
@@ -152,7 +165,7 @@
           "background": "var(--background)",
           "borderWidth": "1px",
           "borderColor": "var(--card-border)",
-          "padding": "1.5rem",
+          "padding": "1.5rem 18px",
           "color": "var(--text-secondary)"
         }
       }

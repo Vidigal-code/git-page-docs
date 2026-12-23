@@ -10,7 +10,7 @@ export interface RepositoryName {
 }
 
 /** The repository a site was built from, in lower case, and the commit of that build. */
-interface SiteRepository {
+export interface SiteRepository {
   owner: string;
   repo: string;
   commit: string;
@@ -18,6 +18,11 @@ interface SiteRepository {
 
 function isGithubName(value: string | undefined): value is string {
   return value !== undefined && GITHUB_NAME.test(value);
+}
+
+/** Whether a text names a commit in whole, in lower case. */
+export function isCommitName(value: string): boolean {
+  return COMMIT_NAME.test(value);
 }
 
 /** The owner and the name in lower case: GitHub does not tell upper from lower case in them. */
@@ -31,11 +36,11 @@ function normalizeName({ owner, repo }: RepositoryName): Required<RepositoryName
  * publishes it, as `owner/name`, and the commit it was built from. A site built
  * elsewhere, or with either of them missing or malformed, has none.
  */
-function readSiteRepository(): SiteRepository | undefined {
+export function siteRepository(): SiteRepository | undefined {
   const [owner, repo, ...rest] = (process.env.NEXT_PUBLIC_GITPAGEDOCS_SITE_REPOSITORY ?? "").trim().split("/");
   const name = rest.length === 0 ? normalizeName({ owner, repo }) : undefined;
   const commit = (process.env.NEXT_PUBLIC_GITPAGEDOCS_SITE_COMMIT ?? "").trim().toLowerCase();
-  return name && COMMIT_NAME.test(commit) ? { ...name, commit } : undefined;
+  return name && isCommitName(commit) ? { ...name, commit } : undefined;
 }
 
 /**
@@ -45,7 +50,7 @@ function readSiteRepository(): SiteRepository | undefined {
  * later. Undefined for any other repository, which is read as it is.
  */
 export function resolveSiteCommit(repository: RepositoryName): string | undefined {
-  const site = readSiteRepository();
+  const site = siteRepository();
   const asked = normalizeName(repository);
   if (!site || !asked) return undefined;
   return asked.owner === site.owner && asked.repo === site.repo ? site.commit : undefined;

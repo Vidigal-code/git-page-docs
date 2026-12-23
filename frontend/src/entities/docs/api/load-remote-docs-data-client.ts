@@ -1,4 +1,4 @@
-import { STANDARD_PROJECT_FOLDERS, expandSiteIcons, findMainConfigFile, readConfigFile, resolveProjectPath, settlePathStyle, type ProjectFolders } from "@gitpagedocs/tools/config-format";
+import { STANDARD_PROJECT_FOLDERS, expandSiteIcons, findMainConfigFile, locateProjectFolders, readConfigFile, resolveProjectPath, settlePathStyle, type ProjectFolders } from "@gitpagedocs/tools/config-format";
 import type { ControlIconSettings } from "@/shared/lib/icons/resolve-control-icon";
 import { mapWithLimit } from "@/shared/lib/map-with-limit";
 import type {
@@ -33,7 +33,8 @@ import { expandVersionConfig } from "../lib/expand-version-config";
 import { findConfigError } from "../lib/config-error";
 import { localizeConfig } from "./config/localize-config";
 import { joinConfigParts } from "./config/join-config-parts";
-import { locateRepositoryFolders, readRepositoryFile, type ProjectRepository } from "./io/project-repository";
+import { readRepositoryFile, type ProjectRepository } from "./io/project-repository";
+import { readSiteFile } from "./io/site-files";
 import { applyLanguageToggles } from "./utils/route-utils";
 import { resolveDocumentUrl, type DocumentUrlContext } from "../lib/media/resolve-document-url";
 import { jsonContextFolderAddresses } from "../lib/json-context/json-context-address";
@@ -142,15 +143,47 @@ export interface DocsSelection {
   language?: SupportedLanguage;
 }
 
-/** A repository on GitHub, read through its mirrors. */
-function githubSource({ owner, repo, folders }: ProjectRepository): DocsSource {
-  const readFreshFile = (path: string) => readRepositoryFile({ owner, repo }, path, requestFresh);
+/** How the files of a repository are read: from its hosts, or from wherever else they are kept. */
+export interface RepositoryFiles {
+  /** The text of a file by its path; null when the repository has none. */
+  readFile: (path: string) => Promise<string | null>;
+  /** The same file as it is now: what decides how every other file is read is never an older copy. */
+  readFreshFile: (path: string) => Promise<string | null>;
+  /** The text kept at an address a configuration writes; null when it cannot be read. */
+  readAddress: (url: string) => Promise<string | null>;
+}
+
+/** The hosts of a repository on GitHub. */
+function hostFiles(owner: string, repo: string): RepositoryFiles {
+  return {
+    readFile: (path) => fetchRepoText(owner, repo, path),
+    readFreshFile: (path) => readRepositoryFile({ owner, repo }, path, requestFresh),
+    readAddress: fetchUrlText,
+  };
+}
+
+/**
+ * The files of a repository a reader visits. The one the site was built from
+ * is read from what its build kept, in one request, and its hosts are asked
+ * only for what the build did not keep; any other one is read from its hosts.
+ */
+function visitedFiles(owner: string, repo: string): RepositoryFiles {
+  const hosts = hostFiles(owner, repo);
+  const keptOr = (askHosts: (path: string) => Promise<string | null>) => async (path: string): Promise<string | null> => {
+    const kept = await readSiteFile({ owner, repo }, path);
+    return kept === undefined ? askHosts(path) : kept;
+  };
+  return { readFile: keptOr(hosts.readFile), readFreshFile: keptOr(hosts.readFreshFile), readAddress: hosts.readAddress };
+}
+
+/** A repository on GitHub, read through its mirrors unless its files are kept elsewhere. */
+function githubSource({ owner, repo, folders }: ProjectRepository, files: RepositoryFiles = hostFiles(owner, repo)): DocsSource {
   return {
     folders,
-    readFile: (path) => fetchRepoText(owner, repo, path),
-    readFreshFile,
+    readFile: files.readFile,
+    readFreshFile: files.readFreshFile,
     document: { source: "remote", owner, repo },
-    loadLayouts: (site, located) => readLayouts(planLayouts(site, located), { readAddress: fetchUrlText, readPath: readFreshFile }),
+    loadLayouts: (site, located) => readLayouts(planLayouts(site, located), { readAddress: files.readAddress, readPath: files.readFreshFile }),
     repository: { owner, repo, requested: true, hasGitPageDocs: true, source: "remote" },
   };
 }
@@ -342,12 +375,13 @@ export type RepositoryDocs = { installed: true } | { installed: false; issue?: s
 
 /** Whether a repository has documentation in its standard folder, or in the one its project file names. */
 export async function findRepositoryDocs(owner: string, repo: string): Promise<RepositoryDocs> {
-  const located = await locateRepositoryFolders(owner, repo, requestFresh);
+  const files = visitedFiles(owner, repo);
+  const located = await locateProjectFolders(files.readFreshFile);
   if ("issue" in located) {
     return { installed: false, issue: located.issue };
   }
   const configPath = resolveProjectPath(DEFAULT_CONFIG_PATH, located.folders);
-  const found = await findMainConfigFile(resolveProjectPath(CONFIG_BASE, located.folders), (path) => fetchRepoText(owner, repo, path));
+  const found = await findMainConfigFile(resolveProjectPath(CONFIG_BASE, located.folders), files.readFile);
   if (found?.config) {
     return { installed: true };
   }
@@ -878,15 +912,27 @@ export async function loadSourceDocsData(located: DocsSource, { versionId: selec
   };
 }
 
-export async function loadRemoteDocsData(
+/**
+ * Loads the documentation of a repository, asking `files` for everything it
+ * is made of. Null when the repository has none that can be read.
+ */
+export async function loadRepositoryDocsData(
+  { owner, repo }: Pick<ProjectRepository, "owner" | "repo">,
+  files: RepositoryFiles,
+  selection: DocsSelection = {},
+): Promise<LoadedDocsData | null> {
+  const located = await locateProjectFolders(files.readFreshFile);
+  if ("issue" in located) {
+    return null;
+  }
+  return loadSourceDocsData(githubSource({ owner, repo, folders: located.folders }, files), selection);
+}
+
+export function loadRemoteDocsData(
   owner: string,
   repo: string,
   selectedVersionId?: string,
   selectedLanguage: SupportedLanguage = "en",
 ): Promise<LoadedDocsData | null> {
-  const located = await locateRepositoryFolders(owner, repo, requestFresh);
-  if ("issue" in located) {
-    return null;
-  }
-  return loadSourceDocsData(githubSource({ owner, repo, folders: located.folders }), { versionId: selectedVersionId, language: selectedLanguage });
+  return loadRepositoryDocsData({ owner, repo }, visitedFiles(owner, repo), { versionId: selectedVersionId, language: selectedLanguage });
 }

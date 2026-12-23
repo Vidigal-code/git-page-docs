@@ -8,6 +8,7 @@ export {
   type SupportedLanguage,
 } from "./api/load-remote-docs-data-client";
 export { loadMemoryDocsData, type MemoryDocs } from "./api/load-memory-docs-data";
+export type { SiteFiles } from "./api/io/site-files";
 export { isThemeTemplate, type LoadedLayouts } from "./api/layouts/read-layouts";
 export type { LayoutsSettings } from "./api/layouts/plan-layouts";
 
@@ -26,6 +27,8 @@ export { usePageMarkdownHtml } from "./lib/markdown/use-page-markdown-html";
 export { buildContainerSearchEntries } from "./lib/pagination/container-search-entries";
 export { createContainerPageResolver, resolveContainerPages, type PaginatedContainer, type ResolvedContainerPages } from "./lib/pagination/resolve-container-pages";
 export { resolveContainerBackToTop } from "./lib/back-to-top/resolve-container-back-to-top";
+export { showsHeaderControl } from "./lib/header-controls";
+export { HEADER_CONTROLS } from "./model/types/header-controls";
 export { MODERN_STYLE_VARIABLES, modernLayout, toModernCssVars, type ModernLayout } from "./lib/container-mode/modern-style";
 export { jsonContextAddress } from "./lib/json-context/json-context-address";
 export { MODERN_STYLE_FIELDS } from "./model/types/modern-style";

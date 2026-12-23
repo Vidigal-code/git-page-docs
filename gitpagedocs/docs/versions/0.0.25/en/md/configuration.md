@@ -55,6 +55,7 @@ Important keys:
 - `docsVersion`
 - `rendering`
 - `hideThemeSelector`: hide the theme selector and keep the configured theme family; supported light/dark switching remains available
+- `headerControls`: leave any control out of the header, each by its name, while it keeps what it does
 - `defaultTheme`
 - `defaultThemeMode`
 - `projectLink`
@@ -349,6 +350,7 @@ Per-route options for `routesMd`, `routesHtml`, `routesVideo`, and `routesAudio`
 | `routeGuide` | true; breadcrumbs, overridable by version defaults and individual Markdown routes |
 | `accessibility` | Enabled by default; narration settings are explained in Accessibility |
 | `hideThemeSelector` | false; true fixes the defaultTheme family and hides its selector, while supported light/dark modes remain available |
+| `headerControls` | Every control is drawn; `false` leaves one out of the header, on every screen: `projectLink`, `versionLinks`, `info`, `preview`, `audioPlayer`, `quickNavigation`, `versionSelector`, `languageSelector`, `containerModeSelector`, `themeSelector` and `themeModeToggle`. A control that is left out keeps what it does: Ctrl+K still opens the quick navigation, and an address still names the version, the language, the theme, its mode and the container style. Only the background music, which nothing else plays, stops with its button. The focus mode is turned off with `focusMode.enabled` |
 | `footerEnabled` | true; show the footer |
 | `footerLinkName / footerLinkUrl` | Footer link label and destination |
 | `footerDateMode / footerDateCustom` | browser, year or custom; custom uses the configured text |
@@ -525,7 +527,7 @@ What every setting starts as:
 | `footer.background` | `var(--background)` |
 | `footer.borderWidth` | `1px` |
 | `footer.borderColor` | `var(--card-border)` |
-| `footer.padding` | `1.5rem` |
+| `footer.padding` | `1.5rem 18px` |
 | `footer.color` | `var(--text-secondary)` |
 
 ## JSON context: the whole documentation in one file

@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type DragEvent, type ReactNode, type RefObject } from "react";
-import { useSearchParams } from "next/navigation";
 import type { LoadedDocsData, LoadedLayouts } from "@/entities/docs";
 import { ConfigErrorNotice, resolveConfigErrorLabels } from "@/features/config-error";
 import { ConfirmPopup } from "@/shared/ui/confirm-popup/confirm-popup";
@@ -28,17 +27,20 @@ import { exportedFiles, folderNames, withFolderNames, type FolderNames } from ".
 import type { Choice } from "../model/form";
 import { documentHints, formHints, type HintSources } from "../model/hints";
 import { readPart, writePart, type Part, type PartRef } from "../model/parts";
-import { StudioError, blankProject, isOneOf, type Project } from "../model/project";
+import { StudioError, blankProject, isOneOf, type JsonValue, type Project } from "../model/project";
 import type { SearchEntry } from "../model/search";
 import { commandOf } from "../model/shortcuts";
+import { controlsOf } from "../model/site-controls";
 import { SITE_SECTIONS, writtenSiteDefaults, type SiteSection } from "../model/site-sections";
 import { createTheme, importTheme, listThemes, offerThemes, removeTheme, settleThemes, templatePath, type NewTheme } from "../model/themes";
+import { useAskedLanguage } from "../model/use-asked-language";
 import { useProjectHistory } from "../model/use-project-history";
 import { useStudioDocs } from "../model/use-studio-docs";
 import { AddDialog } from "./add-dialog";
 import { BlockControls, MenuItemControls, PageControls } from "./block-controls";
 import { download, isTypingIn, openPage } from "./browser";
 import type { ControlAction } from "./container-controls";
+import { ControlList } from "./control-list";
 import { Dock, MORE_ACTIONS, dockLabel, type DockAction, type StudioView } from "./dock";
 import { FoldersDialog } from "./folders-dialog";
 import { NameDialog } from "./name-dialog";
@@ -55,8 +57,6 @@ import styles from "./studio.module.css";
 
 /** How long the studio says that something was done. */
 const NOTICE_MS = 4000;
-/** The name of the parameter of the address that names the language of the site. */
-const LANGUAGE_PARAMETER = "lang";
 const EXPORT_FORMATS: readonly ExportFormat[] = ["zip", "rar", "7z", "folder"];
 const EXPORT_NAME = "gitpagedocs";
 const IMPORT_SOURCES = ["importFiles", "importFolder"] as const;
@@ -152,6 +152,8 @@ export function Studio({ initial, layouts }: Readonly<StudioProps>) {
   const [shellPage, setShellPage] = useState<number | null>(null);
   const [view, setView] = useState<StudioView>("documentation");
   const [overlay, setOverlay] = useState<Overlay | null>(null);
+  /** The documentation with the part being edited as its editor has it; null while nothing is written that was not saved. */
+  const [draft, setDraft] = useState<Project | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [dragged, setDragged] = useState<BlockPlace | null>(null);
@@ -159,13 +161,14 @@ export function Studio({ initial, layouts }: Readonly<StudioProps>) {
   const rootRef = useRef<HTMLDivElement>(null);
   const filesInput = useRef<HTMLInputElement>(null);
   const folderInput = useRef<HTMLInputElement>(null);
-  const askedLanguage = useSearchParams().get(LANGUAGE_PARAMETER);
+  const askedLanguage = useAskedLanguage();
 
   const report = useCallback((reason: unknown) => {
     if (!isCancelled(reason)) setNotice({ kind: "problem", reason });
   }, []);
   const { files, isRestored, canUndo, canRedo, apply, undo, redo } = useProjectHistory(initial, report);
-  const { data, problem: docsProblem } = useStudioDocs(isRestored ? files : null, layouts);
+  // What is being written is drawn at once; the documentation itself changes when it is saved.
+  const { data, problem: docsProblem } = useStudioDocs(isRestored ? draft ?? files : null, layouts);
   // The studio speaks the language of the documentation it shows; with no page to show, the one the address or the site names.
   const language = shellLanguage ?? askedLanguage ?? openingLanguage(files);
   const texts: StudioTexts = getStudioTexts(language);
@@ -175,12 +178,17 @@ export function Studio({ initial, layouts }: Readonly<StudioProps>) {
   const pagesOf = useMemo(() => readOnce((ref: ContainerRef) => `${ref.type}:${ref.id}`, ref => sequenceOf(files, ref)), [files]);
   const themeList = useMemo(() => listThemes(files, layouts), [files, layouts]);
 
-  const closeOverlay = useCallback(() => setOverlay(null), []);
+  /** Shows one thing over the studio, or nothing. What an editor was showing of a part that was not saved leaves the page with it. */
+  const show = useCallback((next: Overlay | null) => {
+    setDraft(null);
+    setOverlay(next);
+  }, []);
+  const closeOverlay = useCallback(() => show(null), [show]);
   /** Opens something over the studio, drawn with the theme the page has now. */
   const open = useCallback((next: Overlay) => {
     if (rootRef.current) setDialogTheme(readThemeVars(rootRef.current));
-    setOverlay(next);
-  }, []);
+    show(next);
+  }, [show]);
   const done = useCallback((text: DoneText) => setNotice({ kind: "done", text }), []);
   /** Does something to the documentation and says that it was done; what could not be done is said instead. */
   const attempt = useCallback((act: () => DoneText) => {
@@ -205,10 +213,10 @@ export function Studio({ initial, layouts }: Readonly<StudioProps>) {
       open({ kind: "editor", ref, part, field: shown, opensOn });
     } catch (reason) {
       // What was asked from a dialog is said with nothing over it: a dialog covers where the studio says what went wrong.
-      setOverlay(null);
+      show(null);
       report(reason);
     }
-  }, [files, open, report]);
+  }, [files, open, report, show]);
 
   /** What the page being read shows: its containers, and every page of the ones that show several one at a time. */
   const readPages = useMemo(() => (shellPage === null ? [] : blocksOf(shellPage).blocks.flatMap(pagesOf)), [blocksOf, pagesOf, shellPage]);
@@ -265,11 +273,16 @@ export function Studio({ initial, layouts }: Readonly<StudioProps>) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [act, disabledActions, overlay]);
 
+  /** The documentation with a part as its editor has it. */
+  const withPart = useCallback((ref: PartRef, part: Part): Project => {
+    const written = writePart(files, ref, part);
+    // The list of the themes says of each what its file says, which may just have been edited.
+    return ref.kind === "file" ? settleThemes(written) : written;
+  }, [files]);
+
   const save = (part: Part): void => {
     if (overlay?.kind !== "editor") return;
-    const written = writePart(files, overlay.ref, part);
-    // The list of the themes says of each what its file says, which may just have been edited.
-    apply(overlay.ref.kind === "file" ? settleThemes(written) : written);
+    apply(withPart(overlay.ref, part));
     done("saved");
     closeOverlay();
   };
@@ -419,12 +432,22 @@ export function Studio({ initial, layouts }: Readonly<StudioProps>) {
   }), [apply, attempt, blocksOf, dragged, edit, files, language, names, open, pagesOf, texts]);
 
   /** What the studio adds to the documentation it hosts, and what it is told by it. It stays the same, so the documentation is not drawn again for it. */
-  const host = useMemo<ShellHost>(() => ({ ...HOST_CONTROLS, onLanguage: setShellLanguage, onPage: setShellPage }), []);
+  const host = useMemo<ShellHost>(() => ({ ...HOST_CONTROLS, followsStartingLook: true, onLanguage: setShellLanguage, onPage: setShellPage }), []);
 
   /** The documentation as its site draws it. It is drawn again for another documentation alone: what opens over it and what the studio says leave it as it is. */
   const shell = useMemo(() => (hasPages(data) ? <DocsShell data={data} /> : null), [data]);
 
   const editor = overlay?.kind === "editor" ? overlay : null;
+  const editedRef = editor?.ref;
+  /** What the part of the site being edited draws, listed above the form of its settings. */
+  const controls = controlsOf(editedRef?.kind === "site" ? editedRef.section : undefined);
+  const renderControls = (value: JsonValue, onChange: (value: JsonValue) => void): ReactNode => (
+    <ControlList controls={controls} value={value} defaults={siteDefaults} texts={texts} onChange={onChange} />
+  );
+  /** Draws the part being edited as its editor has it now. */
+  const showDraft = useCallback((part: Part) => {
+    if (editedRef) setDraft(withPart(editedRef, part));
+  }, [editedRef, withPart]);
   /** What the forms of the part being edited are helped with: its own, and the ones of its files. */
   const hints = useMemo(() => {
     if (!editor) return null;
@@ -553,26 +576,30 @@ export function Studio({ initial, layouts }: Readonly<StudioProps>) {
   };
 
   return (
-    <div ref={rootRef} className={styles.studio} onDragOver={event => event.preventDefault()} onDrop={onDrop}>
-      <div className={styles.live} role="tabpanel" aria-label={texts.documentation} inert={isSearching}>{documentation()}</div>
+    <div ref={rootRef} className={styles.studio} data-editing={editor ? "" : undefined} onDragOver={event => event.preventDefault()} onDrop={onDrop}>
+      <div className={styles.live} role="tabpanel" aria-label={texts.documentation} inert={isSearching && !editor}>{documentation()}</div>
       {isSearching && (
-        <SearchPanel files={files} language={language} texts={texts}
-          onEdit={(entry: SearchEntry) => edit(entry.ref, { field: entry.field })} onFile={path => open({ kind: "file", path })} onClose={() => setView("documentation")}
-          onOpen={(pageId) => {
-            setView("documentation");
-            openPage(pageId, language);
-          }} />
+        // The search gives its place to the page while a part it found is edited, and has what was searched when the editor closes.
+        <div hidden={editor !== null}>
+          <SearchPanel files={files} language={language} texts={texts}
+            onEdit={(entry: SearchEntry) => edit(entry.ref, { field: entry.field })} onFile={path => open({ kind: "file", path })} onClose={() => setView("documentation")}
+            onOpen={(pageId) => {
+              setView("documentation");
+              openPage(pageId, language);
+            }} />
+        </div>
       )}
       {(notice || isBusy) && <NoticeBar texts={texts} notice={notice} onClose={() => setNotice(null)} />}
       {isRestored && (
-        <Dock view={view} texts={texts} disabled={disabledActions} onView={setView} onAction={act} onMore={() => open({ kind: "more" })} />
+        <Dock view={view} texts={texts} disabled={disabledActions} isHidden={editor !== null} onView={setView} onAction={act} onMore={() => open({ kind: "more" })} />
       )}
       <input ref={filesInput} type="file" hidden multiple aria-label={texts.importFiles} onChange={onPicked} />
       <input ref={folderInput} type="file" hidden multiple aria-label={texts.importFolder} onChange={onPicked} {...{ webkitdirectory: "" }} />
 
       {editor && hints && (
         <PartEditor key={JSON.stringify(editor.ref)} title={partTitle(editor.ref, names)} part={editor.part} field={editor.field} opensOn={editor.opensOn}
-          hints={hints.part} documentHints={hints.documents} language={language} texts={texts} onSave={save} onCancel={closeOverlay} />
+          hints={hints.part} documentHints={hints.documents} language={language} texts={texts} renderLead={controls.length > 0 ? renderControls : undefined}
+          onDraft={showDraft} onSave={save} onCancel={closeOverlay} />
       )}
       {overlay?.kind === "add" && <AddDialog texts={texts} onCreate={create} onCancel={closeOverlay} />}
       {overlay?.kind === "sequence" && (

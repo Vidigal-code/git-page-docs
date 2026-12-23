@@ -1,6 +1,6 @@
 .wrapper {
-  /* A page that hosts the documentation says how much room it keeps under it (--docs-shell-bottom-inset): the documentation ends above that room. */
-  min-height: calc(100vh - var(--docs-shell-bottom-inset, 0px));
+  /* A page that hosts the documentation says how much room a bar of its own takes over the end of the window (--docs-shell-bottom-inset): the documentation goes down to that end, and what it ends with, its footer and its menu, is read above the bar. */
+  min-height: 100vh;
   display: grid;
   /* Only the collapsed rail lives in the grid: the expanded sidebar floats
      over the content (position: fixed below), so opening the menu never
@@ -37,12 +37,19 @@
   position: fixed;
   top: 0;
   left: 0;
-  height: calc(100dvh - var(--docs-shell-bottom-inset, 0px));
+  /* The panel reaches the end of the window, and what it holds ends above the room a host keeps there (see ::after). */
+  height: 100dvh;
   width: 280px;
   z-index: 30;
   overflow-y: auto;
   box-shadow: 16px 0 48px rgba(0, 0, 0, 0.45);
   animation: sidebarSlideIn 0.2s ease;
+}
+
+/* Over the page or at its side, what the menu holds ends above the bar of a page that hosts the documentation. */
+.sidebar::after {
+  flex: 0 0 var(--docs-shell-bottom-inset, 0px);
+  content: "";
 }
 
 @keyframes sidebarSlideIn {
@@ -62,7 +69,7 @@
 }
 
 .collapsedNavRail {
-  height: calc(100vh - var(--docs-shell-bottom-inset, 0px));
+  height: 100vh;
   position: sticky;
   top: 0;
   border-right: 1px solid var(--card-border);
@@ -287,9 +294,22 @@
   min-width: 0;
   width: 100%;
   max-width: 100%;
-  min-height: calc(100vh - var(--docs-shell-bottom-inset, 0px));
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
+}
+
+/* The footer goes down to the end of the window, under the bar of a page that hosts the documentation, and is read above that bar. */
+.contentArea > footer::after {
+  content: "";
+  display: block;
+  height: var(--docs-shell-bottom-inset, 0px);
+}
+
+/* A page with no footer ends above that bar all the same. */
+.contentArea:not(:has(> footer))::after {
+  content: "";
+  flex: 0 0 var(--docs-shell-bottom-inset, 0px);
 }
 
 /* The expanded sidebar is out of the grid flow (fixed overlay), so the
@@ -1201,6 +1221,12 @@ video.videoNative {
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+/* The drawer is as tall as the window too: what it holds ends above the bar of a page that hosts the documentation. */
+.mobileDrawer::after {
+  flex: 0 0 var(--docs-shell-bottom-inset, 0px);
+  content: "";
 }
 
 .mobileDrawerHeader {

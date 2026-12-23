@@ -150,7 +150,8 @@ export function getModernStyleDefaults() {
             background: "var(--background)",
             borderWidth: "1px",
             borderColor: HAIRLINE,
-            padding: "1.5rem",
+            // At the sides, the room the header and the page keep: the three end at the same lines.
+            padding: "1.5rem 18px",
             color: "var(--text-secondary)",
         },
     };

@@ -499,6 +499,7 @@ Principais chaves:
 - \`name\`: título do projeto no UI
 - \`defaultLanguage\`: idioma padrão
 - \`hideThemeSelector\`: oculta o seletor e fixa a família do tema; a troca claro/escuro continua disponível quando suportada
+- \`headerControls\`: tira qualquer controle do cabeçalho, cada um pelo seu nome, mantendo o que ele faz
 - \`defaultTheme\`: id do tema inicial
 - \`defaultThemeMode\`: modo inicial (\`light\` ou \`dark\`)
 - \`projectLink\`: URL de repositório para ações no cabeçalho
@@ -723,6 +724,7 @@ Opções por rota em \`routesMd\`, \`routesHtml\` e \`routesVideo\`:
 | \`routeGuide\` | true; breadcrumbs, com sobrescrita por padrão da versão e rota Markdown |
 | \`accessibility\` | Habilitado por padrão; opções de narração na página Acessibilidade |
 | \`hideThemeSelector\` | false; true fixa a família de defaultTheme e oculta seu seletor, mantendo os modos claro/escuro suportados |
+| \`headerControls\` | Todo controle é desenhado; \`false\` tira um deles do cabeçalho, em qualquer tela: \`projectLink\`, \`versionLinks\`, \`info\`, \`preview\`, \`audioPlayer\`, \`quickNavigation\`, \`versionSelector\`, \`languageSelector\`, \`containerModeSelector\`, \`themeSelector\` e \`themeModeToggle\`. Um controle retirado mantém o que faz: Ctrl+K continua abrindo a navegação rápida, e um endereço continua nomeando a versão, o idioma, o tema, seu modo e o estilo dos containers. Só a música de fundo, que nada mais toca, para junto com seu botão. O modo foco é desligado com \`focusMode.enabled\` |
 | \`footerEnabled\` | true; exibe o rodapé |
 | \`footerLinkName / footerLinkUrl\` | Texto e destino do link do rodapé |
 | \`footerDateMode / footerDateCustom\` | browser, year ou custom; custom usa o texto configurado |
@@ -781,7 +783,7 @@ Acompanhe o GitHub Actions até o deploy terminar; a URL impressa pela CLI pode 
 O workflow instala dependências do workspace com pnpm fixado, compila o visualizador e envia o artefato estático com as actions oficiais do Pages. O job de deploy exige \`pages: write\`, \`id-token: write\` e o ambiente \`github-pages\`.
 
 - \`GITHUB_ACTIONS=true\` ativa export estático do Next.js.
-- \`GITHUB_REPOSITORY=OWNER/REPOSITORY\` determina a base do repositório. Com \`GITHUB_SHA\`, que o GitHub Actions define com o commit do build, também diz ao site de qual repositório e de qual commit ele foi gerado: lido pelo endereço (\`/OWNER/REPOSITORY\`), esse repositório é a documentação do próprio site, lida nesse commit, seja qual for o conteúdo posterior do repositório, e as páginas HTML dela rodam junto com o site, não isoladas como as de um repositório visitado. Um build sem \`GITHUB_SHA\` lê esse repositório como qualquer repositório visitado.
+- \`GITHUB_REPOSITORY=OWNER/REPOSITORY\` determina a base do repositório. Com \`GITHUB_SHA\`, que o GitHub Actions define com o commit do build, também diz ao site de qual repositório e de qual commit ele foi gerado: lido pelo endereço (\`/OWNER/REPOSITORY\`), esse repositório é a documentação do próprio site, lida nesse commit, seja qual for o conteúdo posterior do repositório, e as páginas HTML dela rodam junto com o site, não isoladas como as de um repositório visitado. Um build sem \`GITHUB_SHA\` lê esse repositório como qualquer repositório visitado. Um build que conhece o seu commit também guarda, em \`site-files.json\`, cada arquivo que a documentação desse repositório pede, como esse commit o tem, quando a pasta em que ele roda, ou a que \`GITHUB_WORKSPACE\` indica, é um clone que tem o commit: a página desse repositório carrega então com uma única requisição ao site, e só pede ao GitHub o que o build não guardou, como outra versão.
 - \`GITPAGEDOCS_REPOSITORY_SEARCH\` diz o que é a página inicial: a busca de repositórios (\`true\`) ou a documentação, com uma página para cada versão (\`false\`, a escolha do workflow que a CLI grava). Sem a variável, um build com \`GITHUB_ACTIONS=true\` busca repositórios.
 - \`GITPAGEDOCS_BASE_PATH\` sobrescreve explicitamente a base; \`GITPAGEDOCS_PATH\` define o subcaminho dos docs.
 - \`GITPAGEDOCS_DIST_DIR\` separa saídas de build/dev quando há dois servidores locais.

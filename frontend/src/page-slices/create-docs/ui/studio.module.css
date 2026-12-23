@@ -9,14 +9,43 @@
   --studio-problem: #f87171;
   --studio-radius: min(var(--button-radius, 10px), 12px);
   --studio-dock-space: calc(84px + env(safe-area-inset-bottom, 0px));
+  /* The room the editor of a part takes: under the page, or at its side where a screen has room for both. At the side, the page keeps the width its wide layout is drawn for. */
+  --studio-sheet-height: min(58dvh, 36rem);
+  --studio-panel-width: clamp(380px, min(30vw, 100vw - 1040px), 560px);
   min-height: 100dvh;
   color: var(--studio-text);
 }
 
-/* Room under the documentation for the bar: the documentation ends above it, footer and menu included, and so does the end of a long page. */
+/* The room the bar takes over the end of the window: the documentation goes down to that end, and reads its footer and its menu above the bar. */
 .live {
   --docs-shell-bottom-inset: var(--studio-dock-space);
-  padding-bottom: var(--studio-dock-space);
+}
+
+/* While a part is edited, that room is the one of its editor, which takes the place of the bar. */
+.studio[data-editing] .live {
+  --docs-shell-bottom-inset: var(--studio-sheet-height);
+  /* The editor is not over everything the screen shows, so what the page opens over itself, its menu included, stays under it. */
+  isolation: isolate;
+}
+
+/* What edits another part waits for this one to be saved or left: it keeps its place, so the page does not move. */
+.studio[data-editing] :is(.controls, .menuItemEdit) {
+  visibility: hidden;
+}
+
+@media (min-width: 1420px) {
+  /* Where a screen has room for both, the editor stands at the side of the documentation, which keeps its whole height. */
+  .studio[data-editing] .live {
+    --docs-shell-bottom-inset: 0px;
+    margin-right: var(--studio-panel-width);
+  }
+}
+
+/* A screen too short to show the page and its editor gives the editor all of it. */
+@media (max-height: 520px) and (max-width: 1419px) {
+  .studio {
+    --studio-sheet-height: 100dvh;
+  }
 }
 
 .state {
@@ -25,8 +54,10 @@
   justify-items: center;
   gap: 12px;
   box-sizing: border-box;
-  min-height: calc(100dvh - var(--studio-dock-space));
+  min-height: 100dvh;
   padding: 24px 16px;
+  /* What it says is at the middle of the room above the bar. */
+  padding-bottom: calc(24px + var(--studio-dock-space));
   background: var(--studio-page);
   color: var(--studio-text);
   text-align: center;
@@ -254,6 +285,11 @@
   color-scheme: var(--color-scheme, dark);
 }
 
+/* The bar keeps its place in the page while the editor of a part takes its place on the screen. */
+.dock[hidden] {
+  display: none;
+}
+
 .dockGroup {
   display: flex;
   align-items: center;
@@ -463,22 +499,47 @@
   overflow-wrap: anywhere;
 }
 
-/* The editor of a part, over the whole page. */
+/* The editor of a part, beside the page that shows the part as it is written: under the page, or at its side where a screen has room for both. */
 .editor {
   position: fixed;
-  inset: 0;
+  inset: auto 0 0;
+  z-index: 37;
   box-sizing: border-box;
-  width: 100vw;
+  width: 100%;
   max-width: none;
-  height: 100dvh;
+  height: var(--studio-sheet-height);
   max-height: none;
   margin: 0;
   padding: 0;
   overflow: auto;
   border: 0;
+  border-top: 1px solid var(--card-border, #334155);
   background: var(--background, #0b0f15);
+  box-shadow: 0 -12px 40px rgb(0 0 0 / 30%);
   color: var(--text, #e2e8f0);
   color-scheme: var(--color-scheme, dark);
+  /* What the editor holds is laid out for the width of the editor, which is not the one of the screen. */
+  container: studio-editor / inline-size;
+}
+
+@media (min-width: 1420px) {
+  .editor {
+    inset: 0 0 0 auto;
+    width: var(--studio-panel-width);
+    height: 100dvh;
+    border-top: 0;
+    border-left: 1px solid var(--card-border, #334155);
+    box-shadow: -12px 0 40px rgb(0 0 0 / 30%);
+  }
+}
+
+/* Over the whole page, for a part that takes room to write. */
+.editor[data-size="full"] {
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  border: 0;
+  box-shadow: none;
 }
 
 .editorFrame {
@@ -501,8 +562,8 @@
 
 .editorHeader {
   display: grid;
-  grid-template-areas: "title sheet close";
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "title sheet size close";
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
   align-items: center;
   gap: 8px;
   min-width: 0;
@@ -559,22 +620,36 @@
   font-weight: 600;
 }
 
+.editorSize {
+  grid-area: size;
+}
+
 .editorClose {
   grid-area: close;
 }
 
+/* Each pane keeps room to be used: where the editor is too short for them, they are scrolled through. */
 .panes {
   display: grid;
   gap: 10px;
   min-height: 0;
+  overflow: hidden auto;
 }
 
 .panes[data-panes="1"] {
-  grid-template-rows: minmax(0, 1fr);
+  grid-template-rows: minmax(14rem, 1fr);
 }
 
 .panes[data-panes="2"] {
-  grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-rows: minmax(15rem, 3fr) minmax(11rem, 2fr);
+}
+
+/* Under a wide page the editor is wider than it is tall: its two panes stand side by side, each as tall as the editor has room for. */
+@container studio-editor (min-width: 900px) {
+  .editor[data-size="docked"] .panes[data-panes="2"] {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
 }
 
 .pane {
@@ -676,19 +751,100 @@
   flex: 1 1 12rem;
 }
 
-/* A screen too short for two panes lets the editor scroll instead of squeezing them. */
-@media (max-height: 520px) {
-  .editorFrame {
-    height: auto;
-    min-height: 100%;
-  }
+/* What a part of the site draws, one row each: its icon, its name and the switch that draws it. */
+.controlList {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--studio-border);
+}
 
-  .panes[data-panes="2"] {
-    grid-template-rows: 16rem 12rem;
-  }
+.controlListTitle {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
 
-  .panes[data-panes="1"] {
-    grid-template-rows: 18rem;
+.controlRows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.controlRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 4px 10px 4px 6px;
+  border: 1px solid var(--studio-border);
+  border-radius: var(--studio-radius);
+  background: color-mix(in srgb, var(--studio-page) 55%, var(--studio-surface));
+}
+
+/* A row with no icon to choose keeps the place of one, so every name starts at the same line. */
+.controlNoIcon {
+  flex: 0 0 36px;
+}
+
+.controlName {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+/* A switch: a track, with a knob at the side that says whether it is on. */
+.switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 24px;
+  margin: 0;
+  border: 1px solid var(--studio-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--studio-muted) 28%, transparent);
+  cursor: pointer;
+  appearance: none;
+  transition: background-color 0.15s ease;
+}
+
+.switch::after {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--studio-muted);
+  content: "";
+  transition: transform 0.15s ease;
+}
+
+.switch:checked {
+  border-color: var(--studio-accent);
+  background: var(--studio-accent);
+}
+
+.switch:checked::after {
+  background: var(--studio-page);
+  transform: translateX(20px);
+}
+
+.switch:focus-visible {
+  outline: 2px solid var(--studio-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch,
+  .switch::after {
+    transition: none;
   }
 }
 
@@ -1019,6 +1175,27 @@ textarea.input {
     flex: 1 1 9rem;
   }
 
+  .pickerTools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A narrow editor, on a small screen or at the side of a wide one, lays out what it holds for the room it has. */
+@container studio-editor (max-width: 768px) {
+  .field {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .fieldName {
+    flex: 1 0 100%;
+  }
+
+  .fieldControl {
+    flex: 1 1 9rem;
+  }
+
   /* A heading keeps its name whole in the same way, and what it holds steps in less at each level. */
   .groupHeader {
     flex-wrap: wrap;
@@ -1034,16 +1211,12 @@ textarea.input {
   }
 
   .editorHeader {
-    grid-template-areas: "title close" "sheet sheet";
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "title size close" "sheet sheet sheet";
+    grid-template-columns: minmax(0, 1fr) auto auto;
   }
 
   .sheetSelect {
     min-width: 0;
-  }
-
-  .pickerTools {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .filter {

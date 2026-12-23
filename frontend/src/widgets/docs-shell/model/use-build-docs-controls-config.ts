@@ -6,6 +6,7 @@ import {
   getLanguageLabelFromMenu,
   getLangMenuLabelFromMenu,
   resolveUpdateDatePattern,
+  showsHeaderControl,
   type LoadedDocsData,
   type LoadedPage,
 } from "@/entities/docs";
@@ -137,6 +138,7 @@ export function useBuildDocsControlsConfig({
 
   return useMemo(
     () => ({
+      headerControls: site.headerControls,
       fallbackProjectLink: trimToUndefined(data.activeVersion?.projectLink) || trimToUndefined(site.projectLink),
       projectLabel: getLabel(site, language, { key: "projectLabel", fallback: "Project" }),
       useReactProjectLinkIcon: Boolean(site.IconProjectLinkReactIcones),
@@ -238,7 +240,8 @@ export function useBuildDocsControlsConfig({
       nextModeIsDark,
       darkModeLabel: getLabel(site, language, { key: "darkMode", fallback: "Dark mode" }),
       lightModeLabel: getLabel(site, language, { key: "lightMode", fallback: "Light mode" }),
-      showAudioPlayer: Boolean(audioPlayerConfig),
+      // The music has no control besides its button: a header without the button plays none.
+      showAudioPlayer: Boolean(audioPlayerConfig) && showsHeaderControl(site.headerControls, "audioPlayer"),
       audioPlayerConfig,
       useReactAudioPlayIcon: Boolean(site.IconAudioPlayReactIcones),
       audioPlayIconTag: site.IconAudioPlayReactIconesTag || DEFAULT_ICON_TAGS.audioPlay,

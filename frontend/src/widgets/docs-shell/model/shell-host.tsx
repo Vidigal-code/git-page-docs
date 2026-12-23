@@ -39,6 +39,12 @@ export interface ShellHost {
   onPage?: (pageId: number) => void;
   /** Called with the language of the documentation, at first and whenever the reader chooses another. */
   onLanguage?: (language: LanguageCode) => void;
+  /**
+   * Whether the page shows the theme and the container style the site starts
+   * with whenever its settings name another: a host that edits the site sees
+   * what it writes.
+   */
+  followsStartingLook?: boolean;
 }
 
 const ShellHostContext = createContext<ShellHost | null>(null);

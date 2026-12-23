@@ -446,17 +446,22 @@ test("speaks the language of the documentation and opens its choices at the cent
   expect(await overflow(page)).toBeLessThanOrEqual(1);
 });
 
-test("keeps the end of the page, its footer included, above the bar of the studio, which fits every screen", async ({ page }) => {
+test("ends with its footer, which goes down to the end of the window and is read above the bar of the studio, which fits every screen", async ({ page }) => {
   await openStudio(page);
   const dock = page.getByRole("navigation", { name: "Documentation studio" });
   const footer = page.getByRole("tabpanel", { name: "Documentation", exact: true }).locator("footer");
   await expect(footer).toBeAttached();
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  // At the very end of the page, the footer is read above the bar, not under it.
+  // At the very end of the page, what the footer says is read above the bar, and no strip of the page shows behind the bar.
   await expect.poll(async () => {
-    const [low, bar] = [await footer.boundingBox(), await dock.boundingBox()];
-    return low && bar ? Math.round(bar.y - (low.y + low.height)) : -1;
-  }).toBeGreaterThanOrEqual(0);
+    const bar = await dock.boundingBox();
+    const low = await footer.evaluate((band) => ({
+      // A screen that draws a pixel with a fraction of another places the band a fraction of a pixel off the end of the window.
+      under: Math.round(Math.abs(innerHeight - band.getBoundingClientRect().bottom)),
+      said: Math.round(band.firstElementChild?.getBoundingClientRect().bottom ?? Number.NaN),
+    }));
+    return bar ? { under: low.under, isReadAboveTheBar: low.said <= Math.round(bar.y) } : null;
+  }).toEqual({ under: 0, isReadAboveTheBar: true });
 
   const fit = await dock.evaluate((bar) => {
     const box = bar.getBoundingClientRect();
@@ -772,4 +777,141 @@ test("makes themes of the project, brings a template in, offers some of the offi
   await themes.getByRole("button", { name: "Edit: Ocean Light", exact: true }).click();
   await expect(themes).toBeHidden();
   await expect(page.getByRole("alert").filter({ hasText: "This part of the documentation no longer exists." })).toBeVisible();
+});
+
+/** Whether two boxes of the screen share any point. */
+function overlap(one: { x: number; y: number; width: number; height: number }, other: { x: number; y: number; width: number; height: number }): boolean {
+  return one.x < other.x + other.width && other.x < one.x + one.width && one.y < other.y + other.height && other.y < one.y + one.height;
+}
+
+test("draws a part as it is written, before it is saved, beside the page it is written in", async ({ page, isMobile }) => {
+  await openStudio(page);
+  const dock = page.getByRole("navigation", { name: "Documentation studio" });
+  await act(page, "Header", isMobile);
+  const header = page.getByRole("dialog", { name: "Settings of the site: Header", exact: true });
+  const written = page.getByRole("banner").getByText("Written live", { exact: true });
+
+  // The editor takes the place of the bar, and what edits another part waits for this one.
+  await expect(header).toBeVisible();
+  await expect(dock).toBeHidden();
+  await expect(contentButton(page, GETTING_STARTED)).toBeHidden();
+
+  // What is written is drawn at once, where the page shows it, with the editor beside it.
+  await header.getByRole("textbox", { name: "headerName", exact: true }).fill("Written live");
+  await expect(written).toBeVisible();
+  const [panel, shown] = [await header.boundingBox(), await written.boundingBox()];
+  if (!panel || !shown) throw new Error("The editor or what it wrote is not on the screen.");
+  expect(overlap(panel, shown)).toBe(false);
+  expect(await overflow(page)).toBeLessThanOrEqual(1);
+
+  // It covers the page when asked, and stands beside it again.
+  await header.getByRole("button", { name: "Editor over the whole page", exact: true }).click();
+  const screen = page.viewportSize();
+  const whole = await header.boundingBox();
+  expect(whole && screen ? [Math.round(whole.width), Math.round(whole.height)] : []).toEqual(screen ? [screen.width, screen.height] : [0]);
+  await header.getByRole("button", { name: "Show the page beside the editor", exact: true }).click();
+  await expect.poll(async () => {
+    const beside = await header.boundingBox();
+    return beside && screen ? beside.width * beside.height < screen.width * screen.height : false;
+  }).toBe(true);
+
+  // Leaving the editor leaves the page as it was saved, with nothing to undo.
+  await header.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(header).toBeHidden();
+  await expect(written).toBeHidden();
+  await expect(dock).toBeVisible();
+  await expect(dock.getByRole("button", { name: "Undo", exact: true })).toBeDisabled();
+  await expect(contentButton(page, GETTING_STARTED)).toBeVisible();
+
+  // Saving keeps what was drawn.
+  await act(page, "Header", isMobile);
+  await header.getByRole("textbox", { name: "headerName", exact: true }).fill("Written live");
+  await page.keyboard.press("Control+s");
+  await expect(header).toBeHidden();
+  await expect(written).toBeVisible();
+  await expect(dock.getByRole("button", { name: "Undo", exact: true })).toBeEnabled();
+});
+
+test("leaves a control out of the header with its switch and gives another its icon, in a list of what the header draws", async ({ page, isMobile }) => {
+  await openStudio(page);
+  const themeSelector = page.getByRole("banner").getByRole("button", { name: "Theme selector", exact: true });
+  await act(page, "Header", isMobile);
+  const header = page.getByRole("dialog", { name: "Settings of the site: Header", exact: true });
+  const controls = header.getByRole("region", { name: "Buttons and icons", exact: true });
+  const json = header.getByRole("textbox", { name: "JSON of this part", exact: true });
+  const shown = controls.getByRole("switch", { name: "Show: Theme selector", exact: true });
+
+  // Every control is drawn until its switch is turned off, which the page shows at once.
+  await expect(shown).toBeChecked();
+  await shown.click();
+  await expect(shown).not.toBeChecked();
+  await expect(json).toHaveValue(/"headerControls": \{[^}]*"themeSelector": false/);
+  // A small screen keeps the controls of the header in its menu.
+  if (!isMobile) await expect(themeSelector).toBeHidden();
+
+  // The icon of a control opens every icon there is, one click away.
+  await controls.getByRole("button", { name: "Choose an icon: Language selector", exact: true }).click();
+  const picker = page.getByRole("dialog", { name: "Choose an icon", exact: true });
+  await picker.getByRole("combobox", { name: "Icon family", exact: true }).selectOption("Fi");
+  await picker.getByRole("searchbox", { name: "Search the icons", exact: true }).fill("globe");
+  await picker.getByRole("button", { name: "FiGlobe", exact: true }).click();
+  await expect(picker).toBeHidden();
+  await expect(json).toHaveValue(/"languageSelector": \{[^}]*"tag": "FiGlobe"/);
+  expect(await overflow(page)).toBeLessThanOrEqual(1);
+
+  await header.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(header).toBeHidden();
+  if (!isMobile) await expect(themeSelector).toBeHidden();
+
+  // The list says what was saved, and undoing brings the control back.
+  await act(page, "Header", isMobile);
+  await expect(shown).not.toBeChecked();
+  await header.getByRole("button", { name: "Cancel", exact: true }).click();
+  await act(page, "Undo", isMobile);
+  if (!isMobile) await expect(themeSelector).toBeVisible();
+});
+
+test("shows the theme and the container style the site starts with as they are edited", async ({ page, isMobile }) => {
+  await page.goto("/create-docs/?theme=aurora-light&modetheme=light&containerMode=classic", { waitUntil: "domcontentloaded" });
+  await expect(contentButton(page, GETTING_STARTED)).toBeVisible();
+  await act(page, "Appearance", isMobile);
+  const look = page.getByRole("dialog", { name: "Settings of the site: Appearance", exact: true });
+  const json = look.getByRole("textbox", { name: "JSON of this part", exact: true });
+  const saved = await json.inputValue();
+
+  // What the address says of the look wins over the site; what is edited here is shown all the same.
+  await json.fill(saved.replace('"defaultMode": "classic"', '"defaultMode": "modern"'));
+  await expect(page).toHaveURL(/containerMode=modern/);
+  await expect(page.locator('[data-container-mode="modern"]').first()).toBeAttached();
+
+  await json.fill(saved.replace('"defaultTheme": "aurora-dark"', '"defaultTheme": "nord-dark"'));
+  await expect(page).toHaveURL(/theme=nord-dark/);
+  await expect(page).toHaveURL(/containerMode=classic/);
+
+  // Leaving the editor shows the look the site was saved with.
+  await look.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(page).toHaveURL(/theme=aurora-dark/);
+  expect(await overflow(page)).toBeLessThanOrEqual(1);
+});
+
+test("keeps its open menu down to the end of the window, with what the menu holds above the bar", async ({ page }) => {
+  await openStudio(page);
+  const dock = page.getByRole("navigation", { name: "Documentation studio" });
+  const live = page.getByRole("tabpanel", { name: "Documentation", exact: true });
+  // The button of the documentation, not the one of the bar that edits the menu.
+  await live.getByRole("button", { name: "Menu", exact: true }).first().click();
+  // A wide screen opens the menu as a panel at its side and a small one as a drawer. The page has another panel, the contents of what is read: the menu is the one with the items.
+  const menu = live.locator("aside").filter({ has: page.getByRole("button", { name: "Getting Started", exact: true }) }).filter({ visible: true });
+  await expect(menu).toBeVisible();
+
+  const fit = await menu.evaluate((panel) => {
+    panel.scrollTo(0, panel.scrollHeight);
+    const end = panel.lastElementChild?.getBoundingClientRect().bottom ?? Number.NaN;
+    return { under: Math.round(innerHeight - panel.getBoundingClientRect().bottom), end: Math.round(end) };
+  });
+  const bar = await dock.boundingBox();
+  if (!bar) throw new Error("The bar of the studio is not on the screen.");
+  // A panel that ended above the bar looked cut: the page showed under it.
+  expect(fit.under).toBe(0);
+  expect(fit.end).toBeLessThanOrEqual(Math.round(bar.y));
 });

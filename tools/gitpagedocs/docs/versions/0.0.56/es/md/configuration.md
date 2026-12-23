@@ -53,6 +53,7 @@ Claves principales:
 - `name`: título del proyecto en UI
 - `defaultLanguage`: idioma por defecto
 - `hideThemeSelector`: oculta el selector y fija la familia del tema; el cambio claro/oscuro sigue disponible cuando es compatible
+- `headerControls`: quita cualquier control del encabezado, cada uno por su nombre, conservando lo que hace
 - `defaultTheme`: id del tema inicial
 - `defaultThemeMode`: modo inicial (`light` o `dark`)
 - `projectLink`: URL de repositorio para acciones de cabecera
@@ -335,6 +336,7 @@ Opciones por ruta en `routesMd`, `routesHtml` y `routesVideo`:
 | `routeGuide` | true; breadcrumbs, con prioridad para valores de versión y ruta Markdown |
 | `accessibility` | Activado por defecto; opciones de narración en Accesibilidad |
 | `hideThemeSelector` | false; true fija la familia de defaultTheme y oculta su selector, manteniendo los modos claro/oscuro compatibles |
+| `headerControls` | Todos los controles se dibujan; `false` quita uno del encabezado, en cualquier pantalla: `projectLink`, `versionLinks`, `info`, `preview`, `audioPlayer`, `quickNavigation`, `versionSelector`, `languageSelector`, `containerModeSelector`, `themeSelector` y `themeModeToggle`. Un control quitado conserva lo que hace: Ctrl+K sigue abriendo la navegación rápida, y una dirección sigue nombrando la versión, el idioma, el tema, su modo y el estilo de los contenedores. Solo la música de fondo, que nada más reproduce, se detiene con su botón. El modo enfoque se desactiva con `focusMode.enabled` |
 | `footerEnabled` | true; muestra el pie de página |
 | `footerLinkName / footerLinkUrl` | Texto y destino del enlace del pie |
 | `footerDateMode / footerDateCustom` | browser, year o custom; custom utiliza el texto configurado |
@@ -511,7 +513,7 @@ Valor inicial de cada ajuste:
 | `footer.background` | `var(--background)` |
 | `footer.borderWidth` | `1px` |
 | `footer.borderColor` | `var(--card-border)` |
-| `footer.padding` | `1.5rem` |
+| `footer.padding` | `1.5rem 18px` |
 | `footer.color` | `var(--text-secondary)` |
 
 ## Contexto JSON: toda la documentación en un archivo
