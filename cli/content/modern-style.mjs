@@ -24,7 +24,7 @@ const READABLE = "`var(--markdown-text)`, `var(--markdown-muted)`, `var(--markdo
 export const MODERN_STYLE_DOCS = {
     en: `## Modern container style
 
-The Modern style draws the same documentation as a flat page: one surface for the page, the header and the menu, fine lines instead of boxes, a reading column with larger headings and a heading outline marked by a line at its side. What is read keeps the width and the place the Classic style gives it, and the menu opens over the page as it does there, so changing the style moves nothing. Nothing of the Classic style changes. Choose the style with \`site.containerMode.defaultMode\`, or let readers choose it (see \`containerMode\` above).
+The Modern style draws the same documentation as a flat page: one surface for the page, the header and the menu, fine lines instead of boxes, a reading column with larger headings and a heading outline marked by a line at its side. What is read keeps the width and the place the Classic style gives it, and the menu opens over the page as it does there, so changing the style moves nothing. Nothing of the Classic style changes. Choose the style a site starts with in \`site.containerMode.defaultMode\`, let readers choose it, or allow one style alone with \`site.containerMode.allowedModes\` (see \`containerMode\` above).
 
 Every measure, color and switch of the Modern style is a setting under \`site.containerMode.modern\`, in one group for each part of the page. A setting that is left out keeps what it starts as, so a site writes only what it changes:
 
@@ -64,7 +64,7 @@ ${STARTING_VALUES}
 `,
     pt: `## Estilo Modern dos containers
 
-O estilo Modern desenha a mesma documentação como uma página plana: uma única superfície para a página, o cabeçalho e o menu, linhas finas no lugar de caixas, uma coluna de leitura com títulos maiores e um sumário marcado por uma linha lateral. O que é lido mantém a largura e o lugar que o estilo Classic lhe dá, e o menu abre por cima da página como nele: trocar de estilo não move nada. Nada do estilo Classic muda. Escolha o estilo com \`site.containerMode.defaultMode\` ou deixe o leitor escolher (veja \`containerMode\` acima).
+O estilo Modern desenha a mesma documentação como uma página plana: uma única superfície para a página, o cabeçalho e o menu, linhas finas no lugar de caixas, uma coluna de leitura com títulos maiores e um sumário marcado por uma linha lateral. O que é lido mantém a largura e o lugar que o estilo Classic lhe dá, e o menu abre por cima da página como nele: trocar de estilo não move nada. Nada do estilo Classic muda. Escolha o estilo em que o site começa com \`site.containerMode.defaultMode\`, deixe o leitor escolher ou permita um só estilo com \`site.containerMode.allowedModes\` (veja \`containerMode\` acima).
 
 Cada medida, cor e chave do estilo Modern é uma configuração em \`site.containerMode.modern\`, em um grupo para cada parte da página. Uma configuração omitida mantém o valor inicial; o site escreve apenas o que altera:
 
@@ -104,7 +104,7 @@ ${STARTING_VALUES}
 `,
     es: `## Estilo Modern de los contenedores
 
-El estilo Modern dibuja la misma documentación como una página plana: una sola superficie para la página, la cabecera y el menú, líneas finas en lugar de cajas, una columna de lectura con títulos más grandes y un índice marcado por una línea lateral. Lo que se lee mantiene el ancho y el lugar que le da el estilo Classic, y el menú se abre sobre la página como en él: cambiar de estilo no mueve nada. Nada del estilo Classic cambia. Elige el estilo con \`site.containerMode.defaultMode\` o deja que el lector lo elija (consulta \`containerMode\` arriba).
+El estilo Modern dibuja la misma documentación como una página plana: una sola superficie para la página, la cabecera y el menú, líneas finas en lugar de cajas, una columna de lectura con títulos más grandes y un índice marcado por una línea lateral. Lo que se lee mantiene el ancho y el lugar que le da el estilo Classic, y el menú se abre sobre la página como en él: cambiar de estilo no mueve nada. Nada del estilo Classic cambia. Elige el estilo con el que empieza el sitio en \`site.containerMode.defaultMode\`, deja que el lector lo elija o permite un solo estilo con \`site.containerMode.allowedModes\` (consulta \`containerMode\` arriba).
 
 Cada medida, color e interruptor del estilo Modern es un ajuste en \`site.containerMode.modern\`, en un grupo para cada parte de la página. Un ajuste omitido conserva su valor inicial; el sitio escribe solo lo que cambia:
 

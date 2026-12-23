@@ -6,6 +6,7 @@ const CONTROL_ICON_TAGS = {
   LanguageSelector: "FiGlobe",
   ThemeSelector: "BsSunFill",
   ContainerModeSelector: "FiLayout",
+  JsonContext: "FiAlertCircle",
   VersionSelector: "FiGitBranch",
   FocusMode: "LuScanEye",
   PdfDownload: "FiDownload",

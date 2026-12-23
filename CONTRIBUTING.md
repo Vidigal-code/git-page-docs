@@ -39,7 +39,7 @@ This is a pnpm + turbo monorepo: `frontend/` (Next.js viewer), `cli/` (the publi
 ### User references
 
 The generated documentation has focused references plus complete configuration recipes, migration/compatibility, troubleshooting, contributing/testing, document-guide configuration, narrow/foldable layouts and HTML-container guides. All pages are available in English, Portuguese and Spanish; Markdown filenames stay in English while titles and content preserve UTF-8 accents and special characters.
-The scaffold registers documentation versions 0.0.59, 0.0.58, 0.0.57, 0.0.56, 0.0.55, 0.0.54, 0.0.53, 0.0.52, 0.0.51, 0.0.50, 0.0.49, 0.0.48, 0.0.47, 0.0.46, 0.0.45, 0.0.44, 0.0.43, 0.0.42, 0.0.41, 0.0.40, 0.0.39, 0.0.38, 0.0.37, 0.0.36, 0.0.35, 0.0.34, 0.0.33, 0.0.32, 0.0.31, 0.0.30, 0.0.29, 0.0.28, 0.0.27, 0.0.26, 0.0.25, 0.0.24, 0.0.23, 0.0.22, 0.0.21, 0.0.20, 0.0.19, 0.0.18, 0.0.17, 0.0.16, 0.0.15, 0.0.14, 0.0.13, 0.0.12, 0.0.11, 0.0.10 and 0.0.9 in descending order with the current examples; the npm package version is 0.0.59. Paths and version badges match each generated documentation version. Existing older version folders are preserved.
+The scaffold registers documentation versions 0.0.60, 0.0.59, 0.0.58, 0.0.57, 0.0.56, 0.0.55, 0.0.54, 0.0.53, 0.0.52, 0.0.51, 0.0.50, 0.0.49, 0.0.48, 0.0.47, 0.0.46, 0.0.45, 0.0.44, 0.0.43, 0.0.42, 0.0.41, 0.0.40, 0.0.39, 0.0.38, 0.0.37, 0.0.36, 0.0.35, 0.0.34, 0.0.33, 0.0.32, 0.0.31, 0.0.30, 0.0.29, 0.0.28, 0.0.27, 0.0.26, 0.0.25, 0.0.24, 0.0.23, 0.0.22, 0.0.21, 0.0.20, 0.0.19, 0.0.18, 0.0.17, 0.0.16, 0.0.15, 0.0.14, 0.0.13, 0.0.12, 0.0.11, 0.0.10 and 0.0.9 in descending order with the current examples; the npm package version is 0.0.60. Paths and version badges match each generated documentation version. Existing older version folders are preserved.
 
 The scaffold has real nested sections: Guides → Configure your site / Read and explore / Automate and integrate → documents, plus Operations and development and Git/GitHub groups. Getting Started and Project overview remain the first destinations. Every parent section has its own localized Markdown overview: click its title to read it, or use the separate arrow to expand children. Breadcrumb ancestors such as Guides → Configure your site remain navigable. Recursive `submenus` can extend the hierarchy without a fixed depth limit; `site.nestedMenusEnabled: false` keeps every destination in a flat presentation.
 With the navigation padlock unlocked, Previous and Next center the current destination inside the desktop sidebar or mobile drawer, within its scroll range. Opening, unlocking or resizing the menu also centers it. Manual scrolling is preserved between page changes; a locked menu preserves its position. Theme and language icon buttons fill mobile-menu rows with centered icons; desktop-header controls remain compact. The responsive-layout reference covers widths of 280, 320, 344, 390 and 768 CSS pixels and folding/orientation checks.
@@ -91,7 +91,7 @@ Read or download the [GitPageDocs project guide (PDF, English)](cli/content/asse
 Configure `site.pdf` with `enabled`, `previewEnabled`, `downloadEnabled` and `openInNewTabEnabled` (all default to `true`). The version config uses `routesPdf`, `pdf.pathPdf` per language and `menusHeaderPdf` with `page:23` for the bundled example. Route-level preview/download/new-tab options go inside `pdf`; `hierarchyPage.pdf` and `hierarchyMenu.pdf` order the content and menu sections.
 
 ```json
-{ "id": 23, "pdf": { "pathPdf": { "en": "gitpagedocs/docs/versions/0.0.59/en/pdfs/gitpagedocs-project-guide.pdf", "pt": "gitpagedocs/docs/versions/0.0.59/en/pdfs/gitpagedocs-project-guide.pdf", "es": "gitpagedocs/docs/versions/0.0.59/en/pdfs/gitpagedocs-project-guide.pdf" }, "previewEnabled": true, "downloadEnabled": true, "openInNewTabEnabled": true } }
+{ "id": 23, "pdf": { "pathPdf": { "en": "gitpagedocs/docs/versions/0.0.60/en/pdfs/gitpagedocs-project-guide.pdf", "pt": "gitpagedocs/docs/versions/0.0.60/en/pdfs/gitpagedocs-project-guide.pdf", "es": "gitpagedocs/docs/versions/0.0.60/en/pdfs/gitpagedocs-project-guide.pdf" }, "previewEnabled": true, "downloadEnabled": true, "openInNewTabEnabled": true } }
 ```
 
 On narrow and touch screens the site draws the pages of a PDF itself, at the width of the container. Elsewhere, and in new tabs, the native browser viewer shows it through validated `application/pdf` Blob URLs. Preview, download and new-tab actions all require CORS permission for external files. Opening a new tab does not navigate to the raw repository URL, so that server's Content-Type/Content-Disposition does not force a download. Browser PDF support and user preferences still apply. With preview disabled, the first download or new-tab action loads the PDF; cached bytes are reused. File/network errors and blocked pop-ups are reported without silently falling back to the raw URL.
@@ -116,7 +116,7 @@ A Markdown, HTML, video, audio or PDF route can define `pagination.items: [{ rou
 
 `site.containerBackToTop` adds a button at the end of a container that returns to the top of a long page, beside the pagination of that container when it has one. It is off by default: turn it on for every container there, for one container with `backToTop` on its route in any route collection, or for a whole version through `routeDefaults`. Its options are `enabled`, `minPageHeightViewports` (a finite number greater than 1, 3 by default), `alignment`, `display` (`icon` or `text`), `icon` and `iconSize`; an option of the route wins over the same option of the site. A container in fullscreen does not show it. The same camelCase keys are read from `.json`, `.js`, `.ts`, `.xml`, `.txt` and `.ini` files, and the bundled `page:50` turns it on in its PDF container. See the Configuration guide for the options table.
 
-`site.headerControls` leaves any control out of the header, on every screen, by setting its name to `false`: `projectLink`, `versionLinks`, `info`, `preview`, `audioPlayer`, `quickNavigation`, `versionSelector`, `languageSelector`, `containerModeSelector`, `themeSelector` and `themeModeToggle`. A control that is left out keeps what it does: Ctrl+K still opens the quick navigation, and an address still names the version, the language, the theme, its mode and the container style. Only the background music, which nothing else plays, stops with its button.
+`site.headerControls` leaves any control out of the header, on every screen, by setting its name to `false`: `projectLink`, `versionLinks`, `info`, `preview`, `jsonContext`, `audioPlayer`, `quickNavigation`, `versionSelector`, `languageSelector`, `containerModeSelector`, `themeSelector` and `themeModeToggle`. A control that is left out keeps what it does: Ctrl+K still opens the quick navigation, an address still names the version, the language, the theme, its mode and the container style, and `?jsoncontext=` still shows the JSON context. Only the background music, which nothing else plays, stops with its button.
 
 `routesMd[].routeGuideTags` selects safe HTML element types for the automatic Markdown guide. Official routes explicitly select h1, h2 and h3; omitted lists preserve h1–h6 compatibility, and an empty list disables automatic entries. `routeGuideBrand` enables automatic indexing; `routeGuideSpecificBrand` filters eligible element IDs. Labels use title, alt or visible text, limited to 96 characters plus an ellipsis. Unsupported tags are reported and skipped; selecting a tag never bypasses sanitization. See `route-guide.md` for configuration, examples, stable IDs and collapsed details.
 `routesMd[].markdownMarkers.items` marks arbitrary visible Markdown text or elements using exactly one of `text` or `selector`, with a unique `id`, optional one-based `occurrence`, localized `label` and theme colors. Every valid marker highlights its target and adds an index link. `site.markdownMarkers` supplies shared enablement/styles; route and item options refine them. Explicit markers remain available with `routeGuideTags: []` or `routeGuideBrand: false` and keep their configured label when an automatic entry shares the target. Targets remain unique across repeated Markdown blocks, and source copy/download stays unchanged. See `markdown-markers.md` for translated examples and validation behavior.
@@ -134,13 +134,13 @@ Keep both `routesHtml` and `menusHeaderHtml` in the version configuration. Menu 
     "title": { "en": "DOOM: HTML example", "pt": "DOOM: exemplo HTML", "es": "DOOM: ejemplo HTML" },
     "description": { "en": "Load an interactive HTML demo", "pt": "Carregue uma demonstração HTML interativa", "es": "Carga una demostración HTML interactiva" },
     "titleIsVisible": true, "descriptionIsVisible": true, "container": "full",
-    "path": { "en": "gitpagedocs/docs/versions/0.0.59/en/html/doom.html", "pt": "gitpagedocs/docs/versions/0.0.59/pt/html/doom.html", "es": "gitpagedocs/docs/versions/0.0.59/es/html/doom.html" }
+    "path": { "en": "gitpagedocs/docs/versions/0.0.60/en/html/doom.html", "pt": "gitpagedocs/docs/versions/0.0.60/pt/html/doom.html", "es": "gitpagedocs/docs/versions/0.0.60/es/html/doom.html" }
   }],
   "menusHeaderHtml": [{
     "id": 29,
-    "en": { "title": "DOOM: HTML example", "pathClick": "gitpagedocs/docs/versions/0.0.59/en/html/doom.html" },
-    "pt": { "title": "DOOM: exemplo HTML", "pathClick": "gitpagedocs/docs/versions/0.0.59/pt/html/doom.html" },
-    "es": { "title": "DOOM: ejemplo HTML", "pathClick": "gitpagedocs/docs/versions/0.0.59/es/html/doom.html" }
+    "en": { "title": "DOOM: HTML example", "pathClick": "gitpagedocs/docs/versions/0.0.60/en/html/doom.html" },
+    "pt": { "title": "DOOM: exemplo HTML", "pathClick": "gitpagedocs/docs/versions/0.0.60/pt/html/doom.html" },
+    "es": { "title": "DOOM: ejemplo HTML", "pathClick": "gitpagedocs/docs/versions/0.0.60/es/html/doom.html" }
   }]
 }
 ```
@@ -156,8 +156,8 @@ A `routesMmd` route shows a Mermaid diagram in its own container, opened whole a
   "hierarchyPage": { "md": 0, "sourceViewer": 1, "html": 2, "video": 3, "audio": 4, "pdf": 5, "mmd": 6 },
   "hierarchyMenu": { "md": 0, "sourceViewer": 1, "html": 2, "video": 3, "audio": 4, "pdf": 5, "mmd": 6 },
   "routesMmd": [
-    { "id": 70, "path": { "en": "gitpagedocs/docs/versions/0.0.59/en/mmd/mermaid.mmd", "pt": "gitpagedocs/docs/versions/0.0.59/pt/mmd/mermaid.mmd", "es": "gitpagedocs/docs/versions/0.0.59/es/mmd/mermaid.mmd" } },
-    { "id": 71, "path": { "en": "gitpagedocs/docs/versions/0.0.59/en/mmd/mermaid-config.json", "pt": "gitpagedocs/docs/versions/0.0.59/pt/mmd/mermaid-config.json", "es": "gitpagedocs/docs/versions/0.0.59/es/mmd/mermaid-config.json" } }
+    { "id": 70, "path": { "en": "gitpagedocs/docs/versions/0.0.60/en/mmd/mermaid.mmd", "pt": "gitpagedocs/docs/versions/0.0.60/pt/mmd/mermaid.mmd", "es": "gitpagedocs/docs/versions/0.0.60/es/mmd/mermaid.mmd" } },
+    { "id": 71, "path": { "en": "gitpagedocs/docs/versions/0.0.60/en/mmd/mermaid-config.json", "pt": "gitpagedocs/docs/versions/0.0.60/pt/mmd/mermaid-config.json", "es": "gitpagedocs/docs/versions/0.0.60/es/mmd/mermaid-config.json" } }
   ],
   "menusHeaderMmd": [
     { "id": 70, "en": { "title": "Diagram", "pathClick": "page:70" }, "pt": { "title": "Diagrama", "pathClick": "page:70" }, "es": { "title": "Diagrama", "pathClick": "page:70" } }
@@ -209,11 +209,11 @@ flowchart LR
 
 | Example | Live | Source |
 | --- | --- | --- |
-| Plain diagram | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=70) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=70&only=mmd) | [mermaid.mmd](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/mmd/mermaid.mmd) |
-| Scenarios in JSON | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=71) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=71&only=mmd) | [mermaid-config.json](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/mmd/mermaid-config.json) · [mermaid-checkout.mmd](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/mmd/mermaid-checkout.mmd) |
-| Scenarios in JavaScript | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=72) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=72&only=mmd) | [mermaid-config.js](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/mmd/mermaid-config.js) |
-| Scenarios in TypeScript | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=73) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=73&only=mmd) | [mermaid-config.ts](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/mmd/mermaid-config.ts) · [mermaid-login.mmd](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/mmd/mermaid-login.mmd) |
-| Guide | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=45) | [mermaid.md](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/md/mermaid.md) |
+| Plain diagram | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=70) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=70&only=mmd) | [mermaid.mmd](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.60/en/mmd/mermaid.mmd) |
+| Scenarios in JSON | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=71) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=71&only=mmd) | [mermaid-config.json](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.60/en/mmd/mermaid-config.json) · [mermaid-checkout.mmd](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.60/en/mmd/mermaid-checkout.mmd) |
+| Scenarios in JavaScript | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=72) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=72&only=mmd) | [mermaid-config.js](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.60/en/mmd/mermaid-config.js) |
+| Scenarios in TypeScript | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=73) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=73&only=mmd) | [mermaid-config.ts](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.60/en/mmd/mermaid-config.ts) · [mermaid-login.mmd](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.60/en/mmd/mermaid-login.mmd) |
+| Guide | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=45) | [mermaid.md](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.60/en/md/mermaid.md) |
 
 ### Code container
 
@@ -244,7 +244,7 @@ A `routesCode` route opens a program in a small development environment: the cod
 }
 ```
 
-JavaScript runs in the reader's browser, in a worker that is ended after `runner.timeoutMs`. The other languages run on the service named by `runner.url`, which receives the request of the Piston execution engine (`{ language, version, files, stdin }`); without one, the program, its expected output and its steps are still shown, and the play button beside Edit takes the steps straight to the last one. `editable` lets the reader change the program in the page, and `?only=code` opens the container on its own. The guide is in [code.md](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/code.md) and the nine examples start at [route 80](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=80).
+JavaScript runs in the reader's browser, in a worker that is ended after `runner.timeoutMs`. The other languages run on the service named by `runner.url`, which receives the request of the Piston execution engine (`{ language, version, files, stdin }`); without one, the program, its expected output and its steps are still shown, and the play button beside Edit takes the steps straight to the last one. `editable` lets the reader change the program in the page, and `?only=code` opens the container on its own. The guide is in [code.md](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.60/en/code.md) and the nine examples start at [route 80](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=80).
 
 ### Downloads container
 
@@ -278,11 +278,11 @@ Each file has `file` (a path inside the folder of the configuration) or `url` (a
 
 | Example | Page | Configuration |
 | --- | --- | --- |
-| `.json` | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=90) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=90&only=downloads) | [downloads.json](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/downloads/downloads.json) |
-| `.config.js` | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=91) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=91&only=downloads) | [downloads.config.js](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/downloads/downloads.config.js) |
-| `.config.ts` | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=92) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=92&only=downloads) | [downloads.config.ts](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/downloads/downloads.config.ts) |
-| `.xml` | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=93) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=93&only=downloads) | [downloads.xml](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/downloads/downloads.xml) |
-| Guide | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=47) | [downloads.md](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/md/downloads.md) |
+| `.json` | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=90) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=90&only=downloads) | [downloads.json](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.60/en/downloads/downloads.json) |
+| `.config.js` | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=91) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=91&only=downloads) | [downloads.config.js](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.60/en/downloads/downloads.config.js) |
+| `.config.ts` | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=92) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=92&only=downloads) | [downloads.config.ts](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.60/en/downloads/downloads.config.ts) |
+| `.xml` | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=93) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=93&only=downloads) | [downloads.xml](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.60/en/downloads/downloads.xml) |
+| Guide | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=47) | [downloads.md](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.60/en/md/downloads.md) |
 
 ### Links container
 
@@ -352,8 +352,8 @@ Every key is optional. An action has `route` (the id of a page, opened in the la
 
 | Example | Page | Configuration |
 | --- | --- | --- |
-| Cover | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=100) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=100&only=home) | [home.json](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/home/home.json) |
-| Guide | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=48) | [home.md](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.59/en/md/home.md) |
+| Cover | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=100) · [content only](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=100&only=home) | [home.json](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.60/en/home/home.json) |
+| Guide | [open](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?menu=en&id=48) | [home.md](https://github.com/Vidigal-code/git-page-docs/blob/main/gitpagedocs/docs/versions/0.0.60/en/md/home.md) |
 
 ### Content-only links
 
@@ -377,7 +377,7 @@ Writing the site also writes, for each language, one JSON file with the whole do
 gitpagedocs/docs/versions/<version>/<language>/jsoncontext/contextjsondocs.json
 ```
 
-Add `jsoncontext=<file name>` to the address of a documentation and the site shows the file of the language the address names (`lang`, or else `menu`) as a browser shows a JSON file, its whole text and nothing else: [English](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?lang=en&jsoncontext=contextjsondocs.json) · [Português](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?lang=pt&jsoncontext=contextjsondocs.json) · [Español](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?lang=es&jsoncontext=contextjsondocs.json). With `jsoncontextview=page` the same file comes in a page of the site, with buttons to copy it, save it and open the stored file.
+Add `jsoncontext=<file name>` to the address of a documentation and the site shows the file of the language the address names (`lang`, or else `menu`) as a browser shows a JSON file, its whole text and nothing else: [English](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?lang=en&jsoncontext=contextjsondocs.json) · [Português](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?lang=pt&jsoncontext=contextjsondocs.json) · [Español](https://vidigal-code.github.io/git-page-docs/vidigal-code/git-page-docs?lang=es&jsoncontext=contextjsondocs.json). With `jsoncontextview=page` the same file comes in a page of the site, with buttons to copy it, save it and open the stored file. The header also draws a button, the one with the exclamation mark, that opens the file of each language in a dialog over the page, to read it, copy it, save it or open the stored file; `site.headerControls.jsonContext` set to `false` leaves it out.
 
 `site.jsonContext` sets the name of the file, the address its pages are linked from, the versions it is written for, how the site shows it (`view`), what it carries (`include`) and the kinds of content it describes (`contentTypes`). The file is open to everyone who reaches the site: a site that asks for a password gets none, a page with `authorization` is left out, and the settings are copied without anything that opens a door.
 
@@ -420,7 +420,7 @@ Write `updateDate` of a version as an ISO date (`2026-12-06`, optionally `2026-1
 {
   "versionControl": {
     "updateDateFormat": { "pt": "dd/MM/yyyy", "en": "MMMM d, yyyy", "es": "d 'de' MMMM 'de' yyyy" },
-    "versions": [{ "id": "0.0.59", "path": "gitpagedocs/docs/versions/0.0.59/config.json", "updateDate": "2026-12-06" }]
+    "versions": [{ "id": "0.0.60", "path": "gitpagedocs/docs/versions/0.0.60/config.json", "updateDate": "2026-12-06" }]
   }
 }
 ```

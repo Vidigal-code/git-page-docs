@@ -89,3 +89,30 @@ describe("the documentation under the bar of a page that hosts it", () => {
     expect(live["margin-right"]).toBe("var(--studio-panel-width)");
   });
 });
+
+describe("the bar of the studio", () => {
+  it("goes from one side of the window to the other and down to its end, so nothing of the page shows around it", () => {
+    const dock = ruleOf(STUDIO_SHEET, ".dock");
+    expect(dock).toMatchObject({ position: "fixed", right: "0", bottom: "0", left: "0" });
+    // A bar that floated at the middle left the room kept for it showing at its sides and under it: an empty strip of the footer, and of the menu.
+    expect(dock.transform).toBeUndefined();
+    expect(dock["max-width"]).toBeUndefined();
+    expect(dock["border-radius"]).toBeUndefined();
+  });
+
+  it("is as tall as the room the documentation keeps for it, which it covers", () => {
+    const dock = ruleOf(STUDIO_SHEET, ".dock");
+    expect(dock).toMatchObject({ "box-sizing": "border-box", height: "var(--studio-dock-space)", background: "var(--studio-surface)" });
+  });
+
+  it("keeps its actions at the middle where they fit, and reachable from the first one where they do not", () => {
+    // Auto margins give the room at the sides away when there is none, so a row that scrolls starts at its first action.
+    expect(ruleOf(STUDIO_SHEET, ".dockGroup:first-child")["margin-inline-start"]).toBe("auto");
+    expect(ruleOf(STUDIO_SHEET, ".dockGroup:last-child")["margin-inline-end"]).toBe("auto");
+    expect(ruleOf(STUDIO_SHEET, ".dock")["justify-content"]).toBeUndefined();
+  });
+
+  it("says what was done right above the bar, whatever its height", () => {
+    expect(ruleOf(STUDIO_SHEET, ".notice").bottom).toBe("calc(var(--studio-dock-space) + 12px)");
+  });
+});

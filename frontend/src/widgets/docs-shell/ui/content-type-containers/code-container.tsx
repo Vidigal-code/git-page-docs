@@ -17,6 +17,7 @@ import { useCodeDebugger } from "../../model/use-code-debugger";
 import { useCodeExample, type CodeExample } from "../../model/use-code-example";
 import { useCodeRun, type CodeRunState } from "../../model/use-code-run";
 import { useCopyFeedback } from "../../model/use-copy-feedback";
+import { useKeptSource, useSourceKeeper, type SourceKeeper } from "../../model/use-kept-source";
 import { CodeDebugBar } from "./code-debug-bar";
 import { CodeListing } from "./code-listing";
 import { CodeDebugPanels, CodeInputPanel, CodeOutputPanel } from "./code-panels";
@@ -46,8 +47,10 @@ interface CodeWorkbenchProps {
   document: CodeDocument;
   labels: CodeLabels;
   theme: { id: string; isDark: boolean };
-  /** The route allows the reader to change the program. */
+  /** The reader may change the program: the route allows it, or what hosts the documentation keeps what is written. */
   editable: boolean;
+  /** Takes the program as its editor left it, where something keeps it. */
+  keepSource?: SourceKeeper;
   runnerConfig?: CodeRunnerConfig;
   runnerFactory: RunnerFactory;
   /** Actions of the frame (open on its own, fullscreen), placed at the end of the toolbar. */
@@ -180,10 +183,11 @@ function CodeSide({ document, labels, example, debug, run, stepping, editing, ca
 }
 
 /** The program with its tools: run, follow step by step, change, copy and download. */
-function CodeWorkbench({ document, labels, theme, editable, runnerConfig, runnerFactory, frameActions }: Readonly<CodeWorkbenchProps>) {
+function CodeWorkbench({ document, labels, theme, editable, keepSource, runnerConfig, runnerFactory, frameActions }: Readonly<CodeWorkbenchProps>) {
   const example = useCodeExample(document);
   const { source, input } = example;
   const [editing, setEditing] = useState(false);
+  useKeptSource({ original: document.source, source, isEditing: editing, keep: keepSource });
   const debug = useCodeDebugger(document);
   const plan = useMemo(() => resolveRunnerPlan(document.language, runnerConfig), [document.language, runnerConfig]);
   const runner = useMemo(() => runnerFactory(plan), [runnerFactory, plan]);
@@ -237,6 +241,7 @@ function CodeWorkbench({ document, labels, theme, editable, runnerConfig, runner
 export function CodeContainer(props: Readonly<CodeContainerProps>) {
   const { document, language, config, isDarkMode = false, activeThemeId = "", runnerFactory = createRunner } = props;
   const labels = resolveCodeLabels(props.langmenu, language);
+  const keepSource = useSourceKeeper("code", config?.id, document?.origin);
   const routeHeader = resolveContentHeaderText(config, language, isDarkMode);
   // The route text wins; the configuration file fills in what the route leaves out.
   const title = routeHeader.title ?? document?.title;
@@ -258,7 +263,8 @@ export function CodeContainer(props: Readonly<CodeContainerProps>) {
               document={document}
               labels={labels}
               theme={{ id: activeThemeId, isDark: isDarkMode }}
-              editable={config?.editable === true}
+              editable={config?.editable === true || keepSource !== undefined}
+              keepSource={keepSource}
               runnerConfig={config?.runner}
               runnerFactory={runnerFactory}
               frameActions={frameActions}

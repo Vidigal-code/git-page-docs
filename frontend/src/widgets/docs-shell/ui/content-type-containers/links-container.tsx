@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { FiArrowRight } from "@react-icons/all-files/fi/FiArrowRight";
 import { FiExternalLink } from "@react-icons/all-files/fi/FiExternalLink";
 import type { LinkItem, LinksDocument, SiteConfig } from "@/entities/docs";
@@ -17,12 +18,12 @@ interface LinksContainerProps extends CardListFrameProps {
 const NEW_TAB = { target: "_blank", rel: "noopener noreferrer" } as const;
 
 /** One link: what is said about it, its address and the button that follows it. */
-function LinkCard({ item, labels, isDarkMode }: Readonly<{ item: LinkItem; labels: LinksLabels; isDarkMode: boolean }>) {
+function LinkCard({ item, labels, isDarkMode, controls }: Readonly<{ item: LinkItem; labels: LinksLabels; isDarkMode: boolean; controls: ReactNode }>) {
   const opensNewTab = item.target === "newTab";
   const { button } = item;
   const detail = <span className={styles.detailName} data-testid="link-address">{linkAddressLabel(item.url)}</span>;
   return (
-    <Card title={item.title} description={item.description} detail={detail} testId="link-item">
+    <Card title={item.title} description={item.description} detail={detail} controls={controls} testId="link-item">
       <a href={item.url} {...(opensNewTab ? NEW_TAB : {})} {...cardButtonProps(button, isDarkMode)} data-target={item.target} data-testid="link-button">
         <CardButtonContent
           button={button}
@@ -43,9 +44,10 @@ export function LinksContainer({ document, langmenu, ...frame }: Readonly<LinksC
       frame={frame}
       document={document}
       labels={labels}
-      testId="links"
+      type="links"
       itemKey={(item) => `${item.url}|${item.target}|${item.title ?? ""}`}
-      renderItem={(item) => <LinkCard item={item} labels={labels} isDarkMode={isDarkMode} />}
+      itemName={(item) => item.title ?? linkAddressLabel(item.url)}
+      renderItem={(item, controls) => <LinkCard item={item} labels={labels} isDarkMode={isDarkMode} controls={controls} />}
     />
   );
 }

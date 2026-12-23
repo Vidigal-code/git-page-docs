@@ -7,7 +7,7 @@ import type { ContainerPaginationOptions } from "./container-pagination";
 import type { ContainerBackToTopOptions } from "./container-back-to-top";
 import type { HeaderControlsOptions } from "./header-controls";
 import type { RouteGuideAlignment, RouteGuidePosition } from "./route-guide";
-import type { ModernStyleSettings } from "./modern-style";
+import type { ContainerModeOptions } from "./container-mode";
 
 /**
  * Any language code a site may ship ("pt", "en" and "es" are the bundled ones).
@@ -18,7 +18,6 @@ import type { ModernStyleSettings } from "./modern-style";
 export type LanguageCode = `${string}`;
 
 export type ThemeMode = "light" | "dark";
-export type ContainerMode = "classic" | "modern";
 
 export interface PdfOptions {
   enabled?: boolean;
@@ -73,8 +72,8 @@ export interface SiteConfig extends IconConfigFields<StandardIconName> {
   headerControls?: HeaderControlsOptions;
   defaultTheme: string;
   defaultThemeMode?: ThemeMode;
-  /** The style the containers are drawn in; `modern` holds every measure, color and switch of the Modern one. */
-  containerMode?: { enabled?: boolean; defaultMode?: ContainerMode; modern?: ModernStyleSettings };
+  /** The style the containers are drawn in: the ones the site allows, the one it starts with and the look of the Modern one. */
+  containerMode?: ContainerModeOptions;
   /** The file that carries the whole documentation of a language, shown when an address asks for it with `?jsoncontext=<file name>`. */
   jsonContext?: Partial<Omit<JsonContextSettings, "include">> & { include?: Partial<JsonContextInclude> };
   backgroundEffects?: SiteBackgroundEffectsConfig;

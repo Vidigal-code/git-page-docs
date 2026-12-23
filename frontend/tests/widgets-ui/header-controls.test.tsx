@@ -18,6 +18,8 @@ afterEach(() => {
 /** A version with everything a header has a control for. */
 const VERSION = { id: "v1", path: "", projectLink: "https://example.test/project", previewProject: "https://example.test/preview", updateDate: "2026-01-02", branch: "https://example.test/tree/main" };
 const OTHER_VERSION = { id: "v2", path: "" };
+/** Where the documentation keeps the JSON context of each language. */
+const JSON_CONTEXT_FOLDERS = { en: "/docs/v1/en/jsoncontext/", pt: "/docs/v1/pt/jsoncontext/" };
 
 function argsOf(headerControls: Partial<Record<HeaderControl, boolean>> | undefined): UseBuildDocsControlsConfigArgs {
   const config = withConfigDefaults({
@@ -29,7 +31,8 @@ function argsOf(headerControls: Partial<Record<HeaderControl, boolean>> | undefi
     },
   });
   return {
-    data: makeDocsData({ config, activeVersion: VERSION, availableVersions: [VERSION, OTHER_VERSION] }), activeLayout: { mode: "dark" }, language: "en",
+    data: makeDocsData({ config, activeVersion: VERSION, availableVersions: [VERSION, OTHER_VERSION], jsonContextFolders: JSON_CONTEXT_FOLDERS }),
+    activeLayout: { mode: "dark" }, language: "en",
     selectedVersionValue: "v1", activeThemeId: "aurora-dark", canToggleMode: true, nextModeIsDark: false, currentPage: undefined, pageHasMarkdown: true,
   };
 }
@@ -49,6 +52,7 @@ const DRAWN: Readonly<Record<Exclude<HeaderControl, "audioPlayer">, { role: "but
   versionLinks: { role: "button", name: "Repository links" },
   info: { role: "button", name: "Last update version" },
   preview: { role: "link", name: "Preview" },
+  jsonContext: { role: "button", name: "JSON context" },
   quickNavigation: { role: "button", name: "Ctrl+K" },
   versionSelector: { role: "button", name: "Version" },
   languageSelector: { role: "button", name: "Language selector" },

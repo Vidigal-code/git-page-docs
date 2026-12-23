@@ -78,9 +78,9 @@ export const SEARCH_OWNER_PLACEHOLDER = {
 } as const;
 
 export const SEARCH_REPO_PLACEHOLDER = {
-    en: "Repository (ex: git-page-link-create)",
-    pt: "Repositório (ex: git-page-link-create)",
-    es: "Repositorio (ej: git-page-link-create)",
+    en: "Repository (ex: git-page-docs)",
+    pt: "Repositório (ex: git-page-docs)",
+    es: "Repositorio (ej: git-page-docs)",
 } as const;
 
 export const SEARCH_BUTTON = {

@@ -9,7 +9,7 @@ afterEach(cleanup);
 it("keeps the configured violet theme when the selector is hidden despite the Polaris URL", async () => {
   window.localStorage.clear();
   const query = "theme=polaris-parallax-dark&modetheme=dark&menu=pt&id=10";
-  const pathname = "/Vidigal-code/git-page-link-create";
+  const pathname = "/Vidigal-code/git-page-docs-example";
   setWindowUrl(`${pathname}?${query}`);
   const data = makeDocsData();
   data.config.site = makeSite({ hideThemeSelector: true, defaultTheme: "violet-dark", defaultThemeMode: "dark" });

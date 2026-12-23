@@ -38,6 +38,8 @@ interface ContainerControlsProps {
   /** Opens the list of the actions, in a dialog at the center of the page. */
   onMore: () => void;
   drag?: ControlDrag;
+  /** The container the bar stands above, as a press on that container reads it; absent for a bar above anything else. */
+  target?: string;
 }
 
 /**
@@ -46,7 +48,7 @@ interface ContainerControlsProps {
  * main ones; a narrow bar keeps the icons, and the narrowest the button used
  * most beside one that lists them all.
  */
-export function ContainerControls({ name, actions, moreLabel, onMore, drag }: Readonly<ContainerControlsProps>) {
+export function ContainerControls({ name, actions, moreLabel, onMore, drag, target }: Readonly<ContainerControlsProps>) {
   const [isOver, setIsOver] = useState(false);
   const named = (label: string): string => `${label}: ${name}`;
   /** Takes what is dragged over the bar. A browser drops only where the events of coming in and of being over are both cancelled. */
@@ -70,7 +72,7 @@ export function ContainerControls({ name, actions, moreLabel, onMore, drag }: Re
     }
     : {};
   return (
-    <div className={styles.controls} data-drop={(isOver && drag?.accepts) || undefined} {...dropHandlers}>
+    <div className={styles.controls} data-container={target} data-drop={(isOver && drag?.accepts) || undefined} {...dropHandlers}>
       {drag && (
         // The pointer drags by this handle; the keyboard and the touch move with the buttons beside it.
         <span className={styles.dragHandle} draggable title={drag.label} aria-hidden onDragEnd={drag.onEnd}

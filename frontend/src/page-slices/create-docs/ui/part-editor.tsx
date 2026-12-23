@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FiMaximize2 } from "@react-icons/all-files/fi/FiMaximize2";
 import { FiMinimize2 } from "@react-icons/all-files/fi/FiMinimize2";
 import { FiX } from "@react-icons/all-files/fi/FiX";
@@ -8,20 +8,22 @@ import { SMALL_SCREEN_MEDIA_QUERY } from "@/shared/config/constants";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
 import { usePanelDialog } from "@/shared/lib/use-panel-dialog";
 import { ModalSelect } from "@/shared/ui/modal-select";
+import { TabList } from "@/shared/ui/tab-list";
 import { fill, problemText, type StudioTexts } from "../content";
-import { VALUE_SHEET, canSave, closeSheets, openSheets, openingSheet, withSheetText, withSheetValue, type Sheet, type SheetKind } from "../model/editor";
+import { VALUE_SHEET, canSave, closeSheets, openSheets, openingSheet, placeOf, withSheetText, withSheetValue, type PressedText, type Sheet, type SheetKind } from "../model/editor";
 import type { FormHints } from "../model/form";
 import type { Part } from "../model/parts";
 import type { JsonValue } from "../model/project";
 import { SHORTCUTS, commandOf } from "../model/shortcuts";
 import { isTypingIn } from "./browser";
 import { JsonForm } from "./json-form";
-import { TabList } from "./tab-list";
 import { TextPreview, hasPreview } from "./text-preview";
 import styles from "./studio.module.css";
 
 /** How long the editor waits after the last change before the page shows the part as it is being written. */
 const DRAFT_DELAY_MS = 250;
+/** What an editor that was not opened by a press on the page opens at. */
+const NOTHING_PRESSED: readonly PressedText[] = [];
 
 export interface PartEditorProps {
   /** What is edited, as its heading says it. */
@@ -38,6 +40,8 @@ export interface PartEditorProps {
   field?: string;
   /** What the editor opens on: the options of the part, unless what it shows is asked for. */
   opensOn?: SheetKind;
+  /** What was pressed in the page: the text of the file the editor opens on is written from where it says it. */
+  at?: readonly PressedText[];
   /** The options of the part in another shape, above their form: it writes the same value. */
   renderLead?: (value: JsonValue, onChange: (value: JsonValue) => void) => ReactNode;
   /**
@@ -61,8 +65,9 @@ export interface PartEditorProps {
  * besides its options: a tab for each where there is room, and a list at the
  * center of a small screen.
  */
-export function PartEditor({ title, part, hints, documentHints, language, texts, field = "", opensOn = "options", renderLead, onDraft, onSave, onCancel }: Readonly<PartEditorProps>) {
+export function PartEditor({ title, part, hints, documentHints, language, texts, field = "", opensOn = "options", at = NOTHING_PRESSED, renderLead, onDraft, onSave, onCancel }: Readonly<PartEditorProps>) {
   const { dialogRef, closeOnEscape } = usePanelDialog(onCancel);
+  const sourceRef = useRef<HTMLTextAreaElement>(null);
   const isSmallScreen = useMediaQuery(SMALL_SCREEN_MEDIA_QUERY);
   const [opened] = useState(() => openSheets(part));
   const [sheets, setSheets] = useState(opened);
@@ -98,6 +103,16 @@ export function PartEditor({ title, part, hints, documentHints, language, texts,
     }, DRAFT_DELAY_MS);
     return () => window.clearTimeout(timer);
   }, [onDraft, opened, part, sheets, texts]);
+
+  // The text of a file opens where it says what was pressed in the page, ready to be written from there.
+  useEffect(() => {
+    const source = sourceRef.current;
+    const place = source ? placeOf(source.value, at) : undefined;
+    if (!source || place === undefined) return;
+    source.setSelectionRange(place, place);
+    // A field that takes the focus shows where its caret is.
+    source.focus();
+  }, [at]);
 
   // The keys that save are heard wherever the focus is: the page beside the editor is used while it is open.
   useEffect(() => {
@@ -141,7 +156,7 @@ export function PartEditor({ title, part, hints, documentHints, language, texts,
           <div className={styles.panes} data-panes={hasPreview(sheet.id) ? 2 : 1}>
             <section className={styles.pane} aria-label={texts.text}>
               <h3 className={styles.paneTitle}>{texts.text}</h3>
-              <textarea key={sheet.id} className={styles.source} aria-label={texts.text} spellCheck={false} value={sheet.text}
+              <textarea ref={sourceRef} key={sheet.id} className={styles.source} aria-label={texts.text} spellCheck={false} value={sheet.text}
                 onChange={event => update(withSheetText(sheet, event.target.value))} />
             </section>
             {hasPreview(sheet.id) && (
@@ -161,8 +176,9 @@ export function PartEditor({ title, part, hints, documentHints, language, texts,
               <div className={styles.paneBody}>
                 {/* A filter narrows what is shown to the fields it finds. */}
                 {sheet.id === VALUE_SHEET && filter.trim() === "" && renderLead?.(sheet.value, value => update(withSheetValue(sheet, value)))}
-                <JsonForm value={sheet.value} hints={sheet.id === VALUE_SHEET ? hints : documentHints} texts={texts} language={language} filter={filter}
-                  onChange={value => update(withSheetValue(sheet, value))} />
+                {/* The files say the same thing in each language, so one form goes from a file to the next with what it has open and found; the options are another form. */}
+                <JsonForm key={sheet.id === VALUE_SHEET ? "options" : "content"} value={sheet.value} hints={sheet.id === VALUE_SHEET ? hints : documentHints}
+                  texts={texts} language={language} filter={filter} onChange={value => update(withSheetValue(sheet, value))} />
               </div>
             </section>
             <section className={styles.pane} aria-label={texts.json}>

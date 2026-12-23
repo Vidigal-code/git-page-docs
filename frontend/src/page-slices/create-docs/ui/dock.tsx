@@ -10,6 +10,7 @@ import { FiDroplet } from "@react-icons/all-files/fi/FiDroplet";
 import { FiFileText } from "@react-icons/all-files/fi/FiFileText";
 import { FiList } from "@react-icons/all-files/fi/FiList";
 import { FiMoreHorizontal } from "@react-icons/all-files/fi/FiMoreHorizontal";
+import { FiMousePointer } from "@react-icons/all-files/fi/FiMousePointer";
 import { FiPlus } from "@react-icons/all-files/fi/FiPlus";
 import { FiRefreshCw } from "@react-icons/all-files/fi/FiRefreshCw";
 import { FiSearch } from "@react-icons/all-files/fi/FiSearch";
@@ -17,22 +18,24 @@ import { FiSettings } from "@react-icons/all-files/fi/FiSettings";
 import { FiSliders } from "@react-icons/all-files/fi/FiSliders";
 import { FiTrash2 } from "@react-icons/all-files/fi/FiTrash2";
 import { FiUpload } from "@react-icons/all-files/fi/FiUpload";
+import { TabList, type TabItem } from "@/shared/ui/tab-list";
 import { fill, type StudioTexts } from "../content";
 import { isOneOf } from "../model/project";
 import { SHORTCUTS, type StudioCommand } from "../model/shortcuts";
 import { SITE_SECTIONS, type SiteSection } from "../model/site-sections";
-import { TabList, type TabItem } from "./tab-list";
 import styles from "./studio.module.css";
 
 export type StudioView = "documentation" | "search";
 
 /** What the buttons of the studio ask for. A part of the settings of the site is asked for by its name. */
-export type DockAction = "undo" | "redo" | "add" | "content" | SiteSection | "menu" | "themes" | "settings" | "import" | "export" | "reset" | "clear";
+export type DockAction = "undo" | "redo" | "add" | "content" | "clickEdit" | SiteSection | "menu" | "themes" | "settings" | "import" | "export" | "reset" | "clear";
 
 /** The actions every screen shows. */
 const MAIN_ACTIONS: readonly DockAction[] = ["undo", "redo", "add", "content"];
 /** The actions a small screen shows in a dialog of its own, in the order they are listed. */
-export const MORE_ACTIONS: readonly DockAction[] = ["header", "footer", "navigation", "menu", "appearance", "themes", "settings", "import", "export", "reset", "clear"];
+export const MORE_ACTIONS: readonly DockAction[] = ["clickEdit", "header", "footer", "navigation", "menu", "appearance", "themes", "settings", "import", "export", "reset", "clear"];
+/** The actions that turn something on and off, and say which of the two it is. */
+const TOGGLE_ACTIONS: ReadonlySet<DockAction> = new Set<DockAction>(["clickEdit"]);
 
 /** A page with a line across it: near its top for the header, near its bottom for the footer. */
 function PageBand({ at }: Readonly<{ at: "top" | "bottom" }>) {
@@ -49,6 +52,7 @@ const ICONS: Readonly<Record<DockAction, ReactNode>> = {
   redo: <FiCornerUpRight aria-hidden />,
   add: <FiPlus aria-hidden />,
   content: <FiFileText aria-hidden />,
+  clickEdit: <FiMousePointer aria-hidden />,
   header: <PageBand at="top" />,
   footer: <PageBand at="bottom" />,
   navigation: <FiCompass aria-hidden />,
@@ -77,6 +81,8 @@ interface DockProps {
   texts: StudioTexts;
   /** The actions that cannot be done now. */
   disabled: ReadonlySet<DockAction>;
+  /** The actions that are turned on, of the ones that turn something on and off. */
+  pressed: ReadonlySet<DockAction>;
   /** Whether the bar leaves the screen, and keeps the focus it is given back: the editor of a part takes its place. */
   isHidden?: boolean;
   onView: (view: StudioView) => void;
@@ -91,7 +97,7 @@ interface DockProps {
  * away. A small screen keeps the views and the actions used most, and offers
  * the others in a dialog.
  */
-export function Dock({ view, texts, disabled, isHidden = false, onView, onAction, onMore }: Readonly<DockProps>) {
+export function Dock({ view, texts, disabled, pressed, isHidden = false, onView, onAction, onMore }: Readonly<DockProps>) {
   const views: readonly TabItem<StudioView>[] = [
     { id: "documentation", label: texts.documentation, icon: <FiBookOpen aria-hidden /> },
     { id: "search", label: texts.search, icon: <FiSearch aria-hidden />, keys: SHORTCUTS.search.aria },
@@ -103,7 +109,7 @@ export function Dock({ view, texts, disabled, isHidden = false, onView, onAction
     return (
       <button key={name} type="button" className={styles.dockButton} data-secondary={isSecondary || undefined} disabled={disabled.has(name)}
         aria-label={label} aria-keyshortcuts={keys?.aria} title={keys ? fill(texts.shortcut, { label, keys: keys.label }) : label}
-        onClick={() => onAction(name)}>
+        aria-pressed={TOGGLE_ACTIONS.has(name) ? pressed.has(name) : undefined} onClick={() => onAction(name)}>
         {ICONS[name]}<span className={styles.dockLabel}>{label}</span>
       </button>
     );

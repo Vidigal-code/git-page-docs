@@ -1,5 +1,5 @@
 import type { ContentTypeId } from "@gitpagedocs/tools/config-format";
-import type { Part, PartDocument } from "./parts";
+import type { Part, PartDocument, PartRef } from "./parts";
 import { format, type JsonValue } from "./project";
 
 /** The sheet that holds the value of a part. */
@@ -13,6 +13,49 @@ const CONTENT_FIELDS: Readonly<Partial<Record<ContentTypeId, string>>> = { video
 
 /** The option of a container that says what it shows, for a type that keeps that among its options; empty for any other. */
 export const contentField = (type: ContentTypeId): string => CONTENT_FIELDS[type] ?? "";
+
+/** How an editor is asked to open. */
+export interface Opening {
+  /** The field the form shows alone. */
+  field?: string;
+  /** What the editor opens on: the options of the part, unless what it shows is asked for. */
+  opensOn?: SheetKind;
+  /** What was pressed in the page, for the text of a file to open where it says it. */
+  at?: readonly PressedText[];
+}
+
+/** Something a press on the page landed on, as the page says it, and how far in it the press was. */
+export interface PressedText {
+  text: string;
+  offset: number;
+}
+
+/** The least a pressed text has to say for a place to be told by it: one letter is written everywhere. */
+const MIN_PRESSED_LENGTH = 2;
+
+/**
+ * Where a text says what was pressed in the page it draws: as far in the
+ * first of them it has, from the most exact to the least, as the press was.
+ * Undefined for a text that says none of them as the page does, as one that
+ * marks its words does.
+ */
+export function placeOf(text: string, pressed: readonly PressedText[]): number | undefined {
+  for (const { text: said, offset } of pressed) {
+    const at = said.length >= MIN_PRESSED_LENGTH ? text.indexOf(said) : -1;
+    if (at >= 0) return at + Math.min(Math.max(offset, 0), said.length);
+  }
+  return undefined;
+}
+
+/**
+ * The field the form of a part shows alone when its editor opens. A container
+ * with no file of its own keeps what it shows among its options, so that is
+ * the field when what it shows is asked for; any other part opens at the field
+ * that was asked for.
+ */
+export function openingField(ref: PartRef, part: Part, { field, opensOn }: Opening): string | undefined {
+  return opensOn === "content" && ref.kind === "container" && part.documents.length === 0 ? contentField(ref.type) : field;
+}
 
 /** One thing of a part that is edited on its own: its value, or one of its files. */
 export interface Sheet {

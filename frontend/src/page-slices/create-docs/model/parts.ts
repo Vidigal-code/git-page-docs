@@ -1,5 +1,5 @@
 import { MENU_LIST_KEYS, ROUTE_LIST_KEY, type ContentTypeId } from "@gitpagedocs/tools/config-format";
-import { addressTargets, documentPath, openersOf, projectLanguages } from "./containers";
+import { addressTargets, documentPath, openersOf, projectLanguages, showsAddress } from "./containers";
 import { checkPath } from "./files";
 import { changeMenuTexts, type MenuText } from "./menus";
 import { StudioError, format, isJsonObject, readConfig, root, routesOf, textsOf, versionPath, type JsonObject, type JsonValue, type Project } from "./project";
@@ -63,9 +63,11 @@ function readFile(files: Project, path: string): Part {
 /**
  * The text a container shows in each language: the file its route names, and,
  * for a language of the documentation it has no file for yet, an empty one
- * where that file would be, to be written.
+ * where that file would be, to be written. A container that shows the page of
+ * an address has no text: the address is one of its options.
  */
 function documentsOf(files: Project, ref: ContainerPart, route: JsonObject): PartDocument[] {
+  if (showsAddress(route)) return [];
   const paths = textsOf(route.path);
   const languages = new Set([...Object.keys(paths), ...projectLanguages(files)]);
   return [...languages].flatMap((language): PartDocument[] => {

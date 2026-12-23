@@ -27,6 +27,8 @@ export interface CardListDocument<T> {
   /** Most cards shown at once on a narrow screen; the others are on the next pages. */
   pageSize: number;
   items: T[];
+  /** Where each card is in the list as its file writes it, from 0; absent while every card is where it is written, which an entry left out ends. */
+  places?: number[];
   /** Problems found while reading the configuration; shown to the reader instead of being dropped. */
   issues: string[];
 }

@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { modernLayout, toModernCssVars, type ContainerMode, type RouteGuideAlignment, type SiteConfig } from "@/entities/docs";
+import { CONTAINER_MODES, modernLayout, toModernCssVars, type ContainerMode, type RouteGuideAlignment, type SiteConfig } from "@/entities/docs";
 
 const PARAM = "containerMode";
 
@@ -34,18 +34,39 @@ export function containerModeLook(settings: SiteConfig["containerMode"], mode: C
 }
 
 function isContainerMode(value: unknown): value is ContainerMode {
-  return value === "classic" || value === "modern";
+  return (CONTAINER_MODES as readonly unknown[]).includes(value);
 }
 
-/** The style a visit starts with: the one the site names, or else the Classic one. */
+/**
+ * The styles a site allows, in the order they are offered: the ones it names
+ * in `allowedModes`, or every style when it names none there is.
+ */
+export function allowedContainerModes(settings: SiteConfig["containerMode"]): readonly ContainerMode[] {
+  // The settings are what a site wrote: the list may be anything.
+  const named: unknown = settings?.allowedModes;
+  const allowed = Array.isArray(named) ? CONTAINER_MODES.filter(mode => named.includes(mode)) : [];
+  return allowed.length > 0 ? allowed : CONTAINER_MODES;
+}
+
+/** The style a visit starts with: the one the site names when it allows it, or else the first it allows. */
 export function startingContainerMode(settings: SiteConfig["containerMode"]): ContainerMode {
-  return isContainerMode(settings?.defaultMode) ? settings.defaultMode : "classic";
+  const allowed = allowedContainerModes(settings);
+  return allowed.find(mode => mode === settings?.defaultMode) ?? allowed[0];
 }
 
+/** Whether the readers of a site choose its style: the site lets them, and allows more than one. */
+export function offersContainerModeChoice(settings: SiteConfig["containerMode"]): boolean {
+  return settings?.enabled === true && allowedContainerModes(settings).length > 1;
+}
+
+/**
+ * The style a page is drawn in: the one its address asks for when its readers
+ * choose and the site allows it, or else the one a visit starts with.
+ */
 export function resolveContainerMode(settings: SiteConfig["containerMode"], params: URLSearchParams): ContainerMode {
   const requested = params.get(PARAM);
-  if (settings?.enabled === true && isContainerMode(requested)) return requested;
-  return startingContainerMode(settings);
+  const chosen = offersContainerModeChoice(settings) ? allowedContainerModes(settings).find(mode => mode === requested) : undefined;
+  return chosen ?? startingContainerMode(settings);
 }
 
 export function selectContainerMode(value: string): void {

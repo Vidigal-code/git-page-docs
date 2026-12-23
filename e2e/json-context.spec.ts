@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const FILE = "contextjsondocs.json";
-const VERSION = "0.0.59";
+const VERSION = "0.0.60";
 const FORMAT = "gitpagedocs-json-context";
 const TITLES = { en: "JSON context", pt: "Contexto JSON", es: "Contexto JSON" } as const;
 /** Room for rounding when a width is compared. */
@@ -236,4 +236,78 @@ test("frames the file only in its page: as a file the text has no border and no 
 
   await openContextPage(page, "en");
   expect((await frameOf()).border).not.toBe("0px");
+});
+
+/** The names the languages of the documentation have for who reads it in Portuguese, in the order they are offered. */
+const LANGUAGE_TABS = ["Inglês", "Português", "Espanhol"] as const;
+const dialogOf = (page: Page): Locator => page.getByRole("dialog", { name: TITLES.pt, exact: true });
+const dialogFile = (page: Page): Locator => dialogOf(page).getByTestId("json-context-dialog-file");
+
+/** The file the dialog shows, once it arrived. */
+async function dialogContext(page: Page): Promise<{ text: string; context: ShownContext }> {
+  await expect(dialogFile(page)).toHaveAttribute("data-status", "ready", { timeout: READY_TIMEOUT_MS });
+  const text = (await dialogOf(page).getByTestId("json-context-dialog-text").textContent()) ?? "";
+  return { text, context: JSON.parse(text) as ShownContext };
+}
+
+/** Presses the button of the header; a small screen keeps the controls of the header in its menu. */
+async function pressJsonContextButton(page: Page, isMobile: boolean): Promise<void> {
+  if (isMobile) await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await page.getByRole("button", { name: TITLES.pt, exact: true }).click();
+  await expect(dialogOf(page)).toBeVisible({ timeout: READY_TIMEOUT_MS });
+}
+
+test("opens, from the button of the header, the file of each language in a dialog over the documentation, on every screen", async ({ page, isMobile }) => {
+  await page.goto("/?menu=pt&lang=pt&id=1", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("main").getByRole("heading").first()).toBeVisible({ timeout: READY_TIMEOUT_MS });
+  await pressJsonContextButton(page, isMobile);
+  const dialog = dialogOf(page);
+
+  // The file of the language being read comes first, whole and as it is stored.
+  await expect(dialog.getByRole("tab")).toHaveText([...LANGUAGE_TABS]);
+  await expect(dialog.getByRole("tab", { selected: true })).toHaveText("Português");
+  const portuguese = await dialogContext(page);
+  expect(portuguese.context).toMatchObject({ format: FORMAT, language: "pt", version: VERSION });
+  expect(portuguese.text).toBe(await storedText(page, "pt"));
+
+  // Its link is the stored file itself, which a browser opens as a JSON file.
+  const link = dialog.getByTestId("json-context-open");
+  await expect(link).toHaveAttribute("href", new RegExp(`/versions/${VERSION}/pt/jsoncontext/${FILE}$`));
+  await expect(link).toHaveAttribute("target", "_blank");
+  const stored = await page.request.get((await link.getAttribute("href")) ?? "");
+  expect(stored.headers()["content-type"]).toContain("application/json");
+
+  // Another language is one press away, and the documentation stays where it was.
+  await dialog.getByRole("tab", { name: "Espanhol", exact: true }).click();
+  expect((await dialogContext(page)).context).toMatchObject({ language: "es", version: VERSION });
+  await expect(link).toHaveAttribute("href", new RegExp(`/es/jsoncontext/${FILE}$`));
+  await expect(page).toHaveURL(/lang=pt/);
+
+  // The dialog fits the window, and the file is read to its end inside it with no sideways scroll.
+  const frame = await dialog.boundingBox();
+  const window = page.viewportSize();
+  expect(frame && window && frame.x >= 0 && frame.y >= 0 && frame.x + frame.width <= window.width + WIDTH_TOLERANCE && frame.y + frame.height <= window.height + WIDTH_TOLERANCE).toBe(true);
+  const scroll = await dialogFile(page).evaluate((file) => {
+    file.scrollTop = file.scrollHeight;
+    return { sideways: file.scrollWidth - file.clientWidth, down: file.scrollTop };
+  });
+  expect(scroll.sideways).toBeLessThanOrEqual(WIDTH_TOLERANCE);
+  expect(scroll.down).toBeGreaterThan(0);
+  await expect(dialog.getByTestId("json-context-copy")).toBeInViewport();
+  expect(await overflow(page)).toBeLessThanOrEqual(WIDTH_TOLERANCE);
+
+  // The key that leaves a dialog closes it.
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+test("draws the button and its dialog in the Modern style too, with no sideways scroll", async ({ page, isMobile }) => {
+  await page.goto("/?menu=pt&lang=pt&id=1&containerMode=modern", { waitUntil: "domcontentloaded" });
+  await expect(page.locator('[data-container-mode="modern"]').first()).toBeVisible({ timeout: READY_TIMEOUT_MS });
+  await pressJsonContextButton(page, isMobile);
+
+  expect((await dialogContext(page)).context).toMatchObject({ language: "pt", version: VERSION });
+  expect(await overflow(page)).toBeLessThanOrEqual(WIDTH_TOLERANCE);
+  await dialogOf(page).getByRole("button", { name: "Fechar", exact: true }).click();
+  await expect(dialogOf(page)).toBeHidden();
 });

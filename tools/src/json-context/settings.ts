@@ -101,6 +101,28 @@ function readInclude(written: unknown, usual: JsonContextInclude): JsonContextIn
   };
 }
 
+/** Why a site is written no JSON context. */
+export type JsonContextAbsence = "disabled" | "passwordProtected";
+
+/** Whether a site asks for a password before it shows its documentation. */
+function asksForPassword(site: ConfigRecord): boolean {
+  const access = isConfigRecord(site.docsAccess) ? site.docsAccess : {};
+  return access.enabled === true && typeof access.publicKey === "string" && access.publicKey.trim().length > 0;
+}
+
+/**
+ * Why a site is written no JSON context (`site` is the `site` of its
+ * configuration), or nothing when it is written one. The files are open to
+ * everyone who reaches the site, so a site that asks for a password gets none
+ * unless its settings include the pages only some readers may open.
+ */
+export function jsonContextAbsence(site: unknown): JsonContextAbsence | undefined {
+  const own: ConfigRecord = isConfigRecord(site) ? site : {};
+  const settings = readJsonContextSettings(own.jsonContext);
+  if (!settings.enabled) return "disabled";
+  return asksForPassword(own) && !settings.include.protectedPages ? "passwordProtected" : undefined;
+}
+
 /**
  * The settings of the JSON context as a site writes them under
  * `site.jsonContext`. A value that cannot be used keeps what a site starts with.

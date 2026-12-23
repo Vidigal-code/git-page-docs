@@ -1,4 +1,5 @@
 import type { DownloadItem, DownloadsDocument } from "../../model/types/downloads";
+import { placesLeft } from "../config/card-list-reader";
 import { WEB_ADDRESS, baseName, readConfigFile, resolveConfigRelativePath, type ConfigTextReader, type ConfigUrlResolver } from "../config/read-config-file";
 import { downloadsConfigFromXml } from "./downloads-config-xml";
 import { DEFAULT_DOWNLOAD_PAGE_SIZE, parseDownloadsConfig, resolveDownloadColumns, type ParsedDownloadItem } from "./parse-downloads-config";
@@ -53,9 +54,17 @@ export async function loadDownloadsDocument(path: string, readText: DownloadsTex
   const config = parseDownloadsConfig(raw);
   const issues = [...config.issues];
   const context: ItemContext = { configPath: path, resolveUrl, issues };
-  const items = config.items.flatMap((item, index) => itemOf(item, `items[${index}]`, context) ?? []);
+  const kept = config.items.flatMap((parsed, index) => {
+    // The place of a file is the one of its entry in the list as it is written, whatever was left out before it.
+    const place = config.places?.[index] ?? index;
+    const item = itemOf(parsed, `items[${place}]`, context);
+    return item ? [{ item, place }] : [];
+  });
+  const items = kept.map(({ item }) => item);
   const columns = config.columns ?? resolveDownloadColumns(items.length);
   const document: DownloadsDocument = { columns, pageSize: config.pageSize, items, issues: issues.map((issue) => `${configName}: ${issue}`) };
+  const places = placesLeft(kept.map(({ place }) => place));
+  if (places) document.places = places;
   if (config.title) document.title = config.title;
   if (config.description) document.description = config.description;
   return document;

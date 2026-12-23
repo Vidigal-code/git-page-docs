@@ -209,7 +209,11 @@ describe("mermaid file paths", () => {
 describe("loadMermaidDocument", () => {
   it("loads a plain diagram", async () => {
     const document = await loadMermaidDocument("docs/en/flow.mmd", reader({ "docs/en/flow.mmd": "flowchart LR\n A-->B" }));
-    expect(document).toEqual({ source: "flowchart LR\n A-->B", fileName: "flow.mmd", playback: DEFAULT_MERMAID_PLAYBACK, scenarios: [], details: [], issues: [] });
+    expect(document).toEqual({
+      source: "flowchart LR\n A-->B", fileName: "flow.mmd", playback: DEFAULT_MERMAID_PLAYBACK, scenarios: [], details: [], issues: [],
+      // The file the diagram is kept in, for what edits it where it is drawn.
+      origin: { path: "docs/en/flow.mmd", kind: "file" },
+    });
   });
 
   it("loads a configuration and the diagram it names", async () => {

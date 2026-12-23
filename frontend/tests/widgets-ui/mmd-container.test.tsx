@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { MermaidDocument } from "@/entities/docs";
+import { ShellHostProvider, type HostedSourceEdit } from "@/widgets/docs-shell";
 import { MmdContainer } from "@/widgets/docs-shell/ui/content-type-containers/mmd-container";
 
 const renderer = vi.hoisted(() => ({ render: vi.fn<(request: { source: string }) => Promise<string | null>>() }));
@@ -613,4 +614,30 @@ it("hides the marks while the diagram is edited", async () => {
 
   fireEvent.click(screen.getByTestId("mmd-edit"));
   expect(viewport.querySelectorAll("[data-mmd-detail]")).toHaveLength(0);
+});
+
+it("offers its editor whatever the route says where what hosts the documentation keeps the diagram, and hands the diagram over when the editor closes", async () => {
+  const onSourceEdit = vi.fn<(edit: HostedSourceEdit) => void>();
+  const origin = { path: "docs/en/checkout.mmd", kind: "file" } as const;
+  render(
+    <ShellHostProvider value={{ onSourceEdit }}>
+      <MmdContainer {...FRAME} document={{ ...DOCUMENT, origin }} config={{ id: 71 }} />
+    </ShellHostProvider>,
+  );
+  await ready();
+
+  fireEvent.click(screen.getByTestId("mmd-edit"));
+  fireEvent.change(screen.getByRole("textbox", { name: "Text: cart" }), { target: { value: "Shopping cart" } });
+  expect(onSourceEdit).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByTestId("mmd-edit"));
+
+  expect(onSourceEdit).toHaveBeenCalledTimes(1);
+  expect(onSourceEdit).toHaveBeenLastCalledWith({ type: "mmd", routeId: 71, origin, source: 'flowchart LR\n  cart["Shopping cart"]\n  pay["pay"]\n  cart --> pay\n' });
+});
+
+it("keeps to what its route says where the diagram has nowhere to be written back to", async () => {
+  render(<ShellHostProvider value={{ onSourceEdit: vi.fn() }}><MmdContainer {...FRAME} document={DOCUMENT} config={{ id: 71 }} /></ShellHostProvider>);
+  await ready();
+
+  expect(screen.queryByTestId("mmd-edit")).toBeNull();
 });

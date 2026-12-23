@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { CodeDocument, ContentTypeRouteConfig } from "@/entities/docs";
 import { CodeRunError, type CodeRunRequest, type CodeRunResult, type RunnerPlan } from "@/widgets/docs-shell/model/code-runner";
+import { ShellHostProvider, type HostedSourceEdit } from "@/widgets/docs-shell";
 import { CodeContainer } from "@/widgets/docs-shell/ui/content-type-containers/code-container";
 
 const SOURCE = ["a = 2", "b = 3", "total = a + b", "print(total)"].join("\n");
@@ -315,4 +316,48 @@ it("tells the problems of the files and when there is no program", () => {
   cleanup();
   render(<CodeContainer {...FRAME} document={undefined} config={ROUTE} runnerFactory={runnerFactory} />);
   expect(screen.getByText("The program is unavailable.")).toBeTruthy();
+});
+
+it("offers its editor whatever the route says where what hosts the documentation keeps the program, and hands the program over when the editor closes", () => {
+  const onSourceEdit = vi.fn<(edit: HostedSourceEdit) => void>();
+  const origin = { path: "docs/en/sum.py", kind: "file" } as const;
+  render(
+    <ShellHostProvider value={{ onSourceEdit }}>
+      <CodeContainer {...FRAME} document={{ ...DOCUMENT, origin }} config={{ id: 80 }} runnerFactory={runnerFactory} />
+    </ShellHostProvider>,
+  );
+
+  click("code-edit");
+  fireEvent.change(screen.getByTestId("code-source"), { target: { value: "print(1)" } });
+  expect(onSourceEdit).not.toHaveBeenCalled();
+  click("code-edit");
+
+  expect(onSourceEdit).toHaveBeenCalledTimes(1);
+  expect(onSourceEdit).toHaveBeenLastCalledWith({ type: "code", routeId: 80, origin, source: "print(1)" });
+});
+
+it("hands over nothing that was put back as its author wrote it", () => {
+  const onSourceEdit = vi.fn<(edit: HostedSourceEdit) => void>();
+  render(
+    <ShellHostProvider value={{ onSourceEdit }}>
+      <CodeContainer {...FRAME} document={{ ...DOCUMENT, origin: { path: "docs/en/sum.py", kind: "file" } }} config={{ id: 80 }} runnerFactory={runnerFactory} />
+    </ShellHostProvider>,
+  );
+
+  click("code-edit");
+  fireEvent.change(screen.getByTestId("code-source"), { target: { value: "print(1)" } });
+  click("code-restore");
+
+  expect(screen.queryByTestId("code-source")).toBeNull();
+  expect(onSourceEdit).not.toHaveBeenCalled();
+});
+
+it("keeps to what its route says where the program has nowhere to be written back to", () => {
+  render(
+    <ShellHostProvider value={{ onSourceEdit: vi.fn() }}>
+      <CodeContainer {...FRAME} document={DOCUMENT} config={{ id: 80 }} runnerFactory={runnerFactory} />
+    </ShellHostProvider>,
+  );
+
+  expect(screen.queryByTestId("code-edit")).toBeNull();
 });

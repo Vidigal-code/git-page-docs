@@ -65,7 +65,7 @@ PDF actions use icons by default. Configure \`site.icons.pdfDownload\` (\`LuDown
 
 ## Route and menu example
 
-In \`gitpagedocs/docs/versions/0.0.59/config.json\`, keep route and menu arrays at the top level:
+In \`gitpagedocs/docs/versions/0.0.60/config.json\`, keep route and menu arrays at the top level:
 
 \`\`\`json
 {
@@ -74,9 +74,9 @@ In \`gitpagedocs/docs/versions/0.0.59/config.json\`, keep route and menu arrays 
     "title": { "en": "Project guide (English)", "pt": "Guia do projeto (inglês)", "es": "Guía del proyecto (inglés)" },
     "pdf": {
       "pathPdf": {
-        "en": "gitpagedocs/docs/versions/0.0.59/en/pdfs/gitpagedocs-project-guide.pdf",
-        "pt": "gitpagedocs/docs/versions/0.0.59/en/pdfs/gitpagedocs-project-guide.pdf",
-        "es": "gitpagedocs/docs/versions/0.0.59/en/pdfs/gitpagedocs-project-guide.pdf"
+        "en": "gitpagedocs/docs/versions/0.0.60/en/pdfs/gitpagedocs-project-guide.pdf",
+        "pt": "gitpagedocs/docs/versions/0.0.60/en/pdfs/gitpagedocs-project-guide.pdf",
+        "es": "gitpagedocs/docs/versions/0.0.60/en/pdfs/gitpagedocs-project-guide.pdf"
       },
       "previewEnabled": true,
       "downloadEnabled": true,
@@ -851,15 +851,15 @@ Per-route options for \`routesMd\`, \`routesHtml\`, \`routesVideo\`, and \`route
 | \`focusMode\` | Master switch (true) and independent copy, download, section and document controls; see Focus mode |
 | \`pdf\` | PDF master switch, preview, download and new-tab defaults; all true |
 | \`containerPagination\` | Enabled; bottom/right, four icon controls and count; see Paginated containers |
-| \`containerMode\` | Set \`defaultMode\` to \`classic\` (default) or \`modern\`, a flat page with the menu beside it whose whole look is set under \`modern\`; see Modern container style below. With \`enabled: true\`, readers can use the menu or \`?containerMode=modern\` and \`?containerMode=classic\`. Set \`enabled: false\` to lock the default. Customize \`site.icons.containerModeSelector\` and the language keys \`containerModeSelector\`, \`containerModeClassic\` and \`containerModeModern\`. |
-| \`jsonContext\` | The whole documentation of each language in one JSON file, written with the site and shown when an address asks for it with \`?jsoncontext=<file name>\`; see JSON context below. \`enabled\`, \`fileName\`, \`siteAddress\`, \`versions\`, \`indent\`, \`maxFileCharacters\`, \`view\`, \`include\` and \`contentTypes\` set what it carries |
+| \`containerMode\` | \`allowedModes\` lists the styles the site allows: \`classic\`, the cards of the theme, and \`modern\`, a flat page whose whole look is set under \`modern\`; see Modern container style below. A site that allows both starts with \`defaultMode\` (\`classic\` by default), and with \`enabled: true\` readers choose with the style control or with \`?containerMode=modern\` and \`?containerMode=classic\`; set \`enabled: false\` to lock the default. A site that allows one style, \`["classic"]\` or \`["modern"]\`, is always drawn in it: no style control is drawn and an address changes nothing. Customize \`site.icons.containerModeSelector\` and the language keys \`containerModeSelector\`, \`containerModeClassic\` and \`containerModeModern\`. |
+| \`jsonContext\` | The whole documentation of each language in one JSON file, written with the site and shown when an address asks for it with \`?jsoncontext=<file name>\` or when the button of the header opens it; see JSON context below. \`enabled\`, \`fileName\`, \`siteAddress\`, \`versions\`, \`indent\`, \`maxFileCharacters\`, \`view\`, \`include\` and \`contentTypes\` set what it carries |
 | \`containerBackToTop\` | Off; a button at the end of a container that returns to the top of a long page; see Back to top at the end of a container |
 | \`markdownMarkers\` | Enabled; theme colors for highlighted targets and their index links; see Markdown markers |
 | \`nestedMenusEnabled\` | true; recursive menu tree, or flat destinations when false |
 | \`routeGuide\` | true; breadcrumbs, overridable by version defaults and individual Markdown routes |
 | \`accessibility\` | Enabled by default; narration settings are explained in Accessibility |
 | \`hideThemeSelector\` | false; true fixes the defaultTheme family and hides its selector, while supported light/dark modes remain available |
-| \`headerControls\` | Every control is drawn; \`false\` leaves one out of the header, on every screen: \`projectLink\`, \`versionLinks\`, \`info\`, \`preview\`, \`audioPlayer\`, \`quickNavigation\`, \`versionSelector\`, \`languageSelector\`, \`containerModeSelector\`, \`themeSelector\` and \`themeModeToggle\`. A control that is left out keeps what it does: Ctrl+K still opens the quick navigation, and an address still names the version, the language, the theme, its mode and the container style. Only the background music, which nothing else plays, stops with its button. The focus mode is turned off with \`focusMode.enabled\` |
+| \`headerControls\` | Every control is drawn; \`false\` leaves one out of the header, on every screen: \`projectLink\`, \`versionLinks\`, \`info\`, \`preview\`, \`jsonContext\`, \`audioPlayer\`, \`quickNavigation\`, \`versionSelector\`, \`languageSelector\`, \`containerModeSelector\`, \`themeSelector\` and \`themeModeToggle\`. A control that is left out keeps what it does: Ctrl+K still opens the quick navigation, an address still names the version, the language, the theme, its mode and the container style, and \`?jsoncontext=\` still shows the JSON context. Only the background music, which nothing else plays, stops with its button. The focus mode is turned off with \`focusMode.enabled\` |
 | \`footerEnabled\` | true; show the footer |
 | \`footerLinkName / footerLinkUrl\` | Footer link label and destination |
 | \`footerDateMode / footerDateCustom\` | browser, year or custom; custom uses the configured text |

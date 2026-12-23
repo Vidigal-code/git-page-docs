@@ -7,9 +7,9 @@ const THEME_IDS = {
   selectable: { light: "aurora-light", dark: "aurora-dark" },
 } as const;
 const FOREIGN_THEME = "polaris-parallax-dark";
-const SITE_NAME = "Git Page Link Create";
-const REPOSITORY_PATH = "/Vidigal-code/git-page-link-create";
-const RAW_REPOSITORY_URL = "https://raw.githubusercontent.com/Vidigal-code/git-page-link-create/HEAD/";
+const SITE_NAME = "Git Page Docs Example";
+const REPOSITORY_PATH = "/Vidigal-code/git-page-docs-example";
+const RAW_REPOSITORY_URL = "https://raw.githubusercontent.com/Vidigal-code/git-page-docs-example/HEAD/";
 const DOCUMENT_PATH = "gitpagedocs/docs/versions/1.0.0/en/reference.md";
 const LOAD_TIMEOUT_MS = 30_000;
 const MAX_OVERFLOW_PX = 1;
@@ -59,9 +59,9 @@ async function prepareDocumentation(page: Page, policy: "fixed" | "selectable"):
     return json ? route.fulfill({ json }) : route.fulfill({ status: 404, body: "{}" });
   });
   await page.addInitScript(requestedTheme => {
-    if (localStorage.getItem("git-page-docs:mode:git-page-link-create") === null) {
-      localStorage.setItem("git-page-docs:theme:git-page-link-create", requestedTheme);
-      localStorage.setItem("git-page-docs:mode:git-page-link-create", "dark");
+    if (localStorage.getItem("git-page-docs:mode:git-page-docs-example") === null) {
+      localStorage.setItem("git-page-docs:theme:git-page-docs-example", requestedTheme);
+      localStorage.setItem("git-page-docs:mode:git-page-docs-example", "dark");
     }
   }, FOREIGN_THEME);
   // Keep the repository URL while serving the same 404 fallback used by Pages.

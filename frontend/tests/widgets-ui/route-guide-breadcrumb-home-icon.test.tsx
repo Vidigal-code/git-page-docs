@@ -8,6 +8,9 @@ vi.mock("react-icons/fi", () => feather.load());
 import { RouteGuideBreadcrumb } from "@/features/route-guide";
 import { resolveRouteGuideIconConfig } from "@/shared/lib/resolve-site-assets";
 
+/** Importing an icon pack takes seconds on a busy machine. */
+const ICON_PACK_LOAD = { timeout: 8_000 };
+
 afterEach(cleanup);
 
 const breadcrumb = (site: Parameters<typeof resolveRouteGuideIconConfig>[0]) => (
@@ -28,5 +31,5 @@ it("draws the home of a site that names no icon for it without fetching an icon 
 it("draws the icon a site names for the home", async () => {
   render(breadcrumb({ IconRouteGuideReactIconesTag: "FiCompass" }));
 
-  await waitFor(() => expect(screen.getByTestId("configured-home")).toBeTruthy());
+  await waitFor(() => expect(screen.getByTestId("configured-home")).toBeTruthy(), ICON_PACK_LOAD);
 });

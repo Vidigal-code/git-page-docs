@@ -1,10 +1,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-const VERSION_FOLDER = "gitpagedocs/docs/versions/0.0.59/";
+const VERSION_FOLDER = "gitpagedocs/docs/versions/0.0.60/";
 const JSON_CONTEXT = `${VERSION_FOLDER}pt/jsoncontext/contextjsondocs.json`;
 /** The actions a screen with no room for all of them offers in a dialog of their own. */
-const MORE_ACTIONS = ["Header", "Footer", "Navigation", "Menu", "Appearance", "Themes", "Settings", "Import", "Export", "Reset", "Clear all"];
+const MORE_ACTIONS = ["Edit by click", "Header", "Footer", "Navigation", "Menu", "Appearance", "Themes", "Settings", "Import", "Export", "Reset", "Clear all"];
 const GETTING_STARTED = "Text (Markdown): Getting Started";
 
 /** The button every bar of a container keeps, however narrow: the one that edits what the container shows. */
@@ -17,17 +17,19 @@ async function openStudio(page: Page): Promise<void> {
   await expect(contentButton(page, GETTING_STARTED)).toBeVisible();
 }
 
-/** Presses something the bar above a container does. A bar with no room for its buttons lists them in a dialog. */
-async function onBar(page: Page, action: string, name: string): Promise<void> {
+/** The button of something the bar above a container does. A bar with no room for its buttons lists them in a dialog, which is opened for it. */
+async function barButton(page: Page, action: string, name: string): Promise<Locator> {
   const direct = page.getByRole("button", { name: `${action}: ${name}`, exact: true });
   const more = page.getByRole("button", { name: `Actions: ${name}`, exact: true });
   await expect(direct.or(more).first()).toBeVisible();
-  if (await direct.isVisible()) {
-    await direct.click();
-    return;
-  }
+  if (await direct.isVisible()) return direct;
   await more.click();
-  await page.getByRole("dialog", { name, exact: true }).getByRole("button", { name: action, exact: true }).click();
+  return page.getByRole("dialog", { name, exact: true }).getByRole("button", { name: action, exact: true });
+}
+
+/** Presses something the bar above a container does. */
+async function onBar(page: Page, action: string, name: string): Promise<void> {
+  await (await barButton(page, action, name)).click();
 }
 
 /** Opens a sheet of the editor: a tab where there is room for tabs, and a list on a small screen. */
@@ -386,7 +388,7 @@ test("starts a version as a copy of the one being written", async ({ page, isMob
   const dialog = page.getByRole("dialog", { name: "Add to the documentation", exact: true });
   await dialog.getByRole("combobox", { name: "Type", exact: true }).selectOption({ label: "Version" });
   const name = dialog.getByRole("textbox", { name: "Name of the version", exact: true });
-  await name.fill("0.0.59");
+  await name.fill("0.0.60");
   await dialog.getByRole("button", { name: "Create", exact: true }).click();
   await expect(dialog.getByRole("alert")).toContainText("There is already a version with that name");
   await name.fill("not a version");
@@ -446,7 +448,7 @@ test("speaks the language of the documentation and opens its choices at the cent
   expect(await overflow(page)).toBeLessThanOrEqual(1);
 });
 
-test("ends with its footer, which goes down to the end of the window and is read above the bar of the studio, which fits every screen", async ({ page }) => {
+test("ends with its footer, which goes down to the end of the window and is read above the bar of the studio, which spans every screen", async ({ page }) => {
   await openStudio(page);
   const dock = page.getByRole("navigation", { name: "Documentation studio" });
   const footer = page.getByRole("tabpanel", { name: "Documentation", exact: true }).locator("footer");
@@ -465,13 +467,24 @@ test("ends with its footer, which goes down to the end of the window and is read
 
   const fit = await dock.evaluate((bar) => {
     const box = bar.getBoundingClientRect();
-    return { scrolls: bar.scrollWidth - bar.clientWidth, left: Math.round(box.left), right: Math.round(innerWidth - box.right) };
+    const groups = [...bar.children].map(group => group.getBoundingClientRect());
+    return {
+      scrolls: bar.scrollWidth - bar.clientWidth,
+      left: Math.round(box.left),
+      right: Math.round(innerWidth - box.right),
+      under: Math.round(innerHeight - box.bottom),
+      height: Math.round(box.height),
+      before: Math.round((groups.at(0)?.left ?? Number.NaN) - box.left),
+      after: Math.round(box.right - (groups.at(-1)?.right ?? Number.NaN)),
+    };
   });
   expect(fit.scrolls).toBeLessThanOrEqual(1);
-  expect(fit.left).toBeGreaterThanOrEqual(0);
-  expect(fit.right).toBeGreaterThanOrEqual(0);
-  // The bar is at the center of the screen, whatever it has room to show.
-  expect(Math.abs(fit.left - fit.right)).toBeLessThanOrEqual(2);
+  // The bar goes from one side of the window to the other and down to its end: nothing of the page shows around it.
+  expect(fit).toMatchObject({ left: 0, right: 0, under: 0 });
+  // It is as tall as the room the footer keeps for it: no empty strip of the footer shows above it.
+  expect(await footer.evaluate(band => Math.round(Number.parseFloat(getComputedStyle(band, "::after").height)))).toBe(fit.height);
+  // Its actions are at the middle of the screen, whatever it has room to show.
+  expect(Math.abs(fit.before - fit.after)).toBeLessThanOrEqual(2);
   expect(await overflow(page)).toBeLessThanOrEqual(1);
 });
 
@@ -871,6 +884,29 @@ test("leaves a control out of the header with its switch and gives another its i
   if (!isMobile) await expect(themeSelector).toBeVisible();
 });
 
+test("draws the button of the JSON context in the header until its switch leaves it out", async ({ page, isMobile }) => {
+  await openStudio(page);
+  const button = page.getByRole("banner").getByRole("button", { name: "JSON context", exact: true });
+  // A small screen keeps the controls of the header in its menu.
+  if (!isMobile) await expect(button).toBeVisible();
+  await act(page, "Header", isMobile);
+  const header = page.getByRole("dialog", { name: "Settings of the site: Header", exact: true });
+  const controls = header.getByRole("region", { name: "Buttons and icons", exact: true });
+  const json = header.getByRole("textbox", { name: "JSON of this part", exact: true });
+  const shown = controls.getByRole("switch", { name: "Show: JSON context", exact: true });
+
+  // The button is drawn until its switch is turned off, which the page shows at once, and comes back with it.
+  await expect(shown).toBeChecked();
+  await expect(controls.getByRole("button", { name: "Choose an icon: JSON context", exact: true })).toBeVisible();
+  await shown.click();
+  await expect(json).toHaveValue(/"headerControls": \{[^}]*"jsonContext": false/);
+  if (!isMobile) await expect(button).toBeHidden();
+  await shown.click();
+  await expect(json).toHaveValue(/"headerControls": \{[^}]*"jsonContext": true/);
+  if (!isMobile) await expect(button).toBeVisible();
+  expect(await overflow(page)).toBeLessThanOrEqual(1);
+});
+
 test("shows the theme and the container style the site starts with as they are edited", async ({ page, isMobile }) => {
   await page.goto("/create-docs/?theme=aurora-light&modetheme=light&containerMode=classic", { waitUntil: "domcontentloaded" });
   await expect(contentButton(page, GETTING_STARTED)).toBeVisible();
@@ -894,6 +930,52 @@ test("shows the theme and the container style the site starts with as they are e
   expect(await overflow(page)).toBeLessThanOrEqual(1);
 });
 
+test("draws a site that allows one container style in that style alone, with nothing that chooses another, on every screen", async ({ page, isMobile }) => {
+  await page.goto("/create-docs/?containerMode=classic", { waitUntil: "domcontentloaded" });
+  await expect(contentButton(page, GETTING_STARTED)).toBeVisible();
+  // The control is in the header of a wide screen and in the menu of a small one: it is looked for wherever it is.
+  const picker = page.getByRole("button", { name: "Container style", exact: true, includeHidden: true });
+  const drawnIn = (mode: string): Locator => page.locator(`[data-container-mode="${mode}"]`);
+  await expect(picker).toHaveCount(1);
+
+  await act(page, "Appearance", isMobile);
+  const look = page.getByRole("dialog", { name: "Settings of the site: Appearance", exact: true });
+  const json = look.getByRole("textbox", { name: "JSON of this part", exact: true });
+  const allowed = "containerMode › allowedModes";
+  await look.getByRole("searchbox", { name: "Filter the fields", exact: true }).fill("allowedModes");
+
+  // The Modern style alone: the page is drawn in it, and nothing offers the other.
+  await look.getByRole("button", { name: `Remove item: ${allowed} › classic`, exact: true }).click();
+  await expect(json).toHaveValue(/"allowedModes": \[\s*"modern"\s*\]/);
+  await expect(drawnIn("modern")).toHaveCount(1);
+  await expect(drawnIn("classic")).toHaveCount(0);
+  await expect(picker).toHaveCount(0);
+  expect(await overflow(page)).toBeLessThanOrEqual(1);
+
+  // Both again: the choice is back, in the style the site starts with.
+  await look.getByRole("button", { name: `Add item: ${allowed}`, exact: true }).click();
+  await look.getByRole("combobox", { name: `${allowed} › 1`, exact: true }).selectOption("classic");
+  await expect(picker).toHaveCount(1);
+  await expect(drawnIn("classic")).toHaveCount(1);
+
+  // The Classic style alone, which is saved.
+  await look.getByRole("button", { name: `Remove item: ${allowed} › modern`, exact: true }).click();
+  await expect(json).toHaveValue(/"allowedModes": \[\s*"classic"\s*\]/);
+  await expect(drawnIn("classic")).toHaveCount(1);
+  await expect(drawnIn("modern")).toHaveCount(0);
+  await expect(picker).toHaveCount(0);
+  await look.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(look).toBeHidden();
+
+  // An address that names the other style changes nothing of a site that does not allow it.
+  await page.goto("/create-docs/?containerMode=modern", { waitUntil: "domcontentloaded" });
+  await expect(contentButton(page, GETTING_STARTED)).toBeVisible();
+  await expect(drawnIn("classic")).toHaveCount(1);
+  await expect(drawnIn("modern")).toHaveCount(0);
+  await expect(picker).toHaveCount(0);
+  expect(await overflow(page)).toBeLessThanOrEqual(1);
+});
+
 test("keeps its open menu down to the end of the window, with what the menu holds above the bar", async ({ page }) => {
   await openStudio(page);
   const dock = page.getByRole("navigation", { name: "Documentation studio" });
@@ -914,4 +996,237 @@ test("keeps its open menu down to the end of the window, with what the menu hold
   // A panel that ended above the bar looked cut: the page showed under it.
   expect(fit.under).toBe(0);
   expect(fit.end).toBeLessThanOrEqual(Math.round(bar.y));
+});
+
+test("opens an HTML container that shows the page of an address on that address, which the page shows as it is written, on every screen", async ({ page, isMobile }) => {
+  const name = "HTML page: External page: HTML example";
+  const moved = "https://example.test/console/";
+  await page.goto("/create-docs/?menu=en&id=94", { waitUntil: "domcontentloaded" });
+  const live = page.getByRole("tabpanel", { name: "Documentation", exact: true });
+  const opened = live.getByTestId("html-open-page");
+  await expect(contentButton(page, name)).toBeVisible();
+  const published = await opened.getAttribute("href");
+  if (!published) throw new Error("The page shows no address.");
+
+  // What the container shows is an address: its editor opens on it, and offers no file to write in its place.
+  await contentButton(page, name).click();
+  const editor = page.getByRole("dialog", { name, exact: true });
+  const address = editor.getByRole("textbox", { name: "url › en", exact: true });
+  await expect(editor.getByRole("searchbox", { name: "Filter the fields", exact: true })).toHaveValue("url");
+  await expect(address).toHaveValue(published);
+  await expect(editor.getByRole(isMobile ? "combobox" : "tablist", { name: "Editing", exact: true })).toHaveCount(0);
+
+  // The field is whole on the screen, however narrow, and nothing scrolls sideways.
+  const [field, screen] = [await address.boundingBox(), page.viewportSize()];
+  if (!field || !screen) throw new Error("The field of the address is not on the screen.");
+  expect(field.x).toBeGreaterThanOrEqual(0);
+  expect(field.x + field.width).toBeLessThanOrEqual(screen.width);
+  expect(await overflow(page)).toBeLessThanOrEqual(1);
+
+  // The page shows the address as it is written, before it is saved.
+  await address.clear();
+  await address.pressSequentially(moved);
+  await expect(address).toHaveValue(moved);
+  await expect(opened).toHaveAttribute("href", moved);
+  await expect(live.getByTitle("HTML content")).toHaveAttribute("src", moved);
+
+  // Saved, it is what the container opens on again, and the other languages keep theirs.
+  await page.keyboard.press("Control+s");
+  await expect(editor).toBeHidden();
+  await expect(opened).toHaveAttribute("href", moved);
+  await contentButton(page, name).click();
+  await expect(address).toHaveValue(moved);
+  await expect(editor.getByRole("textbox", { name: "url › pt", exact: true })).toHaveValue(published);
+});
+
+test("edits, copies, moves, removes and adds a card of a list where the list draws it", async ({ page }) => {
+  const name = "Links: Useful links (.json)";
+  const titles = page.getByTestId("link-item").getByRole("heading");
+  await page.goto("/create-docs/?menu=en&id=110", { waitUntil: "domcontentloaded" });
+  await expect(titles).toHaveText(["Repository", "Command line", "Published site", "Introduction guide"]);
+  expect(await overflow(page)).toBeLessThanOrEqual(1);
+
+  // Each card has what is done to it: a button for each where there is room, and a list at the center of a small screen.
+  await onBar(page, "Move down", "Repository");
+  await expect(titles).toHaveText(["Command line", "Repository", "Published site", "Introduction guide"]);
+  await onBar(page, "Remove", "Introduction guide");
+  await expect(titles).toHaveText(["Command line", "Repository", "Published site"]);
+  await onBar(page, "Duplicate below", "Command line");
+  await expect(titles).toHaveText(["Command line", "Command line", "Repository", "Published site"]);
+  await page.keyboard.press("Control+z");
+  await expect(titles).toHaveText(["Command line", "Repository", "Published site"]);
+
+  // The pencil of a card opens the list on that card alone, and the card is drawn as it is written.
+  await page.getByRole("button", { name: "Edit: Published site", exact: true }).click();
+  const editor = page.getByRole("dialog", { name, exact: true });
+  await expect(editor.getByRole("searchbox", { name: "Filter the fields", exact: true })).toHaveValue("Published site");
+  // It is written letter by letter: the field stays, though what it says is no longer what the form was opened on.
+  const title = editor.getByRole("textbox", { name: "items › 2 › title", exact: true });
+  await title.clear();
+  await title.pressSequentially("Moved site");
+  await expect(title).toHaveValue("Moved site");
+  await expect(titles).toHaveText(["Command line", "Repository", "Moved site"]);
+  await editor.getByRole("textbox", { name: "items › 2 › url", exact: true }).fill("https://example.test/moved/");
+  await expect(page.getByTestId("link-address").last()).toHaveText("example.test/moved/");
+  await editor.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(editor).toBeHidden();
+  await expect(page.getByTestId("link-button").last()).toHaveAttribute("href", "https://example.test/moved/");
+
+  // A new card opens at once to be written, and joins the list once it has an address.
+  await page.getByRole("button", { name: "Add item", exact: true }).click();
+  await expect(editor.getByRole("searchbox", { name: "Filter the fields", exact: true })).toHaveValue("Item 4");
+  await editor.getByRole("textbox", { name: "items › 3 › url", exact: true }).fill("https://example.test/new/");
+  await expect(titles).toHaveText(["Command line", "Repository", "Moved site", "Item 4"]);
+  await editor.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(editor).toBeHidden();
+  await expect(titles).toHaveText(["Command line", "Repository", "Moved site", "Item 4"]);
+  expect(await overflow(page)).toBeLessThanOrEqual(1);
+});
+
+test("does one thing to a card for a double press, and keeps the button of a card that was moved with the keys in use", async ({ page, isMobile }) => {
+  const titles = page.getByTestId("link-item").getByRole("heading");
+  const editor = page.getByRole("dialog", { name: "Links: Useful links (.json)", exact: true });
+  await page.goto("/create-docs/?menu=en&id=110", { waitUntil: "domcontentloaded" });
+  await expect(titles).toHaveCount(4);
+
+  // The second press lands on the card that took the place of the first, or on the page the list of a small screen was open over: neither answers it.
+  await (await barButton(page, "Remove", "Command line")).dblclick();
+  await expect(titles).toHaveText(["Repository", "Published site", "Introduction guide"]);
+  await expect(editor).toBeHidden();
+
+  // Where a card has the buttons on it, the same key moves the same card again.
+  if (!isMobile) {
+    await page.getByRole("button", { name: "Move up: Introduction guide", exact: true }).focus();
+    await page.keyboard.press("Enter");
+    await expect(titles).toHaveText(["Repository", "Introduction guide", "Published site"]);
+    await page.keyboard.press("Enter");
+    await expect(titles).toHaveText(["Introduction guide", "Repository", "Published site"]);
+  }
+
+  // The button that adds one leaves the screen for the editor of what it added, so a double press adds one as well.
+  const asked = editor.getByRole("searchbox", { name: "Filter the fields", exact: true });
+  await page.getByRole("button", { name: "Add item", exact: true }).dblclick();
+  await expect(asked).toHaveValue("Item 4");
+  await editor.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(editor).toBeHidden();
+  await page.getByRole("button", { name: "Add item", exact: true }).click();
+  await expect(asked).toHaveValue("Item 5");
+});
+
+test("changes the files to download the same way, and leaves a list that is not JSON to be edited as the file it is", async ({ page }) => {
+  const titles = page.getByTestId("download-item").getByRole("heading");
+  await page.goto("/create-docs/?menu=en&id=90", { waitUntil: "domcontentloaded" });
+  await expect(titles).toHaveText(["First steps", "First configuration", "Download icon", "Starter kit"]);
+  await onBar(page, "Remove", "First configuration");
+  await expect(titles).toHaveText(["First steps", "Download icon", "Starter kit"]);
+  await expect(done(page, "Removed.")).toBeVisible();
+  expect(await overflow(page)).toBeLessThanOrEqual(1);
+
+  await page.goto("/create-docs/?menu=en&id=111", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("button", { name: "Edit: Repository", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Actions: Repository", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Add item", exact: true })).toHaveCount(0);
+});
+
+test("keeps a diagram and a program that are edited where they are drawn", async ({ page }) => {
+  // The first diagram has a file of its own and the second is written inside the script that configures it; the program is named by a configuration.
+  for (const { id, edit, source, line } of [
+    { id: 70, edit: "mmd-edit", source: page.getByTestId("mmd-editor").locator("textarea"), line: "%% Kept by the studio" },
+    { id: 72, edit: "mmd-edit", source: page.getByTestId("mmd-editor").locator("textarea"), line: "%% Kept by the studio" },
+    { id: 80, edit: "code-edit", source: page.getByTestId("code-source"), line: "// Kept by the studio" },
+  ]) {
+    await page.goto(`/create-docs/?menu=en&id=${id}`, { waitUntil: "domcontentloaded" });
+    await page.getByTestId(edit).click();
+    const written = `${(await source.inputValue()).trimEnd()}\n${line}\n`;
+    await source.fill(written);
+    await page.getByTestId(edit).click();
+    await expect(done(page, "Saved.")).toBeVisible();
+
+    // It is a step like any other, and what the documentation has on the next visit.
+    await page.keyboard.press("Control+z");
+    await page.getByTestId(edit).click();
+    await expect(source).not.toHaveValue(written);
+    await page.getByTestId(edit).click();
+    await page.keyboard.press("Control+y");
+    await expect(done(page, "Redone.")).toBeVisible();
+    await expect(page.getByTestId(edit)).toBeVisible();
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.getByTestId(edit).click();
+    await expect(source).toHaveValue(written);
+  }
+});
+
+test("removes a row of the menu by its bin, and a whole menu by the bin of its heading, with what only they opened", async ({ page }) => {
+  await openStudio(page);
+  const live = page.getByRole("tabpanel", { name: "Documentation", exact: true });
+  await live.getByRole("button", { name: "Menu", exact: true }).first().click();
+  const bin = (title: string): Locator => page.getByRole("button", { name: `Remove: ${title}`, exact: true });
+
+  // The question says which row it is about, at the center of every screen; cancelled, nothing changes.
+  await bin("Useful links (.xml)").click();
+  const question = page.getByRole("dialog").filter({ hasText: "Remove “Useful links (.xml)”?" });
+  await expect(question).toBeVisible();
+  await expectCentered(page, question);
+  await question.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(bin("Useful links (.xml)")).toBeVisible();
+  await bin("Useful links (.xml)").click();
+  await confirm(page, "Remove “Useful links (.xml)”?", "Remove");
+  await expect(bin("Useful links (.xml)")).toHaveCount(0);
+  await expect(bin("Useful links (.json)")).toBeVisible();
+
+  await bin("Links").click();
+  await confirm(page, "Remove “Links”?", "Remove");
+  await expect(bin("Links")).toHaveCount(0);
+  await expect(bin("Useful links (.json)")).toHaveCount(0);
+  expect(await overflow(page)).toBeLessThanOrEqual(1);
+
+  // Undo brings back the menu, and the containers with their files.
+  await page.keyboard.press("Control+z");
+  await page.keyboard.press("Control+z");
+  await expect(bin("Useful links (.xml)")).toBeVisible();
+  await page.goto("/create-docs/?menu=en&id=113", { waitUntil: "domcontentloaded" });
+  await expect(page.getByTestId("link-item")).toHaveCount(4);
+});
+
+test("opens what a container shows where it is pressed, and draws what is typed there, until editing by a press is turned off", async ({ page, isMobile }) => {
+  await openStudio(page);
+  const live = page.getByRole("tabpanel", { name: "Documentation", exact: true });
+  const editor = page.getByRole("dialog", { name: GETTING_STARTED, exact: true });
+  const text = editor.getByRole("textbox", { name: "Text", exact: true });
+  const heading = live.getByRole("heading", { name: "Read and publish", exact: true });
+
+  // It is pressed low in the window, where the editor opens over it: the page goes up for what is written to be seen as it is written.
+  await heading.evaluate(element => window.scrollBy(0, element.getBoundingClientRect().top - window.innerHeight * 0.7));
+  await heading.click();
+  await expect(text).toBeFocused();
+  const [pressed, sheet, header] = [await heading.boundingBox(), await editor.boundingBox(), await live.getByRole("banner").boundingBox()];
+  if (!pressed || !sheet || !header) throw new Error("The page or the editor has no place on the screen.");
+  expect(pressed.y).toBeGreaterThanOrEqual(header.y + header.height);
+  expect(pressed.y + pressed.height).toBeLessThanOrEqual(sheet.y);
+
+  // The text opens where it was pressed, ready to be written from there.
+  const before = await text.evaluate((field: HTMLTextAreaElement) => field.value.slice(field.value.lastIndexOf("\n", field.selectionStart - 1) + 1).split("\n")[0]);
+  expect(before).toBe("## Read and publish");
+  await page.keyboard.press("End");
+  await page.keyboard.type(" anywhere");
+  await expect(live.getByRole("heading", { name: "Read and publish anywhere", exact: true })).toBeVisible();
+  expect(await overflow(page)).toBeLessThanOrEqual(1);
+  await editor.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(heading).toBeVisible();
+
+  // A link of the text is pressed like the rest of it: it is not followed.
+  const link = live.locator("article a[href]").first();
+  const address = page.url();
+  await link.click();
+  await expect(editor).toBeVisible();
+  expect(page.url()).toBe(address);
+  await editor.getByRole("button", { name: "Cancel", exact: true }).click();
+
+  // Turned off, a press is the reader's again.
+  await act(page, "Edit by click", isMobile);
+  await heading.click();
+  await expect(editor).toBeHidden();
+  await act(page, "Edit by click", isMobile);
+  await heading.click();
+  await expect(editor).toBeVisible();
 });

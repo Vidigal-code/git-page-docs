@@ -1,6 +1,6 @@
 import { CONTENT_TYPE_IDS, MENU_LIST_KEYS, type ContentTypeId } from "@gitpagedocs/tools/config-format";
 import { JSON_CONTEXT_VERSIONS } from "@gitpagedocs/tools/json-context/viewer";
-import { PAGE_BLOCK_TYPES } from "@/entities/docs";
+import { CONTAINER_MODES, PAGE_BLOCK_TYPES } from "@/entities/docs";
 import { DEFAULT_HIERARCHY } from "@/shared/config/constants";
 import { AUDIO_EMBED_TYPES, NATIVE_AUDIO_TYPES, NATIVE_VIDEO_AS_AUDIO_TYPES, NATIVE_VIDEO_TYPES } from "@/shared/lib/media-types";
 import { contentHints } from "./content-hints";
@@ -32,7 +32,7 @@ const CHOICES_BY_KEY: Readonly<Record<string, readonly string[]>> = {
   routeGuideBrandPositionDefault: POSITIONS,
   routeGuideBrandAlignmentDefault: POSITIONS,
   defaultThemeMode: ["light", "dark"],
-  defaultMode: ["classic", "modern"],
+  defaultMode: CONTAINER_MODES,
   footerDateMode: ["browser", "year", "custom"],
   placement: ["top", "bottom", "both"],
   display: ["icon", "text"],
@@ -50,6 +50,7 @@ const CHOICES_BY_PLACE: Readonly<Record<string, readonly string[]>> = {
 /** The lists whose items are chosen from a fixed set of values, by the group that holds the list and its name. */
 const ITEM_CHOICES_BY_PLACE: Readonly<Record<string, readonly string[]>> = {
   "jsonContext.contentTypes": CONTENT_TYPE_IDS,
+  "containerMode.allowedModes": CONTAINER_MODES,
 };
 
 /** Where a field is, as the fixed sets of values name it: what holds it, then its name. */

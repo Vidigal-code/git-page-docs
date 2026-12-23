@@ -93,10 +93,10 @@ importers:
         specifier: ^1.5.1
         version: 1.5.1
       '@gitpagedocs/mcp':
-        specifier: ^0.0.59
+        specifier: ^0.0.60
         version: link:../mcp
       '@gitpagedocs/tools':
-        specifier: ^0.0.59
+        specifier: ^0.0.60
         version: link:../tools
       commander:
         specifier: 15.1.0
@@ -178,7 +178,7 @@ importers:
   mcp:
     dependencies:
       '@gitpagedocs/tools':
-        specifier: ^0.0.59
+        specifier: ^0.0.60
         version: link:../tools
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.2

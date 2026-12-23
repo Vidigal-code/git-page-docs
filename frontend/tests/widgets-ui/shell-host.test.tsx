@@ -52,6 +52,22 @@ it("puts the controls of the page that hosts the documentation above each contai
   expect(isBefore(frame, screen.getByRole("heading", { name: "Embedded" }))).toBe(true);
 });
 
+it("draws the controls of a container right before the container, beside it, which is how a press on it is told from one on another", () => {
+  const data = composed([
+    { id: "text", type: "md", content: markdown(1, "First") },
+    { id: "other", type: "md", content: markdown(2, "Second") },
+  ]);
+  render(<ShellHostProvider value={HOST}><Harness data={data} /></ShellHostProvider>);
+
+  const [first, second] = [hosted("edit md 1"), hosted("edit md 2")];
+  if (!first || !second) throw new Error("The controls of the host were not drawn.");
+  const [firstTitle, secondTitle] = [screen.getByRole("heading", { name: "First" }), screen.getByRole("heading", { name: "Second" })];
+  expect(first.nextElementSibling?.contains(firstTitle)).toBe(true);
+  expect(first.nextElementSibling?.contains(secondTitle)).toBe(false);
+  expect(second.nextElementSibling?.contains(secondTitle)).toBe(true);
+  expect(second.nextElementSibling?.contains(firstTitle)).toBe(false);
+});
+
 it("names the route a page of its own shows", () => {
   render(<ShellHostProvider value={HOST}><Harness data={makeDocsData({ pages: [{ id: 7, md: markdown(7, "Alone") }] })} /></ShellHostProvider>);
   expect(hosted("edit md 7")).not.toBeNull();

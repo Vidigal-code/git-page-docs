@@ -20,6 +20,8 @@ import {
 } from "@/shared/lib/resolve-site-assets";
 import { getBasePath } from "@/shared/lib/base-path";
 import { resolveControlIcon } from "@/shared/lib/icons/resolve-control-icon";
+import { offersContainerModeChoice } from "./container-mode";
+import { offeredJsonContext } from "./json-context-control";
 import type { DocsShellControlsConfig } from "./use-docs-shell-config";
 
 type ThemeMode = "dark" | "light";
@@ -135,6 +137,7 @@ export function useBuildDocsControlsConfig({
   );
 
   const updateDate = resolveUpdateDate(data, language);
+  const jsonContext = useMemo(() => offeredJsonContext(data, language), [data, language]);
 
   return useMemo(
     () => ({
@@ -197,6 +200,8 @@ export function useBuildDocsControlsConfig({
         [site.IconPreviewProjectLinkDarkImg, site.IconPreviewProjectLinkHeaderDark],
         [site.IconPreviewProjectLinkLightImg, site.IconPreviewProjectLinkLight],
       ),
+      jsonContext,
+      jsonContextIcon: resolveControlIcon(site, { name: "JsonContext", mode }),
       // Focus mode paginates the page's markdown, so it stays hidden on routes
       // that have none (source-viewer, media-only, untranslated document).
       focusModeEnabled: Boolean(site.focusMode?.enabled) && pageHasMarkdown,
@@ -224,7 +229,7 @@ export function useBuildDocsControlsConfig({
         close: getLabel(site, language, { key: "menuClose", fallback: "Close" }),
       },
       languageSelectorIcon: resolveControlIcon(site, { name: "LanguageSelector", mode }),
-      containerModeSelector: site.containerMode?.enabled === true ? {
+      containerModeSelector: offersContainerModeChoice(site.containerMode) ? {
         icon: resolveControlIcon(site, { name: "ContainerModeSelector", mode }),
         label: getLabel(site, language, { key: "containerModeSelector", fallback: "Container style" }),
         options: [
@@ -298,6 +303,7 @@ export function useBuildDocsControlsConfig({
       audioPlayerConfig,
       basePath,
       pageHasMarkdown,
+      jsonContext,
     ],
   );
 }

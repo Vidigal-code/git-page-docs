@@ -161,6 +161,8 @@ ${VIEWER_ADDRESS}
 
 Add \`jsoncontextview=page\` to read the same file in a page of the site, under its title and what it holds, with buttons to copy it, save it, open the stored file and go back to the documentation. A site whose \`site.jsonContext.view\` is \`page\` shows that page first, and \`jsoncontextview=file\` asks it for the file itself.
 
+**The button of the header.** The header draws a button with an exclamation mark that opens the JSON context in a dialog over the page, with no address to type: one tab for each language the documentation is written in, starting with the language being read, and under it the whole file as it is stored, with buttons to copy it, save it and open the stored file in the browser. A file is fetched only when its language is chosen. \`site.headerControls.jsonContext\` set to \`false\` leaves the button out, \`site.icons.jsonContext\` chooses its icon, and a site that is written no file, because its \`site.jsonContext.enabled\` is \`false\` or because it asks for a password, draws none.
+
 **When it is written.** Every time the command line writes the site (\`gitpagedocs\`, \`gitpagedocs ai\`, \`gitpagedocs document\`), from the files as they are on disk, so it always carries every page, whoever wrote them. The documentation studio writes it too, into what it exports. After a change made by hand, write it again:
 
 \`\`\`bash
@@ -205,6 +207,8 @@ ${VIEWER_ADDRESS}
 
 Acrescente \`jsoncontextview=page\` para ler o mesmo arquivo em uma página do site, com o título, o que ele contém e botões para copiar, salvar, abrir o arquivo guardado e voltar à documentação. Um site com \`site.jsonContext.view\` em \`page\` mostra essa página primeiro, e \`jsoncontextview=file\` pede a ele o próprio arquivo.
 
+**O botão do cabeçalho.** O cabeçalho desenha um botão com um ponto de exclamação que abre o contexto JSON em um modal por cima da página, sem endereço para digitar: uma aba para cada idioma em que a documentação está escrita, começando pelo idioma que está sendo lido, e abaixo dela o arquivo inteiro como está guardado, com botões para copiar, salvar e abrir o arquivo guardado no navegador. Um arquivo só é buscado quando o idioma dele é escolhido. \`site.headerControls.jsonContext\` em \`false\` tira o botão, \`site.icons.jsonContext\` escolhe o ícone dele, e um site que não recebe o arquivo, por ter \`site.jsonContext.enabled\` em \`false\` ou por pedir senha, não desenha nenhum.
+
 **Quando é escrito.** Sempre que a linha de comando escreve o site (\`gitpagedocs\`, \`gitpagedocs ai\`, \`gitpagedocs document\`), a partir dos arquivos como estão no disco: por isso ele sempre leva todas as páginas, seja quem for que as escreveu. O estúdio de documentação também o escreve, dentro do que exporta. Depois de uma mudança feita à mão, escreva-o de novo:
 
 \`\`\`bash
@@ -248,6 +252,8 @@ ${VIEWER_ADDRESS}
 \`\`\`
 
 Añade \`jsoncontextview=page\` para leer el mismo archivo en una página del sitio, con su título, lo que contiene y botones para copiarlo, guardarlo, abrir el archivo guardado y volver a la documentación. Un sitio con \`site.jsonContext.view\` en \`page\` muestra esa página primero, y \`jsoncontextview=file\` le pide el propio archivo.
+
+**El botón del encabezado.** El encabezado dibuja un botón con un signo de exclamación que abre el contexto JSON en un diálogo sobre la página, sin dirección que escribir: una pestaña para cada idioma en que está escrita la documentación, empezando por el idioma que se está leyendo, y debajo el archivo entero tal como está guardado, con botones para copiarlo, guardarlo y abrir el archivo guardado en el navegador. Un archivo solo se pide cuando se elige su idioma. \`site.headerControls.jsonContext\` en \`false\` quita el botón, \`site.icons.jsonContext\` elige su icono, y un sitio al que no se le escribe el archivo, por tener \`site.jsonContext.enabled\` en \`false\` o por pedir contraseña, no dibuja ninguno.
 
 **Cuándo se escribe.** Cada vez que la línea de comandos escribe el sitio (\`gitpagedocs\`, \`gitpagedocs ai\`, \`gitpagedocs document\`), a partir de los archivos tal como están en el disco: por eso siempre lleva todas las páginas, las haya escrito quien las haya escrito. El estudio de documentación también lo escribe, dentro de lo que exporta. Después de un cambio hecho a mano, escríbelo de nuevo:
 

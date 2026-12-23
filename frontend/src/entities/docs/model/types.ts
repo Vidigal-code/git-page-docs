@@ -1,5 +1,6 @@
-export type { LanguageCode, ThemeMode, ContainerMode, SiteConfig, PdfOptions, FocusModeOptions, BackToTopOptions, DocumentNavigationOptions, AccessibilitySettings, NarrationSettings, UiTranslationEntry, UiTranslationsConfig } from "./types/site";
+export type { LanguageCode, ThemeMode, SiteConfig, PdfOptions, FocusModeOptions, BackToTopOptions, DocumentNavigationOptions, AccessibilitySettings, NarrationSettings, UiTranslationEntry, UiTranslationsConfig } from "./types/site";
 export type { HeaderControl, HeaderControlsOptions } from "./types/header-controls";
+export type { ContainerMode, ContainerModeOptions } from "./types/container-mode";
 export type { VersionEntry, VersionControlConfig, VersionRepositoryLink } from "./types/version";
 export type {
   LayoutItem,
@@ -79,6 +80,7 @@ export type { DownloadButton, DownloadButtonWidth, DownloadItem, DownloadsDocume
 export type { CardButton, CardButtonWidth, CardListDocument } from "./types/card-button";
 export type { LinkItem, LinksDocument, LinkTarget } from "./types/links";
 export type { CodeDebugStep, CodeDocument, CodeLanguage, CodePlayback, CodeVariable } from "./types/code";
+export type { SourceOrigin } from "./types/source-origin";
 export type { MarkdownMarker, MarkdownMarkerText, MarkdownMarkerStyle, MarkdownMarkersConfig, MarkdownMarkersOptions } from "./types/markdown-markers";
 export type { ContainerAlignment, ContainerControlDisplay, ContainerPageAction, ContainerPageSelection, ContainerPaginationConfig, ContainerPaginationItem, ContainerPaginationOptions } from "./types/container-pagination";
 export type { ContainerBackToTopOptions, ContainerBackToTopSettings } from "./types/container-back-to-top";

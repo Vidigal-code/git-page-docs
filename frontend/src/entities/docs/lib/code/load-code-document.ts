@@ -1,4 +1,5 @@
 import type { CodeDocument, CodeLanguage } from "../../model/types/code";
+import type { SourceOrigin } from "../../model/types/source-origin";
 import { CONFIG_FILE_NAMES, configFileStem, isConfigFileName, readJoinedConfig } from "../config/read-config-file";
 import { codeConfigFromXml } from "./code-config-xml";
 import { DEFAULT_CODE_PLAYBACK, parseCodeConfig, type ParsedCodeConfig } from "./parse-code-config";
@@ -53,8 +54,9 @@ function emptyDocument(fileName: string, issues: string[], language: CodeLanguag
   return { language, source: "", fileName, input: "", steps: [], breakpoints: [], playback: DEFAULT_CODE_PLAYBACK, issues };
 }
 
-function withSource(document: CodeDocument, source: string): CodeDocument {
-  if (source.length <= MAX_CODE_SOURCE_CHARACTERS) return { ...document, source };
+/** The document with its program, and where that is kept; a program too large to show is not shown. */
+function withSource(document: CodeDocument, source: string, origin: SourceOrigin): CodeDocument {
+  if (source.length <= MAX_CODE_SOURCE_CHARACTERS) return { ...document, source, origin };
   return { ...document, source: "", issues: [...document.issues, `the program is larger than ${MAX_CODE_SOURCE_CHARACTERS} characters`] };
 }
 
@@ -93,7 +95,7 @@ async function loadConfiguredDocument(path: string, readText: CodeTextReader): P
   if (config.source !== undefined) {
     if (!config.language) return fail(`${configName}: "language" is required when the program is written in "source"`, config);
     const fileName = `${configFileStem(configName)}.${CODE_EXTENSIONS[config.language][0]}`;
-    return withinProgram(withSource(documentOf(config, config.language, fileName, configName), config.source), configName);
+    return withinProgram(withSource(documentOf(config, config.language, fileName, configName), config.source, { path, kind: "inline" }), configName);
   }
   if (!config.file) return fail(`${configName}: give the program as "file" or as "source"`, config);
   const sourcePath = resolveSourcePath(path, config.file);
@@ -101,7 +103,7 @@ async function loadConfiguredDocument(path: string, readText: CodeTextReader): P
   if (!sourcePath || !language) return fail(`${configName}: "file" must name a source file in the folder of the configuration`, config);
   const source = await readText(sourcePath);
   if (source === null) return fail(`the file "${sourcePath}" could not be read`, config);
-  return withinProgram(withSource(documentOf(config, language, baseName(sourcePath), configName), source), configName);
+  return withinProgram(withSource(documentOf(config, language, baseName(sourcePath), configName), source, { path: sourcePath, kind: "file" }), configName);
 }
 
 /**
@@ -117,5 +119,5 @@ export async function loadCodeDocument(path: string, readText: CodeTextReader): 
   if (!language) return emptyDocument(fileName, [`"${path}" must be ${ACCEPTED}`]);
   const source = await readText(path);
   if (source === null) return emptyDocument(fileName, [`the file "${path}" could not be read`], language);
-  return withSource(emptyDocument(fileName, [], language), source);
+  return withSource(emptyDocument(fileName, [], language), source, { path, kind: "file" });
 }

@@ -35,6 +35,7 @@ const PROBLEMS = {
   invalidJson: "The file is not valid JSON",
   invalidValue: "The value has to be an object",
   idChanged: "The id cannot be changed here",
+  inlineSource: "The text is written inside a configuration that cannot be rewritten here",
   unknownPart: "This part of the documentation no longer exists",
   requiredFile: "The documentation cannot do without this file",
   storage: "The browser could not keep the documentation",

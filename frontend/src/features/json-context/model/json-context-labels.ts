@@ -1,9 +1,11 @@
 import { getLangMenuLabelFromMenu, type LanguageCode } from "@/entities/docs";
 
-/** The words of the JSON context view. */
+/** The words the JSON context is shown with, in a page of its own and in the dialog of the header. */
 export interface JsonContextLabels {
   title: string;
   description: string;
+  /** What the dialog chooses between: the languages the file is written in. */
+  languages: string;
   loading: string;
   missing: string;
   /** How the file is written, said after `missing`. */
@@ -25,6 +27,7 @@ type LabelKey = keyof JsonContextLabels;
 const LABEL_SOURCES: Record<LabelKey, readonly [key: string, fallback: string]> = {
   title: ["jsonContextTitle", "JSON context"],
   description: ["jsonContextDescription", "The whole documentation of this language in one file, to hand to an AI model."],
+  languages: ["jsonContextLanguages", "Language of the file"],
   loading: ["jsonContextLoading", "Loading the JSON context..."],
   missing: ["jsonContextMissing", "This documentation has no JSON context with this name in this language."],
   missingHint: ["jsonContextMissingHint", "Whoever keeps the documentation writes it with the command line:"],
@@ -39,7 +42,7 @@ const LABEL_SOURCES: Record<LabelKey, readonly [key: string, fallback: string]> 
   pagesLabel: ["jsonContextPages", "pages"],
 };
 
-/** The words of the view in the language being read, each falling back to English and then to the one it ships with. */
+/** The words in the language being read, each falling back to English and then to the one it ships with. */
 export function resolveJsonContextLabels(langMenu: Record<LanguageCode, Record<string, string>>, language: LanguageCode): JsonContextLabels {
   const entries = Object.entries(LABEL_SOURCES).map(([label, [key, fallback]]) => [label, getLangMenuLabelFromMenu(langMenu, language, key, fallback)]);
   return Object.fromEntries(entries) as unknown as JsonContextLabels;

@@ -64,7 +64,7 @@ Las acciones PDF usan iconos por defecto. Configura \`site.icons.pdfDownload\` (
 
 ## Ejemplo de ruta y menú
 
-En \`gitpagedocs/docs/versions/0.0.59/config.json\`, conserva las listas de rutas y menús en el nivel principal:
+En \`gitpagedocs/docs/versions/0.0.60/config.json\`, conserva las listas de rutas y menús en el nivel principal:
 
 \`\`\`json
 {
@@ -73,9 +73,9 @@ En \`gitpagedocs/docs/versions/0.0.59/config.json\`, conserva las listas de ruta
     "title": { "en": "Project guide (English)", "pt": "Guia do projeto (inglês)", "es": "Guía del proyecto (inglés)" },
     "pdf": {
       "pathPdf": {
-        "en": "gitpagedocs/docs/versions/0.0.59/en/pdfs/gitpagedocs-project-guide.pdf",
-        "pt": "gitpagedocs/docs/versions/0.0.59/en/pdfs/gitpagedocs-project-guide.pdf",
-        "es": "gitpagedocs/docs/versions/0.0.59/en/pdfs/gitpagedocs-project-guide.pdf"
+        "en": "gitpagedocs/docs/versions/0.0.60/en/pdfs/gitpagedocs-project-guide.pdf",
+        "pt": "gitpagedocs/docs/versions/0.0.60/en/pdfs/gitpagedocs-project-guide.pdf",
+        "es": "gitpagedocs/docs/versions/0.0.60/en/pdfs/gitpagedocs-project-guide.pdf"
       },
       "previewEnabled": true,
       "downloadEnabled": true,
@@ -716,15 +716,15 @@ Opciones por ruta en \`routesMd\`, \`routesHtml\` y \`routesVideo\`:
 | \`focusMode\` | Activación general (true) y controles independientes de copia, descarga, sección y documento; consulta Modo foco |
 | \`pdf\` | Activación general, vista previa, descarga y nueva pestaña; todos true |
 | \`containerPagination\` | Activo; abajo/a la derecha, cuatro iconos y contador; consulta Contenedores paginados |
-| \`containerMode\` | Usa \`defaultMode\` con \`classic\` (predeterminado) o \`modern\`, una página plana con el menú al lado, cuyo aspecto completo se configura en \`modern\`; consulta Estilo Modern de los contenedores abajo. Con \`enabled: true\`, elige desde el menú o con \`?containerMode=modern\` y \`?containerMode=classic\`. Usa \`enabled: false\` para fijar el modo. Personaliza \`site.icons.containerModeSelector\` y las claves de idioma \`containerModeSelector\`, \`containerModeClassic\` y \`containerModeModern\`. |
-| \`jsonContext\` | Toda la documentación de cada idioma en un archivo JSON, escrito junto con el sitio y mostrado cuando la dirección lo pide con \`?jsoncontext=<nombre del archivo>\`; consulta Contexto JSON abajo. \`enabled\`, \`fileName\`, \`siteAddress\`, \`versions\`, \`indent\`, \`maxFileCharacters\`, \`view\`, \`include\` y \`contentTypes\` definen lo que lleva |
+| \`containerMode\` | \`allowedModes\` lista los estilos que el sitio permite: \`classic\`, las tarjetas del tema, y \`modern\`, una página plana cuyo aspecto completo se configura en \`modern\`; consulta Estilo Modern de los contenedores abajo. Un sitio que permite los dos empieza en \`defaultMode\` (\`classic\` de forma predeterminada) y, con \`enabled: true\`, el lector elige con el control de estilo o con \`?containerMode=modern\` y \`?containerMode=classic\`; usa \`enabled: false\` para fijar el modo. Un sitio que permite un solo estilo, \`["classic"]\` o \`["modern"]\`, se dibuja siempre en él: no se muestra ningún control de estilo y la dirección no cambia nada. Personaliza \`site.icons.containerModeSelector\` y las claves de idioma \`containerModeSelector\`, \`containerModeClassic\` y \`containerModeModern\`. |
+| \`jsonContext\` | Toda la documentación de cada idioma en un archivo JSON, escrito junto con el sitio y mostrado cuando la dirección lo pide con \`?jsoncontext=<nombre del archivo>\` o cuando el botón del encabezado lo abre; consulta Contexto JSON abajo. \`enabled\`, \`fileName\`, \`siteAddress\`, \`versions\`, \`indent\`, \`maxFileCharacters\`, \`view\`, \`include\` y \`contentTypes\` definen lo que lleva |
 | \`containerBackToTop\` | Desactivado; un botón al final de un contenedor que vuelve al inicio de una página larga; consulta Volver arriba al final de un contenedor |
 | \`markdownMarkers\` | Activo; colores del tema para destinos resaltados y enlaces del índice; consulta Marcadores de Markdown |
 | \`nestedMenusEnabled\` | true; árbol recursivo, o destinos planos con false |
 | \`routeGuide\` | true; breadcrumbs, con prioridad para valores de versión y ruta Markdown |
 | \`accessibility\` | Activado por defecto; opciones de narración en Accesibilidad |
 | \`hideThemeSelector\` | false; true fija la familia de defaultTheme y oculta su selector, manteniendo los modos claro/oscuro compatibles |
-| \`headerControls\` | Todos los controles se dibujan; \`false\` quita uno del encabezado, en cualquier pantalla: \`projectLink\`, \`versionLinks\`, \`info\`, \`preview\`, \`audioPlayer\`, \`quickNavigation\`, \`versionSelector\`, \`languageSelector\`, \`containerModeSelector\`, \`themeSelector\` y \`themeModeToggle\`. Un control quitado conserva lo que hace: Ctrl+K sigue abriendo la navegación rápida, y una dirección sigue nombrando la versión, el idioma, el tema, su modo y el estilo de los contenedores. Solo la música de fondo, que nada más reproduce, se detiene con su botón. El modo enfoque se desactiva con \`focusMode.enabled\` |
+| \`headerControls\` | Todos los controles se dibujan; \`false\` quita uno del encabezado, en cualquier pantalla: \`projectLink\`, \`versionLinks\`, \`info\`, \`preview\`, \`jsonContext\`, \`audioPlayer\`, \`quickNavigation\`, \`versionSelector\`, \`languageSelector\`, \`containerModeSelector\`, \`themeSelector\` y \`themeModeToggle\`. Un control quitado conserva lo que hace: Ctrl+K sigue abriendo la navegación rápida, una dirección sigue nombrando la versión, el idioma, el tema, su modo y el estilo de los contenedores, y \`?jsoncontext=\` sigue mostrando el contexto JSON. Solo la música de fondo, que nada más reproduce, se detiene con su botón. El modo enfoque se desactiva con \`focusMode.enabled\` |
 | \`footerEnabled\` | true; muestra el pie de página |
 | \`footerLinkName / footerLinkUrl\` | Texto y destino del enlace del pie |
 | \`footerDateMode / footerDateCustom\` | browser, year o custom; custom utiliza el texto configurado |

@@ -2,6 +2,7 @@ import type { HeaderControlsOptions, LanguageCode, LayoutItem, ResolvedBackgroun
 import type { ResolvedNavMenuIconConfig } from "@/shared/lib/resolve-nav-menu-icon";
 import type { ControlIconConfig } from "@/shared/ui/control-icon";
 import type { OptionSearchLabels } from "@/shared/ui/option-search";
+import type { OfferedJsonContext } from "./json-context-control";
 
 /** Version selector and repository links config */
 export interface DocsShellVersionConfig {
@@ -46,6 +47,9 @@ export interface DocsShellHeaderConfig {
   previewIconTag: string | undefined;
   previewIconStyle: React.CSSProperties;
   previewIconImage: string | undefined;
+  /** The JSON context the header offers; left out when the documentation offers none. */
+  jsonContext?: OfferedJsonContext;
+  jsonContextIcon?: ControlIconConfig;
 }
 
 /** Audio player and popover config */

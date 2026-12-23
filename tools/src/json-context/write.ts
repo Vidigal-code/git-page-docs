@@ -5,7 +5,7 @@ import { STANDARD_DOCS_DIR, STANDARD_LAYOUTS_DIR, resolveProjectPath, settlePath
 import { getEnabledLanguages, parseLanguageToggles } from "../i18n/language-bundles";
 import { buildJsonContext, type JsonContextReader, type JsonContextVersion } from "./build";
 import { jsonContextPath } from "./location";
-import { readJsonContextSettings, type JsonContextSettings } from "./settings";
+import { jsonContextAbsence, readJsonContextSettings, type JsonContextAbsence, type JsonContextSettings } from "./settings";
 
 /** How the files of a project are read and written. */
 export interface JsonContextFiles {
@@ -21,7 +21,7 @@ export interface JsonContextFiles {
 }
 
 /** Why a site got no JSON context. */
-export type JsonContextSkip = "noSite" | "disabled" | "passwordProtected" | "noVersions";
+export type JsonContextSkip = "noSite" | JsonContextAbsence | "noVersions";
 
 /** What was written, or why nothing was. */
 export interface JsonContextReport {
@@ -44,12 +44,6 @@ async function joined(config: ConfigRecord, path: string, readText: JsonContextR
     if (!(error instanceof ConfigModuleError)) throw error;
     return config;
   }
-}
-
-/** Whether a site asks for a password before it shows its documentation. */
-function asksForPassword(site: ConfigRecord): boolean {
-  const access = isConfigRecord(site.docsAccess) ? site.docsAccess : {};
-  return access.enabled === true && typeof access.publicKey === "string" && access.publicKey.trim().length > 0;
 }
 
 /** The versions a site lists, by how it lists them: the first one is the newest. */
@@ -93,9 +87,9 @@ export async function writeJsonContexts({ docsDir = STANDARD_DOCS_DIR, layoutsDi
   if (!found || !isConfigRecord(found.config)) return skippedFor("noSite");
   const config = await joined(found.config, found.path, readText);
   const site = isConfigRecord(config.site) ? config.site : {};
+  const absence = jsonContextAbsence(site);
+  if (absence) return skippedFor(absence);
   const settings = readJsonContextSettings(site.jsonContext);
-  if (!settings.enabled) return skippedFor("disabled");
-  if (asksForPassword(site) && !settings.include.protectedPages) return skippedFor("passwordProtected");
 
   // A configuration names its files from the standard folder, whatever the folder of the project is called.
   const folders = await settlePathStyle({ docsDir }, config, readText);

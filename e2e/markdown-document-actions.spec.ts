@@ -2,8 +2,8 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import type { LayoutsConfig, ThemeTemplate } from "../frontend/src/entities/docs/model/types";
 
-const REPOSITORY_PATH = "/Vidigal-code/git-page-link-create";
-const RAW_REPOSITORY_URL = "https://raw.githubusercontent.com/Vidigal-code/git-page-link-create/HEAD/";
+const REPOSITORY_PATH = "/Vidigal-code/git-page-docs-example";
+const RAW_REPOSITORY_URL = "https://raw.githubusercontent.com/Vidigal-code/git-page-docs-example/HEAD/";
 const VERSION = "0.0.29";
 const VERSION_PATH = `gitpagedocs/docs/versions/${VERSION}`;
 const PARAGRAPH_COUNT = 48;

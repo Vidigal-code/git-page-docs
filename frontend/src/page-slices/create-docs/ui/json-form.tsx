@@ -52,6 +52,18 @@ function matches(name: string, value: JsonValue, filter: string): boolean {
   return String(value ?? "").toLowerCase().includes(filter);
 }
 
+/**
+ * Whether the filter shows a field. What it found stays until the filter is
+ * another: a field does not leave the form while it is being written because
+ * it no longer says what was asked for.
+ */
+function useFound(filter: string, isMatch: boolean): boolean {
+  const [found, setFound] = useState({ filter, isMatch });
+  const isFound = isMatch || (found.isMatch && found.filter === filter);
+  if (found.filter !== filter || found.isMatch !== isFound) setFound({ filter, isMatch: isFound });
+  return isFound;
+}
+
 interface FieldProps {
   path: FieldPath;
   name: string;
@@ -96,12 +108,12 @@ function withCurrent(choices: readonly Choice[], current: string): readonly Choi
   return choices.some(choice => choice.id === current) ? choices : [{ id: current, label: current }, ...choices];
 }
 
-interface NumberInputProps {
+interface InputProps<Value> {
   id: string;
   label: string;
-  value: number;
+  value: Value;
   isDisabled: boolean;
-  onChange: (next: number) => void;
+  onChange: (next: Value) => void;
 }
 
 /**
@@ -110,7 +122,7 @@ interface NumberInputProps {
  * changes whenever what is there reads as a number, and is shown again once
  * the field is left.
  */
-function NumberInput({ id, label, value, isDisabled, onChange }: Readonly<NumberInputProps>) {
+function NumberInput({ id, label, value, isDisabled, onChange }: Readonly<InputProps<number>>) {
   const [typed, setTyped] = useState<string | null>(null);
   return (
     <input id={id} type="number" className={styles.input} aria-label={label} value={typed ?? String(value)} disabled={isDisabled}
@@ -120,6 +132,21 @@ function NumberInput({ id, label, value, isDisabled, onChange }: Readonly<Number
         if (!Number.isNaN(event.target.valueAsNumber)) onChange(event.target.valueAsNumber);
       }} />
   );
+}
+
+/**
+ * A text that is written, on one line or on several when it is long. What it
+ * is drawn as when it gets the focus is what it stays: another field in its
+ * place would take the focus and the caret away in the middle of a word.
+ */
+function TextInput({ id, label, value, isDisabled, onChange }: Readonly<InputProps<string>>) {
+  const [wasLong, setWasLong] = useState<boolean | null>(null);
+  // A field of one line would take away the ends of the lines a text has.
+  const isLong = (wasLong ?? value.length > LONG_TEXT) || value.includes("\n");
+  const field = { id, className: styles.input, "aria-label": label, value, disabled: isDisabled, onFocus: () => setWasLong(isLong) };
+  return isLong
+    ? <textarea {...field} rows={3} onChange={event => onChange(event.target.value)} />
+    : <input {...field} type="text" onChange={event => onChange(event.target.value)} />;
 }
 
 function ScalarField({ path, name, value, actions }: Readonly<FieldProps>) {
@@ -145,10 +172,8 @@ function ScalarField({ path, name, value, actions }: Readonly<FieldProps>) {
     control = <input id={id} type="checkbox" className={styles.checkbox} aria-label={label} checked={value} disabled={isLocked} onChange={event => set(event.target.checked)} />;
   } else if (typeof value === "number") {
     control = <NumberInput id={id} label={label} value={value} isDisabled={isLocked} onChange={set} />;
-  } else if (text.length > LONG_TEXT || text.includes("\n")) {
-    control = <textarea id={id} className={styles.input} aria-label={label} rows={3} value={text} disabled={isLocked} onChange={event => set(event.target.value)} />;
   } else {
-    control = <input id={id} type="text" className={styles.input} aria-label={label} value={text} disabled={isLocked} onChange={event => set(event.target.value)} />;
+    control = <TextInput id={id} label={label} value={text} isDisabled={isLocked} onChange={set} />;
   }
 
   const isText = typeof value === "string" && (!choices || isWritten);
@@ -272,11 +297,11 @@ function ListField({ path, name, value, isRevealed, actions }: Readonly<FieldPro
   const { root, change, hints, texts, language } = useFormScope();
   const [names, setNames] = useState<ItemNames>({ keys: [] });
   // Each item keeps its name while it is moved, so what is open and what has the focus go with it. A list changed elsewhere is named anew.
-  const keys = names.keys.length === value.length ? names.keys : value.map((_, position) => position);
+  const { keys, added }: ItemNames = names.keys.length === value.length ? names : { keys: value.map((_, position) => position) };
   const listName = path.join(PATH_SEPARATOR);
   const add = (): void => {
-    const added = Math.max(-1, ...keys) + 1;
-    setNames({ keys: [...keys, added], added });
+    const key = Math.max(-1, ...keys) + 1;
+    setNames({ keys: [...keys, key], added: key });
     change(withNewItem(root, path, hints.template(path, root)));
   };
   const move = (from: number, direction: MoveDirection): void => {
@@ -286,27 +311,25 @@ function ListField({ path, name, value, isRevealed, actions }: Readonly<FieldPro
     setNames({ keys: moved });
     change(withMovedItem(root, path, { from, to }));
   };
-  const remove = (position: number): void => {
+  /** Changes the form in a way that takes an item out of this list, for good or to another list; the other items keep their names. */
+  const leave = (position: number, next: JsonValue): void => {
     setNames({ keys: keys.filter((_, index) => index !== position) });
-    change(withoutValueAt(root, [...path, position]));
+    change(next);
   };
   // The items of some lists go inside one another: each can go under the one above it, and out of the one that holds it.
   const nestKey = hints.nesting(path);
   const isHeld = nestKey !== null && path.at(-1) === nestKey && typeof path.at(-2) === "number";
-  const rearrange = (next: JsonValue): void => {
-    // The list has other items now, so each is named anew.
-    setNames({ keys: [] });
-    change(next);
-  };
   const items = value.map((item, position) => {
     const itemName = labelOf(item, language) || fill(texts.item, { position: position + 1 });
+    const isAdded = keys[position] === added;
     return (
-      <Field key={keys[position]} path={[...path, position]} name={itemName} value={item} isRevealed={isRevealed} startsOpen={keys[position] === names.added}
+      // What was just added is shown whatever the filter asks for: it is there to be written.
+      <Field key={keys[position]} path={[...path, position]} name={itemName} value={item} isRevealed={isRevealed || isAdded} startsOpen={isAdded}
         actions={(
           <ItemActions name={`${listName}${PATH_SEPARATOR}${itemName}`} isFirst={position === 0} isLast={position === value.length - 1}
-            onMove={direction => move(position, direction)} onRemove={() => remove(position)}
-            onNest={nestKey === null ? undefined : () => rearrange(withNestedItem(root, path, position, nestKey))}
-            onUnnest={isHeld ? () => rearrange(withUnnestedItem(root, path, position)) : undefined} />
+            onMove={direction => move(position, direction)} onRemove={() => leave(position, withoutValueAt(root, [...path, position]))}
+            onNest={nestKey === null ? undefined : () => leave(position, withNestedItem(root, path, position, nestKey))}
+            onUnnest={isHeld ? () => leave(position, withUnnestedItem(root, path, position)) : undefined} />
         )} />
     );
   });
@@ -322,14 +345,15 @@ function ListField({ path, name, value, isRevealed, actions }: Readonly<FieldPro
 function Field(props: Readonly<FieldProps>) {
   const { filter } = useFormScope();
   const { path, name, value, actions, startsOpen } = props;
-  const isNamed = props.isRevealed || (filter !== "" && name.toLowerCase().includes(filter));
-  if (!isNamed && !matches(name, value, filter)) return null;
-  if (Array.isArray(value)) return <ListField {...props} value={value} isRevealed={isNamed} />;
+  const isRevealed = useFound(filter, props.isRevealed || (filter !== "" && name.toLowerCase().includes(filter)));
+  const isShown = useFound(filter, isRevealed || matches(name, value, filter));
+  if (!isShown) return null;
+  if (Array.isArray(value)) return <ListField {...props} value={value} isRevealed={isRevealed} />;
   if (!isJsonObject(value)) return <ScalarField {...props} />;
-  if (path.length === 0) return <Entries path={path} value={value} isRevealed={isNamed} />;
+  if (path.length === 0) return <Entries path={path} value={value} isRevealed={isRevealed} />;
   return (
     <Group name={name} actions={actions} startsOpen={startsOpen ?? Object.keys(value).length <= OPEN_KEY_LIMIT}>
-      <Entries path={path} value={value} isRevealed={isNamed} />
+      <Entries path={path} value={value} isRevealed={isRevealed} />
     </Group>
   );
 }
@@ -352,11 +376,12 @@ interface JsonFormProps {
  */
 export function JsonForm({ value, onChange, hints, texts, language, filter }: Readonly<JsonFormProps>) {
   const asked = filter.trim().toLowerCase();
+  const isFound = useFound(asked, matches("", value, asked));
   const scope = useMemo<FormScope>(() => ({ root: value, change: onChange, hints, texts, language, filter: asked }), [value, onChange, hints, texts, language, asked]);
   return (
     <FormScopeContext.Provider value={scope}>
       <div className={styles.form}>
-        {matches("", value, asked) ? <Field path={ROOT} name="" value={value} isRevealed={false} /> : <p className={styles.hint}>{texts.noField}</p>}
+        {isFound ? <Field path={ROOT} name="" value={value} isRevealed={false} /> : <p className={styles.hint}>{texts.noField}</p>}
       </div>
     </FormScopeContext.Provider>
   );

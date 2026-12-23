@@ -1,6 +1,7 @@
 import { showsHeaderControl, type HeaderControl, type VersionLinkOption } from "@/entities/docs";
 import { DocsShellControlsAudio } from "./docs-shell-controls-audio";
 import { DocsShellControlsIcons } from "./docs-shell-controls-icons";
+import { JsonContextButton } from "@/features/json-context";
 import { LanguageSelector } from "@/features/language-selector";
 import { QuickNavigationTrigger } from "@/features/quick-navigation";
 import { ThemeModeToggle } from "@/features/theme-switcher";
@@ -58,6 +59,8 @@ export function DocsShellControls({
   previewIconTag,
   previewIconStyle,
   previewIconImage,
+  jsonContext,
+  jsonContextIcon,
   focusModeEnabled,
   focusModeLabel,
   focusModeIcon,
@@ -138,6 +141,18 @@ export function DocsShellControls({
         onOpenVersionLinksPopup={onOpenVersionLinksPopup}
         onOpenInfoPopup={onOpenInfoPopup}
       />
+      {jsonContext && shows("jsonContext") && (
+        <JsonContextButton
+          className={`${styles.button} ${styles.headerIconButton}`}
+          label={jsonContext.labels.title}
+          icon={jsonContextIcon}
+          files={jsonContext.files}
+          language={language}
+          fileName={jsonContext.fileName}
+          labels={jsonContext.labels}
+          closeLabel={selectorDialogLabels?.close}
+        />
+      )}
       <DocsShellControlsAudio
         showAudioPlayer={showAudioPlayer}
         audioPlayerConfig={audioPlayerConfig}

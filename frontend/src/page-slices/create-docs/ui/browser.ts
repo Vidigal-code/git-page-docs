@@ -22,6 +22,16 @@ export function download(file: Blob, name: string): void {
   window.setTimeout(() => URL.revokeObjectURL(link.href), DOWNLOAD_RELEASE_MS);
 }
 
+/**
+ * Whether a press is the second one of a double press, or a later one. What
+ * the first did may have put something else under the pointer by then. A key
+ * has no count.
+ */
+export const isRepeatedPress = ({ detail }: Pick<UIEvent, "detail">): boolean => detail > 1;
+
+/** Whether a press was made with a key, which presses no point of the page. */
+export const isKeyPress = ({ detail }: Pick<UIEvent, "detail">): boolean => detail === 0;
+
 /** Whether a key was pressed where a text is written. */
 export function isTypingIn(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));

@@ -1,3 +1,5 @@
+import type { SourceOrigin } from "./source-origin";
+
 /** How a step marks the diagram elements it names. */
 export const MERMAID_STEP_STATUSES = ["active", "success", "failure", "warning"] as const;
 export type MermaidStepStatus = (typeof MERMAID_STEP_STATUSES)[number];
@@ -51,6 +53,8 @@ export interface MermaidDocument {
   source: string;
   /** File the source came from, used as the download name. */
   fileName: string;
+  /** Where the source is kept; absent for a diagram that is not shown. */
+  origin?: SourceOrigin;
   title?: string;
   description?: string;
   playback: MermaidPlayback;

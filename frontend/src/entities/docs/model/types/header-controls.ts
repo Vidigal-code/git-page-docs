@@ -4,6 +4,7 @@ export const HEADER_CONTROLS = [
   "versionLinks",
   "info",
   "preview",
+  "jsonContext",
   "audioPlayer",
   "quickNavigation",
   "versionSelector",

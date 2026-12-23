@@ -22,11 +22,21 @@ export interface ParsedCardList<T> {
   columns?: number;
   pageSize: number;
   items: T[];
+  /** Where each card is in the list as it is written, from 0; absent while every card is where it is written. */
+  places?: number[];
   issues: string[];
+}
+
+/** The places of the cards of a list, said only when an entry was left out: until then each card is where it is written. */
+export function placesLeft(places: readonly number[]): number[] | undefined {
+  return places.every((place, index) => place === index) ? undefined : [...places];
 }
 
 /** Reads a list of cards: the values every configuration has, the button and the cards. */
 export class CardListReader extends ConfigValueReader {
+  /** Where each card that was read is in the list as it is written. */
+  private places: number[] = [];
+
   /** The button under `record.button`: what it leaves out comes from `defaults`. */
   button(record: ConfigRecord, name: string, defaults: CardButton): CardButton {
     if (record.button === undefined) return defaults;
@@ -52,11 +62,14 @@ export class CardListReader extends ConfigValueReader {
       return [];
     }
     if (value.length > MAX_CARD_ITEMS) this.issues.push(`"items" keeps its first ${MAX_CARD_ITEMS} ${wording.plural}`);
-    return value.slice(0, MAX_CARD_ITEMS).flatMap((entry, index) => {
-      const name = `items[${index}]`;
-      const item = this.object(entry, name);
-      return (item && read(item, name)) ?? [];
+    const kept = value.slice(0, MAX_CARD_ITEMS).flatMap((entry, place) => {
+      const name = `items[${place}]`;
+      const record = this.object(entry, name);
+      const item = record && read(record, name);
+      return item === undefined ? [] : [{ item, place }];
     });
+    this.places = kept.map(({ place }) => place);
+    return kept.map(({ item }) => item);
   }
 
   /** The list with its title, description, columns and page size, and the cards `readItems` gives. */
@@ -67,6 +80,8 @@ export class CardListReader extends ConfigValueReader {
     const pageSize = this.count(raw, "pageSize", MAX_CARD_ITEMS) ?? DEFAULT_CARD_PAGE_SIZE;
     const list: ParsedCardList<T> = { pageSize, items: readItems(defaults), issues: this.issues };
     if (columns) list.columns = columns;
+    const places = placesLeft(this.places);
+    if (places) list.places = places;
     const title = this.text(raw, "title");
     const description = this.text(raw, "description");
     if (title) list.title = title;

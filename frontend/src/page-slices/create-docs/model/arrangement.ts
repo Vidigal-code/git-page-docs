@@ -226,7 +226,7 @@ export function sequenceOf(files: Project, { type, id }: ContainerRef): Containe
 }
 
 /** Whether a container is there with nothing that leads to it: no page that shows it, no container that pages through it, no menu item. */
-function isLeftAlone(config: JsonObject, ref: ContainerRef): boolean {
+export function isLeftAlone(config: JsonObject, ref: ContainerRef): boolean {
   const routes = routesOfType(config, ref.type);
   const route = routes.find(candidate => candidate.id === ref.id);
   if (!route) return false;

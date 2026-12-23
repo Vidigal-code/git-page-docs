@@ -29,6 +29,7 @@ export { createContainerPageResolver, resolveContainerPages, type PaginatedConta
 export { resolveContainerBackToTop } from "./lib/back-to-top/resolve-container-back-to-top";
 export { showsHeaderControl } from "./lib/header-controls";
 export { HEADER_CONTROLS } from "./model/types/header-controls";
+export { CONTAINER_MODES } from "./model/types/container-mode";
 export { MODERN_STYLE_VARIABLES, modernLayout, toModernCssVars, type ModernLayout } from "./lib/container-mode/modern-style";
 export { jsonContextAddress } from "./lib/json-context/json-context-address";
 export { MODERN_STYLE_FIELDS } from "./model/types/modern-style";

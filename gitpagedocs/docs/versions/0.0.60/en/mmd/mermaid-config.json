@@ -1,0 +1,213 @@
+{
+  "title": "Checkout flow",
+  "description": "Follow an order from the cart to the confirmation, including the paths that fail.",
+  "diagram": "mermaid-checkout.mmd",
+  "playback": {
+    "stepDurationMs": 1600,
+    "speeds": [
+      0.5,
+      1,
+      1.5,
+      2
+    ],
+    "defaultSpeed": 1,
+    "autoPlay": false,
+    "loop": false
+  },
+  "details": {
+    "stock": {
+      "title": "Stock check",
+      "text": "Every item of the cart is reserved for ten minutes.\n\nWhen one of them is gone, the customer returns to the cart and nothing is charged."
+    },
+    "payment": "The card goes to the payment provider. Its number is never stored by the shop.",
+    "approved": {
+      "title": "Answer of the provider",
+      "text": "Approved: the order is created.\nRefused: the customer is asked for another card."
+    }
+  },
+  "scenarios": [
+    {
+      "id": "success",
+      "title": "Order paid",
+      "description": "Stock and payment are fine: the order is confirmed.",
+      "outcome": "success",
+      "steps": [
+        {
+          "title": "Cart review",
+          "description": "The customer confirms the items.",
+          "nodes": [
+            "cart"
+          ],
+          "status": "active"
+        },
+        {
+          "title": "Stock check",
+          "description": "Every item is available.",
+          "nodes": [
+            "stock"
+          ],
+          "edges": [
+            "cart->stock"
+          ],
+          "status": "success"
+        },
+        {
+          "title": "Payment",
+          "description": "The card is sent to the payment provider.",
+          "nodes": [
+            "payment"
+          ],
+          "edges": [
+            "stock->payment"
+          ],
+          "status": "active"
+        },
+        {
+          "title": "Approved",
+          "description": "The provider authorizes the charge.",
+          "nodes": [
+            "approved"
+          ],
+          "edges": [
+            "payment->approved"
+          ],
+          "status": "success"
+        },
+        {
+          "title": "Order created",
+          "description": "The order is stored with its number.",
+          "nodes": [
+            "order"
+          ],
+          "edges": [
+            "approved->order"
+          ],
+          "status": "success"
+        },
+        {
+          "title": "Confirmation",
+          "description": "The customer receives the receipt.",
+          "nodes": [
+            "email"
+          ],
+          "edges": [
+            "order->email"
+          ],
+          "status": "success"
+        },
+        {
+          "title": "Done",
+          "description": "The purchase ends successfully.",
+          "nodes": [
+            "done"
+          ],
+          "edges": [
+            "email->done"
+          ],
+          "status": "success",
+          "durationMs": 2400
+        }
+      ]
+    },
+    {
+      "id": "declined",
+      "title": "Payment declined",
+      "description": "The card is refused and no order is created.",
+      "outcome": "failure",
+      "steps": [
+        {
+          "title": "Cart review",
+          "description": "The customer confirms the items.",
+          "nodes": [
+            "cart"
+          ],
+          "status": "active"
+        },
+        {
+          "title": "Stock check",
+          "description": "Every item is available.",
+          "nodes": [
+            "stock"
+          ],
+          "edges": [
+            "cart->stock"
+          ],
+          "status": "success"
+        },
+        {
+          "title": "Payment",
+          "description": "The card is sent to the payment provider.",
+          "nodes": [
+            "payment"
+          ],
+          "edges": [
+            "stock->payment"
+          ],
+          "status": "active"
+        },
+        {
+          "title": "Refused",
+          "description": "The provider declines the card.",
+          "nodes": [
+            "approved"
+          ],
+          "edges": [
+            "payment->approved"
+          ],
+          "status": "warning"
+        },
+        {
+          "title": "Declined",
+          "description": "The customer is asked for another card. Nothing was charged.",
+          "nodes": [
+            "declined"
+          ],
+          "edges": [
+            "approved->declined"
+          ],
+          "status": "failure",
+          "durationMs": 2400
+        }
+      ]
+    },
+    {
+      "id": "stock",
+      "title": "Out of stock",
+      "description": "The item sold out before the payment starts.",
+      "outcome": "failure",
+      "steps": [
+        {
+          "title": "Cart review",
+          "description": "The customer confirms the items.",
+          "nodes": [
+            "cart"
+          ],
+          "status": "active"
+        },
+        {
+          "title": "Stock check",
+          "description": "One item is no longer available.",
+          "nodes": [
+            "stock"
+          ],
+          "edges": [
+            "cart->stock"
+          ],
+          "status": "warning"
+        },
+        {
+          "title": "Unavailable",
+          "description": "The customer returns to the cart. Nothing was charged.",
+          "nodes": [
+            "unavailable"
+          ],
+          "edges": [
+            "stock->unavailable"
+          ],
+          "status": "failure",
+          "durationMs": 2400
+        }
+      ]
+    }
+  ]
+}

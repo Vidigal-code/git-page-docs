@@ -8,6 +8,8 @@ import { openCommit } from "@/entities/docs/api/io/commit-files";
 const AUTHOR = ["-c", "user.name=Test", "-c", "user.email=test@example.test"];
 const UNKNOWN_COMMIT = "0123456789abcdef0123456789abcdef01234567";
 const MARK = "\uFEFF";
+/** A clone is made by several runs of git, each of which takes a while on a busy machine. */
+const CLONES_TIMEOUT_MS = 60_000;
 
 const git = (cwd: string, ...args: string[]): string => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
 
@@ -50,7 +52,7 @@ beforeAll(() => {
   // What the folder holds after the commit is not what the commit holds.
   write(clone.root, "gitpagedocs/config.json", "{\"site\":{\"name\":\"Rewritten\"}}");
   write(clone.root, "docs/later.md", "# Later");
-});
+}, CLONES_TIMEOUT_MS);
 
 afterAll(() => {
   for (const folder of [clone.root, other.root, outside]) rmSync(folder, { recursive: true, force: true });

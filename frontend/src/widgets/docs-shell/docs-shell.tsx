@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { BackgroundAnimationControl, useThemeBackgroundPlayback } from "@/features/theme-background";
 import { LayoutsFallbackNotice } from "@/features/layouts-fallback";
 import { resolveControlIcon } from "@/shared/lib/icons/resolve-control-icon";
-import { containerModeLook, resolveContainerMode, startingContainerMode } from "./model/container-mode";
+import { containerModeLook, offersContainerModeChoice, resolveContainerMode, startingContainerMode } from "./model/container-mode";
 import { getBasePath, toFullPath } from "@/shared/lib/base-path";
 import { buildStandaloneHref, parseStandaloneType, queryAfterPageChange, standaloneRequest } from "./model/standalone-view";
 import { DocsShellStandaloneView } from "./ui/docs-shell-standalone-view";
@@ -166,7 +166,7 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
   useFollowedStartingLook(host?.followsStartingLook === true, {
     themeId: startingThemeId,
     containerMode: startingContainerMode(data.config.site.containerMode),
-    isContainerModeChosen: data.config.site.containerMode?.enabled === true,
+    isContainerModeChosen: offersContainerModeChoice(data.config.site.containerMode),
   }, onThemeChange);
 
   const {

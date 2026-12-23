@@ -198,7 +198,7 @@ describe("the editor of a part, beside the page that shows the part", () => {
 
 describe("the bar of the studio while a part is edited", () => {
   it("leaves the screen and stays in the page, so the button that opened the editor takes the focus back", () => {
-    const props = { view: "documentation" as const, texts: TEXTS, disabled: new Set<never>(), onView: vi.fn(), onAction: vi.fn(), onMore: vi.fn() };
+    const props = { view: "documentation" as const, texts: TEXTS, disabled: new Set<never>(), pressed: new Set<never>(), onView: vi.fn(), onAction: vi.fn(), onMore: vi.fn() };
     const { rerender } = render(<Dock {...props} />);
     const bar = screen.getByRole("navigation", { name: "Documentation studio" });
     expect(bar.hidden).toBe(false);

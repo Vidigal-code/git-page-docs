@@ -8,6 +8,8 @@ import type { Project } from "./project";
 export interface StudioDocs {
   /** The documentation as it is drawn: null when it cannot be read, undefined until it is read for the first time. */
   data: LoadedDocsData | null | undefined;
+  /** The project that is drawn: the one before a change until the change is drawn, and none until one is read. */
+  drawn?: Project;
   /** Why it could not be read. */
   problem?: unknown;
 }
@@ -40,7 +42,7 @@ export function useStudioDocs(files: Project | null, layouts: LoadedLayouts): St
       layouts,
       // A reading that was overtaken asks for no address: the addresses are those of what is read now.
       fileAddress: path => (isCurrent && Object.hasOwn(files, path) ? addresses.of(path, files[path]) : undefined),
-    }).then(data => show({ data }), (reason: unknown) => show({ data: null, problem: reason }));
+    }).then(data => show({ data, drawn: files }), (reason: unknown) => show({ data: null, problem: reason }));
     return () => {
       isCurrent = false;
     };

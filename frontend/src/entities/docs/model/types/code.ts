@@ -1,3 +1,5 @@
+import type { SourceOrigin } from "./source-origin";
+
 /** Languages the code container knows how to show, name and run. */
 export const CODE_LANGUAGES = ["java", "rust", "python", "csharp", "cpp", "typescript", "javascript", "go", "c"] as const;
 export type CodeLanguage = (typeof CODE_LANGUAGES)[number];
@@ -34,6 +36,8 @@ export interface CodeDocument {
   source: string;
   /** File the source came from, used as the tab and download name. */
   fileName: string;
+  /** Where the source is kept; absent for a program that is not shown. */
+  origin?: SourceOrigin;
   title?: string;
   description?: string;
   /** What the program reads from standard input. */

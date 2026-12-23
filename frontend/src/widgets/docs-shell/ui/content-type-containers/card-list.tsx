@@ -3,10 +3,11 @@
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { FiChevronLeft } from "@react-icons/all-files/fi/FiChevronLeft";
 import { FiChevronRight } from "@react-icons/all-files/fi/FiChevronRight";
-import type { CardButton, CardListDocument, LanguageCode } from "@/entities/docs";
+import type { CardButton, CardListDocument, ContentType, LanguageCode } from "@/entities/docs";
 import { ActionBar } from "@/shared/ui/action-bar";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
 import { ReactIconByTag } from "@/shared/ui/react-icon-by-tag";
+import { useShellHost } from "../../model/shell-host";
 import { ALL_ON_ONE_PAGE, usePagedItems, type PagedItems } from "../../model/use-paged-items";
 import { ConfigIssues } from "./config-issues";
 import type { RouteContainerFrameProps } from "./container-wrapper-props";
@@ -47,10 +48,13 @@ interface CardListContainerProps<T> {
   frame: Readonly<CardListFrameProps>;
   document: CardListDocument<T> | undefined;
   labels: CardListLabels;
-  /** Begins the test id of the list and of its page controls: `downloads`, `links`. */
-  testId: string;
+  /** The type of the route, which also begins the test id of the list and of its page controls: `downloads`, `links`. */
+  type: ContentType;
   itemKey: (item: T) => string;
-  renderItem: (item: T) => ReactNode;
+  /** What a card is called where something is said of it: its title, or else what it opens or gives. */
+  itemName: (item: T) => string;
+  /** Draws a card, with what the page that hosts the documentation puts inside it. */
+  renderItem: (item: T, controls: ReactNode) => ReactNode;
 }
 
 /** The style and the classes of the button of a card, as its author set it for the mode in use. */
@@ -75,14 +79,17 @@ interface CardProps {
   testId: string;
   /** The line above the button: the name of a file, an address. */
   detail: ReactNode;
+  /** What the page that hosts the documentation puts inside the card, above what the card says. */
+  controls?: ReactNode;
   /** The button, and what follows it. */
   children: ReactNode;
 }
 
 /** One card: what is said about its subject, a line of detail and its button. */
-export function Card({ title, description, testId, detail, children }: Readonly<CardProps>) {
+export function Card({ title, description, testId, detail, controls, children }: Readonly<CardProps>) {
   return (
     <li className={styles.item} data-testid={testId}>
+      {controls}
       {title && <h3 className={styles.itemTitle}>{title}</h3>}
       {description && <p className={styles.itemDescription}>{description}</p>}
       <p className={styles.detail}>{detail}</p>
@@ -108,12 +115,37 @@ function PageControls<T>({ paged, labels, testId }: Readonly<{ paged: PagedItems
 }
 
 /**
+ * What each card of a list is told by between two drawings: what it is, and
+ * which time the list says it, for a list that says the same card twice. A
+ * card that goes to another place is still the same one, so what has the focus
+ * inside it keeps it.
+ */
+function cardKeys<T>(listed: readonly T[], itemKey: (item: T) => string): string[] {
+  const times = new Map<string, number>();
+  return listed.map((item) => {
+    const key = itemKey(item);
+    const time = times.get(key) ?? 0;
+    times.set(key, time + 1);
+    return `${key}|${time}`;
+  });
+}
+
+/**
  * A route that is a list of cards: a title, a description and one card for each
  * entry of its configuration. A wide screen shows the cards in columns; a narrow
  * one shows one under the other, a page at a time.
  */
-export function CardListContainer<T>({ frame, document, labels, testId, itemKey, renderItem }: Readonly<CardListContainerProps<T>>) {
+export function CardListContainer<T>({ frame, document, labels, type, itemKey, itemName, renderItem }: Readonly<CardListContainerProps<T>>) {
   const { config, language, isDarkMode = false } = frame;
+  const testId = type;
+  const host = useShellHost();
+  const listed = document?.items ?? [];
+  const keys = cardKeys(listed, itemKey);
+  /** The list as the page that hosts the documentation is told about it; a list with no route of its own is told of to none. */
+  const hosted = host && config ? { type, routeId: config.id } : undefined;
+  /** What the host puts inside a card, which it is told the place of in the list as its file writes it. */
+  const controlsOf = (item: T, index: number): ReactNode =>
+    (hosted ? host?.cardControls?.({ ...hosted, position: document?.places?.[index] ?? index, name: itemName(item) }) : undefined);
   const routeHeader = resolveContentHeaderText(config, language, isDarkMode);
   // The route text wins; the configuration file fills in what the route leaves out.
   const title = routeHeader.title ?? document?.title;
@@ -142,8 +174,16 @@ export function CardListContainer<T>({ frame, document, labels, testId, itemKey,
             <ConfigIssues heading={labels.issues} issues={document?.issues ?? []} />
             {items.length === 0
               ? <output className={styles.empty}>{labels.empty}</output>
-              : <ul className={styles.list} style={gridStyle}>{items.map((item) => <Fragment key={itemKey(item)}>{renderItem(item)}</Fragment>)}</ul>}
+              : (
+                <ul className={styles.list} style={gridStyle}>
+                  {items.map((item) => {
+                    const index = listed.indexOf(item);
+                    return <Fragment key={keys[index]}>{renderItem(item, controlsOf(item, index))}</Fragment>;
+                  })}
+                </ul>
+              )}
             <PageControls paged={paged} labels={labels} testId={testId} />
+            {hosted && host?.cardListControls?.(hosted)}
           </div>
           {metadata({ placement: "inside", position: "after" })}
         </article>

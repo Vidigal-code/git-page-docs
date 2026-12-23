@@ -1,0 +1,10 @@
+flowchart TD
+  write["Escreva Markdown, HTML e diagramas"] --> generate["Execute gitpagedocs"]
+  generate --> config["config.json e pastas de versão"]
+  config --> push["Envie ao GitHub"]
+  push --> action["O GitHub Actions gera o site"]
+  action --> pages["O GitHub Pages publica a documentação"]
+  pages --> reader["Leitores navegam, pesquisam e trocam o tema"]
+  reader --> changed{"O conteúdo mudou?"}
+  changed -- sim --> write
+  changed -- não --> reader

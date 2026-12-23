@@ -16,6 +16,7 @@ import { usePanZoom } from "../../model/mmd-pan-zoom";
 import { useCopyFeedback } from "../../model/use-copy-feedback";
 import { useMmdDiagram } from "../../model/use-mmd-diagram";
 import { useMmdDragEdit } from "../../model/use-mmd-drag-edit";
+import { useKeptSource, useSourceKeeper, type SourceKeeper } from "../../model/use-kept-source";
 import { useMmdHistory } from "../../model/use-mmd-history";
 import type { RouteContainerFrameProps } from "./container-wrapper-props";
 import { resolveContentHeaderText } from "./content-header-text";
@@ -48,8 +49,10 @@ interface MmdDiagramProps {
   labels: MmdLabels;
   isDarkMode: boolean;
   themeKey: string;
-  /** The route allows the reader to edit the diagram and build a new one. */
+  /** The reader may edit the diagram and build a new one: the route allows it, or what hosts the documentation keeps what is written. */
   editable: boolean;
+  /** Takes the diagram as its editor left it, where something keeps it. */
+  keepSource?: SourceKeeper;
   /** Actions of the frame (open on its own, fullscreen), placed at the end of the toolbar. */
   frameActions?: ReactNode;
 }
@@ -74,11 +77,12 @@ function useSettledValue<T>(value: T, delayMs: number): T {
   return settled;
 }
 
-function MmdDiagram({ document, title, labels, isDarkMode, themeKey, editable, frameActions }: Readonly<MmdDiagramProps>) {
+function MmdDiagram({ document, title, labels, isDarkMode, themeKey, editable, keepSource, frameActions }: Readonly<MmdDiagramProps>) {
   /** What the reader sees and downloads: the published diagram until it is edited. */
   const history = useMmdHistory(document.source);
   const { source, change: setSource } = history;
   const [editing, setEditing] = useState(false);
+  useKeptSource({ original: document.source, source, isEditing: editing, keep: keepSource });
   const [editorMode, setEditorMode] = useState<MmdEditorMode>("form");
   const diagram = useMmdDiagram(useSettledValue(source, DRAW_DELAY_MS), { isDarkMode, themeKey });
   const panZoom = usePanZoom(diagram.size);
@@ -211,6 +215,7 @@ function MmdDiagram({ document, title, labels, isDarkMode, themeKey, editable, f
 export function MmdContainer(props: Readonly<MmdContainerProps>) {
   const { document, language, config, isDarkMode = false, activeThemeId = "" } = props;
   const labels = resolveMmdLabels(props.langmenu, language);
+  const keepSource = useSourceKeeper("mmd", config?.id, document?.origin);
   const routeHeader = resolveContentHeaderText(config, language, isDarkMode);
   // The route text wins; the scenario file fills in what the route leaves out.
   const title = routeHeader.title ?? document?.title;
@@ -236,7 +241,8 @@ export function MmdContainer(props: Readonly<MmdContainerProps>) {
             labels={labels}
             isDarkMode={isDarkMode}
             themeKey={`${activeThemeId}:${isDarkMode ? "dark" : "light"}`}
-            editable={config?.editable === true}
+            editable={config?.editable === true || keepSource !== undefined}
+            keepSource={keepSource}
           />
         : <>{frameActions && <ActionBar>{frameActions}</ActionBar>}<output>{labels.unavailable}</output></>}
       </>}

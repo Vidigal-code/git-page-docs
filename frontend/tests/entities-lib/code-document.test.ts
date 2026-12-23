@@ -105,7 +105,11 @@ describe("parseCodeConfig", () => {
 describe("loadCodeDocument", () => {
   it("loads a source file on its own, with the language of its extension", async () => {
     const document = await loadCodeDocument("docs/en/Main.java", reader({ "docs/en/Main.java": "class Main {}" }));
-    expect(document).toEqual({ language: "java", source: "class Main {}", fileName: "Main.java", input: "", steps: [], breakpoints: [], playback: DEFAULT_CODE_PLAYBACK, issues: [] });
+    expect(document).toEqual({
+      language: "java", source: "class Main {}", fileName: "Main.java", input: "", steps: [], breakpoints: [], playback: DEFAULT_CODE_PLAYBACK, issues: [],
+      // The file the program is kept in, for what edits it where it is drawn.
+      origin: { path: "docs/en/Main.java", kind: "file" },
+    });
   });
 
   it("loads a configuration and the source file it names", async () => {

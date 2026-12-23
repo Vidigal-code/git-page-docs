@@ -25,11 +25,11 @@ function documentation(): Project {
 }
 
 describe("the bar of the studio", () => {
-  function open(view: StudioView = "documentation", disabled: readonly DockAction[] = ["undo", "redo"]) {
+  function open(view: StudioView = "documentation", disabled: readonly DockAction[] = ["undo", "redo"], pressed: readonly DockAction[] = []) {
     const onView = vi.fn<(view: StudioView) => void>();
     const onAction = vi.fn<(action: DockAction) => void>();
     const onMore = vi.fn<() => void>();
-    render(<Dock view={view} texts={TEXTS} disabled={new Set(disabled)} onView={onView} onAction={onAction} onMore={onMore} />);
+    render(<Dock view={view} texts={TEXTS} disabled={new Set(disabled)} pressed={new Set(pressed)} onView={onView} onAction={onAction} onMore={onMore} />);
     return { onView, onAction, onMore, bar: screen.getByRole("navigation", { name: "Documentation studio" }) };
   }
   const tab = (name: string): HTMLElement => screen.getByRole("tab", { name });
@@ -52,6 +52,20 @@ describe("the bar of the studio", () => {
     expect(onView).toHaveBeenLastCalledWith("search");
     fireEvent.keyDown(tab("Documentation"), { key: "Enter" });
     expect(onView).toHaveBeenCalledTimes(3);
+  });
+
+  it("says whether a press on a container edits it, on the button that turns that on and off", () => {
+    const { onAction } = open("documentation", [], ["clickEdit"]);
+
+    expect(button("Edit by click").getAttribute("aria-pressed")).toBe("true");
+    // An action that turns nothing on and off says nothing of being pressed.
+    expect(button("Add").hasAttribute("aria-pressed")).toBe(false);
+    fireEvent.click(button("Edit by click"));
+    expect(onAction).toHaveBeenLastCalledWith("clickEdit");
+    cleanup();
+
+    open("documentation", [], []);
+    expect(button("Edit by click").getAttribute("aria-pressed")).toBe("false");
   });
 
   it("asks for each action by its button, says the keys of the ones that have them, and offers only what can be done now", () => {

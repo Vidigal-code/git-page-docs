@@ -142,7 +142,8 @@
       "lastTheme": "The site needs at least one theme.",
       "invalidFolder": "Name a folder inside the project, such as docs or site/docs: {detail}",
       "unreadableArchive": "This archive cannot be opened here: {detail}. Bring in a ZIP, or the folder itself.",
-      "archiveLimit": "An archive of at most {megabytes} MiB is opened: {detail}. Bring in the folder of the documentation instead."
+      "archiveLimit": "An archive of at most {megabytes} MiB is opened: {detail}. Bring in the folder of the documentation instead.",
+      "inlineSource": "This text is written inside a configuration the studio cannot rewrite. Edit that file with Content. {detail}"
     },
     "content": "Content",
     "themes": "Themes",
@@ -206,6 +207,7 @@
       "versionLinks": "Repository links",
       "info": "Last update",
       "preview": "Project preview",
+      "jsonContext": "JSON context",
       "audioPlayer": "Background music",
       "audioPause": "Pause icon of the music",
       "focusMode": "Focus mode",
@@ -228,7 +230,10 @@
       "containerPagination": "Pagination of a container",
       "backToTop": "Back to the top of the page",
       "containerBackToTop": "Back to the top at the end of a container"
-    }
+    },
+    "clickEdit": "Edit by click",
+    "removeRowTitle": "Remove “{name}”?",
+    "removeRowText": "The row leaves the menu with the rows under it. What only they opened is removed too, with its files. Undo brings everything back."
   },
   "pt": {
     "title": "Estúdio de documentação",
@@ -373,7 +378,8 @@
       "lastTheme": "O site precisa de pelo menos um tema.",
       "invalidFolder": "Dê o nome de uma pasta dentro do projeto, como docs ou site/docs: {detail}",
       "unreadableArchive": "Este arquivo compactado não pode ser aberto aqui: {detail}. Traga um ZIP ou a própria pasta.",
-      "archiveLimit": "Só se abre um arquivo compactado de até {megabytes} MiB: {detail}. Traga a pasta da documentação em vez dele."
+      "archiveLimit": "Só se abre um arquivo compactado de até {megabytes} MiB: {detail}. Traga a pasta da documentação em vez dele.",
+      "inlineSource": "Este texto está escrito dentro de uma configuração que o estúdio não consegue reescrever. Edite esse arquivo em Conteúdo. {detail}"
     },
     "content": "Conteúdo",
     "themes": "Temas",
@@ -437,6 +443,7 @@
       "versionLinks": "Links do repositório",
       "info": "Última atualização",
       "preview": "Prévia do projeto",
+      "jsonContext": "Contexto JSON",
       "audioPlayer": "Música de fundo",
       "audioPause": "Ícone de pausa da música",
       "focusMode": "Modo foco",
@@ -459,7 +466,10 @@
       "containerPagination": "Paginação de um container",
       "backToTop": "Voltar ao topo da página",
       "containerBackToTop": "Voltar ao topo no fim de um container"
-    }
+    },
+    "clickEdit": "Editar ao clicar",
+    "removeRowTitle": "Remover “{name}”?",
+    "removeRowText": "A linha sai do menu com as linhas abaixo dela. O que só elas abriam também é removido, com os arquivos. Desfazer traz tudo de volta."
   },
   "es": {
     "title": "Estudio de documentación",
@@ -604,7 +614,8 @@
       "lastTheme": "El sitio necesita al menos un tema.",
       "invalidFolder": "Nombra una carpeta dentro del proyecto, como docs o site/docs: {detail}",
       "unreadableArchive": "Este archivo comprimido no se puede abrir aquí: {detail}. Trae un ZIP o la propia carpeta.",
-      "archiveLimit": "Solo se abre un archivo comprimido de hasta {megabytes} MiB: {detail}. Trae la carpeta de la documentación en su lugar."
+      "archiveLimit": "Solo se abre un archivo comprimido de hasta {megabytes} MiB: {detail}. Trae la carpeta de la documentación en su lugar.",
+      "inlineSource": "Este texto está escrito dentro de una configuración que el estudio no puede reescribir. Edita ese archivo en Contenido. {detail}"
     },
     "content": "Contenido",
     "themes": "Temas",
@@ -668,6 +679,7 @@
       "versionLinks": "Enlaces del repositorio",
       "info": "Última actualización",
       "preview": "Vista previa del proyecto",
+      "jsonContext": "Contexto JSON",
       "audioPlayer": "Música de fondo",
       "audioPause": "Icono de pausa de la música",
       "focusMode": "Modo enfoque",
@@ -690,6 +702,9 @@
       "containerPagination": "Paginación de un contenedor",
       "backToTop": "Volver al inicio de la página",
       "containerBackToTop": "Volver al inicio al final de un contenedor"
-    }
+    },
+    "clickEdit": "Editar al hacer clic",
+    "removeRowTitle": "¿Quitar «{name}»?",
+    "removeRowText": "La fila sale del menú con las filas que tiene debajo. Lo que solo ellas abrían también se elimina, con sus archivos. Deshacer lo trae todo de vuelta."
   }
 }

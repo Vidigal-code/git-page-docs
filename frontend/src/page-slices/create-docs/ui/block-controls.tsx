@@ -15,6 +15,7 @@ import { isOneOf } from "../model/project";
 import { ContainerControls, type ControlAction, type ControlDrag } from "./container-controls";
 import { partTitle } from "./part-title";
 import { useStudioScope, type ContainerPartRef, type StudioScope } from "./studio-scope";
+import { containerTarget } from "./use-click-edit";
 import styles from "./studio.module.css";
 
 /** How what is read stands to the container its page shows in that place. */
@@ -103,7 +104,7 @@ export function BlockControls({ container }: Readonly<{ container: HostedContain
       },
     }
     : undefined;
-  return <ContainerControls name={name} actions={actions} moreLabel={texts.actions} onMore={() => scope.listActions(name, actions)} drag={drag} />;
+  return <ContainerControls name={name} actions={actions} moreLabel={texts.actions} onMore={() => scope.listActions(name, actions)} drag={drag} target={containerTarget(ref)} />;
 }
 
 /** The bar the studio puts above a page made of several containers: what it is made of is edited, and it is removed. */
@@ -118,13 +119,24 @@ export function PageControls({ pageId }: Readonly<{ pageId: number }>) {
   return <ContainerControls name={name} actions={actions} moreLabel={texts.actions} onMore={() => listActions(name, actions)} />;
 }
 
-/** The pencil the studio puts beside a row of the menu: it opens the menu where the item is, or on the list a heading is above. */
+/**
+ * What the studio puts beside a row of the menu. The pencil opens the menu
+ * where the item is, or on the list a heading is above; the bin removes the
+ * row with what only it led to, and the heading of a menu with every row of
+ * that menu.
+ */
 export function MenuItemControls({ item }: Readonly<{ item: HostedMenuItem }>) {
-  const { texts, edit } = useStudioScope();
+  const { texts, edit, askRowRemoval } = useStudioScope();
   return (
-    <button type="button" className={styles.menuItemEdit} aria-label={`${texts.editInMenu}: ${item.title}`} title={texts.editInMenu}
-      onClick={() => edit({ kind: "menu" }, { field: item.section ? MENU_LIST_KEY[item.section] : item.title })}>
-      <FiEdit2 aria-hidden />
-    </button>
+    <span className={styles.menuItemControls}>
+      <button type="button" className={styles.menuItemEdit} data-action="edit" aria-label={`${texts.editInMenu}: ${item.title}`} title={texts.editInMenu}
+        onClick={() => edit({ kind: "menu" }, { field: item.section ? MENU_LIST_KEY[item.section] : item.title })}>
+        <FiEdit2 aria-hidden />
+      </button>
+      <button type="button" className={styles.menuItemEdit} data-action="remove" aria-label={`${texts.remove}: ${item.title}`} title={texts.remove}
+        onClick={() => askRowRemoval(item)}>
+        <FiTrash2 aria-hidden />
+      </button>
+    </span>
   );
 }

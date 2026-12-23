@@ -3,8 +3,10 @@
 import { createContext, useContext } from "react";
 import type { StudioTexts } from "../content";
 import type { BlockPlace, PageBlocks } from "../model/arrangement";
+import type { CardChange } from "../model/cards";
 import type { ContainerRef } from "../model/containers";
-import type { SheetKind } from "../model/editor";
+import type { Opening } from "../model/editor";
+import type { MenuRow } from "../model/menu-rows";
 import type { PartRef } from "../model/parts";
 import type { Project } from "../model/project";
 import type { ControlAction } from "./container-controls";
@@ -14,14 +16,10 @@ import type { PartNames } from "./part-title";
 export type DrawnRef = Extract<PartRef, { kind: "container" | "page" }>;
 export type ContainerPartRef = Extract<PartRef, { kind: "container" }>;
 
-/** How the editor of a part opens. */
-export interface EditOptions {
+/** How the editor of a part opens, and where the part is read. */
+export interface EditOptions extends Opening {
   /** The documentation the part is read from, when it is not the one drawn yet. */
   from?: Project;
-  /** The field the form shows alone. */
-  field?: string;
-  /** What the editor opens on: the options of the part, unless what it shows is asked for. */
-  opensOn?: SheetKind;
 }
 
 /**
@@ -50,6 +48,14 @@ export interface StudioScope {
   moveBlock: (place: BlockPlace, to: number) => void;
   /** Asks the title of a new page of the ones a container shows one at a time. */
   askSequencePage: (ref: ContainerPartRef) => void;
+  /** How many cards a container lists in the language being read; undefined for a list that is not changed one card at a time. */
+  cardsOf: (ref: ContainerRef) => number | undefined;
+  /** Removes, copies or moves a card of the list a container shows. */
+  changeCards: (ref: ContainerRef, change: Exclude<CardChange, { kind: "add" }>) => void;
+  /** Adds a card to the list a container shows, and opens it to be written. */
+  addCard: (ref: ContainerRef) => void;
+  /** Asks before a row of the menu is removed with what only it led to. */
+  askRowRemoval: (row: MenuRow) => void;
 }
 
 const StudioScopeContext = createContext<StudioScope | null>(null);

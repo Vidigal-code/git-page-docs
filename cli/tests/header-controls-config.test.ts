@@ -21,6 +21,7 @@ it("generates icons for header controls, PDF actions and document navigation by 
     IconLanguageSelectorReactIcones: true,
     IconThemeSelectorReactIcones: true,
     IconVersionSelectorReactIcones: true,
+    IconJsonContextReactIcones: true,
     IconFocusModeReactIcones: true,
     IconPdfDownloadReactIcones: true,
     IconPdfOpenInNewTabReactIcones: true,
@@ -43,6 +44,9 @@ it("generates icons for header controls, PDF actions and document navigation by 
       },
       versionSelector: {
         tag: "LuGitBranch",
+      },
+      jsonContext: {
+        tag: "FiAlertCircle",
       },
       focusMode: {
         tag: "LuScanEye",

@@ -54,6 +54,9 @@ describe("the choices of the fields of a part", () => {
     expect(site.choices(["defaultTheme"], {})).toEqual(themes);
     expect(hintsOf(files, { kind: "site" }).choices(["defaultTheme"], {})).toBeNull();
     expect(site.choices(["containerMode", "defaultMode"], {})?.map(choice => choice.id)).toEqual(["classic", "modern"]);
+    // The styles a site allows are a list, each of its items chosen among the styles there are.
+    expect(site.choices(["containerMode", "allowedModes", 0], {})?.map(choice => choice.id)).toEqual(["classic", "modern"]);
+    expect(site.choices(["containerMode", "allowedModes"], {})).toBeNull();
     expect(site.locked(["id"])).toBe(false);
   });
 

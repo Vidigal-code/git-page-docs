@@ -20,7 +20,7 @@ const SECTION_PARTS: Readonly<Record<SiteSection, SectionParts>> = {
   header: {
     keys: ["name", "headerName", "iconPath", "projectLink", "hideThemeSelector", "defaultLanguage", "headerControls", "focusMode"],
     icons: [
-      "imageMenuHeader", "projectLink", "previewProjectLink", "versionLinks", "infoHeaderMenu", "audioPlay", "audioPause", "focusMode", "quickNavigation",
+      "imageMenuHeader", "projectLink", "previewProjectLink", "versionLinks", "infoHeaderMenu", "jsonContext", "audioPlay", "audioPause", "focusMode", "quickNavigation",
       "languageSelector", "themeSelector", "containerModeSelector", "versionSelector", "backgroundAnimationPause", "backgroundAnimationResume",
     ],
   },

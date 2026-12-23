@@ -15,22 +15,22 @@
   </pages>
   <routesMd>
     <item id="51">
-      <path><en>gitpagedocs/docs/versions/0.0.59/en/md/pagination-first.md</en></path>
+      <path><en>gitpagedocs/docs/versions/0.0.60/en/md/pagination-first.md</en></path>
       <backToTop enabled="true"/>
       <pagination replaceDocumentNavigation="true">
         <items><item routeId="51"/><item routeId="1"/><item routeId="13"/></items>
       </pagination>
     </item>
-    <item id="1"><path><en>gitpagedocs/docs/versions/0.0.59/en/md/getting-started.md</en></path></item>
-    <item id="13"><path><en>gitpagedocs/docs/versions/0.0.59/en/md/configuration.md</en></path></item>
+    <item id="1"><path><en>gitpagedocs/docs/versions/0.0.60/en/md/getting-started.md</en></path></item>
+    <item id="13"><path><en>gitpagedocs/docs/versions/0.0.60/en/md/configuration.md</en></path></item>
   </routesMd>
   <routesPdf>
-    <item id="23"><pdf><pathPdf><en>gitpagedocs/docs/versions/0.0.59/en/pdfs/gitpagedocs-project-guide.pdf</en></pathPdf></pdf></item>
+    <item id="23"><pdf><pathPdf><en>gitpagedocs/docs/versions/0.0.60/en/pdfs/gitpagedocs-project-guide.pdf</en></pathPdf></pdf></item>
   </routesPdf>
   <menusHeaderMd>
-    <item id="51"><en title="Lessons" pathClick="gitpagedocs/docs/versions/0.0.59/en/md/pagination-first.md"/></item>
-    <item id="1"><en title="Getting started" pathClick="gitpagedocs/docs/versions/0.0.59/en/md/getting-started.md"/></item>
-    <item id="13"><en title="Configuration" pathClick="gitpagedocs/docs/versions/0.0.59/en/md/configuration.md"/></item>
+    <item id="51"><en title="Lessons" pathClick="gitpagedocs/docs/versions/0.0.60/en/md/pagination-first.md"/></item>
+    <item id="1"><en title="Getting started" pathClick="gitpagedocs/docs/versions/0.0.60/en/md/getting-started.md"/></item>
+    <item id="13"><en title="Configuration" pathClick="gitpagedocs/docs/versions/0.0.60/en/md/configuration.md"/></item>
     <item id="39"><en title="PDFs" pathClick="page:39"/></item>
   </menusHeaderMd>
 </config>

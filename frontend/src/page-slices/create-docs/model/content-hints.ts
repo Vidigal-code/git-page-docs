@@ -99,6 +99,14 @@ function formatOf(type: ContentTypeId, firstPage: number): Format | undefined {
   return type === "links" ? LINKS : undefined;
 }
 
+/** The list a container of cards keeps its cards in. */
+const CARD_LIST = "items";
+
+/** What a new card of the list a container shows starts as; undefined for a type that shows no list of cards. */
+export function newCard(type: ContentTypeId): JsonObject | undefined {
+  return formatOf(type, 0)?.items[CARD_LIST]?.start;
+}
+
 /** The field of a card, an action or a feature that names its icon. */
 const ICON_FIELD = "icon";
 

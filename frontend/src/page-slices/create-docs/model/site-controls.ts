@@ -32,6 +32,7 @@ const HEADER_ICONS: Readonly<Partial<Record<HeaderControl, string>>> = {
   versionLinks: "versionLinks",
   info: "infoHeaderMenu",
   preview: "previewProjectLink",
+  jsonContext: "jsonContext",
   audioPlayer: "audioPlay",
   quickNavigation: "quickNavigation",
   versionSelector: "versionSelector",

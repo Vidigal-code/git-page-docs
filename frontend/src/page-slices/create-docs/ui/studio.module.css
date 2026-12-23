@@ -8,7 +8,8 @@
   /* What went wrong is said in one color, on the page and in everything that opens over it. */
   --studio-problem: #f87171;
   --studio-radius: min(var(--button-radius, 10px), 12px);
-  --studio-dock-space: calc(84px + env(safe-area-inset-bottom, 0px));
+  /* How tall the bar of the studio is, which is the room the documentation keeps for it at the end of the window. */
+  --studio-dock-space: calc(64px + env(safe-area-inset-bottom, 0px));
   /* The room the editor of a part takes: under the page, or at its side where a screen has room for both. At the side, the page keeps the width its wide layout is drawn for. */
   --studio-sheet-height: min(58dvh, 36rem);
   --studio-panel-width: clamp(380px, min(30vw, 100vw - 1040px), 560px);
@@ -29,8 +30,23 @@
 }
 
 /* What edits another part waits for this one to be saved or left: it keeps its place, so the page does not move. */
-.studio[data-editing] :is(.controls, .menuItemEdit) {
+.studio[data-editing] :is(.controls, .menuItemEdit, .cardControls, .addCard) {
   visibility: hidden;
+}
+
+/* While a press on a container opens it to be edited, the container says so under the pointer. */
+@media (hover: hover) {
+  .studio[data-click-edit]:not([data-editing]) .controls[data-container] + :hover {
+    outline: 2px dashed color-mix(in srgb, var(--studio-accent) 70%, transparent);
+    outline-offset: 4px;
+    cursor: pointer;
+  }
+}
+
+/* What a container frames or plays takes no press of its own then, so a press on it is one on the container. */
+.studio[data-click-edit]:not([data-editing]) .controls[data-container] ~ :is(iframe, video, audio, embed, object),
+.studio[data-click-edit]:not([data-editing]) .controls[data-container] ~ * :is(iframe, video, audio, embed, object) {
+  pointer-events: none;
 }
 
 @media (min-width: 1420px) {
@@ -263,26 +279,39 @@
   }
 }
 
-/* The bar of the studio. Above the menu of the documentation, under what it opens over the page. */
+/*
+ * The bar of the studio: from one side of the window to the other and down to
+ * its end, as tall as the room the documentation keeps for it, so nothing of
+ * the page shows around it. Above the menu of the documentation, under what it
+ * opens over the page.
+ */
 .dock {
   position: fixed;
-  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  left: 50%;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 35;
   display: flex;
   align-items: center;
   gap: 8px;
   box-sizing: border-box;
-  max-width: calc(100vw - 16px);
-  padding: 6px;
-  overflow-x: auto;
-  transform: translateX(-50%);
-  border: 1px solid var(--studio-border);
-  border-radius: 16px;
+  height: var(--studio-dock-space);
+  padding: 0 max(8px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(8px, env(safe-area-inset-left, 0px));
+  overflow: auto hidden;
+  border-top: 1px solid var(--studio-border);
   background: var(--studio-surface);
-  box-shadow: 0 12px 40px rgb(0 0 0 / 35%);
+  box-shadow: 0 -8px 24px rgb(0 0 0 / 18%);
   color: var(--studio-text);
   color-scheme: var(--color-scheme, dark);
+}
+
+/* The actions stand at the middle of the bar where they fit; where they do not, the row scrolls from its first one. */
+.dockGroup:first-child {
+  margin-inline-start: auto;
+}
+
+.dockGroup:last-child {
+  margin-inline-end: auto;
 }
 
 /* The bar keeps its place in the page while the editor of a part takes its place on the screen. */
@@ -318,6 +347,12 @@
   border-color: var(--studio-accent);
   background: color-mix(in srgb, var(--studio-accent) 18%, transparent);
   font-weight: 600;
+}
+
+/* An action that is turned on. */
+.dockButton[aria-pressed="true"] {
+  border-color: var(--studio-accent);
+  background: color-mix(in srgb, var(--studio-accent) 18%, transparent);
 }
 
 .dockMore {
@@ -377,7 +412,7 @@
 
 .notice {
   position: fixed;
-  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--studio-dock-space) + 12px);
   left: 50%;
   z-index: 36;
   display: flex;
@@ -1147,6 +1182,88 @@ textarea.input {
   border-style: solid;
 }
 
+/* The pencil and the bin of a row of the menu, which keep their size beside a title that takes the lines it needs. */
+.menuItemControls {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+}
+
+/* What the studio puts inside a card of a list. What it shows follows the room the card has. */
+.cardControls {
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cardButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px dashed color-mix(in srgb, var(--studio-accent) 60%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--studio-accent) 9%, transparent);
+  color: var(--studio-text);
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.cardButton:hover:not(:disabled) {
+  border-style: solid;
+}
+
+.cardButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* A narrow card keeps the pencil beside the button that lists everything else at the center of the page; a card with room has a button for each thing. */
+.cardButton[data-action]:not([data-main]) {
+  display: none;
+}
+
+@container (min-width: 200px) {
+  .cardButton[data-action]:not([data-main]) {
+    display: inline-flex;
+  }
+
+  .cardMore {
+    display: none;
+  }
+}
+
+/* A small screen lists what is done to a card at its center, whatever room the card has. */
+@media (max-width: 768px) {
+  .cardButton[data-action]:not([data-main]) {
+    display: none;
+  }
+
+  .cardMore {
+    display: inline-flex;
+  }
+}
+
+/* The button that adds a card, under the list it adds to. */
+.addCard {
+  display: flex;
+  margin: 12px auto 0;
+}
+
 .smallDialogBody {
   --studio-surface: var(--card-background, #0f172a);
   --studio-border: var(--card-border, #334155);
@@ -1232,7 +1349,8 @@ textarea.input {
     min-height: 44px;
   }
 
-  .menuItemEdit {
+  .menuItemEdit,
+  .cardButton {
     width: 40px;
     height: 40px;
   }

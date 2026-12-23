@@ -116,6 +116,10 @@ function scopeWith(blocks: PageBlocks, given: Partial<StudioScope> = {}): Studio
     duplicatePage: vi.fn(),
     moveBlock: vi.fn(),
     askSequencePage: vi.fn(),
+    cardsOf: vi.fn(() => undefined),
+    changeCards: vi.fn(),
+    addCard: vi.fn(),
+    askRowRemoval: vi.fn(),
     ...given,
   };
 }
@@ -336,6 +340,19 @@ describe("the controls of a page made of containers, and of an item of the menu"
 
     fireEvent.click(button("Edit in the menu: Getting Started"));
     expect(scope.edit).toHaveBeenLastCalledWith({ kind: "menu" }, { field: "Getting Started" });
+  });
+
+  it("ask before a row is removed, an item or the heading of a menu, with what the row shows", () => {
+    const scope = scopeWith(COMPOSED);
+    const { rerender } = render(<StudioScopeProvider value={scope}><MenuItemControls item={{ title: "Getting Started", pathClick: "page:1" }} /></StudioScopeProvider>);
+
+    fireEvent.click(button("Remove: Getting Started"));
+    expect(scope.askRowRemoval).toHaveBeenLastCalledWith({ title: "Getting Started", pathClick: "page:1" });
+    expect(scope.edit).not.toHaveBeenCalled();
+
+    rerender(<StudioScopeProvider value={scope}><MenuItemControls item={{ title: "Markdown", pathClick: "", section: "md" }} /></StudioScopeProvider>);
+    fireEvent.click(button("Remove: Markdown"));
+    expect(scope.askRowRemoval).toHaveBeenLastCalledWith({ title: "Markdown", pathClick: "", section: "md" });
   });
 
   it("open the list of a type from the heading above its items", () => {

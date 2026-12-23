@@ -118,6 +118,15 @@ export function addressTargets(route: JsonObject): Record<string, string> {
   return Object.fromEntries(Object.entries(textsOf(route.url)).map(([language, address]) => [language, `url:${address}`]));
 }
 
+/**
+ * Whether a container shows the page of an address in place of a file: it
+ * names an address in some language and has no `path`, which the site reads
+ * first even when that names the file of no language.
+ */
+export function showsAddress(route: JsonObject): boolean {
+  return !route.path && Object.values(textsOf(route.url)).some(address => address.trim() !== "");
+}
+
 /** Everything a menu item may name to open a container: its id, each of its files and each address it shows in place of one. */
 export function openersOf(id: number, route: JsonObject): string[] {
   return [pageTarget(id), ...Object.values(textsOf(route.path)), ...Object.values(addressTargets(route))];

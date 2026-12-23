@@ -5,7 +5,7 @@ import { loadRemoteDocsData } from "@/entities/docs/api/load-remote-docs-data-cl
 import { resolveContainerPages } from "@/entities/docs/lib/pagination/resolve-container-pages";
 import { stubRepoFetch } from "./test-helpers";
 
-const exampleRoot = "gitpagedocs/docs/versions/0.0.59/en";
+const exampleRoot = "gitpagedocs/docs/versions/0.0.60/en";
 const files = ["pagination-first", "getting-started", "configuration"];
 const readExample = (path: string): string => readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8");
 const sources = Object.fromEntries(files.map(file => {

@@ -8,6 +8,8 @@ import { SITE_FILES_PATH } from "@/shared/config/constants";
 
 const SITE = "Vidigal-code/git-page-docs";
 const UNKNOWN_COMMIT = "0123456789abcdef0123456789abcdef01234567";
+/** The clone is made by several runs of git, each of which takes a while on a busy machine. */
+const CLONE_TIMEOUT_MS = 60_000;
 const MAIN = "gitpagedocs/config.json";
 const VERSION = "gitpagedocs/docs/versions/1.0.0/";
 const FILES: Readonly<Record<string, string>> = {
@@ -39,7 +41,7 @@ beforeAll(() => {
   commit = git(clone, "rev-parse", "HEAD");
   // What the folder holds after the commit is not what the site was built from.
   write(clone, `${VERSION}en/md/intro.md`, "# Rewritten");
-});
+}, CLONE_TIMEOUT_MS);
 
 afterAll(() => rmSync(clone, { recursive: true, force: true }));
 

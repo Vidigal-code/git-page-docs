@@ -2,11 +2,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { getStudioTexts } from "@/page-slices/create-docs/content";
-import type { SheetKind } from "@/page-slices/create-docs/model/editor";
+import { openingField, type SheetKind } from "@/page-slices/create-docs/model/editor";
 import { PLAIN_HINTS, type FormHints } from "@/page-slices/create-docs/model/form";
-import type { Part } from "@/page-slices/create-docs/model/parts";
+import { readPart, type Part } from "@/page-slices/create-docs/model/parts";
 import { StudioError, type JsonObject, type JsonValue } from "@/page-slices/create-docs/model/project";
 import { PartEditor } from "@/page-slices/create-docs/ui/part-editor";
+import { official, withVersion } from "./create-docs-fixtures";
 
 const TEXTS = getStudioTexts("en");
 const VIDEO: Part = {
@@ -220,6 +221,25 @@ describe("the editor of a part of the documentation", () => {
     expect(screen.queryByRole("tablist", { name: "Editing" })).toBeNull();
     expect(field("video › pathVideo › en")).not.toBeNull();
     expect(within(form()).queryByRole("textbox", { name: "title › en" })).toBeNull();
+  });
+
+  it("opens an HTML container that shows the page of an address on that address, which is saved with no file written", () => {
+    const [address, moved] = ["https://example.test/guide/", "https://example.test/console/"];
+    const ref = { kind: "container", type: "html", id: 2 } as const;
+    const files = withVersion(official(), (config) => {
+      config.routesHtml = [{ id: 2, title: { en: "Outside" }, url: { en: address, pt: address } }];
+    });
+    const part = readPart(files, ref);
+    const { onSave } = open(part, { opensOn: "content", field: openingField(ref, part, { opensOn: "content" }) });
+
+    // The address of each language is all there is to write: no sheet offers a file in its place.
+    expect(screen.queryByRole("tablist", { name: "Editing" })).toBeNull();
+    expect([field("url › en").value, field("url › pt").value]).toEqual([address, address]);
+    expect(within(form()).queryByRole("textbox", { name: "title › en" })).toBeNull();
+
+    type(field("url › pt"), moved);
+    fireEvent.click(saveButton());
+    expect(onSave).toHaveBeenCalledWith({ value: { id: 2, title: { en: "Outside" }, url: { en: address, pt: moved } }, documents: [] });
   });
 
   it("lists its sheets at the center of a small screen, where tabs have no room", () => {

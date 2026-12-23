@@ -10,10 +10,10 @@ import { root, type Project } from "@/page-slices/create-docs/model/project";
 const addPage = (files: Project, title: string): Project => addContainer(files, { type: "md", title, languages: ["en"] }).files;
 
 it("registers a new Markdown file in the version routes and menus", () => {
-  const path = "gitpagedocs/docs/versions/0.0.59/config.json";
+  const path = "gitpagedocs/docs/versions/0.0.60/config.json";
   const result = addPage({ [path]: "{}" }, "Intro");
   const config = JSON.parse(String(result[path]));
-  const file = "gitpagedocs/docs/versions/0.0.59/en/md/intro.md";
+  const file = "gitpagedocs/docs/versions/0.0.60/en/md/intro.md";
   expect(result[file]).toBe("# Intro\n");
   expect(config.routesMd[0].path.en).toBe(file);
   expect(config.menusHeaderMd[0].en.pathClick).toBe(file);

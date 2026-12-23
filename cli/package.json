@@ -1,6 +1,6 @@
 {
   "name": "@gitpagedocs/cli",
-  "version": "0.0.59",
+  "version": "0.0.60",
   "description": "CLI that writes the documentation site of a project, documents it with AI, publishes it with GitHub Pages and runs the MCP server.",
   "type": "module",
   "bin": {
@@ -28,8 +28,8 @@
   },
   "dependencies": {
     "@clack/prompts": "^1.5.1",
-    "@gitpagedocs/mcp": "^0.0.59",
-    "@gitpagedocs/tools": "^0.0.59",
+    "@gitpagedocs/mcp": "^0.0.60",
+    "@gitpagedocs/tools": "^0.0.60",
     "commander": "15.1.0",
     "tsx": "^4.21.0"
   },

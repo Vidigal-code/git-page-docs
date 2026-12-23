@@ -31,11 +31,43 @@ export function changeMenuTexts(config: JsonObject, change: (text: MenuText, lan
 }
 
 /** What the items of a menu open, the items under other items included. */
-function targetsIn(nodes: readonly JsonValue[]): string[] {
+export function targetsIn(nodes: readonly JsonValue[]): string[] {
   return nodes.filter(isJsonObject).flatMap(node => Object.entries(node).flatMap(([key, value]): string[] => {
     if (key === SUBMENUS && Array.isArray(value)) return targetsIn(value);
     return isMenuText(value) ? [value.pathClick] : [];
   }));
+}
+
+/** What a row of the menu shows of the item it is: its title and what it opens, in the language being read. */
+export interface MenuRowText {
+  title: string;
+  pathClick: string;
+}
+
+/** Whether an item says, in some language, what a row of the menu shows. */
+function saysRow(node: JsonObject, { title, pathClick }: MenuRowText): boolean {
+  return Object.values(node).some(text => isMenuText(text) && text.title === title && text.pathClick === pathClick);
+}
+
+/**
+ * Takes the item a row of the menu shows out of a list of items, with the
+ * items under it: the first one that says what the row shows, at any depth.
+ * Nothing is taken from a list with no such item.
+ */
+export function takeMenuItem(nodes: readonly JsonValue[], row: MenuRowText): { kept: JsonValue[]; taken?: JsonObject } {
+  let taken: JsonObject | undefined;
+  const kept = nodes.flatMap((node): JsonValue[] => {
+    if (taken || !isJsonObject(node)) return [node];
+    if (saysRow(node, row)) {
+      taken = node;
+      return [];
+    }
+    const under = node[SUBMENUS];
+    const inner = Array.isArray(under) ? takeMenuItem(under, row) : undefined;
+    taken = inner?.taken;
+    return [inner?.taken ? { ...node, [SUBMENUS]: inner.kept } : node];
+  });
+  return { kept, taken };
 }
 
 /** Everything the menus of a version open, in any language. */

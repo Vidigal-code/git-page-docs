@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { FiDownload } from "@react-icons/all-files/fi/FiDownload";
 import type { DownloadItem, DownloadsDocument, SiteConfig } from "@/entities/docs";
 import { resolveDownloadsLabels, type DownloadsLabels } from "../../model/downloads-labels";
@@ -21,10 +22,12 @@ interface DownloadCardProps {
   labels: DownloadsLabels;
   isDarkMode: boolean;
   downloader?: FileDownloader;
+  /** What the page that hosts the documentation puts inside the card. */
+  controls: ReactNode;
 }
 
 /** One file: what is said about it and the button that downloads it. */
-function DownloadCard({ item, labels, isDarkMode, downloader }: Readonly<DownloadCardProps>) {
+function DownloadCard({ item, labels, isDarkMode, downloader, controls }: Readonly<DownloadCardProps>) {
   const download = useFileDownload(item.url, item.fileName, downloader);
   const { button } = item;
   const busy = download.status === "downloading";
@@ -35,7 +38,7 @@ function DownloadCard({ item, labels, isDarkMode, downloader }: Readonly<Downloa
     </>
   );
   return (
-    <Card title={item.title} description={item.description} detail={detail} testId="download-item">
+    <Card title={item.title} description={item.description} detail={detail} controls={controls} testId="download-item">
       <button type="button" {...cardButtonProps(button, isDarkMode)} onClick={() => void download.start()} disabled={busy} aria-busy={busy} data-testid="download-button">
         <CardButtonContent button={button} label={busy ? labels.downloading : button.label ?? labels.download} fallbackIcon={<FiDownload aria-hidden />} />
       </button>
@@ -53,9 +56,10 @@ export function DownloadsContainer({ document, langmenu, downloader, ...frame }:
       frame={frame}
       document={document}
       labels={labels}
-      testId="downloads"
+      type="downloads"
       itemKey={(item) => `${item.url}|${item.fileName}`}
-      renderItem={(item) => <DownloadCard item={item} labels={labels} isDarkMode={isDarkMode} downloader={downloader} />}
+      itemName={(item) => item.title ?? item.fileName}
+      renderItem={(item, controls) => <DownloadCard item={item} labels={labels} isDarkMode={isDarkMode} downloader={downloader} controls={controls} />}
     />
   );
 }

@@ -3,7 +3,7 @@ import { jsonContextAddress, jsonContextFolderAddresses } from "@/entities/docs/
 import { JSON_CONTEXT_PARAM, JSON_CONTEXT_VIEW_PARAM, queryWithoutJsonContext, requestedJsonContext, requestedJsonContextLanguage, requestedJsonContextView, resolveJsonContextLabels } from "@/features/json-context";
 import { readJsonContextFile } from "@/features/json-context/model/read-json-context-file";
 
-const VERSION_CONFIG = "gitpagedocs/docs/versions/0.0.59/config.json";
+const VERSION_CONFIG = "gitpagedocs/docs/versions/0.0.60/config.json";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -12,32 +12,32 @@ afterEach(() => {
 describe("where the JSON context of a documentation is fetched from", () => {
   it("is a folder of the site for each language, for the documentation of this site", () => {
     expect(jsonContextFolderAddresses(VERSION_CONFIG, ["en", "pt"], { source: "local" })).toEqual({
-      en: "/gitpagedocs/docs/versions/0.0.59/en/jsoncontext/",
-      pt: "/gitpagedocs/docs/versions/0.0.59/pt/jsoncontext/",
+      en: "/gitpagedocs/docs/versions/0.0.60/en/jsoncontext/",
+      pt: "/gitpagedocs/docs/versions/0.0.60/pt/jsoncontext/",
     });
   });
 
   it("is under the path the site is served at", () => {
     vi.stubEnv("NEXT_PUBLIC_GITPAGEDOCS_BASE_PATH", "/git-page-docs");
 
-    expect(jsonContextFolderAddresses(VERSION_CONFIG, ["pt"], { source: "local" })).toEqual({ pt: "/git-page-docs/gitpagedocs/docs/versions/0.0.59/pt/jsoncontext/" });
+    expect(jsonContextFolderAddresses(VERSION_CONFIG, ["pt"], { source: "local" })).toEqual({ pt: "/git-page-docs/gitpagedocs/docs/versions/0.0.60/pt/jsoncontext/" });
   });
 
   it("is the repository itself for a documentation that is visited, in the folder it keeps its documentation in", () => {
     const folders = jsonContextFolderAddresses(VERSION_CONFIG, ["pt"], { source: "remote", owner: "Ada", repo: "engine", folders: { docsDir: "manual" } });
 
-    expect(folders.pt).toMatch(/^https:\/\/raw\.githubusercontent\.com\/Ada\/engine\/[^/]+\/manual\/docs\/versions\/0\.0\.59\/pt\/jsoncontext\/$/);
+    expect(folders.pt).toMatch(/^https:\/\/raw\.githubusercontent\.com\/Ada\/engine\/[^/]+\/manual\/docs\/versions\/0\.0\.60\/pt\/jsoncontext\/$/);
   });
 
   it("has none without a version, and none for a language that is no folder name", () => {
     expect(jsonContextFolderAddresses(undefined, ["en"], { source: "local" })).toEqual({});
-    expect(jsonContextFolderAddresses(VERSION_CONFIG, ["../en", "pt"], { source: "local" })).toEqual({ pt: "/gitpagedocs/docs/versions/0.0.59/pt/jsoncontext/" });
+    expect(jsonContextFolderAddresses(VERSION_CONFIG, ["../en", "pt"], { source: "local" })).toEqual({ pt: "/gitpagedocs/docs/versions/0.0.60/pt/jsoncontext/" });
   });
 
   it("names one file of a language by its name in the folder", () => {
-    const folders = { pt: "/gitpagedocs/docs/versions/0.0.59/pt/jsoncontext/" };
+    const folders = { pt: "/gitpagedocs/docs/versions/0.0.60/pt/jsoncontext/" };
 
-    expect(jsonContextAddress(folders, "pt", "contextjsondocs.json")).toBe("/gitpagedocs/docs/versions/0.0.59/pt/jsoncontext/contextjsondocs.json");
+    expect(jsonContextAddress(folders, "pt", "contextjsondocs.json")).toBe("/gitpagedocs/docs/versions/0.0.60/pt/jsoncontext/contextjsondocs.json");
   });
 
   it("names none for a language that has no folder, or for a name that is no safe file name", () => {
