@@ -55,9 +55,18 @@
   .group {
     grid-auto-flow: row;
     grid-auto-columns: auto;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     /* Rows of one height even when only one label takes two lines. */
     grid-auto-rows: 1fr;
+  }
+}
+
+@media (max-width: 420px) {
+  /* The icon goes above the label, which has the whole width of its entry to stay on one line. */
+  .action {
+    flex-direction: column;
+    gap: 4px;
+    padding-inline: 8px;
   }
 }
 

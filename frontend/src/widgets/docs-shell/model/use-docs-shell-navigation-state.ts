@@ -46,10 +46,18 @@ function getBrowseIndexForPage<T>(items: BrowseItem<T>[], pageIndex: number): nu
   return Math.max(items.findIndex((x) => x.pageIndex === pageIndex), 0);
 }
 
+/** Where a page was asked for: `link` is a link of the page being read, in its text, on its cover or as a button. */
+export type PageOrigin = "menu" | "linear" | "quick" | "focus" | "breadcrumb" | "link";
+
 export interface OnMenuClickOptions {
   containerPage?: ContainerPageSelection;
-  origin?: "menu" | "linear" | "quick" | "focus" | "breadcrumb";
+  origin?: PageOrigin;
+  /** The heading of the page to start at, instead of its top. */
+  heading?: string;
 }
+
+/** Where a page is asked for by who is reading, whom the menu would be over. */
+const ASKED_WITHIN_PAGE: ReadonlySet<PageOrigin | undefined> = new Set<PageOrigin>(["focus", "breadcrumb", "link"]);
 
 interface UseDocsShellNavigationStateArgs {
   data: LoadedDocsData;
@@ -114,7 +122,7 @@ export function useDocsShellNavigationState({
       });
     }
     const skipSidebarOpen =
-      options.origin === "focus" || options.origin === "breadcrumb" ||
+      ASKED_WITHIN_PAGE.has(options.origin) ||
       (blockSidebarOpenOnNav && (options.origin === "linear" || options.origin === "quick"));
     if (!skipSidebarOpen) {
       setSidebarOpen(true);

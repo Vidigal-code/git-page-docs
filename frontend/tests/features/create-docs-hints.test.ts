@@ -7,6 +7,7 @@ import { documentHints, formHints } from "@/page-slices/create-docs/model/hints"
 import { readPart, writePart, type PartRef } from "@/page-slices/create-docs/model/parts";
 import { blankProject, format, root, type JsonObject, type JsonValue, type Project } from "@/page-slices/create-docs/model/project";
 import { searchProject } from "@/page-slices/create-docs/model/search";
+import { withVersion } from "./create-docs-fixtures";
 
 const LANGUAGES = ["en", "pt", "es"];
 const VERSION = "gitpagedocs/docs/versions/0.0.1/";
@@ -88,9 +89,11 @@ describe("what a part may be given and may go without", () => {
 
     expect(offered).toEqual(expect.arrayContaining(["titlePosition", "marginTop", "browseAll", "videoSlug", "fullscreenEnabled"]));
     expect(offered).not.toContain("editable");
-    expect(offered).not.toContain("title");
-    expect(hints.options(["video"], { video: { videoType: {}, pathVideo: {} } })).toEqual({});
-    expect(hintsOf(video.files, { kind: "site" }).options([], { name: "Mine" })).toEqual({ name: "", footerEnabled: true });
+    // A container can go without its title and be given it again; what it is found by stays.
+    expect(offered).toContain("title");
+    expect(offered).not.toContain("id");
+    expect(Object.keys(hints.options(["video"], { video: { videoType: {}, pathVideo: {} } }))).toEqual(["muted", "captions"]);
+    expect(hintsOf(video.files, { kind: "site" }).options([], { name: "Mine" })).toMatchObject({ name: "", footerEnabled: true });
     expect(hintsOf(video.files, { kind: "page", id: 9 }).options([], {})).toEqual({});
     expect(PLAIN_HINTS.options([], {})).toEqual({});
     expect(PLAIN_HINTS.choices(["defaultLanguage"], {})).toBeNull();
@@ -185,6 +188,21 @@ describe("what the form of the file of a container is helped with", () => {
   });
 });
 
+describe("a page that several containers are read in", () => {
+  it("is offered once to what goes to a page, whatever it shows", () => {
+    const text = addContainer(blank(), { type: "md", title: "Text", languages: LANGUAGES });
+    const cover = addContainer(text.files, { type: "home", title: "Cover", languages: LANGUAGES });
+    // A video with the number of the text is read on the same page, above or under it.
+    const files = withVersion(cover.files, (config) => {
+      config.routesVideo = [{ id: text.id, title: { en: "Clip" }, video: { pathVideo: { en: "https://example.com/clip" }, videoType: { en: "youtube" } } }];
+    });
+    const hints = fileHintsOf(files, { kind: "container", type: "home", id: cover.id });
+
+    // Two options with one value are one page twice, and no list is drawn with both.
+    expect(hints.choices(["actions", 0, "route"], {})).toEqual([{ id: String(text.id), label: `Text · md ${text.id}` }, { id: String(cover.id), label: `Cover · home ${cover.id}` }]);
+  });
+});
+
 describe("searching the pages made of containers", () => {
   it("lists each by its number and by what it is made of, in no language of its own", () => {
     const text = addContainer(blank(), { type: "md", title: "Text", languages: ["en"] });
@@ -223,11 +241,15 @@ describe("the settings a group of the site may be given", () => {
     expect(site.options(["containerMode", "modern", "header"], value)).toEqual({ shadow: "none", blur: "0px" });
   });
 
-  it("offers nothing for what no site starts with, for a single value and inside a list", () => {
+  it("offers nothing for a group no site takes and for a single value", () => {
     const value = { name: "Mine", own: { a: 1 }, audioTracks: [{ url: "x" }] };
     expect(site.options(["own"], value)).toEqual({});
     expect(site.options(["footerEnabled"], value)).toEqual({});
-    expect(site.options(["audioTracks", 0], value)).toEqual({});
+    expect(site.options(["own", "a"], value)).toEqual({});
+  });
+
+  it("offers an item of a list what it may say besides what it cannot do without", () => {
+    expect(Object.keys(site.options(["audioTracks", 0], { audioTracks: [{ url: "x", type: "mp3" }] }))).toEqual(["title", "sourceLabel", "captions"]);
   });
 
   it("still offers the other languages for a text written in some of them", () => {

@@ -28,11 +28,12 @@ export interface ContainerRef {
   id: number;
 }
 
-/** What is added to a documentation: a container of one type, a page made of containers that already exist, or a version. */
+/** What is added to a documentation: a container of one type, a page made of containers that already exist, a version, or a language. */
 export const COMPOSED_PAGE = "page";
 export const VERSION = "version";
-export type AddableType = ContentTypeId | typeof COMPOSED_PAGE | typeof VERSION;
-export const ADDABLE_TYPES: readonly AddableType[] = [...CONTENT_TYPE_IDS, COMPOSED_PAGE, VERSION];
+export const LANGUAGE = "language";
+export type AddableType = ContentTypeId | typeof COMPOSED_PAGE | typeof VERSION | typeof LANGUAGE;
+export const ADDABLE_TYPES: readonly AddableType[] = [...CONTENT_TYPE_IDS, COMPOSED_PAGE, VERSION, LANGUAGE];
 
 /** The file a container shows in each language: where it is written and what a new one says. */
 interface ContainerFile {

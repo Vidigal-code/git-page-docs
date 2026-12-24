@@ -58,7 +58,7 @@ export function DocsShellHeader({
             reactIconClassName={styles.headerReactIcon}
             imageClassName={styles.headerIcon}
           />
-          <strong className={styles.headerTitle}>{headerName}</strong>
+          <strong className={styles.headerTitle} data-part="brand">{headerName}</strong>
           <button
             className={`${styles.button} ${styles.mobileToggle}`}
             onClick={onToggleMenu}

@@ -1,6 +1,9 @@
 import type { ContentTypeRouteConfig, DocsContent, LanguageCode, LoadedMdContent, LoadedPage, RouteAuthorizationConfig } from "../../model/types";
 import { scopeMarkdownHtml } from "./scope-markdown-html";
 
+/** How a text that surely says something begins. What may draw nothing begins with its front matter, a tag or a remark, or the address of a link. */
+const SAYS_SOMETHING = /^\s*(?!---)[^\s<[]/;
+
 export interface MarkdownRenderInput {
   html: string;
   config: ContentTypeRouteConfig;
@@ -34,14 +37,32 @@ function readableMarkdownParts(page: LoadedPage, options: MarkdownResolutionOpti
   });
 }
 
+/** Whether a text has a file of its own in a language and, where the loader says what it read, something is written in it. */
+function isTranslated({ config, sourceByLanguage: sources }: LoadedMdContent, language: LanguageCode): boolean {
+  if (!config.path?.[language]?.trim()) return false;
+  if (sources === undefined) return true;
+  const source = sources[language];
+  return Object.hasOwn(sources, language) && typeof source === "string" && hasMarkdownDocument(source);
+}
+
 function translatedMarkdown(content: LoadedMdContent, language: LanguageCode): string {
-  if (!content.config.path?.[language]?.trim()) return "";
-  const sources = content.sourceByLanguage;
-  if (sources !== undefined) {
-    const source = sources[language];
-    if (!Object.hasOwn(sources, language) || typeof source !== "string" || !hasMarkdownDocument(source)) return "";
-  }
-  return content.markdownByLanguage[language] ?? "";
+  return isTranslated(content, language) ? content.markdownByLanguage[language] ?? "" : "";
+}
+
+function isWritten(content: LoadedMdContent, language: LanguageCode): boolean {
+  if (!isTranslated(content, language)) return false;
+  return SAYS_SOMETHING.test(content.sourceByLanguage?.[language] ?? "") || hasMarkdownDocument(content.markdownByLanguage[language] ?? "");
+}
+
+/**
+ * Whether a page has something to read in the requested language. The source
+ * of its text tells it nearly always, so that a list of the pages that have a
+ * text draws none of them.
+ */
+export function isPageWritten(page: LoadedPage | undefined, options: MarkdownResolutionOptions): boolean {
+  const { legacyDocs, pageIndex, language } = options;
+  if (!page) return hasMarkdownDocument(legacyDocs?.[pageIndex]?.markdownByLanguage[language] ?? "");
+  return readableMarkdownParts(page, options).some(({ content }) => isWritten(content, language));
 }
 
 /**

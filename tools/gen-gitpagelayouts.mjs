@@ -186,6 +186,23 @@ the search-page header. A manual pause survives menu and theme changes.
 \`reactIcon\`, \`tag\`, \`size\`, \`colorDark\` and \`colorLight\`;
 \`reactIcon: false\` shows localized text. Use the master switch to disable effects.
 
+## A look and a motion of its own
+
+A template says its palette in \`colors\`, and can say more: the typeface and five
+sizes of text in \`typography\`; the measures and the colors of the header, the
+footer, the cards, the buttons, the selects and the task boxes in \`components\`;
+and the pace of the controls, the light around them and the way the containers
+enter in \`animations\`. An option that repeats what the official templates say
+keeps the look the page has always had, and one that says something else is drawn
+with what it says, so a copy of a template only has to write what it changes.
+
+\`animations.containers\` moves the containers when a page opens (\`rise\`,
+\`fade\`, \`slide\` or \`zoom\`), and \`frames\` writes a movement frame by frame,
+from 2 to 24 of them, there or in a layer of \`backgroundEffects\`. The Themes and
+layouts guide of the generated documentation lists every option. The studio of a
+viewer that searches repositories (\`/create-docs\`) makes a theme by its form and
+draws each change at once.
+
 ## Files
 
 - [\`source/\`](source) — shared defaults, one file of layout definitions per family and the fallback IDs (source).

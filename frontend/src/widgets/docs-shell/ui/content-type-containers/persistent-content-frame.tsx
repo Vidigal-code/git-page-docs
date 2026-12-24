@@ -1,10 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { FiX, MdFullscreen } from "@/shared/ui/fallback-icons";
+import { SHIPPED_CONTAINER_ACTIONS } from "@/entities/docs";
+import { FiX } from "@/shared/ui/fallback-icons";
 import { PageContentBrowseNav } from "../page-content-browse-nav";
 import { getFullscreenInnerClassName, type FullscreenAlign } from "./fullscreen-alignment";
+import { actionBarStyle, placedContent } from "./container-placement";
 import type { ContainerWrapperFrameProps } from "./container-wrapper-props";
+import { ContainerActionIcon } from "./container-action-icon";
 import { ActionBar, ActionButton } from "@/shared/ui/action-bar";
 import styles from "../../docs-shell.module.css";
 import { StandaloneLinkButton } from "./standalone-link-button";
@@ -28,9 +31,11 @@ export function PersistentContentFrame(props: Readonly<PersistentContentFramePro
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
   const expanded = mode !== "inline";
-  const { pagination, fullscreenAlign = "start", onBeforeFullscreen, onAfterFullscreen } = props;
-  const paginationTop = pagination?.placement === "top" || pagination?.placement === "both" ? pagination.content : null;
-  const paginationBottom = pagination?.placement !== "top" ? pagination?.content : null;
+  const { pagination, actions = SHIPPED_CONTAINER_ACTIONS, fullscreenAlign = "start", onBeforeFullscreen, onAfterFullscreen } = props;
+  const pages = placedContent(pagination);
+  const buttons = placedContent(props.buttons);
+  const canOpenAlone = props.standaloneLink !== undefined && actions.controls.openAlone;
+  const canGoFullscreen = props.fullscreenEnabled && actions.controls.fullscreen;
   const wrapperRef = useSteadyPagedContainer<HTMLDivElement>(pagination?.position);
   // On the whole screen the page behind does not scroll, so there is no top to go back to: the end keeps
   // its row without the button, and the pagination in it is not drawn again when the screen changes.
@@ -96,26 +101,28 @@ export function PersistentContentFrame(props: Readonly<PersistentContentFramePro
   const label = expanded ? props.fullscreenCloseLabel : props.fullscreenExpandLabel;
   return (
     <div ref={wrapperRef} className={styles.contentContainerWrapper} data-paginated={pagination ? "" : undefined}
-      style={{ marginTop: props.marginTop?.trim() || "0", marginBottom: props.marginBottom?.trim() || "0" }}>
+      style={{ marginTop: props.marginTop?.trim() || "0", marginBottom: props.marginBottom?.trim() || "0", ...actionBarStyle(actions) }}>
       {props.header}
+      {buttons.top}
       {props.browseNav && <PageContentBrowseNav browseNav={props.browseNav} />}
       <section ref={panelRef} id={panelId} aria-label={expanded ? label : undefined}
         className={mode === "fullscreen" ? styles.contentContainerFullscreen : styles.contentContainerWithButton}
         style={mode === "expanded" ? { minHeight: EXPANDED_MIN_HEIGHT } : undefined}>
-        {(props.fullscreenEnabled || props.standaloneLink) && <ActionBar>
-          {props.standaloneLink && !expanded && <StandaloneLinkButton link={props.standaloneLink} />}
-          {props.fullscreenEnabled && <ActionButton ref={buttonRef} label={label} onClick={expanded ? close : open}
-            aria-expanded={expanded} aria-controls={panelId}>
-            {expanded ? <FiX aria-hidden /> : <MdFullscreen aria-hidden />}
+        {(canGoFullscreen || canOpenAlone) && <ActionBar>
+          {props.standaloneLink && canOpenAlone && !expanded && <StandaloneLinkButton link={props.standaloneLink} actions={actions} />}
+          {canGoFullscreen && <ActionButton ref={buttonRef} label={label} onClick={expanded ? close : open}
+            aria-expanded={expanded} aria-controls={panelId} data-part="actions" data-name="fullscreen">
+            {expanded ? <FiX aria-hidden /> : <ContainerActionIcon name="fullscreen" actions={actions} />}
           </ActionButton>}
         </ActionBar>}
         <div className={mode === "fullscreen" ? getFullscreenInnerClassName(fullscreenAlign) : undefined}>
-          {paginationTop}
+          {pages.top}
           {props.children}
-          <ContainerEnd pagination={paginationBottom} backToTop={backToTop} />
+          <ContainerEnd pagination={pages.bottom} backToTop={backToTop} />
         </div>
       </section>
       {props.footer}
+      {buttons.bottom}
     </div>
   );
 }

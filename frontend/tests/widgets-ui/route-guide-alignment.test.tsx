@@ -74,6 +74,12 @@ it.each([
   expect(entryAlignment()).toEqual({ wide, narrow: "center" });
 });
 
+it("tells its box where its entries stand, for it to keep the same room at both sides", () => {
+  renderDocument({ routeGuideBrandPosition: "left" });
+  const box = screen.getByRole("complementary", { name: "Table of contents" });
+  expect({ wide: box.dataset.alignment, narrow: box.dataset.narrowAlignment }).toEqual({ wide: "left", narrow: "center" });
+});
+
 it("aligns the guide apart from where it stands", () => {
   renderDocument({ routeGuideBrandPosition: "left", routeGuideBrandAlignment: "right" });
   expect(screen.getByRole("complementary", { name: "Table of contents" }).dataset.position).toBe("left");

@@ -1,12 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { BackgroundAnimationControl, useThemeBackgroundPlayback } from "@/features/theme-background";
+import { useThemeBackgroundPlayback } from "@/features/theme-background";
 import { LayoutsFallbackNotice } from "@/features/layouts-fallback";
-import { resolveControlIcon } from "@/shared/lib/icons/resolve-control-icon";
 import { containerModeLook, offersContainerModeChoice, resolveContainerMode, startingContainerMode } from "./model/container-mode";
 import { getBasePath, toFullPath } from "@/shared/lib/base-path";
-import { buildStandaloneHref, parseStandaloneType, queryAfterPageChange, standaloneRequest } from "./model/standalone-view";
+import { fill } from "@/shared/lib/fill-text";
+import { buildStandaloneHref, parseStandaloneType, standaloneRequest, withoutContent } from "./model/standalone-view";
 import { DocsShellStandaloneView } from "./ui/docs-shell-standalone-view";
 import {
   hasMarkdownDocument,
@@ -16,6 +16,7 @@ import {
   resolvePageMarkdownSource,
   resolveAiChatSettings,
   resolveThemeBackground,
+  containerEntrance,
   toDocsShellCssVars,
   type LoadedDocsData,
   type LoadedPage,
@@ -35,7 +36,10 @@ import { useDocsShellVersionSync } from "./model/use-docs-shell-version-sync";
 import { useDocsShellLabels } from "./model/use-docs-shell-labels";
 import { useDocsShellUrlParams } from "./model/use-docs-shell-url-params";
 import { useOpenRoute } from "./model/use-open-route";
-import { getCurrentPageBreadcrumbTrail, getUrlParamsForPathClick, getMenuDisplayNodes } from "./model/menu-tree";
+import { usePageLinks } from "./model/use-page-links";
+import { useSoughtHeading } from "./model/use-sought-heading";
+import { leaveStepBack } from "./model/page-step";
+import { getCurrentPageBreadcrumbTrail, getPageIndexByPathClick, getUrlParamsForPathClick, getMenuDisplayNodes } from "./model/menu-tree";
 import { useDocumentThemeVars } from "@/shared/lib/use-document-theme-vars";
 import { resolveRouteGuideIconConfig } from "@/shared/lib/resolve-site-assets";
 import { useFocusMode } from "./model/use-focus-mode";
@@ -43,7 +47,7 @@ import type { FocusNavigationTarget } from "./model/focus-navigation";
 import { NarrationPanel, resolveNarrationLabels, useMarkdownNarration } from "@/features/markdown-narration";
 import { useFocusDocuments } from "./model/use-focus-documents";
 import type { OnMenuClickOptions } from "./model/use-docs-shell-navigation-state";
-import { markdownFileName } from "./ui/content-type-containers/md-source-actions";
+import { markdownFileName } from "./model/markdown-file-name";
 import { useNavMenuBlockPreference } from "@/features/nav-menu-block-preference";
 import { useRouteAuthorization } from "@/features/route-authorization";
 import { useDocsAccess, DocsAccessGate } from "@/features/docs-access";
@@ -56,6 +60,7 @@ import { DocsShellMainContent } from "./ui/docs-shell-main-content";
 import { DocsShellOverlays } from "./ui/docs-shell-overlays";
 import { DocsShellSidebar } from "./ui/docs-shell-sidebar";
 import { DocsShellAudioSurface } from "./ui/docs-shell-audio-surface";
+import { DocsShellBackgroundControl } from "./ui/docs-shell-background-control";
 import { buildAudioRouteControlsConfig } from "./ui/content-type-containers/audio-route-controls-config";
 import type { BrowseNavigationProps } from "./model/content-browse-props";
 import { DocsShellProvider } from "./model/docs-shell-context";
@@ -93,6 +98,12 @@ function getFocusFileName(page: LoadedPage | undefined, language: string): strin
   return page?.blocks ? `page-${page.id}.md` : markdownFileName(page?.md?.config.path?.[language]);
 }
 
+/** What is said of the bar above the document of a page: above the first one, on a page that shows several. */
+function documentActions(page: LoadedPage | undefined): ContentTypeRouteConfig["actions"] {
+  const config: ContentTypeRouteConfig | undefined = page?.md?.config ?? page?.blocks?.find((block) => block.type === "md")?.content.config;
+  return config?.actions;
+}
+
 interface DocumentSequence {
   entries: readonly MenuEntry[];
   index: number;
@@ -117,6 +128,7 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
   );
   const { blockMenuOnNav, setBlockMenuOnNav } = useNavMenuBlockPreference(data.config.site.name);
   const isLanguageSelectVisible = data.availableLanguages.length > 1;
+  const host = useShellHost();
 
   const state = useDocsShellState(data, {
     languageStorageKey,
@@ -124,10 +136,12 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
     themeLayoutStorageKey,
     blockMenuOnNav,
     sidebarOpenByDefault: modeLook.menuOpenByDefault,
+    isSidebarAside: host?.isMenuAside,
     searchParams,
     pathname,
     getCurrentSearchParams,
     replaceUrlWithoutNavigation,
+    shownThemeId: host?.shownThemeId,
   });
 
   const {
@@ -158,7 +172,6 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
   } = state;
 
   // A page that hosts the documentation follows the language its reader chose.
-  const host = useShellHost();
   const reportLanguage = host?.onLanguage;
   useEffect(() => {
     reportLanguage?.(language);
@@ -241,6 +254,7 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
   ], [containerPagination.containers, headerMenuEntries, language]);
 
   const [quickNavOpen, setQuickNavOpen] = useState(false);
+  const { sought, seek } = useSoughtHeading();
 
   const {
     focusModeOpen,
@@ -252,7 +266,7 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
     openFocusMode: openFocusModeInternal,
     closeFocusMode: closeFocusModeInternal,
     onFocusModeNavigate: onFocusModeNavigateInternal,
-  } = useFocusMode(markdownHtml, focusDocumentId, data.config.site.focusMode);
+  } = useFocusMode(markdownHtml, focusDocumentId, { sectionNavigationEnabled: data.config.site.focusMode?.sectionNavigationEnabled, sought });
 
   const versionFromQuery = searchParams.get("version");
   const pathnameValue = pathname ?? "/";
@@ -309,41 +323,49 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
     setQuickNavOpen,
   });
 
+  /** Whether a page may be opened by who is reading, who is told when it may not. */
+  const mayOpen = useCallback(
+    async (pathClick: string): Promise<boolean> => {
+      const { allowed } = await ensurePathAccess(pathClick);
+      const deniedMessage = allowed ? undefined : getDeniedMessage(pathClick);
+      if (deniedMessage) window.alert(deniedMessage);
+      return allowed;
+    },
+    [ensurePathAccess, getDeniedMessage],
+  );
+
   const onMenuClick = useCallback(
     (pathClick: string, ancestorKeys: string[] = [], options?: OnMenuClickOptions) => {
       void (async () => {
-        if (pathClick) {
-          const access = await ensurePathAccess(pathClick);
-          if (!access.allowed) {
-            const deniedMessage = getDeniedMessage(pathClick);
-            if (deniedMessage && typeof window !== "undefined") {
-              window.alert(deniedMessage);
-            }
-            return;
-          }
-        }
+        if (pathClick && !(await mayOpen(pathClick))) return;
 
         onMenuClickState(pathClick, ancestorKeys, options);
+        seek(options?.heading);
         if (options?.containerPage) selectContainerPage(options.containerPage);
         setQuickNavOpen(false);
-        if (options?.origin !== "focus") setFocusModeOpen(false);
+        const isLink = options?.origin === "link";
+        // Who follows a link goes on reading as they were, and finds the page it is on a step back in the browser.
+        if (options?.origin !== "focus" && !isLink) setFocusModeOpen(false);
         if (pathClick && typeof window !== "undefined") {
-          const current = getCurrentSearchParams();
-          const params = queryAfterPageChange(current, getUrlParamsForPathClick(data, pathClick, language, current));
-          replaceUrlWithoutNavigation(pathname ?? "/", params);
+          if (isLink) leaveStepBack(data, { pageId: currentPageId, language });
+          const params = getUrlParamsForPathClick(data, pathClick, language, getCurrentSearchParams());
+          const isAnotherPage = getPageIndexByPathClick(data, pathClick) !== safeAccessiblePageIndex;
+          replaceUrlWithoutNavigation(pathname ?? "/", isAnotherPage ? withoutContent(params) : params);
         }
       })();
     },
     [
-      ensurePathAccess,
-      getDeniedMessage,
+      mayOpen,
       onMenuClickState,
+      seek,
       selectContainerPage,
       setQuickNavOpen,
       setFocusModeOpen,
       data,
       language,
       pathname,
+      currentPageId,
+      safeAccessiblePageIndex,
       getCurrentSearchParams,
       replaceUrlWithoutNavigation,
     ],
@@ -367,6 +389,7 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
   }
 
   const openRoute = useOpenRoute(data, language, onMenuClick);
+  const pageLinks = usePageLinks(language, openRoute);
 
   function navigateFocusDocument(destination: FocusNavigationTarget): void {
     const target = focusDocuments.getDocument(destination);
@@ -433,30 +456,21 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
     [activeTheme, data.config.site.backgroundEffects],
   );
   const backgroundPlayback = useThemeBackgroundPlayback(background);
-  const backgroundAction = backgroundPlayback.paused ? "Resume" : "Pause";
-  const backgroundIcon = resolveControlIcon(data.config.site, {
-    name: `BackgroundAnimation${backgroundAction}`,
-    mode: activeLayout?.mode === "light" ? "light" : "dark",
-  });
-  const backgroundControl = backgroundPlayback.showControl && (
-    <BackgroundAnimationControl
-      paused={backgroundPlayback.paused}
-      onToggle={backgroundPlayback.toggle}
-      label={getLangMenuLabelFromMenu(data.config.site.langmenu, language,
-        `backgroundAnimation${backgroundAction}`, `${backgroundAction} background animation`)}
-      icon={backgroundIcon}
-      className={`${styles.button} ${styles.backgroundAnimationButton}`}
-    />
-  );
+  const backgroundControl = <DocsShellBackgroundControl playback={backgroundPlayback} site={data.config.site} language={language} isLight={activeLayout?.mode === "light"} />;
   const themeVars = useMemo(
     () => toDocsShellCssVars(activeTheme, data.config.site),
     [activeTheme, data.config.site],
   );
   // Keeps the window scrollbar (owned by <html>, outside the themed wrapper)
   // on the active palette across live theme switches.
-  useDocumentThemeVars(themeVars);
+  useDocumentThemeVars(activeTheme && themeVars);
+  const entrance = useMemo(() => containerEntrance(activeTheme), [activeTheme]);
   // What the page is drawn with: the theme, and over it what the container style sets.
-  const cssVars = useMemo(() => ({ ...themeVars, ...modeLook.cssVars }), [themeVars, modeLook]);
+  const cssVars = useMemo(
+    () => ({ ...themeVars, ...modeLook.cssVars, ...(entrance && { "--container-entrance": entrance.animation }) }),
+    [themeVars, modeLook, entrance],
+  );
+  const entranceRule = entrance && <style>{entrance.keyframes}</style>;
   const labels = useDocsShellLabels(data, language);
   const markdownViewLabels = useMemo(() => resolveMarkdownViewLabels(data.config.site.langmenu, language), [data.config.site.langmenu, language]);
   const focusFileName = getFocusFileName(currentPage, language);
@@ -469,6 +483,7 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
     description: focusMetadata?.description?.[language] ?? focusMetadata?.description?.en,
     source: resolvePageMarkdownSource(currentPage, markdownOptions),
     fileName: focusFileName,
+    actions: documentActions(currentPage),
     index: focusDocuments.currentDocumentIndex,
     count: focusDocuments.documents.length,
   };
@@ -583,11 +598,9 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
     const langMap: Record<string, string> = { "pt": "Portuguese", "en": "English", "es": "Spanish" };
     const fullLang = langMap[language] || language;
 
-    return labels.aiChatSystemPrompt
-      .replace('{headerName}', headerName || 'Docs')
-      .replace('{language}', fullLang)
-      .replace('{pageId}', String(currentPage?.id || labels.aiChatNoPageId))
-      .replace('{rawContent}', rawContent);
+    return fill(labels.aiChatSystemPrompt, {
+      headerName: headerName || "Docs", language: fullLang, pageId: currentPage?.id || labels.aiChatNoPageId, rawContent,
+    });
   }, [headerName, currentPage, language, labels, markdownHtml]);
 
   const contextValue = {
@@ -670,7 +683,8 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
       <DocsShellProvider value={contextValue}>
       <MarkdownViewLabelsProvider value={markdownViewLabels}>
         <AudioPlayerProvider config={controlsConfig.audioPlayerConfig} enabled={false} language={language}>
-          <div style={cssVars} data-container-mode={containerMode}>
+          <div ref={pageLinks} style={cssVars} data-container-mode={containerMode}>
+            {entranceRule}
             <DocsShellStandaloneView
               type={standalone.type}
               currentPage={standalone.page}
@@ -698,7 +712,8 @@ export function DocsShell({ data }: Readonly<{ data: LoadedDocsData }>) {
         enabled={controlsConfig.showAudioPlayer}
         language={language}
       >
-      <div className={`${styles.wrapper} ${!sidebarOpen ? styles.wrapperCollapsed : ""}`} style={cssVars} data-container-mode={containerMode} data-menu-docked={modeLook.menuDocked} data-background-effects={Boolean(background)}>
+      <div ref={pageLinks} className={`${styles.wrapper} ${!sidebarOpen ? styles.wrapperCollapsed : ""}`} style={cssVars} data-container-mode={containerMode} data-menu-docked={modeLook.menuDocked} data-background-effects={Boolean(background)}>
+        {entranceRule}
         {background && <ThemeBackground key={activeThemeId} config={background} paused={backgroundPlayback.paused} />}
         <DocsShellSidebar
           sidebarOpen={sidebarOpen}

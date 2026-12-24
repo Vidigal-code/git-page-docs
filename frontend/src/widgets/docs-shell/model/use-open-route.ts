@@ -7,17 +7,17 @@ import type { OpenRoute } from "./use-home-links";
 type MenuClick = (pathClick: string, ancestorKeys: string[], options?: OnMenuClickOptions) => void;
 
 /**
- * Shows a page of the documentation in place, by the id of its route, the way the
- * previous and next buttons do. It answers false for an id no page has, so whoever
- * asked can fall back to the address of the page.
+ * Shows in place the page a link of another page leads to, by the id of its
+ * route. It answers false for an id no page has, so whoever asked can fall back
+ * to the address of the page.
  */
 export function useOpenRoute(data: LoadedDocsData, language: LanguageCode, onMenuClick: MenuClick): OpenRoute {
   return useCallback(
-    (routeId) => {
+    (routeId, heading) => {
       const pathClick = getPathClickByRouteId(data, routeId, language);
       const target = pathClick ? resolvePageTarget(data, language, pathClick) : null;
       if (!pathClick || !target) return false;
-      onMenuClick(pathClick, target.ancestorKeys, { origin: "linear" });
+      onMenuClick(pathClick, target.ancestorKeys, { origin: "link", heading });
       return true;
     },
     [data, language, onMenuClick],

@@ -1,19 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useId, useState, type KeyboardEvent, type ReactNode } from "react";
-import { FiCheck } from "@react-icons/all-files/fi/FiCheck";
 import { FiCode } from "@react-icons/all-files/fi/FiCode";
-import { FiCopy } from "@react-icons/all-files/fi/FiCopy";
-import { FiDownload } from "@react-icons/all-files/fi/FiDownload";
 import { FiEdit2 } from "@react-icons/all-files/fi/FiEdit2";
 import { FiImage } from "@react-icons/all-files/fi/FiImage";
-import type { LanguageCode, MermaidDocument, SiteConfig } from "@/entities/docs";
+import { SHIPPED_CONTAINER_ACTIONS, type ContainerActionsSettings, type LanguageCode, type MermaidDocument, type SiteConfig } from "@/entities/docs";
 import { downloadTextFile } from "@/shared/lib/text-file-actions";
 import { mountNodeDetailMarks, serializeDiagram, type OpenNodeDetail } from "../../model/mmd-details";
 import { editShortcutFor, type EditShortcut } from "../../model/mmd-edit-shortcuts";
 import { resolveMmdLabels, type MmdLabels } from "../../model/mmd-labels";
 import { usePanZoom } from "../../model/mmd-pan-zoom";
-import { useCopyFeedback } from "../../model/use-copy-feedback";
 import { useMmdDiagram } from "../../model/use-mmd-diagram";
 import { useMmdDragEdit } from "../../model/use-mmd-drag-edit";
 import { useKeptSource, useSourceKeeper, type SourceKeeper } from "../../model/use-kept-source";
@@ -25,13 +21,13 @@ import { MmdEditor, type MmdEditorMode } from "./mmd-editor";
 import { MmdScenarioControls } from "./mmd-scenario-controls";
 import { MmdZoomBar } from "./mmd-zoom-bar";
 import { MediaCard } from "./route-content-frame";
+import { SourceActions } from "./source-actions";
 import styles from "./mmd-container.module.css";
 import { ActionBar, ActionButton } from "@/shared/ui/action-bar";
 import shellStyles from "../../docs-shell.module.css";
 
 /** Pause in typing after which the edited diagram is drawn again. */
 const DRAW_DELAY_MS = 300;
-const SOURCE_MIME_TYPE = "text/vnd.mermaid;charset=utf-8";
 const SVG_MIME_TYPE = "image/svg+xml;charset=utf-8";
 
 interface MmdContainerProps extends RouteContainerFrameProps {
@@ -53,8 +49,13 @@ interface MmdDiagramProps {
   editable: boolean;
   /** Takes the diagram as its editor left it, where something keeps it. */
   keepSource?: SourceKeeper;
+  /** What the bar of every container offers, and its icons. */
+  actions: ContainerActionsSettings;
   /** Actions of the frame (open on its own, fullscreen), placed at the end of the toolbar. */
   frameActions?: ReactNode;
+  /** The editor of the diagram is open. */
+  editing: boolean;
+  onEditing: (editing: boolean) => void;
 }
 
 function IssueList({ issues, labels }: Readonly<{ issues: string[]; labels: MmdLabels }>) {
@@ -77,11 +78,10 @@ function useSettledValue<T>(value: T, delayMs: number): T {
   return settled;
 }
 
-function MmdDiagram({ document, title, labels, isDarkMode, themeKey, editable, keepSource, frameActions }: Readonly<MmdDiagramProps>) {
+function MmdDiagram({ document, title, labels, isDarkMode, themeKey, editable, keepSource, actions, frameActions, editing, onEditing }: Readonly<MmdDiagramProps>) {
   /** What the reader sees and downloads: the published diagram until it is edited. */
   const history = useMmdHistory(document.source);
   const { source, change: setSource } = history;
-  const [editing, setEditing] = useState(false);
   useKeptSource({ original: document.source, source, isEditing: editing, keep: keepSource });
   const [editorMode, setEditorMode] = useState<MmdEditorMode>("form");
   const diagram = useMmdDiagram(useSettledValue(source, DRAW_DELAY_MS), { isDarkMode, themeKey });
@@ -98,13 +98,12 @@ function MmdDiagram({ document, title, labels, isDarkMode, themeKey, editable, k
   const dragEditing = editing && editorMode === "drag" && drag.chart !== null;
   const viewportHint = dragEditing ? labels.dragHint : labels.viewportHint;
   const hintId = useId();
-  const copyFeedback = useCopyFeedback();
   const [sourceVisible, setSourceVisible] = useState(false);
   const [scenarioId, setScenarioId] = useState(document.scenarios[0]?.id);
   const scenario = document.scenarios.find((item) => item.id === scenarioId) ?? document.scenarios[0];
   const { scale } = panZoom;
   const canvasSize = diagram.size ? { width: diagram.size.width * scale, height: diagram.size.height * scale } : undefined;
-  const copyLabel = { idle: labels.copySource, copied: labels.copied, error: labels.copyError }[copyFeedback.state];
+  const sourceActionLabels = { copy: labels.copySource, copied: labels.copied, copyError: labels.copyError, download: labels.downloadSource };
   const sourceLabel = sourceVisible ? labels.hideSource : labels.showSource;
   const editLabel = editing ? labels.closeEditor : labels.edit;
   const svgFileName = document.fileName.replace(/\.[^.]+$/, "") + ".svg";
@@ -159,15 +158,11 @@ function MmdDiagram({ document, title, labels, isDarkMode, themeKey, editable, k
 
   return <>
     <ActionBar data-testid="mmd-toolbar">
-      {editable && <ActionButton label={editLabel} onClick={() => setEditing((open) => !open)} aria-pressed={editing} data-testid="mmd-edit"><FiEdit2 aria-hidden /></ActionButton>}
+      {editable && <ActionButton label={editLabel} onClick={() => onEditing(!editing)} aria-pressed={editing} data-testid="mmd-edit"><FiEdit2 aria-hidden /></ActionButton>}
       <ActionButton label={sourceLabel} onClick={() => setSourceVisible((visible) => !visible)} aria-pressed={sourceVisible}><FiCode aria-hidden /></ActionButton>
-      <ActionButton label={copyLabel} onClick={() => void copyFeedback.copy(source)}>
-        {copyFeedback.state === "copied" ? <FiCheck aria-hidden /> : <FiCopy aria-hidden />}
-      </ActionButton>
-      <ActionButton label={labels.downloadSource} onClick={() => downloadTextFile(source, { name: document.fileName, mimeType: SOURCE_MIME_TYPE })}><FiDownload aria-hidden /></ActionButton>
-      <ActionButton label={labels.downloadSvg} onClick={downloadSvg} disabled={!diagram.svg}><FiImage aria-hidden /></ActionButton>
+      <SourceActions type="mmd" source={source} fileName={document.fileName} labels={sourceActionLabels} actions={actions} />
+      {actions.controls.download && <ActionButton label={labels.downloadSvg} onClick={downloadSvg} disabled={!diagram.svg}><FiImage aria-hidden /></ActionButton>}
       {frameActions}
-      <output className={shellStyles.visuallyHidden} aria-live="polite">{copyFeedback.state === "idle" ? "" : copyLabel}</output>
     </ActionBar>
     {editing && <MmdEditor history={history} original={document.source} labels={labels} mode={editorMode} onModeChange={setEditorMode} drag={drag} />}
     {scenario && <MmdScenarioControls
@@ -212,8 +207,14 @@ function MmdDiagram({ document, title, labels, isDarkMode, themeKey, editable, k
   </>;
 }
 
+/** The diagram of a page. It starts anew when the documentation gives it another text, and its editor stays open on that one. */
+function PageDiagram(props: Readonly<Omit<MmdDiagramProps, "editing" | "onEditing">>) {
+  const [editing, setEditing] = useState(false);
+  return <MmdDiagram key={props.document.source} {...props} editing={editing} onEditing={setEditing} />;
+}
+
 export function MmdContainer(props: Readonly<MmdContainerProps>) {
-  const { document, language, config, isDarkMode = false, activeThemeId = "" } = props;
+  const { document, language, config, isDarkMode = false, activeThemeId = "", actions = SHIPPED_CONTAINER_ACTIONS } = props;
   const labels = resolveMmdLabels(props.langmenu, language);
   const keepSource = useSourceKeeper("mmd", config?.id, document?.origin);
   const routeHeader = resolveContentHeaderText(config, language, isDarkMode);
@@ -233,9 +234,9 @@ export function MmdContainer(props: Readonly<MmdContainerProps>) {
       {(frameActions) => <>
       <IssueList issues={issues} labels={labels} />
       {document?.source
-        ? <MmdDiagram
+        ? <PageDiagram
             frameActions={frameActions}
-            key={document.source}
+            key={config?.id}
             document={document}
             title={header.title?.trim() || labels.title}
             labels={labels}
@@ -243,6 +244,7 @@ export function MmdContainer(props: Readonly<MmdContainerProps>) {
             themeKey={`${activeThemeId}:${isDarkMode ? "dark" : "light"}`}
             editable={config?.editable === true || keepSource !== undefined}
             keepSource={keepSource}
+            actions={actions}
           />
         : <>{frameActions && <ActionBar>{frameActions}</ActionBar>}<output>{labels.unavailable}</output></>}
       </>}

@@ -6,6 +6,7 @@ import type { ContainerRef } from "../model/containers";
 import type { PressedText } from "../model/editor";
 import { isOneOf } from "../model/project";
 import { isRepeatedPress } from "./browser";
+import { textAt, type Point } from "./in-place/caret";
 
 /**
  * What takes a press for itself inside a container: its own buttons and
@@ -13,32 +14,38 @@ import { isRepeatedPress } from "./browser";
  * texts, its pictures, its links and what it plays, is a press on the
  * container.
  */
-const OWN_CONTROLS = "button, input, select, textarea, label, summary, [contenteditable]:not([contenteditable='false']), [role='application'], [role='button'], [role='slider'], [role='tab']";
+export const OWN_CONTROLS = "button, input, select, textarea, label, summary, [contenteditable]:not([contenteditable='false']), [role='application'], [role='button'], [role='slider'], [role='tab']";
 
 /** What a bar of the studio says of the container it stands above, for a press on that container to be told which one it is. */
 export const containerTarget = ({ type, id }: ContainerRef): string => `${type}:${id}`;
 
-function readTarget(target: string | undefined): ContainerRef | undefined {
+/** The container a bar names, as `containerTarget` writes it. */
+export function readTarget(target: string | undefined): ContainerRef | undefined {
   const [type, id = ""] = (target ?? "").split(":");
   return isOneOf(CONTENT_TYPE_IDS, type) && /^\d+$/.test(id) ? { type, id: Number(id) } : undefined;
 }
 
 /**
- * The container a press landed on. The documentation draws the bar of a
- * container right before it, so the container is the one of the nearest bar
- * before what was pressed, among what stands beside it or beside something
- * that holds it. A press on a bar itself, or on nothing a bar stands above, is
- * a press on no container.
+ * The bar of the container something of the page is in. The documentation
+ * draws the bar of a container right before it, so it is the nearest bar
+ * before that thing, among what stands beside it or beside something that
+ * holds it. What a bar itself has is in no container, and neither is what no
+ * bar stands above, nor what a dialog shows over the page, as a container over
+ * the whole screen: it is read there, and changed on its page.
  */
-export function pressedContainer(pressed: Element, within: Element): ContainerRef | undefined {
-  if (pressed.closest("[data-container]")) return undefined;
-  for (let node: Element | null = pressed; node && node !== within; node = node.parentElement) {
+export function barAbove(element: Element, within: Element): HTMLElement | undefined {
+  if (element.closest("[data-container], dialog")) return undefined;
+  for (let node: Element | null = element; node && node !== within; node = node.parentElement) {
     for (let before = node.previousElementSibling; before; before = before.previousElementSibling) {
-      const found = before instanceof HTMLElement ? readTarget(before.dataset.container) : undefined;
-      if (found) return found;
+      if (before instanceof HTMLElement && readTarget(before.dataset.container)) return before;
     }
   }
   return undefined;
+}
+
+/** The container a press landed on: the one of the bar above what was pressed. */
+export function pressedContainer(pressed: Element, within: Element): ContainerRef | undefined {
+  return readTarget(barAbove(pressed, within)?.dataset.container);
 }
 
 /** What holds a line of text of its own, as the page draws it: a press is read inside the nearest one. */
@@ -48,13 +55,10 @@ const TEXT_BLOCKS = "p, li, h1, h2, h3, h4, h5, h6, td, th, pre, blockquote, dt,
 export interface PressedPlace {
   /** The card of a list the press landed on, as the studio calls it. */
   card?: string;
+  /** The place of that card in its list, from 0. */
+  cardPosition?: number;
   /** What the page says where the press landed, from the most exact to the least. */
   texts: readonly PressedText[];
-}
-
-interface Point {
-  x: number;
-  y: number;
 }
 
 /** The line of a text that holds a place of it, as it is read, and how far in that line the place is. */
@@ -63,13 +67,6 @@ function lineAt(text: string, offset: number): PressedText {
   const end = text.indexOf("\n", offset);
   const line = text.slice(start, end < 0 ? undefined : end);
   return { text: line.trim(), offset: offset - start - (line.length - line.trimStart().length) };
-}
-
-/** The run of text a point of the page is in, and how far in it. Undefined in a browser that does not tell, and where the point is in no text. */
-function textAt({ x, y }: Point): { node: Node; offset: number } | undefined {
-  if (!("caretPositionFromPoint" in document)) return undefined;
-  const position = document.caretPositionFromPoint(x, y);
-  return position?.offsetNode.nodeType === Node.TEXT_NODE ? { node: position.offsetNode, offset: position.offset } : undefined;
 }
 
 /** How far in what an element says a place of one of its runs of text is. */
@@ -98,28 +95,29 @@ function pressedTexts(pressed: Element, point: Point): PressedText[] {
   return [line, run].filter((said, position, all) => said.text !== "" && all.findIndex(other => other.text === said.text) === position);
 }
 
-/** The card of a list a press landed on: the studio writes what it calls a card on the controls it puts right inside it. */
-function pressedCard(pressed: Element, within: Element): string | undefined {
+/** The card of a list a press landed on: the studio writes what it calls a card, and its place, on the controls it puts right inside it. */
+function pressedCard(pressed: Element, within: Element): Pick<PressedPlace, "card" | "cardPosition"> {
   for (let node: Element | null = pressed; node && node !== within; node = node.parentElement) {
-    const controls = node.querySelector<HTMLElement>(":scope > [data-card]");
-    if (controls) return controls.dataset.card;
+    const { card, position } = node.querySelector<HTMLElement>(":scope > [data-card]")?.dataset ?? {};
+    if (card !== undefined) return { card, ...(position !== undefined && { cardPosition: Number(position) }) };
   }
-  return undefined;
+  return {};
 }
 
 /** What a press on a container says of where it landed. */
 export function pressedPlace(pressed: Element, point: Point, within: Element): PressedPlace {
-  const card = pressedCard(pressed, within);
-  const texts = pressedTexts(pressed, point);
-  return card === undefined ? { texts } : { card, texts };
+  return { ...pressedCard(pressed, within), texts: pressedTexts(pressed, point) };
 }
+
+/** Whether something of the page is over the whole screen, where nothing else is seen: it is read there. */
+export const isOverScreen = (): boolean => Boolean(document.fullscreenElement);
 
 /**
  * Whether a press is a plain one: the main button, with no key that asks the
  * browser for something else, and not the second of a double press, which may
  * land on the page from a dialog the first one closed.
  */
-const isPlainPress = (event: MouseEvent): boolean =>
+export const isPlainPress = (event: MouseEvent): boolean =>
   event.button === 0 && !isRepeatedPress(event) && !(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey);
 
 /**
@@ -136,7 +134,7 @@ export function useClickEdit(region: RefObject<HTMLElement | null>, isOn: boolea
     if (!isOn || !within) return undefined;
     const onClick = (event: MouseEvent): void => {
       const { target } = event;
-      if (!isPlainPress(event) || !(target instanceof Element) || target.closest(OWN_CONTROLS)) return;
+      if (isOverScreen() || !isPlainPress(event) || !(target instanceof Element) || target.closest(OWN_CONTROLS)) return;
       const selection = document.getSelection();
       if (selection && !selection.isCollapsed) return;
       const pressed = pressedContainer(target, within);

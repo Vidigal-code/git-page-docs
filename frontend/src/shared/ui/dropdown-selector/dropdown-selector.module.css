@@ -9,7 +9,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: var(--theme-select-justify, center);
   cursor: pointer;
   min-height: 44px;
   max-width: 100%;
@@ -18,7 +18,7 @@
 }
 
 .label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.arrow { position: absolute; inset-inline-end: 0.8rem; top: 50%; transform: translateY(-50%); width: 1rem; height: 1rem; color: var(--text-secondary); pointer-events: none; }
+.arrow { position: absolute; inset-inline-end: 0.8rem; top: 50%; transform: translateY(-50%); width: 1rem; height: 1rem; color: var(--theme-select-icon, var(--text-secondary)); pointer-events: none; }
 .trigger[aria-expanded="true"] .arrow { transform: translateY(-50%) rotate(180deg); }
 .trigger:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 

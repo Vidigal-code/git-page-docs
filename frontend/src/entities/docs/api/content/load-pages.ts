@@ -25,6 +25,8 @@ import { readLocalText } from "../io/file-reader";
 import { readRemoteText } from "../io/remote-fetcher";
 import { markdownToHtml } from "../utils/markdown";
 import { hasPath, hasVideo, hasAudio } from "../utils/route-utils";
+import { FULLSCREEN_BY_DEFAULT } from "../../lib/config/fullscreen-default";
+import { documentPages, linkDocuments, type DocumentPages } from "../../lib/markdown/document-links";
 import { resolveDocumentUrl } from "../../lib/media/resolve-document-url";
 import { resolveMediaPaths } from "../../lib/media/resolve-media-paths";
 import { isPdfRoute } from "../../lib/pdf/validate-pdf-route";
@@ -48,6 +50,8 @@ interface PageLoadContext {
   repo?: string;
   /** Folders of the remote repository; the standard ones when omitted. */
   folders?: ProjectFolders;
+  /** The pages the links of a text to other files lead to. */
+  documents: DocumentPages;
 }
 
 /** Where the page being assembled lands in `pathToPageMap`. */
@@ -166,13 +170,12 @@ async function loadMdContent(route: MdRoute, context: PageLoadContext, index: Pa
         return;
       }
       const { text, kind } = await readLocalizedRaw(context, languagePath);
-      markdownByLanguage[language] = renderMarkdown(text, kind);
+      markdownByLanguage[language] = linkDocuments(renderMarkdown(text, kind), { path: languagePath, language, pages: context.documents });
       if (text) sourceByLanguage[language] = text;
     }),
   );
-  const fullscreenEnabled = "fullscreenEnabled" in route ? route.fullscreenEnabled : true;
   registerPaths(index, "md", context.languages.map((language) => route.path[language]));
-  return { routeId: route.id, config: route, markdownByLanguage, sourceByLanguage, fullscreenEnabled };
+  return { routeId: route.id, config: route, markdownByLanguage, sourceByLanguage, fullscreenEnabled: route.fullscreenEnabled ?? FULLSCREEN_BY_DEFAULT.md };
 }
 
 function resolveSourceViewerPath(rawPath: ContentTypeRouteConfig["sourceViewerPath"], preferredLanguage: LanguageCode): string {
@@ -200,7 +203,7 @@ async function loadHtmlContent(route: ContentTypeRouteConfig, context: PageLoadC
     });
     registerPaths(index, "html", [`url:${route.url.en ?? Object.values(route.url)[0]}`]);
   }
-  return { routeId: route.id, config: route, htmlByLanguage, fullscreenEnabled: route.fullscreenEnabled ?? true };
+  return { routeId: route.id, config: route, htmlByLanguage, fullscreenEnabled: route.fullscreenEnabled ?? FULLSCREEN_BY_DEFAULT.html };
 }
 
 function buildVideoContent(route: VideoRoute, context: PageLoadContext, index: PageIndex): LoadedVideoContent {
@@ -208,7 +211,7 @@ function buildVideoContent(route: VideoRoute, context: PageLoadContext, index: P
   const paths = localizeRecord(route.video.pathVideo, context.languages, "");
   const pathVideoByLanguage = resolveMediaPaths(paths, videoTypeByLanguage, context);
   registerPaths(index, "video", [`page:${route.id}`, ...Object.values(paths), ...Object.values(pathVideoByLanguage)]);
-  return { routeId: route.id, config: route, videoTypeByLanguage, pathVideoByLanguage, fullscreenEnabled: route.fullscreenEnabled ?? true };
+  return { routeId: route.id, config: route, videoTypeByLanguage, pathVideoByLanguage, fullscreenEnabled: route.fullscreenEnabled ?? FULLSCREEN_BY_DEFAULT.video };
 }
 
 function buildAudioContent(route: AudioRoute, context: PageLoadContext, index: PageIndex): LoadedAudioContent {
@@ -216,13 +219,13 @@ function buildAudioContent(route: AudioRoute, context: PageLoadContext, index: P
   const paths = localizeRecord(route.audio.pathAudio, context.languages, "");
   const pathAudioByLanguage = resolveMediaPaths(paths, audioTypeByLanguage, context);
   registerPaths(index, "audio", [`page:${route.id}`, ...Object.values(paths), ...Object.values(pathAudioByLanguage)]);
-  return { routeId: route.id, config: route, audioTypeByLanguage, pathAudioByLanguage, fullscreenEnabled: route.fullscreenEnabled ?? true };
+  return { routeId: route.id, config: route, audioTypeByLanguage, pathAudioByLanguage, fullscreenEnabled: route.fullscreenEnabled ?? FULLSCREEN_BY_DEFAULT.audio };
 }
 
 function buildPdfContent(route: ContentTypeRouteConfig, context: PageLoadContext, index: PageIndex): LoadedPdfContent {
   const pathPdfByLanguage = Object.fromEntries(context.languages.map((language) => [language, resolveDocumentUrl(route.pdf?.pathPdf[language], context)]));
   registerPaths(index, "pdf", [`page:${route.id}`, ...Object.values(route.pdf?.pathPdf ?? {}), ...Object.values(pathPdfByLanguage)]);
-  return { routeId: route.id, config: route, pathPdfByLanguage, fullscreenEnabled: route.fullscreenEnabled ?? false };
+  return { routeId: route.id, config: route, pathPdfByLanguage, fullscreenEnabled: route.fullscreenEnabled ?? FULLSCREEN_BY_DEFAULT.pdf };
 }
 
 type TextReader = (path: string) => Promise<string | null>;
@@ -244,31 +247,31 @@ async function loadDocumentsByLanguage<T>(
 async function loadMmdContent(route: MmdContentRoute, context: PageLoadContext, index: PageIndex): Promise<LoadedMmdContent> {
   const documentByLanguage = await loadDocumentsByLanguage(route, context, loadMermaidDocument);
   registerPaths(index, "mmd", [`page:${route.id}`, ...Object.values(route.path)]);
-  return { routeId: route.id, config: route, documentByLanguage, fullscreenEnabled: route.fullscreenEnabled ?? true };
+  return { routeId: route.id, config: route, documentByLanguage, fullscreenEnabled: route.fullscreenEnabled ?? FULLSCREEN_BY_DEFAULT.mmd };
 }
 
 async function loadCodeContent(route: CodeContentRoute, context: PageLoadContext, index: PageIndex): Promise<LoadedCodeContent> {
   const documentByLanguage = await loadDocumentsByLanguage(route, context, loadCodeDocument);
   registerPaths(index, "code", [`page:${route.id}`, ...Object.values(route.path)]);
-  return { routeId: route.id, config: route, documentByLanguage, fullscreenEnabled: route.fullscreenEnabled ?? true };
+  return { routeId: route.id, config: route, documentByLanguage, fullscreenEnabled: route.fullscreenEnabled ?? FULLSCREEN_BY_DEFAULT.code };
 }
 
 async function loadDownloadsContent(route: DownloadsContentRoute, context: PageLoadContext, index: PageIndex): Promise<LoadedDownloadsContent> {
   const documentByLanguage = await loadDocumentsByLanguage(route, context, (path, readText) => loadDownloadsDocument(path, readText, (file) => resolveDocumentUrl(file, context)));
   registerPaths(index, "downloads", [`page:${route.id}`, ...Object.values(route.path)]);
-  return { routeId: route.id, config: route, documentByLanguage, fullscreenEnabled: route.fullscreenEnabled ?? true };
+  return { routeId: route.id, config: route, documentByLanguage, fullscreenEnabled: route.fullscreenEnabled ?? FULLSCREEN_BY_DEFAULT.downloads };
 }
 
 async function loadHomeContent(route: HomeContentRoute, context: PageLoadContext, index: PageIndex): Promise<LoadedHomeContent> {
   const documentByLanguage = await loadDocumentsByLanguage(route, context, (path, readText) => loadHomeDocument(path, readText, (file) => resolveDocumentUrl(file, context), resolveHomeEmbedUrl));
   registerPaths(index, "home", [`page:${route.id}`, ...Object.values(route.path)]);
-  return { routeId: route.id, config: route, documentByLanguage, fullscreenEnabled: route.fullscreenEnabled ?? false };
+  return { routeId: route.id, config: route, documentByLanguage, fullscreenEnabled: route.fullscreenEnabled ?? FULLSCREEN_BY_DEFAULT.home };
 }
 
 async function loadLinksContent(route: LinksContentRoute, context: PageLoadContext, index: PageIndex): Promise<LoadedLinksContent> {
   const documentByLanguage = await loadDocumentsByLanguage(route, context, loadLinksDocument);
   registerPaths(index, "links", [`page:${route.id}`, ...Object.values(route.path)]);
-  return { routeId: route.id, config: route, documentByLanguage, fullscreenEnabled: route.fullscreenEnabled ?? false };
+  return { routeId: route.id, config: route, documentByLanguage, fullscreenEnabled: route.fullscreenEnabled ?? FULLSCREEN_BY_DEFAULT.links };
 }
 
 /** Loads the contents of a page that are one file per language: its diagram, its program, its downloads, its cover and its links. */
@@ -314,7 +317,11 @@ export async function loadPages(options: {
   const pathToPageMap: Record<string, PathToPageEntry> = {};
   const pages: LoadedPage[] = [];
   const { sortedIds, routesMd, routesSourceViewer, routesHtml, routesVideo, routesAudio, languages, source, owner, repo, folders } = options;
-  const context: PageLoadContext = { languages, source, owner, repo, folders };
+  const documents = documentPages([
+    ...routesMd, ...routesHtml, ...options.routesMmd ?? [], ...options.routesCode ?? [], ...options.routesDownloads ?? [], ...options.routesHome ?? [], ...options.routesLinks ?? [],
+    ...options.routesPdf ?? [], ...routesVideo, ...routesAudio,
+  ]);
+  const context: PageLoadContext = { languages, source, owner, repo, folders, documents };
 
   for (let pageIndex = 0; pageIndex < sortedIds.length; pageIndex++) {
     const id = sortedIds[pageIndex];

@@ -69,10 +69,12 @@ Claves principales:
 Configura el grupo de botones al pie del documento en `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "documentNavigation": { "position": "center" } } }
+{ "site": { "documentNavigation": { "enabled": true, "position": "center", "display": "icon" } } }
 ```
 
 `position` admite `left`, `center` o `right`; el valor por defecto es `center` (centro). Los valores ausentes o no válidos usan ese valor. Anterior, Siguiente y Volver arriba permanecen juntos en este orden, con la misma alineación en escritorio y móvil. Esta opción posiciona el grupo; `site.backToTop` sigue determinando cuándo aparece la flecha. No cambia la posición de la flecha de la guía de introducción.
+
+`enabled: false` quita Anterior y Siguiente, y Volver arriba conserva su lugar. `display` dibuja los dos como icono (`icon`, el predeterminado) o como texto (`text`); los iconos son `site.icons.documentPrevious` y `site.icons.documentNext`, y el texto es el del idioma. `mode` elige por qué documentos pasan; consulta Contenedores paginados.
 
 Desde 0.0.29, el grupo queda dentro del contenedor Markdown, después de su contenido, con 8px de separación en el flujo normal para no cubrir texto, tablas ni código. Los botones con iconos siguen el estilo de copiar/descargar: 36 × 36 píxeles CSS en escritorio y 44 × 44 en pantallas táctiles y en pantallas de hasta 640px de ancho, con 6px entre botones; las etiquetas de texto pueden ampliar los botones. En páginas con varios bloques Markdown, el grupo queda en el último bloque Markdown visible. Sin Markdown visible, los controles permanecen después del contenido de la página, en lugar de desaparecer.
 
@@ -296,9 +298,11 @@ Los ajustes que comparten todas las rutas se escriben una sola vez en `routeDefa
 Opciones por ruta en `routesMd`, `routesHtml` y `routesVideo`:
 
 - **`blockLink`** (defecto: true) – Para HTML: si true, los enlaces abren en nueva pestaña (`target="_blank"`); si false, en el mismo contexto.
-- **`container`** – `"full"` = altura automática; numero (ej: `500`) = altura fija en px con overflow auto. Se aplica a md, html y vídeo.
+- **`container`** – `"full"` = altura automática; numero (ej: `500`) = altura fija en px con overflow auto. Se aplica a los contenedores Markdown y HTML.
 - **`url`** – Solo en `routesHtml`: `Record<LanguageCode, string>` con URLs externas. Al definirse, el iframe usa `src={url}` en vez de HTML local vía `srcDoc`. Las rutas con `url` no generan archivos HTML locales.
 - **`browseAll`** (defecto: false) – Si true, el contenedor muestra botones Anterior/Siguiente para navegar entre todos los items de ese tipo.
+
+Opciones de los contenedores enumera cada opción de una ruta con los contenedores que la aceptan, y los botones y las acciones que tiene un contenedor.
 
 ## Tipos de contenido: path vs url (HTML)
 
@@ -331,6 +335,9 @@ Opciones por ruta en `routesMd`, `routesHtml` y `routesVideo`:
 | `containerMode` | `allowedModes` lista los estilos que el sitio permite: `classic`, las tarjetas del tema, y `modern`, una página plana cuyo aspecto completo se configura en `modern`; consulta Estilo Modern de los contenedores abajo. Un sitio que permite los dos empieza en `defaultMode` (`classic` de forma predeterminada) y, con `enabled: true`, el lector elige con el control de estilo o con `?containerMode=modern` y `?containerMode=classic`; usa `enabled: false` para fijar el modo. Un sitio que permite un solo estilo, `["classic"]` o `["modern"]`, se dibuja siempre en él: no se muestra ningún control de estilo y la dirección no cambia nada. Personaliza `site.icons.containerModeSelector` y las claves de idioma `containerModeSelector`, `containerModeClassic` y `containerModeModern`. |
 | `jsonContext` | Toda la documentación de cada idioma en un archivo JSON, escrito junto con el sitio y mostrado cuando la dirección lo pide con `?jsoncontext=<nombre del archivo>` o cuando el botón del encabezado lo abre; consulta Contexto JSON abajo. `enabled`, `fileName`, `siteAddress`, `versions`, `indent`, `maxFileCharacters`, `view`, `include` y `contentTypes` definen lo que lleva |
 | `containerBackToTop` | Desactivado; un botón al final de un contenedor que vuelve al inicio de una página larga; consulta Volver arriba al final de un contenedor |
+| `containerActions` | A la derecha, las cuatro; lo que se hace con un contenedor: copiar, descargar, abrir solo y pantalla completa, con sus iconos; consulta Opciones de los contenedores |
+| `containerButtons` | En el centro, debajo del contenido; dónde están los botones que un autor pone en un contenedor; consulta Opciones de los contenedores |
+| `documentNavigation` | Se muestra en el centro, con iconos; Anterior y Siguiente: `enabled`, `position`, `display` y `mode`; consulta Posición de la navegación de documentos |
 | `markdownMarkers` | Activo; colores del tema para destinos resaltados y enlaces del índice; consulta Marcadores de Markdown |
 | `nestedMenusEnabled` | true; árbol recursivo, o destinos planos con false |
 | `routeGuide` | true; breadcrumbs, con prioridad para valores de versión y ruta Markdown |
@@ -390,12 +397,12 @@ Cada medida, color e interruptor del estilo Modern es un ajuste en `site.contain
 | Grupo | Qué dibuja |
 | --- | --- |
 | `page` | La página detrás de todo, la tipografía, y el ancho, el tamaño del texto y el interlineado de lo que se lee. `contentPadding` es el espacio alrededor del contenido en pantallas de más de 1024 píxeles CSS. `contentMaxWidth` y `contentPadding` empiezan como los tiene el estilo Classic |
-| `header` | La barra superior: superficie, línea inferior, sombra, espaciado y `blur`, que desenfoca lo que se desplaza detrás de ella (`0px` no dibuja desenfoque) |
+| `header` | La barra superior: superficie, línea inferior, sombra, espaciado y `blur`, que desenfoca lo que se desplaza detrás de ella (`0px` no dibuja desenfoque). Tiene el ancho de `page.contentMaxWidth`, y al menos 960 píxeles CSS cuando la ventana los tiene, para que los controles queden en una sola línea |
 | `control` | Los botones de la cabecera, del menú y de un contenido (copiar, descargar, pantalla completa). `radius` redondea todos los botones y campos del sitio |
 | `menu` | El menú y sus entradas, con `itemGap` entre ellas. El menú se abre sobre la página, como en el estilo Classic; `docked: true` lo mantiene al lado de la página en pantallas de más de 1024 píxeles CSS, lo que desplaza lo que se lee hacia un lado, y `openOnLoad` muestra el menú fijo cuando la página carga |
 | `container` | Donde se lee un contenido: superficie, borde, redondeo, sombra y espaciado |
 | `surface` | Las tarjetas de descargas, enlaces y portadas, las imágenes y los reproductores |
-| `guide` | El índice de títulos: la línea lateral, el texto y la entrada que se está leyendo. `alignment` coloca las entradas a la izquierda (`left`), en el centro (`center`) o a la derecha (`right`) cuando ni la ruta ni el sitio lo indican (`routeGuideBrandAlignment`), y `markerWidth` dibuja una barra junto a la entrada que se está leyendo |
+| `guide` | El índice de títulos: la línea lateral, el texto y la entrada que se está leyendo. `alignment` coloca las entradas a la izquierda (`left`), en el centro (`center`) o a la derecha (`right`) cuando ni la ruta ni el sitio lo indican (`routeGuideBrandAlignment`), la línea queda del lado al que las entradas están alineadas (no se dibuja ninguna cuando están en el centro), y `markerWidth` dibuja una barra junto a la entrada que se está leyendo |
 | `breadcrumb` | El camino desde la página de inicio hasta la página que se está leyendo |
 | `navigation` | Los botones de documento anterior y siguiente, de un contenedor paginado y de volver arriba |
 | `heading`, `link`, `code`, `table`, `quote`, `alert` | Cómo se dibuja un documento Markdown: títulos, enlaces, código, tablas, citas y las notas que empiezan con `[!NOTE]` |
@@ -403,7 +410,7 @@ Cada medida, color e interruptor del estilo Modern es un ajuste en `site.contain
 
 Los valores se escriben como en una hoja de estilos:
 
-- **Una medida** lleva unidad (`12px`, `0.4rem`, `50%`) o es `0`, y puede calcularse con `calc()`, `min()`, `max()` o `clamp()`. Un espaciado admite de una a cuatro medidas.
+- **Una medida** lleva unidad (`12px`, `0.4rem`, `50%`) o es `0`, y puede calcularse con `calc()`, `min()`, `max()` o `clamp()`. Un espaciado admite de una a cuatro medidas, y el espacio que deja a cada lado es como máximo el 8% de la ventana, para que un aspecto elegido en una pantalla ancha mantenga el texto legible en el teléfono.
 - **Un color** es un código (`#1f2328`), un nombre, una función como `rgb()` o `color-mix()`, o un color del tema: `var(--primary)`, `var(--secondary)`, `var(--text)`, `var(--text-secondary)`, `var(--background)`, `var(--card-background)`, `var(--card-border)`. Un fondo también admite un degradado.
 - **Una sombra** es `none` o una o más sombras.
 - `fontFamily` enumera los nombres de las tipografías sin comillas; `lineHeight` es un número de 1 a 3 y un peso de fuente es un número de 100 a 900.

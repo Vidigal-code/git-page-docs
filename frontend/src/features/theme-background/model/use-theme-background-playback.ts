@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import type { ResolvedThemeBackground } from "@/entities/docs";
 import { useBackgroundEnvironment } from "./use-background-environment";
 
-interface ThemeBackgroundPlayback {
+export interface ThemeBackgroundPlayback {
   paused: boolean;
   toggle: () => void;
   showControl: boolean;

@@ -11,6 +11,7 @@ import {
 } from "@/widgets/not-found-shell";
 import { parseRepoPathFromLocation } from "@/shared/lib/parse-repo-path";
 import { redirectSourceViewerDeepLink } from "@/shared/lib/source-viewer-fallback";
+import { replaceAddress } from "@/shared/lib/replace-address";
 import type { LoadedDocsData } from "@/widgets/not-found-shell";
 import type { SiteBackgroundEffectsConfig, SiteConfig, ThemeTemplate } from "@/entities/docs";
 import { PROJECT_FOOTER_URL } from "@/shared/config/constants";
@@ -420,7 +421,7 @@ function NotFoundContent() {
     setPath({ owner, repo, version: undefined });
     checkAgain();
     setLoadedData(null);
-    window.history.replaceState({}, "", buildRepositoryPath(basePath, owner, repo));
+    replaceAddress(buildRepositoryPath(basePath, owner, repo));
   };
 
   let body: ReactNode;

@@ -20,15 +20,19 @@ export { findConfigError } from "./lib/config-error";
 export { resolveAiChatSettings, type AiChatServer, type AiChatSettings, type ReadyAiChatServer } from "./lib/ai-chat-settings";
 export { resolveTranslation } from "./lib/i18n/resolve-translation";
 export { extractHeadingsFromHtml, type HeadingItem } from "./lib/markdown/extract-headings";
-export { hasMarkdownDocument, resolvePageMarkdownHtml, resolvePageMarkdownSource } from "./lib/markdown/resolve-page-markdown";
+export { hasMarkdownDocument, isPageWritten, resolvePageMarkdownSource } from "./lib/markdown/resolve-page-markdown";
 export { scopeMarkdownHtml, scopeMarkdownId } from "./lib/markdown/scope-markdown-html";
 export { useMarkdownContent } from "./lib/markdown/use-markdown-content";
 export { usePageMarkdownHtml } from "./lib/markdown/use-page-markdown-html";
 export { buildContainerSearchEntries } from "./lib/pagination/container-search-entries";
 export { createContainerPageResolver, resolveContainerPages, type PaginatedContainer, type ResolvedContainerPages } from "./lib/pagination/resolve-container-pages";
+export { resolveContainerActions, SHIPPED_CONTAINER_ACTIONS } from "./lib/container-actions/resolve-container-actions";
+export { isButtonAddress, resolveContainerButtons } from "./lib/container-buttons/resolve-container-buttons";
 export { resolveContainerBackToTop } from "./lib/back-to-top/resolve-container-back-to-top";
 export { showsHeaderControl } from "./lib/header-controls";
 export { HEADER_CONTROLS } from "./model/types/header-controls";
+export { CONTAINER_ACTIONS } from "./model/types/container-actions";
+export { CONTAINER_BUTTON_ICON_POSITIONS, CONTAINER_BUTTON_OPENS, CONTAINER_BUTTON_PLACEMENTS } from "./model/types/container-buttons";
 export { CONTAINER_MODES } from "./model/types/container-mode";
 export { MODERN_STYLE_VARIABLES, modernLayout, toModernCssVars, type ModernLayout } from "./lib/container-mode/modern-style";
 export { jsonContextAddress } from "./lib/json-context/json-context-address";
@@ -36,7 +40,13 @@ export { MODERN_STYLE_FIELDS } from "./model/types/modern-style";
 export { resolveRouteGuideAlignment } from "./lib/route-guide/resolve-route-guide-alignment";
 export { buildVersionPath } from "./lib/routing/version-path";
 export { resolveThemeByMode } from "./lib/theme/resolve-theme-by-mode";
-export { resolveThemeBackground } from "./lib/theme/resolve-theme-background";
+export { BACKGROUND_BOUNDS, resolveThemeBackground } from "./lib/theme/resolve-theme-background";
+export { LAYER_NUMBER_BOUNDS, LAYER_PAIR_BOUNDS, MAX_LAYERS } from "./lib/theme/background-layers";
+export { CONTAINER_MOTION_BOUNDS, containerEntrance } from "./lib/theme/container-entrance";
+export { MAX_MOTION_FRAMES, MOTION_FRAME_BOUNDS, frameAt } from "./lib/theme/motion-frames";
+export { THEME_BASELINE } from "./lib/theme/theme-baseline";
+export { THEME_BACKGROUND_KINDS, type ThemeBackgroundKind } from "./model/types/theme-background";
+export type { MotionFrame, ResolvedMotionFrame, ThemeContainerMotion } from "./model/types/theme-motion";
 export { ThemePreloadScript } from "./ui/theme-preload-script/theme-preload-script";
 export {
   SHELL_THEME_CACHE_KEY,
@@ -45,6 +55,7 @@ export {
   type CachedShellThemes,
 } from "./lib/theme/theme-cache";
 export {
+  DEFAULT_THEME_COLORS,
   THEME_CSS_VAR_BY_COLOR,
   toBaseThemeCssVars,
   toDocsShellCssVars,
@@ -81,6 +92,7 @@ export {
   HOME_NAVIGATION_PLACEMENTS,
   HOME_SECTION_TYPES,
 } from "./model/types/home";
+export { FULLSCREEN_BY_DEFAULT } from "./lib/config/fullscreen-default";
 export { DEFAULT_CARD_BUTTON, DEFAULT_CARD_PAGE_SIZE, resolveCardColumns } from "./lib/config/card-list-reader";
 export { DEFAULT_HOME_LAYOUT } from "./lib/home/parse-home-config";
 export { DEFAULT_LINK_TARGET } from "./lib/links/parse-links-config";

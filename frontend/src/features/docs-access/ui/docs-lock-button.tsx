@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { FiLock } from "@/shared/ui/fallback-icons";
+import { IconSlot } from "@/shared/ui/icon-slot";
 import { ReactIconByTag } from "@/shared/ui/react-icon-by-tag";
 import { ConfirmPopup } from "@/shared/ui/confirm-popup/confirm-popup";
 import type { ResolvedNavMenuIconConfig } from "@/shared/lib/icons/nav-menu/resolve-nav-menu-icon";
@@ -26,13 +27,13 @@ interface DocsLockButtonProps {
 function renderLockIcon(icon: ResolvedNavMenuIconConfig, alt: string) {
   if (icon.useReactIcon) {
     return (
-      <span style={icon.reactIconStyle}>
+      <IconSlot style={icon.reactIconStyle}>
         <ReactIconByTag
           tag={icon.reactIconTag || "FiLock"}
           style={icon.reactIconStyle}
           fallback={<FiLock aria-hidden />}
         />
-      </span>
+      </IconSlot>
     );
   }
   if (icon.iconImage) {

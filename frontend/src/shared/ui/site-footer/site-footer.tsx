@@ -45,7 +45,7 @@ export function SiteFooter({
   const showDate = dateMode === "custom" ? dateCustom : dateText;
 
   return (
-    <footer className={styles.footer}>
+    <footer className={styles.footer} data-part="footer">
       <div className={styles.inner}>
         <span className={styles.item}>
           {projectLabel}:{" "}

@@ -75,8 +75,8 @@ it("offers the introduction, the source viewer and the code studio as entries of
 
   const studio = screen.getByTestId("open-code-studio");
   expect(studio.getAttribute("href")).toBe("/code-studio");
-  expect(studio.textContent).toBe("Open the code studio");
-  expect(screen.getByRole("link", { name: "Open the source viewer" })).toBeTruthy();
+  expect(studio.textContent).toBe("Write code");
+  expect(screen.getByRole("link", { name: "View code" })).toBeTruthy();
 });
 
 it("keeps the entries in one group, with what each one offers as a tooltip instead of a line of text", () => {
@@ -84,7 +84,7 @@ it("keeps the entries in one group, with what each one offers as a tooltip inste
 
   const group = screen.getByTestId("search-entries");
   const links = Array.from(group.querySelectorAll("a"));
-  expect(links.map((link) => link.textContent)).toEqual(["Introduction", "Open the source viewer", "Open the code studio", "Open the documentation studio"]);
+  expect(links.map((link) => link.textContent)).toEqual(["Introduction", "View code", "Write code", "Create docs"]);
   expect(links.map((link) => link.getAttribute("title"))).toEqual([
     "See what GitPageDocs does, step by step.",
     "Browse a repository's files without opening its documentation.",

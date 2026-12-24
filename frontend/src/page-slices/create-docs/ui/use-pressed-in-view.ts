@@ -46,6 +46,22 @@ function goesWithPage(element: Element): boolean {
   return element.isConnected;
 }
 
+/**
+ * What stands for something that was pressed once it is no longer drawn. The
+ * bars that edit a part leave the page while its editor is open, so what
+ * follows them, or what holds them, is what they edit; its start is the place
+ * of it that is told.
+ */
+function drawnFor(pressed: Pressed): Pressed {
+  let element = pressed.element;
+  while (element.getClientRects().length === 0) {
+    const next = element.nextElementSibling ?? element.parentElement;
+    if (!next) return pressed;
+    element = next;
+  }
+  return element === pressed.element ? pressed : { element, depth: 0 };
+}
+
 /** What is seen of the page above an editor that stands under it, or beside one that stands at its side. */
 function roomBeside(editor: Element, page: Element, pressed: DOMRect): Room {
   const covered = editor.getBoundingClientRect();
@@ -81,7 +97,7 @@ export function usePressedInView(studio: RefObject<HTMLElement | null>, page: Re
   }, [page, studio]);
 
   useEffect(() => {
-    const from = pressed.current;
+    const from = pressed.current && drawnFor(pressed.current);
     const panel = studio.current?.querySelector("dialog[open]");
     if (!editor || !from || !panel || !page.current || !goesWithPage(from.element)) return;
     const box = from.element.getBoundingClientRect();

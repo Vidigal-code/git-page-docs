@@ -7,7 +7,7 @@ const LANGUAGE_SHOWN_TIMEOUT_MS = 1_000;
 const MAX_OVERFLOW_PX = 2;
 const STUDIO_URL = "/code-studio?theme=aurora-dark&modetheme=dark";
 /** The pages the search screen leads to, in the order it lists them. */
-const SEARCH_ENTRIES = ["Introduction", "Open the source viewer", "Open the code studio", "Open the documentation studio"];
+const SEARCH_ENTRIES = ["Introduction", "View code", "Write code", "Create docs"];
 
 /**
  * The studio only exists in repository-search builds, so this spec runs in the
@@ -83,7 +83,7 @@ test("the search screen opens the studio and the studio goes back to the search"
   await page.goto("/?theme=aurora-dark&modetheme=dark", { waitUntil: "domcontentloaded" });
   const openStudioLink = page.getByTestId("open-code-studio");
   await expect(openStudioLink).toBeVisible({ timeout: CLIENT_READY_TIMEOUT_MS });
-  await expect(openStudioLink).toHaveText("Open the code studio");
+  await expect(openStudioLink).toHaveText("Write code");
 
   await openStudioLink.click();
   await expect(page).toHaveURL(/\/code-studio\/?(\?|$)/, { timeout: CLIENT_READY_TIMEOUT_MS });
@@ -96,7 +96,7 @@ test("the search screen opens the studio and the studio goes back to the search"
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
 });
 
-test("the entries of the search screen have one size, side by side on a wide screen and one under the other on a narrow one", async ({ page }) => {
+test("the entries of the search screen have one size and one line of text, side by side on a wide screen and two by two on a narrow one", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/?theme=aurora-dark&modetheme=dark", { waitUntil: "domcontentloaded" });
   const entries = page.getByTestId("search-entries").locator("a");
@@ -116,23 +116,31 @@ test("the entries of the search screen have one size, side by side on a wide scr
     expect(spread(all.map((box) => box.width))).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
     expect(spread(all.map((box) => box.height))).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
   };
-  /** Every entry starts where the one before it ends, or after it, along the line they are laid on. */
-  const expectOneAfterAnother = (all: Boxes, start: "x" | "y", extent: "width" | "height") => {
-    all.slice(1).forEach((box, index) => expect(box[start]).toBeGreaterThanOrEqual(all[index][start] + all[index][extent]));
-  };
+  /** How many lines each text takes: a label that is cut in two makes its entry look unlike the others. */
+  const linesOfText = () => entries.evaluateAll((all) => all.map((entry) => {
+    const text = document.createRange();
+    text.selectNodeContents(entry.lastElementChild as Element);
+    return new Set([...text.getClientRects()].map((line) => Math.round(line.top))).size;
+  }));
+  const ONE_LINE_EACH = SEARCH_ENTRIES.map(() => 1);
+  const rowsOf = (all: Boxes) => [all.slice(0, 2), all.slice(2)];
 
   const wide = await boxes();
   expect(spread(wide.map((box) => box.y))).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
-  expectOneAfterAnother(wide, "x", "width");
+  wide.slice(1).forEach((box, index) => expect(box.x).toBeGreaterThanOrEqual(wide[index].x + wide[index].width));
   expectOneSize(wide);
+  expect(await linesOfText()).toEqual(ONE_LINE_EACH);
 
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 800 });
-    await expect.poll(async () => { const all = await boxes(); return all[1].y - all[0].y; }).toBeGreaterThan(MAX_OVERFLOW_PX);
+    await expect.poll(async () => { const all = await boxes(); return all[2].y - all[0].y; }).toBeGreaterThan(MAX_OVERFLOW_PX);
     const narrow = await boxes();
-    expectOneAfterAnother(narrow, "y", "height");
-    expect(spread(narrow.map((box) => box.x))).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
+    for (const [first, second] of rowsOf(narrow)) {
+      expect(Math.abs(first.y - second.y)).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
+      expect(second.x).toBeGreaterThanOrEqual(first.x + first.width);
+    }
     expectOneSize(narrow);
+    expect(await linesOfText()).toEqual(ONE_LINE_EACH);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(MAX_OVERFLOW_PX);
   }
 });

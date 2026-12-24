@@ -12,6 +12,8 @@ export interface MemoryDocs {
   layouts: LoadedLayouts;
   /** The address the page has for a file it keeps (a picture, a document); one without an address is fetched from the site. */
   fileAddress?: (path: string) => string | undefined;
+  /** Draws a Markdown document as the page that edits it needs it, one with nothing written in it too; as the site draws it when omitted. */
+  renderMarkdown?: (markdown: string) => string;
 }
 
 /**
@@ -24,7 +26,7 @@ export interface MemoryDocs {
  * shows the version its settings name and offers no other, since each version
  * of a site is a page of its own and the page that edits has one address.
  */
-export async function loadMemoryDocsData({ readFile, layouts, fileAddress }: MemoryDocs): Promise<LoadedDocsData | null> {
+export async function loadMemoryDocsData({ readFile, layouts, fileAddress, renderMarkdown }: MemoryDocs): Promise<LoadedDocsData | null> {
   const read = async (path: string): Promise<string | null> => readFile(path);
   const data = await loadSourceDocsData({
     folders: STANDARD_PROJECT_FOLDERS,
@@ -33,6 +35,7 @@ export async function loadMemoryDocsData({ readFile, layouts, fileAddress }: Mem
     document: { source: "local", fileAddress },
     loadLayouts: (site, folders) => readMemoryLayouts(planLayouts(site, folders), read, layouts),
     repository: { requested: false, hasGitPageDocs: true, source: "memory" },
+    renderMarkdown,
   }, {});
   return data && { ...data, availableVersions: data.activeVersion ? [data.activeVersion] : [] };
 }

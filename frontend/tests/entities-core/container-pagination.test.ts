@@ -138,3 +138,20 @@ it.each([
   const shownRoutes: (ContentTypeRouteConfig | undefined)[] = result.pages.map((page) => page.md?.config);
   expect(shownRoutes.map((route) => route?.backToTop)).toEqual([owner, source]);
 });
+
+it("gives each page the buttons and the actions of its container, unless the page has its own", () => {
+  const shared = { buttons: { items: [{ label: "Shop", url: "https://example.com/shop" }] }, actions: { alignment: "left" as const } };
+  const own = { buttons: { items: [{ label: "Notes", route: 9 }] }, actions: { controls: { copy: false } } };
+  const pages: LoadedPage[] = [
+    { id: 1, md: { routeId: 1, config: { id: 1, ...shared, pagination: { items: [{ routeId: 1 }, { routeId: 2 }, { routeId: 3 }] } }, markdownByLanguage: { en: "One" } } },
+    { id: 2, md: { routeId: 2, config: { id: 2 }, markdownByLanguage: { en: "Two" } } },
+    { id: 3, md: { routeId: 3, config: { id: 3, ...own }, markdownByLanguage: { en: "Three" } } },
+  ];
+  const shownAt = (position: number) => {
+    const config: ContentTypeRouteConfig | undefined = resolveContainerPages({ pages, positions: { "page-1-md": position }, canAccess: () => true }).pages[0]?.md?.config;
+    return { buttons: config?.buttons, actions: config?.actions };
+  };
+  expect(shownAt(0)).toEqual(shared);
+  expect(shownAt(1)).toEqual(shared);
+  expect(shownAt(2)).toEqual(own);
+});

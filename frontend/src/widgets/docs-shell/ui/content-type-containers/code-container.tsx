@@ -1,22 +1,17 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
-import { FiCheck } from "@react-icons/all-files/fi/FiCheck";
-import { FiCopy } from "@react-icons/all-files/fi/FiCopy";
-import { FiDownload } from "@react-icons/all-files/fi/FiDownload";
 import { FiEdit2 } from "@react-icons/all-files/fi/FiEdit2";
 import { FiPlay } from "@react-icons/all-files/fi/FiPlay";
 import { FiRotateCcw } from "@react-icons/all-files/fi/FiRotateCcw";
 import { FiSquare } from "@react-icons/all-files/fi/FiSquare";
-import type { CodeDocument, CodeRunnerConfig, LanguageCode, SiteConfig } from "@/entities/docs";
-import { downloadTextFile } from "@/shared/lib/text-file-actions";
+import { SHIPPED_CONTAINER_ACTIONS, type CodeDocument, type CodeRunnerConfig, type ContainerActionsSettings, type LanguageCode, type SiteConfig } from "@/entities/docs";
 import { changedVariables, outputUntil } from "../../model/code-debugger";
 import { CODE_LANGUAGE_NAMES, resolveCodeLabels, type CodeLabels } from "../../model/code-labels";
 import { createRunner, resolveRunnerPlan, type CodeRunner, type RunnerPlan } from "../../model/code-runner";
 import { useCodeDebugger } from "../../model/use-code-debugger";
 import { useCodeExample, type CodeExample } from "../../model/use-code-example";
 import { useCodeRun, type CodeRunState } from "../../model/use-code-run";
-import { useCopyFeedback } from "../../model/use-copy-feedback";
 import { useKeptSource, useSourceKeeper, type SourceKeeper } from "../../model/use-kept-source";
 import { CodeDebugBar } from "./code-debug-bar";
 import { CodeListing } from "./code-listing";
@@ -24,11 +19,9 @@ import { CodeDebugPanels, CodeInputPanel, CodeOutputPanel } from "./code-panels"
 import type { RouteContainerFrameProps } from "./container-wrapper-props";
 import { resolveContentHeaderText } from "./content-header-text";
 import { MediaCard } from "./route-content-frame";
+import { SourceActions } from "./source-actions";
 import styles from "./code-container.module.css";
 import { ActionBar, ActionButton } from "@/shared/ui/action-bar";
-import shellStyles from "../../docs-shell.module.css";
-
-const SOURCE_MIME_TYPE = "text/plain;charset=utf-8";
 
 /** Makes the runner of a plan; replaced in tests, where no program is really run. */
 export type RunnerFactory = (plan: RunnerPlan) => CodeRunner | undefined;
@@ -53,8 +46,13 @@ interface CodeWorkbenchProps {
   keepSource?: SourceKeeper;
   runnerConfig?: CodeRunnerConfig;
   runnerFactory: RunnerFactory;
+  /** What the bar of every container offers, and its icons. */
+  actions: ContainerActionsSettings;
   /** Actions of the frame (open on its own, fullscreen), placed at the end of the toolbar. */
   frameActions?: ReactNode;
+  /** The example is open for writing. */
+  editing: boolean;
+  onEditing: (editing: boolean) => void;
 }
 
 function IssueList({ issues, labels }: Readonly<{ issues: string[]; labels: CodeLabels }>) {
@@ -88,13 +86,12 @@ interface CodeToolbarProps {
   editing: boolean;
   /** Brings the original program back; absent while it is unchanged. */
   onRestore?: () => void;
+  actions: ContainerActionsSettings;
   frameActions?: ReactNode;
 }
 
 /** File name, language and the actions on the program. */
-function CodeToolbar({ document, labels, source, onRunToggle, isRunning, onRunToEnd, canRunToEnd, onEditToggle, editing, onRestore, frameActions }: Readonly<CodeToolbarProps>) {
-  const copyFeedback = useCopyFeedback();
-  const copyLabel = { idle: labels.copy, copied: labels.copied, error: labels.copyError }[copyFeedback.state];
+function CodeToolbar({ document, labels, source, onRunToggle, isRunning, onRunToEnd, canRunToEnd, onEditToggle, editing, onRestore, actions, frameActions }: Readonly<CodeToolbarProps>) {
   const editLabel = editing ? labels.closeEditor : labels.edit;
   const runLabel = isRunning ? labels.stop : labels.run;
   return (
@@ -112,13 +109,9 @@ function CodeToolbar({ document, labels, source, onRunToggle, isRunning, onRunTo
         </ActionButton>}
         {onEditToggle && <ActionButton label={editLabel} onClick={onEditToggle} aria-pressed={editing} data-testid="code-edit"><FiEdit2 aria-hidden /></ActionButton>}
         {onRestore && <ActionButton label={labels.restore} onClick={onRestore} data-testid="code-restore"><FiRotateCcw aria-hidden /></ActionButton>}
-        <ActionButton label={copyLabel} onClick={() => void copyFeedback.copy(source)}>
-          {copyFeedback.state === "copied" ? <FiCheck aria-hidden /> : <FiCopy aria-hidden />}
-        </ActionButton>
-        <ActionButton label={labels.download} onClick={() => downloadTextFile(source, { name: document.fileName, mimeType: SOURCE_MIME_TYPE })}><FiDownload aria-hidden /></ActionButton>
+        <SourceActions type="code" source={source} fileName={document.fileName} labels={labels} actions={actions} />
         {frameActions}
       </ActionBar>
-      <output className={shellStyles.visuallyHidden} aria-live="polite">{copyFeedback.state === "idle" ? "" : copyLabel}</output>
     </div>
   );
 }
@@ -183,10 +176,9 @@ function CodeSide({ document, labels, example, debug, run, stepping, editing, ca
 }
 
 /** The program with its tools: run, follow step by step, change, copy and download. */
-function CodeWorkbench({ document, labels, theme, editable, keepSource, runnerConfig, runnerFactory, frameActions }: Readonly<CodeWorkbenchProps>) {
+function CodeWorkbench({ document, labels, theme, editable, keepSource, runnerConfig, runnerFactory, actions, frameActions, editing, onEditing }: Readonly<CodeWorkbenchProps>) {
   const example = useCodeExample(document);
   const { source, input } = example;
-  const [editing, setEditing] = useState(false);
   useKeptSource({ original: document.source, source, isEditing: editing, keep: keepSource });
   const debug = useCodeDebugger(document);
   const plan = useMemo(() => resolveRunnerPlan(document.language, runnerConfig), [document.language, runnerConfig]);
@@ -200,7 +192,7 @@ function CodeWorkbench({ document, labels, theme, editable, keepSource, runnerCo
 
   const restore = () => {
     example.restore();
-    setEditing(false);
+    onEditing(false);
   };
   const startRun = () => {
     debug.dispatch({ type: "stop" });
@@ -220,9 +212,10 @@ function CodeWorkbench({ document, labels, theme, editable, keepSource, runnerCo
         isRunning={isRunning}
         onRunToEnd={runner ? undefined : runToEnd}
         canRunToEnd={stepping}
-        onEditToggle={editable ? () => setEditing((open) => !open) : undefined}
+        onEditToggle={editable ? () => onEditing(!editing) : undefined}
         editing={editing}
         onRestore={example.edited ? restore : undefined}
+        actions={actions}
         frameActions={frameActions}
       />
       {hasSteps && <CodeDebugBar document={document} debug={debug} labels={labels} edited={example.programChanged} />}
@@ -238,8 +231,14 @@ function CodeWorkbench({ document, labels, theme, editable, keepSource, runnerCo
   );
 }
 
+/** The program of a page. It starts anew when the documentation gives it another text, and its editor stays open on that one. */
+function PageProgram(props: Readonly<Omit<CodeWorkbenchProps, "editing" | "onEditing">>) {
+  const [editing, setEditing] = useState(false);
+  return <CodeWorkbench key={props.document.source} {...props} editing={editing} onEditing={setEditing} />;
+}
+
 export function CodeContainer(props: Readonly<CodeContainerProps>) {
-  const { document, language, config, isDarkMode = false, activeThemeId = "", runnerFactory = createRunner } = props;
+  const { document, language, config, isDarkMode = false, activeThemeId = "", runnerFactory = createRunner, actions = SHIPPED_CONTAINER_ACTIONS } = props;
   const labels = resolveCodeLabels(props.langmenu, language);
   const keepSource = useSourceKeeper("code", config?.id, document?.origin);
   const routeHeader = resolveContentHeaderText(config, language, isDarkMode);
@@ -258,8 +257,8 @@ export function CodeContainer(props: Readonly<CodeContainerProps>) {
       {(frameActions) => <>
         <IssueList issues={document?.issues ?? []} labels={labels} />
         {document?.source
-          ? <CodeWorkbench
-              key={document.source}
+          ? <PageProgram
+              key={config?.id}
               document={document}
               labels={labels}
               theme={{ id: activeThemeId, isDark: isDarkMode }}
@@ -267,6 +266,7 @@ export function CodeContainer(props: Readonly<CodeContainerProps>) {
               keepSource={keepSource}
               runnerConfig={config?.runner}
               runnerFactory={runnerFactory}
+              actions={actions}
               frameActions={frameActions}
             />
           : <>{frameActions && <ActionBar>{frameActions}</ActionBar>}<output>{labels.unavailable}</output></>}

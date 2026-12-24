@@ -8,6 +8,9 @@ Separate site-wide presentation from the content of a documentation version. The
 2. Use **Configuration recipes** for complete JSON examples and a multilingual starter structure.
 3. Choose **Themes and layouts** for visual tokens and template changes.
 4. Read **Navigation and nested menus** to connect routes, parent documents, submenus and breadcrumbs.
+5. Read **Container options** for the actions and the buttons of a container, and for what each type of container takes.
+
+The **Documentation studio** does all of this in the browser, on the page itself.
 
 ## Check the result
 

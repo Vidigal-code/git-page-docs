@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { valueAt, withNestedItem, withUnnestedItem } from "@/page-slices/create-docs/model/form";
-import { readPart, writePart } from "@/page-slices/create-docs/model/parts";
+import { formHints } from "@/page-slices/create-docs/model/hints";
+import { isPartOfPage, readPart, writePart, type PartRef } from "@/page-slices/create-docs/model/parts";
 import { format, readConfig, root, type JsonObject, type JsonValue, type Project } from "@/page-slices/create-docs/model/project";
 import { SITE_SECTIONS, sectionOf, sectionPaths, withSection, writtenSiteDefaults } from "@/page-slices/create-docs/model/site-sections";
 import { official, versionOf, withVersion } from "./create-docs-fixtures";
@@ -22,13 +23,14 @@ const withSite = (site: JsonObject): Project => ({ ...official(), [root]: format
 const siteOf = (files: Project): JsonObject => readConfig(files, root).site as JsonObject;
 
 describe("the parts of the settings of a site", () => {
-  it("are settings a site really has", () => {
+  it("are settings a site really takes", () => {
     const defaults = writtenSiteDefaults();
+    const site = formHints({ files: official(), ref: { kind: "site" }, themes: [], siteDefaults: defaults, language: "en", pageName: String });
     // As a configuration file writes them: no setting of one icon stands among the settings of the site.
     expect(Object.keys(defaults).filter(key => /^Icon[A-Z]/.test(key))).toEqual([]);
     expect(valueAt(defaults, ["icons", "defaults"])).toBeDefined();
     for (const section of SITE_SECTIONS) {
-      for (const path of sectionPaths(section)) expect(valueAt(defaults, path), `${section}: ${path.join(".")}`).toBeDefined();
+      for (const path of sectionPaths(section)) expect(Object.keys(site.options(path.slice(0, -1), {})), section).toContain(path.at(-1));
     }
   });
 
@@ -114,5 +116,27 @@ describe("the items of a list that go under one another", () => {
 
   it("leaves an item of the first list where it is: there is no list above", () => {
     expect(withUnnestedItem(MENU, ["menusHeaderMd"], 0)).toEqual(MENU);
+  });
+});
+
+describe("a part that is seen in the page alone", () => {
+  it.each<[string, PartRef]>([
+    ["a container", { kind: "container", type: "md", id: 1 }],
+    ["a page made of several", { kind: "page", id: 7 }],
+    ["the header", { kind: "site", section: "header" }],
+    ["the footer", { kind: "site", section: "footer" }],
+  ])("is %s, which the menu open over the page would hide", (_, ref) => {
+    expect(isPartOfPage(ref)).toBe(true);
+  });
+
+  it.each<[string, PartRef]>([
+    ["the menu", { kind: "menu" }],
+    ["the navigation", { kind: "site", section: "navigation" }],
+    ["the look of the site", { kind: "site", section: "appearance" }],
+    ["every setting of the site", { kind: "site" }],
+    ["a theme", { kind: "theme", id: "own-dark" }],
+    ["a file", { kind: "file", path: "gitpagedocs/config.json" }],
+  ])("is not %s, which is seen in the menu as well, or in no page", (_, ref) => {
+    expect(isPartOfPage(ref)).toBe(false);
   });
 });

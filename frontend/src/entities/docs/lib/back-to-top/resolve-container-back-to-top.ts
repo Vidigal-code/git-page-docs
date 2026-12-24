@@ -1,6 +1,7 @@
 import siteBaseline from "@/shared/config/site-baseline.json";
 import { isMinPageHeightViewports } from "@/shared/lib/min-page-height-viewports";
 import { isRecord, oneOf } from "../config/config-value-reader";
+import { isAlignment, isSwitch, isWrittenText } from "../config/option-checks";
 import type { ContainerBackToTopOptions, ContainerBackToTopSettings } from "../../model/types/container-back-to-top";
 import type { ContainerAlignment, ContainerControlDisplay, ContainerPaginationOptions } from "../../model/types/container-pagination";
 
@@ -16,24 +17,15 @@ export interface ContainerBackToTopSources {
 const SHIPPED = siteBaseline.containerBackToTop as ContainerBackToTopSettings & { enabled: boolean };
 const SHIPPED_PAGINATION_ALIGNMENT = siteBaseline.containerPagination.alignment as ContainerAlignment;
 
-const isAlignment = oneOf<ContainerAlignment>({ left: true, center: true, right: true });
 const isDisplay = oneOf<ContainerControlDisplay>({ icon: true, text: true });
 
-function isBoolean(value: unknown): value is boolean {
-  return typeof value === "boolean";
-}
-
-function isNonEmptyText(value: unknown): value is string {
-  return typeof value === "string" && value.trim() !== "";
-}
-
 const validators = {
-  enabled: isBoolean,
+  enabled: isSwitch,
   minPageHeightViewports: isMinPageHeightViewports,
   alignment: isAlignment,
   display: isDisplay,
-  icon: isNonEmptyText,
-  iconSize: isNonEmptyText,
+  icon: isWrittenText,
+  iconSize: isWrittenText,
 } satisfies Record<keyof ContainerBackToTopOptions, (value: unknown) => boolean>;
 
 const optionNames = Object.keys(validators) as (keyof ContainerBackToTopOptions)[];

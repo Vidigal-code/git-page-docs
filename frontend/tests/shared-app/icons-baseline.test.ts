@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import * as feather from "react-icons/fi";
 import * as lucide from "react-icons/lu";
+import * as material from "react-icons/md";
 import * as simpleIcons from "react-icons/si";
 import type { IconType } from "react-icons";
 import iconsBaseline from "@/shared/config/icons-baseline.json";
@@ -10,8 +11,8 @@ import siteBaseline from "@/shared/config/site-baseline.json";
 import { resolveReactIconByTag } from "@/shared/lib/react-icon-tag/resolve-react-icon-by-tag";
 
 /** The families the default configuration takes its icons from, by the letters their names begin with. */
-const FAMILIES: Readonly<Record<string, Record<string, unknown>>> = { Fi: feather, Lu: lucide, Si: simpleIcons };
-const ICON_NAME = /^(Fi|Lu|Si)[A-Z]\w*$/;
+const FAMILIES: Readonly<Record<string, Record<string, unknown>>> = { Fi: feather, Lu: lucide, Md: material, Si: simpleIcons };
+const ICON_NAME = /^(Fi|Lu|Md|Si)[A-Z]\w*$/;
 /** The viewer carries this one itself, in the drawing its sites always had. */
 const CARRIED_BY_THE_VIEWER = "SiGoogletranslate";
 

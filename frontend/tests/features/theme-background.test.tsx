@@ -16,7 +16,7 @@ const config: ResolvedThemeBackground = {
     id: "stars", kind: "stars", count: 3, colors: ["#ffffff"], opacity: 0.5,
     size: { min: 1, max: 3 }, duration: { min: 10, max: 24 }, travel: { x: 0, y: 110 },
     blur: 0, glow: 4, rotation: 0, depth: 1, length: 80, characters: "01", rows: 12,
-    seed: 1, position: { x: 0, y: 0 },
+    seed: 1, position: { x: 0, y: 0 }, frames: [],
   }],
 };
 

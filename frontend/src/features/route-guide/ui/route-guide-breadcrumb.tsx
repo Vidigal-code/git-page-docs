@@ -27,7 +27,7 @@ export function RouteGuideBreadcrumb({
     iconConfig;
 
   return (
-    <nav className={styles.breadcrumb} aria-label="Breadcrumb">
+    <nav className={styles.breadcrumb} aria-label="Breadcrumb" data-part="breadcrumb">
       <ol className={styles.list}>
         <li className={styles.item}>
           <button

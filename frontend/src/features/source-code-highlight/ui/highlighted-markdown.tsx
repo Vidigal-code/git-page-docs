@@ -49,12 +49,13 @@ export function HighlightedMarkdown({ html, className, style, theme }: Readonly<
     if (!root?.querySelector("pre > code[class]")) return;
     let cancelled = false;
     const blocks = [...root.querySelectorAll<HTMLElement>("pre > code")];
-    replaceCodeContents(blocks, html);
+    // The colors of the theme before this one go at once; a text that was just drawn has none.
+    if (blocks.some(block => block.childElementCount > 0)) replaceCodeContents(blocks, html);
     const background = getComputedStyle(root).getPropertyValue("--markdown-code-background").trim();
     void highlightMarkdownCode(html, { themeId: id, mode, background }).then((highlighted) => {
       if (!cancelled) replaceCodeContents(blocks, highlighted);
     });
     return () => { cancelled = true; };
   }, [html, id, mode]);
-  return <div ref={ref} className={className} style={style} dangerouslySetInnerHTML={markup} />;
+  return <div ref={ref} className={className} style={style} data-markdown="" dangerouslySetInnerHTML={markup} />;
 }

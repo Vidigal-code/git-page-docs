@@ -62,8 +62,11 @@
 .tocScroll {
   --scrollbar-thumb: color-mix(in srgb, var(--text-secondary) 35%, transparent);
   --scrollbar-thumb-hover: color-mix(in srgb, var(--text-secondary) 55%, transparent);
+  /* What is left empty at each side of the entries; the scroll bar stands at the end of them. */
+  --toc-start-room: 0px;
+  --toc-end-room: 1.5rem;
   box-sizing: border-box;
-  padding-inline-end: 1.5rem;
+  padding-inline: var(--toc-start-room) var(--toc-end-room);
   scrollbar-gutter: stable;
   overflow-y: auto;
   overflow-x: hidden;
@@ -134,7 +137,7 @@
   .wrapper[data-container-top="false"] .tocAside {
     align-self: flex-start;
     position: sticky;
-    --toc-sticky-top: 5.5rem;
+    --toc-sticky-top: max(5.5rem, var(--theme-header-height, 0px) + 1rem);
     top: var(--toc-sticky-top);
     display: flex;
     flex-direction: column;
@@ -147,6 +150,26 @@
   .wrapper[data-container-top="false"] .tocScroll {
     max-height: none;
     min-height: 0;
+  }
+
+  /* Entries in the middle have the same room at both sides, the one a scroll bar takes too. The bar stands near the border, so they keep their width. */
+  .tocAside[data-alignment="center"] {
+    padding-inline: 0.25rem;
+  }
+
+  .tocAside[data-alignment="center"] .tocScroll {
+    --toc-start-room: 1.5rem;
+    scrollbar-gutter: stable both-edges;
+  }
+
+  /* Entries at the end stand as far from the border as the others do at the start, with the scroll bar in between. */
+  .tocAside[data-alignment="right"] {
+    padding-inline-end: 0.25rem;
+  }
+
+  .tocAside[data-alignment="right"] .tocScroll {
+    --toc-start-room: 1.75rem;
+    --toc-end-room: 0.75rem;
   }
 
   .tocScroll > nav {
@@ -206,7 +229,8 @@
     overflow-y: auto;
     overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
-    padding-inline: 4px;
+    --toc-start-room: 4px;
+    --toc-end-room: 4px;
     scrollbar-gutter: stable both-edges;
   }
 
@@ -229,12 +253,45 @@
 
 /* Modern container style: drawn only under data-container-mode="modern", with the settings of `site.containerMode.modern`. */
 
-/* The guide: a list beside what is read, marked by a line at its side. */
+/* The guide: a list beside what is read, marked by a line at the side its entries stand at. */
 [data-container-mode="modern"] .tocAside {
-  border: 0;
-  border-inline-start: var(--modern-guide-rule-width) solid var(--modern-guide-rule-color);
+  border: 0 solid var(--modern-guide-rule-color);
+  border-inline-start-width: var(--modern-guide-rule-width);
   border-radius: 0;
   background: var(--modern-guide-background);
   box-shadow: none;
   padding: var(--modern-guide-padding);
+}
+
+/* With the entries in the middle there is no side to mark, nor room to keep from the line. */
+@media (min-width: 1025px) {
+  [data-container-mode="modern"] .tocAside[data-alignment="center"] {
+    border-inline-width: 0;
+    padding-inline: 0;
+  }
+
+  [data-container-mode="modern"] .tocAside[data-alignment="right"] {
+    border-inline-width: 0 var(--modern-guide-rule-width);
+  }
+
+  /* The entries stand as far from the line at the end as they do from the one at the start. */
+  [data-container-mode="modern"] .tocAside[data-alignment="right"] .tocScroll {
+    --toc-start-room: 0px;
+    --toc-end-room: 0.75rem;
+  }
+}
+
+@media (max-width: 1024px) {
+  [data-container-mode="modern"] .tocAside[data-narrow-alignment="center"] {
+    border-inline-width: 0;
+    padding-inline: 0;
+  }
+
+  [data-container-mode="modern"] .tocAside[data-narrow-alignment="right"] {
+    border-inline-width: 0 var(--modern-guide-rule-width);
+  }
+
+  [data-container-mode="modern"] .tocAside[data-narrow-alignment="right"] .tocScroll {
+    --toc-end-room: 1.25rem;
+  }
 }

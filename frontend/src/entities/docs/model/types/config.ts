@@ -2,7 +2,9 @@ import type { LanguageCode, SiteConfig, UiTranslationsConfig } from "./site";
 import type { VersionControlConfig } from "./version";
 import type { MarkdownMarkersConfig } from "./markdown-markers";
 import type { ContainerPaginationConfig } from "./container-pagination";
+import type { ContainerActionsOptions } from "./container-actions";
 import type { ContainerBackToTopOptions } from "./container-back-to-top";
+import type { ContainerButtonsOptions } from "./container-buttons";
 import type { RouteGuideAlignment, RouteGuidePosition } from "./route-guide";
 
 export type ContentType = "md" | "source-viewer" | "html" | "video" | "audio" | "pdf" | "mmd" | "code" | "downloads" | "home" | "links";
@@ -196,6 +198,10 @@ export interface ContentTypeRouteConfig {
   pagination?: ContainerPaginationConfig;
   /** The back-to-top button at the end of the container of this route, over `site.containerBackToTop`. */
   backToTop?: ContainerBackToTopOptions;
+  /** The bar above the content of the container of this route, over `site.containerActions`. */
+  actions?: ContainerActionsOptions;
+  /** The buttons its author put on the container of this route. */
+  buttons?: ContainerButtonsOptions;
   /** Where the guide stands beside the document, on a wide screen; on a narrow one it stands above it. */
   routeGuideBrandPosition?: RouteGuidePosition;
   /** Where the entries of the guide stand inside it, on every screen, over `site.routeGuideBrandAlignmentDefault`. */

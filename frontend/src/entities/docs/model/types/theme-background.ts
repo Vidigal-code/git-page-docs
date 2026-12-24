@@ -1,4 +1,8 @@
-export type ThemeBackgroundKind = "stars" | "streaks" | "matrix" | "orbs" | "grid" | "waves";
+import type { MotionFrame, ResolvedMotionFrame } from "./theme-motion";
+
+/** What a layer of the background draws. */
+export const THEME_BACKGROUND_KINDS = ["stars", "streaks", "matrix", "orbs", "grid", "waves"] as const;
+export type ThemeBackgroundKind = (typeof THEME_BACKGROUND_KINDS)[number];
 
 export interface BackgroundRange {
   min: number;
@@ -28,6 +32,8 @@ export interface ThemeBackgroundLayer {
   rows?: number;
   seed?: number;
   position?: Partial<BackgroundVector>;
+  /** A movement written by hand, in place of the travel of the layer. */
+  frames?: MotionFrame[];
 }
 
 export interface ThemeBackgroundConfig {
@@ -52,6 +58,8 @@ export interface ResolvedThemeBackgroundLayer extends Required<ThemeBackgroundLa
   duration: BackgroundRange;
   travel: BackgroundVector;
   position: BackgroundVector;
+  /** Empty for a layer that moves with its travel. */
+  frames: ResolvedMotionFrame[];
 }
 
 export interface ResolvedThemeBackground {

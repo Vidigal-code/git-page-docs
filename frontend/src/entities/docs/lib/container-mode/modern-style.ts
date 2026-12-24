@@ -1,3 +1,4 @@
+import { splitOutside } from "@/shared/lib/css-text";
 import { MODERN_STYLE_FIELDS, type ModernStyleGroup, type ModernStyleKind, type ModernStyleSettings } from "../../model/types/modern-style";
 import type { RouteGuideAlignment } from "../../model/types/route-guide";
 import { SITE_CONFIG_DEFAULTS } from "../with-config-defaults";
@@ -56,11 +57,24 @@ function read(settings: unknown, field: StyleField): unknown {
   return isRecord(group) ? group[field.key] : undefined;
 }
 
-/** A blur of nothing is no filter at all: the browser has nothing to work out behind the header. */
-const drawn = (kind: ModernStyleKind, value: string): string => {
+/** The most of the window the room at one side of a box takes: what is chosen on a wide screen leaves a phone the width its texts are read in. */
+const SIDE_SHARE = "8vw";
+
+/** The room around a box, from its top around it. */
+function boxRoom(value: string): string {
+  const [top, right = top, bottom = top, left = right] = splitOutside(value, " ") ?? [];
+  // A stylesheet compares no measure with a zero that has no unit.
+  const beside = (side: string): string => (side === "0" ? side : `min(${side}, ${SIDE_SHARE})`);
+  return [top, beside(right), bottom, beside(left)].join(" ");
+}
+
+/** A setting as the stylesheets draw with it. */
+function drawn(kind: ModernStyleKind, value: string): string {
+  if (kind === "lengths") return boxRoom(value);
   if (kind !== "blur") return value;
+  // A blur of nothing is no filter at all: the browser has nothing to work out behind the header.
   return NO_BLUR.test(value) ? "none" : `blur(${value})`;
-};
+}
 
 /**
  * The variables the Modern style is drawn with: one for each setting, as the

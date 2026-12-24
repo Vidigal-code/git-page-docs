@@ -36,7 +36,7 @@ describe("what a part of the site draws", () => {
     // The focus mode is turned off where its other options are.
     expect(control("header", "focusMode").flag).toEqual(["focusMode", "enabled"]);
     // What is always drawn has an icon to choose and no switch.
-    expect(control("header", "brand")).toEqual({ id: "brand", icon: "imageMenuHeader" });
+    expect(control("header", "brand")).toEqual({ id: "brand", icon: ["icons", "imageMenuHeader", "tag"] });
   });
 
   it("lists nothing for a part that draws no control", () => {
@@ -50,7 +50,7 @@ describe("what a part of the site draws", () => {
 
     for (const candidate of controlsOf(section)) {
       if (candidate.flag) expect(owned, candidate.id).toContain(candidate.flag[0]);
-      if (candidate.icon) expect(owned, candidate.id).toContain(`icons.${candidate.icon}`);
+      if (candidate.icon) expect(owned, candidate.id).toContain(candidate.icon[0] === "icons" ? candidate.icon.slice(0, 2).join(".") : candidate.icon[0]);
     }
   });
 

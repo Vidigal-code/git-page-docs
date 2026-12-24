@@ -4,7 +4,7 @@ import { problemText, type StudioTexts } from "../content";
 import styles from "./studio.module.css";
 
 /** The texts that say something was done. */
-export type DoneText = "saved" | "added" | "removed" | "renamed" | "imported" | "exported" | "wasReset" | "cleared" | "undone" | "redone" | "duplicated" | "moved";
+export type DoneText = "saved" | "added" | "removed" | "renamed" | "imported" | "exported" | "wasReset" | "cleared" | "undone" | "redone" | "duplicated" | "moved" | "wasHidden";
 
 export type Notice = { kind: "done"; text: DoneText } | { kind: "problem"; reason: unknown };
 

@@ -4,12 +4,13 @@ import { StudioError, format, isJsonObject, readConfig, root, siteOf, slugOf, ty
 
 const FOLDER = `${STANDARD_LAYOUTS_DIR}/`;
 const TEMPLATES = "templates/";
+const TEMPLATE_FILE = ".json";
 
 /** The list of layouts a project keeps of its own. A project without it offers the official ones. */
 export const LAYOUTS_INDEX = `${FOLDER}config.json`;
 
 /** Where a project keeps the template of a theme. */
-export const templatePath = (id: string): string => `${FOLDER}${TEMPLATES}${id}.json`;
+export const templatePath = (id: string): string => `${FOLDER}${TEMPLATES}${id}${TEMPLATE_FILE}`;
 
 export const THEME_MODES = ["dark", "light"] as const;
 export type ThemeMode = (typeof THEME_MODES)[number];
@@ -30,6 +31,14 @@ const PAIR_KEY = "supportsLightAndDarkModesReference";
 const THEME_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DIACRITICS = /\p{M}+/gu;
 
+/** The theme a file is the template of; undefined for any other file. */
+export function themeOf(path: string): string | undefined {
+  const folder = `${FOLDER}${TEMPLATES}`;
+  if (!path.startsWith(folder) || !path.endsWith(TEMPLATE_FILE)) return undefined;
+  const id = path.slice(folder.length, -TEMPLATE_FILE.length);
+  return THEME_ID.test(id) ? id : undefined;
+}
+
 /** A theme as the studio lists it. */
 export interface ThemeSummary {
   id: string;
@@ -46,6 +55,16 @@ export interface NewTheme {
   mode: NewThemeMode;
   /** The theme the new one starts as a copy of. */
   baseId: string;
+  /** Whether the site starts with it from now on. */
+  startsSite?: boolean;
+}
+
+export interface MadeTheme {
+  files: Project;
+  /** The themes that were made: one, or one for each mode. */
+  ids: string[];
+  /** The one to open: of a pair, the one of the mode the site starts with. */
+  id: string;
 }
 
 const textOf = (value: unknown): string => (typeof value === "string" ? value : "");
@@ -88,6 +107,13 @@ export function listThemes(files: Project, official: LoadedLayouts): ThemeSummar
   ];
 }
 
+/** The project starting its site with a theme, in the mode of that theme. */
+function startingWith(files: Project, theme: { id?: unknown; mode?: unknown }): Project {
+  const config = readConfig(files, root);
+  const site = isJsonObject(config.site) ? config.site : {};
+  return { ...files, [root]: format({ ...config, site: { ...site, defaultTheme: textOf(theme.id), defaultThemeMode: modeOf(theme.mode) } }) };
+}
+
 /**
  * The project starting its site with a theme it offers. A site that names a
  * theme it no longer offers starts with the first one of its list; one that
@@ -95,13 +121,11 @@ export function listThemes(files: Project, official: LoadedLayouts): ThemeSummar
  */
 function withOfferedDefault(files: Project, offered: ReadonlyArray<{ id?: unknown; mode?: unknown }>, isOwnList: boolean): Project {
   if (typeof files[root] !== "string" || offered.length === 0) return files;
-  const config = readConfig(files, root);
-  const { site } = config;
+  const { site } = readConfig(files, root);
   if (!isJsonObject(site)) return files;
   const isNamed = typeof site.defaultTheme === "string";
   if (offered.some(theme => theme.id === site.defaultTheme) || (!isNamed && !isOwnList)) return files;
-  const [first] = offered;
-  return { ...files, [root]: format({ ...config, site: { ...site, defaultTheme: textOf(first.id), defaultThemeMode: modeOf(first.mode) } }) };
+  return startingWith(files, offered[0]);
 }
 
 /**
@@ -132,6 +156,22 @@ function withEntries(files: Project, official: LoadedLayouts, entries: readonly 
     if (listed.has(id) && !hasCopy && official.themes[id] !== undefined) next[templatePath(id)] = format(official.themes[id]);
   }
   return withOfferedDefault(next, entries, true);
+}
+
+/**
+ * The themes the site goes between with its mode: the one named, and then the
+ * one that goes with it. A theme that goes with none is alone.
+ */
+export function pairOf(files: Project, id: string): string[] {
+  const entries = ownEntries(files) ?? [];
+  const pair = entries.find(entry => entry.id === id)?.[PAIR_KEY];
+  const others = pair === undefined ? [] : entries.filter(entry => entry[PAIR_KEY] === pair && entry.id !== id).map(entry => textOf(entry.id));
+  return [id, ...others.filter(other => typeof files[templatePath(other)] === "string")];
+}
+
+/** What the template of a theme says, checked: it is a template, and still the one of that theme. */
+export function checkTemplate(text: string, id: string): void {
+  if (readTemplate(text).id !== id) throw new StudioError("idChanged");
 }
 
 /** The entries of the project that are no official theme. */
@@ -171,6 +211,12 @@ function templateOf(files: Project, official: LoadedLayouts, id: string): JsonOb
   return isJsonObject(known) ? known : undefined;
 }
 
+/** The theme a new one starts as a copy of: the one the page is drawn with, or else the one the site starts with, or the first one it offers. */
+export function baseThemeOf(files: Project, themes: readonly ThemeSummary[], shownId: string | null): string {
+  const known = [shownId, siteOf(files).defaultTheme].find(id => themes.some(theme => theme.id === id));
+  return textOf(known) || (themes.find(theme => theme.isOffered) ?? themes[0]).id;
+}
+
 /** The template a new theme of a mode starts from: the theme named, or the one that goes with it in that mode. */
 function baseOf(files: Project, official: LoadedLayouts, entries: readonly JsonObject[], baseId: string, mode: ThemeMode): JsonObject {
   const base = templateOf(files, official, baseId);
@@ -191,9 +237,9 @@ function themeSlug(name: string): string {
  * Makes a theme of the project: a copy of another under its own name, or two
  * of them, one for each mode, that the site goes between. A project that had
  * no list of its own starts one with the new theme and the one its site starts
- * with. The ids of what was made are given back.
+ * with.
  */
-export function createTheme(files: Project, official: LoadedLayouts, { name, mode, baseId }: NewTheme): { files: Project; ids: string[] } {
+export function createTheme(files: Project, official: LoadedLayouts, { name, mode, baseId, startsSite = false }: NewTheme): MadeTheme {
   const slug = themeSlug(name);
   const isPair = mode === PAIR;
   const known = [...ownThemes(files, official), ...official.layoutsConfig.layouts.map(entryOf)];
@@ -204,12 +250,15 @@ export function createTheme(files: Project, official: LoadedLayouts, { name, mod
     const title = isPair ? `${name.trim()} ${MODE_NAMES[themeMode]}` : name.trim();
     const template: JsonObject = { ...baseOf(files, official, known, baseId, themeMode), id, name: title, author, mode: themeMode, supportsLightAndDarkModes: isPair };
     const entry: JsonObject = { id, name: title, author, file: `${TEMPLATES}${id}.json`, preview: "", supportsLightAndDarkModes: isPair, ...(isPair ? { [PAIR_KEY]: slug } : {}), mode: themeMode };
-    return { id, template, entry };
+    return { id, mode: themeMode, template, entry };
   });
-  const next: Project = { ...files };
-  for (const theme of made) next[templatePath(theme.id)] = format(theme.template);
+  const startingMode = modeOf(siteOf(files).defaultThemeMode);
+  const opened = made.find(theme => theme.mode === startingMode) ?? made[0];
+  const written: Project = { ...files };
+  for (const theme of made) written[templatePath(theme.id)] = format(theme.template);
   const listed = ownEntries(files) ?? startingEntries(files, official);
-  return { files: withEntries(next, official, [...made.map(theme => theme.entry), ...listed]), ids: made.map(theme => theme.id) };
+  const offered = withEntries(written, official, [...made.map(theme => theme.entry), ...listed]);
+  return { files: startsSite ? startingWith(offered, opened) : offered, ids: made.map(theme => theme.id), id: opened.id };
 }
 
 /** What the file of a template says, when it is one. */

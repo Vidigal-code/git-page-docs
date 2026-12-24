@@ -1,10 +1,8 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
+import { LANGUAGE_URL_PARAM } from "@/shared/config/constants";
 import { useIsHydrated } from "@/shared/lib/use-is-hydrated";
-
-/** The name of the parameter of the address that names the language of the site. */
-const LANGUAGE_PARAMETER = "lang";
 
 /**
  * The language the address asks for; null when it names none. The page of the
@@ -14,5 +12,5 @@ const LANGUAGE_PARAMETER = "lang";
  */
 export function useAskedLanguage(): string | null {
   const params = useSearchParams();
-  return useIsHydrated() ? params.get(LANGUAGE_PARAMETER) : null;
+  return useIsHydrated() ? params.get(LANGUAGE_URL_PARAM) : null;
 }

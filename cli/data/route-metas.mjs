@@ -64,6 +64,14 @@ export const REFERENCE_ROUTE_METAS = {
     titles: { en: "Ordered content blocks", pt: "Blocos de conteúdo ordenados", es: "Bloques de contenido ordenados" },
     descriptions: { en: "Combine and repeat content in one page", pt: "Combine e repita conteúdos na mesma página", es: "Combina y repite contenidos en una página" },
   },
+  56: {
+    titles: { en: "Container options", pt: "Opções dos containers", es: "Opciones de los contenedores" },
+    descriptions: { en: "Actions, buttons of your own and what each container takes", pt: "Ações, botões seus e o que cada container aceita", es: "Acciones, botones propios y lo que acepta cada contenedor" },
+  },
+  57: {
+    titles: { en: "Documentation studio", pt: "Estúdio da documentação", es: "Estudio de la documentación" },
+    descriptions: { en: "Edit a documentation and its themes in the browser", pt: "Edite uma documentação e os temas no navegador", es: "Edita una documentación y sus temas en el navegador" },
+  },
   13: {
     titles: { pt: "Configuração", en: "Configuration", es: "Configuración" },
     descriptions: { pt: "Idiomas, ícones, navegação, foco e acessibilidade", en: "Languages, icons, navigation, focus and accessibility", es: "Idiomas, iconos, navegación, foco y accesibilidad" },

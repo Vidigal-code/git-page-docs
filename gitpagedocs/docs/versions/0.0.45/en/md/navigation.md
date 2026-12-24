@@ -169,6 +169,18 @@ The breadcrumb trail has 1rem of spacing above and below (16 CSS pixels at the d
 
 `routeGuideBrand` and `routeGuideBrandPosition` are separate settings for the document's heading outline/table of contents; they do not control breadcrumbs.
 
+## Links from one page to another
+
+A link of a Markdown page can name another document by its file, read from the place of the one it is in, so the same link works in the repository and on the site:
+
+```markdown
+See [Themes and layouts](themes.md), or go to [how a site is published](getting-started.md#read-and-publish).
+```
+
+The site leads it to the page that shows that document, in the language being read, and opens it at the heading after `#`. A link to the file of a PDF, a video or an audio opens the page that shows it too. A file no page shows keeps the address it was written with.
+
+A link to a page, a button of a container and a link of the cover open it in place: the site is not loaded again, the menu does not open over the text, the reading mode stays open, and the Back button of the browser returns to the page that was being read. In another tab, a link opens the same page, with the version and the look that were being read. The menu, Previous and Next, the breadcrumb and the quick navigation go on writing the address of the page in place of the one before.
+
 ## URLs and previous/next
 
 Versioned URLs use `/v/<version>/`; `?lang=pt` selects a language and `?id=101` selects a page ID. `?name=chapter` selects the document slug. Keep `versionControl.versions[].path` pointing at the matching version config. `site.activeNavigation` enables quick navigation and its Ctrl+K shortcut. Footer previous/next controls follow available menu destinations; focus-mode document navigation has its own option. See Focus mode for its section and document controls.

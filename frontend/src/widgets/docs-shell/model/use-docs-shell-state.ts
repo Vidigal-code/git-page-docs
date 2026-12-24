@@ -13,13 +13,17 @@ export function useDocsShellState(
     blockMenuOnNav: boolean;
     /** How the desktop sidebar is until the reader opens or closes it; closed when left out. */
     sidebarOpenByDefault?: boolean;
+    /** Whether the menu is closed for now, whatever the reader chose: see `ShellHost`. */
+    isSidebarAside?: boolean;
     searchParams: URLSearchParams;
     pathname: string | null;
     getCurrentSearchParams: () => URLSearchParams;
     replaceUrlWithoutNavigation: (path: string, params: URLSearchParams) => void;
+    /** The theme the page that hosts the documentation asks for, in place of the one the reader chose. */
+    shownThemeId?: string;
   },
 ) {
-  const popups = useDocsShellPopups(opts.sidebarOpenByDefault);
+  const popups = useDocsShellPopups(opts.sidebarOpenByDefault, opts.isSidebarAside);
   const defaultLanguage = data.config.site.defaultLanguage;
   const configuredDefaultMode = data.config.site.defaultThemeMode === "light" ? "light" : "dark";
   const initialThemeBaseId = data.config.site.defaultTheme || data.layoutsConfig.layouts[0]?.id;
@@ -32,6 +36,7 @@ export function useDocsShellState(
     themeSelectionMode: data.config.site.hideThemeSelector ? "fixed" : "selectable",
     configuredDefaultMode,
     initialThemeBaseId,
+    shownThemeId: opts.shownThemeId,
     searchParams: opts.searchParams,
     themeModeStorageKey: opts.themeModeStorageKey,
     themeLayoutStorageKey: opts.themeLayoutStorageKey,

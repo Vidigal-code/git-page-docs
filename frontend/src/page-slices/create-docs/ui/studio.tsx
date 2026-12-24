@@ -5,12 +5,13 @@ import type { LoadedDocsData, LoadedLayouts } from "@/entities/docs";
 import { ConfigErrorNotice, resolveConfigErrorLabels } from "@/features/config-error";
 import { ConfirmPopup } from "@/shared/ui/confirm-popup/confirm-popup";
 import { SelectionDialog, readThemeVars, type SelectionDialogOption } from "@/shared/ui/selection-dialog";
-import { DocsShell, ShellHostProvider, type HostedSourceEdit, type ShellHost } from "@/widgets/docs-shell";
+import { DocsShell, ShellHostProvider, forgetReaderChoices, type HostedSourceEdit, type ShellHost } from "@/widgets/docs-shell";
 import { fill, getStudioTexts, problemText, type ExportFormat, type StudioTexts } from "../content";
 import { archive } from "../model/archives";
 import { addSequencePage, duplicateBlock, duplicateSequencePage, moveBlock, pageBlocks, removeBlock, removeWithPages, sequenceOf, type BlockPlace } from "../model/arrangement";
 import {
   COMPOSED_PAGE,
+  LANGUAGE,
   VERSION,
   addContainer,
   addVersion,
@@ -20,45 +21,57 @@ import {
   removeComposedPage,
   type AddableType,
   type ContainerRef,
+  type NewContainer,
 } from "../model/containers";
-import { openingField, type PressedText, type SheetKind } from "../model/editor";
+import { openingField, type PressedText, type Sheet, type SheetKind } from "../model/editor";
+import type { ShownContainer } from "../model/in-place/container-options";
+import { withPageSetting, type PagePartRef, type SettingReach } from "../model/in-place/page-settings";
 import { encode, exportFolder, isWholeProject, mergeFiles, readFiles, removeFile, renameFile } from "../model/files";
 import { exportedFiles, folderNames, withFolderNames, type FolderNames } from "../model/folders";
 import type { Choice } from "../model/form";
 import { documentHints, formHints, type HintSources } from "../model/hints";
+import { addLanguage } from "../model/languages";
 import { removeMenuRow, type MenuRow } from "../model/menu-rows";
-import { readPart, writePart, type Part, type PartRef } from "../model/parts";
-import { StudioError, blankProject, isOneOf, type JsonValue, type Project } from "../model/project";
+import { isPartOfPage, readPart, writePart, type Part, type PartRef } from "../model/parts";
+import { StudioError, blankProject, isJsonObject, isOneOf, siteName, type Project } from "../model/project";
 import type { SearchEntry } from "../model/search";
 import { commandOf } from "../model/shortcuts";
 import { controlsOf } from "../model/site-controls";
 import { withSourceEdit } from "../model/sources";
 import { SITE_SECTIONS, writtenSiteDefaults, type SiteSection } from "../model/site-sections";
-import { createTheme, importTheme, listThemes, offerThemes, removeTheme, settleThemes, templatePath, type NewTheme } from "../model/themes";
+import { baseThemeOf, createTheme, importTheme, listThemes, offerThemes, removeTheme, type NewTheme } from "../model/themes";
 import { useAskedLanguage } from "../model/use-asked-language";
+import { useInPlaceSteps } from "../model/use-in-place-steps";
 import { useProjectHistory } from "../model/use-project-history";
 import { useStudioDocs } from "../model/use-studio-docs";
 import { AddDialog } from "./add-dialog";
 import { BlockControls, MenuItemControls, PageControls } from "./block-controls";
-import { download, isTypingIn, openPage } from "./browser";
+import { download, isTypingIn, openLanguage, openPage, shownTheme } from "./browser";
 import { CardControls, CardListControls } from "./card-controls";
 import type { ControlAction } from "./container-controls";
 import { ControlList } from "./control-list";
-import { Dock, MORE_ACTIONS, dockLabel, type DockAction, type StudioView } from "./dock";
+import { Dock, MORE_ACTIONS, dockLabel, type DockAction, type StudioMode, type StudioView } from "./dock";
 import { FoldersDialog } from "./folders-dialog";
+import { InPlaceEditing } from "./in-place/in-place-editing";
+import { VisibilityPanel } from "./in-place/visibility-panel";
+import { JsonForm, type JsonFormProps } from "./json-form";
 import { NameDialog } from "./name-dialog";
 import { NewThemeDialog } from "./new-theme-dialog";
 import { NoticeBar, type DoneText, type Notice } from "./notice-bar";
-import { PartEditor } from "./part-editor";
+import { PartEditor, type PartEditorProps } from "./part-editor";
 import { pageTitle, partTitle, type PartNames } from "./part-title";
 import { PathDialog } from "./path-dialog";
 import { SearchPanel } from "./search-panel";
 import { ShellBoundary } from "./shell-boundary";
 import { StudioScopeProvider, type ContainerPartRef, type DrawnRef, type EditOptions, type StudioScope } from "./studio-scope";
+import { ThemeForm } from "./theme-form";
 import { ThemesDialog } from "./themes-dialog";
 import { useCardActions } from "./use-card-actions";
 import { useClickEdit, type PressedPlace } from "./use-click-edit";
+import { useFreshStart } from "./use-fresh-start";
 import { usePressedInView } from "./use-pressed-in-view";
+import { useSpokenLanguage } from "./use-spoken-language";
+import { useThemeEditing } from "./use-theme-editing";
 import styles from "./studio.module.css";
 
 /** How long the studio says that something was done. */
@@ -70,8 +83,6 @@ type ImportSource = (typeof IMPORT_SOURCES)[number];
 /** What is done to a file, in the order it is offered. */
 const FILE_ACTIONS = ["download", "rename", "remove"] as const;
 type FileAction = (typeof FILE_ACTIONS)[number];
-/** The group of a template a theme is opened on: the colors, which tell a theme apart. */
-const THEME_COLORS = "colors";
 
 /** The lists a choice is made from, each in a dialog of its own. */
 const CHOICE_KINDS = ["more", "export", "import"] as const;
@@ -89,6 +100,7 @@ type Overlay =
   | { kind: "reset" | "clear" }
   | { kind: "add" | "themes" | "newTheme" | "folders" }
   | { kind: "sequence"; ref: ContainerPartRef }
+  | { kind: "visibility"; shown: ShownContainer }
   | { kind: "actions"; title: string; actions: readonly ControlAction[] }
   | { kind: "contentOf"; pages: readonly ContainerRef[] }
   | { kind: ChoiceKind };
@@ -125,6 +137,7 @@ const isSection = (value: string): value is SiteSection => isOneOf(SITE_SECTIONS
 const isCancelled = (reason: unknown): boolean => reason instanceof DOMException && reason.name === "AbortError";
 const hasPages = (data: LoadedDocsData | null | undefined): data is LoadedDocsData => (data?.pages?.length ?? 0) > 0;
 const fileName = (path: string): string => path.slice(path.lastIndexOf("/") + 1);
+const renderThemeForm = (form: JsonFormProps): ReactNode => <ThemeForm {...form} />;
 
 /** Something read of the documentation once for each thing it is asked of, however often the bars of a page ask. */
 function readOnce<Asked, Key, Read extends object>(keyOf: (asked: Asked) => Key, read: (asked: Asked) => Read): (asked: Asked) => Read {
@@ -170,11 +183,12 @@ export function Studio({ initial, layouts }: Readonly<StudioProps>) {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [dragged, setDragged] = useState<BlockPlace | null>(null);
-  /** Whether a press on a container opens what it shows to be edited; turned off, the documentation is used as its reader uses it. */
-  const [isClickEdit, setIsClickEdit] = useState(true);
+  /** What a press on the documentation does; null leaves it to be used as its reader uses it. */
+  const [mode, setMode] = useState<StudioMode | null>("clickEdit");
   const [dialogTheme, setDialogTheme] = useState<CSSProperties>({});
   const rootRef = useRef<HTMLDivElement>(null);
   const liveRef = useRef<HTMLDivElement>(null);
+  const dockRef = useRef<HTMLElement>(null);
   const filesInput = useRef<HTMLInputElement>(null);
   const folderInput = useRef<HTMLInputElement>(null);
   const askedLanguage = useAskedLanguage();
@@ -185,14 +199,18 @@ export function Studio({ initial, layouts }: Readonly<StudioProps>) {
   const { files, isRestored, canUndo, canRedo, apply, undo, redo } = useProjectHistory(initial, report);
   // What is being written is drawn at once; the documentation itself changes when it is saved.
   const { data, drawn, problem: docsProblem } = useStudioDocs(isRestored ? draft ?? files : null, layouts);
+  const { visit, isAwaited, startOver } = useFreshStart(drawn === files);
   // The studio speaks the language of the documentation it shows; with no page to show, the one the address or the site names.
   const language = shellLanguage ?? askedLanguage ?? openingLanguage(files);
-  const texts: StudioTexts = getStudioTexts(language);
-  const names = useMemo<PartNames>(() => ({ texts, containers: listContainers(files), language }), [files, language, texts]);
+  const spokenLanguage = useSpokenLanguage(language);
+  const texts: StudioTexts = getStudioTexts(spokenLanguage);
+  const themeList = useMemo(() => listThemes(files, layouts), [files, layouts]);
+  const names = useMemo<PartNames>(() => ({ texts, containers: listContainers(files), themes: themeList, language }), [files, language, texts, themeList]);
   /** What each page shows, and the pages each container shows one at a time, read once for each documentation. */
   const blocksOf = useMemo(() => readOnce((pageId: number) => pageId, pageId => pageBlocks(files, pageId)), [files]);
   const pagesOf = useMemo(() => readOnce((ref: ContainerRef) => `${ref.type}:${ref.id}`, ref => sequenceOf(files, ref)), [files]);
-  const themeList = useMemo(() => listThemes(files, layouts), [files, layouts]);
+  const editor = overlay?.kind === "editor" ? overlay : null;
+  const { shownThemeId, onSheet, chooseTheme } = useThemeEditing(data?.layoutsConfig.layouts, editor);
 
   /** Shows one thing over the studio, or nothing. What an editor was showing of a part that was not saved leaves the page with it. */
   const show = useCallback((next: Overlay | null) => {
@@ -206,6 +224,11 @@ export function Studio({ initial, layouts }: Readonly<StudioProps>) {
     show(next);
   }, [show]);
   const done = useCallback((text: DoneText) => setNotice({ kind: "done", text }), []);
+  const undoStep = useCallback(() => {
+    undo();
+    done("undone");
+  }, [done, undo]);
+  const { applyInPlace, stepBack } = useInPlaceSteps({ files, drawn, apply, undo: undoStep });
   /** Does something to the documentation and says that it was done; what could not be done is said instead. */
   const attempt = useCallback((act: () => DoneText) => {
     try {
@@ -241,20 +264,18 @@ export function Studio({ initial, layouts }: Readonly<StudioProps>) {
       return;
     }
     const actions: Record<Exclude<DockAction, SiteSection>, () => void> = {
-      undo: () => {
-        undo();
-        done("undone");
-      },
+      undo: stepBack,
       redo: () => {
         redo();
         done("redone");
       },
-      // What the page shows is edited at once; a page that shows several asks which.
+      // What the page shows is edited at once; a page that shows several asks which. From then on a press on the page opens the same editor.
       content: () => {
+        setMode("content");
         if (readPages.length === 1) edit({ kind: "container", type: readPages[0].type, id: readPages[0].id }, { opensOn: "content" });
         else if (readPages.length > 1) open({ kind: "contentOf", pages: readPages });
       },
-      clickEdit: () => setIsClickEdit(isOn => !isOn),
+      clickEdit: () => setMode(current => (current === "clickEdit" ? null : "clickEdit")),
       menu: () => edit({ kind: "menu" }),
       settings: () => edit({ kind: "site" }),
       themes: () => open({ kind: "themes" }),
@@ -265,23 +286,24 @@ export function Studio({ initial, layouts }: Readonly<StudioProps>) {
       clear: () => open({ kind: "clear" }),
     };
     actions[action]();
-  }, [done, edit, open, readPages, redo, undo]);
-
-  const pressedActions = useMemo(() => new Set<DockAction>(isClickEdit ? ["clickEdit"] : []), [isClickEdit]);
+  }, [done, edit, open, readPages, redo, stepBack]);
 
   /** Opens what a container shows, to be written where it was pressed: at the card of a list, and where its text says what the press landed on. */
   const editContent = useCallback((ref: ContainerRef, { card, texts: at }: PressedPlace) => (
     edit({ kind: "container", type: ref.type, id: ref.id }, { opensOn: "content", field: card, at })
   ), [edit]);
-  // A press edits a container while nothing is open over the studio: an editor that is open keeps what it has until it is saved or left.
-  useClickEdit(liveRef, isClickEdit && overlay === null && view === "documentation", editContent);
+  /** Whether nothing is open over the studio: the list of what is shown stands beside the page, which is used as before. */
+  const isUncovered = overlay === null || overlay.kind === "visibility";
+  // A press edits the page then: an editor that is open keeps what it has until it is saved or left.
+  const hearsPresses = view === "documentation" && isUncovered;
+  useClickEdit(liveRef, mode === "content" && hearsPresses, editContent);
 
   /** Keeps the text of a program or of a diagram that was edited where its container is drawn. */
   const keepSource = useCallback((edited: HostedSourceEdit) => attempt(() => {
     // The text is written into the documentation as it is by now: the container that hands it over may be leaving the page.
-    apply(present => withSourceEdit(present, edited.origin, edited.source));
+    applyInPlace(present => withSourceEdit(present, edited.origin, edited.source));
     return "saved";
-  }), [apply, attempt]);
+  }), [applyInPlace, attempt]);
 
   const disabledActions = useMemo(() => {
     const disabled = new Set<DockAction>();
@@ -293,7 +315,7 @@ export function Studio({ initial, layouts }: Readonly<StudioProps>) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (overlay || event.defaultPrevented) return;
+      if (!isUncovered || event.defaultPrevented) return;
       const command = commandOf(event, isTypingIn(event.target));
       if (!command || command === "save") return;
       event.preventDefault();
@@ -302,36 +324,44 @@ export function Studio({ initial, layouts }: Readonly<StudioProps>) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [act, disabledActions, overlay]);
-
-  /** The documentation with a part as its editor has it. */
-  const withPart = useCallback((ref: PartRef, part: Part): Project => {
-    const written = writePart(files, ref, part);
-    // The list of the themes says of each what its file says, which may just have been edited.
-    return ref.kind === "file" ? settleThemes(written) : written;
-  }, [files]);
+  }, [act, disabledActions, isUncovered]);
 
   const save = (part: Part): void => {
-    if (overlay?.kind !== "editor") return;
-    apply(withPart(overlay.ref, part));
+    if (!editor) return;
+    apply(writePart(files, editor.ref, part));
+    // A theme that was edited stays on the page once it is saved.
+    if (shownThemeId !== undefined) chooseTheme(shownThemeId);
     done("saved");
     closeOverlay();
   };
 
-  const create = (type: AddableType, title: string): void => {
-    if (type === VERSION) {
-      apply(addVersion(files, title));
-      done("added");
-      closeOverlay();
-      return;
-    }
+  const createContainer = (type: NewContainer["type"], title: string): void => {
     const added = addContainer(files, { type, title, languages: projectLanguages(files) });
     apply(added.files);
-    done("added");
     setView("documentation");
     openPage(added.id, language);
     // What was added opens at once, for its content to be written.
     edit(type === COMPOSED_PAGE ? { kind: "page", id: added.id } : { kind: "container", type, id: added.id }, { from: added.files, opensOn: "content" });
+  };
+
+  /** Writes the documentation in one more language, and shows it there. */
+  const createLanguage = (code: string): void => {
+    const added = addLanguage(files, { code, from: language });
+    apply(added.files);
+    openLanguage(added.code);
+    closeOverlay();
+  };
+
+  const createVersion = (name: string): void => {
+    apply(addVersion(files, name));
+    closeOverlay();
+  };
+
+  const create = (type: AddableType, title: string): void => {
+    if (type === VERSION) createVersion(title);
+    else if (type === LANGUAGE) createLanguage(title);
+    else createContainer(type, title);
+    done("added");
   };
 
   /** Adds a page to the ones a container shows one at a time, and opens it to be written. */
@@ -342,12 +372,13 @@ export function Studio({ initial, layouts }: Readonly<StudioProps>) {
     edit({ kind: "container", type: ref.type, id: added.id }, { from: added.files, opensOn: "content" });
   };
 
-  /** Makes a theme of the project, and opens its colors to be chosen. */
+  /** Makes a theme of the project. The page is drawn with it from that moment on, and it opens to be edited. */
   const createOwnTheme = (theme: NewTheme): void => {
     const made = createTheme(files, layouts, theme);
     apply(made.files);
+    chooseTheme(made.id);
     done("added");
-    edit({ kind: "file", path: templatePath(made.ids[0]) }, { from: made.files, field: THEME_COLORS });
+    edit({ kind: "theme", id: made.id }, { from: made.files });
   };
 
   const offerOfficialThemes = (ids: string[]): void => {
@@ -418,9 +449,11 @@ export function Studio({ initial, layouts }: Readonly<StudioProps>) {
     event.target.value = "";
     void importFiles(input);
   };
-  /** Brings what the file of a template says in as a theme of the project. */
+  /** Brings what the file of a template says in as a theme of the project, and draws the page with it. */
   const importOwnTheme = (text: string): void => {
-    apply(importTheme(files, layouts, text).files);
+    const brought = importTheme(files, layouts, text);
+    apply(brought.files);
+    chooseTheme(brought.id);
     done("imported");
   };
   const onDrop = (event: DragEvent<HTMLDivElement>): void => {
@@ -446,6 +479,7 @@ export function Studio({ initial, layouts }: Readonly<StudioProps>) {
     dragged,
     setDragged,
     edit,
+    showParts: shown => open({ kind: "visibility", shown }),
     askRemoval: (ref, place) => open({ kind: "remove", ref, place }),
     listActions: (title, actions) => open({ kind: "actions", title, actions }),
     duplicatePage: (owner, page) => attempt(() => {
@@ -466,27 +500,45 @@ export function Studio({ initial, layouts }: Readonly<StudioProps>) {
     askSequencePage: ref => open({ kind: "sequence", ref }),
   }), [apply, attempt, blocksOf, cardActions, dragged, edit, files, language, names, open, pagesOf, texts]);
 
+  /** What a document with nothing written in it shows where its first text is written, as a text of its styles. */
+  const blankHint = useMemo(() => ({ "--studio-blank": JSON.stringify(texts.inPlace.startWriting) }) as CSSProperties, [texts]);
+  const isMenuAside = editor !== null && isPartOfPage(editor.ref);
   /** What the studio adds to the documentation it hosts, and what it is told by it. It stays the same, so the documentation is not drawn again for it. */
   const host = useMemo<ShellHost>(
-    () => ({ ...HOST_CONTROLS, followsStartingLook: true, onLanguage: setShellLanguage, onPage: setShellPage, onSourceEdit: keepSource }),
-    [keepSource],
+    () => ({ ...HOST_CONTROLS, followsStartingLook: true, isMenuAside, shownThemeId, onLanguage: setShellLanguage, onPage: setShellPage, onSourceEdit: keepSource }),
+    [isMenuAside, keepSource, shownThemeId],
   );
 
   /** The documentation as its site draws it. It is drawn again for another documentation alone: what opens over it and what the studio says leave it as it is. */
-  const shell = useMemo(() => (hasPages(data) ? <DocsShell data={data} /> : null), [data]);
+  const shell = useMemo(() => (hasPages(data) ? <DocsShell key={visit} data={data} /> : null), [data, visit]);
 
-  const editor = overlay?.kind === "editor" ? overlay : null;
   usePressedInView(rootRef, liveRef, editor);
   const editedRef = editor?.ref;
   /** What the part of the site being edited draws, listed above the form of its settings. */
   const controls = controlsOf(editedRef?.kind === "site" ? editedRef.section : undefined);
-  const renderControls = (value: JsonValue, onChange: (value: JsonValue) => void): ReactNode => (
-    <ControlList controls={controls} value={value} defaults={siteDefaults} texts={texts} onChange={onChange} />
+  const renderSiteForm = (form: JsonFormProps): ReactNode => (
+    <>
+      {/* A filter narrows what is shown to the fields it finds. */}
+      {form.filter.trim() === "" && <ControlList controls={controls} value={form.value} defaults={siteDefaults} texts={texts} onChange={form.onChange} />}
+      <JsonForm {...form} />
+    </>
   );
+  /** The form of what is edited, for a part that has one of its own. */
+  const renderForm = (): PartEditorProps["renderForm"] => {
+    if (editedRef?.kind === "theme") return renderThemeForm;
+    return controls.length > 0 ? renderSiteForm : undefined;
+  };
+  /** The two themes the site goes between are told apart by their modes. */
+  const themeSheet = ({ value }: Sheet): string => texts.themeModes[isJsonObject(value) && value.mode === "light" ? "light" : "dark"];
+  /** What the sheets of what is edited are called, for a part whose sheets are not the same file in each language. */
+  const nameSheet = (): PartEditorProps["nameSheet"] => {
+    if (editedRef?.kind === "theme") return themeSheet;
+    return editedRef?.kind === "site" ? () => texts.versionSettings : undefined;
+  };
   /** Draws the part being edited as its editor has it now. */
   const showDraft = useCallback((part: Part) => {
-    if (editedRef) setDraft(withPart(editedRef, part));
-  }, [editedRef, withPart]);
+    if (editedRef) setDraft(writePart(files, editedRef, part));
+  }, [editedRef, files]);
   /** What the forms of the part being edited are helped with: its own, and the ones of its files. */
   const hints = useMemo(() => {
     if (!editor) return null;
@@ -499,7 +551,7 @@ export function Studio({ initial, layouts }: Readonly<StudioProps>) {
     more: {
       title: texts.actions,
       options: MORE_ACTIONS.map(action => ({ id: action, label: dockLabel(texts, action) })),
-      selected: isClickEdit ? "clickEdit" : undefined,
+      selected: mode ?? undefined,
       choose: (action) => {
         if (isDockAction(action)) act(action);
       },
@@ -563,6 +615,14 @@ export function Studio({ initial, layouts }: Readonly<StudioProps>) {
     if (ref.kind === "page") return removeComposedPage(files, ref.id);
     return place ? removeBlock(files, place) : removeWithPages(files, ref);
   };
+  /** Puts another documentation in the place of this one. It starts as on a first visit, and so does the studio: with nothing that was chosen for the one before. */
+  const startWith = (next: Project): void => {
+    apply(next);
+    for (const project of [files, next]) forgetReaderChoices(siteName(project));
+    startOver(language);
+    setView("documentation");
+    setMode("clickEdit");
+  };
   /** Does what a question was answered yes to; what it returns says what was done. */
   const answer = (asked: Confirmation): DoneText => {
     if (asked.kind === "remove") {
@@ -582,20 +642,28 @@ export function Studio({ initial, layouts }: Readonly<StudioProps>) {
       return "removed";
     }
     if (asked.kind === "replace") {
-      apply(asked.incoming);
+      startWith(asked.incoming);
       return "imported";
     }
     if (asked.kind === "reset") {
-      apply(initial);
+      startWith(initial);
       return "wasReset";
     }
-    apply(blankProject(files, texts.newName));
+    startWith(blankProject(files, texts.newName));
     return "cleared";
   };
   const confirm = (): void => {
     if (confirmation) attempt(() => answer(confirmation));
   };
   const isSearching = view === "search";
+  /** Turns something the page shows on or off. The page says what it did, so nothing else does. */
+  const showPart = (ref: PagePartRef, isShown: boolean, reach: SettingReach): void => {
+    try {
+      apply(withPageSetting(files, ref, { id: "visible", language, value: isShown, reach }));
+    } catch (reason) {
+      report(reason);
+    }
+  };
 
   const documentation = (): ReactNode => {
     if (data === undefined) return <output className={styles.state}>{texts.loading}</output>;
@@ -612,6 +680,7 @@ export function Studio({ initial, layouts }: Readonly<StudioProps>) {
         </div>
       );
     }
+    if (isAwaited) return <output className={styles.state} aria-label={texts.loading} />;
     return (
       <ShellBoundary resetKey={data} renderFallback={reason => <div className={styles.state}><p className={styles.problem} role="alert">{problemText(texts, reason)}</p></div>}>
         <StudioScopeProvider value={scope}><ShellHostProvider value={host}>{shell}</ShellHostProvider></StudioScopeProvider>
@@ -620,14 +689,21 @@ export function Studio({ initial, layouts }: Readonly<StudioProps>) {
   };
 
   return (
-    <div ref={rootRef} className={styles.studio} data-editing={editor ? "" : undefined} data-click-edit={isClickEdit ? "" : undefined}
+    <div ref={rootRef} className={styles.studio} style={blankHint} data-editing={editor ? "" : undefined} data-mode={mode ?? undefined}
       onDragOver={event => event.preventDefault()} onDrop={onDrop}>
       <div ref={liveRef} className={styles.live} role="tabpanel" aria-label={texts.documentation} inert={isSearching && !editor}>{documentation()}</div>
+      {mode === "clickEdit" && hearsPresses && !isAwaited && hasPages(data) && (
+        // Another page, or another language, is another page to change: what was being written of the one before is kept.
+        <StudioScopeProvider key={`${visit}:${language}:${shellPage}`} value={scope}>
+          <InPlaceEditing region={liveRef} dock={dockRef} files={files} drawn={drawn} language={language} pageId={shellPage} apply={applyInPlace} preview={setDraft}
+            done={done} report={report} onOpen={overlay ? closeOverlay : undefined} />
+        </StudioScopeProvider>
+      )}
       {isSearching && (
         // The search gives its place to the page while a part it found is edited, and has what was searched when the editor closes.
         <div hidden={editor !== null}>
           <SearchPanel files={files} language={language} texts={texts}
-            onEdit={(entry: SearchEntry) => edit(entry.ref, { field: entry.field })} onFile={path => open({ kind: "file", path })} onClose={() => setView("documentation")}
+            onEdit={(entry: SearchEntry) => edit(entry.ref, { field: entry.field, opensOn: entry.opensOn })} onFile={path => open({ kind: "file", path })} onClose={() => setView("documentation")}
             onOpen={(pageId) => {
               setView("documentation");
               openPage(pageId, language);
@@ -636,7 +712,7 @@ export function Studio({ initial, layouts }: Readonly<StudioProps>) {
       )}
       {(notice || isBusy) && <NoticeBar texts={texts} notice={notice} onClose={() => setNotice(null)} />}
       {isRestored && (
-        <Dock view={view} texts={texts} disabled={disabledActions} pressed={pressedActions} isHidden={editor !== null} onView={setView} onAction={act}
+        <Dock ref={dockRef} view={view} mode={mode} texts={texts} disabled={disabledActions} isHidden={editor !== null} onView={setView} onAction={act}
           onMore={() => open({ kind: "more" })} />
       )}
       <input ref={filesInput} type="file" hidden multiple aria-label={texts.importFiles} onChange={onPicked} />
@@ -644,10 +720,13 @@ export function Studio({ initial, layouts }: Readonly<StudioProps>) {
 
       {editor && hints && (
         <PartEditor key={JSON.stringify(editor.ref)} title={partTitle(editor.ref, names)} part={editor.part} field={editor.field} opensOn={editor.opensOn} at={editor.at}
-          hints={hints.part} documentHints={hints.documents} language={language} texts={texts} renderLead={controls.length > 0 ? renderControls : undefined}
-          onDraft={showDraft} onSave={save} onCancel={closeOverlay} />
+          hints={hints.part} documentHints={hints.documents} language={language} texts={texts} renderForm={renderForm()}
+          nameSheet={nameSheet()} onSheet={onSheet} onDraft={showDraft} onSave={save} onCancel={closeOverlay} />
       )}
-      {overlay?.kind === "add" && <AddDialog texts={texts} onCreate={create} onCancel={closeOverlay} />}
+      {overlay?.kind === "visibility" && (
+        <VisibilityPanel key={JSON.stringify(overlay.shown)} shown={overlay.shown} files={files} names={names} onShow={showPart} onClose={closeOverlay} />
+      )}
+      {overlay?.kind === "add" && <AddDialog texts={texts} language={spokenLanguage} onCreate={create} onCancel={closeOverlay} />}
       {overlay?.kind === "sequence" && (
         <NameDialog title={texts.sequenceTitle} label={texts.name} hint={texts.sequenceHint} texts={texts} onCancel={closeOverlay}
           onCreate={title => createSequencePage(overlay.ref, title)} />
@@ -655,10 +734,10 @@ export function Studio({ initial, layouts }: Readonly<StudioProps>) {
       {overlay?.kind === "themes" && (
         <ThemesDialog texts={texts} themes={themeList} onSave={offerOfficialThemes} onCancel={closeOverlay}
           onNew={() => open({ kind: "newTheme" })} onImport={importOwnTheme} onFolders={() => open({ kind: "folders" })}
-          onEdit={id => edit({ kind: "file", path: templatePath(id) }, { field: THEME_COLORS })} onRemove={id => open({ kind: "removeTheme", id })} />
+          onEdit={id => edit({ kind: "theme", id })} onRemove={id => open({ kind: "removeTheme", id })} />
       )}
       {overlay?.kind === "newTheme" && themeList.length > 0 && (
-        <NewThemeDialog texts={texts} themes={themeList} startsFrom={(themeList.find(theme => theme.isOffered) ?? themeList[0]).id} onCreate={createOwnTheme} onCancel={closeOverlay} />
+        <NewThemeDialog texts={texts} themes={themeList} startsFrom={baseThemeOf(files, themeList, shownTheme())} onCreate={createOwnTheme} onCancel={closeOverlay} />
       )}
       {overlay?.kind === "folders" && <FoldersDialog texts={texts} names={folderNames(files)} onSave={nameFolders} onCancel={closeOverlay} />}
       {overlay?.kind === "rename" && <PathDialog texts={texts} path={overlay.path} onRename={to => rename(overlay.path, to)} onCancel={closeOverlay} />}

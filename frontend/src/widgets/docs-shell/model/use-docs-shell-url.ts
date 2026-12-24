@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toFullPath } from "@/shared/lib/base-path";
+import { replaceAddress } from "@/shared/lib/replace-address";
 
 export function useDocsShellUrl() {
   const pathname = usePathname();
@@ -19,8 +20,7 @@ export function useDocsShellUrl() {
       if (typeof window !== "undefined") {
         const appPath = nextPathname || pathname || "/";
         const qs = params.toString();
-        const nextUrl = qs ? `${toFullPath(appPath)}?${qs}` : toFullPath(appPath);
-        window.history.replaceState({}, "", nextUrl);
+        replaceAddress(qs ? `${toFullPath(appPath)}?${qs}` : toFullPath(appPath));
         return;
       }
       const normalizedPath = nextPathname || pathname || "/";

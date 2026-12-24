@@ -80,6 +80,18 @@ export interface ShellHost {
    * what it writes.
    */
   followsStartingLook?: boolean;
+  /**
+   * Whether the menu, which opens over the page, is closed for now: a host
+   * that edits what is read needs all of it to be seen. The reader can open it
+   * meanwhile, and has it as it was afterwards.
+   */
+  isMenuAside?: boolean;
+  /**
+   * The theme to draw for now, in place of the one the reader chose: a host
+   * that edits a theme shows it as it is being written. Nothing of the choice
+   * of the reader changes, and it is drawn again once no theme is asked for.
+   */
+  shownThemeId?: string;
 }
 
 const ShellHostContext = createContext<ShellHost | null>(null);

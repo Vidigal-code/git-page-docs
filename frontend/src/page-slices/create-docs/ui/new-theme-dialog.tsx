@@ -27,9 +27,10 @@ export function NewThemeDialog({ texts, themes, startsFrom, onCreate, onCancel }
   const [name, setName] = useState("");
   const [mode, setMode] = useState<NewThemeMode>("pair");
   const [baseId, setBaseId] = useState(startsFrom);
+  const [startsSite, setStartsSite] = useState(true);
   const nameId = useId();
   return (
-    <SmallDialog title={texts.newTheme} submitLabel={texts.create} texts={texts} onSubmit={() => onCreate({ name: name.trim(), mode, baseId })} onCancel={onCancel}>
+    <SmallDialog title={texts.newTheme} submitLabel={texts.create} texts={texts} onSubmit={() => onCreate({ name: name.trim(), mode, baseId, startsSite })} onCancel={onCancel}>
       <div className={styles.field}>
         <label htmlFor={nameId} className={styles.fieldName}>{texts.themeName}</label>
         <div className={styles.fieldControl}>
@@ -51,6 +52,10 @@ export function NewThemeDialog({ texts, themes, startsFrom, onCreate, onCancel }
           <ModalSelect label={texts.themeBase} closeLabel={texts.close} value={baseId} options={themes.map(theme => ({ id: theme.id, label: theme.name }))} onValueChange={setBaseId} />
         </div>
       </div>
+      <label className={styles.themeChoice}>
+        <input type="checkbox" className={styles.checkbox} checked={startsSite} onChange={event => setStartsSite(event.target.checked)} />
+        <span>{texts.startsSite}</span>
+      </label>
     </SmallDialog>
   );
 }

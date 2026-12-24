@@ -1,14 +1,11 @@
 import { resolvePageHierarchy, type ContentType, type GitPageDocsConfig, type LoadedDocsData, type LoadedPage } from "@/entities/docs";
-import { stripFullscreenParams } from "./use-docs-shell-fullscreen.helpers";
+import { MENU_URL_PARAM, PAGE_URL_PARAM } from "@/shared/config/constants";
+import { FULLSCREEN_PARAM_KEYS } from "./use-docs-shell-fullscreen.helpers";
 import { isAddressedPagePending } from "./use-docs-shell-url-params.helpers";
 import { withQuery } from "./with-query";
 
 /** Query parameter of the content-only view: `?menu=en&id=12&only=html` shows that content and nothing around it. */
 export const STANDALONE_PARAM = "only";
-const LANGUAGE_PARAM = "menu";
-const PAGE_PARAM = "id";
-/** What names the page an address shows: its id, or the name of its file in either spelling. */
-const PAGE_PARAMS = [PAGE_PARAM, "name", "nome"] as const;
 
 /** Content types that can be opened on their own. */
 export const STANDALONE_TYPES = ["md", "source-viewer", "html", "video", "audio", "pdf", "mmd", "code", "downloads", "home", "links"] as const satisfies readonly ContentType[];
@@ -62,13 +59,13 @@ export function standaloneRequest(
 }
 
 /**
- * The query of the address once the reader goes to the page `next` names. A content opened on its own
- * belongs to the page it was opened from: another page opens in the documentation, with everything around it.
+ * What an address says besides the content it opens on its own or over the whole screen. That one belongs
+ * to its page: another page opens in the documentation, with everything around it.
  */
-export function queryAfterPageChange(current: URLSearchParams, next: URLSearchParams): URLSearchParams {
-  const params = new URLSearchParams(next);
-  if (PAGE_PARAMS.some((name) => current.get(name) !== next.get(name))) params.delete(STANDALONE_PARAM);
-  return params;
+export function withoutContent(params: URLSearchParams): URLSearchParams {
+  const rest = new URLSearchParams(params);
+  for (const name of [STANDALONE_PARAM, ...FULLSCREEN_PARAM_KEYS]) rest.delete(name);
+  return rest;
 }
 
 interface StandaloneTarget {
@@ -77,26 +74,34 @@ interface StandaloneTarget {
   language: string;
 }
 
+type PageTarget = Omit<StandaloneTarget, "type">;
+
+function pageQuery(currentParams: URLSearchParams, { language, pageId }: PageTarget): URLSearchParams {
+  const params = withoutContent(currentParams);
+  params.set(MENU_URL_PARAM, language);
+  params.set(PAGE_URL_PARAM, String(pageId));
+  return params;
+}
+
+/** The address of a page of the documentation, in a language. It keeps the query of the current address and drops what belongs to one content. */
+export function buildPageHref(path: string, currentParams: URLSearchParams, target: PageTarget): string {
+  return withQuery(path, pageQuery(currentParams, target));
+}
+
 /**
  * The address that opens one content of a page on its own. It keeps the query
  * of the current address (version, access parameters) and names the page and
  * the language explicitly, so the link works for whoever receives it.
  */
-/** The address of a page of the documentation, in a language. It keeps the query of the current address and drops what belongs to one content. */
-export function buildPageHref(path: string, currentParams: URLSearchParams, target: Omit<StandaloneTarget, "type">): string {
-  const params = new URLSearchParams(currentParams);
-  stripFullscreenParams(params, "always");
-  params.delete(STANDALONE_PARAM);
-  params.set(LANGUAGE_PARAM, target.language);
-  params.set(PAGE_PARAM, String(target.pageId));
+export function buildStandaloneHref(path: string, currentParams: URLSearchParams, target: StandaloneTarget): string {
+  const params = pageQuery(currentParams, target);
+  params.set(STANDALONE_PARAM, target.type);
   return withQuery(path, params);
 }
 
-export function buildStandaloneHref(path: string, currentParams: URLSearchParams, target: StandaloneTarget): string {
-  const params = new URLSearchParams(currentParams);
-  stripFullscreenParams(params, "always");
-  params.set(LANGUAGE_PARAM, target.language);
-  params.set(PAGE_PARAM, String(target.pageId));
-  params.set(STANDALONE_PARAM, target.type);
-  return withQuery(path, params);
+/** The address of a link of a text, with what the one being read says besides its page: the version, the access of its reader and the look they chose. */
+export function completeAddress(link: Pick<HTMLAnchorElement, "search" | "hash">, currentParams: URLSearchParams): string {
+  const params = withoutContent(currentParams);
+  for (const [name, value] of new URLSearchParams(link.search)) params.set(name, value);
+  return `${withQuery("", params)}${link.hash}`;
 }

@@ -5,7 +5,8 @@ const MINIMUM_MOBILE_SCROLLBAR_GAP = 4;
 const MAXIMUM_MOBILE_SCROLLBAR_GAP = 16;
 const MINIMUM_DESKTOP_SCROLLBAR_GAP = 24;
 const MAXIMUM_SCROLLBAR_WIDTH = 4;
-const MAXIMUM_MOBILE_SCROLLBAR_GUTTER = 2 * MAXIMUM_SCROLLBAR_WIDTH;
+/** The entries of this guide stand in the middle: the side without a scroll bar keeps the same room as the one that has it. */
+const MAXIMUM_SCROLLBAR_GUTTER = 2 * MAXIMUM_SCROLLBAR_WIDTH;
 const MAXIMUM_THUMB_OPACITY = 0.5;
 const MAXIMUM_HORIZONTAL_OVERFLOW = 1;
 
@@ -48,7 +49,7 @@ for (const width of [390, 1280]) {
     expect(geometry.horizontalOverflow).toBeLessThanOrEqual(MAXIMUM_HORIZONTAL_OVERFLOW);
     expect(geometry.scrollbarWidth).toBeGreaterThan(0);
     expect(geometry.scrollbarWidth).toBeLessThanOrEqual(MAXIMUM_SCROLLBAR_WIDTH);
-    expect(geometry.scrollbarGutter).toBeLessThanOrEqual(width <= 1024 ? MAXIMUM_MOBILE_SCROLLBAR_GUTTER : MAXIMUM_SCROLLBAR_WIDTH);
+    expect(geometry.scrollbarGutter).toBeLessThanOrEqual(MAXIMUM_SCROLLBAR_GUTTER);
     expect(geometry.thumbOpacity).toBeGreaterThan(0);
     expect(geometry.thumbOpacity).toBeLessThan(MAXIMUM_THUMB_OPACITY);
     expect(geometry.trackOpacity).toBe(0);

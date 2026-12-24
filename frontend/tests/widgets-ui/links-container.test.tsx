@@ -120,6 +120,16 @@ it("lays the cards out in the columns the configuration asks for, never more tha
   expect(columns()).toBe("3");
 });
 
+it("goes on drawing the same card while what it says changes", () => {
+  const { rerender } = show();
+  const [card] = cards();
+  const renamed: LinksDocument = { ...DOCUMENT, items: DOCUMENT.items.map((item, position) => (position === 0 ? { ...item, title: "Repositor", description: "Another" } : item)) };
+  rerender(<LinksContainer {...FRAME} document={renamed} config={ROUTE} />);
+  // A card that was drawn from nothing again would drop what is being written in it.
+  expect(cards()[0]).toBe(card);
+  expect(card.textContent).toContain("Repositor");
+});
+
 it("writes an address as a reader recognizes it", () => {
   expect(linkAddressLabel("https://example.com/")).toBe("example.com");
   expect(linkAddressLabel("https://example.com:8080/a/b?x=1#y")).toBe("example.com:8080/a/b");

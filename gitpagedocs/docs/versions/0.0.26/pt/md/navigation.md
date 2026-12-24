@@ -169,6 +169,18 @@ A trilha de navegação tem 1rem de espaçamento acima e abaixo (16 pixels CSS n
 
 `routeGuideBrand` e `routeGuideBrandPosition` são configurações separadas do sumário de títulos do documento; não controlam os breadcrumbs.
 
+## Links de uma página para outra
+
+Um link de uma página Markdown pode indicar outro documento pelo arquivo, a partir do lugar daquele em que está, então o mesmo link funciona no repositório e no site:
+
+```markdown
+Veja [Temas e layouts](themes.md), ou vá até [como se publica um site](getting-started.md#ler-e-publicar).
+```
+
+O site o leva à página que mostra aquele documento, no idioma que está sendo lido, e a abre no título depois de `#`. Um link para o arquivo de um PDF, de um vídeo ou de um áudio também abre a página que o mostra. Um arquivo que nenhuma página mostra mantém o endereço com que foi escrito.
+
+Um link para uma página, um botão de um container e um link da capa abrem a página no lugar: o site não é carregado de novo, o menu não abre sobre o texto, o modo leitura continua aberto, e o botão Voltar do navegador retorna à página que estava sendo lida. Em outra aba, um link abre a mesma página, com a versão e a aparência que estavam sendo lidas. O menu, Anterior e Próximo, a trilha de navegação e a navegação rápida continuam escrevendo o endereço da página no lugar do anterior.
+
 ## URLs e anterior/próximo
 
 URLs versionadas usam `/v/<version>/`; `?lang=pt` escolhe o idioma e `?id=101` escolhe a página. `?name=chapter` seleciona o slug do documento. Mantenha `versionControl.versions[].path` apontando para o config da versão correspondente. `site.activeNavigation` ativa a navegação rápida e seu atalho Ctrl+K. Os controles anterior/próximo do rodapé seguem os destinos disponíveis no menu; a navegação entre documentos no modo foco possui opção própria. Consulte Modo foco para os controles de seção e documento.

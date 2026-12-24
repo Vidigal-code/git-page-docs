@@ -9,6 +9,8 @@ export const ROUTE_PATHS = {
   41: { en: "container-pagination.md", pt: "container-pagination.md", es: "container-pagination.md" },
   42: { en: "markdown-markers.md", pt: "markdown-markers.md", es: "markdown-markers.md" },
   40: { en: "content-blocks.md", pt: "content-blocks.md", es: "content-blocks.md" },
+  56: { en: "container-options.md", pt: "container-options.md", es: "container-options.md" },
+  57: { en: "documentation-studio.md", pt: "documentation-studio.md", es: "documentation-studio.md" },
   1: { pt: "getting-started.md", en: "getting-started.md", es: "getting-started.md" },
   2: { pt: "project-overview.md", en: "project-overview.md", es: "project-overview.md" },
   3: { pt: "functionalities.md", en: "functionalities.md", es: "functionalities.md" },

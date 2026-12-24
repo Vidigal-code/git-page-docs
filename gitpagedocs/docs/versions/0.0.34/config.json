@@ -1683,6 +1683,86 @@
       "routeGuideBrandContainerTop": false
     },
     {
+      "id": 56,
+      "title": {
+        "en": "Container options",
+        "pt": "Opções dos containers",
+        "es": "Opciones de los contenedores"
+      },
+      "description": {
+        "en": "Actions, buttons of your own and what each container takes",
+        "pt": "Ações, botões seus e o que cada container aceita",
+        "es": "Acciones, botones propios y lo que acepta cada contenedor"
+      },
+      "titleCss": "font-size: 1.85rem; font-weight: 700;",
+      "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titlePosition": "center",
+      "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+      "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionPosition": "center",
+      "path": {
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/container-options.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/container-options.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/container-options.md"
+      },
+      "fullscreenEnabled": true,
+      "marginTop": "",
+      "marginBottom": "",
+      "blockLink": true,
+      "browseAll": false,
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
+        "h1",
+        "h2",
+        "h3"
+      ],
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
+    },
+    {
+      "id": 57,
+      "title": {
+        "en": "Documentation studio",
+        "pt": "Estúdio da documentação",
+        "es": "Estudio de la documentación"
+      },
+      "description": {
+        "en": "Edit a documentation and its themes in the browser",
+        "pt": "Edite uma documentação e os temas no navegador",
+        "es": "Edita una documentación y sus temas en el navegador"
+      },
+      "titleCss": "font-size: 1.85rem; font-weight: 700;",
+      "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+      "titlePosition": "center",
+      "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+      "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+      "descriptionPosition": "center",
+      "path": {
+        "en": "gitpagedocs/docs/versions/0.0.34/en/md/documentation-studio.md",
+        "pt": "gitpagedocs/docs/versions/0.0.34/pt/md/documentation-studio.md",
+        "es": "gitpagedocs/docs/versions/0.0.34/es/md/documentation-studio.md"
+      },
+      "fullscreenEnabled": true,
+      "marginTop": "",
+      "marginBottom": "",
+      "blockLink": true,
+      "browseAll": false,
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideTags": [
+        "h1",
+        "h2",
+        "h3"
+      ],
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
+    },
+    {
       "id": 51,
       "title": {
         "en": "Paginated Markdown",
@@ -3259,6 +3339,36 @@
               "es": {
                 "title": "Pantallas estrechas y plegables",
                 "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/responsive-layout.md"
+              }
+            },
+            {
+              "id": 56,
+              "pt": {
+                "title": "Opções dos containers",
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/container-options.md"
+              },
+              "en": {
+                "title": "Container options",
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/container-options.md"
+              },
+              "es": {
+                "title": "Opciones de los contenedores",
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/container-options.md"
+              }
+            },
+            {
+              "id": 57,
+              "pt": {
+                "title": "Estúdio da documentação",
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/pt/md/documentation-studio.md"
+              },
+              "en": {
+                "title": "Documentation studio",
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/en/md/documentation-studio.md"
+              },
+              "es": {
+                "title": "Estudio de la documentación",
+                "pathClick": "gitpagedocs/docs/versions/0.0.34/es/md/documentation-studio.md"
               }
             }
           ]

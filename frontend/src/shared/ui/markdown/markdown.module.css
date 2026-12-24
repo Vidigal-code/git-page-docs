@@ -3,6 +3,7 @@
   min-width: 0;
   color: var(--markdown-text, var(--text));
   background: var(--markdown-background, var(--card-background));
+  font-size: var(--theme-font-size-base, inherit);
   line-height: 1.6;
   text-align: start;
   overflow-wrap: anywhere;
@@ -22,7 +23,8 @@
   color: inherit;
   font-weight: 600;
   line-height: 1.25;
-  scroll-margin-top: 5rem;
+  /* Below the header, which a theme can make taller. */
+  scroll-margin-top: max(5rem, var(--theme-header-height, 0px) + 1rem);
 }
 
 .content :is(h1, h2) {
@@ -30,11 +32,11 @@
   border-bottom: 1px solid var(--card-border);
 }
 
-.content h1 { font-size: 2em; }
-.content h2 { font-size: 1.5em; }
-.content h3 { font-size: 1.25em; }
+.content h1 { font-size: min(var(--theme-font-size-xlarge, 2em), 14vw); }
+.content h2 { font-size: min(var(--theme-heading-2, 1.5em), 14vw); }
+.content h3 { font-size: min(var(--theme-font-size-large, 1.25em), 14vw); }
 .content h4 { font-size: 1em; }
-.content h5 { font-size: 0.875em; }
+.content h5 { font-size: var(--theme-font-size-small, 0.875em); }
 .content h6 { font-size: 0.85em; color: var(--markdown-muted, var(--text-secondary)); }
 
 .content :is(p, blockquote, ul, ol, dl, table, pre, details) {
@@ -77,9 +79,33 @@
   list-style-type: none;
 }
 
+/* The box of a task, drawn by the browser unless the theme says how its own is. */
 .content input[type="checkbox"] {
   margin: 0 0.5em 0 -1.4em;
   vertical-align: middle;
+  appearance: var(--theme-checkbox-appearance, auto);
+  position: relative;
+  width: var(--theme-checkbox-width, auto);
+  height: var(--theme-checkbox-height, auto);
+  border: var(--theme-checkbox-border, initial);
+  border-radius: var(--theme-checkbox-radius, initial);
+}
+
+.content input[type="checkbox"]:hover {
+  border-color: var(--theme-checkbox-hover-border, initial);
+}
+
+.content input[type="checkbox"]:checked {
+  border-color: var(--theme-checkbox-accent, initial);
+  background-color: var(--theme-checkbox-accent, initial);
+}
+
+.content input[type="checkbox"]:checked::before {
+  content: var(--theme-checkbox-content, none);
+  position: absolute;
+  inset: 18%;
+  background: var(--theme-checkbox-mark, currentColor);
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0, 43% 62%);
 }
 
 .content dt {
@@ -203,6 +229,14 @@
 
 .content th:not([align]) {
   text-align: left;
+}
+
+/* On a small screen the columns of a table share its width. A table of five or more keeps room for a word in each, and is moved sideways in its own place. */
+@media (max-width: 768px) {
+  .content :is(th, td):nth-last-child(n + 5),
+  .content :is(th, td):nth-last-child(n + 5) ~ :is(th, td) {
+    min-width: 5em;
+  }
 }
 
 .content :is(img, video, iframe) {
@@ -331,7 +365,9 @@
 }
 
 .content [data-markdown-copy]::before { content: "⧉"; }
+.content [data-markdown-copy][data-state="copied"] { color: var(--success, var(--markdown-text)); }
 .content [data-markdown-copy][data-state="copied"]::before { content: "✓"; }
+.content [data-markdown-copy][data-state="failed"] { color: var(--danger, var(--markdown-text)); }
 .content [data-markdown-copy][data-state="failed"]::before { content: "!"; }
 
 .content [data-markdown-code]:hover > [data-markdown-copy],
@@ -433,7 +469,7 @@
 /* Modern container style: drawn only under data-container-mode="modern", with the settings of `site.containerMode.modern`. */
 
 [data-container-mode="modern"] .content {
-  font-size: var(--modern-page-font-size);
+  font-size: var(--theme-font-size-base, var(--modern-page-font-size));
   line-height: var(--modern-page-line-height);
 }
 
@@ -446,9 +482,9 @@
   border-bottom: var(--modern-heading-rule-width) solid var(--modern-heading-rule-color);
 }
 
-[data-container-mode="modern"] .content h1 { font-size: var(--modern-heading-h1-size); }
-[data-container-mode="modern"] .content h2 { font-size: var(--modern-heading-h2-size); }
-[data-container-mode="modern"] .content h3 { font-size: var(--modern-heading-h3-size); }
+[data-container-mode="modern"] .content h1 { font-size: min(var(--theme-font-size-xlarge, var(--modern-heading-h1-size)), 14vw); }
+[data-container-mode="modern"] .content h2 { font-size: min(var(--theme-heading-2, var(--modern-heading-h2-size)), 14vw); }
+[data-container-mode="modern"] .content h3 { font-size: min(var(--theme-font-size-large, var(--modern-heading-h3-size)), 14vw); }
 
 [data-container-mode="modern"] .content a {
   color: var(--modern-link-color);

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import type { VersionEntry } from "@/entities/docs";
 import { toFullPath } from "@/shared/lib/base-path";
+import { replaceAddress } from "@/shared/lib/replace-address";
 import { readSavedVersion, resolveVersionSyncAction } from "./use-docs-shell-version-sync.helpers";
 import { withQuery } from "./with-query";
 
@@ -40,7 +41,7 @@ export function useDocsShellVersionSync(options: {
       return;
     }
     if (action.kind === "rewrite-url" && hasWindow) {
-      window.history.replaceState({}, "", withQuery(toFullPath(action.path), action.params));
+      replaceAddress(withQuery(toFullPath(action.path), action.params));
       return;
     }
     routerReplace(withQuery(action.path, action.params));

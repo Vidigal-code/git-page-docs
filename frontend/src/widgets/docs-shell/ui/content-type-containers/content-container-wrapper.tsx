@@ -1,13 +1,16 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { FiX, MdFullscreen } from "@/shared/ui/fallback-icons";
+import { SHIPPED_CONTAINER_ACTIONS, type ContainerActionsSettings } from "@/entities/docs";
+import { FiX } from "@/shared/ui/fallback-icons";
 import { TocScrollContainerProvider } from "@/features/route-guide";
 import { PageContentBrowseNav, type BrowseNavConfig } from "../page-content-browse-nav";
 import { getFullscreenInnerClassName, type FullscreenAlign } from "./fullscreen-alignment";
 import { ActionBar, ActionButton } from "@/shared/ui/action-bar";
 import styles from "../../docs-shell.module.css";
-import type { ContainerBackToTopSlot, ContainerPaginationSlot } from "./container-wrapper-props";
+import { actionBarStyle, placedContent } from "./container-placement";
+import type { ContainerBackToTopSlot, ContainerButtonsSlot, ContainerPaginationSlot } from "./container-wrapper-props";
+import { ContainerActionIcon } from "./container-action-icon";
 import { ContainerEnd } from "./container-end";
 import type { StandaloneLink } from "../../model/standalone-view";
 import { StandaloneLinkButton } from "./standalone-link-button";
@@ -28,6 +31,10 @@ interface ContentContainerWrapperProps {
   pagination?: ContainerPaginationSlot;
   /** The way back to the top of the page, beside the pagination that closes the container. Not offered in fullscreen, where the page does not scroll. */
   backToTop?: ContainerBackToTopSlot;
+  /** The buttons its author put on the container. Not offered in fullscreen, which shows the content alone. */
+  buttons?: ContainerButtonsSlot;
+  /** What the bar above the content offers. */
+  actions?: ContainerActionsSettings;
   header?: React.ReactNode;
   footer?: React.ReactNode;
   children: ContentContainerChildren;
@@ -51,6 +58,8 @@ interface ContentContainerWrapperProps {
 export function ContentContainerWrapper({
   pagination,
   backToTop,
+  buttons,
+  actions = SHIPPED_CONTAINER_ACTIONS,
   header,
   footer,
   children,
@@ -75,28 +84,33 @@ export function ContentContainerWrapper({
   const wrapperStyle = {
     marginTop: marginTopVal,
     marginBottom: marginBottomVal,
+    ...actionBarStyle(actions),
   };
 
   const showTopNav = browseNav && (browseNavPosition === "top" || browseNavPosition === "both");
-  const paginationTop = pagination?.placement === "top" || pagination?.placement === "both" ? pagination.content : null;
-  const paginationBottom = pagination?.placement !== "top" ? pagination?.content : null;
+  const pages = placedContent(pagination);
+  const ownButtons = placedContent(buttons);
+  const canOpenAlone = standaloneLink !== undefined && actions.controls.openAlone;
+  const canGoFullscreen = fullscreenEnabled && actions.controls.fullscreen;
 
   const resolveChildren = (btn: React.ReactNode | null, options?: ResolveChildrenOptions) =>
     typeof children === "function"
       ? (children as (b: React.ReactNode, o?: ResolveChildrenOptions) => React.ReactNode)(btn, options)
       : children;
 
-  const actions = (standaloneLink || fullscreenEnabled) ? <>
-    {standaloneLink && <StandaloneLinkButton link={standaloneLink} />}
-    {fullscreenEnabled && (
+  const frameActions = canOpenAlone || canGoFullscreen ? <>
+    {canOpenAlone && <StandaloneLinkButton link={standaloneLink} actions={actions} />}
+    {canGoFullscreen && (
       <ActionButton
         label={fullscreenExpandLabel}
+        data-part="actions"
+        data-name="fullscreen"
         onClick={() => {
           onBeforeFullscreen?.();
           setIsFullscreen(true);
         }}
       >
-        <MdFullscreen aria-hidden />
+        <ContainerActionIcon name="fullscreen" actions={actions} />
       </ActionButton>
     )}
   </> : null;
@@ -104,15 +118,17 @@ export function ContentContainerWrapper({
   return (
     <div ref={wrapperRef} className={styles.contentContainerWrapper} style={wrapperStyle} data-paginated={pagination ? "" : undefined}>
       {header}
-      {paginationTop}
+      {ownButtons.top}
+      {pages.top}
       {showTopNav && browseNav && <PageContentBrowseNav browseNav={browseNav} />}
       <div className={styles.contentContainerWithButton}>
         {/* A content that lays its actions out itself takes these into its own bar. */}
-        {typeof children !== "function" && actions && <ActionBar>{actions}</ActionBar>}
-        {resolveChildren(actions, { contentOnly: false })}
+        {typeof children !== "function" && frameActions && <ActionBar>{frameActions}</ActionBar>}
+        {resolveChildren(frameActions, { contentOnly: false })}
       </div>
       {footer}
-      <ContainerEnd pagination={paginationBottom} backToTop={backToTop} />
+      {ownButtons.bottom}
+      <ContainerEnd pagination={pages.bottom} backToTop={backToTop} />
       {isFullscreen && (
         <dialog
           open
@@ -134,9 +150,9 @@ export function ContentContainerWrapper({
           </button>
           <div ref={fullscreenInnerRef} className={getFullscreenInnerClassName(fullscreenAlign)}>
             <TocScrollContainerProvider scrollContainerRef={fullscreenInnerRef}>
-              {paginationTop}
+              {pages.top}
               {resolveChildren(null, { contentOnly: true })}
-              {paginationBottom}
+              {pages.bottom}
             </TocScrollContainerProvider>
           </div>
         </dialog>

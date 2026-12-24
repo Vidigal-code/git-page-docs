@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { FiMaximize2 } from "@react-icons/all-files/fi/FiMaximize2";
 import { FiMinimize2 } from "@react-icons/all-files/fi/FiMinimize2";
 import { FiX } from "@react-icons/all-files/fi/FiX";
@@ -10,18 +10,19 @@ import { usePanelDialog } from "@/shared/lib/use-panel-dialog";
 import { ModalSelect } from "@/shared/ui/modal-select";
 import { TabList } from "@/shared/ui/tab-list";
 import { fill, problemText, type StudioTexts } from "../content";
-import { VALUE_SHEET, canSave, closeSheets, openSheets, openingSheet, placeOf, withSheetText, withSheetValue, type PressedText, type Sheet, type SheetKind } from "../model/editor";
-import type { FormHints } from "../model/form";
+import { VALUE_SHEET, brokenLayout, canSave, closeSheets, openSheets, openingSheet, placeOf, withSheetText, withSheetValue, type PressedText, type Sheet, type SheetKind, type SheetProblem } from "../model/editor";
+import { fieldLabel, type FormHints } from "../model/form";
 import type { Part } from "../model/parts";
-import type { JsonValue } from "../model/project";
 import { SHORTCUTS, commandOf } from "../model/shortcuts";
 import { isTypingIn } from "./browser";
-import { JsonForm } from "./json-form";
+import { JsonForm, type JsonFormProps } from "./json-form";
 import { TextPreview, hasPreview } from "./text-preview";
+import { useSpacedDraft } from "./use-spaced-draft";
 import styles from "./studio.module.css";
 
-/** How long the editor waits after the last change before the page shows the part as it is being written. */
-const DRAFT_DELAY_MS = 250;
+/** The most sheets a part has a tab for: with more, they would take the room of what is edited. */
+const MAX_TABS = 5;
+
 /** What an editor that was not opened by a press on the page opens at. */
 const NOTHING_PRESSED: readonly PressedText[] = [];
 
@@ -42,8 +43,12 @@ export interface PartEditorProps {
   opensOn?: SheetKind;
   /** What was pressed in the page: the text of the file the editor opens on is written from where it says it. */
   at?: readonly PressedText[];
-  /** The options of the part in another shape, above their form: it writes the same value. */
-  renderLead?: (value: JsonValue, onChange: (value: JsonValue) => void) => ReactNode;
+  /** Draws the form of a value of the part in a shape of its own, in place of the plain one; it is given what that one is. */
+  renderForm?: (form: JsonFormProps) => ReactNode;
+  /** What a file of the part is called, for a part whose files are not the same one in each language. */
+  nameSheet?: (sheet: Sheet) => string;
+  /** Tells which sheet of the part is in front. Has to be the same function between renders. */
+  onSheet?: (id: string) => void;
   /**
    * Shows the part as it is being written, before it is saved. What it throws
    * is why the part cannot be shown, and is said in the editor. Has to be the
@@ -62,12 +67,13 @@ export interface PartEditorProps {
  * each writing the other, and the buttons that save or cancel. It stands at
  * the side of a wide screen and under the page of a narrow one, and covers the
  * page when it is asked to. A part with files has a sheet for each of them
- * besides its options: a tab for each where there is room, and a list at the
- * center of a small screen.
+ * besides its options: a tab for each where there is room, and a list to
+ * choose from on a small screen or when they are many.
  */
-export function PartEditor({ title, part, hints, documentHints, language, texts, field = "", opensOn = "options", at = NOTHING_PRESSED, renderLead, onDraft, onSave, onCancel }: Readonly<PartEditorProps>) {
+export function PartEditor({ title, part, hints, documentHints, language, texts, field = "", opensOn = "options", at = NOTHING_PRESSED, renderForm, nameSheet, onSheet, onDraft, onSave, onCancel }: Readonly<PartEditorProps>) {
   const { dialogRef, closeOnEscape } = usePanelDialog(onCancel);
   const sourceRef = useRef<HTMLTextAreaElement>(null);
+  const spaced = useSpacedDraft();
   const isSmallScreen = useMediaQuery(SMALL_SCREEN_MEDIA_QUERY);
   const [opened] = useState(() => openSheets(part));
   const [sheets, setSheets] = useState(opened);
@@ -76,7 +82,10 @@ export function PartEditor({ title, part, hints, documentHints, language, texts,
   const [problem, setProblem] = useState("");
   const [isFull, setIsFull] = useState(false);
   const sheet = sheets.find(candidate => candidate.id === sheetId) ?? sheets[0];
-  const isSavable = canSave(sheets);
+  // What would break the layout of the page is neither drawn nor saved.
+  const broken = useMemo(() => brokenLayout(opened, sheets), [opened, sheets]);
+  const refused = useMemo(() => broken.filter(problem => problem.sheet.id === sheetId).map(({ path }) => path), [broken, sheetId]);
+  const isSavable = canSave(sheets) && broken.length === 0;
 
   const update = (next: Sheet): void => {
     setProblem("");
@@ -93,16 +102,17 @@ export function PartEditor({ title, part, hints, documentHints, language, texts,
 
   useEffect(() => {
     // What the editor opened with is what the page already shows. A sheet that cannot be read keeps the page as it was last shown.
-    if (!onDraft || sheets === opened || !canSave(sheets)) return undefined;
-    const timer = window.setTimeout(() => {
+    if (!onDraft || sheets === opened || !isSavable) return undefined;
+    return spaced(() => {
       try {
         onDraft(closeSheets(part, sheets));
       } catch (reason) {
         setProblem(problemText(texts, reason));
       }
-    }, DRAFT_DELAY_MS);
-    return () => window.clearTimeout(timer);
-  }, [onDraft, opened, part, sheets, texts]);
+    });
+  }, [isSavable, onDraft, opened, part, sheets, spaced, texts]);
+
+  useEffect(() => onSheet?.(sheet.id), [onSheet, sheet.id]);
 
   // The text of a file opens where it says what was pressed in the page, ready to be written from there.
   useEffect(() => {
@@ -125,8 +135,24 @@ export function PartEditor({ title, part, hints, documentHints, language, texts,
     return () => window.removeEventListener("keydown", onKeyDown);
   });
 
-  const sheetName = (candidate: Sheet): string =>
-    (candidate.id === VALUE_SHEET ? texts.options : fill(texts.contentIn, { language: candidate.language || candidate.id }));
+  const sheetName = (candidate: Sheet): string => {
+    if (candidate.id === VALUE_SHEET) return texts.options;
+    return nameSheet?.(candidate) ?? fill(texts.contentIn, { language: candidate.language || candidate.id });
+  };
+  const formOf = (value: JsonFormProps["value"]): JsonFormProps => ({
+    value,
+    hints: sheet.id === VALUE_SHEET ? hints : documentHints,
+    texts,
+    language,
+    filter,
+    refused,
+    onChange: next => update(withSheetValue(sheet, next)),
+  });
+  /** What is refused, where it is, and what it has to be for the page to keep its layout. */
+  const layoutText = ({ sheet: said, path, detail, limits }: SheetProblem): string => {
+    const field = fieldLabel(said.id === sheet.id ? path : [sheetName(said), ...path]);
+    return limits ? fill(texts.layoutLimits, { field, ...limits }) : fill(texts.layoutStyle, { field, detail });
+  };
   const sizeLabel = isFull ? texts.editorBeside : texts.editorFull;
 
   return (
@@ -136,7 +162,7 @@ export function PartEditor({ title, part, hints, documentHints, language, texts,
           <h2 className={styles.editorTitle}>{title}</h2>
           {sheets.length > 1 && (
             <div className={styles.sheetSelect}>
-              {isSmallScreen ? (
+              {isSmallScreen || sheets.length > MAX_TABS ? (
                 <ModalSelect label={texts.editing} closeLabel={texts.close} value={sheet.id} onValueChange={setSheetId}
                   options={sheets.map(candidate => ({ id: candidate.id, label: sheetName(candidate) }))} />
               ) : (
@@ -174,11 +200,8 @@ export function PartEditor({ title, part, hints, documentHints, language, texts,
                 <input type="search" className={styles.filter} aria-label={texts.filter} placeholder={texts.filter} value={filter} onChange={event => setFilter(event.target.value)} />
               </div>
               <div className={styles.paneBody}>
-                {/* A filter narrows what is shown to the fields it finds. */}
-                {sheet.id === VALUE_SHEET && filter.trim() === "" && renderLead?.(sheet.value, value => update(withSheetValue(sheet, value)))}
                 {/* The files say the same thing in each language, so one form goes from a file to the next with what it has open and found; the options are another form. */}
-                <JsonForm key={sheet.id === VALUE_SHEET ? "options" : "content"} value={sheet.value} hints={sheet.id === VALUE_SHEET ? hints : documentHints}
-                  texts={texts} language={language} filter={filter} onChange={value => update(withSheetValue(sheet, value))} />
+                <Fragment key={sheet.id === VALUE_SHEET ? "options" : "content"}>{renderForm ? renderForm(formOf(sheet.value)) : <JsonForm {...formOf(sheet.value)} />}</Fragment>
               </div>
             </section>
             <section className={styles.pane} aria-label={texts.json}>
@@ -190,7 +213,7 @@ export function PartEditor({ title, part, hints, documentHints, language, texts,
           </div>
         )}
         <footer className={styles.editorFooter}>
-          {problem && <p className={styles.problem} role="alert">{problem}</p>}
+          {(problem || broken.length > 0) && <p className={styles.problem} role="alert">{broken.length > 0 ? layoutText(broken[0]) : problem}</p>}
           <button type="button" className={styles.button} onClick={onCancel}>{texts.cancel}</button>
           <button type="button" className={styles.primaryButton} disabled={!isSavable} aria-keyshortcuts={SHORTCUTS.save.aria}
             title={fill(texts.shortcut, { label: texts.save, keys: SHORTCUTS.save.label })} onClick={save}>

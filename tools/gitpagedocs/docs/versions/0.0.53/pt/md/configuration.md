@@ -69,10 +69,12 @@ Principais chaves:
 Configure o grupo de botões do rodapé em `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "documentNavigation": { "position": "center" } } }
+{ "site": { "documentNavigation": { "enabled": true, "position": "center", "display": "icon" } } }
 ```
 
 `position` aceita `left`, `center` ou `right`; o padrão é `center` (centro). Valores ausentes ou inválidos usam esse padrão. Anterior, Próximo e Voltar ao topo permanecem juntos nessa ordem, com o mesmo alinhamento no desktop e no celular. Essa opção posiciona o grupo; `site.backToTop` continua determinando quando a seta aparece. Ela não reposiciona a seta do guia de introdução.
+
+`enabled: false` tira Anterior e Próximo, e Voltar ao topo mantém o lugar. `display` desenha os dois como ícone (`icon`, o padrão) ou como texto (`text`); os ícones são `site.icons.documentPrevious` e `site.icons.documentNext`, e o texto é o do idioma. `mode` escolhe por quais documentos eles passam; veja Containers paginados.
 
 Desde a 0.0.29, o grupo fica dentro do contêiner Markdown, após seu conteúdo, com 8px de separação no fluxo normal para não cobrir texto, tabelas ou código. Os botões com ícones seguem o padrão de copiar/baixar: 36 × 36 pixels CSS no desktop e 44 × 44 em telas de toque e em telas de até 640px de largura, com 6px entre botões; rótulos de texto podem expandir os botões. Em páginas com vários blocos Markdown, o grupo fica no último bloco Markdown visível. Sem Markdown visível, os controles permanecem após o conteúdo da página, em vez de desaparecerem.
 
@@ -296,9 +298,11 @@ Configurações que todas as rotas compartilham ficam uma única vez em `routeDe
 Opções por rota em `routesMd`, `routesHtml` e `routesVideo`:
 
 - **`blockLink`** (padrão: true) – Para HTML: se true, links abrem em nova aba (`target="_blank"`); se false, no próprio contexto.
-- **`container`** – `"full"` = altura automática; numero (ex: `500`) = altura fixa em px com overflow auto. Aplica-se a md, html e vídeo.
+- **`container`** – `"full"` = altura automática; numero (ex: `500`) = altura fixa em px com overflow auto. Aplica-se aos containers Markdown e HTML.
 - **`url`** – Apenas em `routesHtml`: `Record<LanguageCode, string>` com URLs externas. Quando definido, o iframe usa `src={url}` em vez de HTML local via `srcDoc`. Rotas com `url` não geram arquivos HTML locais.
 - **`browseAll`** (padrão: false) – Se true, o container mostra botões Anterior/Próximo para navegar entre todos os itens daquele tipo.
+
+Opções dos containers lista cada opção de uma rota com os containers que a aceitam, e os botões e as ações que um container tem.
 
 ## Tipos de conteúdo: path vs url (HTML)
 
@@ -331,6 +335,9 @@ Opções por rota em `routesMd`, `routesHtml` e `routesVideo`:
 | `containerMode` | `allowedModes` lista os estilos que o site permite: `classic`, os cartões do tema, e `modern`, uma página plana cujo visual inteiro é configurado em `modern`; veja Estilo Modern dos containers abaixo. Um site que permite os dois começa em `defaultMode` (`classic` por padrão) e, com `enabled: true`, o leitor escolhe pelo controle de estilo ou por `?containerMode=modern` e `?containerMode=classic`; use `enabled: false` para fixar o padrão. Um site que permite um só estilo, `["classic"]` ou `["modern"]`, é sempre desenhado nele: nenhum controle de estilo é mostrado e o endereço não muda nada. Personalize `site.icons.containerModeSelector` e as chaves de idioma `containerModeSelector`, `containerModeClassic` e `containerModeModern`. |
 | `jsonContext` | A documentação inteira de cada idioma em um arquivo JSON, escrito junto com o site e mostrado quando o endereço o pede com `?jsoncontext=<nome do arquivo>` ou quando o botão do cabeçalho o abre; veja Contexto JSON abaixo. `enabled`, `fileName`, `siteAddress`, `versions`, `indent`, `maxFileCharacters`, `view`, `include` e `contentTypes` definem o que ele leva |
 | `containerBackToTop` | Desligado; um botão no fim de um container que volta ao topo de uma página longa; consulte Voltar ao topo no fim de um container |
+| `containerActions` | À direita, as quatro; o que se faz com um container: copiar, baixar, abrir sozinho e tela inteira, com os ícones; consulte Opções dos containers |
+| `containerButtons` | No centro, embaixo do conteúdo; onde ficam os botões que um autor põe em um container; consulte Opções dos containers |
+| `documentNavigation` | Aparece no centro, com ícones; Anterior e Próximo: `enabled`, `position`, `display` e `mode`; consulte Posição da navegação de documentos |
 | `markdownMarkers` | Ativo; cores do tema para alvos realçados e links no índice; consulte Marcadores de Markdown |
 | `nestedMenusEnabled` | true; árvore recursiva, ou destinos em lista plana quando false |
 | `routeGuide` | true; breadcrumbs, com sobrescrita por padrão da versão e rota Markdown |
@@ -390,12 +397,12 @@ Cada medida, cor e chave do estilo Modern é uma configuração em `site.contain
 | Grupo | O que desenha |
 | --- | --- |
 | `page` | A página atrás de tudo, a fonte, e a largura, o tamanho do texto e a altura de linha do que é lido. `contentPadding` é o espaço em volta do conteúdo em telas com mais de 1024 pixels CSS. `contentMaxWidth` e `contentPadding` começam como o estilo Classic os tem |
-| `header` | A barra do topo: superfície, linha inferior, sombra, espaçamento e `blur`, que desfoca o que rola atrás dela (`0px` não desenha desfoque) |
+| `header` | A barra do topo: superfície, linha inferior, sombra, espaçamento e `blur`, que desfoca o que rola atrás dela (`0px` não desenha desfoque). Tem a largura de `page.contentMaxWidth`, e no mínimo 960 pixels CSS quando a janela os tem, para os controles ficarem em uma linha só |
 | `control` | Os botões do cabeçalho, do menu e de um conteúdo (copiar, baixar, tela cheia). `radius` arredonda todos os botões e campos do site |
 | `menu` | O menu e seus itens, com `itemGap` entre eles. O menu abre por cima da página, como no estilo Classic; `docked: true` o mantém ao lado da página em telas com mais de 1024 pixels CSS, o que desloca o que é lido para o lado, e `openOnLoad` mostra o menu fixo quando a página carrega |
 | `container` | Onde um conteúdo é lido: superfície, borda, arredondamento, sombra e espaçamento |
 | `surface` | Os cartões de downloads, links e capas, as imagens e os players |
-| `guide` | O sumário de títulos: a linha lateral, o texto e o item que está sendo lido. `alignment` coloca os itens à esquerda (`left`), no centro (`center`) ou à direita (`right`) quando nem a rota nem o site definem (`routeGuideBrandAlignment`), e `markerWidth` desenha uma barra ao lado do item que está sendo lido |
+| `guide` | O sumário de títulos: a linha lateral, o texto e o item que está sendo lido. `alignment` coloca os itens à esquerda (`left`), no centro (`center`) ou à direita (`right`) quando nem a rota nem o site definem (`routeGuideBrandAlignment`), a linha fica do lado em que os itens estão alinhados (nenhuma é desenhada quando estão no centro), e `markerWidth` desenha uma barra ao lado do item que está sendo lido |
 | `breadcrumb` | O caminho da página inicial até a página que está sendo lida |
 | `navigation` | Os botões de documento anterior e próximo, de um container paginado e de voltar ao topo |
 | `heading`, `link`, `code`, `table`, `quote`, `alert` | Como um documento Markdown é desenhado: títulos, links, código, tabelas, citações e as notas que começam com `[!NOTE]` |
@@ -403,7 +410,7 @@ Cada medida, cor e chave do estilo Modern é uma configuração em `site.contain
 
 Os valores são escritos como em uma folha de estilos:
 
-- **Uma medida** tem unidade (`12px`, `0.4rem`, `50%`) ou é `0`, e pode ser calculada com `calc()`, `min()`, `max()` ou `clamp()`. Um espaçamento aceita de uma a quatro medidas.
+- **Uma medida** tem unidade (`12px`, `0.4rem`, `50%`) ou é `0`, e pode ser calculada com `calc()`, `min()`, `max()` ou `clamp()`. Um espaçamento aceita de uma a quatro medidas, e o espaço que deixa em cada lado é no máximo 8% da janela, para que um visual escolhido em uma tela larga mantenha o texto legível no celular.
 - **Uma cor** é um código (`#1f2328`), um nome, uma função como `rgb()` ou `color-mix()`, ou uma cor do tema: `var(--primary)`, `var(--secondary)`, `var(--text)`, `var(--text-secondary)`, `var(--background)`, `var(--card-background)`, `var(--card-border)`. Um fundo também aceita um gradiente.
 - **Uma sombra** é `none` ou uma ou mais sombras.
 - `fontFamily` lista os nomes das fontes sem aspas; `lineHeight` é um número de 1 a 3 e um peso de fonte é um número de 100 a 900.

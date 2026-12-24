@@ -98,6 +98,18 @@ describe("useDocsShellFullscreen", () => {
     expect(setPageIndex).toHaveBeenCalledWith(PAGE_INDEX.intro);
   });
 
+  it("leaves the whole screen with the address that asked for it, and takes it again when the reader comes back to it", () => {
+    const { result } = setup();
+    act(() => result.current.onFullscreenRequest(md(INTRO)));
+    act(() => result.current.onFullscreenRequest(null));
+    expect(result.current.urlFullscreenParams).toBeNull();
+
+    act(() => result.current.handleInlineFullscreenOpen(md(INTRO)));
+    act(() => result.current.onFullscreenRequest(null));
+    act(() => result.current.onFullscreenRequest(md(INTRO)));
+    expect(result.current.urlFullscreenParams).toEqual(md(INTRO));
+  });
+
   it("closes a URL fullscreen by stripping its params in place", () => {
     const { result, routerReplace } = setup("/docs", "/docs?mdfull=en&file=x&id=3&slug=y&theme=aurora-dark");
     act(() => result.current.onFullscreenRequest(md("x")));

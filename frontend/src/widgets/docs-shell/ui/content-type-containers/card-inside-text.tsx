@@ -14,7 +14,7 @@ interface CardInsideTextProps {
 export function CardInsideTitle({ header, config }: Readonly<CardInsideTextProps>) {
   if (!header.showTitle) return null;
   return (
-    <h1 className={styles.contentTitleVideoInside} style={{ textAlign: toTextAlign(config?.titlePosition), ...parseCssToStyle(header.titleCss) }}>
+    <h1 data-part="title" className={styles.contentTitleVideoInside} style={{ textAlign: toTextAlign(config?.titlePosition), ...parseCssToStyle(header.titleCss) }}>
       {header.title}
     </h1>
   );
@@ -25,6 +25,7 @@ export function CardInsideDescription({ header, config }: Readonly<CardInsideTex
   if (!header.showDescription) return null;
   return (
     <h3
+      data-part="description"
       className={styles.contentDescriptionVideoInside}
       style={{ textAlign: toTextAlign(config?.descriptionPosition), ...parseCssToStyle(header.descriptionCss) }}
     >

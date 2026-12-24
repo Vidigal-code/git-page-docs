@@ -38,8 +38,9 @@ it("tells the page that hosts it which page is read and in which language, and a
   const told = host.onPage.mock.calls.length;
 
   fireEvent.click(screen.getByRole("button", { name: "Next" }));
-  await waitFor(() => expect(screen.getByRole("heading", { name: "Second document" })).toBeTruthy());
-  expect(host.onPage).toHaveBeenLastCalledWith(pages[1].id);
+  await screen.findByRole("heading", { name: "Second document" });
+  // The host is told once the page is drawn, not while it is.
+  await waitFor(() => expect(host.onPage).toHaveBeenLastCalledWith(pages[1].id));
   // A page is told once, when it is opened, however many times it is drawn.
   expect(host.onPage.mock.calls).toHaveLength(told + 1);
 });

@@ -78,6 +78,13 @@
   text-align: center;
 }
 
+.cover[data-align="end"][data-has-media] .intro {
+  align-items: flex-end;
+  max-width: none;
+  margin: 0;
+  text-align: end;
+}
+
 .eyebrow {
   margin: 0;
   font-family: var(--font-mono, ui-monospace, "SF Mono", "Fira Code", Menlo, monospace);
@@ -152,6 +159,11 @@
   border-color: var(--secondary);
 }
 
+.copy[data-done] {
+  border-color: var(--success, var(--primary));
+  color: var(--success, var(--primary));
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -166,6 +178,10 @@
 
 .cover[data-align="start"][data-has-media] .actions {
   justify-content: flex-start;
+}
+
+.cover[data-align="end"][data-has-media] .actions {
+  justify-content: flex-end;
 }
 
 /* Motion drives the hover lift and the press scale, so CSS never sets transform here. */

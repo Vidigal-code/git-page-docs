@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { ResolvedThemeBackgroundLayer } from "@/entities/docs";
+import { frameAt, type ResolvedMotionFrame, type ResolvedThemeBackgroundLayer } from "@/entities/docs";
 import type { BackgroundParticle } from "./particles";
 
 const KEYFRAME_SEGMENTS = 128;
@@ -29,7 +29,26 @@ export function particleStyle(particle: BackgroundParticle, layer: ResolvedTheme
   };
 }
 
-function particleFrame(progress: number, layer: ResolvedThemeBackgroundLayer): { transform: string; opacity: number } {
+interface ParticleFrame {
+  transform: string;
+  opacity: number;
+}
+
+/** A frame written by hand, over the turn and the strength of its layer. */
+function ownFrame({ x, y, rotate, scale, opacity }: Omit<ResolvedMotionFrame, "at">, layer: ResolvedThemeBackgroundLayer): ParticleFrame {
+  return { transform: `translate(${x}vw, ${y}vh) rotate(${layer.rotation + rotate}deg) scale(${scale})`, opacity: layer.opacity * opacity };
+}
+
+/** The frames written by hand from one end of the movement to the other: the first and the last hold until their moments. */
+function ownKeyframes(layer: ResolvedThemeBackgroundLayer): Keyframe[] {
+  const [first] = layer.frames;
+  const last = layer.frames.at(-1) ?? first;
+  const whole = [...(first.at > 0 ? [{ ...first, at: 0 }] : []), ...layer.frames, ...(last.at < 1 ? [{ ...last, at: 1 }] : [])];
+  return whole.map((frame) => ({ offset: frame.at, ...ownFrame(frame, layer) }));
+}
+
+function particleFrame(progress: number, layer: ResolvedThemeBackgroundLayer): ParticleFrame {
+  if (layer.frames.length > 0) return ownFrame(frameAt(layer.frames, progress), layer);
   const oscillating = layer.kind === "orbs" || layer.kind === "grid" || layer.kind === "waves";
   const travel = oscillating ? Math.sin(progress * Math.PI * 2) / 2 : progress - 0.5;
   return {
@@ -39,6 +58,7 @@ function particleFrame(progress: number, layer: ResolvedThemeBackgroundLayer): {
 }
 
 export function particleKeyframes(layer: ResolvedThemeBackgroundLayer): Keyframe[] {
+  if (layer.frames.length > 0) return ownKeyframes(layer);
   return Array.from({ length: KEYFRAME_SEGMENTS + 1 }, (_, index) => {
     const offset = index / KEYFRAME_SEGMENTS;
     return { offset, ...particleFrame(offset, layer) };

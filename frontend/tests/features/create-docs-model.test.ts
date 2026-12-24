@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT_TYPE_IDS } from "@gitpagedocs/tools/config-format";
 import { loadMemoryDocsData } from "@/entities/docs/api/load-memory-docs-data";
 import { getStudioTexts } from "@/page-slices/create-docs/content";
-import { ADDABLE_TYPES, COMPOSED_PAGE, VERSION, addContainer, listContainers, openingLanguage, projectLanguages, removeComposedPage, removeContainer } from "@/page-slices/create-docs/model/containers";
+import { ADDABLE_TYPES, COMPOSED_PAGE, LANGUAGE, VERSION, addContainer, listContainers, openingLanguage, projectLanguages, removeComposedPage, removeContainer } from "@/page-slices/create-docs/model/containers";
 import { VALUE_SHEET, canSave, closeSheets, contentField, openSheets, openingSheet, withSheetText, withSheetValue } from "@/page-slices/create-docs/model/editor";
 import { blankLike, isLocalizedText, labelOf, valueAt, withMovedItem, withNewItem, withValueAt, withoutValueAt } from "@/page-slices/create-docs/model/form";
 import { HISTORY_LIMIT, commit, redo, startHistory, undo } from "@/page-slices/create-docs/model/history";
@@ -95,7 +95,7 @@ describe("a documentation that starts from nothing", () => {
   });
 
   it("offers every type of container, a page made of containers and a version", async () => {
-    expect(ADDABLE_TYPES).toEqual([...CONTENT_TYPE_IDS, COMPOSED_PAGE, VERSION]);
+    expect(ADDABLE_TYPES).toEqual([...CONTENT_TYPE_IDS, COMPOSED_PAGE, VERSION, LANGUAGE]);
     const md = addContainer(blank(), { type: "md", title: "Text", languages: LANGUAGES });
     const composed = addContainer(md.files, { type: COMPOSED_PAGE, title: "Both", languages: LANGUAGES });
     const part = readPart(composed.files, { kind: "page", id: composed.id });
@@ -261,7 +261,7 @@ describe("searching a documentation", () => {
     expect(found[1]).toMatchObject({ group: "menu", ref: { kind: "menu" }, title: "Instalação rápida", field: "Instalação rápida" });
     expect(searchProject(files, "defaultLanguage", "en")).toEqual([{ group: "settings", ref: { kind: "site" }, title: "defaultLanguage", detail: "en", field: "defaultLanguage" }]);
     expect(searchProject(files, "nothing of the kind", "en")).toEqual([]);
-    expect(searchProject(files, "icon.png", "en")).toEqual([{ group: "files", ref: { kind: "file", path: "gitpagedocs/icon.png" }, title: "icon.png", detail: "gitpagedocs/icon.png", isBinary: true }]);
+    expect(searchProject(files, "icon.png", "en")).toEqual([{ group: "files", ref: { kind: "file", path: "gitpagedocs/icon.png" }, title: "icon.png", detail: "gitpagedocs/icon.png", file: "gitpagedocs/icon.png", isBinary: true }]);
     expect(searchProject(files, "", "en").length).toBeGreaterThan(found.length);
   });
 });

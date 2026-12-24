@@ -1,11 +1,11 @@
 "use client";
 
-import type { ContentTypeRouteConfig, GitPageDocsConfig, LanguageCode } from "@/entities/docs";
+import { SHIPPED_CONTAINER_ACTIONS, type ContainerActionsSettings, type ContentTypeRouteConfig, type GitPageDocsConfig, type LanguageCode } from "@/entities/docs";
 import { parseGithubTreeUrl, DEFAULT_SOURCE_VIEWER_BRANCH, DEFAULT_SOURCE_VIEWER_OWNER, DEFAULT_SOURCE_VIEWER_REPO } from "@/entities/source-viewer";
 import { RepositorySourceBrowser, buildSourceViewerLabels } from "@/widgets/repository-source-browser";
 import { ContentContainerWrapper } from "./content-container-wrapper";
 import { ContentHeaderBlock } from "./content-header-block";
-import type { ContainerBackToTopSlot } from "./container-wrapper-props";
+import type { ContainerBackToTopSlot, ContainerButtonsSlot } from "./container-wrapper-props";
 import styles from "../../docs-shell.module.css";
 import type { StandaloneLink } from "../../model/standalone-view";
 import { StandaloneLinkButton } from "./standalone-link-button";
@@ -23,6 +23,8 @@ interface SourceViewerContainerProps {
   standaloneLink?: StandaloneLink;
   /** The way back to the top of the page, at the end of the viewer. */
   backToTop?: ContainerBackToTopSlot;
+  buttons?: ContainerButtonsSlot;
+  actions?: ContainerActionsSettings;
 }
 
 function resolveInitialRoute(sourceViewerPath: string) {
@@ -46,6 +48,8 @@ export function SourceViewerContainer({
   activeThemeMode,
   standaloneLink,
   backToTop,
+  buttons,
+  actions = SHIPPED_CONTAINER_ACTIONS,
 }: Readonly<SourceViewerContainerProps>) {
   const header = <ContentHeaderBlock config={config} language={language} isDarkMode={isDarkMode} />;
 
@@ -53,6 +57,8 @@ export function SourceViewerContainer({
     <ContentContainerWrapper
       header={header}
       backToTop={backToTop}
+      buttons={buttons}
+      actions={actions}
       fullscreenEnabled={false}
       fullscreenCloseLabel=""
       fullscreenExpandLabel=""
@@ -64,7 +70,7 @@ export function SourceViewerContainer({
           initialRoute={resolveInitialRoute(sourceViewerPath)}
           labels={buildSourceViewerLabels(site.langmenu, language)}
           showSearchForm={false}
-          actions={standaloneLink && <StandaloneLinkButton link={standaloneLink} />}
+          actions={standaloneLink && actions.controls.openAlone && <StandaloneLinkButton link={standaloneLink} actions={actions} />}
           themeId={activeThemeId}
           themeMode={activeThemeMode ?? (isDarkMode ? "dark" : "light")}
         />

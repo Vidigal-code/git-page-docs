@@ -45,7 +45,7 @@ export function LinksContainer({ document, langmenu, ...frame }: Readonly<LinksC
       document={document}
       labels={labels}
       type="links"
-      itemKey={(item) => `${item.url}|${item.target}|${item.title ?? ""}`}
+      itemKey={(item) => `${item.url}|${item.target}`}
       itemName={(item) => item.title ?? linkAddressLabel(item.url)}
       renderItem={(item, controls) => <LinkCard item={item} labels={labels} isDarkMode={isDarkMode} controls={controls} />}
     />

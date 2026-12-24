@@ -26,6 +26,7 @@ export function ContainerBackToTop({ settings, label, pageTopId }: Readonly<Cont
       className={styles.backToTop}
       buttonClassName={containerControlClassName(settings.display)}
       testId="container-back-to-top"
+      part="containerBackToTop"
     >
       {settings.display === "text" ? label : <ControlIcon icon={containerControlIcon(settings.icon, settings.iconSize)} fallback={<FiArrowUp aria-hidden />} />}
     </BackToTop>

@@ -5,7 +5,9 @@ import dynamic from "next/dynamic";
 import { HighlightedMarkdown } from "@/features/source-code-highlight";
 import {
   getLangMenuLabelFromMenu,
+  resolveContainerActions,
   resolveContainerBackToTop,
+  resolveContainerButtons,
   resolvePageHierarchy,
   type BrowseItem,
   type ContentType,
@@ -23,12 +25,13 @@ import { isBrowseAllEnabled, buildBrowseNavConfig } from "./page-content-browse-
 import { HtmlContainer, MdContainer, VideoContainer, AudioContainer, PdfContainer, MmdContainer, CodeContainer, DownloadsContainer, HomeContainer, LinksContainer } from "./content-type-containers";
 import { ContainerPagination } from "./content-type-containers/container-pagination";
 import { ContainerBackToTop } from "./content-type-containers/container-back-to-top";
-import type { ContainerBackToTopSlot, ContainerPaginationSlot } from "./content-type-containers/container-wrapper-props";
+import { ContainerButtons } from "./content-type-containers/container-buttons";
+import type { ContainerBackToTopSlot, ContainerButtonsSlot, ContainerPaginationSlot } from "./content-type-containers/container-wrapper-props";
 import { backToTopLabel } from "../model/back-to-top-label";
 import { resolveFrameSource } from "../model/framed-page";
 import { resolveContainerFullscreenRequest } from "../model/use-docs-shell-fullscreen.helpers";
 import { useShellHost } from "../model/shell-host";
-import { markdownFileName } from "./content-type-containers/md-source-actions";
+import { markdownFileName } from "../model/markdown-file-name";
 import styles from "../docs-shell.module.css";
 
 const ANONYMOUS_SESSION = { unlockedKeyIds: [], roles: [], authenticatedProviders: [] };
@@ -109,7 +112,12 @@ function contentAccessOf(navigation: BrowseNavigationProps, data: LoadedDocsData
   return navigation.canAccessContent ?? ((config) => evaluateRouteAccess(config.authorization, data.config.auth, ANONYMOUS_SESSION).allowed);
 }
 
+/** What a page shows. Each page is drawn anew: it enters as the theme says, and nothing its reader opened in another one is open in it. */
 export function PageContentArea(props: Readonly<PageContentAreaProps>) {
+  return <PageContent key={props.currentPage?.id} {...props} />;
+}
+
+function PageContent(props: Readonly<PageContentAreaProps>) {
   const host = useShellHost();
   const blocks = props.currentPage?.blocks;
   if (!blocks) return <RouteContentArea {...props} />;
@@ -316,7 +324,18 @@ function RouteContentArea({
     return { alignment: settings.alignment, content: <ContainerBackToTop settings={settings} label={backToTopLabel(langmenu, language)} pageTopId={pageTopId} /> };
   };
 
+  /** The buttons its author put on a container, which opens pages of the documentation where one of them can be opened. */
+  const buttonsFor = (config: ContentTypeRouteConfig | undefined): ContainerButtonsSlot | undefined => {
+    const settings = resolveContainerButtons(data.config.site.containerButtons, config?.buttons, language);
+    if (!settings) return undefined;
+    return {
+      placement: settings.placement,
+      content: <ContainerButtons settings={settings} language={language} source={resolveFrameSource(data.activeRepository)} openRoute={navigation.openRoute} />,
+    };
+  };
+
   const framePropsFor = (type: ContentType, container = containerFor(type)) => {
+    const config = contentByType[type]?.config;
     const pagination = navigation.pagination;
     const controls: ContainerPaginationSlot | undefined = container && pagination ? {
       placement: container.options.placement,
@@ -328,6 +347,8 @@ function RouteContentArea({
       standaloneLink: isUrlFullscreen ? undefined : navigation.standaloneLink?.(type),
       backToTop: backToTopFor(type, container),
       pagination: controls,
+      actions: resolveContainerActions(data.config.site.containerActions, config?.actions),
+      buttons: isUrlFullscreen ? undefined : buttonsFor(config),
     };
   };
 
@@ -379,6 +400,8 @@ function RouteContentArea({
         key="source-viewer"
         standaloneLink={sourceViewerFrame.standaloneLink}
         backToTop={sourceViewerFrame.backToTop}
+        buttons={sourceViewerFrame.buttons}
+        actions={sourceViewerFrame.actions}
         config={currentSourceViewer.config}
         sourceViewerPath={currentSourceViewer.sourceViewerPath}
         site={data.config.site}

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, renderHook, screen, waitFor } from "@testing-library/react";
+import { useLayoutEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { LinkItem, LinksDocument, LoadedLayouts } from "@/entities/docs";
 import { getStudioTexts } from "@/page-slices/create-docs/content";
@@ -26,6 +27,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -41,6 +43,36 @@ describe("the documentation a project draws", () => {
     expect(result.current.data).toBeTruthy();
     expect(result.current.drawn).toBe(first);
     await waitFor(() => expect(result.current.drawn).toBe(second));
+  });
+});
+
+describe("the address of a file the page shows", () => {
+  const GUIDE = `${VERSION_FOLDER}en/pdf/guide.pdf`;
+  const withGuide = (byte: number): Project => {
+    const project = withVersion(official(), (config) => {
+      config.routesPdf = [{ id: 3, title: { en: "Guide" }, pdf: { pathPdf: { en: GUIDE } } }];
+    });
+    return { ...project, [GUIDE]: new Uint8Array([byte]) };
+  };
+
+  it("is let go of once the page that shows another in its place is drawn, and not before", async () => {
+    const seen: string[] = [];
+    vi.spyOn(URL, "createObjectURL").mockReturnValueOnce("blob:first").mockReturnValueOnce("blob:second");
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(address => void seen.push(`lets go of ${address}`));
+    function Page({ files }: Readonly<{ files: Project }>) {
+      const { data } = useStudioDocs(files, LAYOUTS);
+      const address = data?.pages?.find(page => page.pdf)?.pdf?.pathPdfByLanguage.en;
+      useLayoutEffect(() => {
+        if (address) seen.push(`shows ${address}`);
+      }, [address]);
+      return null;
+    }
+    const { rerender } = render(<Page files={withGuide(1)} />);
+    await waitFor(() => expect(seen).toEqual(["shows blob:first"]));
+
+    rerender(<Page files={withGuide(2)} />);
+    await waitFor(() => expect(seen).toHaveLength(3));
+    expect(seen).toEqual(["shows blob:first", "shows blob:second", "lets go of blob:first"]);
   });
 });
 

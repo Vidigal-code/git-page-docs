@@ -4,8 +4,8 @@
  * of characters at most: beyond it, the ones asked for longest ago are
  * forgotten first. A text longer than the limit is answered and not kept.
  */
-export function rememberByText(answer: (text: string) => string, maxChars: number): (text: string) => string {
-  const kept = new Map<string, string>();
+export function rememberByText<Answer extends string | object>(answer: (text: string) => Answer, maxChars: number): (text: string) => Answer {
+  const kept = new Map<string, Answer>();
   let keptChars = 0;
 
   return (text) => {

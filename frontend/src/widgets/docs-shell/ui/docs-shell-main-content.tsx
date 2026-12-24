@@ -16,6 +16,7 @@ import type { FullscreenParams } from "../model/use-docs-shell-url-params";
 import type { NavMenuConfig } from "../model/use-docs-shell-config";
 import type { BrowseNavigationProps, BrowseState, ContentLabels } from "../model/content-browse-props";
 import { backToTopLabel } from "../model/back-to-top-label";
+import { useFocusInRow } from "../model/use-focus-in-row";
 import styles from "../docs-shell.module.css";
 
 export interface DocsShellMainContentProps {
@@ -51,6 +52,7 @@ export interface DocsShellMainContentProps {
 
 export function DocsShellMainContent(props: Readonly<DocsShellMainContentProps>) {
   const mainId = useId();
+  const documentActionsRow = useFocusInRow();
   const {
     headerName,
     iconImage,
@@ -79,18 +81,22 @@ export function DocsShellMainContent(props: Readonly<DocsShellMainContentProps>)
     footerEnabled,
     footerConfig,
   } = props;
-  const previousIcon = resolveControlIcon(data.config.site, { name: "DocumentPrevious", mode: activeLayoutMode ?? "dark" });
-  const nextIcon = resolveControlIcon(data.config.site, { name: "DocumentNext", mode: activeLayoutMode ?? "dark" });
+  const { position, display, enabled: showsDocuments = true } = data.config.site.documentNavigation ?? {};
+  /** The icon of a direction; nothing where the settings ask for its text. */
+  const directionIcon = (name: "DocumentPrevious" | "DocumentNext") =>
+    display === "text" ? undefined : resolveControlIcon(data.config.site, { name, mode: activeLayoutMode ?? "dark" });
+  const previousIcon = directionIcon("DocumentPrevious");
+  const nextIcon = directionIcon("DocumentNext");
 
-  const position = data.config.site.documentNavigation?.position;
+  const hasDocuments = showsDocuments && documents.count > 1;
   const paginated = showPagination && documents.index >= 0;
   const documentActions = (
-    <div className={styles.footerActions} data-position={position}>
-      {documents.count > 1 && paginated && (
+    <div ref={documentActionsRow} className={styles.footerActions} data-position={position} data-part={hasDocuments ? "documentNavigation" : undefined}>
+      {hasDocuments && paginated && (
         <PaginationControls {...documents} language={language}
           options={{ ...navigation.pagination?.defaults, alignment: position ?? "center" }} />
       )}
-      {documents.count > 1 && !paginated && (
+      {hasDocuments && !paginated && (
         <div className={styles.footerNavigation}>
           <button type="button" className={previousIcon ? `${styles.documentActionButton} ${styles.documentActionIcon}` : styles.documentActionButton} onClick={() => documents.onSelect(documents.index - 1)} disabled={!canGoPrevious} aria-label={labels.previousLabel} title={labels.previousLabel}>
             {previousIcon ? <ControlIcon icon={previousIcon} fallback={<FiChevronLeft aria-hidden />} /> : labels.previousLabel}
@@ -105,6 +111,7 @@ export function DocsShellMainContent(props: Readonly<DocsShellMainContentProps>)
         targetId={mainId}
         enabled={data.config.site.backToTop?.enabled}
         minPageHeightViewports={data.config.site.backToTop?.minPageHeightViewports}
+        part="backToTop"
         className={styles.footerBackToTop}
         buttonClassName={`${styles.documentActionButton} ${styles.documentActionIcon}`}
       />

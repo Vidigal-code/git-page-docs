@@ -24,6 +24,7 @@ export function ContentHeaderTextBlock({ header, config }: Readonly<{ header: Co
     <header className={styles.contentHeaderAboveCard}>
       {header.showTitle && (
         <h1
+          data-part="title"
           className={styles.contentTitle}
           style={{ textAlign: toTextAlign(config?.titlePosition), ...parseCssToStyle(header.titleCss) }}
         >
@@ -32,6 +33,7 @@ export function ContentHeaderTextBlock({ header, config }: Readonly<{ header: Co
       )}
       {header.showDescription && (
         <h3
+          data-part="description"
           className={styles.contentDescription}
           style={{ textAlign: toTextAlign(config?.descriptionPosition), ...parseCssToStyle(header.descriptionCss) }}
         >

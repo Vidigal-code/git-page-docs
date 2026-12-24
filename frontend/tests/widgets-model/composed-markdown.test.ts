@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { resolvePageMarkdownHtml, type LoadedMdContent, type LoadedPage } from "@/entities/docs";
-import { resolvePageMarkdownSource } from "@/entities/docs/lib/markdown/resolve-page-markdown";
+import type { LoadedMdContent, LoadedPage } from "@/entities/docs";
+import { resolvePageMarkdownHtml, resolvePageMarkdownSource } from "@/entities/docs/lib/markdown/resolve-page-markdown";
 
 function markdown(routeId: number, title: string): LoadedMdContent {
   return { routeId, config: { id: routeId, path: { en: `${title}.md` } }, markdownByLanguage: { en: `<h1>${title}</h1>` }, sourceByLanguage: { en: `# ${title}` } };

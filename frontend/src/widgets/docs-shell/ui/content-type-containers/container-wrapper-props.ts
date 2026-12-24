@@ -1,4 +1,4 @@
-import type { ContainerAlignment, ContentTypeRouteConfig } from "@/entities/docs";
+import type { ContainerActionsSettings, ContainerAlignment, ContainerButtonPlacement, ContentTypeRouteConfig } from "@/entities/docs";
 import type { BrowseNavConfig } from "../page-content-browse-nav";
 import type { ReactNode } from "react";
 import type { StandaloneLink } from "../../model/standalone-view";
@@ -17,10 +17,19 @@ export interface ContainerBackToTopSlot {
   alignment: ContainerAlignment;
 }
 
+/** The buttons the author of a page put on a container. */
+export interface ContainerButtonsSlot {
+  content: ReactNode;
+  placement: ContainerButtonPlacement;
+}
+
 /** Props every route content container (markdown, HTML, video, audio) takes for its frame. */
 export interface RouteContainerFrameProps {
   pagination?: ContainerPaginationSlot;
   backToTop?: ContainerBackToTopSlot;
+  buttons?: ContainerButtonsSlot;
+  /** What the bar above the content offers; what every site starts with when it is absent. */
+  actions?: ContainerActionsSettings;
   config?: ContentTypeRouteConfig;
   fullscreenEnabled?: boolean;
   fullscreenCloseLabel: string;
@@ -37,6 +46,8 @@ export interface RouteContainerFrameProps {
 export interface ContainerWrapperFrameProps {
   pagination?: ContainerPaginationSlot;
   backToTop?: ContainerBackToTopSlot;
+  buttons?: ContainerButtonsSlot;
+  actions?: ContainerActionsSettings;
   fullscreenEnabled: boolean;
   fullscreenCloseLabel: string;
   fullscreenExpandLabel: string;
@@ -53,6 +64,8 @@ export function toContainerWrapperProps(props: RouteContainerFrameProps): Contai
   return {
     pagination: props.pagination,
     backToTop: props.backToTop,
+    buttons: props.buttons,
+    actions: props.actions,
     fullscreenEnabled: props.fullscreenEnabled ?? false,
     fullscreenCloseLabel: props.fullscreenCloseLabel,
     fullscreenExpandLabel: props.fullscreenExpandLabel,

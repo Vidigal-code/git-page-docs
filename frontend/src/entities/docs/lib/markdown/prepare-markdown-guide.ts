@@ -19,8 +19,39 @@ interface MarkdownGuide {
   issues: string[];
 }
 
-export function prepareMarkdownGuide(html: string, config?: ContentTypeRouteConfig): MarkdownGuide {
+/** What of a route its guide is made with, and whether it has one. */
+type GuideOptions = Pick<ContentTypeRouteConfig, "routeGuideBrand" | "routeGuideTags" | "routeGuideSpecificBrand">;
+
+/** A guide, and the text and the options it was made from. */
+interface KeptGuide {
+  text: string;
+  options: string;
+  guide: MarkdownGuide;
+}
+
+/** How many guides are kept: more than the texts a page shows at once. */
+const KEPT_GUIDES = 24;
+const keptGuides: KeptGuide[] = [];
+
+/**
+ * The guide of a text, whose elements get the ids it leads to. A page asks for
+ * the one of its text in several places, once more when it runs in the
+ * browser, and again each time its documentation is read: one that was made
+ * from the same text and the same options is given as it is.
+ */
+export function prepareMarkdownGuide(html: string, config?: GuideOptions): MarkdownGuide {
   if (config?.routeGuideBrand !== true) return { html, headings: [], issues: [] };
+  const { routeGuideTags, routeGuideSpecificBrand } = config;
+  const options = JSON.stringify([routeGuideTags, routeGuideSpecificBrand]);
+  const known = keptGuides.find(kept => kept.options === options && kept.text === html);
+  if (known) return known.guide;
+  const guide = guideOf(html, { routeGuideTags, routeGuideSpecificBrand });
+  keptGuides.push({ text: html, options, guide });
+  if (keptGuides.length > KEPT_GUIDES) keptGuides.shift();
+  return guide;
+}
+
+function guideOf(html: string, config: GuideOptions): MarkdownGuide {
   if (config.routeGuideTags === undefined) {
     return { html, headings: extractHeadingsFromHtml(html, config.routeGuideSpecificBrand), issues: [] };
   }

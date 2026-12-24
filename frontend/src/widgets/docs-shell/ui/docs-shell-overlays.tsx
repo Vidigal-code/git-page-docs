@@ -138,6 +138,7 @@ export function DocsShellOverlays(props: Readonly<DocsShellOverlaysProps>) {
         accessibilityControls={props.focusAccessibilityControls}
         containerPagination={props.focusContainerPagination}
         containerPaginationTop={props.focusContainerPaginationTop}
+        containerActions={props.data.config.site.containerActions}
         sourceActionLabels={{ copy: labels.mdCopyLabel, copied: labels.mdCopiedLabel, copyError: labels.mdCopyErrorLabel, download: labels.mdDownloadLabel }}
         focusModeCurrentHtml={props.focusModeCurrentHtml}
         onClose={props.closeFocusMode}

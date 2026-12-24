@@ -177,7 +177,7 @@ export type HomeSection = HomeSectionHeading &
   );
 
 /** How the introduction of a cover is aligned; `auto` centers a cover without media and starts one with it. */
-export const HOME_ALIGNMENTS = ["auto", "start", "center"] as const;
+export const HOME_ALIGNMENTS = ["auto", "start", "center", "end"] as const;
 export type HomeAlignment = (typeof HOME_ALIGNMENTS)[number];
 
 /** The side of the introduction the video or the image of a cover is on. */

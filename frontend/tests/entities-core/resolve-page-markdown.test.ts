@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
-import { hasMarkdownDocument, resolvePageMarkdownHtml } from "@/entities/docs/lib/markdown/resolve-page-markdown";
+import { describe, expect, it, vi } from "vitest";
+import { hasMarkdownDocument, isPageWritten, resolvePageMarkdownHtml } from "@/entities/docs/lib/markdown/resolve-page-markdown";
 import type { DocsContent, LoadedPage } from "@/entities/docs/model/types";
+import { setWhenRead } from "@/shared/lib/set-when-read";
 
 const page: LoadedPage = {
   id: 1,
@@ -39,6 +40,44 @@ describe("resolvePageMarkdownHtml", () => {
     expect(resolvePageMarkdownHtml(page, { legacyDocs: legacy, pageIndex: 0, language: "fr" })).toBe("");
     expect(resolvePageMarkdownHtml(undefined, { legacyDocs: legacy, pageIndex: 5, language: "en" })).toBe("");
     expect(resolvePageMarkdownHtml(undefined, { legacyDocs: undefined, pageIndex: 0, language: "en" })).toBe("");
+  });
+});
+
+describe("isPageWritten", () => {
+  /** A page with a text whose HTML is worked out when someone reads it. */
+  function pageOf(source: string, html: string) {
+    const draw = vi.fn(() => html);
+    const markdownByLanguage: Record<string, string> = {};
+    setWhenRead(markdownByLanguage, "en", draw);
+    const written: LoadedPage = { id: 1, md: { routeId: 1, config: { id: 1, path: { en: "a.md" } }, markdownByLanguage, sourceByLanguage: { en: source } } };
+    return { written, draw };
+  }
+  const options = { legacyDocs: legacy, pageIndex: 0, language: "en" };
+
+  it.each(["# Title", "Words", "  \n\n- item", "> quote", "```ts\ncode\n```", "![picture](a.png)", "**bold**", "| a |\n|---|", "1. one", "ação"])("knows that %j says something without drawing it", (source) => {
+    const { written, draw } = pageOf(source, "<p>drawn</p>");
+    expect(isPageWritten(written, options)).toBe(true);
+    expect(draw).not.toHaveBeenCalled();
+  });
+
+  it.each(["", "  \n"])("knows that %j says nothing without drawing it", (source) => {
+    const { written, draw } = pageOf(source, "<p>drawn</p>");
+    expect(isPageWritten(written, options)).toBe(false);
+    expect(draw).not.toHaveBeenCalled();
+  });
+
+  it.each(["---\ntitle: Alone\n---\n", "<!-- a remark -->", "[link]: https://example.com"])("draws %j, which may have nothing to be read", (source) => {
+    expect(isPageWritten(pageOf(source, "").written, options)).toBe(false);
+    expect(isPageWritten(pageOf(source, "<p>drawn</p>").written, options)).toBe(true);
+  });
+
+  it("answers for a page as its text does", () => {
+    expect(isPageWritten(page, { ...options, language: "pt" })).toBe(true);
+    expect(isPageWritten(page, { ...options, language: "fr" })).toBe(false);
+    expect(isPageWritten({ id: 2 }, options)).toBe(false);
+    expect(isPageWritten(undefined, options)).toBe(true);
+    expect(isPageWritten(undefined, { ...options, pageIndex: 5 })).toBe(false);
+    expect(isPageWritten({ ...page, authorization: { enabled: true }, blocks: [] }, { ...options, canAccessRoute: () => false })).toBe(false);
   });
 });
 

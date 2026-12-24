@@ -1,5 +1,6 @@
 import type { ThemeMode } from "./site";
 import type { ThemeBackgroundConfig } from "./theme-background";
+import type { ThemeContainerMotion } from "./theme-motion";
 
 export interface LayoutItem {
   id: string;
@@ -108,6 +109,8 @@ export interface ThemeAnimations {
   enableTypingEffect?: boolean;
   enableGlow?: boolean;
   transitionDuration?: string;
+  /** How the containers of a page enter when the page opens. */
+  containers?: ThemeContainerMotion;
 }
 
 export interface ThemeTemplate {

@@ -1,4 +1,8 @@
+import { splitOutside } from "@/shared/lib/css-text";
 import type { ModernStyleKind } from "../../model/types/modern-style";
+
+/** What a value of a style is: one of the kinds the Modern style is written with, or one only a theme says. */
+export type StyleKind = ModernStyleKind | "border" | "time";
 
 /** No value of a stylesheet is longer than this. */
 const MAX_LENGTH = 200;
@@ -20,31 +24,13 @@ const WORD = /^[a-z]+$/i;
 /** The name of a typeface as it is written with no quotes: words of letters, which a system name starts with a hyphen. */
 const TYPEFACE = /^-?[a-z][\w -]*$/i;
 const SHARE = /^(?:100|\d{1,2}(?:\.\d+)?)%$/;
+const TIME = /^(?:\d+(?:\.\d*)?|\.\d+)m?s$/i;
+const LINES: ReadonlySet<string> = new Set(["none", "solid", "dashed", "dotted", "double", "groove", "ridge", "inset", "outset"]);
 /** A sign the name of a function is written with. */
 const NAME_SIGN = /^[a-z\d-]$/i;
 
 const ALIGNMENTS: ReadonlySet<string> = new Set(["left", "center", "right"]);
 const DECORATIONS: ReadonlySet<string> = new Set(["none", "underline"]);
-
-/** The pieces of a text between the separators that stand outside every pair of parentheses; null when a pair is not closed. */
-function splitOutside(text: string, separator: " " | ","): string[] | null {
-  const pieces: string[] = [];
-  let depth = 0;
-  let piece = "";
-  for (const sign of text) {
-    if (sign === "(") depth++;
-    if (sign === ")") depth--;
-    if (depth < 0) return null;
-    if (sign === separator && depth === 0) {
-      pieces.push(piece);
-      piece = "";
-    } else {
-      piece += sign;
-    }
-  }
-  if (depth !== 0) return null;
-  return [...pieces, piece].map((part) => part.trim()).filter(Boolean);
-}
 
 /** Whether a text is one call of one of the functions, from its name to its last parenthesis. */
 function isCall(text: string, functions: readonly string[]): boolean {
@@ -82,9 +68,19 @@ function isShadow(text: string): boolean {
   });
 }
 
+/** `none`, or a line with its width and its color, each written once and in any order. */
+function isBorder(text: string): boolean {
+  if (text === "none") return true;
+  const parts = splitOutside(text, " ") ?? [];
+  const lines = parts.filter((part) => LINES.has(part)).length;
+  const widths = parts.filter(isMeasure).length;
+  const colors = parts.filter((part) => !LINES.has(part) && !isMeasure(part) && isColor(part)).length;
+  return lines === 1 && widths <= 1 && colors <= 1 && lines + widths + colors === parts.length;
+}
+
 const isTypefaceList = (text: string): boolean => text.split(",").every((name) => TYPEFACE.test(name.trim()));
 
-const TEXT_KINDS: Readonly<Partial<Record<ModernStyleKind, (text: string) => boolean>>> = {
+const TEXT_KINDS: Readonly<Partial<Record<StyleKind, (text: string) => boolean>>> = {
   paint: isPaint,
   color: isColor,
   length: isMeasure,
@@ -96,20 +92,23 @@ const TEXT_KINDS: Readonly<Partial<Record<ModernStyleKind, (text: string) => boo
   alignment: (text) => ALIGNMENTS.has(text),
   placement: (text) => ALIGNMENTS.has(text),
   decoration: (text) => DECORATIONS.has(text),
+  border: isBorder,
+  time: (text) => TIME.test(text),
 };
 
 /** The functions a value of each kind may call; a kind that is not here calls none. */
-const FUNCTIONS: Readonly<Partial<Record<ModernStyleKind, readonly string[]>>> = {
+const FUNCTIONS: Readonly<Partial<Record<StyleKind, readonly string[]>>> = {
   paint: [...COLOR_FUNCTIONS, ...GRADIENTS],
   color: COLOR_FUNCTIONS,
   shadow: COLOR_FUNCTIONS,
+  border: COLOR_FUNCTIONS,
   length: MEASURE_FUNCTIONS,
   lengths: MEASURE_FUNCTIONS,
   blur: MEASURE_FUNCTIONS,
 };
 
 /** The limits a number of each kind stays within. */
-const NUMBER_KINDS: Readonly<Partial<Record<ModernStyleKind, readonly [number, number]>>> = { ratio: [1, 3], weight: [100, 900] };
+const NUMBER_KINDS: Readonly<Partial<Record<StyleKind, readonly [number, number]>>> = { ratio: [1, 3], weight: [100, 900] };
 
 /** The functions a text calls: what is written right before each parenthesis that opens. A parenthesis that only groups calls none. */
 function calledFunctions(text: string): string[] {
@@ -135,7 +134,7 @@ function isPlainValue(text: string, functions: readonly string[]): boolean {
  * written: a text of the wrong shape, a number out of its limits, or anything
  * that would write more than one value.
  */
-export function styleValue(kind: ModernStyleKind, value: unknown): string | null {
+export function styleValue(kind: StyleKind, value: unknown): string | null {
   const limits = NUMBER_KINDS[kind];
   if (limits) return typeof value === "number" && value >= limits[0] && value <= limits[1] ? String(value) : null;
   const accepts = TEXT_KINDS[kind];

@@ -1,4 +1,6 @@
 import type { ContentTypeId } from "@gitpagedocs/tools/config-format";
+import { isFoundBy } from "./form";
+import { layoutProblems, type LayoutProblem } from "./layout-guard";
 import type { Part, PartDocument, PartRef } from "./parts";
 import { format, type JsonValue } from "./project";
 
@@ -51,10 +53,12 @@ export function placeOf(text: string, pressed: readonly PressedText[]): number |
  * The field the form of a part shows alone when its editor opens. A container
  * with no file of its own keeps what it shows among its options, so that is
  * the field when what it shows is asked for; any other part opens at the field
- * that was asked for.
+ * that was asked for. Options with nothing of that field are all shown.
  */
-export function openingField(ref: PartRef, part: Part, { field, opensOn }: Opening): string | undefined {
-  return opensOn === "content" && ref.kind === "container" && part.documents.length === 0 ? contentField(ref.type) : field;
+export function openingField(ref: PartRef, part: Part, { field = "", opensOn = "options" }: Opening): string | undefined {
+  if (opensOn === "content" && ref.kind === "container" && part.documents.length === 0) return contentField(ref.type);
+  const isMissing = opensOn === "options" && part.value !== undefined && !isFoundBy(field.toLowerCase(), "", part.value);
+  return field === "" || isMissing ? undefined : field;
 }
 
 /** One thing of a part that is edited on its own: its value, or one of its files. */
@@ -121,6 +125,34 @@ export function withSheetText(sheet: Sheet, text: string): Sheet {
 /** Whether every sheet can be saved as it is. */
 export function canSave(sheets: readonly Sheet[]): boolean {
   return sheets.every(sheet => sheet.error === "");
+}
+
+/** Something written on a sheet that would break the layout of the page. */
+export interface SheetProblem extends LayoutProblem {
+  /** The sheet that says it. */
+  sheet: Sheet;
+}
+
+/** What one thing of a value is told from another by, wherever its list was moved to. */
+const nameOf = ({ path, detail }: LayoutProblem): string => `${path.at(-1)}: ${detail}`;
+
+/**
+ * What the edit of a part brought in that would break the layout of the page.
+ * What a sheet already said when it was opened is left as it is: it is no
+ * reason to refuse what is changed beside it.
+ */
+export function brokenLayout(opened: readonly Sheet[], sheets: readonly Sheet[]): SheetProblem[] {
+  return sheets.flatMap((sheet, position) => {
+    const before = opened[position];
+    if (sheet.value === undefined || sheet.value === before.value) return [];
+    const known = layoutProblems(before.value ?? null).map(nameOf);
+    return layoutProblems(sheet.value).flatMap((problem) => {
+      const place = known.indexOf(nameOf(problem));
+      if (place < 0) return [{ ...problem, sheet }];
+      known.splice(place, 1);
+      return [];
+    });
+  });
 }
 
 /** The part as its sheets leave it. */

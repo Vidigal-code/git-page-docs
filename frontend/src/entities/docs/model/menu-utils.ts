@@ -4,7 +4,7 @@ import type {
   LanguageCode,
   LoadedDocsData,
 } from "@/entities/docs/model/types";
-import { DEFAULT_HIERARCHY } from "@/shared/config/constants";
+import { DEFAULT_HIERARCHY, MENU_URL_PARAM, PAGE_URL_PARAM } from "@/shared/config/constants";
 import { HIERARCHY_KEY } from "@gitpagedocs/tools/config-format";
 import { CONTENT_TYPES } from "./types/config";
 
@@ -188,19 +188,19 @@ export function getUrlParamsForPathClick(
   const params = new URLSearchParams(
     existingParams?.toString() ?? (typeof window !== "undefined" ? window.location.search : ""),
   );
-  params.set("menu", language);
+  params.set(MENU_URL_PARAM, language);
 
   const entry = data.pathToPageMap?.[pathClick];
   const page = entry ? data.pages?.[entry.pageIndex] : undefined;
   if (page) {
-    params.set("id", String(page.id));
+    params.set(PAGE_URL_PARAM, String(page.id));
     params.delete("name");
     params.delete("nome");
   } else {
     const slug = extractSlugFromPath(pathClick);
     if (slug) {
       params.set("name", slug);
-      params.delete("id");
+      params.delete(PAGE_URL_PARAM);
     }
   }
   return params;

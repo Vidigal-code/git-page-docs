@@ -73,6 +73,29 @@ describe("useDocsShellPopups", () => {
     rerender({ open: true });
     expect(result.current.sidebarOpen).toBe(false);
   });
+
+  it("gives the place of the sidebar to the page while a host asks for it, and has it as it was afterwards", () => {
+    const { result, rerender } = renderHook(({ isSidebarAside }) => useDocsShellPopups(false, isSidebarAside), { initialProps: { isSidebarAside: false } });
+    act(() => result.current.setSidebarOpen(true));
+
+    rerender({ isSidebarAside: true });
+    expect(result.current.sidebarOpen).toBe(false);
+    // The reader still opens it over the page, and closes it, meanwhile.
+    act(() => result.current.setSidebarOpen(true));
+    expect(result.current.sidebarOpen).toBe(true);
+    act(() => result.current.setSidebarOpen(false));
+    expect(result.current.sidebarOpen).toBe(false);
+
+    rerender({ isSidebarAside: false });
+    expect(result.current.sidebarOpen).toBe(true);
+
+    // The next time it is asked for, it is aside again, whatever was done the time before.
+    rerender({ isSidebarAside: true });
+    act(() => result.current.setSidebarOpen(true));
+    rerender({ isSidebarAside: false });
+    rerender({ isSidebarAside: true });
+    expect(result.current.sidebarOpen).toBe(false);
+  });
 });
 
 describe("useBuildNavMenuConfig", () => {

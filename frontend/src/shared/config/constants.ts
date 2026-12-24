@@ -14,6 +14,14 @@ export const SITE_FILES_PATH = "/site-files.json";
  * user action) so it never outranks a repository's configured defaultTheme.
  */
 export const THEME_URL_PARAM = "theme";
+/** The query param beside it that says the mode of that theme. */
+export const THEME_MODE_URL_PARAM = "modetheme";
+/** The parameter of the address that names the language a site is read in. */
+export const LANGUAGE_URL_PARAM = "lang";
+/** The address parameter of the language of the menu, which is the one the page is read in. */
+export const MENU_URL_PARAM = "menu";
+/** The address parameter of the page: the number of its route. */
+export const PAGE_URL_PARAM = "id";
 
 /** Below this width selector controls open as a centered modal instead of a dropdown or native select. */
 export const SMALL_SCREEN_MEDIA_QUERY = "(max-width: 768px)";
@@ -26,6 +34,9 @@ export { MAIN_CONFIG_EXTENSIONS as CONFIG_EXTENSIONS } from "@gitpagedocs/tools/
 
 /** Default config path for remote repository config. */
 export const DEFAULT_CONFIG_PATH = "gitpagedocs/config.json";
+
+/** How long the run of a program is waited for when its page does not say, in milliseconds. */
+export const DEFAULT_RUN_TIMEOUT_MS = 10_000;
 
 /** Default content hierarchy. */
 export const DEFAULT_HIERARCHY = { home: 0, md: 1, sourceViewer: 2, html: 3, video: 4, audio: 5, pdf: 6, mmd: 7, code: 8, downloads: 9, links: 10 } as const;

@@ -3,6 +3,7 @@
 import { useState, type DragEvent, type ReactNode } from "react";
 import { FiMoreHorizontal } from "@react-icons/all-files/fi/FiMoreHorizontal";
 import { FiMove } from "@react-icons/all-files/fi/FiMove";
+import type { ShownBlock } from "../model/arrangement";
 import styles from "./studio.module.css";
 
 /** One thing done to what the controls act on. */
@@ -38,8 +39,17 @@ interface ContainerControlsProps {
   /** Opens the list of the actions, in a dialog at the center of the page. */
   onMore: () => void;
   drag?: ControlDrag;
-  /** The container the bar stands above, as a press on that container reads it; absent for a bar above anything else. */
-  target?: string;
+  /** What the bar says of the container it stands above, for a press on that container to be told which one it is; absent for a bar above anything else. */
+  mark?: ContainerMark;
+}
+
+/** A container and where its page shows it, as the bar above it says them on the page. */
+export interface ContainerMark {
+  container: string;
+  /** The container that shows it among its pages, written the same way; absent for one that is its own. */
+  owner?: string;
+  /** Where its page shows it, which may show the same container more than once. */
+  block: ShownBlock;
 }
 
 /**
@@ -48,7 +58,7 @@ interface ContainerControlsProps {
  * main ones; a narrow bar keeps the icons, and the narrowest the button used
  * most beside one that lists them all.
  */
-export function ContainerControls({ name, actions, moreLabel, onMore, drag, target }: Readonly<ContainerControlsProps>) {
+export function ContainerControls({ name, actions, moreLabel, onMore, drag, mark }: Readonly<ContainerControlsProps>) {
   const [isOver, setIsOver] = useState(false);
   const named = (label: string): string => `${label}: ${name}`;
   /** Takes what is dragged over the bar. A browser drops only where the events of coming in and of being over are both cancelled. */
@@ -72,7 +82,8 @@ export function ContainerControls({ name, actions, moreLabel, onMore, drag, targ
     }
     : {};
   return (
-    <div className={styles.controls} data-container={target} data-drop={(isOver && drag?.accepts) || undefined} {...dropHandlers}>
+    <div className={styles.controls} data-container={mark?.container} data-owner={mark?.owner} data-page={mark?.block.pageId} data-place={mark?.block.name}
+      data-drop={(isOver && drag?.accepts) || undefined} {...dropHandlers}>
       {drag && (
         // The pointer drags by this handle; the keyboard and the touch move with the buttons beside it.
         <span className={styles.dragHandle} draggable title={drag.label} aria-hidden onDragEnd={drag.onEnd}

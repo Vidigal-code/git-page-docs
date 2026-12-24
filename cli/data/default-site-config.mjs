@@ -40,7 +40,7 @@ export function getDefaultSiteConfig(projectLink, languageToggles = buildLanguag
             enabled: true,
             minPageHeightViewports: 3,
         },
-        documentNavigation: { position: "center" },
+        documentNavigation: { enabled: true, position: "center", display: "icon" },
         containerPagination: {
             enabled: true,
             alignment: "right",
@@ -59,6 +59,15 @@ export function getDefaultSiteConfig(projectLink, languageToggles = buildLanguag
             icon: "FiArrowUp",
             iconSize: "20px",
         },
+        // The bar above the content of every container; a route sets its own with `actions`.
+        containerActions: {
+            alignment: "right",
+            controls: { copy: true, download: true, openAlone: true, fullscreen: true },
+            icons: { copy: "FiCopy", copied: "FiCheck", download: "FiDownload", openAlone: "FiExternalLink", fullscreen: "MdFullscreen" },
+            iconSize: "1.2rem",
+        },
+        // Where the buttons the author of a page puts on a container stand; a route lists them in `buttons`.
+        containerButtons: { enabled: true, alignment: "center", placement: "bottom" },
         markdownMarkers: {
             enabled: true,
             style: {

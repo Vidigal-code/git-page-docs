@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { CSSProperties, ReactElement, ReactNode } from "react";
 import { BsMoonStarsFill, BsSunFill } from "@/shared/ui/fallback-icons";
 import type { ResolvedNavMenuIconConfig } from "@/shared/lib/resolve-nav-menu-icon";
+import { IconSlot } from "@/shared/ui/icon-slot";
 import { ReactIconByTag } from "@/shared/ui/react-icon-by-tag";
 
 interface ConfiguredIconProps {
@@ -32,9 +33,9 @@ export function ConfiguredIcon({
   if (icon?.useReactIcon) {
     const tag = defaultTag && !icon.reactIconTag ? defaultTag : icon.reactIconTag;
     return (
-      <span style={icon.reactIconStyle}>
+      <IconSlot style={icon.reactIconStyle}>
         <ReactIconByTag tag={tag} style={icon.reactIconStyle} fallback={reactIconFallback} />
-      </span>
+      </IconSlot>
     );
   }
   if (icon?.iconImage) {
@@ -84,7 +85,7 @@ export function DocsShellBrandIcon({
 }: Readonly<DocsShellBrandIconProps>) {
   if (useReactIcon) {
     return (
-      <span className={reactIconClassName} style={reactIconStyle}>
+      <span className={reactIconClassName} style={reactIconStyle} data-part="brand">
         <ReactIconByTag
           tag={reactIconTag}
           fallback={activeLayoutMode === "dark" ? <BsMoonStarsFill aria-hidden /> : <BsSunFill aria-hidden />}
@@ -93,7 +94,7 @@ export function DocsShellBrandIcon({
     );
   }
   if (iconImage) {
-    return <Image src={iconImage} alt={alt} width={iconImgWidth} height={iconImgHeight} className={imageClassName} unoptimized />;
+    return <Image src={iconImage} alt={alt} width={iconImgWidth} height={iconImgHeight} className={imageClassName} data-part="brand" unoptimized />;
   }
   return null;
 }

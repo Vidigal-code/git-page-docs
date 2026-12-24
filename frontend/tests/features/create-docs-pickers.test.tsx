@@ -107,7 +107,8 @@ describe("what chooses the value of a field", () => {
     expect(color.type).toBe("color");
     // The field of the browser writes a color in small letters.
     expect(color.value).toBe("#22c55e");
-    expect(screen.queryByLabelText("Choose a color: shadow")).toBeNull();
+    // A shadow is drawn with a color, which is chosen in the same way.
+    expect(screen.getByLabelText<HTMLInputElement>("Choose a color: shadow").value).toBe("#000000");
     expect(screen.queryByLabelText("Choose a color: name")).toBeNull();
 
     fireEvent.change(color, { target: { value: "#0ea5e9" } });

@@ -31,6 +31,8 @@
     "filter": "Filter the fields",
     "noField": "No field with that name.",
     "invalidJson": "This JSON is not valid: {detail}",
+    "layoutLimits": "{field}: use from {min} to {max}, so that the page keeps its layout.",
+    "layoutStyle": "{field}: “{detail}” would take the text out of its place.",
     "addItem": "Add item",
     "removeItem": "Remove item",
     "moveUp": "Move up",
@@ -52,12 +54,15 @@
       "page": "Page made of containers: {name}",
       "menu": "Menu and submenus",
       "site": "Settings of the site",
-      "file": "File: {name}"
+      "file": "File: {name}",
+      "theme": "Theme: {name}"
     },
     "addTitle": "Add to the documentation",
     "type": "Type",
     "name": "Title",
     "versionName": "Name of the version",
+    "languageCode": "Code of the language (fr, de, it…)",
+    "languageHint": "It starts as a copy of the language you are reading, ready to be translated.",
     "types": {
       "md": "Text (Markdown)",
       "source-viewer": "Source code of a repository",
@@ -71,7 +76,8 @@
       "home": "Cover",
       "links": "Links",
       "page": "Page made of containers",
-      "version": "Version"
+      "version": "Version",
+      "language": "Language"
     },
     "exportTitle": "Export as",
     "formats": {
@@ -81,7 +87,7 @@
       "folder": "Folder"
     },
     "resetTitle": "Reset to the original documentation?",
-    "resetText": "Everything you changed goes back to the official documentation. Undo brings it back.",
+    "resetText": "Everything goes back to how it was on your first visit: the official documentation, its theme, its style and the page it opens on. Undo brings your documentation back.",
     "clearTitle": "Clear everything?",
     "clearText": "Every page, menu and file is removed, so you start from nothing. Undo brings them back.",
     "removeTitle": "Remove this?",
@@ -131,11 +137,14 @@
       "invalidJson": "This file is not valid JSON: {detail}",
       "invalidValue": "The JSON has to be an object here. {detail}",
       "idChanged": "The id cannot be changed here.",
+      "invalidAddress": "This address cannot be opened: {detail}",
       "unknownPart": "This part of the documentation no longer exists. {detail}",
       "storage": "This browser could not keep the documentation between visits. {detail}",
       "requiredFile": "The documentation cannot do without this file: {detail}",
       "invalidVersion": "Name a version with letters, numbers, dots and hyphens.",
       "versionExists": "There is already a version with that name: {detail}",
+      "invalidLanguage": "Write the code of a language, such as fr, de or pt-BR.",
+      "languageExists": "The documentation is already written in this language: {detail}",
       "notComposable": "A container of this type has a page to itself, so nothing is duplicated beside it: {detail}",
       "invalidTheme": "This is not a theme template: it needs its colors and its components. {detail}",
       "themeExists": "There is already a theme with that name: {detail}",
@@ -161,6 +170,7 @@
     "sequenceHint": "The container shows its pages one at a time, with the pagination under it.",
     "duplicated": "Duplicated.",
     "moved": "Moved.",
+    "wasHidden": "Hidden. To show it again, use What is shown.",
     "contentOf": "Edit the content of",
     "nest": "Move under the item above",
     "unnest": "Move out of the submenu",
@@ -229,11 +239,54 @@
       "nextDocument": "Next document",
       "containerPagination": "Pagination of a container",
       "backToTop": "Back to the top of the page",
-      "containerBackToTop": "Back to the top at the end of a container"
+      "containerBackToTop": "Back to the top at the end of a container",
+      "documentNavigation": "Previous and next",
+      "containerButtons": "Buttons of the containers",
+      "copyAction": "Copy the text",
+      "downloadAction": "Download the text",
+      "openAloneAction": "Open on its own",
+      "fullscreenAction": "Full screen",
+      "firstPage": "First page of a container",
+      "previousPage": "Previous page of a container",
+      "nextPage": "Next page of a container",
+      "lastPage": "Last page of a container"
     },
     "clickEdit": "Edit by click",
     "removeRowTitle": "Remove “{name}”?",
-    "removeRowText": "The row leaves the menu with the rows under it. What only they opened is removed too, with its files. Undo brings everything back."
+    "removeRowText": "The row leaves the menu with the rows under it. What only they opened is removed too, with its files. Undo brings everything back.",
+    "adjust": "Adjust",
+    "startsSite": "Start the site with this theme",
+    "themeSections": "Parts of the theme",
+    "themeSectionNames": {
+      "colors": "Colors",
+      "texts": "Texts",
+      "components": "Components",
+      "motion": "Motion",
+      "about": "About"
+    },
+    "addMotion": "Add to the background",
+    "motionHint": "Each movement is added below, where everything about it can be changed, and the page shows it at once.",
+    "motions": {
+      "stars": "Stars",
+      "streaks": "Streaks",
+      "matrix": "Falling signs",
+      "orbs": "Orbs",
+      "grid": "Grid",
+      "waves": "Waves",
+      "frames": "Frame by frame"
+    },
+    "entrance": "How the containers enter",
+    "entrances": {
+      "none": "Still",
+      "rise": "Rise",
+      "fade": "Fade",
+      "slide": "Slide",
+      "zoom": "Zoom",
+      "frames": "Frame by frame"
+    },
+    "modernHint": "In the Modern style, the header, the footer, the cards and the controls follow the settings of the appearance of the site. The colors, the typeface, the sizes of the texts and the motion of the theme stay.",
+    "motionLimit": "A background draws at most {count} movements. Remove one to add another.",
+    "versionSettings": "Versions and defaults"
   },
   "pt": {
     "title": "Estúdio de documentação",
@@ -267,6 +320,8 @@
     "filter": "Filtrar os campos",
     "noField": "Nenhum campo com esse nome.",
     "invalidJson": "Este JSON não é válido: {detail}",
+    "layoutLimits": "{field}: use de {min} a {max}, para a página manter o layout.",
+    "layoutStyle": "{field}: “{detail}” tiraria o texto do lugar.",
     "addItem": "Adicionar item",
     "removeItem": "Remover item",
     "moveUp": "Mover para cima",
@@ -288,12 +343,15 @@
       "page": "Página feita de contêineres: {name}",
       "menu": "Menu e submenus",
       "site": "Configurações do site",
-      "file": "Arquivo: {name}"
+      "file": "Arquivo: {name}",
+      "theme": "Tema: {name}"
     },
     "addTitle": "Adicionar à documentação",
     "type": "Tipo",
     "name": "Título",
     "versionName": "Nome da versão",
+    "languageCode": "Código do idioma (fr, de, it…)",
+    "languageHint": "Começa como cópia do idioma que você está lendo, pronta para traduzir.",
     "types": {
       "md": "Texto (Markdown)",
       "source-viewer": "Código-fonte de um repositório",
@@ -307,7 +365,8 @@
       "home": "Capa",
       "links": "Links",
       "page": "Página feita de contêineres",
-      "version": "Versão"
+      "version": "Versão",
+      "language": "Idioma"
     },
     "exportTitle": "Exportar como",
     "formats": {
@@ -317,7 +376,7 @@
       "folder": "Pasta"
     },
     "resetTitle": "Resetar para a documentação original?",
-    "resetText": "Tudo o que você mudou volta a ser a documentação oficial. Desfazer traz de volta.",
+    "resetText": "Tudo volta a como era no primeiro acesso: a documentação oficial, o tema, o estilo e a página de abertura. Desfazer traz a sua documentação de volta.",
     "clearTitle": "Apagar tudo?",
     "clearText": "Todas as páginas, menus e arquivos são removidos, para você começar do zero. Desfazer traz de volta.",
     "removeTitle": "Remover isto?",
@@ -367,11 +426,14 @@
       "invalidJson": "Este arquivo não é um JSON válido: {detail}",
       "invalidValue": "Aqui o JSON precisa ser um objeto. {detail}",
       "idChanged": "O id não pode ser alterado aqui.",
+      "invalidAddress": "Este endereço não pode ser aberto: {detail}",
       "unknownPart": "Esta parte da documentação não existe mais. {detail}",
       "storage": "Este navegador não conseguiu guardar a documentação entre as visitas. {detail}",
       "requiredFile": "A documentação não funciona sem este arquivo: {detail}",
       "invalidVersion": "Dê à versão um nome com letras, números, pontos e hifens.",
       "versionExists": "Já existe uma versão com esse nome: {detail}",
+      "invalidLanguage": "Escreva o código de um idioma, como fr, de ou pt-BR.",
+      "languageExists": "A documentação já está escrita neste idioma: {detail}",
       "notComposable": "Um contêiner deste tipo tem uma página só para ele, então nada é duplicado ao lado dele: {detail}",
       "invalidTheme": "Isto não é um modelo de tema: faltam as cores e os componentes. {detail}",
       "themeExists": "Já existe um tema com esse nome: {detail}",
@@ -397,6 +459,7 @@
     "sequenceHint": "O contêiner mostra suas páginas uma de cada vez, com a paginação embaixo dele.",
     "duplicated": "Duplicado.",
     "moved": "Movido.",
+    "wasHidden": "Ocultado. Para mostrar de novo, use O que aparece.",
     "contentOf": "Editar o conteúdo de",
     "nest": "Mover para dentro do item acima",
     "unnest": "Tirar do submenu",
@@ -465,11 +528,54 @@
       "nextDocument": "Próximo documento",
       "containerPagination": "Paginação de um container",
       "backToTop": "Voltar ao topo da página",
-      "containerBackToTop": "Voltar ao topo no fim de um container"
+      "containerBackToTop": "Voltar ao topo no fim de um container",
+      "documentNavigation": "Anterior e próximo",
+      "containerButtons": "Botões dos containers",
+      "copyAction": "Copiar o texto",
+      "downloadAction": "Baixar o texto",
+      "openAloneAction": "Abrir sozinho",
+      "fullscreenAction": "Tela cheia",
+      "firstPage": "Primeira página de um container",
+      "previousPage": "Página anterior de um container",
+      "nextPage": "Próxima página de um container",
+      "lastPage": "Última página de um container"
     },
     "clickEdit": "Editar ao clicar",
     "removeRowTitle": "Remover “{name}”?",
-    "removeRowText": "A linha sai do menu com as linhas abaixo dela. O que só elas abriam também é removido, com os arquivos. Desfazer traz tudo de volta."
+    "removeRowText": "A linha sai do menu com as linhas abaixo dela. O que só elas abriam também é removido, com os arquivos. Desfazer traz tudo de volta.",
+    "adjust": "Ajustar",
+    "startsSite": "Iniciar o site com este tema",
+    "themeSections": "Partes do tema",
+    "themeSectionNames": {
+      "colors": "Cores",
+      "texts": "Textos",
+      "components": "Componentes",
+      "motion": "Movimento",
+      "about": "Sobre"
+    },
+    "addMotion": "Adicionar ao fundo",
+    "motionHint": "Cada movimento é adicionado abaixo, onde tudo nele pode ser alterado, e a página mostra na hora.",
+    "motions": {
+      "stars": "Estrelas",
+      "streaks": "Riscos",
+      "matrix": "Sinais caindo",
+      "orbs": "Esferas",
+      "grid": "Grade",
+      "waves": "Ondas",
+      "frames": "Quadro a quadro"
+    },
+    "entrance": "Como os contêineres entram",
+    "entrances": {
+      "none": "Parados",
+      "rise": "Subir",
+      "fade": "Surgir",
+      "slide": "Deslizar",
+      "zoom": "Zoom",
+      "frames": "Quadro a quadro"
+    },
+    "modernHint": "No estilo Modern, o cabeçalho, o rodapé, os cartões e os controles seguem as configurações da aparência do site. As cores, a fonte, os tamanhos dos textos e o movimento do tema continuam valendo.",
+    "motionLimit": "Um fundo desenha no máximo {count} movimentos. Remova um para adicionar outro.",
+    "versionSettings": "Versões e padrões"
   },
   "es": {
     "title": "Estudio de documentación",
@@ -503,6 +609,8 @@
     "filter": "Filtrar los campos",
     "noField": "Ningún campo con ese nombre.",
     "invalidJson": "Este JSON no es válido: {detail}",
+    "layoutLimits": "{field}: usa de {min} a {max}, para que la página mantenga su diseño.",
+    "layoutStyle": "{field}: “{detail}” sacaría el texto de su lugar.",
     "addItem": "Añadir elemento",
     "removeItem": "Quitar elemento",
     "moveUp": "Subir",
@@ -524,12 +632,15 @@
       "page": "Página hecha de contenedores: {name}",
       "menu": "Menú y submenús",
       "site": "Configuración del sitio",
-      "file": "Archivo: {name}"
+      "file": "Archivo: {name}",
+      "theme": "Tema: {name}"
     },
     "addTitle": "Añadir a la documentación",
     "type": "Tipo",
     "name": "Título",
     "versionName": "Nombre de la versión",
+    "languageCode": "Código del idioma (fr, de, it…)",
+    "languageHint": "Empieza como copia del idioma que lees, lista para traducir.",
     "types": {
       "md": "Texto (Markdown)",
       "source-viewer": "Código fuente de un repositorio",
@@ -543,7 +654,8 @@
       "home": "Portada",
       "links": "Enlaces",
       "page": "Página hecha de contenedores",
-      "version": "Versión"
+      "version": "Versión",
+      "language": "Idioma"
     },
     "exportTitle": "Exportar como",
     "formats": {
@@ -553,7 +665,7 @@
       "folder": "Carpeta"
     },
     "resetTitle": "¿Restablecer la documentación original?",
-    "resetText": "Todo lo que cambiaste vuelve a ser la documentación oficial. Deshacer lo recupera.",
+    "resetText": "Todo vuelve a ser como en tu primera visita: la documentación oficial, el tema, el estilo y la página en que se abre. Deshacer recupera tu documentación.",
     "clearTitle": "¿Borrar todo?",
     "clearText": "Se quitan todas las páginas, los menús y los archivos, para empezar desde cero. Deshacer los recupera.",
     "removeTitle": "¿Quitar esto?",
@@ -603,11 +715,14 @@
       "invalidJson": "Este archivo no es un JSON válido: {detail}",
       "invalidValue": "Aquí el JSON tiene que ser un objeto. {detail}",
       "idChanged": "El id no se puede cambiar aquí.",
+      "invalidAddress": "Esta dirección no se puede abrir: {detail}",
       "unknownPart": "Esta parte de la documentación ya no existe. {detail}",
       "storage": "Este navegador no pudo guardar la documentación entre visitas. {detail}",
       "requiredFile": "La documentación no funciona sin este archivo: {detail}",
       "invalidVersion": "Da a la versión un nombre con letras, números, puntos y guiones.",
       "versionExists": "Ya existe una versión con ese nombre: {detail}",
+      "invalidLanguage": "Escribe el código de un idioma, como fr, de o pt-BR.",
+      "languageExists": "La documentación ya está escrita en este idioma: {detail}",
       "notComposable": "Un contenedor de este tipo tiene una página para él solo, así que nada se duplica a su lado: {detail}",
       "invalidTheme": "Esto no es una plantilla de tema: le faltan los colores y los componentes. {detail}",
       "themeExists": "Ya hay un tema con ese nombre: {detail}",
@@ -633,6 +748,7 @@
     "sequenceHint": "El contenedor muestra sus páginas de una en una, con la paginación debajo.",
     "duplicated": "Duplicado.",
     "moved": "Movido.",
+    "wasHidden": "Ocultado. Para mostrarlo de nuevo, use Qué se muestra.",
     "contentOf": "Editar el contenido de",
     "nest": "Mover dentro del elemento de arriba",
     "unnest": "Sacar del submenú",
@@ -701,10 +817,53 @@
       "nextDocument": "Documento siguiente",
       "containerPagination": "Paginación de un contenedor",
       "backToTop": "Volver al inicio de la página",
-      "containerBackToTop": "Volver al inicio al final de un contenedor"
+      "containerBackToTop": "Volver al inicio al final de un contenedor",
+      "documentNavigation": "Anterior y siguiente",
+      "containerButtons": "Botones de los contenedores",
+      "copyAction": "Copiar el texto",
+      "downloadAction": "Descargar el texto",
+      "openAloneAction": "Abrir solo",
+      "fullscreenAction": "Pantalla completa",
+      "firstPage": "Primera página de un contenedor",
+      "previousPage": "Página anterior de un contenedor",
+      "nextPage": "Página siguiente de un contenedor",
+      "lastPage": "Última página de un contenedor"
     },
     "clickEdit": "Editar al hacer clic",
     "removeRowTitle": "¿Quitar «{name}»?",
-    "removeRowText": "La fila sale del menú con las filas que tiene debajo. Lo que solo ellas abrían también se elimina, con sus archivos. Deshacer lo trae todo de vuelta."
+    "removeRowText": "La fila sale del menú con las filas que tiene debajo. Lo que solo ellas abrían también se elimina, con sus archivos. Deshacer lo trae todo de vuelta.",
+    "adjust": "Ajustar",
+    "startsSite": "Iniciar el sitio con este tema",
+    "themeSections": "Partes del tema",
+    "themeSectionNames": {
+      "colors": "Colores",
+      "texts": "Textos",
+      "components": "Componentes",
+      "motion": "Movimiento",
+      "about": "Acerca de"
+    },
+    "addMotion": "Añadir al fondo",
+    "motionHint": "Cada movimiento se añade abajo, donde todo en él se puede cambiar, y la página lo muestra al instante.",
+    "motions": {
+      "stars": "Estrellas",
+      "streaks": "Trazos",
+      "matrix": "Signos cayendo",
+      "orbs": "Esferas",
+      "grid": "Cuadrícula",
+      "waves": "Ondas",
+      "frames": "Cuadro a cuadro"
+    },
+    "entrance": "Cómo entran los contenedores",
+    "entrances": {
+      "none": "Quietos",
+      "rise": "Subir",
+      "fade": "Aparecer",
+      "slide": "Deslizar",
+      "zoom": "Zoom",
+      "frames": "Cuadro a cuadro"
+    },
+    "modernHint": "En el estilo Modern, la cabecera, el pie, las tarjetas y los controles siguen los ajustes de la apariencia del sitio. Los colores, la tipografía, los tamaños de los textos y el movimiento del tema se mantienen.",
+    "motionLimit": "Un fondo dibuja como máximo {count} movimientos. Quite uno para añadir otro.",
+    "versionSettings": "Versiones y valores comunes"
   }
 }

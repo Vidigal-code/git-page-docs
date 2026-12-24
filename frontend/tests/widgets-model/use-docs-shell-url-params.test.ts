@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { act, renderHook, cleanup } from "@testing-library/react";
+import { renderHook, cleanup } from "@testing-library/react";
 import { getCurrentHeadingHash, scrollToHeadingId } from "@/features/route-guide";
 import type { LoadedMdContent } from "@/entities/docs";
 import {
@@ -33,7 +33,7 @@ function setup({ search = "", windowSearch = search, pageIndex = 0, canNavigate,
   const setPageIndex = vi.fn();
   const expandAncestors = vi.fn();
   const onParamsProcessed = vi.fn<(action: UrlParamsAction | null) => void>();
-  const onFullscreenRequest = vi.fn<(params: FullscreenParams) => void>();
+  const onFullscreenRequest = vi.fn<(params: FullscreenParams | null) => void>();
   const data = makeDocsData();
   const searchParams = new URLSearchParams(search);
   const hook = renderHook(
@@ -161,9 +161,9 @@ describe("useDocsShellUrlParams", () => {
     expect(audio.onFullscreenRequest).toHaveBeenCalledWith({ type: "audio", lang: "en", id: 40, slug: undefined });
   });
 
-  it("ignores incomplete fullscreen params and requests without a handler", () => {
+  it("asks for nothing over the whole screen with incomplete params, and needs no handler", () => {
     const noFile = setup({ windowSearch: "?htmlfull=en" });
-    expect(noFile.onFullscreenRequest).not.toHaveBeenCalled();
+    expect(noFile.onFullscreenRequest.mock.calls).toEqual([[null]]);
     expect(noFile.onParamsProcessed.mock.calls).toEqual([[null]]);
 
     const noHandler = setup({ windowSearch: "?mdfull=en&file=docs/intro.md", withFullscreen: false });
@@ -171,26 +171,13 @@ describe("useDocsShellUrlParams", () => {
     expect(noHandler.onParamsProcessed.mock.calls).toEqual([[null]]);
   });
 
-  it("scrolls to the current heading after a short delay and again on hashchange", () => {
+  it("scrolls to the current heading after a short delay", () => {
     vi.useFakeTimers();
     headingHash.mockReturnValue("install");
-    const { unmount } = setup();
+    setup();
     expect(scrollTo).not.toHaveBeenCalled();
     vi.advanceTimersByTime(100);
-    expect(scrollTo).toHaveBeenCalledWith("install");
-
-    act(() => {
-      window.dispatchEvent(new Event("hashchange"));
-    });
-    vi.advanceTimersByTime(0);
-    expect(scrollTo).toHaveBeenCalledTimes(2);
-
-    unmount();
-    act(() => {
-      window.dispatchEvent(new Event("hashchange"));
-    });
-    vi.runAllTimers();
-    expect(scrollTo).toHaveBeenCalledTimes(2);
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith("install");
   });
 
   it("does not schedule a scroll without a hash", () => {

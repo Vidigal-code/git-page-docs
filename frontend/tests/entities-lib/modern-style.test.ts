@@ -25,7 +25,7 @@ describe("the style variables of the Modern container style", () => {
   it("takes what the site sets and leaves the rest as it starts", () => {
     const vars = toModernCssVars({ header: { shadow: "none", padding: "4px 12px" }, page: { lineHeight: 1.8 }, heading: { fontWeight: 800 } });
     expect(vars["--modern-header-shadow"]).toBe("none");
-    expect(vars["--modern-header-padding"]).toBe("4px 12px");
+    expect(vars["--modern-header-padding"]).toBe("4px min(12px, 8vw) 4px min(12px, 8vw)");
     expect(vars["--modern-page-line-height"]).toBe("1.8");
     expect(vars["--modern-heading-font-weight"]).toBe("800");
     expect(vars["--modern-header-background"]).toBe(defaults?.header?.background);
@@ -68,6 +68,16 @@ describe("the style variables of the Modern container style", () => {
     ["nothing written", { header: { shadow: "  " } }, "--modern-header-shadow"],
   ])("keeps what the site starts with instead of %s", (_what, settings, name) => {
     expect(toModernCssVars(settings as never)[name]).toBe(toModernCssVars(undefined)[name]);
+  });
+
+  it.each([
+    ["one room for every side", "64px", "64px min(64px, 8vw) 64px min(64px, 8vw)"],
+    ["one above and under, one beside", "1rem 2rem", "1rem min(2rem, 8vw) 1rem min(2rem, 8vw)"],
+    ["one above, one beside and one under", "24px 18px 80px", "24px min(18px, 8vw) 80px min(18px, 8vw)"],
+    ["each side on its own, with none at the right", "0.25rem 0 0.25rem 1rem", "0.25rem 0 0.25rem min(1rem, 8vw)"],
+    ["a room worked out by the page", "1rem calc(2rem + 1vw)", "1rem min(calc(2rem + 1vw), 8vw) 1rem min(calc(2rem + 1vw), 8vw)"],
+  ])("leaves a small screen room for its texts whatever is beside them: %s", (_what, padding, drawn) => {
+    expect(toModernCssVars({ container: { padding } })["--modern-container-padding"]).toBe(drawn);
   });
 
   it("blurs what is behind the header only when a blur is asked for", () => {

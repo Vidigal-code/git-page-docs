@@ -1,4 +1,5 @@
 import { getPathClickByRouteId, type LanguageCode, type LoadedDocsData } from "@/entities/docs";
+import { MENU_URL_PARAM, PAGE_URL_PARAM } from "@/shared/config/constants";
 import { buildUnifiedHeaderMenuTree, getBreadcrumbTrail, getPageIndexByPathClick } from "./menu-tree";
 
 export type FullscreenContentType = "md" | "html" | "video" | "audio" | null;
@@ -24,7 +25,7 @@ export interface MenuSelection {
 }
 
 function parseMediaSelector(params: URLSearchParams): { id: number | undefined; slug: string | undefined } {
-  const rawId = params.get("id");
+  const rawId = params.get(PAGE_URL_PARAM);
   const id = rawId ? Number.parseInt(rawId, 10) : undefined;
   return { id: Number.isNaN(id) ? undefined : id, slug: params.get("slug") ?? undefined };
 }
@@ -75,11 +76,11 @@ function resolveByRouteId(data: LoadedDocsData, rawId: string, lang: LanguageCod
 
 /** Resolves `?menu=<lang>&id=<route>` or `?menu=<lang>&name|nome=<slug>` to a path click; the id wins over the slug. */
 export function resolveMenuSelection(data: LoadedDocsData, params: URLSearchParams): MenuSelection | null {
-  const lang = params.get("menu");
+  const lang = params.get(MENU_URL_PARAM);
   if (!lang) {
     return null;
   }
-  const routeId = params.get("id");
+  const routeId = params.get(PAGE_URL_PARAM);
   const slug = params.get("name") ?? params.get("nome");
   let pathClick: string | null = null;
   if (routeId) {

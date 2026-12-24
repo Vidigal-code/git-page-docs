@@ -44,6 +44,6 @@ O repositório fixa o pnpm em `packageManager`. `pnpm dev` ativa a busca de repo
 
 ## Próximos passos
 
-Use Configuração para idiomas, ícones, navegação, foco e narração; Funcionalidades para CLI e MCP; Temas e layouts para tokens visuais; Perguntas frequentes para diagnóstico.
+Use o Estúdio da documentação para editar uma documentação no navegador; Configuração para idiomas, ícones, navegação, foco e narração; Funcionalidades para CLI e MCP; Temas e layouts para tokens visuais; Perguntas frequentes para diagnóstico.
 
 > Versão: 0.0.56

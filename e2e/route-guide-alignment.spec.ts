@@ -9,6 +9,8 @@ const NARROW_SCREENS = [{ width: 360, height: 780 }, { width: 1024, height: 860 
 const EDGE_TOLERANCE = 1.5;
 /** Room a short entry leaves at the side its text does not stand at. */
 const CLEAR_ROOM = 8;
+/** Room between the entries and the scroll bar of the guide, where the mark of the entry being read may stand. */
+const SCROLL_BAR_ROOM = 12;
 const MAX_OVERFLOW_PX = 1;
 /** The entries of the guide fixture, from the title of the document to its deepest indexed heading. */
 const ENTRIES = ["Configurable document guide", "Main section", "Useful detail"];
@@ -54,6 +56,35 @@ function entryPlacements(guide: Element): Record<string, EntryPlacement> {
     };
   }
   return placements;
+}
+
+interface GuideRooms {
+  /** Room between the entries and the left and the right border of the guide. */
+  left: number;
+  right: number;
+  /** Room between the entries and the scroll bar, or where one would stand. */
+  toScrollBar: number;
+}
+
+/** The room the guide leaves around its entries. */
+function guideRooms(guide: Element): GuideRooms {
+  const entries = [...guide.querySelectorAll("a")].map((link) => link.getBoundingClientRect());
+  const right = Math.max(...entries.map((entry) => entry.right));
+  const scroller = guide.parentElement!;
+  const box = guide.closest("aside")!.getBoundingClientRect();
+  return {
+    left: Math.min(...entries.map((entry) => entry.left)) - box.left,
+    right: box.right - right,
+    toScrollBar: scroller.getBoundingClientRect().left + scroller.clientLeft + scroller.clientWidth - right,
+  };
+}
+
+/** Checks that the entries stand near the side they are aligned to, in the middle of the guide when centred, and never against its scroll bar. */
+function expectRooms({ left, right, toScrollBar }: GuideRooms, alignment: Alignment): void {
+  expect(toScrollBar).toBeGreaterThanOrEqual(SCROLL_BAR_ROOM);
+  if (alignment === "center") expect(Math.abs(left - right)).toBeLessThanOrEqual(EDGE_TOLERANCE);
+  else if (alignment === "left") expect(left).toBeLessThan(right);
+  else expect(right).toBeLessThan(left);
 }
 
 /** The middle of the text of an entry. */
@@ -119,6 +150,7 @@ for (const { routeId, name, wide, narrow } of GUIDES) {
       const placements = await guide.evaluate(entryPlacements);
       expectAligned(placements, wide);
       expectSteps(placements, wide);
+      expectRooms(await guide.evaluate(guideRooms), wide);
       const marks = Object.values(placements).filter((placement) => placement.markAtLeft !== null);
       expect(marks).toHaveLength(1);
       expect(wide === "right" ? marks[0].markAtRight : marks[0].markAtLeft).toBe(0);

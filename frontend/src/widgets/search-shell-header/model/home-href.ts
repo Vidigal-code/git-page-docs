@@ -1,4 +1,4 @@
-import { THEME_URL_PARAM } from "@/shared/config/constants";
+import { THEME_MODE_URL_PARAM, THEME_URL_PARAM } from "@/shared/config/constants";
 
 export interface HomeHrefOptions {
   /** Active layout id, e.g. `skyline-dark`. */
@@ -15,7 +15,7 @@ export interface HomeHrefOptions {
 export function buildHomeHref({ themeId, mode }: HomeHrefOptions = {}): string {
   const params = new URLSearchParams();
   if (themeId) params.set(THEME_URL_PARAM, themeId);
-  if (mode) params.set("modetheme", mode);
+  if (mode) params.set(THEME_MODE_URL_PARAM, mode);
   const query = params.toString();
   return query ? `/?${query}` : "/";
 }

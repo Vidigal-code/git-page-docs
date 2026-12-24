@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, renderHook } from "@testing-library/react";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import type { MenuEntry } from "@/entities/docs";
+import { setWhenRead } from "@/shared/lib/set-when-read";
 import { useFocusDocuments } from "@/widgets/docs-shell/model/use-focus-documents";
 import { GUIDE, INTRO, LANDING, makeDocsData } from "./fixtures";
 
@@ -30,6 +31,18 @@ it("follows menu order through readable authorized markdown only", () => {
   expect(result.current.documents).toEqual([]);
   expect(result.current.getDocument("first")).toBeUndefined();
   expect(result.current.getDocument("last")).toBeUndefined();
+});
+
+it("draws none of the documents to know which there are", () => {
+  const data = makeDocsData();
+  const intro = data.pages?.[0]?.md;
+  if (!intro) throw new Error("A Markdown fixture is required");
+  const draw = vi.fn(() => "<h1>Introduction</h1>");
+  intro.sourceByLanguage = { en: "# Introduction" };
+  setWhenRead(intro.markdownByLanguage, "en", draw);
+  const { result } = renderHook(() => useFocusDocuments({ data, entries: [entry(INTRO, 1)], language: "en", currentPageIndex: 0, isPathAllowed: () => true }));
+  expect(result.current.documents.map((document) => document.pathClick)).toEqual([INTRO]);
+  expect(draw).not.toHaveBeenCalled();
 });
 
 it("skips loader placeholders for unreadable documents and missing translations", () => {

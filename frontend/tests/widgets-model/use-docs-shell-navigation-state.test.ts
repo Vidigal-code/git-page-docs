@@ -80,14 +80,14 @@ describe("useDocsShellNavigationState", () => {
     expect(setSidebarOpen).toHaveBeenCalledWith(true);
   });
 
-  it("navigates between breadcrumb ancestors without opening the sidebar", () => {
+  it.each(["breadcrumb", "link"] as const)("shows a page asked for within the page, by a %s, without opening the sidebar over it", (origin) => {
     const { result, setSidebarOpen, setMenuOpen } = setup();
-    act(() => result.current.onMenuClick(GUIDE, ["Guide-2"], { origin: "breadcrumb" }));
+    act(() => result.current.onMenuClick(GUIDE, ["Guide-2"], { origin }));
     expect(result.current.pageIndex).toBe(PAGE_INDEX.guide);
     expect(result.current.isNodeExpanded("Guide-2")).toBe(true);
     expect(setSidebarOpen).not.toHaveBeenCalled();
 
-    act(() => result.current.onMenuClick(INTRO, [], { origin: "breadcrumb" }));
+    act(() => result.current.onMenuClick(INTRO, [], { origin }));
     expect(result.current.pageIndex).toBe(PAGE_INDEX.intro);
     expect(setSidebarOpen).not.toHaveBeenCalled();
     expect(setMenuOpen).toHaveBeenCalledWith(false);

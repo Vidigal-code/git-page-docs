@@ -169,6 +169,18 @@ La ruta de navegación tiene 1rem de espacio arriba y abajo (16 píxeles CSS con
 
 `routeGuideBrand` y `routeGuideBrandPosition` son opciones separadas del índice de títulos del documento; no controlan los breadcrumbs.
 
+## Enlaces de una página a otra
+
+Un enlace de una página Markdown puede indicar otro documento por su archivo, a partir del lugar de aquel en el que está, así que el mismo enlace funciona en el repositorio y en el sitio:
+
+```markdown
+Consulta [Temas y diseños](themes.md), o ve a [cómo se publica un sitio](getting-started.md#leer-y-publicar).
+```
+
+El sitio lo lleva a la página que muestra ese documento, en el idioma que se está leyendo, y la abre en el título después de `#`. Un enlace al archivo de un PDF, de un video o de un audio también abre la página que lo muestra. Un archivo que ninguna página muestra conserva la dirección con la que fue escrito.
+
+Un enlace a una página, un botón de un contenedor y un enlace de la portada abren la página en su lugar: el sitio no se carga de nuevo, el menú no se abre sobre el texto, el modo de lectura sigue abierto, y el botón Atrás del navegador vuelve a la página que se estaba leyendo. En otra pestaña, un enlace abre la misma página, con la versión y el aspecto que se estaban leyendo. El menú, Anterior y Siguiente, la ruta de navegación y la navegación rápida siguen escribiendo la dirección de la página en lugar de la anterior.
+
 ## URLs y anterior/siguiente
 
 Las URLs versionadas utilizan `/v/<version>/`; `?lang=pt` elige el idioma y `?id=101` elige la página. `?name=chapter` selecciona el slug del documento. Mantén `versionControl.versions[].path` apuntando al config de la versión correspondiente. `site.activeNavigation` activa la navegación rápida y su atajo Ctrl+K. Los controles anterior/siguiente del pie siguen los destinos disponibles en el menú; la navegación entre documentos en modo foco tiene su propia opción. Consulta Modo foco para controles de sección y documento.

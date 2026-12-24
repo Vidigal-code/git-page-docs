@@ -63,7 +63,7 @@ describe("cover layout", () => {
     const config = parseHomeConfig({ align: "left", mediaPosition: "top", fullHeight: "no" });
 
     expect(config).toMatchObject({ align: "auto", mediaPosition: "end", fullHeight: true });
-    expect(config.issues).toEqual(['"align" must be one of auto, start, center', '"mediaPosition" must be one of end, start', '"fullHeight" must be true or false']);
+    expect(config.issues).toEqual(['"align" must be one of auto, start, center, end', '"mediaPosition" must be one of end, start', '"fullHeight" must be true or false']);
   });
 });
 

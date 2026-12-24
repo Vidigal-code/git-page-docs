@@ -31,6 +31,8 @@ function Studio({ editor, menuPosition = "fixed", headerPosition = "sticky" }: R
         <header data-testid="header" style={{ position: headerPosition }} />
         <nav style={{ position: menuPosition }}><button type="button" data-testid="row">Row of the menu</button></nav>
         <article><p data-testid="text">A text</p><button type="button" data-testid="pencil">Edit</button></article>
+        <fieldset hidden={editor !== null}><button type="button" data-testid="bar">Content</button></fieldset>
+        <section data-testid="container"><fieldset hidden={editor !== null}><button type="button" data-testid="card-bar">Card</button></fieldset></section>
       </div>
       <dialog open={editor === null} data-testid="list"><button type="button">Edit the card</button></dialog>
       <div><button type="button">Settings</button></div>
@@ -46,8 +48,13 @@ beforeEach(() => {
   boxes.set("text", { top: 600, bottom: 700, height: 100, left: 20 });
   boxes.set("pencil", { top: 500, bottom: 540, height: 40, left: 20 });
   boxes.set("row", { top: 600, bottom: 640, height: 40, left: 20 });
+  boxes.set("container", { top: 620, bottom: 1620, height: 1000, left: 20 });
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function box(this: Element) {
     return { top: 0, bottom: 0, height: 0, left: 0, ...boxes.get((this as HTMLElement).dataset.testid ?? "") } as DOMRect;
+  });
+  // Nothing is laid out here: what is hidden has no box, and all the rest has one.
+  vi.spyOn(Element.prototype, "getClientRects").mockImplementation(function rects(this: Element) {
+    return (this.closest("[hidden]") ? [] : [this.getBoundingClientRect()]) as unknown as DOMRectList;
   });
   scrollBy = vi.fn();
   vi.stubGlobal("scrollBy", scrollBy);
@@ -119,6 +126,15 @@ describe("what the editor of a part was opened from", () => {
       fireEvent.click(screen.getByRole("button", { name: "Edit the card" }), { detail: 1, clientY: 400 });
     });
     expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ top: 520 - MIDDLE, behavior: "instant" });
+  });
+
+  it.each([
+    ["the bar above a container", "bar"],
+    ["the bar of a card", "card-bar"],
+  ])("is what %s edits when that bar leaves the page with its editor open", (_, bar) => {
+    pressAndOpen(() => fireEvent.click(screen.getByTestId(bar), { detail: 1, clientY: 600 }));
+    // Its start is seen, however tall it is.
+    expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ top: 620 - MIDDLE, behavior: "instant" });
   });
 
   it("is nothing of the page when the bar of the studio opened the editor", () => {

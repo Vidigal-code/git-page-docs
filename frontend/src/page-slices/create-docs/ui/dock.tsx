@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { FiBookOpen } from "@react-icons/all-files/fi/FiBookOpen";
 import { FiCompass } from "@react-icons/all-files/fi/FiCompass";
 import { FiCornerUpLeft } from "@react-icons/all-files/fi/FiCornerUpLeft";
@@ -28,14 +28,24 @@ import styles from "./studio.module.css";
 export type StudioView = "documentation" | "search";
 
 /** What the buttons of the studio ask for. A part of the settings of the site is asked for by its name. */
-export type DockAction = "undo" | "redo" | "add" | "content" | "clickEdit" | SiteSection | "menu" | "themes" | "settings" | "import" | "export" | "reset" | "clear";
+export type DockAction = StudioMode | "undo" | "redo" | "add" | SiteSection | "menu" | "themes" | "settings" | "import" | "export" | "reset" | "clear";
+
+/**
+ * What a press on the documentation does: with `clickEdit` each thing is
+ * changed where the page draws it, and with `content` the editor of what was
+ * pressed opens beside the page.
+ */
+export const STUDIO_MODES = ["clickEdit", "content"] as const;
+export type StudioMode = (typeof STUDIO_MODES)[number];
 
 /** The actions every screen shows. */
-const MAIN_ACTIONS: readonly DockAction[] = ["undo", "redo", "add", "content"];
+const MAIN_ACTIONS: ReadonlySet<DockAction> = new Set<DockAction>(["clickEdit", "undo", "redo", "add"]);
+/** Every action, in the order they are shown. The way to edit that is used most comes first. */
+const ACTIONS: readonly DockAction[] = [
+  ...STUDIO_MODES, "undo", "redo", "add", "header", "footer", "navigation", "menu", "appearance", "themes", "settings", "import", "export", "reset", "clear",
+];
 /** The actions a small screen shows in a dialog of its own, in the order they are listed. */
-export const MORE_ACTIONS: readonly DockAction[] = ["clickEdit", "header", "footer", "navigation", "menu", "appearance", "themes", "settings", "import", "export", "reset", "clear"];
-/** The actions that turn something on and off, and say which of the two it is. */
-const TOGGLE_ACTIONS: ReadonlySet<DockAction> = new Set<DockAction>(["clickEdit"]);
+export const MORE_ACTIONS: readonly DockAction[] = ACTIONS.filter(action => !MAIN_ACTIONS.has(action));
 
 /** A page with a line across it: near its top for the header, near its bottom for the footer. */
 function PageBand({ at }: Readonly<{ at: "top" | "bottom" }>) {
@@ -77,12 +87,13 @@ export function dockLabel(texts: StudioTexts, action: DockAction): string {
 }
 
 interface DockProps {
+  ref?: Ref<HTMLElement>;
   view: StudioView;
+  /** What a press on the documentation does; null when it does what it does for its reader. */
+  mode: StudioMode | null;
   texts: StudioTexts;
   /** The actions that cannot be done now. */
   disabled: ReadonlySet<DockAction>;
-  /** The actions that are turned on, of the ones that turn something on and off. */
-  pressed: ReadonlySet<DockAction>;
   /** Whether the bar leaves the screen, and keeps the focus it is given back: the editor of a part takes its place. */
   isHidden?: boolean;
   onView: (view: StudioView) => void;
@@ -97,30 +108,29 @@ interface DockProps {
  * away. A small screen keeps the views and the actions used most, and offers
  * the others in a dialog.
  */
-export function Dock({ view, texts, disabled, pressed, isHidden = false, onView, onAction, onMore }: Readonly<DockProps>) {
+export function Dock({ ref, view, mode, texts, disabled, isHidden = false, onView, onAction, onMore }: Readonly<DockProps>) {
   const views: readonly TabItem<StudioView>[] = [
     { id: "documentation", label: texts.documentation, icon: <FiBookOpen aria-hidden /> },
     { id: "search", label: texts.search, icon: <FiSearch aria-hidden />, keys: SHORTCUTS.search.aria },
   ];
-  const action = (name: DockAction, isSecondary = false): ReactNode => {
+  const action = (name: DockAction): ReactNode => {
     const command = KEYS[name];
     const keys = command ? SHORTCUTS[command] : undefined;
     const label = dockLabel(texts, name);
     return (
-      <button key={name} type="button" className={styles.dockButton} data-secondary={isSecondary || undefined} disabled={disabled.has(name)}
+      <button key={name} type="button" className={styles.dockButton} data-action={name} data-secondary={!MAIN_ACTIONS.has(name) || undefined} disabled={disabled.has(name)}
         aria-label={label} aria-keyshortcuts={keys?.aria} title={keys ? fill(texts.shortcut, { label, keys: keys.label }) : label}
-        aria-pressed={TOGGLE_ACTIONS.has(name) ? pressed.has(name) : undefined} onClick={() => onAction(name)}>
+        aria-pressed={isOneOf(STUDIO_MODES, name) ? name === mode : undefined} onClick={() => onAction(name)}>
         {ICONS[name]}<span className={styles.dockLabel}>{label}</span>
       </button>
     );
   };
 
   return (
-    <nav className={styles.dock} aria-label={texts.title} hidden={isHidden}>
+    <nav ref={ref} className={styles.dock} aria-label={texts.title} hidden={isHidden}>
       <TabList label={texts.views} tabs={views} selected={view} onSelect={onView} className={styles.dockGroup} tabClassName={styles.dockTab} />
       <fieldset className={styles.dockGroup} aria-label={texts.actions}>
-        {MAIN_ACTIONS.map(name => action(name))}
-        {MORE_ACTIONS.map(name => action(name, true))}
+        {ACTIONS.map(action)}
         <button type="button" className={`${styles.dockButton} ${styles.dockMore}`} aria-label={texts.more} title={texts.more} aria-haspopup="dialog" onClick={onMore}>
           <FiMoreHorizontal aria-hidden /><span className={styles.dockLabel}>{texts.more}</span>
         </button>

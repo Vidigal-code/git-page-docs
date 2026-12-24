@@ -33,7 +33,14 @@ export function TocContainer({
   }
 
   const toc = (
-    <aside className={styles.tocAside} aria-label="Table of contents" data-position={position}>
+    <aside
+      className={styles.tocAside}
+      aria-label="Table of contents"
+      data-part="guide"
+      data-position={position}
+      data-alignment={alignment.wide}
+      data-narrow-alignment={alignment.narrow}
+    >
       <div className={styles.tocScroll}>
         <TocTree headings={headings} alignment={alignment} useDefaultScrollBehavior={useDefaultScrollBehavior} />
       </div>

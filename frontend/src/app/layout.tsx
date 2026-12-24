@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { loadSiteMetadata } from "@/processes/site-metadata";
 import { ThemePreloadScript } from "@/entities/docs";
 import "./globals.css";
@@ -58,7 +59,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <ThemePreloadScript />
       </head>
-      <body>{children}</body>
+      {/* A page carries all of its documents. Without a boundary around it, every part of them that arrives starts the whole page over.
+          One inside of the body would put what a long page says apart, to be shown by a script. */}
+      <Suspense fallback={null}>
+        <body>{children}</body>
+      </Suspense>
     </html>
   );
 }

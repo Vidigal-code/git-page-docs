@@ -10,8 +10,12 @@ import { LINKS_DOCS } from "./links-docs.mjs";
 import { HOME_DOCS } from "./home-docs.mjs";
 import { PARENT_MENU_JSON } from "./configuration-examples.mjs";
 import { THEME_BACKGROUND_DOCS } from "./theme-backgrounds.mjs";
+import { THEME_LOOK_DOCS } from "./theme-look.mjs";
 import { PAGINATION_DOCS, PAGINATION_FIRST_DOCS } from "./container-pagination.mjs";
 import { CONTAINER_BACK_TO_TOP_DOCS } from "./container-back-to-top.mjs";
+import { CONTAINER_OPTIONS_DOCS } from "./container-options.mjs";
+import { DOCUMENT_LINKS_DOCS } from "./document-links.mjs";
+import { DOCUMENTATION_STUDIO_DOCS } from "./documentation-studio.mjs";
 import { MARKDOWN_MARKER_DOCS } from "./markdown-markers.mjs";
 import { MARKDOWN_GUIDE_DOCS, RESPONSIVE_LAYOUT_DOCS } from "./markdown-guide.mjs";
 import { JSON_CONTEXT_DOCS } from "./json-context.mjs";
@@ -27,6 +31,8 @@ export const docsEn = {
     ...operationsEn,
     ...overviewsEn,
     contentBlocks: CONTENT_BLOCKS_DOCS.en,
+    containerOptions: CONTAINER_OPTIONS_DOCS.en,
+    documentationStudio: DOCUMENTATION_STUDIO_DOCS.en,
     mermaid: MERMAID_DOCS.en,
     code: CODE_DOCS.en,
     downloads: DOWNLOADS_DOCS.en,
@@ -208,7 +214,7 @@ The repository pins pnpm in \`packageManager\`. \`pnpm dev\` enables repository 
 
 ## Next steps
 
-Use Configuration for languages, icons, navigation, focus and narration; Functionalities for CLI and MCP; Themes and layouts for visual tokens; FAQ for diagnostics.
+Use the Documentation studio to edit a documentation in the browser; Configuration for languages, icons, navigation, focus and narration; Functionalities for CLI and MCP; Themes and layouts for visual tokens; FAQ for diagnostics.
 `,
     projectOverview: `# Project Overview
 
@@ -632,10 +638,12 @@ Important keys:
 Configure the document-footer group in \`gitpagedocs/config.json\`:
 
 \`\`\`json
-{ "site": { "documentNavigation": { "position": "center" } } }
+{ "site": { "documentNavigation": { "enabled": true, "position": "center", "display": "icon" } } }
 \`\`\`
 
 \`position\` accepts \`left\`, \`center\` or \`right\`; the default is \`center\`. Omitted or invalid values use that default. Previous, Next and Back to top stay together in this order, with the same alignment on desktop and mobile. This setting positions the group; \`site.backToTop\` still determines whether the top arrow is visible. It does not reposition the introduction-guide arrow.
+
+\`enabled: false\` leaves Previous and Next out, and Back to top keeps its place. \`display\` draws the two as an \`icon\` (the default) or as \`text\`; the icons are \`site.icons.documentPrevious\` and \`site.icons.documentNext\`, and the text is the one of the language. \`mode\` chooses the documents they go through; see Paginated containers.
 
 Since 0.0.29, the group sits inside the Markdown container after its content, with 8px of separation in normal flow so text, tables and code remain unobstructed. Icon buttons share the copy/download styling: 36 × 36 CSS pixels on desktop and 44 × 44 on touch screens and on screens up to 640px wide, with 6px between buttons; text labels can expand the buttons. Pages with multiple Markdown blocks place the group in the last visible Markdown block. If no Markdown is visible, the controls remain after the page content instead of disappearing.
 
@@ -818,9 +826,11 @@ Header icons live in \`site.icons\`: \`defaults\` holds what all icons share (\`
 Per-route options for \`routesMd\`, \`routesHtml\`, \`routesVideo\`, and \`routesAudio\`:
 
 - **\`blockLink\`** (default: true) – For HTML: if true, links open in a new tab (\`target="_blank"\`); if false, links open in the same context.
-- **\`container\`** – \`"full"\` = auto-extend height; number (e.g. \`500\`) = fixed height in px with overflow auto. Applies to md, html, video, and audio containers.
+- **\`container\`** – \`"full"\` = auto-extend height; number (e.g. \`500\`) = fixed height in px with overflow auto. Applies to Markdown and HTML containers.
 - **\`url\`** – For \`routesHtml\` only: \`Record<LanguageCode, string>\` with external URLs. When set, the iframe uses \`src={url}\` instead of local HTML via \`srcDoc\`. Routes with \`url\` do not generate local HTML files.
 - **\`browseAll\`** (default: false) – If true, the container shows Previous/Next buttons to browse all items of that type without changing the page.
+
+Container options lists every option of a route with the containers that take it, and the buttons and the actions a container has.
 
 ## Content types: path vs url (HTML)
 
@@ -854,6 +864,9 @@ Per-route options for \`routesMd\`, \`routesHtml\`, \`routesVideo\`, and \`route
 | \`containerMode\` | \`allowedModes\` lists the styles the site allows: \`classic\`, the cards of the theme, and \`modern\`, a flat page whose whole look is set under \`modern\`; see Modern container style below. A site that allows both starts with \`defaultMode\` (\`classic\` by default), and with \`enabled: true\` readers choose with the style control or with \`?containerMode=modern\` and \`?containerMode=classic\`; set \`enabled: false\` to lock the default. A site that allows one style, \`["classic"]\` or \`["modern"]\`, is always drawn in it: no style control is drawn and an address changes nothing. Customize \`site.icons.containerModeSelector\` and the language keys \`containerModeSelector\`, \`containerModeClassic\` and \`containerModeModern\`. |
 | \`jsonContext\` | The whole documentation of each language in one JSON file, written with the site and shown when an address asks for it with \`?jsoncontext=<file name>\` or when the button of the header opens it; see JSON context below. \`enabled\`, \`fileName\`, \`siteAddress\`, \`versions\`, \`indent\`, \`maxFileCharacters\`, \`view\`, \`include\` and \`contentTypes\` set what it carries |
 | \`containerBackToTop\` | Off; a button at the end of a container that returns to the top of a long page; see Back to top at the end of a container |
+| \`containerActions\` | At the right, all four; what is done with a container: copy, download, open on its own and full screen, with their icons; see Container options |
+| \`containerButtons\` | Centered, under the content; where the buttons an author puts on a container stand; see Container options |
+| \`documentNavigation\` | Shown at the center, as icons; Previous and Next: \`enabled\`, \`position\`, \`display\` and \`mode\`; see Document navigation position |
 | \`markdownMarkers\` | Enabled; theme colors for highlighted targets and their index links; see Markdown markers |
 | \`nestedMenusEnabled\` | true; recursive menu tree, or flat destinations when false |
 | \`routeGuide\` | true; breadcrumbs, overridable by version defaults and individual Markdown routes |
@@ -1017,6 +1030,7 @@ For your own repository, run the CLI with \`--layoutconfig\`, then edit the gene
 
 When contributing to Git Page Docs itself, the authoring source is the \`gitpagelayouts/source/\` folder, a configuration in several files joined through \`extends\`: \`base.json\` defines shared values, each \`layouts/<family>.json\` holds the layouts of one theme family, and \`config.json\` names those files and holds \`fallbackLayoutIds\`. A layout does not repeat another one: it names it by its id in \`extends\` and writes only what differs, and the texts of its \`overrides\` name the colors of its palette (\`{primary}\`), so the dark and the light layout of a family share one description of their background. Run \`pnpm layouts:sync\` to regenerate \`gitpagelayouts/config.json\`, the templates and the documentation. Direct edits to generated templates can be overwritten by that synchronization.
 
+${THEME_LOOK_DOCS.en}
 ${THEME_BACKGROUND_DOCS.en}
 `,
     mcp: `# MCP server
@@ -1357,7 +1371,7 @@ The breadcrumb trail has 1rem of spacing above and below (16 CSS pixels at the d
 
 \`routeGuideBrand\` and \`routeGuideBrandPosition\` are separate settings for the document's heading outline/table of contents; they do not control breadcrumbs.
 
-## URLs and previous/next
+${DOCUMENT_LINKS_DOCS.en}## URLs and previous/next
 
 Versioned URLs use \`/v/<version>/\`; \`?lang=pt\` selects a language and \`?id=101\` selects a page ID. \`?name=chapter\` selects the document slug. Keep \`versionControl.versions[].path\` pointing at the matching version config. \`site.activeNavigation\` enables quick navigation and its Ctrl+K shortcut. Footer previous/next controls follow available menu destinations; focus-mode document navigation has its own option. See Focus mode for its section and document controls.
 

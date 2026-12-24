@@ -43,7 +43,8 @@ function Command({ command, labels }: Readonly<{ command: string; labels: HomeLa
     <div className={styles.command}>
       <span className={styles.prompt} aria-hidden>$</span>
       <code className={styles.commandText} data-testid="home-command">{command}</code>
-      <button type="button" className={styles.copy} onClick={() => void copy(command)} aria-label={label} title={label} data-testid="home-copy-command">
+      <button type="button" className={styles.copy} data-done={copied ? "" : undefined} onClick={() => void copy(command)} aria-label={label} title={label}
+        data-testid="home-copy-command">
         {copied ? <FiCheck aria-hidden /> : <FiCopy aria-hidden />}
       </button>
       <output className={styles.visuallyHidden} aria-live="polite">{copied ? labels.commandCopied : ""}</output>

@@ -155,11 +155,13 @@ it("copies the command and says so", async () => {
   show();
   const copy = screen.getByTestId("home-copy-command");
   expect(copy.getAttribute("aria-label")).toBe("Copy the command");
+  expect(copy.dataset.done).toBeUndefined();
 
   fireEvent.click(copy);
 
   expect(writeText).toHaveBeenCalledWith("npm install my-project");
   await waitFor(() => expect(copy.getAttribute("aria-label")).toBe("Copied"));
+  expect(copy.dataset.done).toBe("");
 });
 
 it("is a cover with only a title when the configuration says nothing else", () => {

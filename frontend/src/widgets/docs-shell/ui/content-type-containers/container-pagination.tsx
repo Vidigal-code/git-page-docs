@@ -21,7 +21,7 @@ interface ContainerPaginationProps {
 }
 
 export function ContainerPagination({ container, language, onSelect }: Readonly<ContainerPaginationProps>): ReactElement {
-  return <PaginationControls index={container.index} count={container.items.length} options={container.options}
+  return <PaginationControls index={container.index} count={container.items.length} options={container.options} part="pagination"
     language={language} onSelect={(index) => onSelect({ key: container.key, index })} />;
 }
 
@@ -34,9 +34,11 @@ export interface PageNavigation {
 interface PaginationControlsProps extends PageNavigation {
   language: string;
   options: PaginatedContainer["options"];
+  /** What the controls are of the page, for whoever acts on what the page draws. */
+  part?: string;
 }
 
-export function PaginationControls({ index, count, options, language, onSelect }: Readonly<PaginationControlsProps>): ReactElement {
+export function PaginationControls({ index, count, options, language, part, onSelect }: Readonly<PaginationControlsProps>): ReactElement {
   const last = count - 1;
   const labelFor = (action: ContainerPageAction | "pages"): string => {
     const label = options.labels?.[action];
@@ -49,7 +51,7 @@ export function PaginationControls({ index, count, options, language, onSelect }
     { action: "last", destination: last, disabled: index >= last, icon: <FiSkipForward aria-hidden /> },
   ] as const;
   return (
-    <nav className={paginationStyles.pagination} data-alignment={options.alignment ?? "right"} aria-label={labelFor("pages")}>
+    <nav className={paginationStyles.pagination} data-part={part} data-alignment={options.alignment ?? "right"} aria-label={labelFor("pages")}>
       {options.showCount !== false && <output className={paginationStyles.counter}>{labelFor("pages")} {index + 1} / {count}</output>}
       <div className={paginationStyles.buttons}>
         {controls.filter(({ action }) => options.controls?.[action] !== false).map(({ action, destination, disabled, icon }) => (

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addContainer, addVersion, listVersions } from "@/page-slices/create-docs/model/containers";
-import { StudioError, blankProject, format, readConfig, root, versionPath, type Project } from "@/page-slices/create-docs/model/project";
+import { readPart, writePart } from "@/page-slices/create-docs/model/parts";
+import { StudioError, asObject, blankProject, format, readConfig, root, versionPath, type Project } from "@/page-slices/create-docs/model/project";
 
 const FIRST = "gitpagedocs/docs/versions/1.0/";
 const SECOND = "gitpagedocs/docs/versions/2.0/";
@@ -53,6 +54,21 @@ describe("the versions of a documentation", () => {
     // What it was copied from stays as it was, and so does what belongs to no version.
     for (const path of Object.keys(files).filter(key => key !== root)) expect(next[path]).toBe(files[path]);
     expect(Object.keys(next).filter(path => path.includes("langs"))).toEqual(["gitpagedocs/langs/en.json"]);
+  });
+
+  it("keeps the settings of each when the site starts to show another: what the sheet of the versions says is of the one that was shown", () => {
+    const files = addVersion(documentation(), "2.0");
+    const [first, second] = [`${FIRST}config.json`, `${SECOND}config.json`];
+    const told: Project = {
+      ...files,
+      [first]: format({ ...readConfig(files, first), routeDefaults: { titleIsVisible: true }, hierarchyPage: { md: 1 } }),
+      [second]: format({ ...readConfig(files, second), routeDefaults: { descriptionIsVisible: true } }),
+    };
+    const part = readPart(told, { kind: "site" });
+    const next = writePart(told, { kind: "site" }, { ...part, value: { ...asObject(part.value), docsVersion: "1.0" } });
+    expect(versionPath(next)).toBe(first);
+    expect(next[first]).toBe(told[first]);
+    expect(next[second]).toBe(told[second]);
   });
 
   it("refuses a version that exists already, and a name a folder cannot have", () => {

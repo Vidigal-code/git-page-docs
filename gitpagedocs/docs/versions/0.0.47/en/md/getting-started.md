@@ -44,6 +44,6 @@ The repository pins pnpm in `packageManager`. `pnpm dev` enables repository sear
 
 ## Next steps
 
-Use Configuration for languages, icons, navigation, focus and narration; Functionalities for CLI and MCP; Themes and layouts for visual tokens; FAQ for diagnostics.
+Use the Documentation studio to edit a documentation in the browser; Configuration for languages, icons, navigation, focus and narration; Functionalities for CLI and MCP; Themes and layouts for visual tokens; FAQ for diagnostics.
 
 > Version: 0.0.47

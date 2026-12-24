@@ -47,12 +47,12 @@ it("follows consecutive breadcrumb parents while keeping the sidebar collapsed",
   fireEvent.click(sidebar.getByRole("button", { name: "Configuration" }));
   await screen.findByRole("heading", { name: "Configuration details" });
   fireEvent.click(sidebar.getByRole("button", { name: "Close" }));
-  const breadcrumb = within(screen.getByRole("main")).getByRole("navigation", { name: "Breadcrumb" });
+  const breadcrumb = () => within(within(screen.getByRole("main")).getByRole("navigation", { name: "Breadcrumb" }));
   expect(screen.getByTestId("sidebar-expand")).toBeTruthy();
-  fireEvent.click(within(breadcrumb).getByRole("button", { name: "Configure your site" }));
+  fireEvent.click(breadcrumb().getByRole("button", { name: "Configure your site" }));
   await screen.findByRole("heading", { name: "Site overview" });
   expect(screen.getByTestId("sidebar-expand")).not.toBeNull();
-  fireEvent.click(within(breadcrumb).getByRole("button", { name: "Guides" }));
-  await waitFor(() => expect(within(breadcrumb).getByText("Guides").getAttribute("aria-current")).toBe("page"));
+  fireEvent.click(breadcrumb().getByRole("button", { name: "Guides" }));
+  await waitFor(() => expect(breadcrumb().getByText("Guides").getAttribute("aria-current")).toBe("page"));
   expect(screen.getByTestId("sidebar-expand")).not.toBeNull();
 });

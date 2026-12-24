@@ -45,6 +45,7 @@ test("diagrams remain available in focus and fullscreen while downloads keep the
 });
 
 test("the wheel scrolls the page with the pointer over a code block or a diagram", async ({ page, isMobile }) => {
+  // A phone has no wheel: its page is moved with a finger.
   test.skip(isMobile, "wheel scrolling is a pointer-device behavior");
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/?menu=en&id=45");

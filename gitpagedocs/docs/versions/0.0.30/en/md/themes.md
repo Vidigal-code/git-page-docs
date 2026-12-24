@@ -44,6 +44,158 @@ For your own repository, run the CLI with `--layoutconfig`, then edit the genera
 
 When contributing to Git Page Docs itself, the authoring source is the `gitpagelayouts/source/` folder, a configuration in several files joined through `extends`: `base.json` defines shared values, each `layouts/<family>.json` holds the layouts of one theme family, and `config.json` names those files and holds `fallbackLayoutIds`. A layout does not repeat another one: it names it by its id in `extends` and writes only what differs, and the texts of its `overrides` name the colors of its palette (`{primary}`), so the dark and the light layout of a family share one description of their background. Run `pnpm layouts:sync` to regenerate `gitpagelayouts/config.json`, the templates and the documentation. Direct edits to generated templates can be overwritten by that synchronization.
 
+## A theme of your own
+
+A theme is one JSON file with its colors, its texts, its components and its motion. Make it in the documentation studio, which draws each change at once, or by hand from a copy of a template:
+
+```json
+{
+  "id": "harbor-dark",
+  "name": "Harbor Dark",
+  "mode": "dark",
+  "supportsLightAndDarkModes": true,
+  "supportsLightAndDarkModesReference": "harbor",
+  "colors": {
+    "background": "#0B1220",
+    "cardBackground": "#121C2F",
+    "cardBorder": "#2B3A55",
+    "text": "#E6EDF7",
+    "textSecondary": "#A9B8D0",
+    "primary": "#3B82F6",
+    "secondary": "#2DD4BF",
+    "success": "#34D399",
+    "error": "#FB7185"
+  },
+  "typography": {
+    "fontFamily": "Georgia, serif",
+    "fontSize": {
+      "base": "1.05rem"
+    }
+  },
+  "components": {
+    "card": {
+      "borderRadius": "10px",
+      "padding": "32px"
+    },
+    "footer": {
+      "backgroundColor": "#0E1A30"
+    }
+  },
+  "animations": {
+    "transitionDuration": "0.3s",
+    "containers": {
+      "enabled": true,
+      "effect": "rise",
+      "duration": 0.6,
+      "delay": 0,
+      "distance": 24,
+      "ease": "soft"
+    }
+  }
+}
+```
+
+| Group | What it draws |
+| --- | --- |
+| `colors` | `background`, `cardBackground` and `cardBorder` are the surfaces; `text` and `textSecondary`, what is read; `primary` and `secondary`, the buttons, the links and what is chosen; `success` and `error`, what went well and what failed, such as a text that was copied or a message of the chat, made lighter or darker where they would not be read on the page |
+| `typography` | `fontFamily`, and `fontSize` with `small`, `base`, `medium`, `large` and `xlarge`: from the smallest text to the title of a page |
+| `components.header`, `components.footer` | `height`, `backgroundColor` and a line: `borderBottom` for the header and `borderTop` for the footer. The texts of a footer with a background of its own stay readable on it |
+| `components.card` | `borderRadius`, `padding` and `boxShadow` of what a content is read on |
+| `components.button`, `components.select` | `borderRadius`, `padding`, `border` and `hoverGlow` of a button; a select also has `backgroundColor`, `textAlign`, `iconColor`, `hoverBorderColor`, `focusBorderColor` and `focusGlow` |
+| `components.checkbox` | `width`, `height`, `borderRadius`, `accentColor`, `checkMarkColor`, `borderColor` and `hoverBorderColor` of the box of a task in a list |
+| `animations` | `transitionDuration` of the controls; `enableGlow`, the light around a control that is pointed at; `enableTypingEffect`, which writes the title of a page letter by letter; `containers`, how the containers enter |
+| `backgroundEffects` | The animated background, described below |
+
+The page has a look of its own for the texts, the measures and the controls, and the official templates describe it. An option that says what those templates say keeps that look, and one that says something else is drawn with what it says. A value a stylesheet would not take, such as a text with `;` or `url()`, is left out. The Modern style keeps its own settings for the header, the footer, the cards and the controls.
+
+### How the containers enter
+
+`animations.containers` moves the containers when a page opens. It is off until a theme turns it on:
+
+| Option | Values and behavior |
+| --- | --- |
+| `enabled` | `true` or `false`; default `false`. |
+| `effect` | `rise` (the default) comes from below, `slide` from the left, `zoom` from a smaller size and `fade` only appears. |
+| `duration` / `delay` | Seconds: `0.05` to `5`, default `0.6`; and `0` to `5`, default `0`. |
+| `distance` | How far it travels, from `0` to `400`, default `24`: pixels for `rise` and `slide`, percent of the size for `zoom`. |
+| `ease` | `soft` (the default), `linear`, `easeIn`, `easeOut` or `easeInOut`. |
+| `frames` | A movement written frame by frame, in place of `effect` and `distance`. |
+
+### A motion written frame by frame
+
+`frames` writes a movement as a list of 2 to 24 moments. It is accepted by `animations.containers` and by each layer of `backgroundEffects`, where it takes the place of `travel`:
+
+```json
+{
+  "animations": {
+    "containers": {
+      "enabled": true,
+      "duration": 0.8,
+      "frames": [
+        {
+          "y": 60,
+          "scale": 0.94,
+          "opacity": 0
+        },
+        {
+          "at": 0.7,
+          "y": -8
+        },
+        {
+          "at": 1
+        }
+      ]
+    }
+  },
+  "backgroundEffects": {
+    "enabled": true,
+    "layers": [
+      {
+        "id": "bubbles",
+        "kind": "orbs",
+        "count": 12,
+        "opacity": 0.4,
+        "size": {
+          "min": 12,
+          "max": 48
+        },
+        "duration": {
+          "min": 8,
+          "max": 16
+        },
+        "frames": [
+          {
+            "y": 20,
+            "scale": 0.6,
+            "opacity": 0
+          },
+          {
+            "at": 0.5,
+            "rotate": 45
+          },
+          {
+            "y": -20,
+            "rotate": 90,
+            "scale": 0.6,
+            "opacity": 0
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+| Field of a frame | Values and behavior |
+| --- | --- |
+| `at` | The moment, from `0`, the start, to `1`, the end. Frames that say none are spread evenly. |
+| `x`, `y` | How far from its place it is: pixels for a container, and percent of the width and of the height of the screen for a layer (−200 to 200). Default `0`. |
+| `rotate` | Degrees, from −1080 to 1080. Default `0`. |
+| `scale` | From `0` to `8`; default `1`, its own size. |
+| `opacity` | From `0` to `1`; default `1`. In a layer it is a share of the opacity of the layer. |
+
+A list with fewer than two frames is left out, and what it would move goes on as it does without it. A container ends in its own place, whatever its last frame says. Nothing of this moves for a reader who asked for reduced motion.
+
 ## Animated backgrounds and 85 paired parallax families
 
 The catalog contains 254 themes: 64 original themes, 20 standalone animated presets and 85 paired parallax families with dark and light variants (170 entries). Earlier themes retain their palettes and components. Existing Matrix Dark and Matrix Light remain unchanged; select **Matrix Rain** for falling characters. The 190 animated presets use native Web Animations for particles and Motion for layer parallax, with no extra runtime dependency.

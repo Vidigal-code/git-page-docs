@@ -425,6 +425,42 @@ describe("the JSON context of a documentation", () => {
     expect(pageOf(context, 6).settings).toEqual({ video: { videoType: { en: "youtube" }, pathVideo: { en: "https://www.youtube.com/watch?v=abc" } } });
   });
 
+  describe("the buttons the author of a page put on it", () => {
+    const withButtons = async (buttons: Record<string, unknown>, language = "en", site: Record<string, unknown> = {}): Promise<JsonContextPage> => {
+      const config = { ...versionConfig, routesMd: [{ ...versionConfig.routesMd[0], path: undefined, buttons }] };
+      return pageOf(await contextOf(language, {}, siteFiles(), {
+        version: { id: "2.0.0", path: `${VERSION}/config.json`, config },
+        site: { ...siteConfig, site: { ...siteConfig.site, ...site } },
+      }), 1);
+    };
+    const START_ADDRESS = "https://docs.example.com/orbit/?version=2.0.0&menu=en&lang=en&id=1";
+
+    it("are links of the page, to an address, to another page and to a heading", async () => {
+      const items = [
+        { label: { en: "Shop", pt: "Loja" }, url: { en: "https://example.com/shop", pt: "https://example.com/loja" }, open: "newTab" },
+        { label: "Tour", route: 6 },
+        { label: "Setup", route: 9, anchor: { en: "first run" } },
+        { icon: "FiZap", anchor: "limits" },
+      ];
+      expect((await withButtons({ items })).links).toEqual([
+        { url: "https://example.com/shop", text: "Shop", kind: "link" },
+        { url: "https://docs.example.com/orbit/?version=2.0.0&menu=en&lang=en&id=6", text: "Tour", kind: "link" },
+        { url: "https://docs.example.com/orbit/?version=2.0.0&menu=en&lang=en&id=9#first%20run", text: "Setup", kind: "link" },
+        { url: `${START_ADDRESS}#limits`, kind: "link" },
+      ]);
+      expect((await withButtons({ items }, "pt")).links?.[0]).toEqual({ url: "https://example.com/loja", text: "Loja", kind: "link" });
+    });
+
+    it("are left out where the page does not show them", async () => {
+      const shop = { label: "Shop", url: "https://example.com/shop" };
+      expect((await withButtons({ items: [{ ...shop, enabled: false }] })).links).toBeUndefined();
+      expect((await withButtons({ enabled: false, items: [shop] })).links).toBeUndefined();
+      expect((await withButtons({ items: [{ label: "Nowhere" }, { label: "Script", url: "javascript:alert(1)" }] })).links).toBeUndefined();
+      expect((await withButtons({ items: [shop] }, "en", { containerButtons: { enabled: false } })).links).toBeUndefined();
+      expect((await withButtons({ enabled: true, items: [shop] }, "en", { containerButtons: { enabled: false } })).links).toHaveLength(1);
+    });
+  });
+
   it("lists the layouts the project keeps, and none where it keeps none", async () => {
     const context = await contextOf("en", {}, siteFiles(), { layouts: LAYOUTS_INDEX });
     expect(context.layouts).toEqual([

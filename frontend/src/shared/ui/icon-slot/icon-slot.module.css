@@ -1,0 +1,4 @@
+/* As tall as the icon, not as a line of text: the icon stands in the middle of its control. */
+.slot {
+  display: inline-flex;
+}

@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
+import { DEFAULT_RUN_TIMEOUT_MS } from "@/shared/config/constants";
 import {
   CodeRunError,
   createRemoteRunner,
   createWorkerRunner,
-  DEFAULT_RUN_TIMEOUT_MS,
   MAX_OUTPUT_CHARACTERS,
   resolveRunnerPlan,
   type WorkerLike,

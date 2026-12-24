@@ -13,7 +13,7 @@ import {
   SOURCE_VIEWER_BASE_PATH,
   buildSourceViewerPath,
 } from "@/entities/source-viewer";
-import { CODE_STUDIO_PATH, INTRODUCTION_GUIDE_PATH, THEME_URL_PARAM } from "@/shared/config/constants";
+import { CODE_STUDIO_PATH, INTRODUCTION_GUIDE_PATH, THEME_MODE_URL_PARAM, THEME_URL_PARAM } from "@/shared/config/constants";
 import { trimSlashes } from "@/shared/lib/base-path";
 import { EntryLink, EntryLinkGroup } from "@/shared/ui/entry-link";
 import { DocsRouteFrame, STANDALONE_LANGUAGES, type DocsRouteFrameContext } from "./docs-route-frame";
@@ -31,9 +31,9 @@ const NOT_INSTALLED_MESSAGE = {
 };
 
 const SEARCH_DESCRIPTION = {
-  pt: "Informe usuario e repositorio para abrir a documentacao remota.",
-  en: "Enter owner and repository to open remote documentation.",
-  es: "Ingresa usuario y repositorio para abrir la documentacion remota.",
+  pt: "Abra a documentação de um repositório.",
+  en: "Open the documentation of a repository.",
+  es: "Abre la documentación de un repositorio.",
 };
 
 export function RepositorySearchScreen({ data, repositoryNotUsingGitPageDocs }: Readonly<RepositorySearchScreenProps>) {
@@ -94,7 +94,7 @@ function RepositorySearchCard({
     const params = new URLSearchParams();
     if (activeLayout) {
       params.set(THEME_URL_PARAM, activeLayout.id);
-      if (activeLayout.mode) params.set("modetheme", activeLayout.mode);
+      if (activeLayout.mode) params.set(THEME_MODE_URL_PARAM, activeLayout.mode);
     }
     const query = params.toString();
     router.push(query ? `${targetPath}?${query}` : targetPath);
@@ -135,19 +135,19 @@ function RepositorySearchCard({
             "sourceViewerEntryHint",
             "Browse a repository's files without opening its documentation.",
           )}
-          actionLabel={getLangMenuLabelFromMenu(langmenu, language, "sourceViewerEntryAction", "Open the source viewer")}
+          actionLabel={getLangMenuLabelFromMenu(langmenu, language, "sourceViewerEntryAction", "View code")}
         />
         <EntryLink
           href={CODE_STUDIO_PATH}
           hint={getLangMenuLabelFromMenu(langmenu, language, "codeStudioEntryHint", "Write a code example from nothing and see it run.")}
-          actionLabel={getLangMenuLabelFromMenu(langmenu, language, "codeStudioEntryAction", "Open the code studio")}
+          actionLabel={getLangMenuLabelFromMenu(langmenu, language, "codeStudioEntryAction", "Write code")}
           icon={<FiTerminal aria-hidden />}
           testId="open-code-studio"
         />
         <EntryLink
           href="/create-docs"
           hint={getLangMenuLabelFromMenu(langmenu, language, "docsStudioEntryHint", "Edit the official documentation or write yours from nothing, and export it.")}
-          actionLabel={getLangMenuLabelFromMenu(langmenu, language, "docsStudioEntryAction", "Open the documentation studio")}
+          actionLabel={getLangMenuLabelFromMenu(langmenu, language, "docsStudioEntryAction", "Create docs")}
           icon={<FiEdit3 aria-hidden />}
           testId="open-create-docs"
         />

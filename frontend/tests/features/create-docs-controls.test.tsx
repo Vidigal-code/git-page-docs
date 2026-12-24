@@ -103,13 +103,14 @@ const COMPOSED: PageBlocks = { isComposed: true, blocks: [{ type: "md", id: 1, n
 function scopeWith(blocks: PageBlocks, given: Partial<StudioScope> = {}): StudioScope {
   return {
     texts: TEXTS,
-    names: { texts: TEXTS, containers: CONTAINERS, language: "en" },
+    names: { texts: TEXTS, containers: CONTAINERS, themes: [], language: "en" },
     blocksOf: vi.fn(() => blocks),
     // A container shows itself alone, unless a test gives it more pages.
     pagesOf: vi.fn((ref: ContainerRef): ContainerRef[] => [{ type: ref.type, id: ref.id }]),
     dragged: null,
     setDragged: vi.fn(),
     edit: vi.fn(),
+    showParts: vi.fn(),
     askRemoval: vi.fn(),
     listActions: vi.fn(),
     duplicateBlock: vi.fn(),
@@ -131,7 +132,7 @@ describe("the controls of a container, where its page shows it", () => {
   const CLIP_REF = { kind: "container", type: "video", id: 2 };
   const CLIP_PLACE: BlockPlace = { pageId: 39, position: 1 };
 
-  it("edit what it shows and its options, copy it below, move it, give it another page and remove it", () => {
+  it("edit what it shows and its options, say what is shown around it, copy it below, move it, give it another page and remove it", () => {
     const scope = scopeWith(COMPOSED);
     drawn(scope, CLIP);
 
@@ -140,6 +141,8 @@ describe("the controls of a container, where its page shows it", () => {
     expect(scope.edit).toHaveBeenLastCalledWith(CLIP_REF, { opensOn: "content" });
     fireEvent.click(button("Options: Video: Tour"));
     expect(scope.edit).toHaveBeenLastCalledWith(CLIP_REF);
+    fireEvent.click(button("What is shown: Video: Tour"));
+    expect(scope.showParts).toHaveBeenLastCalledWith({ container: { type: "video", id: 2 }, block: { pageId: 39, name: "clip" } });
     fireEvent.click(button("Duplicate below: Video: Tour"));
     expect(scope.duplicateBlock).toHaveBeenLastCalledWith(CLIP_PLACE);
     fireEvent.click(button("Move up: Video: Tour"));
@@ -159,7 +162,7 @@ describe("the controls of a container, where its page shows it", () => {
     fireEvent.click(button("Actions: Video: Tour"));
     const [title, actions] = vi.mocked(scope.listActions).mock.calls[0];
     expect(title).toBe("Video: Tour");
-    expect(actions.map(action => action.id)).toEqual(["content", "options", "duplicate", "moveUp", "moveDown", "sequence", "remove"]);
+    expect(actions.map(action => action.id)).toEqual(["content", "options", "visibility", "duplicate", "moveUp", "moveDown", "sequence", "remove"]);
     expect(actions.filter(action => action.isDisabled)).toEqual([]);
   });
 
@@ -175,7 +178,7 @@ describe("the controls of a container, where its page shows it", () => {
   });
 
   it("find a container of a page of one id by its type", () => {
-    const scope = scopeWith({ isComposed: false, blocks: [{ type: "md", id: 7 }, { type: "video", id: 7 }] }, { names: { texts: TEXTS, containers: [summary("video", 7, "Clip")], language: "en" } });
+    const scope = scopeWith({ isComposed: false, blocks: [{ type: "md", id: 7 }, { type: "video", id: 7 }] }, { names: { texts: TEXTS, containers: [summary("video", 7, "Clip")], themes: [], language: "en" } });
     drawn(scope, { type: "video", routeId: 7, pageId: 7 });
 
     expect(scope.blocksOf).toHaveBeenCalledWith(7);

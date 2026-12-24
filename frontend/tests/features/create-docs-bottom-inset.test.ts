@@ -90,6 +90,32 @@ describe("the documentation under the bar of a page that hosts it", () => {
   });
 });
 
+describe("the menu that opens over the documentation", () => {
+  it("never pushes the page, in any container style: only the closed rail has a room of its own", () => {
+    expect(ruleOf(SHELL_SHEET, ".sidebar").position).toBe("fixed");
+    expect(ruleOf(SHELL_SHEET, ".wrapper")["grid-template-columns"]).toBe("28px 1fr");
+    // The page has a column as wide as the menu when its site asked for a menu that stands beside it, and for nothing else.
+    const besideMenu = [...SHELL_SHEET.matchAll(/([^{}\n]+) \{[^{}]*grid-template-columns:[^;]*menu-width/g)].map(([, selector]) => selector.trim());
+    expect(besideMenu).toEqual(['.wrapper[data-menu-docked="true"]:not(.wrapperCollapsed)']);
+    // Neither the shell nor the studio moves the page aside for the menu.
+    for (const sheet of [SHELL_SHEET, STUDIO_SHEET]) expect(sheet).not.toMatch(/menu-clearance/);
+  });
+
+  it("is, in the studio, as wider as the controls beside each of its rows, so no word of a title is broken for them", () => {
+    expect(ruleOf(SHELL_SHEET, ".sidebar").width).toBe("var(--docs-shell-menu-width)");
+    expect(ruleOf(SHELL_SHEET, ".wrapper")["--docs-shell-menu-width"]).toBe("calc(280px + var(--docs-shell-menu-extra, 0px))");
+    expect(ruleOf(SHELL_SHEET, ".wrapper[data-container-mode=\"modern\"]")["--docs-shell-menu-width"]).toBe("calc(var(--modern-menu-width) + var(--docs-shell-menu-extra, 0px))");
+    // Two buttons of 30px, the gap between them and the one before them took the room of the title.
+    expect(ruleOf(STUDIO_SHEET, ".menuItemEdit").width).toBe("30px");
+    expect(ruleOf(STUDIO_SHEET, ".live")["--docs-shell-menu-extra"]).toBe("70px");
+    // It stays as wide while a part is edited: the controls leave their room to the titles.
+    expect(STUDIO_SHEET.match(/--docs-shell-menu-extra\s*:/g)).toHaveLength(1);
+    expect(ruleOf(STUDIO_SHEET, ".studio[data-editing] :is(.controls, .cardControls, .addCard, .menuItemControls)").display).toBe("none");
+    // A site puts no control there, so its menu is as it was.
+    expect(SHELL_SHEET).not.toMatch(/--docs-shell-menu-extra\s*:/);
+  });
+});
+
 describe("the bar of the studio", () => {
   it("goes from one side of the window to the other and down to its end, so nothing of the page shows around it", () => {
     const dock = ruleOf(STUDIO_SHEET, ".dock");

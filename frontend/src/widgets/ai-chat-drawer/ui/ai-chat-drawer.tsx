@@ -7,6 +7,7 @@ import Image from 'next/image';
 import { FiClock } from '@react-icons/all-files/fi/FiClock';
 import { FiMessageCircle } from '@react-icons/all-files/fi/FiMessageCircle';
 import { BsRobot, FiAlertCircle } from '@/shared/ui/fallback-icons';
+import { IconSlot } from "@/shared/ui/icon-slot";
 import { ReactIconByTag } from "@/shared/ui/react-icon-by-tag";
 import { ApiKeyForm, type AiChoice } from '../../../features/ask-ai/ui/api-key-form';
 import { aiStorage } from '../../../shared/lib/ai-storage';
@@ -62,9 +63,9 @@ function renderIcon(config: any, defaultTag: string) {
     if (!config) return null;
     if (config.useReactIcon) {
         return (
-            <span style={config.reactIconStyle}>
+            <IconSlot style={config.reactIconStyle}>
                 <ReactIconByTag tag={config.reactIconTag || defaultTag} fallback={<BsRobot />} />
-            </span>
+            </IconSlot>
         );
     }
     return (
@@ -306,7 +307,7 @@ function ChatComposer({
             {pendingAttachments.length > 0 && (
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', padding: '0 0 8px 8px', display: 'flex', alignItems: 'center' }}>
                     {pendingAttachments.length} {labels.aiChatAttachedFilesLabel}
-                    <button onClick={onClearAttachments} style={{ marginLeft: 8, background: 'transparent', border: 'none', color: '#f87171', cursor: 'pointer' }}>{labels.aiChatRemoveAttachmentBtn}</button>
+                    <button onClick={onClearAttachments} style={{ marginLeft: 8, background: 'transparent', border: 'none', color: 'var(--danger, #f87171)', cursor: 'pointer' }}>{labels.aiChatRemoveAttachmentBtn}</button>
                 </div>
             )}
             <div className={styles.inputContainer}>
@@ -407,9 +408,9 @@ function HeaderActions({
                 title={backLabel}
                 className={styles.closeButton}
             >
-                <span style={iconStyle}>
+                <IconSlot style={iconStyle}>
                     <FiMessageCircle aria-hidden />
-                </span>
+                </IconSlot>
             </button>
             {canReadConversations && (
                 <button
@@ -420,9 +421,9 @@ function HeaderActions({
                     title={historyLabel}
                     className={styles.closeButton}
                 >
-                    <span style={iconStyle}>
+                    <IconSlot style={iconStyle}>
                         <FiClock aria-hidden />
-                    </span>
+                    </IconSlot>
                 </button>
             )}
             <button
@@ -434,9 +435,9 @@ function HeaderActions({
                 title={labels.aiChatInfoBtn || 'How to use and risks'}
                 className={styles.closeButton}
             >
-                <span style={iconStyle}>
+                <IconSlot style={iconStyle}>
                     <ReactIconByTag tag="FiAlertCircle" fallback={<FiAlertCircle />} />
-                </span>
+                </IconSlot>
             </button>
             {canReadConversations && (
                 <button

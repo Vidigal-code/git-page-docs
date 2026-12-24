@@ -65,10 +65,12 @@ Important keys:
 Configure the document-footer group in `gitpagedocs/config.json`:
 
 ```json
-{ "site": { "documentNavigation": { "position": "center" } } }
+{ "site": { "documentNavigation": { "enabled": true, "position": "center", "display": "icon" } } }
 ```
 
 `position` accepts `left`, `center` or `right`; the default is `center`. Omitted or invalid values use that default. Previous, Next and Back to top stay together in this order, with the same alignment on desktop and mobile. This setting positions the group; `site.backToTop` still determines whether the top arrow is visible. It does not reposition the introduction-guide arrow.
+
+`enabled: false` leaves Previous and Next out, and Back to top keeps its place. `display` draws the two as an `icon` (the default) or as `text`; the icons are `site.icons.documentPrevious` and `site.icons.documentNext`, and the text is the one of the language. `mode` chooses the documents they go through; see Paginated containers.
 
 Since 0.0.29, the group sits inside the Markdown container after its content, with 8px of separation in normal flow so text, tables and code remain unobstructed. Icon buttons share the copy/download styling: 36 × 36 CSS pixels on desktop and 44 × 44 on touch screens and on screens up to 640px wide, with 6px between buttons; text labels can expand the buttons. Pages with multiple Markdown blocks place the group in the last visible Markdown block. If no Markdown is visible, the controls remain after the page content instead of disappearing.
 
@@ -309,9 +311,11 @@ Header icons live in `site.icons`: `defaults` holds what all icons share (`react
 Per-route options for `routesMd`, `routesHtml`, `routesVideo`, and `routesAudio`:
 
 - **`blockLink`** (default: true) – For HTML: if true, links open in a new tab (`target="_blank"`); if false, links open in the same context.
-- **`container`** – `"full"` = auto-extend height; number (e.g. `500`) = fixed height in px with overflow auto. Applies to md, html, video, and audio containers.
+- **`container`** – `"full"` = auto-extend height; number (e.g. `500`) = fixed height in px with overflow auto. Applies to Markdown and HTML containers.
 - **`url`** – For `routesHtml` only: `Record<LanguageCode, string>` with external URLs. When set, the iframe uses `src={url}` instead of local HTML via `srcDoc`. Routes with `url` do not generate local HTML files.
 - **`browseAll`** (default: false) – If true, the container shows Previous/Next buttons to browse all items of that type without changing the page.
+
+Container options lists every option of a route with the containers that take it, and the buttons and the actions a container has.
 
 ## Content types: path vs url (HTML)
 
@@ -345,6 +349,9 @@ Per-route options for `routesMd`, `routesHtml`, `routesVideo`, and `routesAudio`
 | `containerMode` | `allowedModes` lists the styles the site allows: `classic`, the cards of the theme, and `modern`, a flat page whose whole look is set under `modern`; see Modern container style below. A site that allows both starts with `defaultMode` (`classic` by default), and with `enabled: true` readers choose with the style control or with `?containerMode=modern` and `?containerMode=classic`; set `enabled: false` to lock the default. A site that allows one style, `["classic"]` or `["modern"]`, is always drawn in it: no style control is drawn and an address changes nothing. Customize `site.icons.containerModeSelector` and the language keys `containerModeSelector`, `containerModeClassic` and `containerModeModern`. |
 | `jsonContext` | The whole documentation of each language in one JSON file, written with the site and shown when an address asks for it with `?jsoncontext=<file name>` or when the button of the header opens it; see JSON context below. `enabled`, `fileName`, `siteAddress`, `versions`, `indent`, `maxFileCharacters`, `view`, `include` and `contentTypes` set what it carries |
 | `containerBackToTop` | Off; a button at the end of a container that returns to the top of a long page; see Back to top at the end of a container |
+| `containerActions` | At the right, all four; what is done with a container: copy, download, open on its own and full screen, with their icons; see Container options |
+| `containerButtons` | Centered, under the content; where the buttons an author puts on a container stand; see Container options |
+| `documentNavigation` | Shown at the center, as icons; Previous and Next: `enabled`, `position`, `display` and `mode`; see Document navigation position |
 | `markdownMarkers` | Enabled; theme colors for highlighted targets and their index links; see Markdown markers |
 | `nestedMenusEnabled` | true; recursive menu tree, or flat destinations when false |
 | `routeGuide` | true; breadcrumbs, overridable by version defaults and individual Markdown routes |
@@ -404,12 +411,12 @@ Every measure, color and switch of the Modern style is a setting under `site.con
 | Group | What it draws |
 | --- | --- |
 | `page` | The page behind everything, its typeface, and the width, the text size and the line height of what is read. `contentPadding` is the room around the content on screens wider than 1024 CSS pixels. `contentMaxWidth` and `contentPadding` start as the Classic style has them |
-| `header` | The bar at the top: its surface, the line under it, its shadow, its padding and `blur`, which blurs what scrolls behind it (`0px` draws no blur) |
+| `header` | The bar at the top: its surface, the line under it, its shadow, its padding and `blur`, which blurs what scrolls behind it (`0px` draws no blur). It is as wide as `page.contentMaxWidth` says, and at least 960 CSS pixels where the window has them, so its controls stay in one row |
 | `control` | The buttons of the header, of the menu and of a content (copy, download, fullscreen). `radius` rounds every button and field of the site |
 | `menu` | The menu and its entries, with `itemGap` between them. The menu opens over the page, as in the Classic style; `docked: true` keeps it beside the page on screens wider than 1024 CSS pixels, which moves what is read to the side, and `openOnLoad` shows a docked menu when the page loads |
 | `container` | What a content is read on: surface, border, rounding, shadow and padding |
 | `surface` | The cards of downloads, links and covers, the pictures and the players |
-| `guide` | The heading outline: the line at its side, its text and the entry being read. `alignment` sets its entries at the `left`, the `center` or the `right` when neither the route nor the site says (`routeGuideBrandAlignment`), and `markerWidth` draws a bar beside the entry being read |
+| `guide` | The heading outline: the line at its side, its text and the entry being read. `alignment` sets its entries at the `left`, the `center` or the `right` when neither the route nor the site says (`routeGuideBrandAlignment`), the line stands at the side the entries are aligned to (none is drawn when they are centered), and `markerWidth` draws a bar beside the entry being read |
 | `breadcrumb` | The way from the home page to the page being read |
 | `navigation` | The buttons to the previous and the next document, of a paginated container and back to the top |
 | `heading`, `link`, `code`, `table`, `quote`, `alert` | What a Markdown document is drawn with: headings, links, code, tables, quotes and the notes that start with `[!NOTE]` |
@@ -417,7 +424,7 @@ Every measure, color and switch of the Modern style is a setting under `site.con
 
 Values are written as a stylesheet writes them:
 
-- **A measure** has a unit (`12px`, `0.4rem`, `50%`) or is `0`, and can be worked out with `calc()`, `min()`, `max()` or `clamp()`. A padding takes one to four measures.
+- **A measure** has a unit (`12px`, `0.4rem`, `50%`) or is `0`, and can be worked out with `calc()`, `min()`, `max()` or `clamp()`. A padding takes one to four measures, and the room it leaves at each side is at most 8% of the window, so a look chosen on a wide screen keeps the text readable on a phone.
 - **A color** is a code (`#1f2328`), a name, a function such as `rgb()` or `color-mix()`, or a color of the theme: `var(--primary)`, `var(--secondary)`, `var(--text)`, `var(--text-secondary)`, `var(--background)`, `var(--card-background)`, `var(--card-border)`. A background also takes a gradient.
 - **A shadow** is `none` or one or more shadows.
 - `fontFamily` lists the names of typefaces with no quotes; `lineHeight` is a number from 1 to 3 and a font weight a number from 100 to 900.

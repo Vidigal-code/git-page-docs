@@ -12,12 +12,14 @@ const TEXTS = getStudioTexts("en");
 const VERSION_FILE = "gitpagedocs/docs/versions/1.0/config.json";
 const PICTURE = "gitpagedocs/docs/versions/1.0/en/md/photo.png";
 const PAGE = "gitpagedocs/docs/versions/1.0/en/md/guide.md";
+const TEMPLATE = "gitpagelayouts/templates/ocean-light.json";
 
 function documentation(): Project {
   const base: Project = {
     [root]: format({ site: { name: "Docs", languages: { en: true } }, versionControl: { versions: [{ id: "1.0", path: VERSION_FILE }] } }),
     [VERSION_FILE]: format({}),
     [PICTURE]: new Uint8Array([1, 2, 3]),
+    [TEMPLATE]: format({ id: "ocean-light", mode: "light" }),
   };
   return addContainer(base, { type: "md", title: "Guide", languages: ["en"] }).files;
 }
@@ -42,6 +44,9 @@ describe("what is done to a file of the documentation", () => {
     expect(onFile).toHaveBeenLastCalledWith(PICTURE);
     fireEvent.click(within(files).getByRole("button", { name: "File actions: guide.md" }));
     expect(onFile).toHaveBeenLastCalledWith(PAGE);
+    // The file of a theme is edited as the theme it is, and is still a file.
+    fireEvent.click(within(files).getByRole("button", { name: "File actions: ocean-light.json" }));
+    expect(onFile).toHaveBeenLastCalledWith(TEMPLATE);
     // Only a file is a file: a container is edited and removed where it is drawn.
     expect(within(screen.getByRole("region", { name: "Containers" })).queryByRole("button", { name: /File actions/ })).toBeNull();
   });
@@ -73,7 +78,7 @@ describe("what is done to a file of the documentation", () => {
 describe("what is added to a documentation", () => {
   it("is a container, a page made of containers or a version, which is asked for its name", () => {
     const onCreate = vi.fn<(type: AddableType, title: string) => void>();
-    render(<AddDialog texts={TEXTS} onCreate={onCreate} onCancel={vi.fn()} />);
+    render(<AddDialog texts={TEXTS} language="en" onCreate={onCreate} onCancel={vi.fn()} />);
     const dialog = screen.getByRole("dialog", { name: "Add to the documentation" });
     const types = within(dialog).getByRole<HTMLSelectElement>("combobox", { name: "Type" });
     expect(Array.from(types.options).map(option => option.textContent)).toEqual(expect.arrayContaining(["Text (Markdown)", "Page made of containers", "Version"]));

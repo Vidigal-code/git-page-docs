@@ -46,7 +46,7 @@ export function CardControls({ card }: Readonly<{ card: HostedCard }>) {
     ...(count === undefined ? [] : placeActions(scope, ref, position, count)),
   ];
   return (
-    <fieldset className={styles.cardControls} aria-label={named(texts.actions)} data-card={name}>
+    <fieldset className={styles.cardControls} aria-label={named(texts.actions)} data-card={name} data-position={position}>
       {actions.map(action => (
         <button key={action.id} type="button" className={styles.cardButton} data-action={action.id} data-main={action.isMain || undefined}
           aria-label={named(action.label)} title={action.label} disabled={action.isDisabled}

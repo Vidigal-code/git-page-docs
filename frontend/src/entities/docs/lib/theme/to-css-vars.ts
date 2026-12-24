@@ -8,12 +8,14 @@ import type {
 } from "@/entities/docs/model/types";
 import type { CSSProperties } from "react";
 import { contrastRatio, mixHexColors, readableTextColor, relativeLuminance } from "@/shared/lib/color-contrast";
+import { toOwnLookCssVars } from "./own-look";
 export { relativeLuminance } from "@/shared/lib/color-contrast";
 
 const TOC_SCROLL_MAX_HEIGHT_DESKTOP_DEFAULT = "min(65vh, 400px)";
 const TOC_SCROLL_MAX_HEIGHT_MOBILE_DEFAULT = "min(45vh, 280px)";
 
-const DEFAULT_COLORS = {
+/** The palette of a theme that says none of these colors. */
+export const DEFAULT_THEME_COLORS = {
   background: "#0b0f15",
   primary: "#7c3aed",
   secondary: "#22d3ee",
@@ -38,6 +40,8 @@ export const THEME_CSS_VAR_BY_COLOR = {
   scrollbarTrack: "--scrollbar-track",
   scrollbarThumb: "--scrollbar-thumb",
   scrollbarThumbHover: "--scrollbar-thumb-hover",
+  error: "--danger",
+  success: "--success",
 } as const;
 
 const DEFAULT_HEADER: Required<Pick<ThemeHeaderComponent, "backgroundColor" | "borderBottom">> = {
@@ -81,16 +85,24 @@ export function contrastForeground(color: string | undefined): string {
 }
 
 function toMarkdownCssVars(colors: ThemeTemplate["colors"]): Record<string, string> {
-  const background = colors.cardBackground ?? DEFAULT_COLORS.cardBackground;
-  const text = readableTextColor(colors.text ?? DEFAULT_COLORS.text, background);
+  const background = colors.cardBackground ?? DEFAULT_THEME_COLORS.cardBackground;
+  const text = readableTextColor(colors.text ?? DEFAULT_THEME_COLORS.text, background);
   const codeBackground = mixHexColors(background, text, CODE_SURFACE_TINT);
   return {
     "--markdown-background": background,
     "--markdown-text": text,
-    "--markdown-link": readableTextColor(colors.primary ?? DEFAULT_COLORS.primary, background),
-    "--markdown-muted": readableTextColor(colors.textSecondary ?? DEFAULT_COLORS.textSecondary, background),
+    "--markdown-link": readableTextColor(colors.primary ?? DEFAULT_THEME_COLORS.primary, background),
+    "--markdown-muted": readableTextColor(colors.textSecondary ?? DEFAULT_THEME_COLORS.textSecondary, background),
     "--markdown-code-background": codeBackground,
     "--markdown-code-text": readableTextColor(text, codeBackground),
+  };
+}
+
+/** The colors of what went wrong and of what was done, readable on the page and on a block of code: they are said in letters. */
+function toStateCssVars({ error, success }: ThemeTemplate["colors"], surface: string): Record<string, string> {
+  return {
+    ...(error && { [THEME_CSS_VAR_BY_COLOR.error]: readableTextColor(error, surface) }),
+    ...(success && { [THEME_CSS_VAR_BY_COLOR.success]: readableTextColor(success, surface) }),
   };
 }
 
@@ -119,6 +131,7 @@ export function toBaseThemeCssVars(theme: ThemeTemplate | undefined): CSSPropert
       vars[cssVar] = value;
     }
   }
+  Object.assign(vars, toStateCssVars(colors, vars["--markdown-code-background"]));
   // Themes declare neither the text colour for primary surfaces nor a colour
   // scheme, so both are derived from the palette: buttons stay readable on a
   // white or lime primary, and native popups follow light/dark themes.
@@ -174,6 +187,7 @@ export function toDocsShellCssVars(
     ["--header-border" as string]: components.header?.borderBottom ?? DEFAULT_HEADER.borderBottom,
     ["--card-shadow" as string]: card.boxShadow,
     ["--card-radius" as string]: card.borderRadius,
+    ...(theme && toOwnLookCssVars(theme)),
     ["--toc-scroll-max-height-desktop" as string]:
       site?.tocScrollMaxHeightDesktop ?? TOC_SCROLL_MAX_HEIGHT_DESKTOP_DEFAULT,
     ["--toc-scroll-max-height-mobile" as string]:
@@ -191,7 +205,8 @@ export function toSearchShellCssVars(theme: ThemeTemplate | undefined): CSSPrope
   return {
     ...base,
     ...toControlCssVars(theme.components),
-    ["--header-background" as string]: header.backgroundColor ?? colors.cardBackground ?? DEFAULT_COLORS.cardBackground,
-    ["--header-border" as string]: header.borderBottom ?? `1px solid ${colors.cardBorder ?? DEFAULT_COLORS.cardBorder}`,
+    ["--header-background" as string]: header.backgroundColor ?? colors.cardBackground ?? DEFAULT_THEME_COLORS.cardBackground,
+    ["--header-border" as string]: header.borderBottom ?? `1px solid ${colors.cardBorder ?? DEFAULT_THEME_COLORS.cardBorder}`,
+    ...toOwnLookCssVars(theme),
   };
 }

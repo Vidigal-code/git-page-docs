@@ -124,6 +124,11 @@
     pointer-events: none;
   }
 
+  /* Entries in the middle keep the same room at both sides. */
+  .toc[data-alignment="center"] .link {
+    padding-inline: 0.5rem;
+  }
+
   /* The mark of the entry being read stands at the side the entries are aligned to. */
   .toc[data-alignment="right"] .link {
     padding-inline: 0 0.75rem;

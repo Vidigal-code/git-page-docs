@@ -1,13 +1,17 @@
 .footer {
   width: 100%;
-  border-top: var(--header-border, 1px solid var(--card-border));
+  border-top: var(--theme-footer-border, var(--header-border, 1px solid var(--card-border)));
   background:
-    linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--header-background, var(--card-background)) 92%, var(--primary) 8%),
-      color-mix(in srgb, var(--header-background, var(--card-background)) 92%, var(--secondary) 8%)
+    var(
+      --theme-footer-background,
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--header-background, var(--card-background)) 92%, var(--primary) 8%),
+        color-mix(in srgb, var(--header-background, var(--card-background)) 92%, var(--secondary) 8%)
+      )
     );
-  padding: 12px 18px;
+  --footer-room: 12px;
+  padding: var(--footer-room) 18px;
 }
 
 .inner {
@@ -19,8 +23,10 @@
   justify-content: space-between;
   gap: 14px;
   flex-wrap: wrap;
-  color: var(--text-secondary);
-  font-size: 0.9rem;
+  /* The height a theme gives its footer is the one of the whole band; a footer never gets less than what it says needs. */
+  min-height: calc(var(--theme-footer-height, 0px) - 2 * var(--footer-room));
+  color: var(--theme-footer-text, var(--text-secondary));
+  font-size: var(--theme-font-size-small, 0.9rem);
 }
 
 .item {
@@ -30,7 +36,7 @@
 }
 
 .link {
-  color: var(--secondary);
+  color: var(--theme-footer-link, var(--secondary));
   font-weight: 600;
   text-decoration: none;
   overflow-wrap: anywhere;

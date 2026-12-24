@@ -1,6 +1,8 @@
 .wrapper {
   /* A page that hosts the documentation says how much room a bar of its own takes over the end of the window (--docs-shell-bottom-inset): the documentation goes down to that end, and what it ends with, its footer and its menu, is read above the bar. */
   min-height: 100vh;
+  /* How wide the open menu is, with what a page that hosts the documentation adds for the controls it puts beside each row (--docs-shell-menu-extra). */
+  --docs-shell-menu-width: calc(280px + var(--docs-shell-menu-extra, 0px));
   display: grid;
   /* Only the collapsed rail lives in the grid: the expanded sidebar floats
      over the content (position: fixed below), so opening the menu never
@@ -11,6 +13,8 @@
     radial-gradient(circle at 90% -30%, color-mix(in srgb, var(--secondary) 20%, transparent), transparent 42%),
     var(--background);
   color: var(--text);
+  /* What a theme says of its own (--theme-*) is drawn in place of the look of the page. */
+  font-family: var(--theme-font-family, inherit);
   width: 100%;
   max-width: 100%;
   overflow-x: clip;
@@ -39,7 +43,7 @@
   left: 0;
   /* The panel reaches the end of the window, and what it holds ends above the room a host keeps there (see ::after). */
   height: 100dvh;
-  width: 280px;
+  width: var(--docs-shell-menu-width);
   z-index: 30;
   overflow-y: auto;
   box-shadow: 16px 0 48px rgba(0, 0, 0, 0.45);
@@ -342,6 +346,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  min-height: var(--theme-header-height, auto);
   padding: 14px 18px;
 }
 
@@ -371,33 +376,32 @@
   color: var(--text);
   font-weight: 600;
   font-size: clamp(0.82rem, 0.4vw + 0.72rem, 0.95rem);
+  transition: border-color var(--theme-transition, 0s) ease, box-shadow var(--theme-transition, 0s) ease;
 }
 
 .select {
   min-width: 130px;
   /* Symmetric gutters (the right one hosts the arrow) so the centered label
      is truly centered instead of skewed toward the left. */
-  padding: 0 36px;
+  padding: var(--theme-select-padding, 0 36px);
   border-radius: var(--select-radius);
   border: var(--select-border);
-  background: color-mix(in srgb, var(--card-background) 98%, var(--background));
+  background: var(--theme-select-background, color-mix(in srgb, var(--card-background) 98%, var(--background)));
   appearance: none;
-  text-align: center;
-  text-align-last: center;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.select:hover {
-  border-color: color-mix(in srgb, var(--secondary) 55%, var(--card-border));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--secondary) 22%, transparent);
+  text-align: var(--theme-select-align, center);
+  text-align-last: var(--theme-select-align, center);
+  transition: border-color var(--theme-transition, 0.2s) ease, box-shadow var(--theme-transition, 0.2s) ease;
 }
 
 .select:focus {
   outline: none;
-  border-color: var(--secondary);
+  border-color: var(--theme-select-focus-border, var(--secondary));
   box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--secondary) 28%, transparent),
-    0 0 10px color-mix(in srgb, var(--secondary) 18%, transparent);
+    var(
+      --theme-select-focus-glow,
+      0 0 0 2px color-mix(in srgb, var(--secondary) 28%, transparent),
+      0 0 10px color-mix(in srgb, var(--secondary) 18%, transparent)
+    );
 }
 
 .select option {
@@ -414,7 +418,7 @@
   cursor: pointer;
   text-align: center;
   white-space: nowrap;
-  padding: 0 clamp(12px, 1.3vw, 16px);
+  padding: var(--theme-button-padding, 0 clamp(12px, 1.3vw, 16px));
   min-width: clamp(86px, 8vw, 140px);
   border-radius: var(--button-radius);
   border: var(--button-border);
@@ -470,6 +474,10 @@
   box-shadow: var(--button-glow);
 }
 
+.select:hover {
+  border-color: var(--theme-select-hover-border, var(--secondary));
+}
+
 .button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
@@ -494,7 +502,7 @@
       color-mix(in srgb, var(--card-background) 92%, var(--secondary) 8%)
     );
   border-radius: var(--card-radius);
-  padding: 22px;
+  padding: var(--theme-card-padding, 22px);
   box-shadow: var(--card-shadow);
   width: 100%;
   max-width: 100%;
@@ -509,15 +517,28 @@
 
 .contentTitle {
   margin: 0 0 8px;
-  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  font-size: min(var(--theme-font-size-xlarge, clamp(1.75rem, 4vw, 2.25rem)), 14vw);
   font-weight: 700;
+  /* A theme that writes its titles says how long it takes; one that does not takes no time, and nothing is seen. */
+  animation: titleTyping var(--theme-title-typing, 0s) steps(36, end) backwards;
   color: var(--text);
   line-height: 1.2;
 }
 
+@keyframes titleTyping {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contentTitle {
+    animation: none;
+  }
+}
+
 .contentDescription {
   margin: 0;
-  font-size: clamp(1.125rem, 2.5vw, 1.35rem);
+  font-size: var(--theme-font-size-medium, clamp(1.125rem, 2.5vw, 1.35rem));
   font-weight: 500;
   color: var(--text-secondary);
   line-height: 1.4;
@@ -526,7 +547,7 @@
 
 .contentTitleVideoInside {
   margin: 0 0 12px;
-  font-size: clamp(1.5rem, 3.5vw, 1.85rem);
+  font-size: min(var(--theme-font-size-xlarge, clamp(1.5rem, 3.5vw, 1.85rem)), 14vw);
   font-weight: 700;
   color: var(--text);
   text-align: center;
@@ -535,7 +556,7 @@
 
 .contentDescriptionVideoInside {
   margin: 12px 0 0;
-  font-size: clamp(1rem, 2vw, 1.2rem);
+  font-size: var(--theme-font-size-medium, clamp(1rem, 2vw, 1.2rem));
   font-weight: 500;
   color: var(--text-secondary);
   text-align: center;
@@ -571,7 +592,15 @@
   max-width: 100%;
   min-width: 0;
   /* Room for the header of the site when a container is brought back into view. */
-  scroll-margin-block-start: 5rem;
+  scroll-margin-block-start: max(5rem, var(--theme-header-height, 0px) + 1rem);
+  /* How the container enters when its page opens, for a theme that says so. */
+  animation: var(--container-entrance, none);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contentContainerWrapper {
+    animation: none;
+  }
 }
 
 /* The pages of a container differ in height: the browser must not follow what was inside it when one replaces another. */
@@ -601,6 +630,7 @@
   box-sizing: border-box;
   background: var(--background);
   color: var(--text);
+  font-family: var(--theme-font-family, inherit);
 }
 
 .contentContainerFullscreen {
@@ -670,7 +700,7 @@ dialog.contentContainerFullscreen {
   font-size: 1.4rem;
   z-index: 10001;
   pointer-events: auto;
-  transition: border-color 0.2s, color 0.2s;
+  transition: border-color var(--theme-transition, 0.2s), color var(--theme-transition, 0.2s);
 }
 
 .fullscreenCloseButton:hover {
@@ -867,7 +897,7 @@ dialog.contentContainerFullscreen {
   border-radius: 8px;
   font-weight: 600;
   text-decoration: none;
-  transition: opacity 0.2s;
+  transition: opacity var(--theme-transition, 0.2s);
 }
 
 .externalLinkButton:hover {
@@ -945,7 +975,7 @@ video.videoNative {
   background: color-mix(in srgb, var(--card-background) 88%, var(--background));
   color: var(--text-secondary);
   cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+  transition: border-color var(--theme-transition, 0.2s) ease, background var(--theme-transition, 0.2s) ease, box-shadow var(--theme-transition, 0.2s) ease, color var(--theme-transition, 0.2s) ease;
 }
 
 .audioRouteControlButton:hover {
@@ -1052,7 +1082,7 @@ video.videoNative {
   align-items: center;
   justify-content: center;
   font-size: 1.2rem;
-  transition: border-color 0.2s, color 0.2s;
+  transition: border-color var(--theme-transition, 0.2s), color var(--theme-transition, 0.2s);
 }
 
 .documentActionButton:hover {
@@ -1277,10 +1307,6 @@ video.videoNative {
   width: 44px;
   min-width: 44px;
   padding: 0;
-}
-
-.mobileDrawerHeader .button > span {
-  display: inline-flex;
 }
 
 .mobileDrawerHeader .button :is(svg, img) {
@@ -1680,7 +1706,7 @@ dialog.versionLinksCard {
   border: 1px solid var(--card-border);
   background: color-mix(in srgb, var(--card-background) 95%, var(--background));
   color: var(--text-secondary);
-  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+  transition: border-color var(--theme-transition, 0.2s) ease, background var(--theme-transition, 0.2s) ease, color var(--theme-transition, 0.2s) ease;
 }
 
 .focusModeCloseButton:hover {
@@ -1936,7 +1962,7 @@ dialog.versionLinksCard {
   }
 
   .card {
-    padding: 16px;
+    padding: var(--theme-card-padding-small, 16px);
   }
 
   .focusModeOverlay {
@@ -2196,13 +2222,14 @@ dialog.versionLinksCard {
 
 /* The page: one flat surface, in the typeface of the style. */
 .wrapper[data-container-mode="modern"] {
+  --docs-shell-menu-width: calc(var(--modern-menu-width) + var(--docs-shell-menu-extra, 0px));
   background: var(--modern-page-background);
-  font-family: var(--modern-page-font-family);
+  font-family: var(--theme-font-family, var(--modern-page-font-family));
 }
 
 [data-container-mode="modern"] .standaloneView {
   background: var(--modern-page-background);
-  font-family: var(--modern-page-font-family);
+  font-family: var(--theme-font-family, var(--modern-page-font-family));
 }
 
 [data-container-mode="modern"] .main {
@@ -2217,8 +2244,9 @@ dialog.versionLinksCard {
   backdrop-filter: var(--modern-header-blur);
 }
 
+/* The bar stands over the column the page is read in, and keeps the room its controls need over a narrow one. */
 [data-container-mode="modern"] .headerInner {
-  max-width: var(--modern-page-content-max-width);
+  max-width: max(var(--modern-page-content-max-width), 960px);
   padding: var(--modern-header-padding);
 }
 
@@ -2250,7 +2278,6 @@ dialog.versionLinksCard {
 
 /* As wide as the style says, over the page or beside it, and never wider than the screen. */
 [data-container-mode="modern"] .sidebar {
-  width: var(--modern-menu-width);
   max-width: 100vw;
   padding: var(--modern-menu-padding);
 }
@@ -2320,7 +2347,7 @@ dialog.versionLinksCard {
 
   /* A docked menu stands beside the page, in a column of its own, instead of floating over it. */
   .wrapper[data-menu-docked="true"]:not(.wrapperCollapsed) {
-    grid-template-columns: var(--modern-menu-width) minmax(0, 1fr);
+    grid-template-columns: var(--docs-shell-menu-width) minmax(0, 1fr);
   }
 
   .wrapper[data-menu-docked="true"] .sidebar {

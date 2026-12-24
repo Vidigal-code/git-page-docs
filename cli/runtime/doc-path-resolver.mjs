@@ -9,6 +9,8 @@ const DOC_FILE_KEYS = new Map([
   ["pagination-first.md", "paginationFirst"],
   ["markdown-markers.md", "markdownMarkers"],
   ["content-blocks.md", "contentBlocks"],
+  ["container-options.md", "containerOptions"],
+  ["documentation-studio.md", "documentationStudio"],
   ["index.md", "index"],
   ["getting-started.md", "gettingStarted"],
   ["configuration.md", "configuration"],

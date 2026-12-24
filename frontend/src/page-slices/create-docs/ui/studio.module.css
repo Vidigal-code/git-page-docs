@@ -20,6 +20,8 @@
 /* The room the bar takes over the end of the window: the documentation goes down to that end, and reads its footer and its menu above the bar. */
 .live {
   --docs-shell-bottom-inset: var(--studio-dock-space);
+  /* The menu, which opens over the page, is as wider as the pencil and the bin beside each of its rows, so the titles keep the room they have on the site. */
+  --docs-shell-menu-extra: 70px;
 }
 
 /* While a part is edited, that room is the one of its editor, which takes the place of the bar. */
@@ -29,24 +31,94 @@
   isolation: isolate;
 }
 
-/* What edits another part waits for this one to be saved or left: it keeps its place, so the page does not move. */
-.studio[data-editing] :is(.controls, .menuItemEdit, .cardControls, .addCard) {
-  visibility: hidden;
+/* What edits another part waits for this one to be saved or left. It leaves the page meanwhile, which is then as it is on its site, with no empty room where the bars were. */
+.studio[data-editing] :is(.controls, .cardControls, .addCard, .menuItemControls) {
+  display: none;
 }
 
-/* While a press on a container opens it to be edited, the container says so under the pointer. */
+/* While a press opens a container to be edited, the container says so under the pointer; where each thing is changed in its place, the smallest of them does. */
 @media (hover: hover) {
-  .studio[data-click-edit]:not([data-editing]) .controls[data-container] + :hover {
+  .studio[data-mode="content"]:not([data-editing]) .controls[data-container] + :hover,
+  .studio[data-mode="clickEdit"]:not([data-editing]) .controls[data-container] + :hover:not([data-open-here], :has(:is([data-part], [data-block], [data-blank]):hover)),
+  .studio[data-mode="clickEdit"]:not([data-editing]) .live :is([data-part], [data-block], [data-blank]):hover:not([data-writing], [data-open-here]) {
     outline: 2px dashed color-mix(in srgb, var(--studio-accent) 70%, transparent);
     outline-offset: 4px;
     cursor: pointer;
   }
+
+  .studio[data-mode="clickEdit"]:not([data-editing]) .live :is([data-block], [data-blank]):hover {
+    cursor: text;
+  }
+}
+
+/* A line across the page is thin to look at, and has around it the room a finger needs to press it. Browsers cut what is out of such a line. */
+.studio[data-mode="clickEdit"]:not([data-editing]) .live hr[data-block] {
+  position: relative;
+  overflow: visible;
+}
+
+.studio[data-mode="clickEdit"]:not([data-editing]) .live hr[data-block]::after {
+  position: absolute;
+  inset: -20px 0;
+  content: "";
 }
 
 /* What a container frames or plays takes no press of its own then, so a press on it is one on the container. */
-.studio[data-click-edit]:not([data-editing]) .controls[data-container] ~ :is(iframe, video, audio, embed, object),
-.studio[data-click-edit]:not([data-editing]) .controls[data-container] ~ * :is(iframe, video, audio, embed, object) {
+.studio[data-mode]:not([data-editing]) .controls[data-container] ~ :is(iframe, video, audio, embed, object),
+.studio[data-mode]:not([data-editing]) .controls[data-container] ~ * :is(iframe, video, audio, embed, object) {
   pointer-events: none;
+}
+
+/* What the bar is open for, and the text that is being written. */
+.live [data-open-here] {
+  outline: 2px solid var(--studio-accent);
+  outline-offset: 4px;
+}
+
+/* A screen with no room beside the text has the guide in a frame that cuts what is out of it. */
+@media (max-width: 1024px) {
+  .studio[data-mode="clickEdit"] .live [data-part="guide"] {
+    outline-offset: -2px;
+  }
+}
+
+/* The bar that opened for a container is the one it has meanwhile. */
+.live .controls[data-container]:has(+ [data-open-here]) {
+  visibility: hidden;
+}
+
+/* A press on a text gives the focus to the whole page, which is nothing to show a ring around. */
+.live main:focus-visible {
+  outline: none;
+}
+
+.live [data-writing] {
+  caret-color: var(--studio-accent);
+}
+
+/* What is written in a frame is marked as one piece, however many lines it has and however long they are. */
+.live pre > code[data-writing] {
+  display: block;
+  min-width: max-content;
+}
+
+/* The source of a piece of HTML goes on in the next line where its frame ends: none of what is written is out of sight. */
+.live [data-source] > code[data-writing] {
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* A text with nothing in it says that something is written there. */
+.live [data-writing][data-empty]::before {
+  color: var(--studio-muted);
+  content: attr(data-hint);
+  pointer-events: none;
+}
+
+.live [data-blank]::before {
+  color: var(--studio-muted);
+  content: var(--studio-blank, "");
 }
 
 @media (min-width: 1420px) {
@@ -293,7 +365,8 @@
   z-index: 35;
   display: flex;
   align-items: center;
-  gap: 8px;
+  /* What stands in the bar comes closer together on the smallest screens, so that all of it is in sight. */
+  gap: clamp(4px, 2vw, 8px);
   box-sizing: border-box;
   height: var(--studio-dock-space);
   padding: 0 max(8px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(8px, env(safe-area-inset-left, 0px));
@@ -322,7 +395,7 @@
 .dockGroup {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: clamp(2px, 1vw, 4px);
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -349,10 +422,20 @@
   font-weight: 600;
 }
 
-/* An action that is turned on. */
+/* What a press on the documentation does now. The way to edit that is used most stands out from every other action. */
 .dockButton[aria-pressed="true"] {
   border-color: var(--studio-accent);
   background: color-mix(in srgb, var(--studio-accent) 18%, transparent);
+}
+
+.dockButton[data-action="clickEdit"] {
+  border-color: var(--studio-accent);
+  font-weight: 600;
+}
+
+.dockButton[data-action="clickEdit"][aria-pressed="true"] {
+  background: var(--studio-accent);
+  color: var(--primary-foreground, #fff);
 }
 
 .dockMore {
@@ -402,6 +485,11 @@
   .dockTab {
     padding: 6px 8px;
   }
+
+  /* The bar of what was pressed, which comes before it, takes the place of this one. */
+  [data-in-place-bar] ~ .dock {
+    display: none;
+  }
 }
 
 @media (max-width: 420px) {
@@ -429,6 +517,11 @@
   color: var(--studio-text);
   font-size: 0.875rem;
   overflow-wrap: anywhere;
+}
+
+/* One that only says what was done has nothing to be pressed: what it is over is pressed through it. */
+.notice[data-kind="done"] {
+  pointer-events: none;
 }
 
 .notice[data-kind="problem"] {
@@ -477,6 +570,10 @@
 .input:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--studio-problem);
 }
 
 .searchInput {
@@ -619,29 +716,29 @@
   max-width: 100%;
 }
 
-/* The sheets of a part, each a click away where there is room for them. */
+/* The sheets of a part, each a click away: as many beside one another as fit, and the others under them. */
 .sheetTabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   box-sizing: border-box;
   max-width: 100%;
   padding: 3px;
-  overflow-x: auto;
   border: 1px solid var(--studio-border);
   border-radius: var(--studio-radius);
 }
 
 .sheetTab {
-  flex-shrink: 0;
+  min-width: 0;
   min-height: 34px;
-  padding: 4px 12px;
+  padding: 4px 8px;
   border: 1px solid transparent;
   border-radius: max(calc(var(--studio-radius) - 3px), 4px);
   background: transparent;
   color: inherit;
   font: inherit;
   font-size: 0.8125rem;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 
@@ -936,6 +1033,84 @@
 
 .colorInput:disabled {
   opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* The slider beside a number or a measure, which leaves the field the room its digits need. */
+.range {
+  flex: 1 1 6rem;
+  min-width: 4rem;
+  height: 32px;
+  margin: 0;
+  accent-color: var(--studio-accent);
+  cursor: pointer;
+}
+
+.range:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ranged > :first-child {
+  flex: 0 1 6.5rem;
+}
+
+/* The parts a long form is in, each a press away: as many beside one another as fit, and the others under them. */
+.formSections {
+  margin-bottom: 12px;
+}
+
+.sectionTabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--studio-border);
+  border-radius: var(--studio-radius);
+}
+
+.sectionHint {
+  margin-bottom: 12px;
+}
+
+/* Things to choose from in one press. */
+.choiceButtons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 7rem), 1fr));
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choiceButton {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 38px;
+  padding: 4px 8px;
+  border: 1px solid var(--studio-border);
+  border-radius: var(--studio-radius);
+  background: color-mix(in srgb, var(--studio-page) 55%, var(--studio-surface));
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.choiceButton:hover:not(:disabled) {
+  border-color: var(--studio-accent);
+}
+
+.choiceButton[aria-pressed="true"] {
+  border-color: var(--studio-accent);
+  background: color-mix(in srgb, var(--studio-accent) 22%, transparent);
+  font-weight: 600;
+}
+
+.choiceButton:disabled {
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
@@ -1336,6 +1511,11 @@ textarea.input {
     min-width: 0;
   }
 
+  .sheetTabs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  }
+
   .filter {
     flex-basis: 100%;
     margin: 0 0 6px 8px;
@@ -1358,5 +1538,10 @@ textarea.input {
   .controlButton,
   .addItem {
     min-height: 40px;
+  }
+
+  .range,
+  .choiceButton {
+    min-height: 44px;
   }
 }

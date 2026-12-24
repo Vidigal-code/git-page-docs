@@ -1,9 +1,11 @@
 import { MENU_LIST_KEYS, ROUTE_LIST_KEY, type ContentTypeId } from "@gitpagedocs/tools/config-format";
-import { addressTargets, documentPath, openersOf, projectLanguages, showsAddress } from "./containers";
+import { addressTargets, documentPath, openersOf, projectLanguages, showsAddress, type ContainerRef } from "./containers";
 import { checkPath } from "./files";
 import { changeMenuTexts, type MenuText } from "./menus";
-import { StudioError, format, isJsonObject, readConfig, root, routesOf, textsOf, versionPath, type JsonObject, type JsonValue, type Project } from "./project";
+import { StudioError, format, isJsonObject, readConfig, root, routesOf, siteOf, textsOf, versionPath, type JsonObject, type JsonValue, type Project } from "./project";
 import { sectionOf, withSection, type SiteSection } from "./site-sections";
+import { checkTemplate, pairOf, settleThemes, templatePath, themeOf } from "./themes";
+import { VERSION_SHEET, readVersionSettings, withVersionSettings } from "./version-settings";
 
 /** Something of the documentation that is edited at once. */
 export type PartRef =
@@ -12,12 +14,29 @@ export type PartRef =
   | { kind: "menu" }
   /** The settings of the site: all of them, or the ones of one part of it. */
   | { kind: "site"; section?: SiteSection }
+  /** A theme the project keeps, with the one the site goes to with its mode. */
+  | { kind: "theme"; id: string }
   | { kind: "file"; path: string };
+
+/** The parts of a site that are seen in the page that is read, and nowhere else. */
+const PAGE_SECTIONS: ReadonlySet<SiteSection | undefined> = new Set<SiteSection>(["header", "footer"]);
+
+/**
+ * Whether a part is seen in the page that is read alone, which the menu covers
+ * when it is open over it. The menu itself, a theme and the look of the whole
+ * site are seen in the menu too.
+ */
+export function isPartOfPage(ref: PartRef): boolean {
+  return ref.kind === "container" || ref.kind === "page" || (ref.kind === "site" && PAGE_SECTIONS.has(ref.section));
+}
 
 /** Where a version says in which order its menus come, by the type of what each opens. */
 export const MENU_ORDER = "hierarchyMenu";
 
 type ContainerPart = Extract<PartRef, { kind: "container" }>;
+
+/** A container as something that is edited at once. */
+export const containerPart = ({ type, id }: ContainerRef): ContainerPart => ({ kind: "container", type, id });
 
 /** A text file edited with a part: what a container shows in one language, or a file on its own. */
 export interface PartDocument {
@@ -35,6 +54,16 @@ export interface Part {
 
 const isJsonFile = (path: string): boolean => /\.json$/i.test(path);
 
+/** What a JSON file says; undefined for any other file, and for one that is not the JSON its name says: it is shown as the text it is, for its user to repair. */
+export function documentValue({ path, text }: Pick<PartDocument, "path" | "text">): JsonValue | undefined {
+  if (!isJsonFile(path)) return undefined;
+  try {
+    return JSON.parse(text) as JsonValue;
+  } catch {
+    return undefined;
+  }
+}
+
 function entriesOf(config: JsonObject, key: string): JsonObject[] {
   const entries = config[key];
   return Array.isArray(entries) ? entries.filter(isJsonObject) : [];
@@ -47,17 +76,14 @@ function entryOf(config: JsonObject, key: string, id: number): JsonObject {
   return entry;
 }
 
+/** The route of a container, as the configuration of its version keeps it. */
+export const containerRoute = (config: JsonObject, { type, id }: ContainerRef): JsonObject => entryOf(config, ROUTE_LIST_KEY[type], id);
+
 function readFile(files: Project, path: string): Part {
   const text = files[path];
   if (typeof text !== "string") throw new StudioError("unknownPart", path);
-  if (isJsonFile(path)) {
-    try {
-      return { value: JSON.parse(text) as JsonValue, documents: [] };
-    } catch {
-      // A file that is not valid JSON is shown as the text it is, for its user to repair.
-    }
-  }
-  return { documents: [{ language: "", path, text }] };
+  const value = documentValue({ path, text });
+  return value === undefined ? { documents: [{ language: "", path, text }] } : { value, documents: [] };
 }
 
 /**
@@ -79,13 +105,8 @@ function documentsOf(files: Project, ref: ContainerPart, route: JsonObject): Par
 }
 
 function readContainer(files: Project, ref: ContainerPart): Part {
-  const route = entryOf(readConfig(files, versionPath(files)), ROUTE_LIST_KEY[ref.type], ref.id);
+  const route = containerRoute(readConfig(files, versionPath(files)), ref);
   return { value: route, documents: documentsOf(files, ref, route) };
-}
-
-function siteOf(files: Project): JsonObject {
-  const { site } = readConfig(files, root);
-  return isJsonObject(site) ? site : {};
 }
 
 /** The menus of a version: the list of each type, and the order of the lists when the version says one. */
@@ -94,13 +115,28 @@ function readMenus(config: JsonObject): JsonObject {
   return isJsonObject(config[MENU_ORDER]) ? { ...lists, [MENU_ORDER]: config[MENU_ORDER] } : lists;
 }
 
+/** The templates of a theme and of the one that goes with it, each a file of the part. */
+function readTheme(files: Project, id: string): Part {
+  const documents = pairOf(files, id).map(templatePath).map((path): PartDocument => {
+    const text = files[path];
+    if (typeof text !== "string") throw new StudioError("unknownPart", path);
+    return { language: "", path, text };
+  });
+  return { documents };
+}
+
+/** The settings of a site: a part of them alone, or all of them, with the ones of its versions on a sheet of their own. */
+function readSite(files: Project, section?: SiteSection): Part {
+  const site = siteOf(files);
+  if (section) return { value: sectionOf(site, section), documents: [] };
+  return { value: site, documents: [{ language: "", path: VERSION_SHEET, text: format(readVersionSettings(files)) }] };
+}
+
 export function readPart(files: Project, ref: PartRef): Part {
   if (ref.kind === "file") return readFile(files, ref.path);
+  if (ref.kind === "theme") return readTheme(files, ref.id);
   if (ref.kind === "container") return readContainer(files, ref);
-  if (ref.kind === "site") {
-    const site = siteOf(files);
-    return { value: ref.section ? sectionOf(site, ref.section) : site, documents: [] };
-  }
+  if (ref.kind === "site") return readSite(files, ref.section);
   const config = readConfig(files, versionPath(files));
   if (ref.kind === "page") return { value: entryOf(config, "pages", ref.id), documents: [] };
   return { value: readMenus(config), documents: [] };
@@ -236,19 +272,36 @@ function writeMenus(files: Project, value: JsonValue | undefined): Project {
 function writeFile(files: Project, path: string, part: Part): Project {
   if (typeof files[path] !== "string") throw new StudioError("unknownPart", path);
   const [document] = part.documents;
-  return { ...files, [path]: document ? document.text : format(part.value) };
+  // The list of the themes says of each what its file says, which may be the one that was edited.
+  return settleThemes({ ...files, [path]: document ? document.text : format(part.value) });
+}
+
+/** Writes the templates of a part, and has the list of the themes say of each what its file says. */
+function writeTheme(files: Project, part: Part): Project {
+  const next: Project = { ...files };
+  for (const { path, text } of part.documents) {
+    checkTemplate(text, themeOf(path) ?? "");
+    next[path] = text;
+  }
+  return settleThemes(next);
+}
+
+function writeSite(files: Project, { value, documents }: Part, section?: SiteSection): Project {
+  if (!isJsonObject(value)) throw new StudioError("invalidValue");
+  const site = section ? withSection(siteOf(files), section, value) : value;
+  // The sheet of the versions is of the one that is shown, which the settings may change: it is written before them.
+  const versions = documents.find(document => document.path === VERSION_SHEET);
+  const next = versions ? withVersionSettings(files, versions.text) : files;
+  return { ...next, [root]: format({ ...readConfig(next, root), site }) };
 }
 
 /** The documentation with a part as its editor left it. */
 export function writePart(files: Project, ref: PartRef, part: Part): Project {
   if (ref.kind === "file") return writeFile(files, ref.path, part);
+  if (ref.kind === "theme") return writeTheme(files, part);
   if (ref.kind === "container") return writeContainer(files, ref, part);
   if (ref.kind === "menu") return writeMenus(files, part.value);
-  if (ref.kind === "site") {
-    if (!isJsonObject(part.value)) throw new StudioError("invalidValue");
-    const site = ref.section ? withSection(siteOf(files), ref.section, part.value) : part.value;
-    return { ...files, [root]: format({ ...readConfig(files, root), site }) };
-  }
+  if (ref.kind === "site") return writeSite(files, part, ref.section);
   const path = versionPath(files);
   const config = readConfig(files, path);
   withEntry(config, "pages", entryValue(part.value, ref.id));

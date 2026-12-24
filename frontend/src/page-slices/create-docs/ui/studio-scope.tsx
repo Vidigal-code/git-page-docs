@@ -6,6 +6,7 @@ import type { BlockPlace, PageBlocks } from "../model/arrangement";
 import type { CardChange } from "../model/cards";
 import type { ContainerRef } from "../model/containers";
 import type { Opening } from "../model/editor";
+import type { ShownContainer } from "../model/in-place/container-options";
 import type { MenuRow } from "../model/menu-rows";
 import type { PartRef } from "../model/parts";
 import type { Project } from "../model/project";
@@ -38,6 +39,8 @@ export interface StudioScope {
   dragged: BlockPlace | null;
   setDragged: (place: BlockPlace | null) => void;
   edit: (ref: PartRef, options?: EditOptions) => void;
+  /** Lists what the page shows around a container, each thing to be turned on and off. */
+  showParts: (shown: ShownContainer) => void;
   /** Asks before something is removed; a container is taken out of the place its page shows it in. */
   askRemoval: (ref: DrawnRef, place?: BlockPlace) => void;
   /** Lists actions in a dialog at the center of the page, for a bar with no room for them. */

@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { hasMarkdownDocument, resolvePageMarkdownHtml, type LoadedDocsData, type MenuEntry, type RouteAuthorizationConfig } from "@/entities/docs";
+import { isPageWritten, type LoadedDocsData, type MenuEntry, type RouteAuthorizationConfig } from "@/entities/docs";
 import { getPageIndexByPathClick } from "./menu-tree";
 import { resolveFocusNavigationIndex, type FocusNavigationTarget } from "./focus-navigation";
 
@@ -31,10 +31,7 @@ export function useFocusDocuments({ data, entries, language, currentPageIndex, i
       if (!entry.pathClick || !isPathAllowed(entry.pathClick)) return [];
       const pageIndex = getPageIndexByPathClick(data, entry.pathClick);
       if (pageIndex < 0 || seenPages.has(pageIndex)) return [];
-      const markdown = resolvePageMarkdownHtml(data.pages?.[pageIndex], {
-        legacyDocs: data.pages ? undefined : data.docs, pageIndex, language, canAccessRoute, render: ({ html }) => html,
-      });
-      if (!hasMarkdownDocument(markdown)) return [];
+      if (!isPageWritten(data.pages?.[pageIndex], { legacyDocs: data.pages ? undefined : data.docs, pageIndex, language, canAccessRoute })) return [];
       seenPages.add(pageIndex);
       return [{ ...entry, pageIndex }];
     });

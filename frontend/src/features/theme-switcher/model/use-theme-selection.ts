@@ -2,13 +2,12 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { resolveThemeByMode, type LayoutItem, type ThemeMode } from "@/entities/docs";
-import { THEME_URL_PARAM } from "@/shared/config/constants";
+import { THEME_MODE_URL_PARAM, THEME_URL_PARAM } from "@/shared/config/constants";
 import { useIsomorphicLayoutEffect } from "@/shared/lib/use-isomorphic-layout-effect";
 import { readThemePreference, resolveStartingTheme, resolveStoredTheme, saveThemePreference } from "./theme-preference-storage";
 import { parseThemeMode, useFixedFamilyMode } from "./use-fixed-family-mode";
+import { useShownTheme } from "./use-shown-theme";
 import { useThemePreferenceSync } from "./use-theme-preference-sync";
-
-const MODE_PARAM = "modetheme";
 
 interface ThemeSelectionOptions {
   scope: "document" | "standalone";
@@ -16,6 +15,8 @@ interface ThemeSelectionOptions {
   themeSelectionMode?: "fixed" | "selectable";
   configuredDefaultMode: ThemeMode;
   initialThemeBaseId: string | undefined;
+  /** The theme the page draws for now, whatever its reader chose and whether or not the site lets one be chosen. */
+  shownThemeId?: string;
   searchParams: Pick<URLSearchParams, "get">;
   themeModeStorageKey: string;
   themeLayoutStorageKey: string;
@@ -41,6 +42,7 @@ export function useThemeSelection({
   themeSelectionMode = "selectable",
   configuredDefaultMode,
   initialThemeBaseId,
+  shownThemeId,
   searchParams,
   themeModeStorageKey,
   themeLayoutStorageKey,
@@ -50,7 +52,7 @@ export function useThemeSelection({
 }: ThemeSelectionOptions): ThemeSelection {
   const fixed = themeSelectionMode === "fixed";
   const requestedId = searchParams.get(THEME_URL_PARAM);
-  const requestedMode = parseThemeMode(searchParams.get(MODE_PARAM));
+  const requestedMode = parseThemeMode(searchParams.get(THEME_MODE_URL_PARAM));
   const [preferredThemeId, setPreferredThemeId] = useState<string>();
   const { mode: fixedFamilyMode, selectMode: setFixedFamilyMode } = useFixedFamilyMode({
     selectionMode: themeSelectionMode, defaultMode: configuredDefaultMode,
@@ -61,29 +63,32 @@ export function useThemeSelection({
     const base = layouts.find((layout) => layout.id === initialThemeBaseId) ?? layouts[0];
     return base && resolveThemeByMode(layouts, base, baseMode);
   }, [initialThemeBaseId, layouts, baseMode]);
-  const activeThemeId = (!fixed && preferredThemeId) || initialLayout?.id || "";
+  const chosenThemeId = (!fixed && preferredThemeId) || initialLayout?.id || "";
   const preferenceKeys = useMemo(() => ({ layout: themeLayoutStorageKey, mode: themeModeStorageKey }), [themeLayoutStorageKey, themeModeStorageKey]);
 
-  const activeLayout = useMemo(() => layouts.find((layout) => layout.id === activeThemeId) ?? layouts[0], [layouts, activeThemeId]);
+  const chosenLayout = useMemo(() => layouts.find((layout) => layout.id === chosenThemeId) ?? layouts[0], [layouts, chosenThemeId]);
+  const { shownLayout, leaveShown } = useShownTheme(layouts, shownThemeId);
+  const activeThemeId = shownLayout?.id ?? chosenThemeId;
+  const activeLayout = shownLayout ?? chosenLayout;
   const nextMode = activeLayout?.mode === "dark" ? "light" : "dark";
   const pairedLayout = useMemo(() => activeLayout && resolveThemeByMode(layouts, activeLayout, nextMode), [activeLayout, layouts, nextMode]);
   const canToggleMode = Boolean(pairedLayout && pairedLayout.id !== activeLayout?.id);
 
   const syncThemeToUrl = useCallback((themeId: string, mode?: ThemeMode) => {
     const params = getCurrentSearchParams();
-    if (params.get(THEME_URL_PARAM) === themeId && params.get(MODE_PARAM) === (mode ?? null)) return;
+    if (params.get(THEME_URL_PARAM) === themeId && params.get(THEME_MODE_URL_PARAM) === (mode ?? null)) return;
     params.set(THEME_URL_PARAM, themeId);
-    if (mode) params.set(MODE_PARAM, mode);
-    else params.delete(MODE_PARAM);
+    if (mode) params.set(THEME_MODE_URL_PARAM, mode);
+    else params.delete(THEME_MODE_URL_PARAM);
     replaceUrlWithoutNavigation(pathname, params);
   }, [getCurrentSearchParams, pathname, replaceUrlWithoutNavigation]);
 
   useIsomorphicLayoutEffect(() => {
     if (fixed || !initialLayout) return;
-    if (requestedId === preferredThemeId && (!requestedMode || requestedMode === activeLayout?.mode)) return;
+    if (requestedId === preferredThemeId && (!requestedMode || requestedMode === chosenLayout?.mode)) return;
     // A selection can update history before the router publishes its next snapshot.
     const live = getCurrentSearchParams();
-    if (live.get(THEME_URL_PARAM) !== requestedId || parseThemeMode(live.get(MODE_PARAM)) !== requestedMode) return;
+    if (live.get(THEME_URL_PARAM) !== requestedId || parseThemeMode(live.get(THEME_MODE_URL_PARAM)) !== requestedMode) return;
     const fallback = scope === "document" ? initialLayout : undefined;
     const theme = requestedId
       ? layouts.find((layout) => layout.id === requestedId) ?? fallback
@@ -100,7 +105,7 @@ export function useThemeSelection({
     // site whether the family is fixed: the mode its address asks for is read by what comes next, so it stays as written.
     const modeContradictsTheme = scope === "document" && requestedMode !== null && requestedMode !== theme.mode;
     if (theme.id !== requestedId || modeContradictsTheme) syncThemeToUrl(theme.id, theme.mode);
-  }, [fixed, scope, preferenceKeys, configuredDefaultMode, layouts, initialThemeBaseId, initialLayout, activeLayout?.mode,
+  }, [fixed, scope, preferenceKeys, configuredDefaultMode, layouts, initialThemeBaseId, initialLayout, chosenLayout?.mode,
     requestedId, requestedMode, preferredThemeId, getCurrentSearchParams, syncThemeToUrl]);
 
   useThemePreferenceSync(preferenceKeys, () => {
@@ -108,8 +113,8 @@ export function useThemeSelection({
       setFixedFamilyMode(readThemePreference(preferenceKeys, layouts).mode ?? configuredDefaultMode);
       return;
     }
-    const stored = resolveStoredTheme(preferenceKeys, layouts, activeLayout);
-    if (stored && stored.id !== activeThemeId) {
+    const stored = resolveStoredTheme(preferenceKeys, layouts, chosenLayout);
+    if (stored && stored.id !== chosenThemeId) {
       setPreferredThemeId(stored.id);
       if (scope === "document" || getCurrentSearchParams().has(THEME_URL_PARAM)) syncThemeToUrl(stored.id, stored.mode);
     }
@@ -118,6 +123,7 @@ export function useThemeSelection({
   function onThemeChange(themeId: string) {
     if (fixed) return;
 
+    leaveShown();
     setPreferredThemeId(themeId);
     const layout = layouts.find((item) => item.id === themeId);
     if (layout) saveThemePreference(preferenceKeys, layout.id, layout.mode);
@@ -128,6 +134,7 @@ export function useThemeSelection({
     if (!canToggleMode || !pairedLayout) {
       return;
     }
+    leaveShown();
     if (fixed) setFixedFamilyMode(nextMode);
     else setPreferredThemeId(pairedLayout.id);
     saveThemePreference(preferenceKeys, fixed ? undefined : pairedLayout.id, nextMode);

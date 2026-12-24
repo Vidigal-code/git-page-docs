@@ -13,6 +13,7 @@ import { SearchShellLayout } from "@/widgets/search-shell-layout";
 import { RepositorySourceBrowser, SourceBrowserSkeleton, buildSourceViewerLabels } from "@/widgets/repository-source-browser";
 import { PROJECT_FOOTER_URL } from "@/shared/config/constants";
 import { getBasePath, toFullPath } from "@/shared/lib/base-path";
+import { replaceAddress } from "@/shared/lib/replace-address";
 import { SOURCE_VIEWER_FALLBACK_PARAM } from "@/shared/lib/source-viewer-fallback";
 import { resolveHeaderIconConfig } from "@/shared/lib/resolve-site-assets";
 import { resolveControlIcon } from "@/shared/lib/icons/resolve-control-icon";
@@ -33,7 +34,7 @@ export function SourceViewerPage({ data, initialRoute }: Readonly<SourceViewerPa
     const deepRoute = new URLSearchParams(window.location.search).get(SOURCE_VIEWER_FALLBACK_PARAM);
     if (deepRoute) {
       const route = parseSourceViewerRoute(deepRoute.split("/").filter(Boolean));
-      window.history.replaceState(null, "", toFullPath(buildSourceViewerPath(route)));
+      replaceAddress(toFullPath(buildSourceViewerPath(route)));
       setResolvedInitialRoute(route);
       return;
     }
@@ -131,7 +132,7 @@ export function SourceViewerPage({ data, initialRoute }: Readonly<SourceViewerPa
               themeMode={activeLayout?.mode === "light" ? "light" : "dark"}
               onRouteChange={(route, options) => {
                 const url = toFullPath(buildSourceViewerPath(route));
-                if (options?.replace) window.history.replaceState(null, "", url);
+                if (options?.replace) replaceAddress(url);
                 else window.history.pushState(null, "", url);
               }}
             />

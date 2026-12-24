@@ -12,6 +12,11 @@ function parseHexColor(value: string | undefined): [number, number, number] | un
   return [channel(0), channel(2), channel(4)];
 }
 
+/** The channels of a hex color as `rgb()` writes them, `255, 0, 0`; undefined for a color written in another way. */
+export function rgbChannels(value: string | undefined): string | undefined {
+  return parseHexColor(value)?.map((channel) => Math.round(channel * 255)).join(", ");
+}
+
 export function relativeLuminance(value: string | undefined): number | undefined {
   const rgb = parseHexColor(value);
   if (!rgb) return undefined;

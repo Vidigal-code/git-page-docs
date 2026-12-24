@@ -2,14 +2,14 @@
 
 import { type ReactElement } from "react";
 import { HighlightedMarkdown } from "@/features/source-code-highlight";
-import { resolveRouteGuideAlignment, useMarkdownContent, type MarkdownMarkersOptions, type BreadcrumbItem, type LanguageCode, type RouteGuideAlignment } from "@/entities/docs";
+import { resolveRouteGuideAlignment, SHIPPED_CONTAINER_ACTIONS, useMarkdownContent, type MarkdownMarkersOptions, type BreadcrumbItem, type LanguageCode, type RouteGuideAlignment } from "@/entities/docs";
 import type { ResolvedRouteGuideIconConfig } from "@/shared/lib/resolve-site-assets";
 import { resolveContentHeaderText } from "./content-header-text";
 import { DOCUMENT_METADATA_LAYOUT, resolveRouteMetadataLayout, RouteMetadata } from "./route-metadata";
 import { getContainerStyle } from "./container-style";
 import type { RouteContainerFrameProps } from "./container-wrapper-props";
 import { RouteContentFrame } from "./route-content-frame";
-import { MdSourceActions, type MdSourceActionLabels } from "./md-source-actions";
+import { SourceActions, type SourceActionLabels } from "./source-actions";
 import { RouteGuideBreadcrumb, TocContainer } from "@/features/route-guide";
 import type { TocPosition } from "@/features/route-guide";
 import { ActionBar } from "@/shared/ui/action-bar";
@@ -48,7 +48,7 @@ interface MdContainerProps extends RouteContainerFrameProps {
   markdownSource?: string;
   /** File name offered by "download .md". */
   markdownFileName?: string;
-  sourceActionLabels?: MdSourceActionLabels;
+  sourceActionLabels?: SourceActionLabels;
 }
 
 export function MdContainer(props: Readonly<MdContainerProps>): ReactElement {
@@ -76,6 +76,7 @@ export function MdContainer(props: Readonly<MdContainerProps>): ReactElement {
     markdownSource,
     markdownFileName = "document.md",
     sourceActionLabels,
+    actions = SHIPPED_CONTAINER_ACTIONS,
   } = props;
   const containerStyle = getContainerStyle(config?.container);
   const configuredLayout = resolveRouteMetadataLayout(config?.layout, DOCUMENT_METADATA_LAYOUT);
@@ -114,14 +115,11 @@ export function MdContainer(props: Readonly<MdContainerProps>): ReactElement {
   );
 
   const withSourceActions = (frameActions: React.ReactNode) => {
-    if (!markdownSource || !sourceActionLabels) return frameActions;
+    const { copy, download } = actions.controls;
+    if (!markdownSource || !sourceActionLabels || !(copy || download)) return frameActions;
     return (
       <>
-        <MdSourceActions
-          source={markdownSource}
-          fileName={markdownFileName}
-          labels={sourceActionLabels}
-        />
+        <SourceActions type="md" source={markdownSource} fileName={markdownFileName} labels={sourceActionLabels} actions={actions} />
         {frameActions}
       </>
     );

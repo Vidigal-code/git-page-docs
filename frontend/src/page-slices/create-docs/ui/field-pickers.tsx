@@ -7,7 +7,7 @@ import { FiList } from "@react-icons/all-files/fi/FiList";
 import { ReactIconByTag } from "@/shared/ui/react-icon-by-tag/react-icon-by-tag";
 import { SelectionDialog, readThemeVars } from "@/shared/ui/selection-dialog";
 import type { StudioTexts } from "../content";
-import type { Choice } from "../model/form";
+import type { Choice, NumberRange } from "../model/form";
 import styles from "./studio.module.css";
 
 // The icons are a dialog of their own, fetched when a field that names one is reached for.
@@ -16,11 +16,6 @@ const IconPicker = dynamic(() => import("./icon-picker").then(module => module.I
 const warmIconPicker = (): void => {
   void import("./icon-picker");
 };
-
-/** A color as the color field of a browser writes it: six hexadecimal digits. */
-const HEX_COLOR = /^#[0-9a-f]{6}$/i;
-
-export const isHexColor = (text: string): boolean => HEX_COLOR.test(text);
 
 interface PickerProps {
   /** The field, as its button says it. */
@@ -74,10 +69,35 @@ export function ChoiceButton({ label, texts, value, onChoose, isDisabled, choice
   );
 }
 
-/** The color field of the browser, beside a color that is written. */
+/** The color field of the browser, beside a color that is written, or a border or a glow drawn with one. */
 export function ColorInput({ label, texts, value, onChoose, isDisabled }: Readonly<PickerProps>) {
   return (
     <input type="color" className={styles.colorInput} aria-label={`${texts.chooseColor}: ${label}`} title={texts.chooseColor} value={value.toLowerCase()} disabled={isDisabled}
       onChange={event => onChoose(event.target.value)} />
+  );
+}
+
+interface RangeInputProps {
+  /** The field, as its slider says it. */
+  label: string;
+  texts: StudioTexts;
+  range: NumberRange;
+  value: number;
+  onChange: (value: number) => void;
+  /** Told when the slider is let go, by the pointer, by a key or by the focus. */
+  onLeave?: () => void;
+  isDisabled: boolean;
+}
+
+/**
+ * The slider beside a number or a measure that is written. Its limits are the
+ * ones it was drawn with, so they do not follow the value it is moving; a
+ * value that is written past them is reached for as long as it is there.
+ */
+export function RangeInput({ label, texts, range, value, onChange, onLeave, isDisabled }: Readonly<RangeInputProps>) {
+  const [limits] = useState(range);
+  return (
+    <input type="range" className={styles.range} aria-label={`${texts.adjust}: ${label}`} min={Math.min(limits.min, value)} max={Math.max(limits.max, value)} step={limits.step}
+      value={value} disabled={isDisabled} onChange={event => onChange(event.target.valueAsNumber)} onPointerUp={onLeave} onKeyUp={onLeave} onBlur={onLeave} />
   );
 }

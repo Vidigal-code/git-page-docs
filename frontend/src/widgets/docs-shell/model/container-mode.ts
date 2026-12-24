@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { CONTAINER_MODES, modernLayout, toModernCssVars, type ContainerMode, type RouteGuideAlignment, type SiteConfig } from "@/entities/docs";
+import { replaceAddress } from "@/shared/lib/replace-address";
 
 const PARAM = "containerMode";
 
@@ -73,5 +74,5 @@ export function selectContainerMode(value: string): void {
   if (!isContainerMode(value)) return;
   const url = new URL(window.location.href);
   url.searchParams.set(PARAM, value);
-  window.history.replaceState(null, "", url);
+  replaceAddress(url);
 }

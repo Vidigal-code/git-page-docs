@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { LoadedDocsData, LoadedPage } from "@/entities/docs";
+import { resolveContainerActions, type LoadedDocsData, type LoadedPage } from "@/entities/docs";
 import type { BrowseNavigationProps, BrowseState, ContentLabels } from "@/widgets/docs-shell/model/content-browse-props";
 import { StandaloneLinkButton } from "@/widgets/docs-shell/ui/content-type-containers/standalone-link-button";
 import { DocsShellStandaloneView } from "@/widgets/docs-shell/ui/docs-shell-standalone-view";
@@ -78,11 +78,12 @@ describe("side margin of the content-only view", () => {
 
 describe("StandaloneLinkButton", () => {
   it("is a named link that opens the content in a new tab", () => {
-    render(<StandaloneLinkButton link={{ href: "/?menu=en&id=12&only=audio", label: "Open only this content in a new tab" }} />);
+    const link = { href: "/?menu=en&id=12&only=audio", label: "Open only this content in a new tab" };
+    render(<StandaloneLinkButton link={link} actions={resolveContainerActions(undefined, undefined)} />);
 
-    const link = screen.getByRole("link", { name: "Open only this content in a new tab" });
-    expect(link.getAttribute("href")).toBe("/?menu=en&id=12&only=audio");
-    expect(link.getAttribute("target")).toBe("_blank");
-    expect(link.getAttribute("rel")).toBe("noopener");
+    const anchor = screen.getByRole("link", { name: link.label });
+    expect(anchor.getAttribute("href")).toBe(link.href);
+    expect(anchor.getAttribute("target")).toBe("_blank");
+    expect(anchor.getAttribute("rel")).toBe("noopener");
   });
 });

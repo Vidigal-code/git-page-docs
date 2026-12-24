@@ -1,0 +1,379 @@
+/*
+ * The bar that opens beside what was pressed, over the page and under the bar
+ * of the studio. Where it stands is written on it as the page is scrolled; it
+ * is not seen before that is known.
+ */
+.place {
+  position: fixed;
+  top: var(--bar-top, 0);
+  left: var(--bar-left, 0);
+  z-index: 34;
+  visibility: hidden;
+  color: var(--studio-text);
+  color-scheme: var(--color-scheme, dark);
+}
+
+.place[data-placed] {
+  visibility: visible;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: var(--bar-room, calc(100vw - 16px));
+  padding: 4px;
+  border: 1px solid var(--studio-border);
+  border-radius: var(--studio-radius);
+  background: var(--studio-surface);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 32%);
+}
+
+.barName {
+  max-width: 14rem;
+  padding: 0 8px;
+  overflow: hidden;
+  color: var(--studio-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.barGroup,
+.chips,
+.reach {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.chips {
+  flex-wrap: wrap;
+}
+
+.barButton,
+.chip,
+.reachButton {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: min(var(--studio-radius), 9px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.barButton svg {
+  flex: 0 0 auto;
+  font-size: 1.0625rem;
+}
+
+.barButton[data-action="done"] {
+  background: var(--studio-accent);
+  color: var(--primary-foreground, #fff);
+}
+
+.barButton:hover:not(:disabled, [data-action="done"]),
+.chip:hover,
+.reachButton:hover {
+  background: color-mix(in srgb, var(--studio-text) 10%, transparent);
+}
+
+.barButton[aria-pressed="true"],
+.chip[aria-pressed="true"],
+.reachButton[aria-pressed="true"] {
+  border-color: var(--studio-accent);
+  background: color-mix(in srgb, var(--studio-accent) 20%, transparent);
+}
+
+.barButton:disabled,
+.barGroup:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* The number of texts a tag has stands beside its name, and no tag with none is hidden: it may be turned off. */
+.chip sup {
+  margin-inline-start: 2px;
+  color: var(--studio-muted);
+  font-size: 0.625rem;
+}
+
+.chip[data-none]:not([aria-pressed="true"]) {
+  color: var(--studio-muted);
+}
+
+/* What a bar has besides its buttons is as tall as they are. */
+.barField {
+  box-sizing: border-box;
+  width: 11rem;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--studio-border);
+  border-radius: min(var(--studio-radius), 9px);
+  background: var(--studio-page);
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.bar > span:has(select) {
+  flex: 0 1 auto;
+  width: 9.5rem;
+}
+
+/* The line of a select is as tall as the select, which puts its text at the middle of it. */
+.bar select {
+  min-height: 36px;
+  padding-block: 0;
+  font-size: 0.875rem;
+  line-height: 34px;
+}
+
+/* What is changed of a part: over the bar of the studio, at the side of the window its part is not at. */
+.panelKeys {
+  display: contents;
+}
+
+.panel {
+  position: fixed;
+  right: 12px;
+  bottom: calc(var(--studio-dock-space) + 12px);
+  z-index: 34;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  width: min(352px, calc(100vw - 24px));
+  max-height: calc(100dvh - var(--studio-dock-space) - 104px);
+  padding: 16px;
+  border: 1px solid var(--studio-border);
+  border-radius: var(--studio-radius);
+  outline: none;
+  background: var(--studio-surface);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 36%);
+  color: var(--studio-text);
+  color-scheme: var(--color-scheme, dark);
+}
+
+.panel[data-side="left"] {
+  right: auto;
+  left: 12px;
+}
+
+/* A list longer than the screen is scrolled between its title and its way out, which stay in view. The room at its sides is of the rings of the focus. */
+.panelBody {
+  display: grid;
+  flex: 0 1 auto;
+  align-content: start;
+  gap: 12px;
+  min-height: 0;
+  margin-inline: -6px;
+  padding: 2px 6px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+.panelSheet {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  box-sizing: border-box;
+  max-height: calc(100dvh - 34px);
+}
+
+.rows,
+.entries {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entries {
+  flex: 1 1 100%;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-width: 0;
+  min-height: 44px;
+}
+
+.row[data-wide] {
+  flex-wrap: wrap;
+  padding-block: 4px;
+}
+
+.row[data-wide] > :not(.rowName) {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.row > span:has(select) {
+  flex: 0 1 11.5rem;
+}
+
+.row select {
+  padding-inline: 12px 36px;
+  font-size: 0.875rem;
+}
+
+.rowName {
+  flex: 1 1 6rem;
+  min-width: 0;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.row[data-wide] > .rowName {
+  flex-basis: 100%;
+}
+
+label.row {
+  cursor: pointer;
+}
+
+.rowsTitle {
+  margin: 4px 0 0;
+  color: var(--studio-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.note {
+  margin: 0;
+  color: var(--studio-muted);
+  font-size: 0.8125rem;
+}
+
+.rangeRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rangeValue {
+  flex: 0 0 4rem;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.reach {
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--studio-border);
+  border-radius: var(--studio-radius);
+}
+
+.reachButton {
+  flex: 1 1 0;
+  min-width: 0;
+  height: auto;
+  min-height: 34px;
+  line-height: 1.2;
+}
+
+/* A finger needs more room than a pointer. */
+@media (pointer: coarse) {
+  .barButton,
+  .chip {
+    min-width: 44px;
+    height: 44px;
+  }
+
+  .barField,
+  .bar select {
+    height: 44px;
+    min-height: 44px;
+  }
+
+  .bar select {
+    line-height: 42px;
+  }
+}
+
+/* A small screen has the bar at its end, in the place of the bar of the studio and over a keyboard that opens: what was pressed is above it, wherever it is. */
+@media (max-width: 768px) {
+  .place {
+    top: auto;
+    right: 0;
+    bottom: var(--bar-keyboard, 0);
+    left: 0;
+  }
+
+  .bar {
+    --control-least: 32px;
+    justify-content: center;
+    width: 100%;
+    max-width: 100%;
+    min-height: var(--studio-dock-space);
+    padding: 6px max(6px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px));
+    border-width: 1px 0 0;
+    border-radius: 0;
+    box-shadow: 0 -8px 24px rgb(0 0 0 / 24%);
+  }
+
+  .barName {
+    display: none;
+  }
+
+  /*
+   * The controls share the width of the window, each as wide as a finger where
+   * there is room: none of them is left alone in a row under the others.
+   */
+  .bar > button,
+  .barGroup > button {
+    flex: 1 1 var(--control-least);
+    min-width: var(--control-least);
+    max-width: 44px;
+    padding-inline: 4px;
+  }
+
+  .bar > .barGroup {
+    flex: 3 1 calc(3 * var(--control-least) + 4px);
+    max-width: 136px;
+  }
+
+  /* The bar of a text has two rows at any rate, and its buttons are as wide as they can be. */
+  .bar:has(select) {
+    --control-least: 44px;
+  }
+
+  .bar > span:has(select) {
+    flex: 1 1 8rem;
+    width: auto;
+    max-width: 12rem;
+  }
+}
+
+@media (max-width: 359px) {
+  .bar {
+    --control-least: 28px;
+  }
+
+  .bar:has(select) {
+    --control-least: 40px;
+  }
+}

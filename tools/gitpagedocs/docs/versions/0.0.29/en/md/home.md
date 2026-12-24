@@ -66,7 +66,7 @@ The `path` of a route names a configuration: `.json`, `.xml`, `.config.js`, `.co
 | `audio` | The audio of the cover, under its calls to action |
 | `image` | The image beside the introduction, for a cover without a video |
 | `features` | The highlights under the introduction (up to 12) |
-| `align` | `start` or `center`: how the introduction is aligned. `auto` (the default) centers a cover without media and starts one with it |
+| `align` | `start`, `center` or `end`: how the introduction is aligned. `auto` (the default) centers a cover without media and starts one with it |
 | `mediaPosition` | `start` puts the video or the image before the introduction; `end` (the default) after it |
 | `fullHeight` | `false` makes the cover as tall as what it shows, in place of as tall as the screen (default `true`) |
 | `sideMargin` | Space at the left and at the right of the cover opened on its own (`?only=home`): `{ "min": 20, "max": 64, "fluid": 4 }`. `min` (0 to 200) and `max` (0 to 400) are pixels, the least on a narrow screen and the most on a wide one; `fluid` (0 to 25) is the share of the width of the screen, in percent, taken between the two. What is left out keeps its default, the values shown here; in `.xml`, `<sideMargin min="20" max="64" fluid="4"/>`. The cover generated with this documentation keeps wider sides: `{ "min": 24, "max": 112, "fluid": 6 }` |

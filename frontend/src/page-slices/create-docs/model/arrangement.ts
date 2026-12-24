@@ -1,7 +1,8 @@
-import { CONTENT_TYPE_IDS, HIERARCHY_KEY, type ContentTypeId } from "@gitpagedocs/tools/config-format";
+import { CONTENT_TYPE_IDS, HIERARCHY_KEY, ROUTE_LIST_KEY, type ContentTypeId } from "@gitpagedocs/tools/config-format";
 import { PAGE_BLOCK_TYPES, getPageCompositions } from "@/entities/docs";
 import { DEFAULT_HIERARCHY } from "@/shared/config/constants";
 import { addShownContainer, copyContainer, openersOf, pageTarget, projectLanguages, removeContainer, routesOfType, type Added, type ContainerRef } from "./containers";
+import type { FieldPath } from "./form";
 import { changeMenuTexts, menuTargets } from "./menus";
 import { StudioError, format, isJsonObject, isOneOf, listOf, nextId, readConfig, root, siteOf, versionPath, type JsonObject, type JsonValue, type Project } from "./project";
 
@@ -23,6 +24,12 @@ export interface BlockPlace {
   pageId: number;
   /** Its position among what the page shows. */
   position: number;
+}
+
+/** A container as its page knows it, wherever it stands there: a page made of several calls each by a name of its own, and any other shows one of each type. */
+export interface ShownBlock {
+  pageId: number;
+  name?: string;
 }
 
 /** The place a type takes when nothing gives it one: after every type that has one. */
@@ -109,6 +116,16 @@ export function pageBlocks(files: Project, pageId: number): PageBlocks {
 /** Where a container the site drew is among what its page shows: by its name in a page made of several, or else by its type. -1 when the page does not show it. */
 export function positionIn({ blocks }: PageBlocks, shown: { type: ContentTypeId; name?: string }): number {
   return blocks.findIndex(block => (shown.name === undefined ? block.type === shown.type : block.name === shown.name));
+}
+
+/** Where a version keeps what a page made of several containers says of one of them; undefined for any other page. */
+export function blockEntryPath(config: JsonObject, { pageId, name }: ShownBlock): FieldPath | undefined {
+  // A route and a page made of several with one id are one page: the one of the route.
+  const composition = name === undefined || routesWithId(config, pageId).size > 0 ? undefined : compositionOf(config, pageId);
+  if (!composition || !Array.isArray(config.pages)) return undefined;
+  const { page, entries, slots } = composition;
+  const slot = slots.find(each => blockOf(entries[each]).some(block => block.name === name));
+  return slot === undefined ? undefined : ["pages", config.pages.indexOf(page), "blocks", slot];
 }
 
 function moved<Item>(items: readonly Item[], { from, to }: { from: number; to: number }): Item[] {
@@ -198,6 +215,17 @@ function isBlockOf(page: JsonValue, { type, id }: ContainerRef): boolean {
 function listedPages(route: JsonObject | undefined): JsonValue[] {
   const pagination = route?.pagination;
   return isJsonObject(pagination) && Array.isArray(pagination.items) ? pagination.items : [];
+}
+
+/** Where a version keeps what a container says of a page it goes through; undefined for a page it does not list. */
+export function sequenceEntryPath(config: JsonObject, owner: ContainerRef, page: ContainerRef): FieldPath | undefined {
+  const key = ROUTE_LIST_KEY[owner.type];
+  const routes = config[key];
+  if (!Array.isArray(routes) || owner.type !== page.type) return undefined;
+  const at = routes.findIndex(route => isJsonObject(route) && route.id === owner.id);
+  const route = routes[at];
+  const item = isJsonObject(route) ? listedPages(route).findIndex(listed => isJsonObject(listed) && listed.routeId === page.id) : -1;
+  return item < 0 ? undefined : [key, at, "pagination", "items", item];
 }
 
 /** The pages of a container as its route lists them; one that lists none shows itself alone, and starts its pages with itself. */

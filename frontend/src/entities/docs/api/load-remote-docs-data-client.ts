@@ -1,6 +1,7 @@
 import { STANDARD_PROJECT_FOLDERS, expandSiteIcons, findMainConfigFile, locateProjectFolders, readConfigFile, resolveProjectPath, settlePathStyle, type ProjectFolders } from "@gitpagedocs/tools/config-format";
 import type { ControlIconSettings } from "@/shared/lib/icons/resolve-control-icon";
 import { mapWithLimit } from "@/shared/lib/map-with-limit";
+import { setWhenRead } from "@/shared/lib/set-when-read";
 import type {
   AuthConfig,
   BackToTopOptions,
@@ -31,6 +32,7 @@ import {
 import { withConfigDefaults } from "../lib/with-config-defaults";
 import { expandVersionConfig } from "../lib/expand-version-config";
 import { findConfigError } from "../lib/config-error";
+import { FULLSCREEN_BY_DEFAULT } from "../lib/config/fullscreen-default";
 import { localizeConfig } from "./config/localize-config";
 import { joinConfigParts } from "./config/join-config-parts";
 import { readRepositoryFile, type ProjectRepository } from "./io/project-repository";
@@ -38,6 +40,7 @@ import { readSiteFile } from "./io/site-files";
 import { applyLanguageToggles } from "./utils/route-utils";
 import { resolveDocumentUrl, type DocumentUrlContext } from "../lib/media/resolve-document-url";
 import { jsonContextFolderAddresses } from "../lib/json-context/json-context-address";
+import { documentPages, linkDocuments, type DocumentPages } from "../lib/markdown/document-links";
 import { resolveMediaPaths } from "../lib/media/resolve-media-paths";
 import { getPdfRoutes, isPdfRoute } from "../lib/pdf/validate-pdf-route";
 import { loadCodeDocument } from "../lib/code/load-code-document";
@@ -135,6 +138,8 @@ export interface DocsSource {
   loadLayouts: (site: GitPageDocsConfig["site"], folders: ProjectFolders) => Promise<LoadedLayouts>;
   /** What the loaded documentation says of where it came from. */
   repository: LoadedDocsData["activeRepository"];
+  /** Draws a Markdown document in the place of the renderer of the site; it is given a text with nothing written in it too. */
+  renderMarkdown?: (markdown: string) => string;
 }
 
 /** What of a documentation is loaded: the version and the language the reader asked for; without either, the ones of the documentation. */
@@ -421,6 +426,8 @@ type PageBuildContext = DocsSource & {
   availableLanguages: LanguageCode[];
   preferredLanguage: LanguageCode;
   pathToPageMap: Record<string, PathToPageEntry>;
+  /** The pages the links of a text to other files lead to. */
+  documents: DocumentPages;
 };
 
 /** Where the files a page links to (media, documents) are fetched from, in the folders the source settled on. */
@@ -589,12 +596,28 @@ async function fetchTextByLanguage(
 const MD_MISSING_PATH_HTML = "<p>Missing language file path in config.</p>";
 const MD_UNAVAILABLE_HTML = "<p>Unable to load remote markdown file.</p>";
 
-/** The Markdown renderer, asked for when a page is rendered here: what only reads the configuration never loads it. */
-const loadMarkdownRenderer = () => import("./utils/markdown");
+interface MarkdownReader {
+  /** Throws when what a text says of itself before its body, its front matter, cannot be read. */
+  check: (markdown: string) => void;
+  render: (markdown: string | null) => string;
+}
+
+/** What reads Markdown, asked for when a page is rendered here: what only reads the configuration never loads it. */
+async function loadMarkdownReader({ renderMarkdown }: DocsSource): Promise<MarkdownReader> {
+  const { markdownBody, markdownToHtml } = await import("./utils/markdown");
+  return {
+    check: markdownBody,
+    render: renderMarkdown
+      ? markdown => (markdown === null ? MD_UNAVAILABLE_HTML : renderMarkdown(markdown))
+      : markdown => (markdown ? markdownToHtml(markdown) : MD_UNAVAILABLE_HTML),
+  };
+}
 
 /**
- * Fetches each language's markdown once: the HTML is rendered for display and
- * the original text is kept (readable files only) for the copy / download actions.
+ * Fetches each language's markdown once: the original text is kept (readable
+ * files only) for the copy / download actions, and its HTML is rendered when
+ * the page shows it, since a reader opens one page in one language. What is
+ * wrong in a text is still known while the documentation is loaded.
  */
 async function fetchMarkdownByLanguage(
   ctx: PageBuildContext,
@@ -609,10 +632,13 @@ async function fetchMarkdownByLanguage(
         markdownByLanguage[langCode] = MD_MISSING_PATH_HTML;
         return;
       }
-      // The renderer arrives while the text is fetched, so the page waits for the slower of the two alone.
-      const [markdown, { markdownToHtml }] = await Promise.all([fetchProjectText(ctx, relativePath), loadMarkdownRenderer()]);
-      markdownByLanguage[langCode] = markdown ? markdownToHtml(markdown) : MD_UNAVAILABLE_HTML;
-      if (markdown) sourceByLanguage[langCode] = markdown;
+      // The reader arrives while the text is fetched, so the page waits for the slower of the two alone.
+      const [markdown, { check, render }] = await Promise.all([fetchProjectText(ctx, relativePath), loadMarkdownReader(ctx)]);
+      if (markdown) {
+        check(markdown);
+        sourceByLanguage[langCode] = markdown;
+      }
+      setWhenRead(markdownByLanguage, langCode, () => linkDocuments(render(markdown), { path: relativePath, language: langCode, pages: ctx.documents }));
     }),
   );
   return { markdownByLanguage, sourceByLanguage };
@@ -638,9 +664,8 @@ async function loadMarkdownSection(
     return undefined;
   }
   const { markdownByLanguage, sourceByLanguage } = await fetchMarkdownByLanguage(ctx, mdRoute.path);
-  const fullscreenEnabled = "fullscreenEnabled" in mdRoute ? mdRoute.fullscreenEnabled : true;
   registerLanguagePaths(ctx, mdRoute.path, pageIndex, "md");
-  return { routeId: id, config: mdRoute, markdownByLanguage, sourceByLanguage, fullscreenEnabled };
+  return { routeId: id, config: mdRoute, markdownByLanguage, sourceByLanguage, fullscreenEnabled: mdRoute.fullscreenEnabled ?? FULLSCREEN_BY_DEFAULT.md };
 }
 
 function resolveSourceViewerPath(rawPath: ContentTypeRouteConfig["sourceViewerPath"], preferredLanguage: LanguageCode): string {
@@ -695,7 +720,7 @@ async function loadHtmlSection(
     routeId: id,
     config: htmlRoute,
     htmlByLanguage,
-    fullscreenEnabled: htmlRoute.fullscreenEnabled ?? true,
+    fullscreenEnabled: htmlRoute.fullscreenEnabled ?? FULLSCREEN_BY_DEFAULT.html,
   };
 }
 
@@ -720,7 +745,7 @@ function resolveVideoSection(
     config: videoRoute,
     videoTypeByLanguage,
     pathVideoByLanguage,
-    fullscreenEnabled: videoRoute.fullscreenEnabled ?? true,
+    fullscreenEnabled: videoRoute.fullscreenEnabled ?? FULLSCREEN_BY_DEFAULT.video,
   };
 }
 
@@ -745,7 +770,7 @@ function resolveAudioSection(
     config: audioRoute,
     audioTypeByLanguage,
     pathAudioByLanguage,
-    fullscreenEnabled: audioRoute.fullscreenEnabled ?? true,
+    fullscreenEnabled: audioRoute.fullscreenEnabled ?? FULLSCREEN_BY_DEFAULT.audio,
   };
 }
 
@@ -762,7 +787,7 @@ function resolvePdfSection(ctx: PageBuildContext, route: ContentTypeRouteConfig 
     }
   }
   ctx.pathToPageMap[`page:${route.id}`] = { pageIndex, contentType: "pdf" };
-  return { routeId: route.id, config: route, pathPdfByLanguage, fullscreenEnabled: route.fullscreenEnabled ?? false };
+  return { routeId: route.id, config: route, pathPdfByLanguage, fullscreenEnabled: route.fullscreenEnabled ?? FULLSCREEN_BY_DEFAULT.pdf };
 }
 
 interface FileSection<T> {
@@ -779,7 +804,7 @@ async function loadFileSection<T>(ctx: PageBuildContext, route: MmdContentRoute,
   }));
   ctx.pathToPageMap[`page:${route.id}`] = { pageIndex, contentType: section.contentType };
   registerLanguagePaths(ctx, route.path, pageIndex, section.contentType);
-  return { routeId: route.id, config: route, documentByLanguage: Object.fromEntries(documents), fullscreenEnabled: route.fullscreenEnabled ?? true };
+  return { routeId: route.id, config: route, documentByLanguage: Object.fromEntries(documents), fullscreenEnabled: route.fullscreenEnabled ?? FULLSCREEN_BY_DEFAULT[section.contentType] };
 }
 
 async function loadMmdSection(ctx: PageBuildContext, route: ContentTypeRouteConfig | undefined, pageIndex: number): Promise<LoadedPage["mmd"]> {
@@ -882,9 +907,13 @@ export async function loadSourceDocsData(located: DocsSource, { versionId: selec
   const effectiveConfig = buildEffectiveConfig(config, sections, preferredLanguage);
 
   const sourcePaths: Record<string, PathToPageEntry> = {};
+  const documents = documentPages([
+    ...sections.routesMd, ...sections.routesHtml, ...sections.routesMmd, ...sections.routesCode, ...sections.routesDownloads, ...sections.routesHome, ...sections.routesLinks,
+    ...sections.routesPdf, ...sections.routesVideo, ...sections.routesAudio,
+  ]);
   // The layouts are asked for while the pages are read: neither waits for the other.
   const [sourcePages, layouts] = await Promise.all([
-    buildPages({ ...source, availableLanguages, preferredLanguage, pathToPageMap: sourcePaths }, sections),
+    buildPages({ ...source, availableLanguages, preferredLanguage, pathToPageMap: sourcePaths, documents }, sections),
     source.loadLayouts(effectiveConfig.site, source.folders),
   ]);
   const { pages, pathToPageMap } = composePages({ pages: sourcePages, pathToPageMap: sourcePaths, definitions: sections.pageCompositions });

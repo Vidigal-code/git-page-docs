@@ -18,7 +18,9 @@ export interface UrlParamsAction {
   ancestorKeys: string[];
 }
 
-function scrollToCurrentHeadingHash(delayMs: number = 100): void {
+const HEADING_SCROLL_DELAY_MS = 100;
+
+function scrollToCurrentHeadingHash(): void {
   const headingId = getCurrentHeadingHash();
   if (!headingId) {
     return;
@@ -26,7 +28,7 @@ function scrollToCurrentHeadingHash(delayMs: number = 100): void {
 
   window.setTimeout(() => {
     scrollToHeadingId(headingId);
-  }, delayMs);
+  }, HEADING_SCROLL_DELAY_MS);
 }
 
 export interface UseDocsShellUrlParamsOptions {
@@ -38,7 +40,8 @@ export interface UseDocsShellUrlParamsOptions {
   expandAncestors: (keys: string[]) => void;
   canNavigateToPathClick?: (pathClick: string) => boolean;
   onParamsProcessed?: (action: UrlParamsAction | null) => void;
-  onFullscreenRequest?: (params: FullscreenParams) => void;
+  /** Told what the address asks to show over the whole screen, and that it asks for nothing. */
+  onFullscreenRequest?: (params: FullscreenParams | null) => void;
 }
 
 export function useDocsShellUrlParams({
@@ -59,10 +62,8 @@ export function useDocsShellUrlParams({
     const currentParams = hasWindow ? new URLSearchParams(window.location.search) : searchParams;
     if (onFullscreenRequest) {
       const fullscreen = parseFullscreenParams(currentParams);
-      if (fullscreen) {
-        onFullscreenRequest(fullscreen);
-        return;
-      }
+      onFullscreenRequest(fullscreen);
+      if (fullscreen) return;
     }
 
     const selection = resolveMenuSelection(data, currentParams);
@@ -95,19 +96,4 @@ export function useDocsShellUrlParams({
     onParamsProcessed,
     onFullscreenRequest,
   ]);
-
-  useEffect(() => {
-    if (typeof window === "undefined") {
-      return;
-    }
-
-    const handleHashChange = () => {
-      scrollToCurrentHeadingHash(0);
-    };
-
-    window.addEventListener("hashchange", handleHashChange);
-    return () => {
-      window.removeEventListener("hashchange", handleHashChange);
-    };
-  }, []);
 }

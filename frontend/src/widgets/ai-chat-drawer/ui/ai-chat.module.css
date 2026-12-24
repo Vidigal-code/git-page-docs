@@ -94,7 +94,6 @@
 }
 
 .aiIcon span {
-    display: inline-flex;
     color: inherit;
     font-size: inherit;
 }
@@ -463,25 +462,6 @@
     color: var(--text);
 }
 
-.btnClear {
-    padding: 10px 16px;
-    background: transparent;
-    color: #f87171;
-    border: none;
-    border-radius: 8px;
-    font-weight: 600;
-    font-size: 0.85rem;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-/* Danger text mixed with the theme text colour: deep red on light palettes,
-   pale red on dark ones, so the hover state keeps >= 4.5:1 on the tinted background
-   in both modes (default dark: ~6.1:1; light: ~6.5:1). */
-.btnClear:hover {
-    background: color-mix(in srgb, #f87171 10%, transparent);
-    color: color-mix(in srgb, #ef4444 62%, var(--text));
-}
 /* Pointer-only click-away surface: native <button> out of the tab order,
  * painted beneath the drawer so the drawer needs no click handler. */
 .drawerBackdrop {

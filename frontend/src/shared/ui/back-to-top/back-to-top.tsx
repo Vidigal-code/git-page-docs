@@ -16,6 +16,8 @@ interface BackToTopProps {
   buttonClassName?: string;
   children?: ReactNode;
   testId?: string;
+  /** What the button is of the page, for whoever acts on what the page draws. */
+  part?: string;
 }
 
 function resolveMinimumViewports(value: number | undefined): number {
@@ -54,7 +56,7 @@ export function BackToTop(props: Readonly<BackToTopProps>): ReactElement | null 
   if (!enabled || !isLongPage) return null;
 
   return (
-    <div className={props.className ?? styles.container} data-testid={props.testId}>
+    <div className={props.className ?? styles.container} data-testid={props.testId} data-part={props.part}>
       <button type="button" className={props.buttonClassName ?? styles.button} aria-label={props.label} title={props.label} onClick={returnToTop}>
         {props.children ?? <FiArrowUp className={styles.icon} aria-hidden="true" focusable="false" />}
       </button>

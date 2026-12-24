@@ -255,12 +255,12 @@ describe("a new theme", () => {
 
     fireEvent.change(name, { target: { value: "  Sunset " } });
     create();
-    expect(onCreate).toHaveBeenLastCalledWith({ name: "Sunset", mode: "pair", baseId: "matrix-dark" });
+    expect(onCreate).toHaveBeenLastCalledWith({ name: "Sunset", mode: "pair", baseId: "matrix-dark", startsSite: true });
 
     fireEvent.change(mode, { target: { value: "light" } });
     fireEvent.change(base, { target: { value: "ocean-dark" } });
     create();
-    expect(onCreate).toHaveBeenLastCalledWith({ name: "Sunset", mode: "light", baseId: "ocean-dark" });
+    expect(onCreate).toHaveBeenLastCalledWith({ name: "Sunset", mode: "light", baseId: "ocean-dark", startsSite: true });
   });
 
   it("says why the theme could not be made, until its name is written again", () => {

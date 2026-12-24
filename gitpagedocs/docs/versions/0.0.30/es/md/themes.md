@@ -44,6 +44,158 @@ En tu repositorio, ejecuta la CLI con `--layoutconfig`, edita la plantilla gener
 
 Al contribuir en Git Page Docs, la fuente es la carpeta `gitpagelayouts/source/`, una configuración en varios archivos unidos por `extends`: `base.json` define valores compartidos, cada `layouts/<familia>.json` guarda los layouts de una familia de temas, y `config.json` indica esos archivos y guarda `fallbackLayoutIds`. Un layout no repite otro: lo indica por su id en `extends` y escribe solo lo que cambia, y los textos de `overrides` indican los colores de la paleta (`{primary}`), de modo que el layout oscuro y el claro de una familia comparten una sola descripción del fondo. Ejecuta `pnpm layouts:sync` para generar `gitpagelayouts/config.json`, las plantillas y la documentación. La sincronización puede sobrescribir las ediciones directas de plantillas generadas.
 
+## Un tema propio
+
+Un tema es un archivo JSON con sus colores, sus textos, sus componentes y su movimiento. Créalo en el estudio de la documentación, que dibuja cada cambio al momento, o a mano, a partir de la copia de un template:
+
+```json
+{
+  "id": "harbor-dark",
+  "name": "Harbor Dark",
+  "mode": "dark",
+  "supportsLightAndDarkModes": true,
+  "supportsLightAndDarkModesReference": "harbor",
+  "colors": {
+    "background": "#0B1220",
+    "cardBackground": "#121C2F",
+    "cardBorder": "#2B3A55",
+    "text": "#E6EDF7",
+    "textSecondary": "#A9B8D0",
+    "primary": "#3B82F6",
+    "secondary": "#2DD4BF",
+    "success": "#34D399",
+    "error": "#FB7185"
+  },
+  "typography": {
+    "fontFamily": "Georgia, serif",
+    "fontSize": {
+      "base": "1.05rem"
+    }
+  },
+  "components": {
+    "card": {
+      "borderRadius": "10px",
+      "padding": "32px"
+    },
+    "footer": {
+      "backgroundColor": "#0E1A30"
+    }
+  },
+  "animations": {
+    "transitionDuration": "0.3s",
+    "containers": {
+      "enabled": true,
+      "effect": "rise",
+      "duration": 0.6,
+      "delay": 0,
+      "distance": 24,
+      "ease": "soft"
+    }
+  }
+}
+```
+
+| Grupo | Qué dibuja |
+| --- | --- |
+| `colors` | `background`, `cardBackground` y `cardBorder` son las superficies; `text` y `textSecondary`, lo que se lee; `primary` y `secondary`, los botones, los enlaces y lo que está elegido; `success` y `error`, lo que salió bien y lo que falló, como un texto copiado o un mensaje del chat, más claros o más oscuros donde no se leerían en la página |
+| `typography` | `fontFamily`, y `fontSize` con `small`, `base`, `medium`, `large` y `xlarge`: del texto más pequeño al título de una página |
+| `components.header`, `components.footer` | `height`, `backgroundColor` y una línea: `borderBottom` en el encabezado y `borderTop` en el pie. Los textos de un pie con fondo propio siguen siendo legibles sobre él |
+| `components.card` | `borderRadius`, `padding` y `boxShadow` de donde se lee un contenido |
+| `components.button`, `components.select` | `borderRadius`, `padding`, `border` y `hoverGlow` de un botón; una selección también tiene `backgroundColor`, `textAlign`, `iconColor`, `hoverBorderColor`, `focusBorderColor` y `focusGlow` |
+| `components.checkbox` | `width`, `height`, `borderRadius`, `accentColor`, `checkMarkColor`, `borderColor` y `hoverBorderColor` de la casilla de una tarea en una lista |
+| `animations` | `transitionDuration` de los controles; `enableGlow`, la luz alrededor de un control señalado; `enableTypingEffect`, que escribe el título de una página letra a letra; `containers`, cómo entran los contenedores |
+| `backgroundEffects` | El fondo animado, descrito más abajo |
+
+La página tiene un aspecto propio para los textos, las medidas y los controles, y los templates oficiales lo describen. Una opción que dice lo mismo que esos templates conserva ese aspecto, y una que dice otra cosa se dibuja con lo que dice. Un valor que una hoja de estilos no aceptaría, como un texto con `;` o `url()`, queda fuera. El estilo Modern conserva sus propios ajustes para el encabezado, el pie, las tarjetas y los controles.
+
+### Cómo entran los contenedores
+
+`animations.containers` mueve los contenedores cuando se abre una página. Está desactivado hasta que un tema lo activa:
+
+| Opción | Valores y comportamiento |
+| --- | --- |
+| `enabled` | `true` o `false`; predeterminado `false`. |
+| `effect` | `rise` (el predeterminado) viene de abajo, `slide` de la izquierda, `zoom` de un tamaño menor y `fade` solo aparece. |
+| `duration` / `delay` | Segundos: de `0.05` a `5`, predeterminado `0.6`; y de `0` a `5`, predeterminado `0`. |
+| `distance` | Cuánto recorre, de `0` a `400`, predeterminado `24`: píxeles en `rise` y `slide`, porcentaje del tamaño en `zoom`. |
+| `ease` | `soft` (el predeterminado), `linear`, `easeIn`, `easeOut` o `easeInOut`. |
+| `frames` | Un movimiento escrito cuadro a cuadro, en lugar de `effect` y `distance`. |
+
+### Un movimiento escrito cuadro a cuadro
+
+`frames` escribe un movimiento como una lista de 2 a 24 momentos. Lo aceptan `animations.containers` y cada capa de `backgroundEffects`, donde ocupa el lugar de `travel`:
+
+```json
+{
+  "animations": {
+    "containers": {
+      "enabled": true,
+      "duration": 0.8,
+      "frames": [
+        {
+          "y": 60,
+          "scale": 0.94,
+          "opacity": 0
+        },
+        {
+          "at": 0.7,
+          "y": -8
+        },
+        {
+          "at": 1
+        }
+      ]
+    }
+  },
+  "backgroundEffects": {
+    "enabled": true,
+    "layers": [
+      {
+        "id": "bubbles",
+        "kind": "orbs",
+        "count": 12,
+        "opacity": 0.4,
+        "size": {
+          "min": 12,
+          "max": 48
+        },
+        "duration": {
+          "min": 8,
+          "max": 16
+        },
+        "frames": [
+          {
+            "y": 20,
+            "scale": 0.6,
+            "opacity": 0
+          },
+          {
+            "at": 0.5,
+            "rotate": 45
+          },
+          {
+            "y": -20,
+            "rotate": 90,
+            "scale": 0.6,
+            "opacity": 0
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+| Campo de un cuadro | Valores y comportamiento |
+| --- | --- |
+| `at` | El momento, de `0`, el comienzo, a `1`, el final. Los cuadros que no lo dicen se reparten por igual. |
+| `x`, `y` | La distancia a su lugar: píxeles en un contenedor, y porcentaje del ancho y del alto de la pantalla en una capa (−200 a 200). Predeterminado `0`. |
+| `rotate` | Grados, de −1080 a 1080. Predeterminado `0`. |
+| `scale` | De `0` a `8`; predeterminado `1`, su propio tamaño. |
+| `opacity` | De `0` a `1`; predeterminado `1`. En una capa es una parte de la opacidad de la capa. |
+
+Una lista con menos de dos cuadros queda fuera, y lo que movería sigue como sin ella. Un contenedor termina en su propio lugar, diga lo que diga el último cuadro. Nada de esto se mueve para quien pidió movimiento reducido.
+
 ## Fondos animados y 85 familias con paralaje en dos modos
 
 El catálogo contiene 254 temas: 64 originales, 20 presets animados independientes y 85 familias emparejadas con versiones oscura y clara (170 entradas). Los temas anteriores conservan sus paletas y componentes. Matrix Dark y Matrix Light no cambian; elige **Matrix Rain** para caracteres que caen. Los 190 presets animados usan Web Animations nativo para las partículas y Motion para el paralaje de las capas, sin otra dependencia en tiempo de ejecución.

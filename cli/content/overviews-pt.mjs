@@ -23,6 +23,9 @@ Separe a apresentação global do conteúdo de cada versão da documentação. O
 2. Use **Receitas de configuração** para exemplos JSON completos e uma estrutura multilíngue inicial.
 3. Escolha **Temas e layouts** para tokens visuais e alterações de templates.
 4. Leia **Navegação e submenus** para conectar rotas, documentos dos pais, submenus e breadcrumbs.
+5. Leia **Opções dos containers** para as ações e os botões de um container, e para o que cada tipo de container aceita.
+
+O **Estúdio da documentação** faz tudo isso no navegador, na própria página.
 
 ## Confira o resultado
 

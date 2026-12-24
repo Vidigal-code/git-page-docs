@@ -24,12 +24,13 @@ afterEach(cleanup);
 function scopeWith(given: Partial<StudioScope> = {}): StudioScope {
   return {
     texts: TEXTS,
-    names: { texts: TEXTS, containers: [], language: "en" },
+    names: { texts: TEXTS, containers: [], themes: [], language: "en" },
     blocksOf: vi.fn(() => NO_BLOCKS),
     pagesOf: vi.fn((ref: ContainerRef): ContainerRef[] => [ref]),
     dragged: null,
     setDragged: vi.fn(),
     edit: vi.fn(),
+    showParts: vi.fn(),
     askRemoval: vi.fn(),
     listActions: vi.fn(),
     duplicateBlock: vi.fn(),

@@ -2,10 +2,13 @@ import type { ResolvedThemeBackground, ThemeTemplate } from "../../model/types";
 import { resolveBackgroundLayers } from "./background-layers";
 import { backgroundNumber, backgroundRecord, backgroundText } from "./background-values";
 
-const OPACITY_BOUNDS = { min: 0, max: 1, fallback: 1 };
-const SPEED_BOUNDS = { min: 0.05, max: 4, fallback: 1 };
-const POINTER_BOUNDS = { min: 0, max: 80, fallback: 16 };
-const SCROLL_BOUNDS = { min: 0, max: 0.3, fallback: 0.08 };
+/** What each number of a background stays within, and what it is for a theme that says none. */
+export const BACKGROUND_BOUNDS = {
+  opacity: { min: 0, max: 1, fallback: 1 },
+  speed: { min: 0.05, max: 4, fallback: 1 },
+  pointer: { min: 0, max: 80, fallback: 16 },
+  scroll: { min: 0, max: 0.3, fallback: 0.08 },
+};
 
 interface ResolveThemeBackgroundOptions {
   theme?: Pick<ThemeTemplate, "id" | "backgroundEffects">;
@@ -50,13 +53,13 @@ export function resolveThemeBackground({ theme, settings }: ResolveThemeBackgrou
   return {
     enabled: true,
     surface: backgroundText(config.surface, "transparent"),
-    opacity: backgroundNumber(config.opacity, OPACITY_BOUNDS),
+    opacity: backgroundNumber(config.opacity, BACKGROUND_BOUNDS.opacity),
     performance: { mode: performanceMode },
-    animation: { enabled: animation.enabled !== false, speed: backgroundNumber(animation.speed, SPEED_BOUNDS) },
+    animation: { enabled: animation.enabled !== false, speed: backgroundNumber(animation.speed, BACKGROUND_BOUNDS.speed) },
     parallax: {
       enabled: parallax.enabled !== false,
-      pointer: backgroundNumber(parallax.pointer, POINTER_BOUNDS),
-      scroll: backgroundNumber(parallax.scroll, SCROLL_BOUNDS),
+      pointer: backgroundNumber(parallax.pointer, BACKGROUND_BOUNDS.pointer),
+      scroll: backgroundNumber(parallax.scroll, BACKGROUND_BOUNDS.scroll),
     },
     accessibility: {
       reducedMotion: accessibility.reducedMotion === "hide" ? "hide" : "static",

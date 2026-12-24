@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
+import { IconSlot } from "@/shared/ui/icon-slot";
 import { ReactIconByTag } from "@/shared/ui/react-icon-by-tag";
 
 export interface ControlIconConfig {
@@ -15,8 +16,8 @@ interface ControlIconProps {
 
 export function ControlIcon({ icon, fallback }: Readonly<ControlIconProps>): ReactNode {
   return (
-    <span style={icon.style} aria-hidden="true">
+    <IconSlot style={icon.style} aria-hidden="true">
       <ReactIconByTag tag={icon.tag} style={icon.style} fallback={fallback} />
-    </span>
+    </IconSlot>
   );
 }

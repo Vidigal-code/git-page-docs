@@ -3,10 +3,10 @@ import { HighlightedMarkdown, type MarkdownHighlightTheme } from "@/features/sou
 import { TocTree, TocScrollContainerProvider } from "@/features/route-guide";
 import { FiChevronRight, FiChevronsLeft, FiChevronsRight, FiX } from "@/shared/ui/fallback-icons";
 import { FiChevronLeft } from "@react-icons/all-files/fi/FiChevronLeft";
-import type { FocusModeOptions } from "@/entities/docs";
+import { resolveContainerActions, type ContainerActionsOptions, type ContainerActionsSettings, type FocusModeOptions } from "@/entities/docs";
 import type { FocusNavigationTarget } from "../model/focus-navigation";
 import { FocusNavigationGroup } from "./focus-navigation-group";
-import { MdSourceActions, type MdSourceActionLabels } from "./content-type-containers/md-source-actions";
+import { SourceActions, type SourceActionLabels } from "./content-type-containers/source-actions";
 import { ActionBar, ActionButton } from "@/shared/ui/action-bar";
 import styles from "../docs-shell.module.css";
 
@@ -16,6 +16,8 @@ export interface FocusDocumentView {
   description?: string;
   source?: string;
   fileName: string;
+  /** What the document says of the bar above it, which this mode offers too. */
+  actions?: ContainerActionsOptions;
   index: number;
   count: number;
 }
@@ -48,7 +50,9 @@ interface DocsShellFocusOverlayProps {
   sectionCount: number;
   document: FocusDocumentView;
   documentNavigation: FocusDocumentNavigation;
-  sourceActionLabels: MdSourceActionLabels;
+  sourceActionLabels: SourceActionLabels;
+  /** What the site says of the bars above its contents. */
+  containerActions?: ContainerActionsOptions;
   options?: FocusModeOptions;
   accessibilityControls?: ReactNode;
   containerPagination?: ReactNode;
@@ -57,10 +61,16 @@ interface DocsShellFocusOverlayProps {
   onNavigate: (target: FocusNavigationTarget) => void;
 }
 
+/** What this mode offers of the bar above a document: everything the document offers there, but what the mode itself leaves out. */
+function withoutOptions(actions: ContainerActionsSettings, options: FocusModeOptions | undefined): ContainerActionsSettings {
+  const { copy, download } = actions.controls;
+  return { ...actions, controls: { ...actions.controls, copy: copy && options?.copyEnabled !== false, download: download && options?.downloadEnabled !== false } };
+}
+
 export function DocsShellFocusOverlay({
   isOpen, focusModeLabel, menuCloseLabel, firstLabel, lastLabel, previousLabel, nextLabel, sectionsLabel, documentsLabel,
   focusModeCurrentHtml, theme = { mode: "light" }, sectionIndex, sectionCount,
-  document: focusDocument, documentNavigation, sourceActionLabels, options, accessibilityControls, containerPagination, containerPaginationTop, onClose, onNavigate,
+  document: focusDocument, documentNavigation, sourceActionLabels, containerActions, options, accessibilityControls, containerPagination, containerPaginationTop, onClose, onNavigate,
 }: Readonly<DocsShellFocusOverlayProps>) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -108,9 +118,9 @@ export function DocsShellFocusOverlay({
             {focusDocument.description && <p>{focusDocument.description}</p>}
           </div>
           <ActionBar>
-            {focusDocument.source !== undefined && <MdSourceActions key={focusDocument.id}
+            {focusDocument.source !== undefined && <SourceActions key={focusDocument.id} type="md"
               source={focusDocument.source} fileName={focusDocument.fileName} labels={sourceActionLabels}
-              copyEnabled={options?.copyEnabled} downloadEnabled={options?.downloadEnabled} />}
+              actions={withoutOptions(resolveContainerActions(containerActions, focusDocument.actions), options)} />}
             <ActionButton label={menuCloseLabel} onClick={onClose}><FiX aria-hidden /></ActionButton>
           </ActionBar>
         </div>

@@ -55,7 +55,8 @@ export function ModalSelect({ label, closeLabel, value, options, onValueChange, 
       {asDialog && <button type="button" className={styles.opener} tabIndex={-1} aria-hidden onClick={open} />}
       {asDialog && dialogTheme && (
         <SelectionDialog title={label} closeLabel={closeLabel} options={options} selectedId={value} themeVarsStyle={dialogTheme}
-          onSelect={(id) => { onValueChange(id); close(); }} onClose={close} />
+          // The field has the focus back before it tells its value, which may take the focus to somewhere else.
+          onSelect={(id) => { close(); onValueChange(id); }} onClose={close} />
       )}
     </span>
   );

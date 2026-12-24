@@ -212,7 +212,9 @@
       "minPageHeightViewports": 3
     },
     "documentNavigation": {
-      "position": "center"
+      "enabled": true,
+      "position": "center",
+      "display": "icon"
     },
     "containerPagination": {
       "enabled": true,
@@ -241,6 +243,28 @@
       "display": "icon",
       "icon": "FiArrowUp",
       "iconSize": "20px"
+    },
+    "containerActions": {
+      "alignment": "right",
+      "controls": {
+        "copy": true,
+        "download": true,
+        "openAlone": true,
+        "fullscreen": true
+      },
+      "icons": {
+        "copy": "FiCopy",
+        "copied": "FiCheck",
+        "download": "FiDownload",
+        "openAlone": "FiExternalLink",
+        "fullscreen": "MdFullscreen"
+      },
+      "iconSize": "1.2rem"
+    },
+    "containerButtons": {
+      "enabled": true,
+      "alignment": "center",
+      "placement": "bottom"
     },
     "markdownMarkers": {
       "enabled": true,

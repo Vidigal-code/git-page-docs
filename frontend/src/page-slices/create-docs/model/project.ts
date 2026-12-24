@@ -19,6 +19,8 @@ const PROBLEMS = {
   invalidTitle: "Invalid title or language",
   invalidVersion: "Invalid name for a version",
   versionExists: "Version already exists",
+  invalidLanguage: "Invalid code of a language",
+  languageExists: "The documentation is already written in this language",
   pageExists: "Page already exists",
   invalidPath: "Invalid file path",
   importLimit: "The import is over the limit of its size or of its number of files",
@@ -36,6 +38,7 @@ const PROBLEMS = {
   invalidValue: "The value has to be an object",
   idChanged: "The id cannot be changed here",
   inlineSource: "The text is written inside a configuration that cannot be rewritten here",
+  invalidAddress: "Not an address that can be opened",
   unknownPart: "This part of the documentation no longer exists",
   requiredFile: "The documentation cannot do without this file",
   storage: "The browser could not keep the documentation",
@@ -95,6 +98,9 @@ export function plainText(value: JsonValue | undefined): string {
 export function isJsonObject(value: unknown): value is JsonObject {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
+
+/** What a place of a configuration groups; nothing for a place that is not a group. */
+export const asObject = (value: JsonValue | undefined): JsonObject => (isJsonObject(value) ? value : {});
 
 /** The texts an object holds, by their key: a title in each language, or the path of each. */
 export function textsOf(value: JsonValue | undefined): Record<string, string> {
@@ -203,6 +209,12 @@ export function listOf(config: JsonObject, key: string): JsonValue[] {
 /** Whether a file is what a documentation says: its configuration and the files of its versions. */
 function isContent(path: string): boolean {
   return path === root || path.startsWith(folder);
+}
+
+/** What the site is called, as its settings say it; empty for one that has no name. */
+export function siteName(files: Project): string {
+  const { site } = readConfig(files, root);
+  return isJsonObject(site) && typeof site.name === "string" ? site.name : "";
 }
 
 /**

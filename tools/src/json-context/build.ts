@@ -83,7 +83,12 @@ interface Scope {
   addressOf: (pageId: number) => string;
   /** The settings every route of the version shares. */
   sharedSettings: ConfigRecord;
+  /** Whether the site shows the buttons a page has of its own, where the page does not say. */
+  showsButtons: boolean;
 }
+
+/** A route a reader opens by its number. */
+type ShownRoute = ConfigRecord & { id: number };
 
 /** What a kind of content adds to its page. */
 type PageContent = Partial<Pick<JsonContextPage, "file" | "url" | "media" | "text" | "textOmitted" | "data" | "files">> & { links?: JsonContextLink[] };
@@ -271,7 +276,7 @@ function finishPage(page: JsonContextPage, { settings }: Scope): JsonContextPage
   return withoutEmpty({ ...page, text: undefined, textOmitted: undefined, data: undefined, files, links });
 }
 
-function isShown(entry: ConfigRecord, { settings }: Scope): entry is ConfigRecord & { id: number } {
+function isShown(entry: ConfigRecord, { settings }: Scope): entry is ShownRoute {
   return typeof entry.id === "number" && (settings.include.protectedPages || !isProtected(entry));
 }
 
@@ -283,7 +288,25 @@ function ownSettings(route: ConfigRecord, { settings, sharedSettings }: Scope): 
   return Object.keys(kept).length > 0 ? kept : undefined;
 }
 
-async function describeRoute(type: ContentTypeId, route: ConfigRecord & { id: number }, scope: Scope): Promise<JsonContextPage> {
+/** Where a button leads: the address it names, or the one of the page it opens, or else of the page it is on, at the heading it goes to. */
+function buttonAddress(button: ConfigRecord, pageId: number, scope: Scope): string | undefined {
+  const url = localizedText(button.url, scope);
+  const anchor = localizedText(button.anchor, scope);
+  const { route } = button;
+  if (typeof route !== "number" && (url !== undefined || anchor === undefined)) return url;
+  const address = scope.addressOf(typeof route === "number" ? route : pageId);
+  return anchor === undefined ? address : `${address}#${encodeURIComponent(anchor)}`;
+}
+
+/** The links of the buttons the author of a page put on it. */
+function buttonLinks({ id, buttons }: ShownRoute, scope: Scope): JsonContextLink[] {
+  const { enabled = scope.showsButtons, items } = recordOf(buttons);
+  if (enabled === false) return [];
+  const shown = recordsOf(items).filter((button) => button.enabled !== false);
+  return shown.flatMap((button) => toLink(buttonAddress(button, id, scope), "link", localizedText(button.label, scope)));
+}
+
+async function describeRoute(type: ContentTypeId, route: ShownRoute, scope: Scope): Promise<JsonContextPage> {
   const title = localizedText(route.title, scope);
   const content = await ROUTE_READERS[type](route, title, scope);
   const page: JsonContextPage = {
@@ -293,13 +316,14 @@ async function describeRoute(type: ContentTypeId, route: ConfigRecord & { id: nu
     description: localizedText(route.description, scope),
     address: scope.addressOf(route.id),
     ...content,
+    links: [...content.links ?? [], ...buttonLinks(route, scope)],
     settings: ownSettings(route, scope),
   };
   return finishPage(page, scope);
 }
 
 /** A page made of the contents of other pages: the ones of the kinds the context describes. */
-function describeComposition(composition: ConfigRecord & { id: number }, scope: Scope): JsonContextPage[] {
+function describeComposition(composition: ShownRoute, scope: Scope): JsonContextPage[] {
   const shown: readonly string[] = scope.settings.contentTypes;
   const blocks = recordsOf(composition.blocks).flatMap((block): JsonContextBlock[] => {
     const { type, routeId } = block;
@@ -443,6 +467,7 @@ function scopeOf(source: JsonContextSource, settings: JsonContextSettings): Scop
     siteAddress,
     addressOf: (pageId) => `${base}?${new URLSearchParams({ version: version.id, menu: language, lang: language, id: String(pageId) }).toString()}`,
     sharedSettings: recordOf(version.config[ROUTE_DEFAULTS_KEY]),
+    showsButtons: recordOf(site.containerButtons).enabled !== false,
   };
 }
 

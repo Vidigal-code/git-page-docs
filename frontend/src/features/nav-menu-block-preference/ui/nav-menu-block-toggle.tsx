@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { ReactElement, ReactNode } from "react";
 import { FiUnlock } from "@react-icons/all-files/fi/FiUnlock";
 import { FiLock } from "@/shared/ui/fallback-icons";
+import { IconSlot } from "@/shared/ui/icon-slot";
 import { ReactIconByTag } from "@/shared/ui/react-icon-by-tag";
 import type { ResolvedNavMenuIconConfig } from "@/shared/lib/resolve-nav-menu-icon";
 
@@ -18,9 +19,9 @@ interface NavMenuBlockToggleProps {
 function renderToggleIcon(icon: ResolvedNavMenuIconConfig, fallback: ReactNode): ReactElement {
   if (icon.useReactIcon) {
     return (
-      <span style={icon.reactIconStyle}>
+      <IconSlot style={icon.reactIconStyle}>
         <ReactIconByTag tag={icon.reactIconTag} style={icon.reactIconStyle} fallback={fallback} />
-      </span>
+      </IconSlot>
     );
   }
   if (icon.iconImage) {

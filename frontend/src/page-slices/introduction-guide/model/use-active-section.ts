@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { replaceAddress } from "@/shared/lib/replace-address";
 
 /** Approx. sticky-header offset so the "active" band starts just below the header. */
 const HEADER_OFFSET = 96;
@@ -91,7 +92,5 @@ export function scrollToSection(id: string, options: ScrollIntoViewOptions = {})
   const element = document.getElementById(id);
   if (!element) return;
   element.scrollIntoView({ behavior: "smooth", block: "start", ...options });
-  if (typeof history !== "undefined") {
-    history.replaceState(null, "", `#${id}`);
-  }
+  replaceAddress(`#${id}`);
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LoadedPage } from "@/entities/docs";
-import { STANDALONE_TYPES, buildStandaloneHref, parseStandaloneType, queryAfterPageChange, standaloneRequest, standaloneTypeOf } from "@/widgets/docs-shell/model/standalone-view";
+import { STANDALONE_TYPES, buildPageHref, buildStandaloneHref, completeAddress, parseStandaloneType, standaloneRequest, standaloneTypeOf, withoutContent } from "@/widgets/docs-shell/model/standalone-view";
 import { PAGE_INDEX, makeDocsData } from "./fixtures";
 
 describe("parseStandaloneType", () => {
@@ -39,29 +39,27 @@ describe("standaloneTypeOf", () => {
   });
 });
 
-describe("queryAfterPageChange", () => {
-  it("leaves the content opened on its own when the reader goes to another page", () => {
-    const current = new URLSearchParams("theme=nord-dark&containerMode=modern&menu=pt&id=1&only=md");
-    const next = new URLSearchParams("theme=nord-dark&containerMode=modern&menu=pt&id=100&only=md");
-    expect(queryAfterPageChange(current, next).toString()).toBe("theme=nord-dark&containerMode=modern&menu=pt&id=100");
-  });
+describe("withoutContent", () => {
+  it.each(["only=md", "mdfull=en&file=docs%2Fa.md", "htmlfull=en&file=a.html", "videofull=pt&slug=lesson", "audiofull=pt&slug=talk"])(
+    "leaves the content shown on its own or over the whole screen (%s), and nothing else", (content) => {
+      const params = new URLSearchParams(`theme=nord-dark&containerMode=modern&menu=pt&id=100&${content}`);
+      const before = params.toString();
+      expect(withoutContent(params).toString()).toBe("theme=nord-dark&containerMode=modern&menu=pt&id=100");
+      expect(params.toString()).toBe(before);
+    });
+});
 
-  it("keeps it while the page is the same, whatever else changes", () => {
-    const current = new URLSearchParams("menu=pt&id=1&only=md");
-    const next = new URLSearchParams("menu=en&id=1&only=md");
-    expect(queryAfterPageChange(current, next).toString()).toBe("menu=en&id=1&only=md");
+describe("buildPageHref", () => {
+  it("names another page, in a language, with all the address says but the content it shows", () => {
+    const current = new URLSearchParams("menu=en&id=3&version=0.0.5&mdfull=en&file=a.md&only=md");
+    expect(buildPageHref("/docs", current, { pageId: 7, language: "es" })).toBe("/docs?menu=es&id=7&version=0.0.5");
   });
+});
 
-  it("tells pages named by their file apart the same way", () => {
-    const current = new URLSearchParams("menu=en&name=intro&only=md");
-    expect(queryAfterPageChange(current, new URLSearchParams("menu=en&name=guide&only=md")).toString()).toBe("menu=en&name=guide");
-    expect(queryAfterPageChange(current, new URLSearchParams("menu=en&name=intro&only=md")).toString()).toBe("menu=en&name=intro&only=md");
-  });
-
-  it("does not change the parameters it was given", () => {
-    const next = new URLSearchParams("menu=pt&id=100&only=md");
-    queryAfterPageChange(new URLSearchParams("menu=pt&id=1&only=md"), next);
-    expect(next.toString()).toBe("menu=pt&id=100&only=md");
+describe("completeAddress", () => {
+  it("gives a link what the address being read says and the link does not", () => {
+    const current = new URLSearchParams("menu=en&lang=en&id=3&version=0.0.5&authRoles=admin&only=md");
+    expect(completeAddress({ search: "?menu=en&lang=en&id=7", hash: "#set%20up" }, current)).toBe("?menu=en&lang=en&id=7&version=0.0.5&authRoles=admin#set%20up");
   });
 });
 

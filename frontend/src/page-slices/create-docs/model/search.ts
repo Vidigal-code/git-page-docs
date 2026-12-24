@@ -1,7 +1,10 @@
 import { MENU_LIST_KEYS } from "@gitpagedocs/tools/config-format";
 import { listComposedPages, listContainers } from "./containers";
+import type { SheetKind } from "./editor";
 import type { PartRef } from "./parts";
 import { isJsonObject, localized, plainText, readConfig, siteOf, versionPath, type JsonObject, type JsonValue, type Project } from "./project";
+import { themeOf } from "./themes";
+import { readVersionSettings } from "./version-settings";
 
 export type SearchGroup = "containers" | "pages" | "menu" | "settings" | "files";
 
@@ -16,6 +19,10 @@ export interface SearchEntry {
   opens?: number;
   /** The setting the entry is, among the ones of its part. */
   field?: string;
+  /** Where its part keeps it, for a part with sheets besides its options. */
+  opensOn?: SheetKind;
+  /** The path of the file the entry is, for what is done to a file whatever it is edited as. */
+  file?: string;
   /** Whether the entry is a file of bytes, which is listed for its path and is not edited. */
   isBinary?: boolean;
 }
@@ -81,8 +88,9 @@ function preview(value: JsonValue): string {
   return String(value);
 }
 
-function settingEntries(site: JsonObject): IndexedEntry[] {
-  return Object.entries(site).map(([key, value]) => ({
+/** The settings of the site, and the ones of its versions, which are on a sheet of their own. */
+function settingEntries(files: Project): IndexedEntry[] {
+  const entriesOf = (settings: JsonObject): IndexedEntry[] => Object.entries(settings).map(([key, value]) => ({
     group: "settings",
     ref: { kind: "site" },
     title: key,
@@ -90,14 +98,22 @@ function settingEntries(site: JsonObject): IndexedEntry[] {
     field: key,
     words: `${key} ${JSON.stringify(value)}`,
   }));
+  return [...entriesOf(siteOf(files)), ...entriesOf(readVersionSettings(files)).map(entry => ({ ...entry, opensOn: "content" as const }))];
+}
+
+/** The part a file is edited as: the template of a theme is the theme, and any other is itself. */
+function fileRef(path: string): PartRef {
+  const theme = themeOf(path);
+  return theme === undefined ? { kind: "file", path } : { kind: "theme", id: theme };
 }
 
 function fileEntries(files: Project): IndexedEntry[] {
   return Object.entries(files).map(([path, body]): IndexedEntry => ({
     group: "files",
-    ref: { kind: "file", path },
+    ref: fileRef(path),
     title: path.split("/").pop() ?? path,
     detail: path,
+    file: path,
     words: path,
     ...(typeof body === "string" ? {} : { isBinary: true }),
   }));
@@ -106,7 +122,7 @@ function fileEntries(files: Project): IndexedEntry[] {
 function indexOf(files: Project, language: string): IndexedEntry[] {
   const config = readConfig(files, versionPath(files));
   const menus = MENU_LIST_KEYS.flatMap(key => (Array.isArray(config[key]) ? menuEntries(config[key], language) : []));
-  return [...containerEntries(files, language), ...pageEntries(files), ...menus, ...settingEntries(siteOf(files)), ...fileEntries(files)];
+  return [...containerEntries(files, language), ...pageEntries(files), ...menus, ...settingEntries(files), ...fileEntries(files)];
 }
 
 /** Everything of the documentation that has every word of the query, in the order of the groups; everything when nothing is asked. */

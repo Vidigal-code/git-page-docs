@@ -1,4 +1,5 @@
 import type { LoadedDocsData, PaginatedContainer } from "@/entities/docs";
+import { PAGE_URL_PARAM } from "@/shared/config/constants";
 import type { FullscreenParams } from "./use-docs-shell-url-params.helpers";
 
 export function resolveContainerFullscreenRequest(
@@ -14,7 +15,8 @@ export function resolveContainerFullscreenRequest(
 
 type MediaContentType = "video" | "audio";
 
-const FULLSCREEN_PARAM_KEYS = ["mdfull", "htmlfull", "videofull", "audiofull", "file", "slug"] as const;
+/** What an address says of a content shown over the whole screen. */
+export const FULLSCREEN_PARAM_KEYS = ["mdfull", "htmlfull", "videofull", "audiofull", "file", "slug"] as const;
 
 const MEDIA_PARAM_KEY: Record<MediaContentType, "videofull" | "audiofull"> = {
   video: "videofull",
@@ -62,7 +64,7 @@ export function applyFullscreenParams(params: URLSearchParams, request: Fullscre
   }
   if (request.type === "video" || request.type === "audio") {
     params.set(MEDIA_PARAM_KEY[request.type], request.lang);
-    if (request.id != null) params.set("id", String(request.id));
+    if (request.id != null) params.set(PAGE_URL_PARAM, String(request.id));
     if (request.slug) params.set("slug", request.slug);
   }
 }
@@ -77,6 +79,6 @@ export function stripFullscreenParams(params: URLSearchParams, dropId: "always" 
     params.delete(key);
   }
   if (dropId === "always" || hadMediaFullscreen) {
-    params.delete("id");
+    params.delete(PAGE_URL_PARAM);
   }
 }

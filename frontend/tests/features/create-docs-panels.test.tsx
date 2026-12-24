@@ -5,7 +5,7 @@ import { getStudioTexts } from "@/page-slices/create-docs/content";
 import { addContainer } from "@/page-slices/create-docs/model/containers";
 import { blankProject, format, root, type Project } from "@/page-slices/create-docs/model/project";
 import type { SearchEntry } from "@/page-slices/create-docs/model/search";
-import { Dock, type DockAction, type StudioView } from "@/page-slices/create-docs/ui/dock";
+import { Dock, type DockAction, type StudioMode, type StudioView } from "@/page-slices/create-docs/ui/dock";
 import { SearchPanel } from "@/page-slices/create-docs/ui/search-panel";
 
 const TEXTS = getStudioTexts("en");
@@ -25,11 +25,11 @@ function documentation(): Project {
 }
 
 describe("the bar of the studio", () => {
-  function open(view: StudioView = "documentation", disabled: readonly DockAction[] = ["undo", "redo"], pressed: readonly DockAction[] = []) {
+  function open(view: StudioView = "documentation", disabled: readonly DockAction[] = ["undo", "redo"], mode: StudioMode | null = "clickEdit") {
     const onView = vi.fn<(view: StudioView) => void>();
     const onAction = vi.fn<(action: DockAction) => void>();
     const onMore = vi.fn<() => void>();
-    render(<Dock view={view} texts={TEXTS} disabled={new Set(disabled)} pressed={new Set(pressed)} onView={onView} onAction={onAction} onMore={onMore} />);
+    render(<Dock view={view} texts={TEXTS} mode={mode} disabled={new Set(disabled)} onView={onView} onAction={onAction} onMore={onMore} />);
     return { onView, onAction, onMore, bar: screen.getByRole("navigation", { name: "Documentation studio" }) };
   }
   const tab = (name: string): HTMLElement => screen.getByRole("tab", { name });
@@ -54,18 +54,29 @@ describe("the bar of the studio", () => {
     expect(onView).toHaveBeenCalledTimes(3);
   });
 
-  it("says whether a press on a container edits it, on the button that turns that on and off", () => {
-    const { onAction } = open("documentation", [], ["clickEdit"]);
+  it("says what a press on the documentation does, on the buttons that choose it", () => {
+    const { onAction } = open("documentation", [], "clickEdit");
+    const pressed = (): (string | null)[] => ["Edit by click", "Content"].map(name => button(name).getAttribute("aria-pressed"));
 
-    expect(button("Edit by click").getAttribute("aria-pressed")).toBe("true");
+    expect(pressed()).toEqual(["true", "false"]);
     // An action that turns nothing on and off says nothing of being pressed.
     expect(button("Add").hasAttribute("aria-pressed")).toBe(false);
     fireEvent.click(button("Edit by click"));
     expect(onAction).toHaveBeenLastCalledWith("clickEdit");
     cleanup();
 
-    open("documentation", [], []);
-    expect(button("Edit by click").getAttribute("aria-pressed")).toBe("false");
+    open("documentation", [], "content");
+    expect(pressed()).toEqual(["false", "true"]);
+    cleanup();
+
+    open("documentation", [], null);
+    expect(pressed()).toEqual(["false", "false"]);
+  });
+
+  it("has the way to edit that is used most before every other action", () => {
+    const { bar } = open();
+    const names = within(bar).getAllByRole("button").map(each => each.textContent);
+    expect(names.slice(0, 5)).toEqual(["Edit by click", "Content", "Undo", "Redo", "Add"]);
   });
 
   it("asks for each action by its button, says the keys of the ones that have them, and offers only what can be done now", () => {
@@ -92,14 +103,14 @@ describe("the bar of the studio", () => {
     expect(onAction).toHaveBeenCalledTimes(actions.length);
   });
 
-  it("edits what the page being read shows by a button of its own, which every screen keeps", () => {
+  it("edits what the page being read shows by a button of its own", () => {
     const { onAction } = open("documentation", []);
 
     fireEvent.click(button("Content"));
     expect(onAction).toHaveBeenLastCalledWith("content");
     // The actions a small screen lists in a dialog are marked, and the ones it keeps are not.
-    expect(button("Content").dataset.secondary).toBeUndefined();
-    expect(button("Header").dataset.secondary).toBe("true");
+    expect(["Edit by click", "Undo", "Redo", "Add"].map(name => button(name).dataset.secondary)).toEqual([undefined, undefined, undefined, undefined]);
+    expect(["Content", "Header"].map(name => button(name).dataset.secondary)).toEqual(["true", "true"]);
   });
 });
 

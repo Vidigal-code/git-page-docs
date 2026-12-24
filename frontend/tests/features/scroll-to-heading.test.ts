@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.setConfig({ testTimeout: 30_000 });
 import {
   getCurrentHeadingHash,
+  goToHeading,
+  openAtHeading,
   pushHeadingHash,
   scrollToHeadingElement,
   scrollToHeadingId,
@@ -52,6 +54,26 @@ describe("scrollToHeadingId", () => {
   it("returns false when the heading does not exist", () => {
     expect(scrollToHeadingId("missing")).toBe(false);
     expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it("finds the heading of what is open over the page before the one of the page", () => {
+    const reading = document.createElement("dialog");
+    reading.setAttribute("open", "");
+    reading.append(heading("focus-1-0--setup"));
+    document.body.append(heading("setup"), reading);
+
+    expect(scrollToHeadingId("setup")).toBe(true);
+    expect(scrollIntoView.mock.contexts[0]).toBe(reading.firstElementChild);
+
+    reading.removeAttribute("open");
+    scrollToHeadingId("setup");
+    expect(scrollIntoView.mock.contexts[1]).toBe(document.getElementById("setup"));
+  });
+
+  it("takes the heading that has the whole name before one that only ends with it", () => {
+    document.body.append(heading("page-1-0--run"), heading("run"));
+    scrollToHeadingId("run");
+    expect(scrollIntoView.mock.contexts[0]).toBe(document.getElementById("run"));
   });
 
   it("scrolls the nearest scrollable ancestor, offsetting the padding from the element position", () => {
@@ -169,5 +191,47 @@ describe("pushHeadingHash", () => {
     pushHeadingHash("intro section");
     expect(pushState).toHaveBeenCalledWith(null, "", "/docs/page?v=2#intro%20section");
     expect(window.location.hash).toBe("#intro%20section");
+  });
+});
+
+describe("a heading that is still to be drawn", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance"] });
+    window.history.replaceState(null, "", "/docs/page");
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it.each([
+    { name: "of the page being read, in a step of its own", go: goToHeading, steps: 1 },
+    { name: "of a page that was just opened, in the step of that page", go: openAtHeading, steps: 0 },
+  ])("is where the reader is taken once it is: a heading $name", ({ go, steps }) => {
+    const before = window.history.length;
+    go("late heading");
+    vi.advanceTimersByTime(500);
+    expect(window.location.hash).toBe("");
+
+    document.body.append(heading("late heading"));
+    vi.advanceTimersByTime(100);
+    expect(scrollIntoView).toHaveBeenCalledOnce();
+    expect(window.location.hash).toBe("#late%20heading");
+    expect(window.history.length - before).toBe(steps);
+  });
+
+  it("is given up when it is no longer the one asked for", () => {
+    const giveUp = openAtHeading("late heading");
+    vi.advanceTimersByTime(500);
+    giveUp();
+    document.body.append(heading("late heading"));
+    vi.advanceTimersByTime(500);
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it.each([goToHeading, openAtHeading])("is looked for no longer than a page takes to be drawn", (go) => {
+    go("missing");
+    vi.advanceTimersByTime(5000);
+    document.body.append(heading("missing"));
+    vi.advanceTimersByTime(1000);
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    expect(window.location.hash).toBe("");
   });
 });

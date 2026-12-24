@@ -15,7 +15,7 @@ const SITE: Part = { value: { name: "Docs", headerName: "Docs" }, documents: [] 
 const NOTES_PATH = "gitpagedocs/docs/versions/0.0.1/en/md/notes.md";
 const NOTES: Part = { value: { id: 1, title: { en: "Notes" } }, documents: [{ language: "en", path: NOTES_PATH, text: "# Notes\n" }] };
 
-type Options = Partial<Pick<PartEditorProps, "renderLead" | "opensOn" | "field">>;
+type Options = Partial<Pick<PartEditorProps, "opensOn" | "field">>;
 
 function open(part: Part, options: Options = {}) {
   const onDraft = vi.fn<(part: Part) => void>();
@@ -172,33 +172,11 @@ describe("the editor of a part, beside the page that shows the part", () => {
     fireEvent.click(back);
     expect(editor().dataset.size).toBe("docked");
   });
-
-  it("draws the options of the part in another shape above their form, writing the same value, and leaves them out of a search of the fields", () => {
-    const renderLead = (value: JsonValue, onChange: (value: JsonValue) => void) => (
-      <button type="button" onClick={() => onChange({ ...(value as object), name: "From the list" })}>Lead</button>
-    );
-    open(SITE, { renderLead });
-
-    fireEvent.click(within(form()).getByRole("button", { name: "Lead" }));
-    expect(field("name").value).toBe("From the list");
-    expect(JSON.parse(json().value)).toEqual({ name: "From the list", headerName: "Docs" });
-
-    type(screen.getByRole("searchbox", { name: "Filter the fields" }), "header");
-    expect(within(form()).queryByRole("button", { name: "Lead" })).toBeNull();
-  });
-
-  it("keeps the options in another shape off the sheet of a file", () => {
-    open(NOTES, { renderLead: () => <button type="button">Lead</button>, opensOn: "content" });
-
-    expect(screen.queryByRole("button", { name: "Lead" })).toBeNull();
-    fireEvent.click(screen.getByRole("tab", { name: "Options" }));
-    expect(screen.getByRole("button", { name: "Lead" })).not.toBeNull();
-  });
 });
 
 describe("the bar of the studio while a part is edited", () => {
   it("leaves the screen and stays in the page, so the button that opened the editor takes the focus back", () => {
-    const props = { view: "documentation" as const, texts: TEXTS, disabled: new Set<never>(), pressed: new Set<never>(), onView: vi.fn(), onAction: vi.fn(), onMore: vi.fn() };
+    const props = { view: "documentation" as const, texts: TEXTS, mode: "clickEdit" as const, disabled: new Set<never>(), onView: vi.fn(), onAction: vi.fn(), onMore: vi.fn() };
     const { rerender } = render(<Dock {...props} />);
     const bar = screen.getByRole("navigation", { name: "Documentation studio" });
     expect(bar.hidden).toBe(false);

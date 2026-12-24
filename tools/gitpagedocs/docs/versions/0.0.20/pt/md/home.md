@@ -66,7 +66,7 @@ O `path` de uma rota aponta para uma configuração: `.json`, `.xml`, `.config.j
 | `audio` | O áudio da capa, abaixo das chamadas para ação |
 | `image` | A imagem ao lado da introdução, para uma capa sem vídeo |
 | `features` | Os destaques abaixo da introdução (até 12) |
-| `align` | `start` ou `center`: como a introdução é alinhada. `auto` (o padrão) centraliza uma capa sem mídia e alinha ao início uma capa com mídia |
+| `align` | `start`, `center` ou `end`: como a introdução é alinhada. `auto` (o padrão) centraliza uma capa sem mídia e alinha ao início uma capa com mídia |
 | `mediaPosition` | `start` coloca o vídeo ou a imagem antes da introdução; `end` (o padrão), depois |
 | `fullHeight` | `false` deixa a capa da altura do que ela mostra, em vez da altura da tela (padrão `true`) |
 | `sideMargin` | Espaço à esquerda e à direita da capa aberta sozinha (`?only=home`): `{ "min": 20, "max": 64, "fluid": 4 }`. `min` (0 a 200) e `max` (0 a 400) são pixels, o menor em tela estreita e o maior em tela larga; `fluid` (0 a 25) é a parte da largura da tela, em porcentagem, usada entre os dois. O que não é informado mantém o padrão, os valores mostrados aqui; em `.xml`, `<sideMargin min="20" max="64" fluid="4"/>`. A capa gerada com esta documentação mantém laterais mais largas: `{ "min": 24, "max": 112, "fluid": 6 }` |

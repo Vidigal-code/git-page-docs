@@ -33,8 +33,7 @@ interface SearchPanelProps extends ResultActions {
 
 /** One thing the search found, and the buttons of what is done with it. */
 function Result({ entry, texts, onEdit, onOpen, onFile }: Readonly<ResultActions & { entry: SearchEntry; texts: StudioTexts }>) {
-  const { opens } = entry;
-  const filePath = entry.ref.kind === "file" ? entry.ref.path : undefined;
+  const { opens, file } = entry;
   return (
     <li className={styles.result}>
       <span className={styles.resultText}>
@@ -52,9 +51,9 @@ function Result({ entry, texts, onEdit, onOpen, onFile }: Readonly<ResultActions
             <FiEdit2 aria-hidden />{texts.edit}
           </button>
         )}
-        {filePath !== undefined && (
+        {file !== undefined && (
           <button type="button" className={styles.iconButton} aria-label={`${texts.fileActions}: ${entry.title}`} title={texts.fileActions} aria-haspopup="dialog"
-            onClick={() => onFile(filePath)}>
+            onClick={() => onFile(file)}>
             <FiMoreHorizontal aria-hidden />
           </button>
         )}

@@ -82,12 +82,12 @@ describe("useDocsShellVersionSync", () => {
 
     it("strips an unknown version from the URL without navigating", () => {
       setup("version=v9&lang=pt", remote);
-      expect(replaceState).toHaveBeenCalledWith({}, "", "/r/demo/docs/v/v1?lang=pt");
+      expect(replaceState).toHaveBeenCalledWith(null, "", "/r/demo/docs/v/v1?lang=pt");
       expect(location.replace).not.toHaveBeenCalled();
 
       replaceState.mockClear();
       setup("version=v9", remote);
-      expect(replaceState).toHaveBeenCalledWith({}, "", "/r/demo/docs/v/v1");
+      expect(replaceState).toHaveBeenCalledWith(null, "", "/r/demo/docs/v/v1");
     });
 
     it("leaves a URL without a version alone", () => {

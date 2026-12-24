@@ -1,7 +1,6 @@
 import type { CodeLanguage, CodeRunnerConfig } from "@/entities/docs";
+import { DEFAULT_RUN_TIMEOUT_MS } from "@/shared/config/constants";
 
-/** Time one run may take when the route does not say. */
-export const DEFAULT_RUN_TIMEOUT_MS = 10_000;
 const MIN_RUN_TIMEOUT_MS = 1000;
 const MAX_RUN_TIMEOUT_MS = 60_000;
 /** Most the page keeps of what a program prints; a program that prints more is ended. */

@@ -1,6 +1,17 @@
 export type { LanguageCode, ThemeMode, SiteConfig, PdfOptions, FocusModeOptions, BackToTopOptions, DocumentNavigationOptions, AccessibilitySettings, NarrationSettings, UiTranslationEntry, UiTranslationsConfig } from "./types/site";
 export type { HeaderControl, HeaderControlsOptions } from "./types/header-controls";
 export type { ContainerMode, ContainerModeOptions } from "./types/container-mode";
+export type { ContainerAction, ContainerActionIcon, ContainerActionsOptions, ContainerActionsSettings } from "./types/container-actions";
+export type {
+  ContainerButton,
+  ContainerButtonOpen,
+  ContainerButtonPlacement,
+  ContainerButtonsDefaults,
+  ContainerButtonsOptions,
+  ContainerButtonsSettings,
+  ContainerButtonText,
+  ResolvedContainerButton,
+} from "./types/container-buttons";
 export type { VersionEntry, VersionControlConfig, VersionRepositoryLink } from "./types/version";
 export type {
   LayoutItem,

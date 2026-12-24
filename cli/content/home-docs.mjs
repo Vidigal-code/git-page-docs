@@ -231,7 +231,7 @@ ${JSON_EXAMPLE}
 | \`audio\` | The audio of the cover, under its calls to action |
 | \`image\` | The image beside the introduction, for a cover without a video |
 | \`features\` | The highlights under the introduction (up to 12) |
-| \`align\` | \`start\` or \`center\`: how the introduction is aligned. \`auto\` (the default) centers a cover without media and starts one with it |
+| \`align\` | \`start\`, \`center\` or \`end\`: how the introduction is aligned. \`auto\` (the default) centers a cover without media and starts one with it |
 | \`mediaPosition\` | \`start\` puts the video or the image before the introduction; \`end\` (the default) after it |
 | \`fullHeight\` | \`false\` makes the cover as tall as what it shows, in place of as tall as the screen (default \`true\`) |
 | \`sideMargin\` | Space at the left and at the right of the cover opened on its own (\`?only=home\`): \`{ "min": 20, "max": 64, "fluid": 4 }\`. \`min\` (0 to 200) and \`max\` (0 to 400) are pixels, the least on a narrow screen and the most on a wide one; \`fluid\` (0 to 25) is the share of the width of the screen, in percent, taken between the two. What is left out keeps its default, the values shown here; in \`.xml\`, \`<sideMargin min="20" max="64" fluid="4"/>\`. The cover generated with this documentation keeps wider sides: \`${COVER_SIDE_MARGIN_TEXT}\` |
@@ -392,7 +392,7 @@ ${JSON_EXAMPLE}
 | \`audio\` | O áudio da capa, abaixo das chamadas para ação |
 | \`image\` | A imagem ao lado da introdução, para uma capa sem vídeo |
 | \`features\` | Os destaques abaixo da introdução (até 12) |
-| \`align\` | \`start\` ou \`center\`: como a introdução é alinhada. \`auto\` (o padrão) centraliza uma capa sem mídia e alinha ao início uma capa com mídia |
+| \`align\` | \`start\`, \`center\` ou \`end\`: como a introdução é alinhada. \`auto\` (o padrão) centraliza uma capa sem mídia e alinha ao início uma capa com mídia |
 | \`mediaPosition\` | \`start\` coloca o vídeo ou a imagem antes da introdução; \`end\` (o padrão), depois |
 | \`fullHeight\` | \`false\` deixa a capa da altura do que ela mostra, em vez da altura da tela (padrão \`true\`) |
 | \`sideMargin\` | Espaço à esquerda e à direita da capa aberta sozinha (\`?only=home\`): \`{ "min": 20, "max": 64, "fluid": 4 }\`. \`min\` (0 a 200) e \`max\` (0 a 400) são pixels, o menor em tela estreita e o maior em tela larga; \`fluid\` (0 a 25) é a parte da largura da tela, em porcentagem, usada entre os dois. O que não é informado mantém o padrão, os valores mostrados aqui; em \`.xml\`, \`<sideMargin min="20" max="64" fluid="4"/>\`. A capa gerada com esta documentação mantém laterais mais largas: \`${COVER_SIDE_MARGIN_TEXT}\` |
@@ -553,7 +553,7 @@ ${JSON_EXAMPLE}
 | \`audio\` | El audio de la portada, debajo de las llamadas a la acción |
 | \`image\` | La imagen al lado de la introducción, para una portada sin video |
 | \`features\` | Los destacados debajo de la introducción (hasta 12) |
-| \`align\` | \`start\` o \`center\`: cómo se alinea la introducción. \`auto\` (el valor por defecto) centra una portada sin medios y alinea al inicio una con medios |
+| \`align\` | \`start\`, \`center\` o \`end\`: cómo se alinea la introducción. \`auto\` (el valor por defecto) centra una portada sin medios y alinea al inicio una con medios |
 | \`mediaPosition\` | \`start\` pone el video o la imagen antes de la introducción; \`end\` (el valor por defecto), después |
 | \`fullHeight\` | \`false\` deja la portada tan alta como lo que muestra, en vez de tan alta como la pantalla (por defecto \`true\`) |
 | \`sideMargin\` | Espacio a la izquierda y a la derecha de la portada abierta sola (\`?only=home\`): \`{ "min": 20, "max": 64, "fluid": 4 }\`. \`min\` (0 a 200) y \`max\` (0 a 400) son píxeles, el menor en pantalla estrecha y el mayor en pantalla ancha; \`fluid\` (0 a 25) es la parte del ancho de la pantalla, en porcentaje, usada entre los dos. Lo que no se indica conserva su valor por defecto, los que se muestran aquí; en \`.xml\`, \`<sideMargin min="20" max="64" fluid="4"/>\`. La portada generada con esta documentación mantiene laterales más anchos: \`${COVER_SIDE_MARGIN_TEXT}\` |

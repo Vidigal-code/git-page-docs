@@ -3,6 +3,15 @@ import { isJsonObject, plainText, type JsonObject, type JsonValue } from "./proj
 /** Where a value is inside another: the keys and the positions that lead to it. */
 export type FieldPath = readonly (string | number)[];
 
+/** Any position of a list, in the name of a place. */
+const EACH = "*";
+
+/** Where a field is, whatever the position of the items that hold it: `items.*.title` for the title of any item. */
+export const placeName = (path: FieldPath): string => path.map(step => (typeof step === "number" ? EACH : step)).join(".");
+
+/** A field as its user is told of it: the names that lead to it, one after the other. */
+export const fieldLabel = (path: FieldPath): string => path.join(" › ");
+
 export function valueAt(value: JsonValue | undefined, path: FieldPath): JsonValue | undefined {
   let current = value;
   for (const step of path) {
@@ -28,6 +37,26 @@ function changedAt(value: JsonValue, path: FieldPath, change: (current: JsonValu
 
 export function withValueAt(value: JsonValue, path: FieldPath, next: JsonValue): JsonValue {
   return changedAt(value, path, () => next);
+}
+
+/** Settings with a value at a path; a group they have not yet is made on the way. */
+export function withSettingAt(settings: JsonValue | undefined, path: FieldPath, value: JsonValue): JsonValue {
+  const [step, ...rest] = path;
+  if (step === undefined) return value;
+  if (typeof step === "number") {
+    return Array.isArray(settings) ? settings.map((item, position) => (position === step ? withSettingAt(item, rest, value) : item)) : settings ?? null;
+  }
+  const held = isJsonObject(settings) ? settings : {};
+  return { ...held, [step]: withSettingAt(held[step], rest, value) };
+}
+
+/** Settings without the value at a path, nor the groups that held nothing else. */
+export function withoutSettingAt(settings: JsonObject, [step, ...rest]: FieldPath): JsonObject {
+  const held = typeof step === "string" ? settings[step] : undefined;
+  if (held === undefined) return settings;
+  const left = rest.length > 0 && isJsonObject(held) ? withoutSettingAt(held, rest) : {};
+  const { [String(step)]: _, ...others } = settings;
+  return Object.keys(left).length === 0 ? others : { ...settings, [String(step)]: left };
 }
 
 /** Without the key or the item at `path`. */
@@ -88,10 +117,25 @@ export function withUnnestedItem(value: JsonValue, path: FieldPath, position: nu
   });
 }
 
+/** Whether a value, or anything inside it, is named or says what a filter asks for, which is written without capitals. */
+export function isFoundBy(filter: string, name: string, value: JsonValue): boolean {
+  if (!filter || name.toLowerCase().includes(filter)) return true;
+  if (Array.isArray(value)) return value.some(item => isFoundBy(filter, "", item));
+  if (isJsonObject(value)) return Object.entries(value).some(([key, item]) => isFoundBy(filter, key, item));
+  return String(value ?? "").toLowerCase().includes(filter);
+}
+
 /** One of the values a field is chosen from. */
 export interface Choice {
   id: string;
   label: string;
+}
+
+/** The limits a number is moved between, and how far each step of it goes. */
+export interface NumberRange {
+  min: number;
+  max: number;
+  step: number;
 }
 
 /** What the form of a value knows besides the value. */
@@ -110,6 +154,8 @@ export interface FormHints {
   icon: (path: FieldPath) => boolean;
   /** Whether the field at a path is written as well as chosen: its choices are what is known, and anything else can be typed. */
   written: (path: FieldPath) => boolean;
+  /** What the number or the measure at a path is moved between, for one that has limits; null for one that is only written. */
+  range: (path: FieldPath, value: JsonValue) => NumberRange | null;
 }
 
 /** The hints of a form that knows nothing but its value. */
@@ -121,6 +167,7 @@ export const PLAIN_HINTS: FormHints = {
   nesting: () => null,
   icon: () => false,
   written: () => false,
+  range: () => null,
 };
 
 /** Values as the choices of a field, each named as it is written. */

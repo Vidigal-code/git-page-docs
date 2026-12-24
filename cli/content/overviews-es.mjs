@@ -23,6 +23,9 @@ Separa la presentación global del contenido de cada versión. El archivo raíz 
 2. Usa **Recetas de configuración** para ejemplos JSON completos y una estructura multilingüe inicial.
 3. Elige **Temas y diseños** para tokens visuales y cambios de plantillas.
 4. Lee **Navegación y submenús** para conectar rutas, documentos de los padres, submenús y breadcrumbs.
+5. Lee **Opciones de los contenedores** para las acciones y los botones de un contenedor, y para lo que acepta cada tipo de contenedor.
+
+El **Estudio de la documentación** hace todo esto en el navegador, en la propia página.
 
 ## Comprueba el resultado
 

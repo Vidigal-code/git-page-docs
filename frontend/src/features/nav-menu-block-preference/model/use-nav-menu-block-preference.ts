@@ -2,12 +2,13 @@ import { useCallback, useEffect, useState } from "react";
 
 const STORAGE_PREFIX = "git-page-docs:block-menu-on-nav";
 
-function buildStorageKey(siteName: string): string {
+/** Where the browser keeps whether the menu of a site stays as it is while its pages change. */
+export function menuBlockStorageKey(siteName: string): string {
   return `${STORAGE_PREFIX}:${siteName.toLowerCase().replaceAll(" ", "-")}`;
 }
 
 export function useNavMenuBlockPreference(siteName: string) {
-  const key = buildStorageKey(siteName);
+  const key = menuBlockStorageKey(siteName);
   const [blockMenuOnNav, setBlockMenuOnNav] = useState(false);
 
   useEffect(() => {

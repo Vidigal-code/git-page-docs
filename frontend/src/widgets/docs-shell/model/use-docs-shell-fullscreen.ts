@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import type { LoadedDocsData } from "@/entities/docs";
 import { toFullPath } from "@/shared/lib/base-path";
+import { replaceAddress } from "@/shared/lib/replace-address";
 import {
   applyFullscreenParams,
   resolveFullscreenPathClick,
@@ -40,7 +41,13 @@ export function useDocsShellFullscreen(args: UseDocsShellFullscreenArgs) {
   const skipUrlFullscreenFromInlineRef = useRef(false);
 
   const onFullscreenRequest = useCallback(
-    (params: FullscreenParams) => {
+    (params: FullscreenParams | null) => {
+      if (!params) {
+        // The reader went to an address without it, by a link or by a step back or forward.
+        skipUrlFullscreenFromInlineRef.current = false;
+        setUrlFullscreenParams(null);
+        return;
+      }
       if (skipUrlFullscreenFromInlineRef.current) {
         return;
       }
@@ -60,7 +67,7 @@ export function useDocsShellFullscreen(args: UseDocsShellFullscreenArgs) {
     stripFullscreenParams(params, "always");
     const appPath = pathname ?? "/";
     if (typeof window !== "undefined") {
-      window.history.replaceState({}, "", withQuery(toFullPath(appPath), params));
+      replaceAddress(withQuery(toFullPath(appPath), params));
     } else {
       routerReplace(withQuery(appPath, params));
     }

@@ -3,8 +3,10 @@ import type { JsonContextInclude, JsonContextSettings } from "@gitpagedocs/tools
 import type { IconConfigFields } from "@/shared/lib/icons/icon-config-fields";
 import type { SiteBackgroundEffectsConfig } from "./theme-background";
 import type { MarkdownMarkersOptions } from "./markdown-markers";
-import type { ContainerPaginationOptions } from "./container-pagination";
+import type { ContainerActionsOptions } from "./container-actions";
 import type { ContainerBackToTopOptions } from "./container-back-to-top";
+import type { ContainerButtonsDefaults } from "./container-buttons";
+import type { ContainerControlDisplay, ContainerPaginationOptions } from "./container-pagination";
 import type { HeaderControlsOptions } from "./header-controls";
 import type { RouteGuideAlignment, RouteGuidePosition } from "./route-guide";
 import type { ContainerModeOptions } from "./container-mode";
@@ -40,9 +42,14 @@ export interface BackToTopOptions {
   minPageHeightViewports?: number;
 }
 
+/** The buttons that go to the document before and to the one after, at the end of what is read. */
 export interface DocumentNavigationOptions {
+  /** Whether they are shown. On by default. */
+  enabled?: boolean;
   mode?: "linear" | "pagination" | "markdown";
   position?: "left" | "center" | "right";
+  /** What each shows: its icon, or its text. Its icon by default. */
+  display?: ContainerControlDisplay;
 }
 
 export interface NarrationSettings {
@@ -87,6 +94,10 @@ export interface SiteConfig extends IconConfigFields<StandardIconName> {
   containerPagination?: ContainerPaginationOptions;
   /** The back-to-top button of every container; the `backToTop` of a route sets the one of its own. */
   containerBackToTop?: ContainerBackToTopOptions;
+  /** The bar above the content of every container; the `actions` of a route set the one of its own. */
+  containerActions?: ContainerActionsOptions;
+  /** Where the buttons their authors put on the containers stand; the `buttons` of a route are the ones of its own. */
+  containerButtons?: ContainerButtonsDefaults;
   pdf?: PdfOptions;
   nestedMenusEnabled?: boolean;
   accessibility?: AccessibilitySettings;

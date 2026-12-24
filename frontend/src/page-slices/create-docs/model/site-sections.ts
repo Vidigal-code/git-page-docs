@@ -30,8 +30,8 @@ const SECTION_PARTS: Readonly<Record<SiteSection, SectionParts>> = {
   },
   navigation: {
     keys: [
-      "activeNavigation", "nestedMenusEnabled", "documentNavigation", "backToTop", "containerPagination", "containerBackToTop",
-      "routeGuide", "routeGuideBrandPositionDefault", "routeGuideBrandContainerTopDefault", "tocScrollMaxHeightDesktop", "tocScrollMaxHeightMobile",
+      "activeNavigation", "nestedMenusEnabled", "documentNavigation", "backToTop", "containerActions", "containerButtons", "containerPagination", "containerBackToTop",
+      "routeGuide", "routeGuideBrandPositionDefault", "routeGuideBrandAlignmentDefault", "routeGuideBrandContainerTopDefault", "tocScrollMaxHeightDesktop", "tocScrollMaxHeightMobile",
     ],
     icons: [
       "navMenuOpen", "navMenuClose", "navMenuMobileOpen", "navMenuMobileClose", "navMenuBlockActive", "navMenuBlockInactive",

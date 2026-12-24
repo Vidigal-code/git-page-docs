@@ -139,5 +139,6 @@ export function contentHints(type: ContentTypeId, pages: readonly Choice[]): For
     nesting: () => null,
     icon: path => path.at(-1) === ICON_FIELD,
     written: () => false,
+    range: () => null,
   };
 }

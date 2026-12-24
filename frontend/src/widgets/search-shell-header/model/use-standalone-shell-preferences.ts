@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { LanguageCode, LayoutItem } from "@/entities/docs";
 import { useThemeSelection } from "@/features/theme-switcher";
 import { toFullPath } from "@/shared/lib/base-path";
+import { replaceAddress } from "@/shared/lib/replace-address";
 
 const STORAGE_KEY_PREFIX = "git-page-docs";
 
@@ -71,9 +72,8 @@ export function useStandaloneShellPreferences({
   const replaceUrl = useCallback((path: string, params: URLSearchParams) => {
     const qs = params.toString();
     const fullPath = toFullPath(path || "/");
-    const nextUrl = qs ? `${fullPath}?${qs}` : fullPath;
     if (typeof window !== "undefined") {
-      window.history.replaceState({}, "", nextUrl);
+      replaceAddress(qs ? `${fullPath}?${qs}` : fullPath);
     } else {
       replace(qs ? `${path || "/"}?${qs}` : path || "/");
     }
